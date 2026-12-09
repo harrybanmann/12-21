@@ -8,7 +8,7 @@ const AUS = { x0: 480, x1: 7600, y0: -660, y1: 1780 }; // rechts viel Platz: Fer
 const FUSS = { x: 1000, y: 1713 };
 export const HELD_MASS = 0.056; // CSS-Pixel je lokaler Einheit (Held etwa 85 px groß)
 
-import { fernVon, fernAnim, fernBilderLaden } from "./fernwaffen.js?v=121";
+import { fernVon, fernAnim, fernBilderLaden } from "./fernwaffen.js?v=122";
 
 let meta = null;
 const teile = {};
@@ -403,6 +403,17 @@ function zeichnen(cx, A, a, z) {
   cx.restore();
 }
 
+// Gemini-Held Zeitalter 1 (Speerwurf, 9.12.2026, Test): fertige Bilder statt Teile, solange die Speerschleuder
+// (Fernwaffe von Zeitalter 1) getragen wird. 4 Bilder: ruhe, zielen, wurf, nachladen; Füße unten, fussX = Anteil der Breite.
+// Der fliegende Speer ist aus dem Wurf-Bild entfernt, das Spiel zeichnet ihn selbst (nicht doppelt).
+const Z1 = { fw: 272, fh: 340, fussX: 0.5506, figur: 300, bild: null, speer: null };
+function z1Laden(version) {
+  const lade = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  lade("bilder/held/z1-gemini.webp?v=" + version).then((i) => (Z1.bild = i));
+  lade("bilder/fern/z1-speer.webp?v=" + version).then((i) => (Z1.speer = i));
+}
+z1Laden(new URL(import.meta.url).searchParams.get("v") || "1");
+
 // Der Held auf einer Leinwand; Fußpunkt liegt auf der Mitte der Unterkante des Eltern-Elements.
 export function held2() {
   let el = null, cv = null, cx = null, za = 0, laeuft = false;
@@ -435,7 +446,7 @@ export function held2() {
   }
 
   // Kampf-Takt aus dem Spiel: ladung (0..1 bis zum nächsten Schlag) und Abstand zwischen zwei Schlägen.
-  let kampfZ = null, letzterTreffer = 0, letzteZeit = 0, fern = null;
+  let kampfZ = null, letzterTreffer = 0, letzteZeit = 0, fern = null, z1Wurf = null;
   function takt(jetzt) {
     schleife = 0;
     if (!cv || !cv.isConnected || !T) return;
@@ -447,6 +458,27 @@ export function held2() {
     cx.setTransform(s, 0, 0, s, -AUS.x0 * s, -AUS.y0 * s);
     const dt = Math.min(0.05, Math.max(0, t - (letzteZeit || t)));
     letzteZeit = t;
+    if (fern && fern.w.id === "z1-schleuder" && Z1.bild) {
+      // Gemini-Held Zeitalter 1: Bild nach dem Fortschritt der Angriffs-Uhr seit dem letzten Wurf.
+      const kampf = !!(kampfZ && kampfZ.aktiv && !laeuft);
+      const p = kampf ? Math.min(1, kampfZ.p + (jetzt - kampfZ.at) / 1000 / kampfZ.abstand) : 0.5;
+      const bild = !kampf ? 0 : p < 0.18 ? 2 : p < 0.42 ? 3 : p < 0.65 ? 0 : 1; // wurf, nachladen, ruhe, zielen
+      const sl = 1534 / Z1.figur, w = Z1.fw * sl, h = Z1.fh * sl;
+      cx.drawImage(Z1.bild, bild * Z1.fw, 0, Z1.fw, Z1.fh, FUSS.x - Z1.fussX * w, FUSS.y - h, w, h);
+      // fliegender Speer vom Wurf bis zum Gegner (0,28 s)
+      if (z1Wurf && Z1.speer) {
+        const u = (jetzt - z1Wurf.at) / 280;
+        if (u >= 1) z1Wurf = null;
+        else {
+          const x0 = FUSS.x + 450, y0 = FUSS.y - 1250, x1 = z1Wurf.ziel, y1 = FUSS.y - 750;
+          const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 120, sw = 900, sh = (sw * Z1.speer.height) / Z1.speer.width;
+          cx.save(); cx.translate(x, y); cx.rotate(Math.atan2(y1 - y0 - Math.cos(u * Math.PI) * 120 * Math.PI, x1 - x0));
+          cx.drawImage(Z1.speer, -sw * 0.8, -sh / 2, sw, sh); cx.restore();
+        }
+      }
+      schleife = requestAnimationFrame(takt);
+      return;
+    }
     if (fern) {
       // Fernwaffe: Held steht (oder läuft) und schießt im Takt der Angriffs-Uhr; Treffer = Schuss (siehe schuss()).
       const HP = HERO_ANIM(t, "idle");
@@ -542,6 +574,7 @@ export function held2() {
       letzterTreffer = performance.now();
       if (kampfZ) { kampfZ.p = 0; kampfZ.at = letzterTreffer; }
       if (fern) fern.schuss(letzterTreffer / 1000, zielPx > 0 ? FUSS.x + zielPx / HELD_MASS : 0);
+      if (fern && fern.w.id === "z1-schleuder") z1Wurf = { at: letzterTreffer, ziel: FUSS.x + Math.max(400, zielPx / HELD_MASS) };
     },
     // Welche Fernwaffe der Held gerade trägt (oder null).
     fernwaffe: () => (fern ? fern.w : null),

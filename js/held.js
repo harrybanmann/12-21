@@ -8,7 +8,8 @@ const AUS = { x0: 480, x1: 7600, y0: -660, y1: 1780 }; // rechts viel Platz: Fer
 const FUSS = { x: 1000, y: 1713 };
 export const HELD_MASS = 0.056; // CSS-Pixel je lokaler Einheit (Held etwa 85 px groß)
 
-import { fernVon, fernAnim, fernBilderLaden } from "./fernwaffen.js?v=122";
+import { fernVon, fernAnim, fernBilderLaden } from "./fernwaffen.js?v=123";
+import { mech } from "./mech.js?v=123";
 
 let meta = null;
 const teile = {};
@@ -446,7 +447,7 @@ export function held2() {
   }
 
   // Kampf-Takt aus dem Spiel: ladung (0..1 bis zum nächsten Schlag) und Abstand zwischen zwei Schlägen.
-  let kampfZ = null, letzterTreffer = 0, letzteZeit = 0, fern = null, z1Wurf = null;
+  let kampfZ = null, letzterTreffer = 0, letzteZeit = 0, fern = null, z1Wurf = null, mechZiel = 0;
   function takt(jetzt) {
     schleife = 0;
     if (!cv || !cv.isConnected || !T) return;
@@ -458,6 +459,15 @@ export function held2() {
     cx.setTransform(s, 0, 0, s, -AUS.x0 * s, -AUS.y0 * s);
     const dt = Math.min(0.05, Math.max(0, t - (letzteZeit || t)));
     letzteZeit = t;
+    if (mech.bereit()) {
+      // Kasten-Mech (Harry 18.12.2026): Vorschau-Pixel auf lokale Einheiten, linke Kante an AUS.x0, Boden auf FUSS.y.
+      const k = 2.6, x0 = AUS.x0 + 40, ins = (lx) => (lx - x0) / k + mech.mass.links;
+      mech.schritt(dt, { kampf: !!(kampfZ && kampfZ.aktiv && !laeuft), faehrt: laeuft, cw: ins(AUS.x1), zielX: mechZiel ? ins(mechZiel) : ins(FUSS.x + 250 / HELD_MASS) });
+      cx.save(); cx.translate(x0 - mech.mass.links * k, FUSS.y - mech.mass.boden * k); cx.scale(k, k);
+      mech.zeichnen(cx); cx.restore();
+      schleife = requestAnimationFrame(takt);
+      return;
+    }
     if (fern && fern.w.id === "z1-schleuder" && Z1.bild) {
       // Gemini-Held Zeitalter 1: Bild nach dem Fortschritt der Angriffs-Uhr seit dem letzten Wurf.
       const kampf = !!(kampfZ && kampfZ.aktiv && !laeuft);
@@ -574,6 +584,7 @@ export function held2() {
       letzterTreffer = performance.now();
       if (kampfZ) { kampfZ.p = 0; kampfZ.at = letzterTreffer; }
       if (fern) fern.schuss(letzterTreffer / 1000, zielPx > 0 ? FUSS.x + zielPx / HELD_MASS : 0);
+      if (zielPx > 0) mechZiel = FUSS.x + zielPx / HELD_MASS;
       if (fern && fern.w.id === "z1-schleuder") z1Wurf = { at: letzterTreffer, ziel: FUSS.x + Math.max(400, zielPx / HELD_MASS) };
     },
     // Welche Fernwaffe der Held gerade trägt (oder null).
@@ -582,6 +593,9 @@ export function held2() {
     // Wird bei jedem Zeichnen des Kampfes aufgerufen: ladung 0..1, abstand = Sekunden zwischen zwei Schlägen.
     kampf(ladung, abstand, aktiv) {
       kampfZ = { p: Math.max(0, Math.min(1, ladung)), abstand: Math.max(0.15, abstand), at: performance.now(), aktiv: !!aktiv };
+    },
+    getroffen(gross) {
+      mech.treffer(gross);
     },
     block() {
       blockSeit = jetztS();

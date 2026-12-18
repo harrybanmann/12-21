@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=122";
-import * as speicher from "./speicher.js?v=122";
-import { kampfSystem } from "./kampf.js?v=122";
-import { waffenSystem } from "./waffen.js?v=122";
-import { tierSystem } from "./tiere.js?v=122";
-import { dungeonSystem } from "./dungeons.js?v=122";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=122";
-import { bitcoinSystem } from "./bitcoin.js?v=122";
-import { techSystem } from "./tech.js?v=122";
-import { teileSystem } from "./teile.js?v=122";
-import * as grafik from "./grafik.js?v=122";
-import { haushaltSystem } from "./haushalt.js?v=122";
-import { farmSystem } from "./farm.js?v=122";
-import { reittierSystem } from "./reittiere.js?v=122";
-import { setSystem } from "./sets.js?v=122";
-import { permaSystem } from "./perma.js?v=122";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=122";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=122";
-import { G } from "./gemini.js?v=122";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=122";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=122";
+import { zahl, btc, dauer } from "./format.js?v=123";
+import * as speicher from "./speicher.js?v=123";
+import { kampfSystem } from "./kampf.js?v=123";
+import { waffenSystem } from "./waffen.js?v=123";
+import { tierSystem } from "./tiere.js?v=123";
+import { dungeonSystem } from "./dungeons.js?v=123";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=123";
+import { bitcoinSystem } from "./bitcoin.js?v=123";
+import { techSystem } from "./tech.js?v=123";
+import { teileSystem } from "./teile.js?v=123";
+import * as grafik from "./grafik.js?v=123";
+import { haushaltSystem } from "./haushalt.js?v=123";
+import { farmSystem } from "./farm.js?v=123";
+import { reittierSystem } from "./reittiere.js?v=123";
+import { setSystem } from "./sets.js?v=123";
+import { permaSystem } from "./perma.js?v=123";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=123";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=123";
+import { G } from "./gemini.js?v=123";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=123";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=123";
 
 const $ = (id) => document.getElementById(id);
 
@@ -592,6 +592,7 @@ function blut(box) {
 function treffer(box, menge, farbe, gross) {
   if (document.hidden) return;
   wackeln(box.querySelector(".figur"), "getroffen");
+  if (box.id === "spieler-box" && puppe.getroffen) puppe.getroffen(gross);
   // Fehlerliste SPR-004 (Harry 3.12.2026): deutliches Treffer-Gefühl – Gegner blitzt weiß auf und wird kurz zurückgestoßen.
   const st = box.querySelector(".gegner-stapel");
   if (st) wackeln(st, gross ? "rueckstoss-krit" : "rueckstoss");
@@ -758,7 +759,7 @@ function zaubererFigur(figur, farbe) {
     },
   };
 }
-for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=122";
+for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=123";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
 function einschlag(box, farbe) {
   if (!box || document.hidden) return;
@@ -3855,10 +3856,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("122");
-    await blattDatenLaden("122");
-    await held2Laden("122");
-    await gegner2Laden("122");
+    weltVersion("123");
+    await blattDatenLaden("123");
+    await held2Laden("123");
+    await gegner2Laden("123");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

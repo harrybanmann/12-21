@@ -12,6 +12,9 @@ let version = "";
 let groesse = "";
 const cache = {};
 const FUSS_Y = 0.905; // Anteil der Bildhöhe, auf dem die Figuren stehen
+// Z01 in 4 Heilungsstufen (Grafik-Chat TASK-163, Harry "Z01 einbauen" 21.12.2026): 1152x2048, Standlinie y 1800.
+const HEIL_FUSS_Y = 1800 / 2048;
+let heil = 1, nrJetzt = 0, nachtJetzt = false;
 
 function laden(src) {
   return new Promise((ok) => {
@@ -46,11 +49,11 @@ function zeichnen() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const img = welt.img;
   // So groß, dass die Straße auf der Bodenlinie liegt; mindestens so breit wie die Szene.
-  let s = boden / (FUSS_Y * img.height);
+  let s = boden / (welt.fussY * img.height);
   if (img.width * s < B) s = B / img.width;
   const w = img.width * s, h = img.height * s;
   const x = (B - w) / 2;
-  const y = boden - FUSS_Y * h;
+  const y = boden - welt.fussY * h;
   g.fillStyle = "#1a1712";
   g.fillRect(0, 0, B, H);
   g.drawImage(img, x, y, w, h);
@@ -72,11 +75,14 @@ export function weltVersion(v) {
 // Zeigt die Welt für Zeitalter nr; nacht = Dieb-Seite. Gibt false zurück, wenn es kein Bild gibt.
 export async function weltZeigen(szene, nr, nacht) {
   szeneEl = szene;
-  const s = nr + (nacht ? "n" : "t");
+  nrJetzt = nr;
+  nachtJetzt = nacht;
+  const datei = nr === 1 ? "z01-stufe" + heil : "z" + nr;
+  const s = datei + (nacht ? "n" : "t");
   if (s === schluessel && welt) return true;
   schluessel = s;
-  if (!cache[nr]) cache[nr] = laden(`bilder/welt2/z${nr}.jpg?v=${version}`);
-  const img = await cache[nr];
+  if (!cache[datei]) cache[datei] = laden(`bilder/welt2/${datei}.jpg?v=${version}`);
+  const img = await cache[datei];
   if (schluessel !== s) return !!img; // inzwischen anderes Zeitalter gewählt
   if (!img) {
     welt = null;
@@ -92,7 +98,7 @@ export async function weltZeigen(szene, nr, nacht) {
     g = canvas.getContext("2d");
     szene.prepend(canvas);
   }
-  welt = { img, nacht };
+  welt = { img, nacht, fussY: nr === 1 ? HEIL_FUSS_Y : FUSS_Y };
   groesse = "";
   szene.classList.add("mit-welt");
   zeichnen();
@@ -108,4 +114,12 @@ export async function weltZeigen(szene, nr, nacht) {
 // Die Welt steht still (kein Vorbeiziehen mehr); bleibt für den Aufruf aus dem Kampf erhalten.
 export function weltLaufen() {
   zeichnen();
+}
+
+// Heilung der Welt nach der Stufe im Zeitalter: Stufe 1-25 = Bild 1 ... ab Stufe 76 = Bild 4 (voll geheilt).
+export function weltHeilung(stufe) {
+  const h = Math.min(4, 1 + Math.floor((Math.max(1, stufe) - 1) / 25));
+  if (h === heil) return;
+  heil = h;
+  if (szeneEl && nrJetzt === 1) weltZeigen(szeneEl, nrJetzt, nachtJetzt);
 }

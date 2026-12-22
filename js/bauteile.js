@@ -23,6 +23,8 @@ export const MUNITION = [
   { name: "Hinrichtung", text: "Tötet unter 20 % Leben", werte: { hinrichten: 0.2 } },
 ];
 
+const GRUND = 1000;
+
 export const neuerMech = () => ({ evo: 1, lv: Array(12).fill(1) });
 export function mechPruefen(roh) {
   const m = roh && typeof roh === "object" ? roh : {};
@@ -33,7 +35,8 @@ export function mechPruefen(roh) {
 export function bauteilSystem(api) {
   const m = () => api.stand();
   const wert = (i, l = m().lv[i]) => BAUTEILE[i][2] * ((m().evo - 1) * 11 + l);
-  const kosten = (l) => 10 * Math.pow(1.142, (m().evo - 1) * 12 + l - 1) * (1 - Math.min(0.6, api.rabatt()));
+  // Eine Evo kostet ×9,31 der vorigen, so stark wächst auch das Geld je Zeitalter (js/geld.js). Keine feste Sperre (FRAGE-103 B).
+  const kosten = (l) => GRUND * Math.pow(1.25, (((m().evo - 1) * 12 + l - 1) * 10) / 12) * (1 - Math.min(0.6, api.rabatt()));
   // Einzelschritte [Bauteil, Level], billigster zuerst. teil null = alle Bauteile.
   const plan = (teil, menge) => {
     const s = [];

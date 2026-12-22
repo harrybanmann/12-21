@@ -2,7 +2,7 @@
 // Der alte Baum (tech.js) bleibt im Spielstand; seine Stufen wirken weiter, neue Forschung gibt es nur hier.
 const ANZAHL = 12, MAX = 12, PUNKTE_JE_TAG = 2;
 
-// wirkt: Wirkungs-Id -> Wert je Stufe. Bunker gibt es im Spiel noch nicht, deshalb ohne Wirkung.
+// wirkt: Wirkungs-Id -> Wert je Stufe. „ohne“ = gesperrt (den Bunker gibt es im Spiel noch nicht).
 export const KNOTEN = [
   { name: "Angriff", prozent: 2, text: "Schaden", x: 202, y: 430, vor: [], wirkt: { schaden: 0.02 } },
   { name: "Leben", prozent: 2, text: "Leben", x: 118, y: 338, vor: [0], wirkt: { leben: 0.02 } },
@@ -12,10 +12,10 @@ export const KNOTEN = [
   { name: "Dungeons", prozent: 1, text: "seltenere Dungeon-Beute", x: 202, y: 144, vor: [6], wirkt: { setSelten: 0.01 } },
   { name: "Krit", prozent: 1, text: "kritische Treffer", x: 202, y: 241, vor: [1, 2], wirkt: { kritFaktor: 0.01 } },
   { name: "Offline", prozent: 2, text: "Offline-Zeit", x: 66, y: 48, vor: [4], wirkt: { offlineFaktor: 0.02 } },
-  { name: "Bunker", prozent: 2, text: "Bunker-Schutz", x: 339, y: 144, vor: [10], wirkt: {}, ohne: "Wirkt erst mit dem Bunker" },
+  { name: "Bunker", prozent: 2, text: "Bunker-Schutz", x: 339, y: 144, vor: [10], wirkt: {}, ohne: "Kommt mit dem Bunker" },
   { name: "Zeitreise", prozent: 1, text: "Zeitreise-Punkte", x: 202, y: 48, vor: [5], wirkt: { zeitreise: 0.01 } },
   { name: "Energie", prozent: 2, text: "weniger Stromkosten", x: 339, y: 241, vor: [2], wirkt: { stromSparen: 0.02 } },
-  { name: "Mining", prozent: 2, text: "Mining", x: 339, y: 48, vor: [8], wirkt: { rechenleistung: 0.02 } },
+  { name: "Mining", prozent: 2, text: "Mining", x: 339, y: 48, vor: [10], wirkt: { rechenleistung: 0.02 } },
 ];
 
 const ganz = (x, max = Number.MAX_SAFE_INTEGER) => Math.min(max, Math.max(0, Math.floor(Number(x)) || 0));
@@ -30,6 +30,8 @@ export function forschungPruefen(roh) {
   f.tag = ganz(roh.tag);
   f.za = Math.max(1, ganz(roh.za, ANZAHL));
   f.stufen = f.stufen.map((zeile, z) => zeile.map((_, k) => ganz(((roh.stufen || [])[z] || [])[k], MAX)));
+  // Punkte in gesperrten Knoten kommen zurück.
+  KNOTEN.forEach((k, i) => k.ohne && f.stufen.forEach((zeile) => ((f.punkte += zeile[i]), (zeile[i] = 0))));
   return f;
 }
 
@@ -40,7 +42,7 @@ export function forschungSystem(api) {
   const f = () => api.stand();
   const stufe = (z, k) => f().stufen[z][k];
   const sichtbar = (z, k) => stufe(z, k) > 0 || !KNOTEN[k].vor.length || KNOTEN[k].vor.some((v) => stufe(z, v) > 0);
-  const kaufbar = (z, k, wunsch) => (z < f().za && sichtbar(z, k) ? Math.min(wunsch, MAX - stufe(z, k), f().punkte) : 0);
+  const kaufbar = (z, k, wunsch) => (z < f().za && !KNOTEN[k].ohne && sichtbar(z, k) ? Math.min(wunsch, MAX - stufe(z, k), f().punkte) : 0);
   return {
     stufe,
     sichtbar,

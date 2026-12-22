@@ -34,6 +34,7 @@ export function kampfSystem(api) {
   let welleMaxLeben = 0; // höchstes Leben eines Gegners der aktuellen Ebene (für das Überspringen von Stufen)
   let stufeBeute = 0; // Geld und Erfahrung der laufenden Stufe: übersprungene Stufen zahlen das aus
   let stufeXp = 0;
+  const stufeLeeren = () => (stufeBeute = stufeXp = 0);
   let heldX = 0;
   let heldLaeuft = false;
   let effekte = []; // nur für die Anzeige: Schüsse und Schläge seit dem letzten Zeichnen
@@ -309,8 +310,7 @@ export function kampfSystem(api) {
           api.hinweis("Stufen übersprungen: " + vorher + " → " + k().stufe + " (Belohnung ×" + (n + 1) + ")");
         }
       }
-      stufeBeute = 0;
-      stufeXp = 0;
+      stufeLeeren();
       welleStellen("voll");
     } else {
       welleStellen("teil");
@@ -321,6 +321,7 @@ export function kampfSystem(api) {
   let todPause = 0;
   function niederlage() {
     todPause = 1.4;
+    stufeLeeren();
     heldTod();
     if (kosmos) {
       // Überforderung: zurück um einige Wellen (Vorschlag 5), Hinweis auf Ausrüstung und Tech-Baum.
@@ -577,6 +578,7 @@ export function kampfSystem(api) {
     bossStarten() {
       const boss = api.gegnerDaten().boss;
       if (!boss || bossKampf) return;
+      if (kosmos) stufeLeeren();
       kosmos = false; // der Zeitalter-Boss beendet den Kosmos
       takt = 0;
       traenkeDabei = Math.min(api.seite().traenke, api.trank().bossMax);
@@ -609,6 +611,7 @@ export function kampfSystem(api) {
       api.faehigkeiten().kampfStart();
     },
     neuStarten() {
+      stufeLeeren();
       takt = 0;
       heldX = 0;
       welleStellen("voll");
@@ -623,6 +626,7 @@ export function kampfSystem(api) {
       an = !!an;
       if (an === kosmos || (an && bossKampf)) return;
       kosmos = an;
+      stufeLeeren();
       takt = 0;
       heldX = 0;
       welleStellen("voll");

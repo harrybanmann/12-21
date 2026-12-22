@@ -11,8 +11,8 @@
     "text": "+10 {w} (Tippen gibt es nicht mehr)",
     "wirkung": "klick",
     "wertProStufe": 10,
-    "grundKosten": 25,
-    "kostenFaktor": 2.0,
+    "grundKosten": 125,
+    "kostenFaktor": 1.25,
     "maxStufe": 10
   },
   {
@@ -20,9 +20,10 @@
     "name": "Sammler",
     "text": "+1 {w} pro Sekunde",
     "wirkung": "proSekunde",
+    "jeZeitalterFaktor": 9.3132257,
     "wertProStufe": 1.0,
-    "grundKosten": 15,
-    "kostenFaktor": 2.0,
+    "grundKosten": 75,
+    "kostenFaktor": 1.25,
     "maxStufe": 10
   },
   {
@@ -37,8 +38,8 @@
     "text": "+10 Schaden im Kampf",
     "wirkung": "schaden",
     "wertProStufe": 10,
-    "grundKosten": 30,
-    "kostenFaktor": 2.0,
+    "grundKosten": 150,
+    "kostenFaktor": 1.25,
     "maxStufe": 10,
     "jeZeitalterFaktor": 10
   },
@@ -54,8 +55,8 @@
     "text": "+50 Leben im Kampf",
     "wirkung": "leben",
     "wertProStufe": 50,
-    "grundKosten": 30,
-    "kostenFaktor": 2.0,
+    "grundKosten": 150,
+    "kostenFaktor": 1.25,
     "maxStufe": 10,
     "jeZeitalterFaktor": 10
   },
@@ -65,8 +66,8 @@
     "text": "+5 % Angriffstempo",
     "wirkung": "tempo",
     "wertProStufe": 0.05,
-    "grundKosten": 40,
-    "kostenFaktor": 2.0,
+    "grundKosten": 200,
+    "kostenFaktor": 1.25,
     "maxStufe": 10,
     "abZeitalter": 2
   },
@@ -76,8 +77,8 @@
     "text": "+2 % Chance auf kritischen Treffer",
     "wirkung": "krit",
     "wertProStufe": 0.02,
-    "grundKosten": 40,
-    "kostenFaktor": 2.0,
+    "grundKosten": 200,
+    "kostenFaktor": 1.25,
     "maxStufe": 10,
     "abZeitalter": 2
   },
@@ -87,8 +88,8 @@
     "text": "+1,5 % Chance zu blocken",
     "wirkung": "block",
     "wertProStufe": 0.015,
-    "grundKosten": 40,
-    "kostenFaktor": 2.0,
+    "grundKosten": 200,
+    "kostenFaktor": 1.25,
     "maxStufe": 10,
     "abZeitalter": 3
   },
@@ -98,8 +99,8 @@
     "text": "+0,5 % Leben pro Sekunde",
     "wirkung": "regeneration",
     "wertProStufe": 0.005,
-    "grundKosten": 40,
-    "kostenFaktor": 2.0,
+    "grundKosten": 200,
+    "kostenFaktor": 1.25,
     "maxStufe": 10,
     "abZeitalter": 3
   },
@@ -109,8 +110,8 @@
     "text": "+20 % Schaden bei kritischen Treffern",
     "wirkung": "kritSchaden",
     "wertProStufe": 0.2,
-    "grundKosten": 40,
-    "kostenFaktor": 2.0,
+    "grundKosten": 200,
+    "kostenFaktor": 1.25,
     "maxStufe": 10,
     "abZeitalter": 4
   },
@@ -120,8 +121,8 @@
     "text": "+10 % {w} von Gegnern",
     "wirkung": "beute",
     "wertProStufe": 0.1,
-    "grundKosten": 40,
-    "kostenFaktor": 2.0,
+    "grundKosten": 200,
+    "kostenFaktor": 1.25,
     "maxStufe": 10,
     "abZeitalter": 4
   },
@@ -131,8 +132,8 @@
     "text": "+1,5 % Chance auszuweichen",
     "wirkung": "ausweichen",
     "wertProStufe": 0.015,
-    "grundKosten": 40,
-    "kostenFaktor": 2.0,
+    "grundKosten": 200,
+    "kostenFaktor": 1.25,
     "maxStufe": 10,
     "abZeitalter": 5
   },
@@ -142,8 +143,8 @@
     "text": "+0,5 % Schaden heilt dich",
     "wirkung": "raub",
     "wertProStufe": 0.005,
-    "grundKosten": 40,
-    "kostenFaktor": 2.0,
+    "grundKosten": 200,
+    "kostenFaktor": 1.25,
     "maxStufe": 10,
     "abZeitalter": 6
   }

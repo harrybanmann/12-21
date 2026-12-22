@@ -8,8 +8,8 @@ const AUS = { x0: 480, x1: 7600, y0: -660, y1: 1780 }; // rechts viel Platz: Fer
 const FUSS = { x: 1000, y: 1713 };
 export const HELD_MASS = 0.056; // CSS-Pixel je lokaler Einheit (Held etwa 85 px groß)
 
-import { fernVon, fernAnim, fernBilderLaden } from "./fernwaffen.js?v=126";
-import { mech } from "./mech.js?v=126";
+import { fernVon, fernAnim, fernBilderLaden } from "./fernwaffen.js?v=127";
+import { mech } from "./mech.js?v=127";
 
 let meta = null;
 const teile = {};

@@ -1,7 +1,7 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=126";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=126";
+import { KNOTEN } from "./forschung.js?v=127";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=127";
 
 export const ZEITALTER_NAMEN = ["Steinzeit", "Tauschhandel", "Bronzezeit", "Lydien", "Rom", "Mittelalter", "Handel", "Kolonien", "Banken", "Industrie", "Fiat", "Bitcoin"];
 
@@ -11,7 +11,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=126"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=127"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => karte.clientWidth && (tafel.style.zoom = karte.clientWidth / 405)).observe(karte);
@@ -40,7 +40,7 @@ export function techSeite(fenster, api) {
     if (za === null) za = api.zeitalterNummer() - 1;
     const k = KNOTEN[wahl], st = fo.stufe(za, wahl), n = fo.kaufbar(za, wahl, MENGEN[menge]), p = fo.punkte();
     txt(q("#tpunkte"), p + (p === 1 ? " Forschungspunkt" : " Forschungspunkte"));
-    txt(q("#tstand"), ZEITALTER_NAMEN[za] + " " + fo.summe(za) + "/144");
+    txt(q("#tstand"), ZEITALTER_NAMEN[za] + " " + fo.summe(za) + "/" + 12 * KNOTEN.filter((k) => !k.ohne).length);
     reiter.forEach((b, i) => {
       b.setAttribute("aria-selected", i === za);
       b.classList.toggle("zu", !fo.offen(i));
@@ -60,7 +60,7 @@ export function techSeite(fenster, api) {
     }
     txt(q("#tname"), k.name + " " + st + "/12");
     txt(q("#tinfo"), k.ohne || "+" + k.prozent * st + " % " + k.text);
-    txt(q("#tkosten"), st >= 12 ? "Fertig" : n ? n + (n === 1 ? " Punkt" : " Punkte") : "Keine Punkte");
+    txt(q("#tkosten"), k.ohne ? "Gesperrt" : st >= 12 ? "Fertig" : n ? n + (n === 1 ? " Punkt" : " Punkte") : "Keine Punkte");
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
   }
   reiter.forEach((b, i) =>
@@ -74,13 +74,14 @@ export function techSeite(fenster, api) {
   knoten.forEach((b, i) => b.addEventListener("click", () => ((wahl = i), zeichnen())));
   mengen.forEach((b, i) => b.addEventListener("click", () => ((menge = i), zeichnen())));
   q("#forschen").addEventListener("click", () => {
+    if (KNOTEN[wahl].ohne) return api.meldung(KNOTEN[wahl].ohne);
     if (fo.stufe(za, wahl) >= 12) return api.meldung("Schon auf Stufe 12");
     const n = fo.forschen(za, wahl, MENGEN[menge]);
     if (!n) return api.meldung("Keine Punkte. Um 0:00 Uhr gibt es 2 neue");
     const k = KNOTEN[wahl];
     zeichnen();
     api.geaendert();
-    api.meldung(k.ohne || k.name + " +" + k.prozent * n + " %");
+    api.meldung(k.name + " +" + k.prozent * n + " %");
   });
   return zeichnen;
 }
@@ -239,6 +240,8 @@ export function miningSeite(fenster, api) {
   let wahl = 0, raum = null;
   const tasten = [...kinder(q("#mrechner")), ...kinder(q("#mstrom")), ...kinder(q("#mteile"))];
   function zeichnen() {
+    // Strompreise liegen oft unter 1, zahl() würde sie auf 0 runden.
+    const preisText = (x) => (x >= 100 ? zahl(x) : x.toLocaleString("de-DE", { maximumSignificantDigits: 3 }));
     const re = farm.rechnerListe(), strom = farm.energieListe(), z = kinder(q("#mzeile")).map((e) => e.lastElementChild);
     txt(z[0], api.btc(farm.btcProStunde()) + " ₿ / Std.");
     txt(z[1], "−" + zahl(farm.stromProStunde()) + " / Std.");
@@ -264,7 +267,7 @@ export function miningSeite(fenster, api) {
       b.classList.toggle("leer", !re[i].anzahl);
     });
     kinder(q("#mstrom")).forEach((b, i) => {
-      txt(b.lastElementChild, String(strom[i].preisJeWattStunde).replace(".", ",") + " / Wh");
+      txt(b.lastElementChild, preisText(strom[i].preisJeWattStunde) + " / Wh");
       b.classList.toggle("leer", i > farm.energieStufe());
       b.style.setProperty("--q", i === farm.energieStufe() ? "#10B981" : "#2A3346");
     });
@@ -453,7 +456,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=126"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=127"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span>Ebene <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div></div>' +

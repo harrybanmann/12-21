@@ -1,25 +1,26 @@
-import { zahl, btc, dauer } from "./format.js?v=126";
-import * as speicher from "./speicher.js?v=126";
-import { kampfSystem } from "./kampf.js?v=126";
-import { waffenSystem } from "./waffen.js?v=126";
-import { tierSystem } from "./tiere.js?v=126";
-import { dungeonSystem } from "./dungeons.js?v=126";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=126";
-import { bitcoinSystem } from "./bitcoin.js?v=126";
-import { techSystem } from "./tech.js?v=126";
-import { forschungSystem } from "./forschung.js?v=126";
-import { bauteilSystem } from "./bauteile.js?v=126";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=126";
-import { teileSystem } from "./teile.js?v=126";
-import * as grafik from "./grafik.js?v=126";
-import { haushaltSystem } from "./haushalt.js?v=126";
-import { farmSystem } from "./farm.js?v=126";
-import { reittierSystem } from "./reittiere.js?v=126";
-import { setSystem } from "./sets.js?v=126";
-import { permaSystem } from "./perma.js?v=126";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=126";
-import { G } from "./gemini.js?v=126";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=126";
+import { zahl, btc, dauer } from "./format.js?v=127";
+import * as speicher from "./speicher.js?v=127";
+import { kampfSystem } from "./kampf.js?v=127";
+import { waffenSystem } from "./waffen.js?v=127";
+import { tierSystem } from "./tiere.js?v=127";
+import { dungeonSystem } from "./dungeons.js?v=127";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=127";
+import { bitcoinSystem } from "./bitcoin.js?v=127";
+import { techSystem } from "./tech.js?v=127";
+import { forschungSystem } from "./forschung.js?v=127";
+import { geldDaten, geldUmstellen } from "./geld.js?v=127";
+import { bauteilSystem } from "./bauteile.js?v=127";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=127";
+import { teileSystem } from "./teile.js?v=127";
+import * as grafik from "./grafik.js?v=127";
+import { haushaltSystem } from "./haushalt.js?v=127";
+import { farmSystem } from "./farm.js?v=127";
+import { reittierSystem } from "./reittiere.js?v=127";
+import { setSystem } from "./sets.js?v=127";
+import { permaSystem } from "./perma.js?v=127";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=127";
+import { G } from "./gemini.js?v=127";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=127";
 
 const $ = (id) => document.getElementById(id);
 
@@ -128,14 +129,13 @@ const upgradeText = (u) =>
     : u.text.replace("{w}", waehrung().name);
 const stufe = (u) => seite().upgrades[u.id] || 0;
 // Harry 17.11.2026: Jedes Zeitalter erweitert die Upgrades um 100 Stufen (1. bis 100, 2. bis 200 …), die alten Stufen bleiben.
-// Die Kosten beginnen mit jedem Zeitalter wieder von vorn (neue Währung), jede Stufe zählt mit dem Wert ihres Zeitalters.
-const capOf = (u) => (u.zeitalter ? u.maxStufe : u.maxStufe * Math.max(1, zeitalter().nummer - (u.abZeitalter || 1) + 1));
+// Jede Stufe zählt mit dem Wert ihres Zeitalters.
+// Harry 4.12.2026: alle Upgrades gehen bis 10 × Zeitalter, auch später dazugekommene.
+const capOf = (u) => (u.zeitalter ? u.maxStufe : u.maxStufe * zeitalter().nummer);
 const bandVon = (u, st) => (u.zeitalter ? 0 : Math.floor(st / u.maxStufe));
-// Fehlerliste BAL-006 (Harry 3.12.2026): Die Kosten fielen bei jedem 10er-Schritt auf den Grundpreis zurück.
-// Jetzt läuft die Kurve durch: Stufen aus früheren Zeitaltern kosten weniger, das aktuelle Zeitalter bleibt wie bisher.
-const bandStart = (u) => (u.zeitalter ? 0 : Math.max(0, zeitalter().nummer - (u.abZeitalter || 1)) * u.maxStufe);
+// Harry 4.12.2026: jede Stufe kostet ×1,25 der vorigen, ohne Rückfall beim Zeitalter-Wechsel. Die Beute wächst mit (js/geld.js).
 const kosten = (u) =>
-  Math.ceil(u.grundKosten * Math.pow(u.kostenFaktor, stufe(u) - bandStart(u)) * (1 - Math.min(0.6, tech ? tech.wert("rabatt") : 0)));
+  Math.ceil(u.grundKosten * Math.pow(u.kostenFaktor, stufe(u)) * (1 - Math.min(0.6, tech ? tech.wert("rabatt") : 0)));
 const guthaben = () => seite().waehrungen[waehrung().id] || 0;
 // Kurs der Zeitalter-Währung in ₿: wird BTC mehr wert, gibt es weniger ₿ pro Einheit.
 // Fehlerliste BAL-007 (Harry 3.12.2026): spät gab es zu schnell Millionen BTC. Je mehr der 21 Mio. schon verteilt sind,
@@ -2340,6 +2340,7 @@ function importieren(text) {
   if (!confirm("Den jetzigen Spielstand durch den importierten ersetzen?")) return;
   speicher.sichern(stand); // alter Stand bleibt als Sicherung im Browser
   stand = ergebnis.stand;
+  upgradeBaenderUebernehmen();
   letzterTick = Date.now(); // Import zählt nicht als Offline-Zeit
   kampf.neuStarten();
   sichern();
@@ -2679,7 +2680,7 @@ function testSicherung() {
   const sicher = {};
   for (const [name, s] of Object.entries(stand.seiten)) {
     if (!s) continue;
-    sicher[name] = { w: { ...s.waehrungen }, fp: s.faehigkeiten.punkte, btc: s.btc.menge, schluessel: s.dungeons.schluessel, traenke: s.traenke, kauf: structuredClone({ farm: s.farm, trading: s.trading, haushalt: s.haushalt }) };
+    sicher[name] = { geldV: s.geldV, w: { ...s.waehrungen }, fp: s.faehigkeiten.punkte, btc: s.btc.menge, schluessel: s.dungeons.schluessel, traenke: s.traenke, kauf: structuredClone({ farm: s.farm, trading: s.trading, haushalt: s.haushalt }) };
   }
   sicher.forschung = forschung.punkte();
   sicher.mech = structuredClone(stand.gemeinsam.mech);
@@ -2716,6 +2717,7 @@ function testSchalten(an) {
         for (const [name, s] of Object.entries(stand.seiten)) {
           const alt = s && sicher[name];
           if (!alt) continue;
+          geldUmstellen(Object.assign(alt, { zeitalter: s.zeitalter, waehrungen: alt.w, ...alt.kauf }), daten.zeitalter);
           s.waehrungen = { ...alt.w };
           s.faehigkeiten.punkte = alt.fp;
           s.btc.menge = alt.btc;
@@ -3092,6 +3094,7 @@ function knoepfeVerbinden() {
 function upgradeBaenderUebernehmen() {
   for (const seiteStand of Object.values(stand.seiten)) {
     if (!seiteStand || !seiteStand.upgrades) continue;
+    geldUmstellen(seiteStand, daten.zeitalter);
     // Händler-Stufen: ebenfalls nur noch 10 je Zeitalter, alte Stufen zählen durch 10.
     const hb = seiteStand.btc && seiteStand.btc.upgrades;
     if (hb && !hb._v10) {
@@ -3122,14 +3125,14 @@ function upgradeBaenderUebernehmen() {
 
 async function start() {
   try {
-    daten = await datenLaden();
+    daten = geldDaten(await datenLaden());
   } catch (fehler) {
     $("lade-fehler").textContent = "Das Spiel konnte nicht geladen werden: " + fehler.message;
     $("lade-fehler").hidden = false;
     return;
   }
   try {
-    await held2Laden("126");
+    await held2Laden("127");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
@@ -3194,7 +3197,7 @@ async function start() {
   teile = teileSystem({ daten: () => daten, stand: () => stand });
   tech.wert = (id) => techWert(id) + forschung.wert(id) + perma.wert(id) + teile.bonus(id);
   haushalt = haushaltSystem({
-    daten: () => daten.haushalt,
+    daten: () => daten.haushaltIn(zeitalter().nummer),
     seite,
     zeitalterId: () => zeitalter().id,
     tech: (id) => tech.wert(id),
@@ -3205,7 +3208,7 @@ async function start() {
     offen: frei,
   });
   farm = farmSystem({
-    daten: () => daten.farm,
+    daten: () => daten.farmIn(zeitalter().nummer),
     seite,
     zeitalterNummer: () => zeitalter().nummer,
     tech: (id) => tech.wert(id),

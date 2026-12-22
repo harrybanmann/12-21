@@ -36,6 +36,12 @@ assert.equal(pruefen(geladen), null);
 assert.deepEqual(geladen.gemeinsam.forschung, alt.gemeinsam.forschung);
 assert.deepEqual(forschungPruefen({ punkte: -3, za: 99, stufen: [[50, "x"]] }).stufen[0].slice(0, 2), [12, 0]);
 
+// Gesperrter Bunker: nichts kaufbar, alte Punkte kommen genau einmal zurück.
+const bunker = KNOTEN.findIndex((k) => k.ohne), zeile = Array(12).fill(12);
+const zurueck = forschungPruefen({ punkte: 1, za: 1, stufen: [zeile] });
+assert.deepEqual([zurueck.punkte, zurueck.stufen[0][bunker], forschungPruefen(zurueck).punkte], [13, 0, 13]);
+assert.equal(forschungSystem({ stand: () => zurueck }).kaufbar(0, bunker, 1), 0);
+
 // Jeder Knoten ist von Angriff aus erreichbar.
 const erreicht = new Set([0]);
 for (let i = 0; i < 12; i++) KNOTEN.forEach((k, n) => k.vor.some((v) => erreicht.has(v)) && erreicht.add(n));

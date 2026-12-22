@@ -1,5 +1,5 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=126";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=126";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=127";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=127";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -19,7 +19,8 @@ export function neueSeite(startZeitalter) {
   return {
     zeitalter: startZeitalter,
     waehrungen: {},
-    upgrades: {},
+    geldV: 2, // Geld je Zeitalter schon umgestellt (js/geld.js)
+    upgrades: { _baender: 2 },
     gesamtVerdient: 0,
     level: 1,
     xp: 0,
@@ -34,7 +35,7 @@ export function neueSeite(startZeitalter) {
     farm: { rechner: {}, teile: {}, letzter: 0 },
     btcMarkt: { faktor: 1, crashBis: 0, vorCrash: 1, letzter: 0 },
     haushalt: { schulden: 0, firma: 0, letzter: 0 },
-    btc: { menge: 0, kasse: 0, upgrades: {}, letzterRueckfluss: 0 },
+    btc: { menge: 0, kasse: 0, upgrades: { _v10: 1 }, letzterRueckfluss: 0 },
     faehigkeiten: { punkte: 0, sammlung: [], ausgeruestet: [] },
     dungeons: { schluessel: 0, stufe: {} },
     sets: { sammlung: [], an: Object.fromEntries(SET_TEILE.map((k) => [k, null])) },

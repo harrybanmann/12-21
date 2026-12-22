@@ -28,7 +28,7 @@ export const heilStufe = (zeitreisen, befreit) => {
 // Tageszeit nach Kampfstufe: Morgen bis 24, Tag bis 49, Abend bis 74, dann Nacht; Boss hat eigenen Himmel.
 export const tagesZeit = (stufe, boss) => (boss ? 4 : stufe < 25 ? 0 : stufe < 50 ? 1 : stufe < 75 ? 2 : 3);
 
-// z = kampf.zustand(); o: za, zeitreisen, befreit, tempo (Schläge je Sekunde), schaden (am Helden), verdeckt
+// z = kampf.zustand(); o: za, evo, zeitreisen, befreit, tempo (Schläge je Sekunde), schaden (am Helden), verdeckt
 export function buehneZeigen(z, o) {
   const b = B();
   if (!b) return;
@@ -51,6 +51,7 @@ export function buehneZeigen(z, o) {
   }
   b.stand({
     za: o.za,
+    evo: o.evo,
     heil: heilStufe(o.zeitreisen, o.befreit),
     zeit: tagesZeit(z.stufe, z.boss),
     turm: !!z.kosmos,

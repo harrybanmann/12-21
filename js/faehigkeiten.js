@@ -175,18 +175,18 @@ export function faehigkeitenSystem(api) {
         const e = finde(key);
         const v = e ? vorlage(e.id) : null;
         if (!e || !v || v.art === "flaeche") continue; // Passive lösen nicht aus
-        uhren[key] = (uhren[key] || 0) + sekunden;
+        uhren[key] = (uhren[key] || 0) + sekunden * (api.takt ? api.takt(v.art) : 1);
         if (uhren[key] < v.abklingen) continue;
         uhren[key] = 0;
         const k = staerke(e);
         if (v.art === "schaden") kampf.treffen(api.grundSchaden() * v.wert * k, v.id);
         else if (v.art === "heilung") kampf.heilen(v.wert * k, "heilung", v.id);
         else if (v.art === "staerke") {
-          staerkeBis = zeit + v.dauer;
+          staerkeBis = zeit + v.dauer * (api.dauer ? api.dauer() : 1);
           staerkeWert = v.wert * k;
           kampf.zeigen("staerke", v.id);
         } else if (v.art === "schutz") {
-          schutzBis = zeit + v.dauer;
+          schutzBis = zeit + v.dauer * (api.dauer ? api.dauer() : 1);
           schutzWert = Math.min(0.9, v.wert * k);
           kampf.zeigen("schutz");
         }

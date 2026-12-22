@@ -8,7 +8,8 @@ import { faehigkeitenSystem } from "./faehigkeiten.js?v=126";
 import { bitcoinSystem } from "./bitcoin.js?v=126";
 import { techSystem } from "./tech.js?v=126";
 import { forschungSystem } from "./forschung.js?v=126";
-import { techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=126";
+import { bauteilSystem } from "./bauteile.js?v=126";
+import { mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=126";
 import { teileSystem } from "./teile.js?v=126";
 import * as grafik from "./grafik.js?v=126";
 import { haushaltSystem } from "./haushalt.js?v=126";
@@ -219,13 +220,15 @@ const proSekunde = () => summe("proSekunde") * (1 + tech.wert("produktion"));
 const fruehAnteil = () => (13 - Math.min(12, Math.max(1, zeitalter().nummer))) / 12;
 const tempoFaktor = () => 1 + (perma ? perma.wert("zeitalterTempo") * fruehAnteil() : 0);
 const fruehFaktor = () => 1 + (perma ? perma.wert("fruehStaerke") * fruehAnteil() : 0);
+// Reaktor-Kern, Evo und Feuerleit-Chip (der Artefakt-Mech verfehlt 17 % der Schüsse, der Chip senkt das; hier als mehr Schaden).
+const mechSchaden = () => (1 + bauteile.anteil(0)) * bauteile.evoFaktor() * ((1 - 0.17 * Math.max(0, 1 - bauteile.anteil(5))) / 0.83);
 function schaden() {
   const b = waffen.bonus();
   const tb = tiere.bonus();
   const grund = daten.einstellungen.kampf.grundSchaden + summe("schaden") + b.schaden + tb.schaden;
   // Fernkampf-Ast (3.12.2026): Feuer- und Gift-Munition machen jeden Schuss stärker.
   const element = 1 + tech.wert("feuer") + tech.wert("gift");
-  return grund * (1 + tb.schadenProzent) * (1 + b.schmuckSet) * (1 + tech.wert("schaden")) * (1 + setBonus().schaden) * fruehFaktor() * element;
+  return grund * (1 + tb.schadenProzent) * (1 + b.schmuckSet) * (1 + tech.wert("schaden")) * (1 + setBonus().schaden) * fruehFaktor() * element * mechSchaden();
 }
 function setBonus() {
   if (!sets || !frei("dungeons")) return { schaden: 0, leben: 0, setTeile: 0, setBonus: 0, extra: {}, zaehler: {}, stufen: {}, dominant: null };
@@ -256,10 +259,11 @@ function kampfWerte() {
     kombi: false,
     hand: b.hand,
     block: wert("block"),
-    krit: (wert("krit") + tech.wert("fernKrit")) * (1 + tech.wert("kritFaktor")),
+    muni: bauteile.munition().werte,
+    krit: Math.min(0.75, (wert("krit") + tech.wert("fernKrit") + bauteile.anteil(1) + (bauteile.munition().werte.krit || 0)) * (1 + tech.wert("kritFaktor"))),
     raub: wert("raub"),
-    ausweichen: wert("ausweichen"),
-    tempo: wert("tempo") + tech.wert("feuerrate"),
+    ausweichen: Math.min(0.75, wert("ausweichen") + bauteile.anteil(11)),
+    tempo: wert("tempo") + tech.wert("feuerrate") + bauteile.anteil(4),
     // Munitionskiste und Fernkampf-Ast (Fehlerliste BAL-003/BAL-011, Harry 3.12.2026)
     magazin: Math.max(1, Math.round((daten.einstellungen.kampf.munition || { schuss: 1e9 }).schuss + tech.wert("magazin"))),
     nachladen: ((daten.einstellungen.kampf.munition || { nachladenSek: 0 }).nachladenSek || 0) * (1 - Math.min(0.6, tech.wert("nachladen"))),
@@ -268,8 +272,8 @@ function kampfWerte() {
     abpraller: Math.min(1, tech.wert("abpraller")),
     explosiv: tech.wert("explosiv"),
     kaelte: Math.min(0.4, tech.wert("kaelte")),
-    kritSchaden: summe("kritSchaden") + setExtra("kritSchaden"),
-    regeneration: summe("regeneration") + setExtra("regeneration") + reittierBonus("heilung"),
+    kritSchaden: summe("kritSchaden") + setExtra("kritSchaden") + bauteile.anteil(10),
+    regeneration: summe("regeneration") + setExtra("regeneration") + reittierBonus("heilung") + bauteile.anteil(6),
     zweihandReichweite: daten.waffen.zweihandReichweite,
     zweihandNebenschaden: daten.waffen.zweihandNebenschaden,
   };
@@ -281,7 +285,7 @@ function maxLeben() {
   const tb = tiere.bonus();
   const b = waffen.bonus();
   const grund = daten.einstellungen.kampf.grundLeben + summe("leben") + b.leben + tb.leben;
-  return grund * (1 + tb.lebenProzent) * (1 + b.lebenProzent) * (1 + b.schmuckSet) * (1 + tech.wert("leben")) * (1 + setBonus().leben) * fruehFaktor();
+  return grund * (1 + tb.lebenProzent) * (1 + b.lebenProzent) * (1 + b.schmuckSet) * (1 + tech.wert("leben")) * (1 + setBonus().leben) * fruehFaktor() * (1 + bauteile.anteil(2));
 }
 const gegnerDaten = () => daten.gegner[zeitalter().id];
 const xpBedarf = (level) =>
@@ -489,6 +493,8 @@ function anzeigeAktualisieren() {
     if (knopf) knopf.classList.toggle("matt", stufe(u) >= capOf(u) || guthaben() < kosten(u));
   }
   kampfZeichnen();
+  abzeichenZeichnen();
+  if (!$("mech-fenster").hidden) mechZeichnen();
   ambossZeichnen();
   zieleKnopfZeichnen();
   if (!$("tiere-fenster").hidden) brutZeichnen();
@@ -579,7 +585,7 @@ let mechBild = "", mechBildFuer = 0, buehneFenster = null;
 function mechBildHolen() {
   const b = buehneFenster;
   if (!b || !b.BUEHNE) return;
-  const nr = zeitalter().nummer;
+  const nr = bauteile.evo();
   if (mechBildFuer === nr || !b.BUEHNE.fertig(nr)) return;
   const c = document.createElement("canvas");
   c.width = 163;
@@ -588,6 +594,7 @@ function mechBildHolen() {
   mechBildFuer = nr;
   mechBild = `url(${c.toDataURL()})`;
   spielerBildSetzen();
+  leisteZeichnen();
 }
 
 function kampfZeichnen() {
@@ -621,6 +628,7 @@ function kampfZeichnen() {
   // Welt, Mech, Gegner und Bosse zeichnet die Bühne (buehne/index.html, Artefakt-Stand 22.12.2026).
   buehneZeigen(z, {
     za: zeitalter().nummer,
+    evo: bauteile.evo(),
     zeitreisen: zeitreisen(),
     befreit: !!s.endbossBesiegt,
     tempo: (1 + angriffsTempo()) / daten.einstellungen.kampf.sekundenProSchlag,
@@ -956,6 +964,7 @@ const GRUPPEN = [
     id: "held",
     name: "Mech",
     reiter: [
+      ["mech-fenster", "Mech", () => mechZeichnen()],
       ["waffen-fenster", "Lager", () => waffenZeichnen()],
       ["upgrades-fenster", "Upgrades", () => (($("faehigkeit-ergebnis").textContent = ""), upgradesZeichnen())],
       ["tiere-fenster", "Haustiere", () => tiereZeichnen(), "tiere"],
@@ -1100,13 +1109,28 @@ function leisteZeichnen() {
     const knopf = el("button", "rund" + (an ? " an" : ""));
     knopf.type = "button";
     knopf.dataset.id = g.id;
-    if (g.id === "fortschritt" && frei("tech")) knopf.dataset.n = forschung.punkte() > 99 ? "99+" : forschung.punkte() || "";
     const rund = el("span", "rund-symbol");
-    if (LEISTE_BILD[g.id]) rund.style.setProperty("--bild", G("untere-leiste/" + LEISTE_BILD[g.id]));
+    if (g.id === "held" && mechBild) rund.style.setProperty("--bild", mechBild);
+    else if (LEISTE_BILD[g.id]) rund.style.setProperty("--bild", G("untere-leiste/" + LEISTE_BILD[g.id]));
     else rund.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${NAV_SVG[g.id] || ""}</svg>`;
     knopf.append(rund, el("span", "rund-name", g.name));
     knopf.addEventListener("click", () => (an ? seiteSchliessen() : seiteOeffnen(g.id, g.id === "kampf" ? (kampf.istKosmos() ? "kosmos-buehne" : "arena") : undefined)));
     leiste.append(knopf);
+  }
+  abzeichenZeichnen();
+}
+// Rote Zahlen wie im Artefakt: was man gerade ausbauen, erforschen oder mergen kann.
+function abzeichenZeichnen() {
+  const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.mergbar(t.id)).length;
+  const n = {
+    held: bauteile.baubar(),
+    fortschritt: frei("tech") ? forschung.punkte() : 0,
+    geld: (frei("firma") && !haushalt.firmaVoll() && guthaben() >= haushalt.firmaKosten() ? 1 : 0) + (frei("bitcoin") ? bereit("mining") : 0),
+    zeitreise: bereit("zeit"),
+  };
+  for (const b of $("leiste").children) {
+    const t = n[b.dataset.id] > 99 ? "99+" : String(n[b.dataset.id] || "");
+    if (b.dataset.n !== t) b.dataset.n = t;
   }
 }
 
@@ -1884,7 +1908,7 @@ function btcZeichnen() {
 
 // ---------- Tech-Baum (Aussehen aus dem Artefakt, js/artefakt-ui.js) ----------
 
-let techZeichnen, haushaltZeichnen, tradingZeichnen, miningZeichnen, zeitreiseZeichnen;
+let bauteile, mechZeichnen, techZeichnen, haushaltZeichnen, tradingZeichnen, miningZeichnen, zeitreiseZeichnen;
 
 // Lage der Kreise im Baum-Bild (1536 × 2752 Pixel), automatisch aus dem Bild gemessen.
 const BAUM_B = 1536, BAUM_H = 2752;
@@ -3113,6 +3137,7 @@ async function start() {
   const altErsetzt = speicher.altWurdeGesichert();
   upgradeBaenderUebernehmen();
   letzterTick = stand.zuletztGespeichert; // so rechnet der erste Tick die Offline-Zeit aus
+  bauteile = bauteilSystem({ stand: () => stand.gemeinsam.mech, guthaben, bezahlen, rabatt: () => tech.wert("rabatt") });
   kampf = kampfSystem({
     seite,
     seitenName: () => stand.aktiveSeite,
@@ -3127,7 +3152,7 @@ async function start() {
     kampfWerte,
     wellen: () => daten.einstellungen.kampf.wellen,
     gutschreiben: (m) => gutschreiben(m * (1 + tech.wert("beute") + summe("beute")) * tempoFaktor() * (1 + setExtra("geld"))),
-    schutz: () => 1 - Math.min(0.9, setExtra("schutz")),
+    schutz: () => (1 - Math.min(0.9, setExtra("schutz"))) * (1 - bauteile.anteil(3)),
     bossRegeln: () => daten.einstellungen.kampf.boss,
     ueberspringen: () => daten.einstellungen.kampf.ueberspringen,
     bossSchaden: () => (perma ? perma.wert("bossSchaden") : 0),
@@ -3191,7 +3216,7 @@ async function start() {
   });
   // Seiten aus dem Artefakt (Harry 22.12.2026): zeichnen nur, gerechnet wird in den Systemen oben.
   const seitenApi = {
-    forschung, haushalt, farm, teile, zahl, btc, guthaben, frei, zeitreisen, zeitreiseFrei,
+    bauteile, forschung, haushalt, farm, teile, zahl, btc, guthaben, frei, zeitreisen, zeitreiseFrei,
     abZeitalter: (name) => daten.einstellungen.freischalten[name].zeitalter,
     zeitalterNummer: () => zeitalter().nummer,
     stand: () => seite().haushalt,
@@ -3206,6 +3231,14 @@ async function start() {
       sichern();
     },
   };
+  mechZeichnen = mechSeite($("mech-fenster"), {
+    ...seitenApi,
+    malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(bauteile.evo()) && buehneFenster.MECHBILD(c),
+    werte: () => {
+      const w = kampfWerte(), prosek = (schaden() * (1 + angriffsTempo()) * (1 + w.krit * (1 + w.kritSchaden))) / daten.einstellungen.kampf.sekundenProSchlag;
+      return { dps: prosek, kraft: staerke(), leben: maxLeben(), krit: w.krit, kritSchaden: 2 + w.kritSchaden, tempo: 1 + angriffsTempo(), reparatur: w.regeneration, ablenkung: w.ausweichen, ruestung: bauteile.anteil(3) };
+    },
+  });
   techZeichnen = techSeite($("tech-fenster"), seitenApi);
   haushaltZeichnen = haushaltSeite($("haushalt-fenster"), seitenApi);
   tradingZeichnen = tradingSeite($("trading-fenster"), seitenApi);
@@ -3278,6 +3311,9 @@ async function start() {
     seitenName: () => stand.aktiveSeite,
     level: () => seite().level,
     grundSchaden: schaden,
+    // Mech: Kühl-System kürzt die Abklingzeit, Getriebe gibt Schadens-Fähigkeiten (Raketen) mehr Takt, Energie-Magazin verlängert die Wirkung.
+    takt: (art) => (1 + (art === "schaden" ? bauteile.anteil(7) : 0)) / (1 + bauteile.anteil(9)),
+    dauer: () => 1 + bauteile.anteil(8),
     zeitalterNummer: () => zeitalter().nummer,
     sterneOffen: () => frei("sterne"),
   });

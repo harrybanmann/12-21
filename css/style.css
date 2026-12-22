@@ -1307,7 +1307,7 @@ body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: ce
 #ausruestung-bereich { border: 0; padding: 0 0 8px; }
 #amboss-reihe { display: none; }
 #leiste.mergbar [data-id="held"] { position: relative; }
-#leiste.mergbar [data-id="held"]::after { content: ""; position: absolute; top: 3px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: #e8475a; border: 2px solid var(--umriss); }
+#leiste.mergbar [data-id="held"][data-n=""]::after { content: ""; position: absolute; top: 3px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: #e8475a; border: 2px solid var(--umriss); }
 
 /* Seiten aus dem Artefakt (js/artefakt-ui.js) füllen das Fenster ohne eigenen Rand. */
 .fenster.seite .karte.artefakt { display: block; padding: 0; background: #0f131a; }
@@ -1341,9 +1341,12 @@ html body #kopf #zaehler-btc { display: none; }
 html body #kopf #menue-knopf { width: 40px; height: 40px; flex: none; background: none; color: var(--a-gold); display: grid; place-items: center; }
 html body #kopf #menue-knopf .ico { display: block; width: 24px; height: 24px; }
 /* Kampf-Anzeige */
+html body #boss-text { color: #f8fafc; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 html body #stufe-text { font: 700 15px/18px Rajdhani, Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; padding: 3px 12px; border: 1px solid #3a475e; border-radius: 8px; background: linear-gradient(#171e2aee, #0f141ddd); color: #f8fafc; }
 html body #aufstieg-balken { border: 1px solid #2b364a; background: #070a0e; border-radius: 4px; }
 html body #aufstieg-fuellung { background: linear-gradient(#fff5, #0000 50%), linear-gradient(90deg, #b45309, #f5b942); }
+html body #energie-chip::before { content: "⚡"; margin-right: 4px; }
+html body #energie-chip { min-width: 0; padding: 0 9px; border-image: none; }
 html body #energie-chip, html body #test-knopf { background: var(--a-tafel); border: 1px solid var(--a-rand); border-radius: 9px; box-shadow: var(--a-kante); font: 700 12px/1 Inter, sans-serif; }
 html body #test-knopf.an { background: #7f1d1d; border-color: #ef4444; }
 html body #boss-leben { padding: 4px 8px 6px; background: var(--a-tafel); border: 1px solid #7a2a2a; border-radius: 9px; box-shadow: var(--a-kante); }
@@ -1363,4 +1366,7 @@ html body .rund.an { background: repeating-linear-gradient(90deg, #ffffff0a 0 1p
 html body .rund.an .rund-symbol { filter: drop-shadow(0 0 4px #f5b942b0); }
 html body .rund.an .rund-name { color: var(--a-gold); }
 .rund[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; left: calc(50% + 9px); top: 1px; min-width: 17px; height: 16px; padding: 0 4px; border-radius: 8px; background: linear-gradient(#ff6b5e, #c62828); border: 1px solid #ffb4a8; font: 700 11px/14px Inter, sans-serif; color: #fff; text-align: center; }
-#leiste.mergbar [data-id="held"]::after { width: 13px; height: 13px; }
+#leiste.mergbar [data-id="held"][data-n=""]::after { width: 13px; height: 13px; }
+@media (display-mode: standalone) {
+  html body #kopf { height: calc(80px + env(safe-area-inset-top)); padding-top: calc(env(safe-area-inset-top) + 34px); }
+}

@@ -931,13 +931,13 @@ function kommt(g,za){
  figur({za,s,x:CW+60+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:s===2?(pl?rnd(1480,1600):rnd(1200,1330)):1150+pl*225+rnd(-15,15),pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0},g);
  FOES.sort((a,b)=>a.y-b.y)}
 window.BUEHNE={
- // o: za, heil (1-5), zeit (0-4), turm, boss, gegner, leben (0-1), tempo, laden, faehrt
+ // o: za, evo, heil (1-5), zeit (0-4), turm, boss, gegner, leben (0-1), tempo, laden, faehrt
  stand(o){
   const da=new Set(o.gegner);
   for(const[g,f]of GF){if(g.leben<=0){f._hp=0;GF.delete(g)}else if(!da.has(g)){FOES=FOES.filter(x=>x!==f);GF.delete(g)}else f._hp=f.mx*Math.max(.001,g.leben/g.maxLeben)}
   // Der Boss darf zu Ende explodieren, bevor die Welt wechselt
-  if(FOES.some(f=>f.boss&&f.hp<=0)&&o.za+'|'+o.boss!==SK_)return;
-  const k=o.za+'|'+o.boss;if(k!==SK_){const evo='evo'+o.za;if(EVO!==evo||!SK_){ladeEvo(evo);setMech(evo)}SK_=k;FOES=[];BS=[];BR=[];GF.clear()}
+  if(FOES.some(f=>f.boss&&f.hp<=0)&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;if(EVO!==evo){ladeEvo(evo);setMech(evo)}
+  const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;FOES=[];BS=[];BR=[];GF.clear()}
   window.ZA=o.za;window.BOSSZ=o.boss?o.za:0;SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
   window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;if(!TOD)MHP=Math.max(.01,o.leben);
   if(o.faehrt!==drive)setDrive(o.faehrt);

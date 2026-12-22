@@ -1,4 +1,5 @@
 import { neueForschung, forschungPruefen } from "./forschung.js?v=126";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=126";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -53,6 +54,7 @@ export function neuerStand(startZeitalter) {
       figur: { name: "", gesicht: 0, aussehen: {} },
       tech: { punkte: 0, stufen: {}, laeuft: {} },
       forschung: neueForschung(),
+      mech: neuerMech(),
       perma: { punkte: 0, stufen: {}, neustarts: 0 },
       energie: { wert: 0, letzter: Date.now() },
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
@@ -259,6 +261,7 @@ export function pruefen(stand) {
   }
   stand.gemeinsam.tech = tech;
   stand.gemeinsam.forschung = forschungPruefen(stand.gemeinsam.forschung);
+  stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) if (seite) delete seite.tech;
   if (!Number.isFinite(stand.zuletztGespeichert)) stand.zuletztGespeichert = Date.now();
   const fig = stand.gemeinsam.figur || {};

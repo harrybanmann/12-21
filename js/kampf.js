@@ -354,6 +354,8 @@ export function kampfSystem(api) {
     if (!ziel) return 0;
     const vorher = Math.max(0, ziel.leben);
     ziel.leben -= menge;
+    const m = api.kampfWerte().muni;
+    if (m && m.hinrichten && !ziel.boss && !ziel.zwischen && ziel.leben < ziel.maxLeben * m.hinrichten) ziel.leben = 0;
     if (wie) merken({ art: wie, i: gegner.indexOf(ziel), was });
     if (ziel.leben <= 0) besiegt(ziel);
     // Balancing Testlauf 2 (3.12.2026): Überschuss-Schaden geht auf den nächsten Gegner über (Horde), nicht bei Bossen.
@@ -372,15 +374,25 @@ export function kampfSystem(api) {
     const ziele = art === "nah" && w.hand === "zweihand" ? lebende().filter((g) => g.x - heldX <= w.zweihandReichweite) : [naechster()];
     const krit = Math.random() < w.krit;
     if (bossKampf && api.bossSchaden) faktor *= 1 + api.bossSchaden(); // Perma-Baum: Bossjäger
+    // Munition der Mech-Evo (js/bauteile.js)
+    const m = w.muni || {};
+    const erster = ziele[0];
+    if (erster && (erster.boss || erster.zwischen)) faktor *= 1 + (m.riesen || 0);
     let gemacht = 0;
     ziele.forEach((ziel, n) => {
       // Der Zweihänder trifft die weiteren Gegner nur mit einem Teil des Schadens.
       const anteil = n === 0 ? 1 : w.zweihandNebenschaden;
-      gemacht += treffen(api.schaden() * faktor * anteil * (krit ? 2 + (w.kritSchaden || 0) : 1), n === 0 ? (art === "nah" ? "schlag" : "schuss") : "mitSchlag", ziel, krit ? "krit" : "");
+      gemacht += treffen(api.schaden() * faktor * anteil * (1 + (m.ziel || 0)) * (krit ? 2 + (w.kritSchaden || 0) : 1), n === 0 ? (art === "nah" ? "schlag" : "schuss") : "mitSchlag", ziel, krit ? "krit" : "");
     });
     // Fernkampf-Ast (3.12.2026): Durchschlag, Abpraller, Mehrfachschuss und Explosiv.
     const kf = krit ? 2 + (w.kritSchaden || 0) : 1;
     const andere = () => lebende().filter((g) => !ziele.includes(g)).sort((a, b) => a.x - b.x);
+    if (erster && erster.leben > 0) {
+      if (m.stoss && !erster.boss && !erster.zwischen) erster.x += m.stoss;
+      if (m.brand && Math.random() < m.brand) erster.brand = { rest: 3, jeSekunde: (api.schaden() * faktor) / 3 };
+    }
+    if (m.doppelt && Math.random() < m.doppelt && naechster()) gemacht += treffen(api.schaden() * faktor * kf, "mitSchlag", naechster(), "mehrfach");
+    if (m.weitere) for (const g of andere().slice(0, m.weitere)) gemacht += treffen(api.schaden() * faktor * m.anteil * kf, "mitSchlag", g, "durchschlag");
     if (w.durchschlag > 0 && andere()[0]) gemacht += treffen(api.schaden() * faktor * w.durchschlag * kf, "mitSchlag", andere()[0], "durchschlag");
     if (w.abpraller > 0 && Math.random() < w.abpraller) {
       const rest = andere();
@@ -463,9 +475,14 @@ export function kampfSystem(api) {
           ? l.fernHalt + l.fernAbstand * ferneReihe.indexOf(g)
           : heldX + (g.boss || g.zwischen ? (fern ? Math.max(g.halt, reichweite(g)) : g.halt) : (fern ? l.nahReichweite : l.nahHalt) + l.nahAbstand * platz + versatz);
       g.laeuft = (fern || !g.steht) && g.x > halt + 1e-6;
-      if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt);
+      if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt * (1 - ((w.muni || {}).frost || 0)));
     }
     if (bossKampf && gegner[0] && gegner[0].leben > 0) bossZug(dt);
+    for (const g of lebende())
+      if (g.brand && g.brand.rest > 0) {
+        g.brand.rest -= dt;
+        treffen(g.brand.jeSekunde * dt, "", g);
+      }
     const schild = () => (kampfZeit < bossSchildBis ? 0.5 : 1);
     // Kämpfer-Tier greift alle paar Sekunden selbst an (mehr Sterne = mehr Schaden).
     const tier = api.tierAngriff();
@@ -521,7 +538,7 @@ export function kampfSystem(api) {
     const vorne = lebende().sort((a, b) => a.x - b.x).slice(0, angreiferMax);
     for (const g of vorne) {
       if (g.laeuft || g.x > 1.02) continue; // noch unterwegs oder außerhalb des Bildes
-      g.uhr += dt * (1 - (w.kaelte || 0)); // Kälte-Munition: Gegner schlagen langsamer
+      g.uhr += dt * (1 - Math.max(w.kaelte || 0, (w.muni || {}).frost || 0)); // Kälte-Munition: Gegner schlagen langsamer
       if (g.uhr < schlag) continue;
       g.uhr -= schlag;
       g.schlaege = (g.schlaege || 0) + 1; // für die Bewegung: Treffer wechseln zwischen vorderer und hinterer Kralle

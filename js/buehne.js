@@ -1,0 +1,64 @@
+// Kampf-Bühne (Artefakt „Hintergründe und Mech“, Harry 22.12.2026): buehne/index.html zeichnet Welt, Mech, Gegner und Bosse.
+// Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
+import { zahl } from "./format.js?v=125";
+
+let rahmen = null, letzte = 0;
+const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
+const B = () => rahmen && rahmen.contentWindow && rahmen.contentWindow.BUEHNE;
+
+export function buehneStarten(szene, fertig) {
+  rahmen = document.createElement("iframe");
+  rahmen.id = "buehne";
+  rahmen.title = "Kampf";
+  rahmen.tabIndex = -1;
+  rahmen.setAttribute("aria-hidden", "true");
+  rahmen.src = "buehne/index.html?v=125";
+  rahmen.addEventListener("load", () => {
+    rahmen.contentWindow.ZAHL = zahl;
+    fertig(rahmen.contentWindow);
+  });
+  szene.prepend(rahmen);
+}
+
+// Heilung der Welt nach Zeitreisen (FRAGE-121: Run 1–2 / 3–6 / 7–14 / 15+), Bild 5 „Befreit“ nach dem Endboss ab Run 15 (FRAGE-122).
+export const heilStufe = (zeitreisen, befreit) => {
+  const run = zeitreisen + 1;
+  return run >= 15 ? (befreit ? 5 : 4) : run >= 7 ? 3 : run >= 3 ? 2 : 1;
+};
+// Tageszeit nach Kampfstufe: Morgen bis 24, Tag bis 49, Abend bis 74, dann Nacht; Boss hat eigenen Himmel.
+export const tagesZeit = (stufe, boss) => (boss ? 4 : stufe < 25 ? 0 : stufe < 50 ? 1 : stufe < 75 ? 2 : 3);
+
+// z = kampf.zustand(); o: za, zeitreisen, befreit, tempo (Schläge je Sekunde), schaden (am Helden), verdeckt
+export function buehneZeigen(z, o) {
+  const b = B();
+  if (!b) return;
+  const w = rahmen.contentWindow;
+  w.NURMENUE = o.verdeckt;
+  const krit = new Set(z.effekte.filter((e) => e.was === "krit").map((e) => e.i));
+  const tot = z.effekte.some((e) => e.art === "heldTod");
+  if (!document.hidden && !o.verdeckt) {
+    z.gegner.forEach((g, i) => {
+      const weniger = (vorher.get(g) ?? g.maxLeben) - g.leben;
+      if (weniger > 0.001) b.schaden(g, weniger, krit.has(i));
+      vorher.set(g, g.leben);
+    });
+    if (tot) b.tod();
+    else if (o.schaden > 0.001 && performance.now() - letzte > 350) {
+      letzte = performance.now();
+      b.treffer(o.schaden, o.schaden > z.maxLeben * 0.1);
+    }
+    if (z.effekte.some((e) => e.art === "zauber")) b.salve();
+  }
+  b.stand({
+    za: o.za,
+    heil: heilStufe(o.zeitreisen, o.befreit),
+    zeit: tagesZeit(z.stufe, z.boss),
+    turm: !!z.kosmos,
+    boss: z.boss,
+    gegner: z.gegner,
+    leben: z.spielerLeben / z.maxLeben,
+    tempo: o.tempo,
+    laden: z.nachladen > 0,
+    faehrt: z.heldLaeuft,
+  });
+}

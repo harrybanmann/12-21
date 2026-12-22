@@ -1,24 +1,22 @@
-import { zahl, btc, dauer } from "./format.js?v=124";
-import * as speicher from "./speicher.js?v=124";
-import { kampfSystem } from "./kampf.js?v=124";
-import { waffenSystem } from "./waffen.js?v=124";
-import { tierSystem } from "./tiere.js?v=124";
-import { dungeonSystem } from "./dungeons.js?v=124";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=124";
-import { bitcoinSystem } from "./bitcoin.js?v=124";
-import { techSystem } from "./tech.js?v=124";
-import { teileSystem } from "./teile.js?v=124";
-import * as grafik from "./grafik.js?v=124";
-import { haushaltSystem } from "./haushalt.js?v=124";
-import { farmSystem } from "./farm.js?v=124";
-import { reittierSystem } from "./reittiere.js?v=124";
-import { setSystem } from "./sets.js?v=124";
-import { permaSystem } from "./perma.js?v=124";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=124";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=124";
-import { G } from "./gemini.js?v=124";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=124";
-import { weltZeigen, weltLaufen, weltVersion, weltHeilung } from "./welt.js?v=124";
+import { zahl, btc, dauer } from "./format.js?v=125";
+import * as speicher from "./speicher.js?v=125";
+import { kampfSystem } from "./kampf.js?v=125";
+import { waffenSystem } from "./waffen.js?v=125";
+import { tierSystem } from "./tiere.js?v=125";
+import { dungeonSystem } from "./dungeons.js?v=125";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=125";
+import { bitcoinSystem } from "./bitcoin.js?v=125";
+import { techSystem } from "./tech.js?v=125";
+import { teileSystem } from "./teile.js?v=125";
+import * as grafik from "./grafik.js?v=125";
+import { haushaltSystem } from "./haushalt.js?v=125";
+import { farmSystem } from "./farm.js?v=125";
+import { reittierSystem } from "./reittiere.js?v=125";
+import { setSystem } from "./sets.js?v=125";
+import { permaSystem } from "./perma.js?v=125";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=125";
+import { G } from "./gemini.js?v=125";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=125";
 
 const $ = (id) => document.getElementById(id);
 
@@ -413,12 +411,8 @@ function farbenSetzen() {
   const umhang = daten.haushalt.aussehen.find((a) => a.id === au.aktiv);
   const spielerFarbe = umhang ? umhang.farbe : "#3c8fe0";
   stil.setProperty("--spieler", spielerFarbe);
-  $("szene").style.backgroundImage = grafik.szeneBild(zeitalter(), stand.aktiveSeite);
-  weltZeigen($("szene"), zeitalter().nummer, boese);
-  $("weg").style.backgroundImage = grafik.wegBild(zeitalter(), stand.aktiveSeite);
   spielerBildSetzen();
   stil.setProperty("--geld-bild", grafik.waehrungBild(zeitalter()));
-  $("gegner-gruppe").dataset.k = "";
 }
 
 // Welche Teile der Held sichtbar trägt: Zeitalter-Nummer je Platz (0 = nichts angelegt).
@@ -462,20 +456,8 @@ function spielerBildSetzen() {
     if (daten.waffen.seltenheiten.indexOf(schwach.seltenheit) >= 3) tragen.aura = schwach.seltenheit.farbe;
   }
   const farbe = getComputedStyle(document.documentElement).getPropertyValue("--spieler").trim() || "#3c8fe0";
-  const figurEl = document.querySelector(".figur.spieler");
-  // Harry 29.11.2026 (Grafik V70): der Held startet ohne Rüstung. Jedes angelegte Item erscheint am Helden,
-  // im Aussehen seines eigenen Zeitalters. Schmuck sieht man nicht. Gesicht wählbar (Held-Fenster).
-  const alsPuppe = puppe.verfuegbar() && !tragen.sitzt;
-  const stehend = alsPuppe ? puppe.standbild(heldAusstattung()) : null;
-  $("spieler-box").classList.toggle("puppe-aktiv", alsPuppe);
-  if (alsPuppe) {
-    figurEl.style.backgroundImage = "none";
-    puppe.zeigen(figurEl, heldAusstattung());
-  } else {
-    puppe.weg();
-    figurEl.style.backgroundImage = grafik.spielerBild(stand.aktiveSeite, zeitalter(), farbe, tragen, true);
-  }
-  $("chip-held-bild").style.backgroundImage = stehend || grafik.spielerBild(stand.aktiveSeite, zeitalter(), farbe, { ...tragen, sitzt: false });
+  // Seit V125 steht der Mech auf der Bühne; hier bleibt nur das Bild in der Kopfzeile und im Held-Fenster.
+  $("chip-held-bild").style.backgroundImage = mechBild || puppe.standbild(heldAusstattung()) || grafik.spielerBild(stand.aktiveSeite, zeitalter(), farbe, { ...tragen, sitzt: false });
 }
 
 function anzeigeAktualisieren() {
@@ -566,66 +548,7 @@ function marken(liste) {
   return reihe;
 }
 
-let lebenVorher = [];
 let spielerLebenVorher = 0;
-
-function wackeln(element, klasse) {
-  element.classList.remove(klasse);
-  void element.offsetWidth;
-  element.classList.add(klasse);
-}
-
-// Treffer: Figur blitzt kurz auf, die Schadenszahl steigt hoch.
-// Ein paar rote Tropfen spritzen von der getroffenen Figur weg.
-function blut(box) {
-  if (box.querySelectorAll(".blut").length >= 10) return;
-  for (let i = 0; i < 5; i++) {
-    const t = el("span", "blut");
-    t.style.setProperty("--dx", Math.round(Math.random() * 44 - 22) + "px");
-    t.style.setProperty("--dy", Math.round(-8 - Math.random() * 26) + "px");
-    t.style.left = 40 + Math.random() * 20 + "%";
-    box.append(t);
-    setTimeout(() => t.remove(), 460);
-  }
-}
-
-function treffer(box, menge, farbe, gross) {
-  if (document.hidden) return;
-  wackeln(box.querySelector(".figur"), "getroffen");
-  if (box.id === "spieler-box" && puppe.getroffen) puppe.getroffen(gross);
-  // Fehlerliste SPR-004 (Harry 3.12.2026): deutliches Treffer-Gefühl – Gegner blitzt weiß auf und wird kurz zurückgestoßen.
-  const st = box.querySelector(".gegner-stapel");
-  if (st) wackeln(st, gross ? "rueckstoss-krit" : "rueckstoss");
-  blut(box);
-  if (box.querySelectorAll(".schadenszahl").length >= 3) return;
-  const zahlEl = el("span", "schadenszahl" + (gross ? " krit" : ""), "-" + zahl(Math.max(1, Math.round(menge))));
-  zahlEl.style.color = farbe;
-  zahlEl.style.left = 30 + Math.random() * 40 + "%";
-  box.append(zahlEl);
-  setTimeout(() => zahlEl.remove(), 700);
-}
-
-// Pfeil fliegt quer durch die Arena (nur Anzeige; der Schaden ist schon verrechnet).
-function geschoss(von, nach, gespiegelt, art, gross) {
-  const arena = $("arena");
-  if (arena.querySelectorAll(".geschoss").length >= 8) return;
-  const g = el("div", "geschoss" + (gespiegelt ? " gespiegelt" : "") + (gross ? " gross" : ""));
-  g.style.backgroundImage = art && art.startsWith("url(") ? art : grafik.geschossBild(art || "pfeil");
-  arena.append(g);
-  const flug = g.animate([{ left: von + "%" }, { left: nach + "%" }], { duration: 360, easing: "linear" });
-  flug.onfinish = () => g.remove();
-  setTimeout(() => g.remove(), 600);
-}
-
-// Kurzes Wort oder Zeichen, das über einer Figur aufsteigt (Block, Heilung …).
-function wortZeigen(box, text, farbe) {
-  if (document.hidden || box.querySelectorAll(".schadenszahl").length >= 4) return;
-  const e = el("span", "schadenszahl wort", text);
-  e.style.color = farbe;
-  e.style.left = "50%";
-  box.append(e);
-  setTimeout(() => e.remove(), 700);
-}
 
 // Leuchtender Ring um eine Figur (Fähigkeit löst aus).
 // Gemini-Effekte (3.12.2026): Bildfolgen als waagerechte Streifen (6 Bilder, Zustände 8) in bilder/gemini/<pfad>.webp.
@@ -643,139 +566,27 @@ function effekt(box, pfad, o = {}) {
   return e;
 }
 
-// Gegner-Effekte (Grafik-Chat 3.12.2026, Vorschlag): mit Feuer-, Gift- oder Kälte-Munition aus dem Fernkampf-Ast
-// zeigt ein Treffer kurz Brennen, Gift oder Eis am Gegner (je Treffer eine der geskillten Arten, höchstens 1 je 0,6 s).
-function elementZeigen(box) {
-  if (!box || document.hidden || (box._elementBis || 0) > performance.now()) return;
-  const arten = [["feuer", "brennen"], ["gift", "gift"], ["kaelte", "eis"]].filter(([t]) => tech.wert(t) > 0);
-  if (!arten.length) return;
-  box._elementBis = performance.now() + 600;
-  effekt(box, "effekte-gegner-neu/" + arten[Math.floor(Math.random() * arten.length)][1], { klasse: "element", dauer: 480 });
-}
-
-function blitz(box, klasse) {
-  const b = el("span", "blitz " + klasse);
-  box.append(b);
-  setTimeout(() => b.remove(), 500);
-}
-
-// Der Held hält die Waffe in der Hand, die er gerade benutzt: Bogen beim Schießen, Nahkampf-Waffe beim Zuschlagen.
-// stufe (nur Bogen): 0 = entspannt, 1 = halb gespannt, 2 = voll gespannt.
-function heldWaffe(stufe) {
-  const w = waffen.werte(waffen.hole("waffe"), "waffe");
-  const bild = $("held-waffe");
-  const bogen = !!w && w.hand === "bogen";
-  const skin = frei("dungeons") ? sets.angelegt("waffe") : null; // Set-Waffe: Aussehen in den Farben des Sets
-  const k = (w ? w.id : "") + "|" + zeitalter().id + "|" + (bogen ? stufe : "") + "|" + (skin ? skin.z : "");
-  if (bild.dataset.k === k) return;
-  bild.dataset.k = k;
-  bild.hidden = !w;
-  if (!w) return;
-  const z = zeitalterVon(w.zeitalter);
-  bild.classList.toggle("fern", w.art === "fern");
-  bild.classList.toggle("nah", w.art === "nah");
-  bild.classList.toggle("bogen", bogen);
-  bild.style.backgroundImage = bogen ? grafik.bogenBild(z, stufe, skin && skin.set) : skin ? grafik.setWaffeBild(w.art, skin.set, w.id) : grafik.stueckBild(w.art, z, w.id, false);
-}
-
-// Weißer Bogen am Gegner, wenn der Held mit der Nahkampf-Waffe trifft.
-function hiebSpur(box, farbe) {
-  if (!box) return;
-  const spur = el("span", "hieb-spur" + (farbe ? " " + farbe : ""));
-  box.append(spur);
-  setTimeout(() => spur.remove(), 260);
-}
-
-// Größen (Harry 2.12.2026, zweite Fassung): normaler Gegner kleiner als der Held (Vorschlag 0,75×), Elite so groß wie
-// der Held, Boss 2× (Held etwa 86 px hoch). Maß 0,141 ergab 215 px Standhöhe, also 0,0656 je Held-Höhe.
-const G2_MASS = { normal: 0.0492, elite: 0.0656, boss: 0.1312 };
-const G2_HOEHE = { normal: 61, elite: 82, boss: 164 };
-const G2_TON = { normal: "", elite: "rgba(170,20,30,.30)", boss: "rgba(60,10,110,.30)" };
-
-// Harry 2.12.2026: Gegner sollen sich flüssiger bewegen. Das Spiel rechnet alle 150 ms; dazwischen gleitet jeder
-// Gegner mit gleichmäßigem Tempo (40 % der Bühne je Sekunde, etwas schneller als die Gegner laufen) zu seinem Platz.
-let gleitLauf = 0, gleitZeit = 0;
-function gegnerGleiten() {
-  if (gleitLauf) return;
-  gleitZeit = performance.now();
-  gleitLauf = requestAnimationFrame(gleitSchritt);
-}
-function gleitSchritt(jetzt) {
-  gleitLauf = 0;
-  const dt = Math.min(0.1, Math.max(0, (jetzt - gleitZeit) / 1000));
-  gleitZeit = jetzt;
-  let offen = false;
-  for (const box of $("gegner-gruppe").children) {
-    if (box._ziel == null) continue;
-    if (box._ist == null || Math.abs(box._ziel - box._ist) > 20) box._ist = box._ziel;
-    else {
-      const d = box._ziel - box._ist, s = 40 * dt;
-      box._ist += Math.abs(d) <= s ? d : Math.sign(d) * s;
-    }
-    box.style.left = box._ist + "%";
-    if (box._ist !== box._ziel) offen = true;
-  }
-  if (offen) gleitLauf = requestAnimationFrame(gleitSchritt);
-}
-
-// Zauberer (Gemini 3.12.2026): 6 Bilder „zaubern“, jedes im 459 px breiten Feld an seiner Stelle (x, y, Breite, Höhe),
-// Füße bei y 892. Normalhaltung 619 hoch = 0,75 × Held (64 px). Das Bild schaut nach rechts, wird gespiegelt.
-const ZAUBER_LAGE = [[58, 273, 409, 619], [36, 196, 430, 696], [3, 97, 464, 795], [12, 271, 455, 620], [0, 273, 466, 619], [7, 273, 397, 618]];
-const ZAUBER_MASS = 64 / 619;
-// Farben (Grafik-Chat 3.12.2026, Vorschlag): jeder Zauberer bekommt nach seiner Sorte eine von 5 Farben
-// (Grundfarbe, Feuer, Eis, Gift, Licht); Geschoss-Einschlag in derselben Farbe.
-const ZAUBER_FARBEN = ["", "feuer", "eis", "gift", "licht"];
-const zauberPfad = (farbe, n) => (farbe ? "zauberer-farben/" + farbe + "/" : "gegner-zauberer-animation/") + n;
-function zaubererFigur(figur, farbe) {
-  const sc = ZAUBER_MASS, d = el("div", "zauberer");
-  d.style.width = 470 * sc + "px";
-  d.style.height = 892 * sc + "px";
-  figur.append(d);
-  const zeig = (i) => {
-    const [x, y, w, h] = ZAUBER_LAGE[i];
-    d.style.backgroundImage = G(zauberPfad(farbe, "zaubern-" + (i + 1)));
-    d.style.backgroundSize = `${w * sc}px ${h * sc}px`;
-    d.style.backgroundPosition = `${x * sc}px ${y * sc}px`;
-  };
-  zeig(0);
-  let tot = false, uhr = 0;
-  return {
-    farbe,
-    kampf() {}, laufen() {}, schlag() {},
-    zaubern() {
-      if (tot) return;
-      clearInterval(uhr);
-      let i = 0;
-      uhr = setInterval(() => {
-        zeig(i);
-        if (++i >= 6) { clearInterval(uhr); setTimeout(() => !tot && zeig(0), 150); }
-      }, 80);
-    },
-    sterben() {
-      if (tot) return;
-      tot = true;
-      clearInterval(uhr);
-      d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" });
-    },
-  };
-}
-for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=124";
-// Einschlag beim Helden: 3 Einzelbilder nacheinander.
-function einschlag(box, farbe) {
-  if (!box || document.hidden) return;
-  const e = el("span", "effekt einschlag");
-  box.append(e);
-  [1, 2, 3].forEach((n, i) => setTimeout(() => (e.style.backgroundImage = G(zauberPfad(farbe, "einschlag-" + n))), i * 90));
-  setTimeout(() => e.remove(), 300);
+// Der Mech des Zeitalters als kleines Bild für die Kopfzeile, gemalt von der Bühne.
+let mechBild = "", mechBildFuer = 0, buehneFenster = null;
+function mechBildHolen() {
+  const b = buehneFenster;
+  if (!b || !b.BUEHNE) return;
+  const nr = zeitalter().nummer;
+  if (mechBildFuer === nr || !b.BUEHNE.fertig(nr)) return;
+  const c = document.createElement("canvas");
+  c.width = 163;
+  c.height = 152;
+  b.MECHBILD(c);
+  mechBildFuer = nr;
+  mechBild = `url(${c.toDataURL()})`;
+  spielerBildSetzen();
 }
 
 function kampfZeichnen() {
   const z = kampf.zustand();
   const s = seite();
-  const trank = daten.dungeons.heiltrank;
   // Harry 16.11.2026: Stufe und Ebene wie „46-3“ (10 Ebenen je Stufe).
   const ko = z.kosmos;
-  if (!ko) weltHeilung(z.boss ? 100 : z.stufe);
   $("stufe-text").textContent = z.boss
     ? "Boss · Phase " + z.bossPhase
     : ko
@@ -799,214 +610,23 @@ function kampfZeichnen() {
   $("spieler-balken").style.width = (100 * z.spielerLeben) / z.maxLeben + "%";
   $("spieler-leben").textContent = zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben));
 
-  // Figuren bleiben bestehen und werden nur verschoben, damit Laufen und Treffer-Effekte flüssig sind.
-  const gruppe = $("gegner-gruppe");
-  gruppe.dataset.phase = z.boss ? z.bossPhase : ""; // Boss-Phase färbt den Boss (CSS)
-  const schluessel = z.gegner.map((g) => g.name + "/" + g.typ + "/" + g.art + "/" + (g.sorte || 0) + "/" + (g.bild || 0) + (g.boss ? "/B" : "") + (g.zwischen ? "/Z" : "")).join("|");
-  if (gruppe.dataset.k !== schluessel) {
-    gruppe.dataset.k = schluessel;
-    // Gegner, die gerade ihren Tod zeigen, dürfen ihn zu Ende spielen (die nächste Welle kommt sofort).
-    let tote = $("gegner-tote");
-    if (!tote) {
-      tote = el("div", "");
-      tote.id = "gegner-tote";
-      gruppe.before(tote);
-    }
-    for (const box of [...gruppe.children]) {
-      if (!box._stirbt) continue;
-      tote.append(box);
-      setTimeout(() => box.remove(), 2300);
-    }
-    gruppe.replaceChildren();
-    z.gegner.forEach((g, i) => {
-      const box = el("div", "gegner" + (g.boss ? " boss" : "") + (g.zwischen ? " boss zwischen" : ""));
-      const figur = el("div", "figur gegner-figur" + (g.typ === "elite" ? " elite" : "") + (g.boss ? " boss" : ""));
-      // Harry 29.11.2026: neue Gegner (Grafik V67) mit Krallen, laufen und kratzen. Seit V70 auch Elite und Boss:
-      // dieselben Bilder, nur größer und getönt (Elite rot, Boss violett mit goldenem Leuchten).
-      const neu = gegner2Da();
-      const g2Art = g.boss ? "boss" : g.zwischen || g.typ === "elite" ? "elite" : "normal";
-      // Version 51: Bilder-Blatt (stehend, atmet, schlägt mit 4 Bildern), sonst das alte Bild.
-      const blatt = neu ? null : gegnerBlatt(zeitalter().nummer, g.boss, g.zwischen ? 3 : g.sorte);
-      if (neu && g.art === "fern") {
-        figur.classList.add("blatt-figur", "zauberer-figur");
-        box.classList.add("g2-box", "g2-normal");
-        figur.style.height = Math.round(892 * ZAUBER_MASS) + "px";
-        box._g2 = zaubererFigur(figur, ZAUBER_FARBEN[(g.sorte || i) % ZAUBER_FARBEN.length]);
-      } else if (neu) {
-        figur.classList.add("blatt-figur", "g2-figur", "g2-" + g2Art);
-        box.classList.add("g2-box", "g2-" + g2Art);
-        figur.style.height = G2_HOEHE[g2Art] + "px";
-        box._g2 = gegner2Figur(figur, g2Art !== "normal" ? zeitalter().nummer : g.bild || zeitalter().nummer, G2_MASS[g2Art], G2_TON[g2Art], !!g.boss);
-      } else if (blatt) {
-        const m = g.boss ? MASS.boss : g.zwischen ? MASS.anfuehrer : MASS.gegner;
-        figur.classList.add("blatt-figur");
-        figur.style.height = Math.round(blatt.info.AY * m * 0.88) + "px";
-        box._blatt = blattFigur(figur, blatt.info, blatt.src, m, true, "gegner");
-      } else figur.style.backgroundImage = grafik.gegnerBild(stand.aktiveSeite, zeitalter(), g.typ, g.boss, g.art, true);
-      const balken = el("div", "balken klein");
-      balken.append(el("div", "fuellung rot"));
-      if (g.boss || g.zwischen) box.append(el("div", "gegner-name", g.name));
-      // Die Waffe ist ein eigenes Bild über der Figur: so wird sie nie abgeschnitten und kann sich bewegen.
-      const stapel = el("div", "gegner-stapel");
-      stapel.append(figur);
-      const gw = blatt || neu ? null : grafik.gegnerWaffe(stand.aktiveSeite, zeitalter(), g.boss, g.art); // Blatt-Gegner kämpfen mit Fäusten
-      if (gw) {
-        const waffe = el("div", "gegner-waffe " + gw.art);
-        waffe.style.backgroundImage = gw.bild;
-        stapel.append(waffe);
-      }
-      box.append(balken, stapel);
-      // Harry 29.11.2026: Gegner stehen hintereinander in einer Reihe, der vorderste liegt oben.
-      box.style.bottom = "0px";
-      box.style.zIndex = String(Math.max(1, 200 - i));
-      // Elite und Boss leuchten (Gemini-Schleife hinter der Figur)
-      if (g.boss || g.zwischen || g.typ === "elite") effekt(stapel, "effekte-gegner-zustand/" + (g.boss || g.zwischen ? "boss" : "elite"), { klasse: "aura", schleife: true, dauer: 1200, hinten: true });
-      gruppe.append(box);
-    });
-    lebenVorher = z.gegner.map((g) => g.leben);
-  }
-  const ORT0 = 27; // Prozent der Arena-Breite: hier steht ein Gegner direkt vor dem Startplatz des Helden
-  const ort = (g) => ORT0 + Math.min(1.1, g.x) * 62;
-  const heldOrt = z.heldX * 62; // der Held verschiebt sich um denselben Maßstab
-  const krit = new Set(z.effekte.filter((e) => e.was === "krit").map((e) => e.i));
-  z.gegner.forEach((g, i) => {
-    const box = gruppe.children[i];
-    box._ziel = ort(g); // gleitet flüssig dorthin (gegnerGleiten), statt alle 150 ms zu springen
-    // Gruppe (Harry 2.12.2026): hintere Spuren stehen etwas höher im Bild und hinter den vorderen.
-    const spur = g.spur || 0;
-    if (box._spur !== spur) {
-      box._spur = spur;
-      box.style.bottom = spur * (daten.einstellungen.kampf.lauf.spurHoehe || 0) + "px";
-      box.style.zIndex = String(10 - spur);
-    }
-    gegnerGleiten();
-    // Wer noch weit hinten in der Reihe läuft, ist nicht zu sehen (sonst stapeln sich alle am rechten Rand).
-    const draussen = g.x > 1.12;
-    if (box._draussen !== draussen) {
-      box._draussen = draussen;
-      box.style.display = draussen ? "none" : "";
-    }
-    // Neue Gegner (V80): Kampf-Bewegung im Takt der Angriffs-Uhr, beim Tod der Tod V2 (Kopf fliegt weg).
-    if (box._g2) {
-      if (g.leben <= 0) {
-        if (!box._stirbt) {
-          box._stirbt = Date.now();
-          effekt(box, "effekte-treffer/knochensplitter", { dauer: 520 });
-          effekt(box, "effekte-treffer/staub", { klasse: "boden", dauer: 600 });
-        }
-        box._g2.sterben();
-      }
-      else if (!g.laeuft && g.x <= 1.02 && (g.uhr > 0 || g.schlaege)) box._g2.kampf(g.uhr, daten.einstellungen.kampf.sekundenProSchlag, (g.schlaege || 0) % 2 === 0);
-      else box._g2.laufen(!!g.laeuft);
-    }
-    box.classList.toggle("weg", g.leben <= 0);
-    box.classList.toggle("laeuft", g.leben > 0 && !!g.laeuft);
-    box.querySelector(".fuellung").style.width = (100 * Math.max(0, g.leben)) / g.maxLeben + "%";
-    const weniger = lebenVorher[i] - g.leben;
-    if (weniger > 0.001) treffer(box, weniger, krit.has(i) ? "#ffd54a" : "#fff", krit.has(i));
-    // Fehlerliste BAL-011: kritischer Treffer, der tötet = „Head Shot“
-    if (weniger > 0.001 && krit.has(i) && g.leben <= 0 && lebenVorher[i] > 0) wortZeigen(box, "Head Shot!", "#ffd54a");
-    lebenVorher[i] = g.leben;
+  // Welt, Mech, Gegner und Bosse zeichnet die Bühne (buehne/index.html, Artefakt-Stand 22.12.2026).
+  buehneZeigen(z, {
+    za: zeitalter().nummer,
+    zeitreisen: zeitreisen(),
+    befreit: !!s.endbossBesiegt,
+    tempo: (1 + angriffsTempo()) / daten.einstellungen.kampf.sekundenProSchlag,
+    schaden: spielerLebenVorher <= z.maxLeben ? spielerLebenVorher - z.spielerLeben : 0,
+    verdeckt: !!offenerReiter && offenerReiter !== "arena" && offenerReiter !== "kosmos-buehne",
   });
-  const spielerBox = $("spieler-box");
-  const spielerFigur = spielerBox.querySelector(".figur");
-  spielerBox.style.left = heldOrt + "%";
-  spielerBox.classList.toggle("laeuft", z.heldLaeuft);
-  puppe.laufen(z.heldLaeuft);
-  weltLaufen(z.heldLaeuft);
-  const fae = faehigkeiten.aktiv();
-  spielerBox.classList.toggle("staerke", fae.staerke);
-  spielerBox.classList.toggle("schutz", fae.schutz);
-  puppe.blockHalten(!!fae.schutz);
-  // Bogen: je voller die Angriffs-Uhr, desto weiter ist er gespannt (nur wenn ein Gegner zu sehen ist).
-  const sichtbar = z.gegner.some((g) => g.leben > 0 && g.x <= 1.02);
-  // Held (V80): Hieb im Takt der Angriffs-Uhr, Treffer = Aufprall des Schwerts. Schlag-Tempo wie im Spiel.
-  puppe.kampf(z.ladung, daten.einstellungen.kampf.sekundenProSchlag / (1 + angriffsTempo()), sichtbar);
-  const schoss = z.effekte.some((e) => e.art === "schuss");
-  heldWaffe(schoss || !sichtbar ? 0 : z.ladung > 0.7 ? 2 : z.ladung > 0.35 ? 1 : 0);
-  if (!document.hidden) {
-    const waffe = waffen.werte(waffen.hole("waffe"), "waffe");
-    const pfeilArt = !waffe || waffe.hand === "bogen" ? "pfeil" : zeitalterVon(waffe.zeitalter).nummer >= 7 ? "kugel" : "speer";
-    for (const e of z.effekte) {
-      const ziel = z.gegner[e.i];
-      const zielBox = gruppe.children[e.i];
-      if (e.art === "schuss" && ziel) {
-        wackeln($("held-waffe"), waffe && waffe.hand === "bogen" ? "loslassen" : "wurf");
-        geschoss(heldOrt + 20, ort(ziel), false, pfeilArt);
-      } else if (e.art === "schlag" && ziel) {
-        wackeln(spielerFigur, "schlag");
-        // Fernwaffe: Abstand zum Gegner, damit Pfeil, Stein oder Bolzen dort ankommt; statt Hieb-Spur ein Treffer-Blitz.
-        const fernZiel = puppe.fernwaffe() && zielBox ? zielBox.getBoundingClientRect().left + zielBox.getBoundingClientRect().width * 0.35 - spielerFigur.getBoundingClientRect().left - spielerFigur.getBoundingClientRect().width / 2 : 0;
-        puppe.schlag(fernZiel);
-        wackeln($("held-waffe"), "schwung");
-        if (puppe.fernwaffe()) {
-          blitz(zielBox, "treff");
-          effekt(zielBox, krit.has(e.i) ? "effekte-treffer/kritisch" : "effekte-treffer/treffer", { dauer: 360 });
-          elementZeigen(zielBox);
-        }
-        else hiebSpur(zielBox);
-      } else if (e.art === "mitSchlag" && ziel && e.was === "flaeche") {
-        // Passive Fläche (Wirbelschlag / Pfeilhagel): Pfeilhagel-Effekt, höchstens einmal je 0,5 s und Gegner.
-        if ((zielBox._flaecheBis || 0) < performance.now()) {
-          zielBox._flaecheBis = performance.now() + 500;
-          effekt(zielBox, "effekte-faehigkeiten-neu/" + (puppe.fernwaffe() ? "pfeilhagel" : "wirbelschlag"), { groesse: "90px", dauer: 420 });
-        }
-        blitz(zielBox, "treff");
-      } else if (e.art === "mitSchlag" && ziel) {
-        if (puppe.fernwaffe()) blitz(zielBox, e.was === "explosiv" ? "feuer" : "treff");
-        else hiebSpur(zielBox);
-      }
-      else if (e.art === "gegnerSchuss" && ziel) {
-        const gw = zielBox.querySelector(".gegner-waffe");
-        if (gw) wackeln(gw, "los");
-        if (zielBox._g2 && zielBox._g2.zaubern) {
-          // Zauberer: Stab schwingen, dann fliegt das Zauber-Geschoss des Zeitalters, Einschlag beim Helden.
-          zielBox._g2.zaubern();
-          setTimeout(() => geschoss(ort(ziel), heldOrt + 14, true, G("zauber-geschosse/" + zeitalter().id)), 260);
-          const fb = zielBox._g2.farbe;
-          setTimeout(() => einschlag(spielerBox, fb), 620);
-        } else geschoss(ort(ziel), heldOrt + 14, true, zeitalter().nummer >= 10 ? "kugel" : "pfeil");
-      } else if (e.art === "gegnerSchlag" && ziel) {
-        const gw = zielBox.querySelector(".gegner-waffe");
-        if (gw) wackeln(gw, "los");
-        effekt(spielerBox, "effekte-gegner-schlag/" + ["kratzer", "biss", "keule", "stampfen", "schwanz"][(ziel.sorte || 0) % 5], { dauer: 380 });
-        if (zielBox._g2) {} // Bewegung läuft im Kampf-Takt (siehe oben)
-        else if (zielBox._blatt) zielBox._blatt.schlag();
-        else wackeln(zielBox.querySelector(".figur"), "hieb");
-      }
-      else if (e.art === "block") {
-        wortZeigen(spielerBox, "Block!", "#9fd0ff");
-        puppe.block();
-      }
-      else if (e.art === "ausweichen") wortZeigen(spielerBox, "Daneben!", "#d8f0c0");
-      else if (e.art === "heldTod") {
-        // Fehlerliste SPR-008: Held kippt nach hinten um, Staub, dann steht er wieder auf (neue Welle).
-        wackeln(spielerBox, "held-tot");
-        effekt(spielerBox, "effekte-treffer/staub", { klasse: "boden", dauer: 600 });
-        wortZeigen(spielerBox, "Besiegt!", "#ff6b5e");
-      }
-      else if (e.art === "zauber" && ziel) {
-        // Fähigkeit mit Schaden: Stein und Feuerball fliegen, der Doppelschlag ist ein zweiter, gelber Hieb.
-        if (e.was === "doppelschlag" || e.was === "feuerball") effekt(zielBox, "effekte-faehigkeiten/" + e.was, { groesse: "110px", dauer: 500 });
-        else if (e.was === "steinwurf") effekt(zielBox, "effekte-faehigkeiten-neu/steinwurf", { groesse: "100px", dauer: 480 }); // Grafik-Chat 4.12.2026
-        if (e.was === "doppelschlag") hiebSpur(zielBox, "gelb");
-        else geschoss(heldOrt + 20, ort(ziel), false, e.was === "feuerball" ? "feuer" : "stein", e.was === "feuerball");
-        blitz(zielBox, e.was === "feuerball" ? "feuer" : "treff");
-      } else if (e.art === "tier" && ziel) blitz(zielBox, "treff");
-      else if (e.art === "heldZauber") {
-        blitz(spielerBox, e.was);
-        // Heilung: Lebensquelle-Effekt; Schutz: Steinhaut (Gemini 3.12.2026)
-        // Grafik-Chat 4.12.2026: Heilkräuter und Kriegsschrei haben eigene Effekte (4 Bilder).
-        if (e.was === "heilung" && e.id === "kraeuter") effekt(spielerBox, "effekte-faehigkeiten-neu/heilkraeuter", { groesse: "110px", dauer: 600 });
-        else if (e.was === "heilung") effekt(spielerBox, "effekte-faehigkeiten/lebensquelle", { groesse: "110px", dauer: 600 });
-        else if (e.was === "staerke") effekt(spielerBox, "effekte-faehigkeiten-neu/kriegsschrei", { groesse: "120px", dauer: 600 });
-        else if (e.was === "schutz") effekt(spielerBox, "effekte-faehigkeiten/steinhaut", { groesse: "110px", dauer: 600 });
-        if (e.was === "heilung") wortZeigen(spielerBox, "+", "#6fe08a");
-      }
-    }
+  const gross = z.gegner.find((g) => (g.boss || g.zwischen) && g.leben > 0);
+  $("boss-leben").hidden = !gross;
+  if (gross) {
+    $("boss-name").textContent = gross.boss ? "Boss Zeitalter " + zeitalter().nummer : "Anführer";
+    $("boss-fuellung").style.width = (100 * gross.leben) / gross.maxLeben + "%";
   }
+  mechBildHolen();
   muniZeichnen(z);
-  if (spielerLebenVorher - z.spielerLeben > 0.001 && spielerLebenVorher <= z.maxLeben) treffer(spielerBox, spielerLebenVorher - z.spielerLeben, "#ff6b5e");
   spielerLebenVorher = z.spielerLeben;
 
   // Boss-Knopf: Schloss, solange noch etwas fehlt (Antippen zeigt, was), sonst Krone.
@@ -1147,7 +767,6 @@ function platzKachel(art, name, klick, gewaehlt) {
 
 function rasterZeichnen() {
   spielerBildSetzen();
-  $("held-waffe").dataset.k = "-";
   const raster = $("ausruestung-raster");
   raster.replaceChildren();
   for (const [art, name] of PLAETZE) raster.append(platzKachel(art, name, () => stueckInfo(art)));
@@ -1530,7 +1149,7 @@ function heldInfo() {
     const zusatz = daten.waffen.zusatzWerte.filter((z) => w[z.id] > 0).map((z) => [z.name + " " + prozent(w[z.id])]);
     return {
       titel: stand.aktiveSeite === "boese" ? "Dieb" : "Beschützer",
-      bild: puppe.aktiv() && puppe.standbild(heldAusstattung()) || document.querySelector(".figur.spieler").style.backgroundImage,
+      bild: $("chip-held-bild").style.backgroundImage,
       zeilen: [
         marken([["Level " + s.level + " · " + Math.floor((100 * s.xp) / xpBedarf(s.level)) + " %"], ["Stärke " + zahl(staerke())]]),
         marken([["⚔ " + zahl(schaden())], ["♥ " + zahl(maxLeben())], ["Tempo +" + prozent(angriffsTempo())], [w.kombi ? "Nah + Fern" : w.art === "fern" ? "Fernkämpfer" : "Nahkämpfer"]]),
@@ -2178,11 +1797,6 @@ function faehigkeitLeisteZeichnen() {
 // ---------- Reittiere ----------
 
 function reittierAnzeigen() {
-  const a = REITTIER_SICHTBAR && frei("reittiere") ? reittiere.aktiv() : null;
-  const bild = $("reittier-bild");
-  bild.hidden = !a;
-  $("spieler-box").classList.toggle("reitet", !!a);
-  if (a) bild.style.backgroundImage = grafik.reittierBild(a.id);
   spielerBildSetzen(); // im Sattel sitzt die Figur
 }
 
@@ -3857,13 +3471,11 @@ async function start() {
     return;
   }
   try {
-    weltVersion("124");
-    await blattDatenLaden("124");
-    await held2Laden("124");
-    await gegner2Laden("124");
+    await held2Laden("125");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
+  buehneStarten($("szene"), (b) => (buehneFenster = b));
   puppe.start();
   puppe.bereit(() => {
     spielerBildSetzen();

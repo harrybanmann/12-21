@@ -1,0 +1,34 @@
+// Prüft die neuen Regeln der Geld- und Zeitreise-Seite: Stücke kaufen und verkaufen, Strom kaufen, ein Teil mergen.
+import assert from "node:assert";
+import { readFileSync } from "node:fs";
+import { farmSystem } from "../js/farm.js";
+import { teileSystem } from "../js/teile.js";
+const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url)));
+let geld = 1000;
+const s = { trading: { kurse: { a: { preis: 10, verlauf: [10] } }, positionen: [] }, farm: { rechner: {}, teile: {}, strom: 0 } };
+const f = farmSystem({ daten: () => json("farm"), seite: () => s, zeitalterNummer: () => 12, tech: () => 0, jetzt: () => 0, bezahlen: (n) => (geld >= n ? ((geld -= n), true) : false), gutschreiben: (n) => (geld += n), btcVerteilt: () => 0, maxBtc: () => 21e6 });
+assert(f.eroeffnen("a", "long", 100));
+s.trading.kurse.a.preis = 20;
+assert.equal(f.depot("a").stueck, 10);
+assert.equal(f.verkaufen("a", 4), 40);
+assert.equal(geld, 980);
+assert.equal(Math.round(f.depot("a").stueck), 6);
+f.verkaufen("a", 6);
+assert.equal(Math.round(geld), 1100);
+assert.equal(s.trading.positionen.length, 0);
+assert.equal(f.verkaufen("a", 1), null);
+s.trading.positionen.push({ wert: "a", richtung: "short", einsatz: 50, einstieg: 20 }); // alte Wette aus V125
+assert(f.depot("a").short);
+f.verkaufen("a", 0);
+assert.equal(Math.round(geld), 1150);
+assert.equal(f.energieKaufen(1), "Zu wenig Geld.");
+geld = 2000;
+assert.equal(f.energieKaufen(1), null);
+assert.equal(geld, 0);
+assert.equal(f.energieName(), "Solar");
+const g = { gemeinsam: { teile: { anzahl: { "zm-feder": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "zm-spule": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } } } };
+const t = teileSystem({ daten: () => json("teile"), stand: () => g });
+assert(t.mergbar("zm-feder"));
+assert.equal(t.allesMergen("zm-feder"), 1);
+assert(!t.mergbar("zm-feder") && t.mergbar("zm-spule") && t.mergbar());
+console.log("ok");

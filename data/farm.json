@@ -159,19 +159,19 @@
     "startPlaetze": 2,
     "energie": [
       {
-        "name": "Steckdose",
+        "name": "Steckdose", "kauf": 0,
         "preisJeWattStunde": 0.5
       },
       {
-        "name": "Solar",
+        "name": "Solar", "kauf": 2000,
         "preisJeWattStunde": 0.25
       },
       {
-        "name": "Wasserkraft",
+        "name": "Wasserkraft", "kauf": 20000,
         "preisJeWattStunde": 0.1
       },
       {
-        "name": "Superkraftwerk",
+        "name": "Superkraftwerk", "kauf": 200000,
         "preisJeWattStunde": 0
       }
     ]

@@ -47,7 +47,7 @@ export function farmSystem(api) {
   const teilStufe = (id) => fa().teile[id] || 0;
   const plaetze = () => d().farm.startPlaetze + teilStufe("regale");
   const anzahlRechner = () => Object.values(fa().rechner).reduce((a, b) => a + b, 0);
-  const energieStufe = () => Math.min(d().farm.energie.length - 1, Math.floor(api.tech("energie")));
+  const energieStufe = () => Math.min(d().farm.energie.length - 1, Math.max(fa().strom || 0, Math.floor(api.tech("energie"))));
   function leistung() {
     let hash = 0;
     let watt = 0;
@@ -108,7 +108,39 @@ export function farmSystem(api) {
       api.gutschreiben(ergebnis);
       return ergebnis - p.einsatz;
     },
+    // Trading-Seite aus dem Artefakt: gerechnet wird in Stücken (Einsatz / Einstiegskurs), Käufe sind Long-Positionen.
+    alleWerte: () => d().trading.werte,
+    offen: (w) => api.zeitalterNummer() >= w.ab,
+    depot(wert) {
+      const lang = tr().positionen.filter((p) => p.wert === wert && p.richtung === "long");
+      const kurz = tr().positionen.filter((p) => p.wert === wert && p.richtung === "short");
+      const teil = lang.length ? lang : kurz;
+      const einsatz = lang.reduce((s, p) => s + p.einsatz, 0), stueck = lang.reduce((s, p) => s + p.einsatz / p.einstieg, 0);
+      return { stueck, einstieg: stueck ? einsatz / stueck : 0, gewinn: teil.reduce((s, p) => s + gewinn(p), 0), short: !lang.length && kurz.length > 0 };
+    },
+    // Verkauft Stücke (älteste zuerst); ohne Stücke schließt es alte Short-Wetten. Gewinn oder null.
+    verkaufen(wert, stueck) {
+      const lang = tr().positionen.some((p) => p.wert === wert && p.richtung === "long");
+      let rest = lang ? stueck : Infinity, erg = null;
+      for (const p of tr().positionen.filter((x) => x.wert === wert && x.richtung === (lang ? "long" : "short"))) {
+        if (!(rest > 1e-9)) break;
+        const da = p.einsatz / p.einstieg, anteil = rest >= da * (1 - 1e-9) ? 1 : rest / da, g = gewinn(p) * anteil;
+        api.gutschreiben(p.einsatz * anteil + g);
+        erg = (erg || 0) + g;
+        rest -= da * anteil;
+        p.einsatz *= 1 - anteil;
+      }
+      tr().positionen = tr().positionen.filter((p) => p.einsatz > 0);
+      return erg;
+    },
     // Farm
+    energieListe: () => d().farm.energie,
+    energieKaufen(i) {
+      if (i <= energieStufe()) return "Schon gekauft.";
+      if (!api.bezahlen(d().farm.energie[i].kauf)) return "Zu wenig Geld.";
+      fa().strom = i;
+      return null;
+    },
     leistung,
     plaetze,
     anzahlRechner,

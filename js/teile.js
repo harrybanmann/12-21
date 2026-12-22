@@ -62,10 +62,10 @@ export function teileSystem(api) {
       }
       return funde;
     },
-    // 3 gleiche zu 1 besseren, Genesis zu Sternen. Gibt die Zahl der Verschmelzungen zurück.
-    allesMergen() {
+    // 3 gleiche zu 1 besseren, Genesis zu Sternen, für ein Teil oder alle. Gibt die Zahl der Verschmelzungen zurück.
+    allesMergen(id) {
       let n = 0;
-      for (const t of alle()) {
+      for (const t of alle().filter((x) => !id || x.id === id)) {
         const l = liste(t.id);
         for (let q = 0; q < 11; q++)
           while (l[q] >= 3) {
@@ -81,6 +81,6 @@ export function teileSystem(api) {
       }
       return n;
     },
-    mergbar: () => alle().some((t) => liste(t.id).slice(0, 11).some((x) => x >= 3) || (liste(t.id)[11] >= 3 && sterne(t.id) < 5)),
+    mergbar: (id) => alle().some((t) => (!id || t.id === id) && (liste(t.id).slice(0, 11).some((x) => x >= 3) || (liste(t.id)[11] >= 3 && sterne(t.id) < 5))),
   };
 }

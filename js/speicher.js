@@ -153,7 +153,7 @@ export function pruefen(stand) {
       dividendeLetzter: zahl(trd.dividendeLetzter, 0),
     };
     const frm = seite.farm || {};
-    seite.farm = { rechner: zaehlen(frm.rechner), teile: zaehlen(frm.teile), letzter: zahl(frm.letzter, 0) };
+    seite.farm = { rechner: zaehlen(frm.rechner), teile: zaehlen(frm.teile), strom: Math.min(3, Math.max(0, Math.floor(zahl(frm.strom, 0)))), letzter: zahl(frm.letzter, 0) };
     const mkt = seite.btcMarkt || {};
     seite.btcMarkt = {
       faktor: Math.max(0.01, zahl(mkt.faktor, 1)),

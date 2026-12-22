@@ -8,7 +8,7 @@ import { faehigkeitenSystem } from "./faehigkeiten.js?v=126";
 import { bitcoinSystem } from "./bitcoin.js?v=126";
 import { techSystem } from "./tech.js?v=126";
 import { forschungSystem } from "./forschung.js?v=126";
-import { techSeite } from "./artefakt-ui.js?v=126";
+import { techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=126";
 import { teileSystem } from "./teile.js?v=126";
 import * as grafik from "./grafik.js?v=126";
 import { haushaltSystem } from "./haushalt.js?v=126";
@@ -59,7 +59,6 @@ const REITTIER_SICHTBAR = false;
 const puppe = held2(); // Held aus Teilen, 12 Zeitalter (Grafik-Chat V56, Harry 28.11.2026); vorher Bilder-Blätter
 let perma; // Perma-Baum (Punkte nur durch Neustart)
 let sammelTakt = 0;
-let farmReiter = "trading";
 let gewaehltesStueck = null; // { platz } oder { roh } (Lager)
 let letzterTick = Date.now();
 let letztesSpeichern = Date.now();
@@ -346,8 +345,9 @@ function tick() {
   }
   messTick();
 
-  for (const n of farm.schritt(jetzt)) if (!$("farm-fenster").hidden) kurzMeldung(n);
-  if (!$("farm-fenster").hidden) farmZeichnen(false);
+  const nachrichten = farm.schritt(jetzt);
+  if (!$("trading-fenster").hidden) tradingZeichnen(nachrichten[0]);
+  if (!$("mining-fenster").hidden) miningZeichnen();
   if (frei("haushalt")) haushalt.schritt(jetzt, offlineMaxStunden() * 3600);
   else seite().haushalt.letzter = jetzt; // gesperrt: Uhr mitlaufen lassen, damit es beim Freischalten keinen Nachschlag gibt
   if (!$("haushalt-fenster").hidden) haushaltZeichnen();
@@ -358,6 +358,7 @@ function tick() {
   }
   const neuePunkte = forschung.schritt(jetzt, zeitalter().nummer);
   if (neuePunkte) {
+    leisteZeichnen();
     if (frei("tech")) kurzMeldung("+" + neuePunkte + " Forschungspunkte");
     if (!$("tech-fenster").hidden) techZeichnen();
     sichern();
@@ -953,7 +954,7 @@ const GRUPPEN = [
   },
   {
     id: "held",
-    name: "Held",
+    name: "Mech",
     reiter: [
       ["waffen-fenster", "Lager", () => waffenZeichnen()],
       ["upgrades-fenster", "Upgrades", () => (($("faehigkeit-ergebnis").textContent = ""), upgradesZeichnen())],
@@ -973,13 +974,13 @@ const GRUPPEN = [
     id: "geld",
     name: "Geld",
     reiter: [
-      ["btc-fenster", "Händler", () => btcZeichnen()],
       ["haushalt-fenster", "Haushalt", () => haushaltZeichnen(), "haushalt"],
-      ["farm-fenster", "Farm", () => farmZeichnen(true), "farm"],
-      ["mining-teile-fenster", "Zubehör", () => teileZeichnen("mining"), "bitcoin"],
+      ["trading-fenster", "Trading", () => tradingZeichnen(), "trading"],
+      ["mining-fenster", "Mining", () => miningZeichnen(), "bitcoin"],
+      ["btc-fenster", "Händler", () => btcZeichnen()],
     ],
   },
-  { id: "zeitreise", name: "Zeitreise", reiter: [["perma-fenster", "Zeitreise", () => permaSeiteZeichnen(), "zeitreise"], ["zeitmaschine-fenster", "Zeitmaschine", () => teileZeichnen("zeit"), "zeitreise"]] },
+  { id: "zeitreise", name: "Zeitreise", reiter: [["zeitmaschine-fenster", "Zeitreise", () => zeitreiseZeichnen(), "zeitreise"], ["perma-fenster", "Perma-Baum", () => permaSeiteZeichnen(), "zeitreise"]] },
   { id: "menue", name: "Menü", versteckt: true, reiter: [["menue", "Menü", () => {}]] },
 ];
 // Symbole der unteren Leiste (einfache Linien-Symbole aus der Gemini-Vorlage)
@@ -994,7 +995,7 @@ let offeneGruppe = null;
 let offenerReiter = null;
 const letzterReiter = {};
 // Ein Reiter ist nur da, wenn sein System freigeschaltet ist (4. Eintrag = Name in einstellungen.freischalten).
-const reiterOffen = (r) => !r[3] || (r[3] === "zeitreise" ? zeitreiseFrei() : r[3] === "farm" ? frei("trading") || frei("bitcoin") : frei(r[3]));
+const reiterOffen = (r) => !r[3] || (r[3] === "zeitreise" ? zeitreiseFrei() : frei(r[3]));
 const reiterVon = (g) => (g.reiter || []).filter(reiterOffen);
 const gruppeVon = (fensterId) => GRUPPEN.find((g) => g.reiter && g.reiter.some((r) => r[0] === fensterId));
 
@@ -1026,6 +1027,7 @@ function seiteOeffnen(gruppeId, fensterId) {
   if (!offene.length) return seiteSchliessen();
   const r = offene.find((x) => x[0] === (fensterId || letzterReiter[g.id])) || offene[0];
   fensterVerstecken();
+  document.documentElement.style.setProperty("--oben", $("kopf").offsetHeight + "px");
   offeneGruppe = g.id;
   offenerReiter = r[0];
   letzterReiter[g.id] = r[0];
@@ -1073,37 +1075,8 @@ function farbenLaden() {
   farbeSetzen(f && f.palette, f && f.modus);
 }
 
-// Zeitmaschine (Zeitreise-Reiter) und Mining-Zubehör (Geld-Reiter): je Teil das beste Stück, Anzahlen, Mergen.
 // Gemini-Bilder (3.12.2026): je Teil ein Bild, die Zeitmaschine ganz (aus, halb, an).
 const teilBildDatei = (id) => (id.startsWith("zm-") ? "zeitmaschine-teile/" + id.slice(3) : "mining-teile/" + ({ "mi-oekostrom": "oeko-strom-modul", "mi-rechnerteil": "rechner-teil" }[id] || id.slice(3)));
-function teileZeichnen(gruppe) {
-  const box = $(gruppe === "zeit" ? "zeitmaschine-inhalt" : "mining-teile-inhalt");
-  box.replaceChildren();
-  const S = daten.waffen.seltenheiten;
-  if (gruppe === "zeit") {
-    const alle = teile.alle().filter((x) => x.gruppe === "zeit"), da = alle.filter((t) => teile.besteQ(t.id) >= 0).length;
-    const ganz = el("div", "zeitmaschine-ganz");
-    ganz.style.backgroundImage = G("zeitmaschine-ganz/" + (da >= alle.length ? "an" : da > 0 ? "halb" : "aus"));
-    ganz.title = da + " von " + alle.length + " Bauteilen";
-    box.append(ganz);
-  }
-  for (const t of teile.alle().filter((x) => x.gruppe === gruppe)) {
-    const q = teile.besteQ(t.id), l = teile.liste(t.id), n = l.reduce((a, b) => a + b, 0);
-    const karte = el("div", "teil-karte" + (q < 0 ? " leer" : ""));
-    if (q >= 0) karte.style.borderColor = S[q].farbe;
-    const tb = el("div", "teil-bild");
-    tb.style.backgroundImage = G(teilBildDatei(t.id));
-    karte.append(tb);
-    karte.append(el("div", "teil-name", t.name + (teile.sterne(t.id) ? " " + "★".repeat(teile.sterne(t.id)) : "")));
-    karte.append(el("div", "teil-q", q < 0 ? "noch keins" : S[q].name));
-    karte.append(el("div", "teil-wirkung", "+" + Math.round(teile.prozent(t.id) * 10) / 10 + " % " + t.text));
-    karte.append(el("div", "teil-anzahl", n + " Stück"));
-    box.append(karte);
-  }
-  const k = $(gruppe === "zeit" ? "zeitmaschine-mergen" : "mining-teile-mergen");
-  k.disabled = !teile.mergbar();
-}
-
 // Gemini-Symbole der unteren Leiste (Grafik-Chat 3.12.2026)
 const LEISTE_BILD = { kampf: "kampf", held: "held", fortschritt: "tech", geld: "geld", zeitreise: "zeitreise" };
 function leisteZeichnen() {
@@ -1127,6 +1100,7 @@ function leisteZeichnen() {
     const knopf = el("button", "rund" + (an ? " an" : ""));
     knopf.type = "button";
     knopf.dataset.id = g.id;
+    if (g.id === "fortschritt" && frei("tech")) knopf.dataset.n = forschung.punkte() > 99 ? "99+" : forschung.punkte() || "";
     const rund = el("span", "rund-symbol");
     if (LEISTE_BILD[g.id]) rund.style.setProperty("--bild", G("untere-leiste/" + LEISTE_BILD[g.id]));
     else rund.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${NAV_SVG[g.id] || ""}</svg>`;
@@ -1139,7 +1113,7 @@ function leisteZeichnen() {
 function allesZeichnen() {
   if (waffen.startAusruestung() > 0) sichern(); // kein Nackt-Start: leere Plätze bekommen ein Primitiv-Stück
   farbenSetzen();
-  $("zeitalter-name").textContent = "Zeitalter " + zeitalter().nummer;
+  $("zeitalter-name").replaceChildren("Zeitalter " + zeitalter().nummer, el("small", "", ZEITALTER_NAMEN[zeitalter().nummer - 1]));
   $("seite-knopf").textContent = stand.aktiveSeite === "boese" ? "Zur Beschützer-Seite wechseln 🛡" : "Zur Dieb-Seite wechseln 🦹";
   upgradesZeichnen();
   freiVorher = freiListe().join(","); // Seitenwechsel oder Aufstieg: still übernehmen
@@ -1910,7 +1884,7 @@ function btcZeichnen() {
 
 // ---------- Tech-Baum (Aussehen aus dem Artefakt, js/artefakt-ui.js) ----------
 
-let techZeichnen = () => {};
+let techZeichnen, haushaltZeichnen, tradingZeichnen, miningZeichnen, zeitreiseZeichnen;
 
 // Lage der Kreise im Baum-Bild (1536 × 2752 Pixel), automatisch aus dem Bild gemessen.
 const BAUM_B = 1536, BAUM_H = 2752;
@@ -1923,220 +1897,6 @@ function baumKnopf(klasse, x, y, r) {
   b.style.top = ((y - r) / BAUM_H) * 100 + "%";
   b.style.width = ((2 * r) / BAUM_B) * 100 + "%";
   return b;
-}
-
-// ---------- Haushalt und Firma ----------
-
-function haushaltZeichnen() {
-  // Gemini-Bilder (3.12.2026): Zuhause, Job und Firma des Zeitalters.
-  for (const [id, ordner] of [["hh-haus-bild", "haushalt-haeuser"], ["hh-job-bild", "haushalt-jobs"], ["hh-firma-bild", "haushalt-firmen"]]) $(id).style.backgroundImage = G(ordner + "/" + zeitalter().id);
-  const h = seite().haushalt;
-  const j = haushalt.job();
-  const w = waehrung().name;
-  const firmaName = j.firma;
-  $("hh-job").textContent = "Job: " + j.job + " · +" + zahl(haushalt.gehaltProMinute()) + " " + w + " pro Minute";
-  $("hh-rechnung").textContent = "Rechnungen (" + j.rechnungen + "): −" + zahl(haushalt.rechnungProStunde()) + " " + w + " pro Stunde, automatisch";
-  const zins = haushalt.zinsProTag();
-  $("hh-zins").hidden = $("hh-schulden").hidden = !frei("bank");
-  $("hh-firma-teil").hidden = !frei("firma");
-  $("hh-zins").textContent =
-    zins > 0
-      ? "Sparzins: " + prozent(zins) + " pro Tag auf dein Guthaben"
-      : "Sparzins: ab " + zahl(daten.haushalt.zinsStufen[0].ab) + " " + w + " Guthaben gibt es Zinsen";
-  $("hh-schulden").textContent =
-    h.schulden > 0
-      ? "Schulden: " + zahl(h.schulden) + " " + w + " · Einnahmen gebremst um " + prozent(haushalt.bremse()) + " (zahlt sich automatisch ab)"
-      : "Keine Schulden.";
-  $("hh-firma").textContent =
-    h.firma === 0
-      ? "Firma: noch keine. Gründen kostet " + zahl(haushalt.firmaKosten()) + " " + w + "."
-      : firmaName + " · Stufe " + h.firma + " · +" + zahl(haushalt.firmaEinkommenProMinute()) + " " + w + " pro Minute";
-  const fk = $("hh-firma-knopf");
-  fk.textContent = haushalt.firmaVoll()
-    ? "Firma ist auf Maximum"
-    : (h.firma === 0 ? "Firma gründen (" : "Firma ausbauen (") + zahl(haushalt.firmaKosten()) + " " + w + ")";
-  fk.classList.toggle("matt", haushalt.firmaVoll() || guthaben() < haushalt.firmaKosten());
-  const box = $("hh-aussehen");
-  if (box.childElementCount !== daten.haushalt.aussehen.length || box.dataset.aktiv !== stand.gemeinsam.figur.aussehen.aktiv) {
-    box.replaceChildren();
-    box.dataset.aktiv = stand.gemeinsam.figur.aussehen.aktiv;
-    for (const a of haushalt.aussehenListe()) {
-      const hat = stand.gemeinsam.figur.aussehen.besitz.includes(a.id);
-      const aktiv = stand.gemeinsam.figur.aussehen.aktiv === a.id;
-      const k = el("button", "knopf klein", a.name + (aktiv ? " ✓" : hat ? "" : " · " + zahl(haushalt.aussehenPreis(a)) + " " + w));
-      k.type = "button";
-      k.style.background = a.farbe;
-      k.addEventListener("click", () => {
-        if (!haushalt.aussehenKaufen(a)) return kurzMeldung("Zu wenig " + w + ".");
-        farbenSetzen();
-        haushaltZeichnen();
-        sichern();
-      });
-      box.append(k);
-    }
-  }
-}
-
-// ---------- Farm und Trading ----------
-
-function linie(werte) {
-  if (werte.length < 2) return "";
-  const min = Math.min(...werte);
-  const max = Math.max(...werte);
-  const spanne = max - min || 1;
-  return werte.map((v, i) => ((i / (werte.length - 1)) * 100).toFixed(1) + "," + (28 - ((v - min) / spanne) * 26).toFixed(1)).join(" ");
-}
-
-function farmZeichnen(neu) {
-  const offenFarm = { trading: frei("trading"), mining: frei("bitcoin") };
-  if (!offenFarm[farmReiter]) farmReiter = offenFarm.trading ? "trading" : "mining";
-  $("farm-reiter").hidden = !(offenFarm.trading && offenFarm.mining);
-  $("farm-btc").hidden = !frei("bitcoin");
-  for (const b of document.querySelectorAll("#farm-reiter button")) b.classList.toggle("matt", b.dataset.reiter !== farmReiter);
-  $("trading-teil").hidden = farmReiter !== "trading";
-  $("mining-teil").hidden = farmReiter !== "mining";
-  const w = waehrung().name;
-  $("farm-btc").textContent =
-    "Dein ₿ " + btc(seite().btc.menge) + " · 1 " + w + " = " + btc(btcKurs()) + " ₿" + (farm.imCrash() ? " · CRASH, günstig nachkaufen!" : "");
-  if (farmReiter === "trading") {
-    const einsatz = Math.floor(guthaben() * 0.1);
-    $("trading-einsatz").textContent = "Einsatz je Trade: 10 % deines Geldes = " + zahl(einsatz) + " " + w + " (kein Hebel)";
-    const liste = $("trading-werte");
-    if (neu || liste.childElementCount !== farm.offeneWerte().length) {
-      liste.replaceChildren();
-      for (const x of farm.offeneWerte()) {
-        const karte = el("div", "wert");
-        karte.dataset.wert = x.id;
-        const kopf = el("div", "wert-kopf");
-        const logo = el("span", "wert-logo");
-        logo.style.backgroundImage = G("aktien-logos/" + x.id); // Gemini (3.12.2026)
-        kopf.append(logo, el("span", "wert-name", x.name), el("span", "wert-art " + x.art, x.art), el("span", "wert-preis"));
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("viewBox", "0 0 100 30");
-        svg.setAttribute("preserveAspectRatio", "none");
-        svg.classList.add("wert-chart");
-        const pl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-        svg.append(pl);
-        const knoepfe = el("div", "btc-kauf");
-        for (const [richtung, text] of [["long", "Long ↑"], ["short", "Short ↓"]]) {
-          const k = el("button", "knopf klein mit-bild", text);
-          k.type = "button";
-          k.style.setProperty("--knopf-bild", G("aktien-fenster/" + (richtung === "long" ? "bulle" : "baer")));
-          k.addEventListener("click", () => {
-            const e = Math.floor(guthaben() * 0.1);
-            if (!farm.eroeffnen(x.id, richtung, e)) return kurzMeldung("Zu wenig Geld für einen Trade.");
-            kurzMeldung(text + " " + x.name + " mit " + zahl(e) + " " + w);
-            farmZeichnen(true);
-            sichern();
-          });
-          knoepfe.append(k);
-        }
-        karte.append(kopf, svg, knoepfe);
-        liste.append(karte);
-      }
-    }
-    for (const karte of liste.children) {
-      const id = karte.dataset.wert;
-      karte.querySelector(".wert-preis").textContent = zahl(farm.preis(id));
-      const v = farm.verlauf(id);
-      const pl = karte.querySelector("polyline");
-      pl.setAttribute("points", linie(v));
-      pl.setAttribute("class", v.length > 1 && v[v.length - 1] < v[0] ? "faellt" : "steigt");
-    }
-    const pos = $("trading-positionen");
-    pos.replaceChildren();
-    farm.positionen().forEach((p, i) => {
-      const name = (farm.offeneWerte().find((x) => x.id === p.wert) || { name: p.wert }).name;
-      const g = farm.gewinn(p);
-      const zeile = el("div", "lager-zeile");
-      const info = el("span", "lager-info");
-      const ergebnis = el("span", "lager-name", (g >= 0 ? "+" : "") + zahl(g) + " " + w);
-      ergebnis.style.color = g >= 0 ? "#4fc46a" : "#e0564c";
-      info.append(el("span", "hinweis", (p.richtung === "long" ? "Long " : "Short ") + name + " · " + zahl(p.einsatz) + " " + w), ergebnis);
-      const k = el("button", "knopf klein mit-bild", "Schließen");
-      k.type = "button";
-      k.style.setProperty("--knopf-bild", G("aktien-fenster/schliessen"));
-      k.addEventListener("click", () => {
-        const erg = farm.schliessen(i);
-        kurzMeldung("Trade geschlossen: " + (erg >= 0 ? "+" : "") + zahl(erg) + " " + w);
-        farmZeichnen(true);
-        sichern();
-      });
-      zeile.append(info, k);
-      pos.append(zeile);
-    });
-    if (!farm.positionen().length)
-      pos.append(el("p", "hinweis", "Keine offenen Trades. Long = du setzt auf steigende Kurse, Short = auf fallende. Ruhige Werte zahlen bei Long eine kleine Dividende."));
-  } else {
-    const l = farm.leistung();
-    $("mining-stand").textContent =
-      "Rechner " + farm.anzahlRechner() + "/" + farm.plaetze() + " · Leistung " + zahl(l.hash) + " · Strom " + zahl(l.watt) + " W (" + farm.energieName() + ")";
-    $("mining-ertrag").textContent =
-      "+" + btc(farm.btcProStunde()) + " ₿ pro Stunde · Strom −" + zahl(farm.stromProStunde()) + " " + w + " pro Stunde · offline höchstens " + daten.farm.farm.offlineStunden + " Std.";
-    if (!neu) return;
-    // Mining-Raum (Gemini, 3.12.2026): 4 Regale mit je 5 Böden; jeder gekaufte Rechner steht auf einem Boden.
-    const raum = $("mining-raum");
-    raum.replaceChildren();
-    const strom = el("div", "mining-strom");
-    strom.style.backgroundImage = G("mining-rechner/strom-" + ({ Steckdose: "steckdose", Solar: "solar", Wasserkraft: "wasserkraft", Superkraftwerk: "superkraftwerk" }[farm.energieName()] || "steckdose"));
-    strom.title = "Strom: " + farm.energieName();
-    raum.append(strom);
-    const REGAL_X = [225, 442, 657, 875], BODEN_Y = [240, 305, 370, 435, 495];
-    let platz = 0;
-    for (const r of farm.rechnerListe())
-      for (let i = 0; i < r.anzahl && platz < 20; i++, platz++) {
-        const pc = el("div", "mining-pc");
-        pc.style.backgroundImage = G("mining-rechner/" + r.id);
-        pc.style.left = (REGAL_X[platz % 4] / 1100) * 100 + "%";
-        pc.style.top = (BODEN_Y[Math.floor(platz / 4)] / 614) * 100 + "%";
-        raum.append(pc);
-      }
-    const rl = $("mining-rechner");
-    rl.replaceChildren();
-    for (const r of farm.rechnerListe()) {
-      const zeile = el("div", "lager-zeile" + (r.offen ? "" : " zu"));
-      const info = el("span", "lager-info");
-      info.append(el("span", "lager-name", r.name + " ×" + r.anzahl), el("span", "hinweis", r.offen ? "Leistung " + r.hash + " · " + r.watt + " W" : "ab Zeitalter " + r.ab));
-      const rb = el("span", "zeilen-bild");
-      rb.style.backgroundImage = G("mining-rechner/" + r.id);
-      zeile.append(rb);
-      const k = el("button", "knopf klein", zahl(farm.rechnerPreis(r)) + " " + w);
-      k.type = "button";
-      k.disabled = !r.offen;
-      k.addEventListener("click", () => {
-        const f = farm.rechnerKaufen(r);
-        if (f) return kurzMeldung(f);
-        kurzMeldung(r.name + " gekauft. Der Tech-Ast Handel und Mining ist offen.");
-        farmZeichnen(true);
-        sichern();
-      });
-      zeile.append(info, k);
-      rl.append(zeile);
-    }
-    const tl = $("mining-teile");
-    tl.replaceChildren();
-    for (const t of farm.teileListe()) {
-      const st = farm.teilStufe(t.id);
-      const zeile = el("div", "lager-zeile");
-      const info = el("span", "lager-info");
-      info.append(el("span", "lager-name", t.name + " · Stufe " + st), el("span", "hinweis", t.text));
-      const tb2 = el("span", "zeilen-bild");
-      tb2.style.backgroundImage = G("mining-teile/" + (t.id === "regale" ? "regal" : t.id));
-      zeile.append(tb2);
-      const voll = st >= farm.teilMax();
-      const k = el("button", "knopf klein", voll ? "Max" : zahl(farm.teilKosten(t.id)) + " " + w);
-      k.type = "button";
-      k.disabled = voll;
-      k.addEventListener("click", () => {
-        const f = farm.teilKaufen(t.id);
-        if (f) return kurzMeldung(f);
-        farmZeichnen(true);
-        sichern();
-      });
-      zeile.append(info, k);
-      tl.append(zeile);
-    }
-  }
 }
 
 // ---------- Seitenwechsel Gut/Böse (nur in der Zentrale = Menü, nie im Boss-Kampf) ----------
@@ -2720,7 +2480,7 @@ function neustartInfo() {
         marken([["+" + p + " Perma-Punkte"], ["Zeitalter " + nr], ["Stufe " + st]]),
         "Neu beginnt auf dieser Seite: Zeitalter, Level, Geld, Upgrades, Kampfstufe, Fähigkeiten.",
         "Es bleibt: die ganze Ausrüstung mit Lager, Sets, Bitcoin, Dungeons, Tiere, Tech-Baum, Perma-Baum, Energie und Sammelbuch. Nach der ersten Zeitreise öffnen sich die Dungeons.",
-        "Perma-Punkte gibt es nur durch einen Neustart: 10 je Zeitalter ab dem zweiten, dazu 1 je 5 Stufen. Ausgeben unter Forschung → Perma 👑.",
+        "Perma-Punkte gibt es nur durch einen Neustart: 10 je Zeitalter ab dem zweiten, dazu 1 je 5 Stufen. Ausgeben unter Zeitreise → Perma-Baum.",
       ],
       knoepfe: [{ text: p > 0 ? "Neustart · +" + p + " 👑" : "Noch keine Perma-Punkte", aus: p <= 0, zu: true, aktion: neustartMachen }],
     };
@@ -2750,7 +2510,7 @@ function neustartMachen() {
   sichern();
   allesZeichnen();
   seiteSchliessen();
-  hinweis("Neustart!", "Du hast " + p + " Perma-Punkte bekommen. Gib sie unter Forschung → Perma 👑 aus – sie bleiben für immer.", "👑");
+  hinweis("Neustart!", "Du hast " + p + " Perma-Punkte bekommen. Gib sie unter Zeitreise → Perma-Baum aus – sie bleiben für immer.", "👑");
 }
 
 const PERMA_BILD = {
@@ -3166,13 +2926,6 @@ function knoepfeVerbinden() {
   $("chip-held").addEventListener("click", heldInfo);
   // Zahnrad oben rechts: Menü (Harry 1.12.2026, UI-Redesign)
   $("menue-knopf").addEventListener("click", () => (offeneGruppe === "menue" ? seiteSchliessen() : seiteOeffnen("menue")));
-  for (const [g, id] of [["zeit", "zeitmaschine-mergen"], ["mining", "mining-teile-mergen"]])
-    $(id).addEventListener("click", () => {
-      const n = teile.allesMergen();
-      kurzMeldung(n ? n + "× verschmolzen" : "Nichts zu verschmelzen");
-      sichern();
-      teileZeichnen(g);
-    });
   farbenLaden();
   document.querySelectorAll(".farb-wahl [data-palette]").forEach((b) => b.addEventListener("click", () => farbeSetzen(b.dataset.palette, null)));
   document.querySelectorAll(".farb-wahl [data-modus]").forEach((b) => b.addEventListener("click", () => farbeSetzen(null, b.dataset.modus)));
@@ -3182,21 +2935,6 @@ function knoepfeVerbinden() {
   $("info").addEventListener("click", (e) => {
     if (e.target === $("info")) infoZu();
   });
-  $("hh-firma-knopf").addEventListener("click", () => {
-    if (haushalt.firmaVoll()) return;
-    const neu = seite().haushalt.firma === 0;
-    if (!haushalt.firmaAusbauen()) return kurzMeldung("Zu wenig " + waehrung().name + ".");
-    kurzMeldung(neu ? "Firma gegründet! Der Tech-Ast Haushalt ist jetzt offen." : "Firma ausgebaut.");
-    haushaltZeichnen();
-    anzeigeAktualisieren();
-    sichern();
-  });
-  for (const b of document.querySelectorAll("#farm-reiter button")) {
-    b.addEventListener("click", () => {
-      farmReiter = b.dataset.reiter;
-      farmZeichnen(true);
-    });
-  }
   $("zaehler-btc").addEventListener("click", () => {
     btcZeichnen();
     fensterZeigen("btc-fenster");
@@ -3282,7 +3020,6 @@ function knoepfeVerbinden() {
     e.target.value = "";
   });
   $("neu-anfangen").addEventListener("click", neuAnfangen);
-  $("neustart-knopf").addEventListener("click", neustartInfo);
   $("test-schalter").addEventListener("click", () => testSchalten(!testModus));
   for (const b of document.querySelectorAll("[data-raffer]")) b.addEventListener("click", () => rafferSetzen(+b.dataset.raffer));
   $("raffer-start").addEventListener("click", () => echtTestStarten(false));
@@ -3421,15 +3158,6 @@ async function start() {
   // Perma-Baum: wirkt auf dieselben Werte wie der Tech-Baum (Schaden, Leben, Beute, Chancen …).
   perma = permaSystem({ daten: () => daten.perma, permaStand: () => stand.gemeinsam.perma });
   forschung = forschungSystem({ stand: () => stand.gemeinsam.forschung });
-  techZeichnen = techSeite($("tech-fenster"), {
-    forschung,
-    zeitalterNummer: () => zeitalter().nummer,
-    meldung: (t) => kurzMeldung(t),
-    geaendert: () => {
-      anzeigeAktualisieren();
-      sichern();
-    },
-  });
   const techWert = tech.wert;
   // Zeitmaschine und Mining-Zubehör wirken auf dieselben Werte wie Tech- und Perma-Baum.
   teile = teileSystem({ daten: () => daten, stand: () => stand });
@@ -3461,6 +3189,28 @@ async function start() {
     },
     meldung: (text) => kurzMeldung(text),
   });
+  // Seiten aus dem Artefakt (Harry 22.12.2026): zeichnen nur, gerechnet wird in den Systemen oben.
+  const seitenApi = {
+    forschung, haushalt, farm, teile, zahl, btc, guthaben, frei, zeitreisen, zeitreiseFrei,
+    abZeitalter: (name) => daten.einstellungen.freischalten[name].zeitalter,
+    zeitalterNummer: () => zeitalter().nummer,
+    stand: () => seite().haushalt,
+    farbe: (q) => daten.waffen.seltenheiten[q].farbe,
+    permaPunkte: () => perma.punkte(),
+    neuePunkte: zeitreisePunkte,
+    gegnerFaktor: () => daten.einstellungen.zeitreise.gegnerJeReise,
+    zeitreise: neustartInfo,
+    meldung: (t) => kurzMeldung(t),
+    geaendert: () => {
+      anzeigeAktualisieren();
+      sichern();
+    },
+  };
+  techZeichnen = techSeite($("tech-fenster"), seitenApi);
+  haushaltZeichnen = haushaltSeite($("haushalt-fenster"), seitenApi);
+  tradingZeichnen = tradingSeite($("trading-fenster"), seitenApi);
+  miningZeichnen = miningSeite($("mining-fenster"), seitenApi);
+  zeitreiseZeichnen = zeitreiseSeite($("zeitmaschine-fenster"), seitenApi);
   bitcoin = bitcoinSystem({
     daten: () => daten.bitcoin,
     seite,

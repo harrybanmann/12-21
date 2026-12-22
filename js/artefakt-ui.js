@@ -83,3 +83,277 @@ export function techSeite(fenster, api) {
   });
   return zeichnen;
 }
+
+// ---------- Geld ----------
+
+const G44 = (x, y, art = "") => `<i class="g ${art}" style="--x:${x};--y:${y}"></i>`;
+const kachel = (x, y, name) => `<button class="kl" type="button">${G44(x, y)}<span>${name}</span><b></b></button>`;
+const kinder = (e) => [...e.children];
+const vorzeichen = (e, v) => {
+  e.classList.toggle("plus", v >= 0);
+  e.classList.toggle("minus", v < 0);
+};
+const proz = (v) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(1).replace(".", ",") + " %";
+
+export function haushaltSeite(fenster, api) {
+  const { haushalt, zahl } = api;
+  const wert = (x, name) => `<div class="wt">${G44(x, 0)}<div><span class="mu">${name}</span><br><b></b></div></div>`;
+  const q = seiteBauen(
+    fenster,
+    '<section id="geld-seite"><div class="gs an" id="haushalt"><div id="strasse"><div id="hhaus"><i class="hb"></i><span class="h">Zuhause</span></div><div id="hfirma"><i class="hb"></i><span class="h"></span></div></div>' +
+      '<div class="zl" id="hjob"><i class="hb"></i><div><span class="h"></span><br><span class="mu"></span></div><b></b></div>' +
+      `<div class="zl" id="hfkarte">${G44(1, 0)}<div><span class="h"></span><br><span class="mu"></span></div><button class="kn" id="hbau" type="button"><span></span><small></small></button></div>` +
+      `<div id="hwerte">${wert(0, "Einnahmen")}${wert(2, "")}${wert(3, "Sparzins")}${wert(4, "Schulden")}</div>` +
+      '<div class="fuss" id="hsumme"><span>Übrig pro Stunde</span><b class="go"></b></div></div></section>',
+  );
+  q("#hbau").addEventListener("click", () => {
+    if (!api.frei("firma")) return api.meldung("Die Firma kommt mit Zeitalter " + api.abZeitalter("firma"));
+    if (haushalt.firmaVoll()) return api.meldung("Höchste Stufe");
+    if (!haushalt.firmaAusbauen()) return api.meldung("Zu wenig Geld");
+    zeichnen();
+    api.geaendert();
+  });
+  function zeichnen() {
+    const z = api.zeitalterNummer(), j = haushalt.job(), h = api.stand(), bremse = 1 - haushalt.bremse();
+    const lohn = haushalt.gehaltProMinute() * 60, ertrag = haushalt.firmaEinkommenProMinute() * 60, zins = haushalt.zinsProTag();
+    const ein = (lohn + ertrag) * bremse, firmaDa = api.frei("firma"), voll = haushalt.firmaVoll();
+    q("#haushalt").style.setProperty("--za", z - 1);
+    txt(q("#hfirma .h"), j.firma);
+    q("#hfirma").style.filter = h.firma ? "" : "grayscale(1) brightness(.45)";
+    txt(q("#hjob .h"), j.job);
+    txt(q("#hjob .mu"), "Dein Job in Zeitalter " + z);
+    txt(q("#hjob>b"), "+" + zahl(lohn) + " / Std.");
+    txt(q("#hfkarte .h"), j.firma);
+    txt(q("#hfkarte .mu"), !firmaDa ? "Kommt mit Zeitalter " + api.abZeitalter("firma") : h.firma ? "Stufe " + h.firma + ", +" + zahl(ertrag) + " / Std." : "Noch nicht gegründet");
+    txt(q("#hbau span"), h.firma ? "Ausbauen" : "Gründen");
+    txt(q("#hbau small"), !firmaDa ? "Gesperrt" : voll ? "Fertig" : zahl(haushalt.firmaKosten()));
+    q("#hbau").classList.toggle("arm", !firmaDa || voll || api.guthaben() < haushalt.firmaKosten());
+    const w = kinder(q("#hwerte")).map((e) => e.querySelector("b"));
+    txt(w[0], zahl(ein) + " / Std.");
+    txt(q("#hwerte").children[1].querySelector(".mu"), j.rechnungen);
+    txt(w[1], zahl(haushalt.rechnungProStunde()) + " / Std.");
+    txt(w[2], api.frei("bank") ? (zins * 100).toFixed(1).replace(".", ",") + " % am Tag" : "ab Zeitalter " + api.abZeitalter("bank"));
+    txt(w[3], h.schulden > 0 ? zahl(h.schulden) : "Keine");
+    const rest = ein + (api.guthaben() * zins) / 24 - haushalt.rechnungProStunde();
+    txt(q("#hsumme b"), (rest < 0 ? "−" : "+") + zahl(Math.abs(rest)));
+  }
+  return zeichnen;
+}
+
+const AKTIEN = ["Feuerstein", "Mammut Milch", "Muschel & S.", "Banana Bank", "Kuhfladen", "Bronze-Bros", "Krösus Gold", "MoonCoin"];
+
+export function tradingSeite(fenster, api) {
+  const { farm, zahl } = api;
+  const q = seiteBauen(
+    fenster,
+    '<section id="geld-seite"><div class="gs an" id="trading"><div id="twerte">' + AKTIEN.map((n, i) => kachel(i, 1, n)).join("") + "</div>" +
+      '<div id="tchart"><div id="tkurs"><span class="h"></span><b></b><em></em></div><i class="g" id="ttier"></i><svg viewBox="0 0 389 190" preserveAspectRatio="none" aria-hidden="true"><path class="fl"/><path class="ln"/></svg></div>' +
+      `<div id="tnews">${G44(7, 0)}<span>Der Markt ist ruhig</span></div>` +
+      '<div class="zl" id="tdepot"><div><span class="h"></span><br><span class="mu"></span></div><b></b></div>' +
+      '<div id="tknopf"><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn kauf" id="tkauf" type="button">Kaufen<small></small></button><button class="kn verk" id="tverk" type="button">Verkaufen<small></small></button></div></div></section>',
+  );
+  const MENGEN = [1, 12, Infinity], tasten = kinder(q("#twerte")), mengen = [...q("#tknopf").querySelectorAll(".mal")];
+  let wahl = 0, menge = 0;
+  const komma = (n) => (n < 1000 ? n.toFixed(2).replace(".", ",") : zahl(n));
+  const wandel = (id) => {
+    const v = farm.verlauf(id);
+    return v.length > 1 ? (v[v.length - 1] / v[0] - 1) * 100 : 0;
+  };
+  const kaufbar = (w) => Math.min(MENGEN[menge], Math.floor(api.guthaben() / farm.preis(w.id)));
+  const verkaufbar = (w) => Math.min(MENGEN[menge], farm.depot(w.id).stueck);
+  function zeichnen() {
+    const alle = farm.alleWerte(), w = alle[wahl], p = farm.preis(w.id), d = wandel(w.id), v = farm.verlauf(w.id), depot = farm.depot(w.id);
+    tasten.forEach((b, i) => {
+      const offen = farm.offen(alle[i]), x = wandel(alle[i].id);
+      b.classList.toggle("leer", !offen);
+      txt(b.lastElementChild, offen ? proz(x) : "ab ZA " + alle[i].ab);
+      vorzeichen(b.lastElementChild, x);
+      b.classList.toggle("wahl", i === wahl);
+      b.setAttribute("aria-pressed", i === wahl);
+    });
+    txt(q("#tkurs .h"), w.name);
+    txt(q("#tkurs b"), komma(p));
+    txt(q("#tkurs em"), proz(d));
+    vorzeichen(q("#tkurs em"), d);
+    q("#ttier").style.cssText = "--x:" + (d >= 0 ? 5 : 6) + ";--y:0";
+    const lo = Math.min(...v), hi = Math.max(...v);
+    const l = v.map((y, i) => ((i * 389) / Math.max(1, v.length - 1)).toFixed(1) + " " + (180 - ((y - lo) / (hi - lo || 1)) * 165).toFixed(1)).join("L");
+    q("#tchart").style.setProperty("--f", d >= 0 ? "#34d399" : "#f87171");
+    q("#tchart .ln").setAttribute("d", l ? "M" + l : "");
+    q("#tchart .fl").setAttribute("d", l ? "M" + l + "L389 190L0 190Z" : "");
+    txt(q("#tdepot .h"), depot.short ? "Alte Short-Wette" : "Depot: " + zahl(depot.stueck) + " Stück");
+    txt(q("#tdepot .mu"), depot.short ? "Verkaufen schließt sie" : depot.stueck ? "Gekauft für " + komma(depot.einstieg) + " je Stück" : "Noch nichts gekauft");
+    txt(q("#tdepot>b"), (depot.gewinn < 0 ? "−" : depot.gewinn > 0 ? "+" : "") + zahl(Math.abs(depot.gewinn)));
+    vorzeichen(q("#tdepot>b"), depot.gewinn);
+    mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
+    const k = kaufbar(w), n = verkaufbar(w);
+    txt(q("#tkauf small"), !farm.offen(w) ? "ab Zeitalter " + w.ab : k ? zahl(k) + " für " + komma(k * p) : "Zu wenig Geld");
+    txt(q("#tverk small"), depot.short ? "Short schließen" : n ? zahl(n) + " für " + komma(n * p) : "Nichts da");
+  }
+  tasten.forEach((b, i) => b.addEventListener("click", () => ((wahl = i), zeichnen())));
+  mengen.forEach((b, i) => b.addEventListener("click", () => ((menge = i), zeichnen())));
+  const fertig = () => (zeichnen(), api.geaendert());
+  q("#tkauf").addEventListener("click", () => {
+    const w = farm.alleWerte()[wahl], n = kaufbar(w);
+    if (!farm.offen(w)) return api.meldung("Kommt mit Zeitalter " + w.ab);
+    if (!n || !farm.eroeffnen(w.id, "long", n * farm.preis(w.id))) return api.meldung("Zu wenig Geld");
+    fertig();
+  });
+  q("#tverk").addEventListener("click", () => {
+    const w = farm.alleWerte()[wahl], erg = farm.verkaufen(w.id, verkaufbar(w));
+    if (erg === null) return api.meldung("Du hast keine Stücke");
+    api.meldung("Verkauft: " + (erg < 0 ? "−" : "+") + zahl(Math.abs(erg)) + " Gewinn");
+    fertig();
+  });
+  return (nachricht) => {
+    if (nachricht) txt(q("#tnews span"), nachricht);
+    zeichnen();
+  };
+}
+
+// Text und Knopf eines Sammel-Teils (3 gleiche werden zu einem besseren), gleich für Mining und Zeitmaschine.
+function teilZustand(teile, id) {
+  const g = teile.besteQ(id), n = teile.liste(id)[Math.max(0, g)], bereit = teile.mergbar(id);
+  const fertig = g === 11 && teile.sterne(id) >= 5;
+  return { g, bereit, knopf: g < 0 ? "Fehlt" : "Mergen", klein: g < 0 ? "0 von 1" : fertig ? "Fertig" : bereit ? "3 von 3" : n + " von 3",
+    prozent: Math.round(teile.prozent(id) * 10) / 10, name: g < 0 ? "fehlt" : "Q" + (g + 1) + (teile.sterne(id) ? "★" + teile.sterne(id) : "") };
+}
+function teilMergen(api, id, danach) {
+  if (api.teile.besteQ(id) < 0) return api.meldung("Fehlt noch. Teile fallen von Gegnern");
+  if (!api.teile.allesMergen(id)) return api.meldung("Du brauchst 3 gleiche Teile");
+  danach();
+  api.geaendert();
+}
+
+export function miningSeite(fenster, api) {
+  const { farm, teile, zahl } = api;
+  const RECHNER = ["Laptop", "Büro-PC", "Gaming-PC", "Grafik-Rig", "Server", "Miner"], STROM = ["Steckdose", "Solar", "Wasser", "Kraftwerk"], TEILE = ["Öko-Strom", "Rechnerteil", "Netzteil", "Kühlung", "Internet", "Regal"];
+  const TEIL_ID = ["mi-oekostrom", "mi-rechnerteil", "mi-netzteil", "mi-kuehlung", "mi-internet", "mi-regal"], AUSBAU = [null, null, "netzteil", "kuehlung", "internet", "regale"];
+  const q = seiteBauen(
+    fenster,
+    '<section id="geld-seite"><div class="gs an" id="mining"><div id="mraum"></div><div id="mzeile"><span><span class="mu">Ertrag</span> <b class="go"></b></span><span><span class="mu">Strom</span> <b></b></span><span><span class="mu">Plätze</span> <b></b></span></div>' +
+      '<div class="kr" id="mrechner">' + RECHNER.map((n, i) => kachel(i, 2, n)).join("") + '</div><div class="kr vier" id="mstrom">' + STROM.map((n, i) => kachel([6, 7, 0, 1][i], i < 2 ? 2 : 3, n)).join("") + '</div><div class="kr" id="mteile">' + TEILE.map((n, i) => kachel(2 + i, 3, n)).join("") + "</div>" +
+      '<div class="zl" id="mkarte"><div><span class="h"></span><br><span class="mu"></span></div><button class="kn" id="mkauf" type="button"><span></span><small></small></button></div></div></section>',
+  );
+  let wahl = 0, raum = null;
+  const tasten = [...kinder(q("#mrechner")), ...kinder(q("#mstrom")), ...kinder(q("#mteile"))];
+  function zeichnen() {
+    const re = farm.rechnerListe(), strom = farm.energieListe(), z = kinder(q("#mzeile")).map((e) => e.lastElementChild);
+    txt(z[0], api.btc(farm.btcProStunde()) + " ₿ / Std.");
+    txt(z[1], "−" + zahl(farm.stromProStunde()) + " / Std.");
+    txt(z[2], farm.anzahlRechner() + " / " + farm.plaetze());
+    const jetzt = re.map((r) => r.anzahl).join();
+    if (jetzt !== raum) {
+      raum = jetzt;
+      let platz = 0, html = "";
+      // 4 Regale mit je 5 Böden und 2 Rechnern je Boden, die stärksten zuerst
+      for (let i = 5; i >= 0; i--)
+        for (let m = 0; m < re[i].anzahl && platz < 40; m++, platz++) {
+          const s = platz >> 1;
+          html += `<i class="g lauf" style="--x:${i};--y:2;left:${[0.207, 0.402, 0.6, 0.796][s % 4] * 405 + (platz % 2 ? 12 : -12)}px;top:${[0.387, 0.4975, 0.608, 0.719, 0.82][4 - (s >> 2)] * 225.8}px;animation-delay:-${(platz * 0.37) % 1.6}s"></i>`;
+        }
+      q("#mraum").innerHTML = html;
+    }
+    tasten.forEach((b, i) => {
+      b.classList.toggle("wahl", i === wahl);
+      b.setAttribute("aria-pressed", i === wahl);
+    });
+    kinder(q("#mrechner")).forEach((b, i) => {
+      txt(b.lastElementChild, re[i].offen ? "×" + re[i].anzahl : "ZA " + re[i].ab);
+      b.classList.toggle("leer", !re[i].anzahl);
+    });
+    kinder(q("#mstrom")).forEach((b, i) => {
+      txt(b.lastElementChild, String(strom[i].preisJeWattStunde).replace(".", ",") + " / Wh");
+      b.classList.toggle("leer", i > farm.energieStufe());
+      b.style.setProperty("--q", i === farm.energieStufe() ? "#10B981" : "#2A3346");
+    });
+    kinder(q("#mteile")).forEach((b, i) => {
+      const t = teilZustand(teile, TEIL_ID[i]);
+      txt(b.lastElementChild, t.name);
+      b.style.setProperty("--q", t.g < 0 ? "#3a465c" : api.farbe(t.g));
+    });
+    const [name, info, knopf, klein, arm] = karte();
+    txt(q("#mkarte .h"), name);
+    txt(q("#mkarte .mu"), info);
+    txt(q("#mkauf span"), knopf);
+    txt(q("#mkauf small"), klein);
+    q("#mkauf").classList.toggle("arm", arm);
+  }
+  function karte() {
+    const geld = api.guthaben();
+    if (wahl < 6) {
+      const r = farm.rechnerListe()[wahl], p = farm.rechnerPreis(r);
+      return [r.name, "Leistung " + zahl(r.hash) + ", braucht " + r.watt + " W", "Kaufen", r.offen ? zahl(p) : "ab Zeitalter " + r.ab, !r.offen || geld < p];
+    }
+    if (wahl < 10) {
+      const i = wahl - 6, s = farm.energieListe()[i], da = i <= farm.energieStufe();
+      return [s.name, "Strom kostet " + String(s.preisJeWattStunde).replace(".", ",") + " je Wattstunde", da ? "Gekauft" : "Kaufen", da ? "Fertig" : zahl(s.kauf), da || geld < s.kauf];
+    }
+    const i = wahl - 10, t = teilZustand(teile, TEIL_ID[i]), aus = AUSBAU[i], name = teile.alle().find((x) => x.id === TEIL_ID[i]).name;
+    const bonus = t.g < 0 ? "Bonus-Teil fehlt" : "+" + t.prozent + " % Leistung";
+    if (t.bereit || !aus) return [name, bonus, t.knopf, t.klein, !t.bereit];
+    const st = farm.teilStufe(aus), voll = st >= farm.teilMax();
+    return [name + " Stufe " + st, farm.teileListe().find((x) => x.id === aus).text + ", " + bonus, voll ? "Fertig" : "Ausbauen", voll ? "Höchste Stufe" : zahl(farm.teilKosten(aus)), voll || geld < farm.teilKosten(aus)];
+  }
+  tasten.forEach((b, i) => b.addEventListener("click", () => ((wahl = i), zeichnen())));
+  q("#mkauf").addEventListener("click", () => {
+    let fehler;
+    if (wahl < 6) fehler = farm.rechnerKaufen(farm.rechnerListe()[wahl]);
+    else if (wahl < 10) fehler = farm.energieKaufen(wahl - 6);
+    else {
+      const i = wahl - 10;
+      if (!AUSBAU[i] || teile.mergbar(TEIL_ID[i])) return teilMergen(api, TEIL_ID[i], zeichnen);
+      fehler = farm.teilKaufen(AUSBAU[i]);
+    }
+    if (fehler) return api.meldung(fehler);
+    zeichnen();
+    api.geaendert();
+  });
+  return zeichnen;
+}
+
+// ---------- Zeitreise ----------
+
+export function zeitreiseSeite(fenster, api) {
+  const { teile } = api, ids = teile.alle().filter((t) => t.gruppe === "zeit");
+  const q = seiteBauen(
+    fenster,
+    '<section id="zeit-seite"><div id="zkopf"><span class="h go"></span><span id="zperma" style="margin-left:auto"></span></div><div id="zbuehne"><i id="zmaschine"></i><i id="zwirbel"></i><span class="h" id="zstand"></span></div>' +
+      '<div class="kr" id="zteile">' + ids.map((t, i) => `<button class="kl" type="button">${G44(i % 8, i < 8 ? 4 : 5)}<span>${t.name}</span><em></em><small>${t.kurz || t.text}</small><b></b></button>`).join("") + "</div>" +
+      '<div class="zl" id="zkarte"><div><span class="h"></span><br><span class="mu"></span></div><button class="kn" id="zbau" type="button"><span></span><small></small></button></div>' +
+      '<div id="zsprung"><div><span id="zpunkte"></span><span>Teile und Tech bleiben</span><span id="zgegner"></span><span>Start in Zeitalter 1</span></div><button class="kn" id="zstart" type="button">Zeitreise<small></small></button></div></section>',
+  );
+  let wahl = 0;
+  const karten = kinder(q("#zteile"));
+  function zeichnen() {
+    const da = ids.filter((t) => teile.besteQ(t.id) >= 0).length, auf = api.zeitreiseFrei();
+    txt(q("#zkopf .h"), "Zeitreisen: " + api.zeitreisen());
+    txt(q("#zperma"), api.permaPunkte() + " Perma-Punkte");
+    q("#zmaschine").style.setProperty("--m", da === 12 ? 2 : da ? 1 : 0);
+    q("#zwirbel").classList.toggle("an", da === 12);
+    txt(q("#zstand"), da === 12 ? "Zeitmaschine läuft" : da + "/12 Teile");
+    karten.forEach((b, i) => {
+      const t = teilZustand(teile, ids[i].id);
+      txt(b.lastElementChild, t.name);
+      txt(b.children[2], "+" + (t.g < 0 ? 0 : t.prozent) + " %");
+      b.classList.toggle("leer", t.g < 0);
+      b.style.setProperty("--q", t.g < 0 ? "#3a465c" : api.farbe(t.g));
+      b.classList.toggle("wahl", wahl === i);
+      b.setAttribute("aria-pressed", wahl === i);
+    });
+    const t = teilZustand(teile, ids[wahl].id);
+    txt(q("#zkarte .h"), ids[wahl].name);
+    txt(q("#zkarte .mu"), t.g < 0 ? "Fehlt noch, bringt " + ids[wahl].text : "Qualität " + (t.g + 1) + " von 12, +" + t.prozent + " % " + ids[wahl].text);
+    txt(q("#zbau span"), t.knopf);
+    txt(q("#zbau small"), t.klein);
+    q("#zbau").classList.toggle("arm", !t.bereit);
+    txt(q("#zpunkte"), "+" + api.neuePunkte() + " Perma-Punkte");
+    txt(q("#zgegner"), "Gegner ×" + String(Math.round(api.gegnerFaktor() * 10) / 10).replace(".", ",") + " stärker");
+    q("#zstart").classList.toggle("zu", !auf);
+    txt(q("#zstart small"), auf ? "starten" : "ab Zeitalter 10");
+  }
+  karten.forEach((b, i) => b.addEventListener("click", () => ((wahl = i), zeichnen())));
+  q("#zbau").addEventListener("click", () => teilMergen(api, ids[wahl].id, zeichnen));
+  q("#zstart").addEventListener("click", () => (api.zeitreiseFrei() ? api.zeitreise() : api.meldung("Erst Zeitalter 10 erreichen")));
+  return zeichnen;
+}

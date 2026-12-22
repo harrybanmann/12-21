@@ -114,24 +114,12 @@
   </div>
 
   <div id="zeitmaschine-fenster" class="fenster" hidden>
-    <div class="karte">
-      <div class="titel-zeile"><h2>Zeitmaschine</h2><button id="zeitmaschine-mergen" class="knopf klein" type="button">Alles mergen</button></div>
-      <p class="hinweis">12 Bauteile. Sie fallen ab Zeitalter 10 bei Gegnern, nach dem Sieg über den Boss von Zeitalter 12 überall. 3 gleiche Teile ergeben 1 Teil der nächsten Qualität, auf Genesis gibt es Sterne. Von jedem Teil zählt das beste Stück. Alles bleibt bei Zeitreisen.</p>
-      <div id="zeitmaschine-inhalt" class="teile-raster"></div>
-    </div>
-  </div>
-  <div id="mining-teile-fenster" class="fenster" hidden>
-    <div class="karte">
-      <div class="titel-zeile"><h2>Mining-Zubehör</h2><button id="mining-teile-mergen" class="knopf klein" type="button">Alles mergen</button></div>
-      <p class="hinweis">6 Teile für die Mining Farm. Sie fallen ab Zeitalter 12 bei Gegnern. Jedes Teil erhöht die Rechenleistung. 3 gleiche Teile ergeben 1 Teil der nächsten Qualität. Alles bleibt bei Zeitreisen.</p>
-      <div id="mining-teile-inhalt" class="teile-raster"></div>
-    </div>
+    <div class="karte"></div>
   </div>
   <div id="perma-fenster" class="fenster" hidden>
     <div class="karte">
       <div class="titel-zeile"><h2>Perma-Baum</h2><span id="perma-punkte" class="chip"></span></div>
       <p class="hinweis">Perma-Punkte gibt es nur durch einen Neustart. Alles hier bleibt für immer. Beim Neustart bleiben Tech-Baum, Perma-Baum, Energie und Sammelbuch.</p>
-      <button id="neustart-knopf" class="knopf" type="button">Neustart mit Perma-Punkten 👑</button>
       <div id="perma-inhalt"></div>
     </div>
   </div>
@@ -266,57 +254,18 @@
   </div>
 
   <div id="tech-fenster" class="fenster" hidden>
-    <div class="karte">
-    </div>
+    <div class="karte"></div>
   </div>
 
   <div id="haushalt-fenster" class="fenster" hidden>
-    <div class="karte">
-      <h2>Haushalt</h2>
-      <p class="hinweis">Läuft von selbst: Gehalt kommt, Rechnungen werden abgebucht.</p>
-      <div class="hh-bilder"><div id="hh-haus-bild" class="hh-bild" title="Zuhause"></div><div id="hh-job-bild" class="hh-bild" title="Job"></div></div>
-      <p id="hh-job" class="hinweis mit-symbol" style="--sym: url('../bilder/gemini/haushalt-symbole/gehalt.webp?v=126')"></p>
-      <p id="hh-rechnung" class="hinweis mit-symbol" style="--sym: url('../bilder/gemini/haushalt-symbole/rechnung.webp?v=126')"></p>
-      <p id="hh-zins" class="hinweis mit-symbol" style="--sym: url('../bilder/gemini/haushalt-symbole/sparzins.webp?v=126')"></p>
-      <p id="hh-schulden" class="ergebnis mit-symbol" style="--sym: url('../bilder/gemini/haushalt-symbole/schulden.webp?v=126')"></p>
-      <div id="hh-firma-teil">
-        <h3 class="mit-symbol" style="--sym: url('../bilder/gemini/haushalt-symbole/firma.webp?v=126')">Firma</h3>
-        <div id="hh-firma-bild" class="hh-bild gross"></div>
-        <p id="hh-firma" class="hinweis"></p>
-        <button id="hh-firma-knopf" class="knopf" type="button"></button>
-      </div>
-      <!-- Skins entfallen (Harry 25.11.2026): Feld bleibt für den Code, wird nicht gezeigt. -->
-      <div hidden><h3>Aussehen (nur Optik)</h3><div id="hh-aussehen" class="btc-kauf"></div></div>
-      <button class="knopf rot" type="button" data-schliessen="haushalt-fenster">Zurück</button>
-    </div>
+    <div class="karte"></div>
   </div>
 
-  <div id="farm-fenster" class="fenster" hidden>
-    <div class="karte">
-      <h2>Farm und Trading</h2>
-      <div id="farm-reiter" class="btc-kauf">
-        <button class="knopf klein" type="button" data-reiter="trading">Trading</button>
-        <button class="knopf klein" type="button" data-reiter="mining">Mining Farm</button>
-      </div>
-      <p id="farm-btc" class="hinweis"></p>
-      <div id="trading-teil">
-        <div class="trading-tafel"></div>
-        <p id="trading-einsatz" class="hinweis"></p>
-        <div id="trading-werte"></div>
-        <h3>Offene Trades</h3>
-        <div id="trading-positionen"></div>
-      </div>
-      <div id="mining-teil" hidden>
-        <div id="mining-raum" class="mining-raum"></div>
-        <p id="mining-stand" class="ergebnis"></p>
-        <p id="mining-ertrag" class="hinweis"></p>
-        <h3>Rechner</h3>
-        <div id="mining-rechner"></div>
-        <h3>Ausrüstung</h3>
-        <div id="mining-teile"></div>
-      </div>
-      <button class="knopf rot" type="button" data-schliessen="farm-fenster">Zurück</button>
-    </div>
+  <div id="trading-fenster" class="fenster" hidden>
+    <div class="karte"></div>
+  </div>
+  <div id="mining-fenster" class="fenster" hidden>
+    <div class="karte"></div>
   </div>
 
   <div id="hinweis" class="fenster" hidden>

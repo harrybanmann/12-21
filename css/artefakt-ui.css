@@ -235,3 +235,4 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .uhtml.einzeln{position:relative;height:auto}
 :host{display:block}
 .uhtml.einzeln>section{position:relative!important;top:0!important;bottom:auto!important;display:block!important}
+.uhtml.einzeln>section{padding-bottom:8px}.uhtml.einzeln .gs{position:static}.uhtml.einzeln .fuss{position:static;margin:6px 8px 0}

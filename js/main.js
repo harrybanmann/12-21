@@ -822,7 +822,7 @@ function stueckInfo(art) {
 function ambossZeichnen() {
   const liste = waffen.lagerListe();
   $("schmiede-stufe-zahl").textContent = "Lager";
-  $("schmiede-stufe-knopf").classList.toggle("mergbar", liste.some((e) => e.mergbar));
+  $("leiste").classList.toggle("mergbar", liste.some((e) => e.mergbar)); // roter Punkt am Held-Knopf
   $("schmiede-zeit").textContent = liste.reduce((n, e) => n + e.anzahl, 0) + " Stück";
 }
 
@@ -1119,6 +1119,7 @@ function leisteZeichnen() {
     const an = offeneGruppe === g.id;
     const knopf = el("button", "rund" + (an ? " an" : ""));
     knopf.type = "button";
+    knopf.dataset.id = g.id;
     const rund = el("span", "rund-symbol");
     if (LEISTE_BILD[g.id]) rund.style.setProperty("--bild", G("untere-leiste/" + LEISTE_BILD[g.id]));
     else rund.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${NAV_SVG[g.id] || ""}</svg>`;

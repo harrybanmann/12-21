@@ -925,7 +925,7 @@ function figur(o,g){Object.defineProperty(o,'hp',{get(){return o._hp},set(){}});
 function kommt(g,za){
  if(g.boss)return figur({boss:za,x:CW+380,y:GYb+20,v:16,stop:Math.max(1380,bx(740)),mx:1000,hit:0,t:0,dead:0},g);
  const frei=(flug,n)=>{for(let i=0;i<n;i++)if(![...GF.values()].some(f=>(f.s===2)===flug&&f.pl===i))return i;return -1};
- const elite=g.typ==='elite',will=elite?3:g.art==='fern'?2:[0,1,2,3][(g.sorte||0)%4];
+ const elite=g.typ==='elite'||g.zwischen,will=elite?3:g.art==='fern'?2:[0,1,2,3][(g.sorte||0)%4];
  let s=will,pl=frei(s===2,s===2?2:3);if(pl<0&&!elite){s=s===2?(g.sorte||0)%2:2;pl=frei(s===2,s===2?2:3)}if(pl<0)return;
  const y=s===2?GYb-(pl?rnd(430,500):rnd(385,430)):GYb+(s===0?rnd(24,36):s===3?rnd(4,12):rnd(-10,0));
  figur({za,s,x:CW+60+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:s===2?(pl?rnd(1480,1600):rnd(1200,1330)):1150+pl*225+rnd(-15,15),pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0},g);
@@ -934,7 +934,7 @@ window.BUEHNE={
  // o: za, heil (1-5), zeit (0-4), turm, boss, gegner, leben (0-1), tempo, laden, faehrt
  stand(o){
   const da=new Set(o.gegner);
-  for(const[g,f]of GF){if(!da.has(g)||g.leben<=0){f._hp=0;GF.delete(g)}else f._hp=f.mx*Math.max(.001,g.leben/g.maxLeben)}
+  for(const[g,f]of GF){if(g.leben<=0){f._hp=0;GF.delete(g)}else if(!da.has(g)){FOES=FOES.filter(x=>x!==f);GF.delete(g)}else f._hp=f.mx*Math.max(.001,g.leben/g.maxLeben)}
   // Der Boss darf zu Ende explodieren, bevor die Welt wechselt
   if(FOES.some(f=>f.boss&&f.hp<=0)&&o.za+'|'+o.boss!==SK_)return;
   const k=o.za+'|'+o.boss;if(k!==SK_){const evo='evo'+o.za;if(EVO!==evo||!SK_){ladeEvo(evo);setMech(evo)}SK_=k;FOES=[];BS=[];BR=[];GF.clear()}

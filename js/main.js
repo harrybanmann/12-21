@@ -1,22 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=125";
-import * as speicher from "./speicher.js?v=125";
-import { kampfSystem } from "./kampf.js?v=125";
-import { waffenSystem } from "./waffen.js?v=125";
-import { tierSystem } from "./tiere.js?v=125";
-import { dungeonSystem } from "./dungeons.js?v=125";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=125";
-import { bitcoinSystem } from "./bitcoin.js?v=125";
-import { techSystem } from "./tech.js?v=125";
-import { teileSystem } from "./teile.js?v=125";
-import * as grafik from "./grafik.js?v=125";
-import { haushaltSystem } from "./haushalt.js?v=125";
-import { farmSystem } from "./farm.js?v=125";
-import { reittierSystem } from "./reittiere.js?v=125";
-import { setSystem } from "./sets.js?v=125";
-import { permaSystem } from "./perma.js?v=125";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=125";
-import { G } from "./gemini.js?v=125";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=125";
+import { zahl, btc, dauer } from "./format.js?v=126";
+import * as speicher from "./speicher.js?v=126";
+import { kampfSystem } from "./kampf.js?v=126";
+import { waffenSystem } from "./waffen.js?v=126";
+import { tierSystem } from "./tiere.js?v=126";
+import { dungeonSystem } from "./dungeons.js?v=126";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=126";
+import { bitcoinSystem } from "./bitcoin.js?v=126";
+import { techSystem } from "./tech.js?v=126";
+import { forschungSystem } from "./forschung.js?v=126";
+import { techSeite } from "./artefakt-ui.js?v=126";
+import { teileSystem } from "./teile.js?v=126";
+import * as grafik from "./grafik.js?v=126";
+import { haushaltSystem } from "./haushalt.js?v=126";
+import { farmSystem } from "./farm.js?v=126";
+import { reittierSystem } from "./reittiere.js?v=126";
+import { setSystem } from "./sets.js?v=126";
+import { permaSystem } from "./perma.js?v=126";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=126";
+import { G } from "./gemini.js?v=126";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=126";
 
 const $ = (id) => document.getElementById(id);
 
@@ -45,7 +47,8 @@ let tiere; // Tiere und Eier
 let dungeons; // Dungeons und Tickets
 let faehigkeiten; // Fähigkeiten
 let bitcoin; // Bitcoin und Händler
-let tech; // Tech-Baum
+let tech; // alter Tech-Baum: Stufen wirken weiter, neue gibt es in forschung
+let forschung; // Tech-Baum 12 × 12 × 12 aus dem Artefakt
 let teile; // Zeitmaschine und Mining-Zubehör (1.12.2026)
 let haushalt; // Haushalt und Firma
 let farm; // Trading, Mining Farm, BTC-Markt
@@ -57,7 +60,6 @@ const puppe = held2(); // Held aus Teilen, 12 Zeitalter (Grafik-Chat V56, Harry 
 let perma; // Perma-Baum (Punkte nur durch Neustart)
 let sammelTakt = 0;
 let farmReiter = "trading";
-let techAst = "produktion";
 let gewaehltesStueck = null; // { platz } oder { roh } (Lager)
 let letzterTick = Date.now();
 let letztesSpeichern = Date.now();
@@ -255,7 +257,7 @@ function kampfWerte() {
     kombi: false,
     hand: b.hand,
     block: wert("block"),
-    krit: wert("krit") + tech.wert("fernKrit"),
+    krit: (wert("krit") + tech.wert("fernKrit")) * (1 + tech.wert("kritFaktor")),
     raub: wert("raub"),
     ausweichen: wert("ausweichen"),
     tempo: wert("tempo") + tech.wert("feuerrate"),
@@ -346,7 +348,7 @@ function tick() {
 
   for (const n of farm.schritt(jetzt)) if (!$("farm-fenster").hidden) kurzMeldung(n);
   if (!$("farm-fenster").hidden) farmZeichnen(false);
-  if (frei("haushalt")) haushalt.schritt(jetzt, Math.min(24, off.maxStunden + tech.wert("offline")) * 3600);
+  if (frei("haushalt")) haushalt.schritt(jetzt, offlineMaxStunden() * 3600);
   else seite().haushalt.letzter = jetzt; // gesperrt: Uhr mitlaufen lassen, damit es beim Freischalten keinen Nachschlag gibt
   if (!$("haushalt-fenster").hidden) haushaltZeichnen();
   for (const name of tech.schritt(jetzt)) {
@@ -354,7 +356,12 @@ function tick() {
     if (!$("tech-fenster").hidden) techZeichnen();
     sichern();
   }
-  if (!$("tech-fenster").hidden) techZeiten();
+  const neuePunkte = forschung.schritt(jetzt, zeitalter().nummer);
+  if (neuePunkte) {
+    if (frei("tech")) kurzMeldung("+" + neuePunkte + " Forschungspunkte");
+    if (!$("tech-fenster").hidden) techZeichnen();
+    sichern();
+  }
   const zurueck = bitcoin.schritt(jetzt);
   if (zurueck > 0 && !$("btc-fenster").hidden) btcZeichnen();
   for (const tier of tiere.schritt(jetzt)) {
@@ -1498,9 +1505,13 @@ function dungeonErgebnis(r) {
   if (r) {
     if (r.text) $("dungeon-ergebnis").textContent = r.text;
     else {
+      // Jeder Dungeon-Sieg bringt 1 Forschungspunkt (Balancing-Blatt); alte „Tech-Punkte“-Boni sind die Chance auf weitere.
+      const plus = tech.wert("techpunkte");
+      const punkte = r.sieg ? 1 + Math.floor(plus) + (Math.random() < plus % 1 ? 1 : 0) : 0;
+      forschung.geben(punkte);
       const teile = r.teile.map((t) => t.seltenheitInfo.name + " " + t.set.name + "-" + SET_TEIL_NAMEN[t.teil] + (t.angelegt ? " (angelegt)" : "")).join(", ");
       $("dungeon-ergebnis").textContent =
-        (r.sieg ? (r.auto ? "Auto Stufe " : "Sieg in Stufe ") + r.stufe : "Zu stark. Belohnung von Stufe " + r.stufe) + ": " + teile + (r.traenke ? ", 1 Heiltrank" : "");
+        (r.sieg ? (r.auto ? "Auto Stufe " : "Sieg in Stufe ") + r.stufe : "Zu stark. Belohnung von Stufe " + r.stufe) + ": " + teile + (r.traenke ? ", 1 Heiltrank" : "") + (punkte ? ", +" + punkte + " Forschungspunkt" + (punkte > 1 ? "e" : "") : "");
     }
   }
   dungeonsZeichnen();
@@ -1897,87 +1908,12 @@ function btcZeichnen() {
   btcKnoepfe();
 }
 
-// ---------- Tech-Baum ----------
+// ---------- Tech-Baum (Aussehen aus dem Artefakt, js/artefakt-ui.js) ----------
 
-function techZeiten() {
-  // Seit dem Baum-Bild (4.12.2026) heißen die Knöpfe baum-knoten: Restzeit dort anzeigen.
-  for (const feld of document.querySelectorAll(".baum-knoten.laeuft .baum-stand")) {
-    const l = tech.laeuft(techAst);
-    feld.textContent = l ? dauer(Math.max(0, Math.ceil((l.bis - Date.now()) / 1000))) : "";
-  }
-}
+let techZeichnen = () => {};
 
-const AST_BILD = { produktion: "beutel", kampf: "schwert", handel: "farm", haushalt: "held", sets: "schluessel" };
-
-// Der Baum wächst von oben nach unten: je Ebene ein Knoten in der Mitte, darunter zwei an den Seiten.
-function techZeichnen() {
-  $("tech-punkte").textContent = "⚗ " + stand.gemeinsam.tech.punkte;
-  const reiter = $("tech-reiter");
-  reiter.replaceChildren();
-  for (const a of tech.aeste()) {
-    const offen = tech.astOffen(a.id);
-    const k = el("button", "ast-knopf" + (a.id === techAst ? " an" : "") + (offen ? "" : " zu"));
-    k.type = "button";
-    k.title = a.name;
-    k.style.backgroundImage = !offen ? grafik.symbolBild("schloss") : G("tech-aeste/" + (a.id === "sets" ? "dungeons" : a.id)); // Gemini (3.12.2026), Fernkampf-Ast seit Ordner 44
-    k.addEventListener("click", () => {
-      techAst = a.id;
-      techZeichnen();
-    });
-    reiter.append(k);
-  }
-  // Harry 4.12.2026: Tech-Baum als Gemini-Bild (Grafik-Chat 3.12.2026). Die 36 Kreise oben sind die 12 Ebenen mit je
-  // 3 Forschungen (je Reihe von unten zwei Ebenen: links 3, rechts 3), die 6 Kreise am Stamm sind die Äste, unten die Punkte.
-  reiter.hidden = true;
-  const box = $("tech-ebenen");
-  box.replaceChildren();
-  const a = tech.aeste().find((x) => x.id === techAst);
-  const astOffen = tech.astOffen(a.id);
-  box.append(el("div", "tech-ast-name", a.name));
-  if (!astOffen) {
-    const grund = { farm: "mit dem Trading (Zeitalter 9)", haushalt: "mit der Firma (Zeitalter 8)", dungeons: "mit den Dungeons" }[a.offen];
-    box.append(el("p", "hinweis", "Öffnet sich " + (grund || "später") + "."));
-  }
-  const baum = el("div", "baum-bild tech");
-  baum.style.backgroundImage = G("baeume/tech-baum");
-  const lauf = tech.laeuft(a.id);
-  for (let eb = 1; eb <= tech.ebenen(); eb++) {
-    for (let nr = 1; nr <= 3; nr++) {
-      const offen = astOffen && tech.knotenOffen(a.id, eb, nr);
-      const k = tech.knoten(a.id, eb, nr);
-      const st = tech.stufe(k.id);
-      const voll = st >= tech.maxStufe();
-      const reihe = Math.floor((eb - 1) / 2), spalte = ((eb - 1) % 2) * 3 + (nr - 1);
-      const knopf = baumKnopf("baum-knoten" + (voll ? " voll" : "") + (offen ? "" : " zu") + (lauf && lauf.knoten === k.id ? " laeuft" : ""), TECH_X[spalte], TECH_Y[reihe], 64);
-      knopf.style.setProperty("--bild", offen ? grafik.techBild(k.effekt.id) : grafik.symbolBild("schloss"));
-      knopf.append(el("span", "baum-stand", voll ? "Max" : st + "/" + tech.maxStufe()));
-      knopf.addEventListener("click", () => techInfo(a.id, eb, nr));
-      baum.append(knopf);
-    }
-  }
-  tech.aeste().forEach((x, i) => {
-    const offen = tech.astOffen(x.id);
-    const k = baumKnopf("baum-ast" + (x.id === techAst ? " an" : "") + (offen ? "" : " zu"), TECH_AESTE[i][0], TECH_AESTE[i][1], 62);
-    k.title = x.name;
-    k.style.setProperty("--bild", !offen ? grafik.symbolBild("schloss") : G("tech-aeste/" + (x.id === "sets" ? "dungeons" : x.id)));
-    k.addEventListener("click", () => {
-      techAst = x.id;
-      techZeichnen();
-    });
-    baum.append(k);
-  });
-  const wurzel = baumKnopf("baum-wurzel", 768, 2181, 79);
-  wurzel.disabled = true;
-  wurzel.append(el("span", "", "⚗ " + stand.gemeinsam.tech.punkte));
-  baum.append(wurzel);
-  box.append(baum);
-  techZeiten();
-}
 // Lage der Kreise im Baum-Bild (1536 × 2752 Pixel), automatisch aus dem Bild gemessen.
 const BAUM_B = 1536, BAUM_H = 2752;
-const TECH_X = [147, 395, 644, 892, 1140, 1388];
-const TECH_Y = [1282, 1077, 868, 657, 444, 231];
-const TECH_AESTE = [[148, 1486], [497, 1484], [497, 1840], [1039, 1840], [1039, 1482], [1388, 1486]];
 // Perma-Baum: Kreise je Ast von unten nach oben; die Äste füllen sie der Reihe nach.
 const PERMA_KREISE = [[442, 1881], [258, 1714], [165, 1503], [176, 1259], [213, 1046], [574, 1658], [440, 1460], [421, 1232], [452, 1010], [461, 782], [695, 1418], [663, 1171], [732, 926], [1019, 1644], [947, 1345], [924, 1113], [983, 876], [1146, 1823], [1160, 1437], [1168, 1197], [1202, 975], [1367, 1532], [1397, 1268]];
 function baumKnopf(klasse, x, y, r) {
@@ -1987,42 +1923,6 @@ function baumKnopf(klasse, x, y, r) {
   b.style.top = ((y - r) / BAUM_H) * 100 + "%";
   b.style.width = ((2 * r) / BAUM_B) * 100 + "%";
   return b;
-}
-
-function techInfo(astId, eb, nr) {
-  infoZeigen(() => {
-    const k = tech.knoten(astId, eb, nr);
-    const st = tech.stufe(k.id);
-    const voll = st >= tech.maxStufe();
-    const offen = tech.knotenOffen(astId, eb, nr);
-    const lauf = tech.laeuft(astId);
-    const hier = !!lauf && lauf.knoten === k.id;
-    return {
-      titel: k.effekt.name,
-      bild: grafik.techBild(k.effekt.id),
-      farbe: voll ? "#4fc46a" : "#c98a5e",
-      rund: true,
-      zeilen: [
-        k.effekt.text + " je Stufe.",
-        marken([["Stufe " + st + "/" + tech.maxStufe()], voll ? ["fertig"] : ["⚗ " + tech.kosten(k)], voll ? ["Ebene " + eb] : ["⏱ " + dauer(tech.dauer(k))]]),
-        !offen ? "Gesperrt: erst Zeitalter " + eb + (eb > 2 ? " und den Knoten darunter einmal erforschen." : ".") : hier ? "Wird gerade erforscht." : lauf ? "In diesem Ast läuft schon eine Forschung." : "",
-      ],
-      knoepfe: [
-        {
-          text: voll ? "Maximum" : "Forschen",
-          aus: voll || !offen || !!lauf,
-          zu: true,
-          aktion: () => {
-            const fehler = tech.starten(astId, eb, nr);
-            if (fehler) return kurzMeldung(fehler);
-            techZeichnen();
-            sichern();
-          },
-        },
-        ...(hier ? [energieKnopf((lauf.bis - Date.now()) / 1000, (sek) => ((lauf.bis -= sek * 1000), techZeichnen()))] : []),
-      ],
-    };
-  });
 }
 
 // ---------- Haushalt und Firma ----------
@@ -2346,10 +2246,6 @@ function weltBeute(gegner) {
     seite().faehigkeiten.punkte += menge("fpunkte");
     beuteZeigen(gegner, grafik.symbolBild("stern"));
   }
-  if (frei("tech") && wurf("techpunkte", tech.wert("techpunkte"))) {
-    stand.gemeinsam.tech.punkte += menge("techpunkte");
-    beuteZeigen(gegner, grafik.symbolBild("tech"));
-  }
   if (frei("dungeons") && wurf("schluessel", tech.wert("tickets") + reittierBonus("schluessel"))) {
     dungeons.schluesselGeben(menge("schluessel"));
     beuteZeigen(gegner, grafik.symbolBild("schluessel"));
@@ -2375,15 +2271,11 @@ function sprungBeute(n, stufe) {
   const stufenBonus = 1 + ((b.stufenBonus && b.stufenBonus.jeStufe) || 0) * (stufe - 1);
   const wurf = (art, plus) => Math.random() < (b[art].chance.normal || 0) * (1 + plus) * stufenBonus * (1 + setExtra("drop"));
   const menge = (art) => (b[art].menge && b[art].menge.normal) || 1;
-  const sum = { fpunkte: 0, tech: 0, schluessel: 0, reittiere: 0, eier: 0, items: 0 };
+  const sum = { fpunkte: 0, schluessel: 0, reittiere: 0, eier: 0, items: 0 };
   for (let i = 0; i < anzahl; i++) {
     if (frei("faehigkeiten") && wurf("fpunkte", tech.wert("fpunkte") + reittierBonus("fpunkte"))) {
       seite().faehigkeiten.punkte += menge("fpunkte");
       sum.fpunkte += menge("fpunkte");
-    }
-    if (frei("tech") && wurf("techpunkte", tech.wert("techpunkte"))) {
-      stand.gemeinsam.tech.punkte += menge("techpunkte");
-      sum.tech += menge("techpunkte");
     }
     if (frei("dungeons") && wurf("schluessel", tech.wert("tickets") + reittierBonus("schluessel"))) {
       dungeons.schluesselGeben(menge("schluessel"));
@@ -2538,7 +2430,7 @@ function kurzMeldung(text) {
 }
 
 // Offline (Harry 16.11.2026): Grenze und Anteil, beides im Tech-Baum erhöhbar.
-const offlineMaxStunden = () => Math.min(24, daten.einstellungen.offline.maxStunden + tech.wert("offline"));
+const offlineMaxStunden = () => Math.min(24, Math.round((daten.einstellungen.offline.maxStunden * (1 + tech.wert("offlineFaktor")) + tech.wert("offline")) * 10) / 10);
 const offlineAnteil = () => Math.min(1, daten.einstellungen.offline.anteil + tech.wert("offlineBeute"));
 
 // Aus dem gemessenen Kampf-Tempo wird ausgerechnet, wie viele Gegner man in der Zeit besiegt hätte (im selben
@@ -2551,7 +2443,7 @@ function offlineBeute(sekunden) {
   // Erwartungswert ganzzahlig machen: Ganzes sicher, Rest als Wurf.
   const ganz = (x) => Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0);
   const erwartet = (chance, plus) => typen.reduce((s, t) => s + (r[t] || 0) * sekunden * anteil * (chance[t] || 0), 0) * (1 + plus);
-  const ergebnis = { siege: Math.round(typen.reduce((s, t) => s + (r[t] || 0), 0) * sekunden * anteil), xp: 0, eier: 0, fpunkte: 0, techpunkte: 0, schluessel: 0, reittiere: 0 };
+  const ergebnis = { siege: Math.round(typen.reduce((s, t) => s + (r[t] || 0), 0) * sekunden * anteil), xp: 0, eier: 0, fpunkte: 0, schluessel: 0, reittiere: 0 };
   const levelVorher = seite().level;
   ergebnis.xp = Math.round((r.xp || 0) * sekunden * anteil);
   if (ergebnis.xp > 0) xpGeben(ergebnis.xp);
@@ -2564,10 +2456,6 @@ function offlineBeute(sekunden) {
   if (frei("faehigkeiten")) {
     ergebnis.fpunkte = ganz(erwartet(b.fpunkte.chance, tech.wert("fpunkte") + reittierBonus("fpunkte")));
     seite().faehigkeiten.punkte += ergebnis.fpunkte;
-  }
-  if (frei("tech")) {
-    ergebnis.techpunkte = ganz(erwartet(b.techpunkte.chance, tech.wert("techpunkte")));
-    stand.gemeinsam.tech.punkte += ergebnis.techpunkte;
   }
   if (frei("dungeons")) {
     const vorher = dungeons.schluessel();
@@ -2613,7 +2501,6 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
     if (beute.xp > 0) eintrag(grafik.symbolBild("stern"), "+" + zahl(beute.xp) + " Erfahrung" + (beute.level > 0 ? " (+" + beute.level + " Level)" : ""));
     if (beute.eier > 0) eintrag(grafik.symbolBild("ei"), "+" + beute.eier + (beute.eier === 1 ? " Ei" : " Eier"));
     if (beute.fpunkte > 0) eintrag(grafik.symbolBild("stern"), "+" + beute.fpunkte + " Fähigkeitspunkte");
-    if (beute.techpunkte > 0) eintrag(grafik.symbolBild("tech"), "+" + beute.techpunkte + " Tech-Punkte");
     if (beute.items > 0) eintrag(grafik.stueckBild("helm", zeitalter(), "", false), "+" + beute.items + " Ausrüstung" + (beute.itemsAn > 0 ? " (" + beute.itemsAn + " angelegt)" : ""));
     if (beute.schluessel > 0) eintrag(grafik.symbolBild("schluessel"), "+" + beute.schluessel + " Schlüssel");
     if (beute.reittiere > 0) eintrag(grafik.symbolBild("tiere"), "+" + beute.reittiere + (beute.reittiere === 1 ? " Reittier" : " Reittiere"));
@@ -2818,13 +2705,14 @@ function brutInfo(i) {
   });
 }
 
+const zeitreisePunkte = () => Math.round(perma.punkteFuer(zeitalter().nummer, seite().kampf.stufe) * (1 + tech.wert("zeitreise")));
 // Neustart: alles auf dieser Seite beginnt neu, außer Tech-Baum, Perma-Baum, Energie und Sammelbuch.
 function neustartInfo() {
   // aus dem Perma-Reiter heraus
   infoZeigen(() => {
     const nr = zeitalter().nummer;
     const st = seite().kampf.stufe;
-    const p = perma.punkteFuer(nr, st);
+    const p = zeitreisePunkte();
     return {
       titel: "Zeitreise",
       bild: grafik.symbolBild("krone"),
@@ -2839,7 +2727,7 @@ function neustartInfo() {
   });
 }
 function neustartMachen() {
-  const p = perma.punkteFuer(zeitalter().nummer, seite().kampf.stufe);
+  const p = zeitreisePunkte();
   if (p <= 0) return;
   if (!zeitreiseFrei()) return kurzMeldung("Die Zeitreise öffnet sich in Zeitalter 10.");
   speicher.sichern(stand); // Sicherung des alten Stands
@@ -3006,7 +2894,7 @@ function testSicherung() {
     if (!s) continue;
     sicher[name] = { w: { ...s.waehrungen }, fp: s.faehigkeiten.punkte, btc: s.btc.menge, schluessel: s.dungeons.schluessel, traenke: s.traenke };
   }
-  sicher.tech = stand.gemeinsam.tech.punkte;
+  sicher.forschung = forschung.punkte();
   try {
     localStorage.setItem(TEST_SICHERUNG, JSON.stringify(sicher));
   } catch {}
@@ -3020,7 +2908,7 @@ function testAuffuellen() {
     if (s.btc.menge < 1) s.btc.menge = Math.min(daten.bitcoin.maxBtc * 0.5, 1e6);
     if (s.dungeons.schluessel < 30) s.dungeons.schluessel = 30;
   }
-  if (stand.gemeinsam.tech.punkte < 1e6) stand.gemeinsam.tech.punkte = 1e6;
+  if (forschung.punkte() < 2000) forschung.geben(2000);
   stand.gemeinsam.energie.wert = Math.max(stand.gemeinsam.energie.wert, 100);
 }
 function testSchalten(an) {
@@ -3046,7 +2934,9 @@ function testSchalten(an) {
           s.dungeons.schluessel = alt.schluessel;
           s.traenke = alt.traenke;
         }
-        stand.gemeinsam.tech.punkte = sicher.tech;
+        // Sicherungen vor V126 kennen nur die alten Tech-Punkte.
+        if ("forschung" in sicher) stand.gemeinsam.forschung.punkte = sicher.forschung;
+        else stand.gemeinsam.tech.punkte = sicher.tech;
       }
       localStorage.removeItem(TEST_AN);
       localStorage.removeItem(TEST_SICHERUNG);
@@ -3472,7 +3362,7 @@ async function start() {
     return;
   }
   try {
-    await held2Laden("125");
+    await held2Laden("126");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
@@ -3530,10 +3420,20 @@ async function start() {
   });
   // Perma-Baum: wirkt auf dieselben Werte wie der Tech-Baum (Schaden, Leben, Beute, Chancen …).
   perma = permaSystem({ daten: () => daten.perma, permaStand: () => stand.gemeinsam.perma });
+  forschung = forschungSystem({ stand: () => stand.gemeinsam.forschung });
+  techZeichnen = techSeite($("tech-fenster"), {
+    forschung,
+    zeitalterNummer: () => zeitalter().nummer,
+    meldung: (t) => kurzMeldung(t),
+    geaendert: () => {
+      anzeigeAktualisieren();
+      sichern();
+    },
+  });
   const techWert = tech.wert;
   // Zeitmaschine und Mining-Zubehör wirken auf dieselben Werte wie Tech- und Perma-Baum.
   teile = teileSystem({ daten: () => daten, stand: () => stand });
-  tech.wert = (id) => techWert(id) + perma.wert(id) + teile.bonus(id);
+  tech.wert = (id) => techWert(id) + forschung.wert(id) + perma.wert(id) + teile.bonus(id);
   haushalt = haushaltSystem({
     daten: () => daten.haushalt,
     seite,

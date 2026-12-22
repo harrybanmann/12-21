@@ -60,7 +60,7 @@ export function farmSystem(api) {
     watt *= Math.max(0.2, 1 - 0.05 * teilStufe("netzteil"));
     return { hash, watt };
   }
-  const stromProStunde = () => leistung().watt * d().farm.energie[energieStufe()].preisJeWattStunde;
+  const stromProStunde = () => leistung().watt * d().farm.energie[energieStufe()].preisJeWattStunde / (1 + api.tech("stromSparen"));
   // Die Farm schürft nur aus dem noch nicht verteilten Vorrat (21 Mio.): je weniger übrig, desto weniger.
   // Ertrag wächst mit dem Zeitalter (×10 je Zeitalter, wie die Währungen).
   const btcProStunde = () =>

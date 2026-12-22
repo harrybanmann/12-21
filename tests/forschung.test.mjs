@@ -1,0 +1,43 @@
+// Aufruf: node tests/forschung.test.mjs
+import assert from "node:assert/strict";
+import { forschungSystem, forschungPruefen, neueForschung, KNOTEN } from "../js/forschung.js";
+import { neuerStand, pruefen } from "../js/speicher.js";
+
+// Alter Spielstand: neues Fach entsteht, alter Baum bleibt samt laufender Forschung, zweimal Laden ändert nichts.
+const alt = neuerStand("z01");
+delete alt.gemeinsam.forschung;
+alt.gemeinsam.tech = { punkte: 77, stufen: { "handel-2-2": 3, "kampf-1-1": 5 }, laeuft: { kampf: { knoten: "kampf-1-2", bis: 5 } } };
+const vorher = structuredClone(alt.gemeinsam.tech);
+assert.equal(pruefen(alt), null);
+assert.deepEqual(alt.gemeinsam.tech, vorher);
+assert.deepEqual(alt.gemeinsam.forschung, neueForschung());
+
+const fo = forschungSystem({ stand: () => alt.gemeinsam.forschung });
+const mittag = new Date(2026, 11, 22, 12).getTime(), tag = 86400000;
+assert.equal(fo.schritt(mittag, 3), 2);
+assert.equal(fo.schritt(mittag + 3600e3, 1), 0);
+assert.equal(fo.schritt(mittag - 5 * tag, 1), 0); // Uhr zurück
+assert.equal(fo.schritt(new Date(2026, 11, 23, 0, 0, 1).getTime(), 1), 2); // Mitternacht
+assert.equal(fo.schritt(mittag + 3 * tag, 1), 4);
+assert.ok(fo.offen(2) && !fo.offen(3)); // Zeitalter 3 bleibt nach der Zeitreise offen
+
+assert.equal(fo.forschen(0, 1, 1), 0); // Nachbar noch unsichtbar
+assert.equal(fo.forschen(3, 0, 1), 0); // Zeitalter gesperrt
+assert.equal(fo.forschen(0, 0, Infinity), 8);
+assert.equal(fo.punkte(), 0);
+assert.equal(fo.forschen(0, 1, 12), 0);
+fo.geben(100);
+assert.equal(fo.forschen(0, 0, 12), 4); // nie über 12
+assert.ok(Math.abs(fo.wert("schaden") - 0.24) < 1e-9);
+assert.equal(fo.wert("gibtsnicht"), 0);
+
+const geladen = JSON.parse(JSON.stringify(alt));
+assert.equal(pruefen(geladen), null);
+assert.deepEqual(geladen.gemeinsam.forschung, alt.gemeinsam.forschung);
+assert.deepEqual(forschungPruefen({ punkte: -3, za: 99, stufen: [[50, "x"]] }).stufen[0].slice(0, 2), [12, 0]);
+
+// Jeder Knoten ist von Angriff aus erreichbar.
+const erreicht = new Set([0]);
+for (let i = 0; i < 12; i++) KNOTEN.forEach((k, n) => k.vor.some((v) => erreicht.has(v)) && erreicht.add(n));
+assert.equal(erreicht.size, 12);
+console.log("ok");

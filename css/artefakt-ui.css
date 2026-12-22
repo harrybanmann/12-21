@@ -1,0 +1,237 @@
+/* Oberfläche aus dem Artefakt „Hintergründe und Mech“ (1797975893-64b5), gilt nur in den Schatten-Bereichen von js/artefakt-ui.js. */
+:host{all:initial}
+.uhtml{--bg:#0f131a;--fl:#171d27;--fl2:#202836;--li:#2A3346;--gold:#f5b942;--g2:#B45309;--tx:#F8FAFC;--mu:#94A3B8;--ro:#EF4444;--gr:#10B981;--cy:#06B6D4;
+position:absolute;left:0;top:0;width:405px;height:720px;transform-origin:0 0;-webkit-user-select:none;user-select:none;color:var(--tx);font:600 12px/1.2 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#spiel{position:relative;width:405px;height:720px}
+.h,.nk span,.tab,.kn{font-family:Rajdhani,Inter,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.go{color:var(--gold)}.mu{color:var(--mu)}
+/* Kopfleiste */
+#kopf{position:absolute;inset:0 0 auto;height:42px;background:linear-gradient(#222b39,#121821);border-bottom:2px solid var(--gold);box-shadow:0 3px 0 #0008,inset 0 1px 0 #ffffff1f}
+#chip-held{position:absolute;left:5px;top:0;height:42px;display:flex;gap:6px;align-items:center;text-align:left}
+#bildchen{width:32px;height:32px;border:1.5px solid var(--gold);border-radius:8px;background:#0c1118 url(../bilder/ui/kopf-12.webp) 0 0/348px 29px no-repeat}
+#chip-held b{display:block;font-size:12px;line-height:13px}#chip-held small{font-size:11px;line-height:12px;color:var(--gold);font-weight:600}
+.bal{position:relative;height:6px;border-radius:3px;background:#0a0d12;border:1px solid var(--li);overflow:hidden}
+.bal i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--g2),var(--gold))}
+#chip-held .bal{width:64px;height:4px;margin:1px 0}
+#chip-zeit{position:absolute;left:145px;top:0;width:115px;height:46px;text-align:center;filter:drop-shadow(0 3px 2px #0009)}
+#chip-zeit::before,#chip-zeit::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#ffe09a,#f5b942 40%,#8a4a0c);clip-path:polygon(9% 0,91% 0,100% 45%,86% 100%,14% 100%,0 45%)}
+#chip-zeit::after{inset:2.5px;background:linear-gradient(#2a3445,#131923)}
+#kopf{z-index:4}#chip-zeit{z-index:0}
+#chip-zeit .h{display:block;font-size:16px;color:var(--gold);line-height:18px;margin-top:5px}#chip-zeit small{display:block;line-height:13px;font-size:11px;color:var(--tx)}
+#chip-geld{position:absolute;right:44px;top:8px;height:26px;min-width:70px;padding:0 7px 0 3px;display:flex;gap:4px;align-items:center;justify-content:flex-end;background:#0b0f15;border:1px solid var(--li);border-radius:8px;font-size:12px;font-weight:700}
+#muenze{width:20px;height:20px;background:url(../bilder/ui/geld-12.webp) 0 0/240px 20px no-repeat;margin-right:auto}
+#menue-knopf{position:absolute;right:0;top:0;width:42px;height:42px;display:grid;place-items:center;color:var(--gold)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Ziel- und Wellenzeile */
+#ziele-knopf{position:absolute;left:0;right:0;top:44px;height:20px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;background:#0f131aa6;font-size:11px}
+#ziele-knopf .bal{position:absolute;left:0;right:0;bottom:0;height:2px;background:none;border:0;border-radius:0}
+#ziele-knopf>span{width:112px;text-align:left}#ziele-knopf>span+span{text-align:right}
+#stufe{position:absolute;left:142px;top:46px;width:121px;height:22px;padding:2px 14px 0;z-index:1;text-align:center;background:linear-gradient(#0b0f15,#202836);clip-path:polygon(0 0,100% 0,90% 100%,10% 100%)}
+#stufe .h{font-size:12px;display:block;line-height:13px;margin-bottom:1px}#stufe .bal{height:4px}
+#boss-knopf{position:absolute;left:10px;right:10px;top:72px}
+#boss-knopf div{display:flex;justify-content:space-between;font-size:12px;text-shadow:0 1px 3px #000,0 0 3px #000;margin-bottom:3px}
+#boss-knopf .bal{height:8px;border-color:#7a2a2a}#boss-knopf .bal i{background:linear-gradient(#ff7b6b,#c62828)}
+#tempo{position:absolute;right:6px;top:70px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--gold);background:#0f131aa6;color:var(--gold);font-size:14px}
+#tempo::after,.sk::after,#auto::after{content:"";position:absolute;inset:-5px}
+.mit-boss #tempo{top:104px}
+/* Mech-Leben sitzt an der Welt */
+#leben{position:absolute;left:10px;top:0;width:110px;translate:0 var(--mech,0px);font-size:11px;text-shadow:0 1px 2px #000}
+#leben .bal{height:6px;margin-top:1px}#leben .bal i{background:linear-gradient(#5ee6a8,#10B981)}
+#muni-anzeige{position:absolute;right:10px;top:0;translate:0 var(--mech,0px);display:flex;align-items:center;gap:4px;font-size:11px;text-shadow:0 1px 2px #000}
+.kug{width:60px;height:30px;background:url(../bilder/ui/muni-12.webp) 0 0/720px 30px no-repeat}
+#munibild{zoom:.6}
+#ziele-knopf b,#lebenzahl{margin-left:4px}
+/* Skills */
+#skills{z-index:2;position:absolute;right:8px;bottom:54px;display:flex;gap:10px}
+.sk,#auto{position:relative;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--li);background:#10151dbf;display:grid;place-items:center;font-size:11px}
+.sk>*{grid-area:1/1}.sk>span+span,.sk>svg+span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sk.an{border-color:var(--gold);box-shadow:0 0 8px #f5b94266}.sk svg{color:var(--cy)}.sk .ik{width:28px;height:28px}.sk .voll{width:36px;height:36px;border-radius:50%}
+.sk i{position:absolute;inset:auto 0 0;height:0;background:#000b;border-radius:0 0 20px 20px}.sk em{font:700 17px Rajdhani,sans-serif;text-shadow:0 1px 3px #000;z-index:1}
+#auto{color:var(--mu);font-size:11px;line-height:11px;letter-spacing:0;text-align:center}#auto[aria-pressed=true]{border-color:var(--gr);color:var(--gr)}
+/* Mech-Seite */
+#ausruestung-bereich,#tech-seite{position:absolute;left:0;right:0;top:42px;bottom:48px;background:linear-gradient(#1a212d,#0f131a);display:none}
+.held #ausruestung-bereich,.tech #tech-seite{display:block}
+/* der Kampf ist nur auf der Kampf-Seite zu sehen */
+.uhtml:not(.kampf) :is(#stufe,#ziele-knopf,#boss-knopf,#leben,#tempo,#skills,#muni-anzeige){display:none}
+#buehne{height:274px;overflow:hidden;background:radial-gradient(190px 26px at 50% 258px,#000c,#0000),radial-gradient(230px 34px at 50% 260px,#f5b94255,#0000),radial-gradient(260px 220px at 50% 46%,#3b4d6a,#0000),repeating-linear-gradient(90deg,#ffffff07 0 1px,#0000 1px 45px),linear-gradient(#141b27,#1d2736 86%,#0d1219 86%)}
+#mechbild{display:block;width:321px;height:274px;margin:0 auto}
+#mechklein{display:block;width:33px;height:30px;margin:-3px 0 0 -3px}
+/* Tech-Seite: 12 Zeitalter-Reiter, je 12 Knoten, der Baum waechst von unten nach oben */
+#tkopf{height:44px;padding:0 10px;display:flex;align-items:center;gap:8px;background:#0b0f15;border-bottom:1px solid var(--li);font-size:14px}
+#tkopf .ik{width:32px;height:32px;border-radius:7px;border:1px solid var(--li)}#tkopf small{display:block;font-size:11px;color:var(--mu);font-weight:400}#tstand{margin-left:auto;text-align:right;font-size:12px}
+#treiter{display:grid;grid-template-columns:repeat(12,1fr);height:44px;border-bottom:1px solid var(--li)}
+.tr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;line-height:13px;color:var(--mu)}.tr i{width:22px;height:22px;background:url(../bilder/ui/geld-12.webp) 0 0/264px 22px no-repeat}
+.tr[aria-selected=true]{color:var(--gold);background:#f5b9421f;box-shadow:inset 0 -3px 0 var(--gold)}.tr.zu i{filter:grayscale(1) brightness(.45)}
+#tbaum{position:relative;height:482px;background:radial-gradient(230px 260px at 50% 78%,#2b3b55,#0000),repeating-linear-gradient(90deg,#ffffff06 0 1px,#0000 1px 45px)}
+#tlinien{position:absolute;left:0;top:0;width:405px;height:482px;stroke-width:4;stroke:#33415a}#tlinien .an{stroke:var(--gold)}
+.kt{position:absolute;width:92px;height:92px;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:13px;text-shadow:0 1px 2px #000,0 0 3px #000}
+.kt i{width:66px;height:66px;background:url(../bilder/ui/tech-12.webp) 0 0/792px 66px no-repeat}.kt b{font:700 13px/13px Rajdhani,Inter,sans-serif;color:var(--gold)}
+.kt.leer i{filter:grayscale(.85) brightness(.6)}.kt.leer b{color:var(--mu)}.kt.wahl i{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px var(--gold))}
+.ik{background:url(../bilder/ui/icons-4.webp) 0 0/400% 100% no-repeat;background-position-x:calc(var(--i)*100%/3)}
+#werte-zeile{height:22px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:#0b0f15;border-bottom:1px solid var(--li);font-size:12px}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);height:34px;border-bottom:1px solid var(--li)}
+.tab{font-size:13px;color:var(--mu)}.tab[aria-selected=true]{color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
+#raster{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px 5px}
+.pl{position:relative;height:68px;border-radius:8px;border:1.5px solid var(--q);background:#161b26;box-shadow:inset 0 0 16px color-mix(in srgb,var(--q) 40%,transparent);padding:2px 1px 0;font-size:11px;line-height:12px;letter-spacing:-.02em;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+.pl span{white-space:nowrap}.pl i{width:38px;height:38px;background:url(../bilder/ui/teile-12.webp) 0 0/456px 38px no-repeat}
+.pl b{width:100%;font:700 13px/16px Rajdhani,Inter,sans-serif;color:var(--tx);background:color-mix(in srgb,var(--q) 45%,#0b0f15);border-radius:0 0 7px 7px}
+.pl.wahl{outline:2px solid #fff;outline-offset:1px}
+#karte,#tkarte{margin:0 8px;height:42px;border:1px solid var(--li);border-radius:12px;background:var(--fl);display:flex;align-items:center;gap:6px;padding:0 5px 0 10px}
+#karte>div,#tkarte>div{flex:1;min-width:0;font-size:11px;line-height:14px}#karte .h,#tkarte .h{font-size:14px;white-space:nowrap}
+.mal{width:36px;height:34px;border-radius:8px;border:1px solid var(--li);background:var(--fl2);font-size:12px}.mal[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.kn{height:34px;min-width:84px;padding:0 8px;border-radius:9px;background:linear-gradient(#ffd77a,#f5b942 45%,#b9770f);color:#1a1206;font-size:13px;line-height:14px;box-shadow:inset 0 1px 0 #fff8,0 2px 0 #5c3806}
+.kn small{display:block;font:700 11px Inter,sans-serif;letter-spacing:0;text-transform:none}.kn:active{translate:0 2px}
+#evo{margin:3px 8px 0;height:20px;display:flex;align-items:center;gap:8px;font-size:12px}#evo .bal{flex:1;height:7px}
+.seite{display:none}.seite.an{display:block}
+#munis{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px}
+.mu12{height:55px;border-radius:10px;border:2px solid var(--q);background:#161b26;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mu12.aus{opacity:.45}.mu12.an{box-shadow:0 0 10px var(--q)}
+#werte dl{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:6px 14px;font-size:13px;line-height:27px}#werte dd{text-align:right;font-weight:700}#werte dt{color:var(--mu)}
+/* untere Leiste */
+#leiste{position:absolute;left:0;right:0;bottom:0;height:48px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);background:#0f131af0;border-top:1px solid #6b5525}
+.nk{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:2px;color:var(--mu)}
+.nk span{font-size:11px;line-height:13px;letter-spacing:.02em}.nk>i{width:27px;height:27px;background:center/contain no-repeat}
+.nk[aria-current]{color:var(--gold);background:linear-gradient(#f5b94238,#f5b94208);box-shadow:inset 0 2px 0 var(--gold)}
+.nk.zu{opacity:.5}
+#toast{position:absolute;left:50%;top:150px;translate:-50% 0;padding:9px 14px;border-radius:10px;background:#0f131af2;border:1px solid var(--gold);font-size:13px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}#toast.an{opacity:1}
+#auf{position:absolute;left:50%;top:240px;translate:-50% 0;font:700 44px Rajdhani,sans-serif;color:var(--gold);text-shadow:0 2px 0 #5c3806,0 0 24px #f5b942;opacity:0;pointer-events:none;white-space:nowrap}
+#auf.an{animation:auf 1.8s ease-out}@keyframes auf{0%{opacity:0;scale:.6}15%{opacity:1;scale:1.1}70%{opacity:1;scale:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#auf.an{animation-timing-function:steps(1)}}
+
+/* Seiten Geld und Zeitreise */
+#geld-seite,#zeit-seite{position:absolute;left:0;right:0;top:42px;bottom:48px;background:linear-gradient(#1a212d,#0f131a);display:none}
+.geld #geld-seite,.zeit #zeit-seite{display:block}
+.g{display:block;flex:none;width:44px;height:44px;background:url(../bilder/ui/geld-klein.webp) calc(var(--x)*100%/7) calc(var(--y)*20%)/800% 600% no-repeat}
+.hb{display:block;flex:none;background:url(../bilder/ui/geld-haus.webp) calc(var(--za,0)*100%/11) calc(var(--r,0)*50%)/1200% 300% no-repeat}
+#gtabs{display:grid;grid-template-columns:repeat(3,1fr);height:36px;border-bottom:1px solid var(--li)}
+.gs{display:none;position:absolute;inset:36px 0 0}.gs.an{display:block}
+.zl{margin:6px 8px 0;height:58px;border:1px solid var(--li);border-radius:12px;background:var(--fl);display:flex;align-items:center;gap:9px;padding:0 9px}
+.zl>div{flex:1;min-width:0;font-size:12px;line-height:16px}.zl .h{font-size:15px;white-space:nowrap}.zl>b{font-size:14px}
+.fuss{position:absolute;left:8px;right:8px;bottom:6px;height:34px;padding:0 12px;border-radius:10px;background:#0b0f15;border:1px solid var(--li);display:flex;align-items:center;justify-content:space-between;font-size:13px}.fuss b{font-size:16px}
+.fuss.ab{height:20px;border:0;background:none;justify-content:center;font-size:11px;color:var(--mu);bottom:3px}
+/* Haushalt */
+#strasse{height:236px;position:relative;overflow:hidden;background:radial-gradient(200px 30px at 27% 196px,#000a,#0000),radial-gradient(180px 28px at 75% 196px,#000a,#0000),radial-gradient(280px 200px at 50% 40%,#3d5273,#0000),linear-gradient(#141b27,#223046 78%,#121926 78%)}
+#hhaus,#hfirma{position:absolute;bottom:7px;text-align:center}#hhaus{left:8px;width:200px}#hfirma{right:6px;width:184px}
+#hhaus .hb{width:200px;height:200px}#hfirma .hb{width:184px;height:184px;--r:1}
+#strasse .h{display:block;font-size:14px;line-height:18px;color:var(--gold);white-space:nowrap;text-shadow:0 1px 3px #000}
+#hjob .hb{width:48px;height:48px;--r:2}
+#hwerte{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 8px}
+.wt{height:62px;border:1px solid var(--li);border-radius:12px;background:var(--fl);display:flex;align-items:center;gap:9px;padding:0 9px;font-size:12px;line-height:17px}.wt b{font-size:14px;white-space:nowrap}
+/* Kacheln */
+.kl{position:relative;border:1.5px solid var(--q,var(--li));border-radius:9px;background:#161b26;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 1px 2px;font-size:11px;line-height:12px;letter-spacing:-.05em;min-width:0}
+.kl span{white-space:nowrap}.kl b{font:700 13px/14px Rajdhani,Inter,sans-serif;letter-spacing:0;color:var(--gold)}.kl.wahl{outline:2px solid #fff;outline-offset:1px}.kl.leer .g{filter:grayscale(1) brightness(.45)}.kl.leer b{color:var(--mu)}
+.kr{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:5px 6px 0}.kr.vier{grid-template-columns:repeat(4,1fr)}
+.kr .kl{height:74px}.kr .kl .g{width:42px;height:42px}
+.kr.vier .kl{height:46px;display:grid;grid-template-columns:34px 1fr;grid-template-rows:1fr 1fr;text-align:left;justify-items:start;padding:2px 3px}.kr.vier .g{grid-row:1/3;width:32px!important;height:32px!important;align-self:center}.kr.vier span{align-self:end}
+/* Trading */
+#twerte{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px 8px 0}#twerte .kl{height:78px}#twerte .g{width:46px;height:46px}
+.plus{color:#34d399!important}.minus{color:#f87171!important}
+#tchart{position:relative;margin:7px 8px 0;height:236px;border:2px solid #8a6a2c;border-radius:12px;background:repeating-linear-gradient(#ffffff0a 0 1px,#0000 1px 34px),repeating-linear-gradient(90deg,#ffffff0a 0 1px,#0000 1px 39px),#0c1119;overflow:hidden}
+#tchart svg{position:absolute;left:0;bottom:0;width:100%;height:180px;stroke:none}#tchart .ln{fill:none;stroke:var(--f);stroke-width:2.5;vector-effect:non-scaling-stroke}#tchart .fl{fill:var(--f);opacity:.16}
+#tkurs{position:absolute;left:12px;top:8px;z-index:1}#tkurs .h{display:block;font-size:14px}#tkurs b{font-size:20px;line-height:24px}#tkurs em{font-style:normal;font-size:13px;margin-left:7px}
+#ttier{position:absolute;right:8px;top:6px;width:62px;height:62px;z-index:1}
+#tnews{margin:6px 8px 0;height:34px;display:flex;align-items:center;gap:8px;font-size:12px;padding:0 8px;border-radius:10px;background:#0b0f15}#tnews .g{width:28px;height:28px}
+#tdepot{height:46px}
+#tknopf{display:flex;gap:5px;padding:7px 8px 0}#tknopf .mal{height:42px}#tknopf .kn{flex:1;height:42px;min-width:0}
+.kauf{background:linear-gradient(#6ee7a8,#1fae66 50%,#0c7a43);color:#04200f;box-shadow:inset 0 1px 0 #fff8,0 2px 0 #06401f}.verk{background:linear-gradient(#ff9a8c,#e04a3c 50%,#a3231a);color:#2a0502;box-shadow:inset 0 1px 0 #fff8,0 2px 0 #55100a}
+/* Mining */
+#mraum{position:relative;height:226px;background:url(../bilder/ui/mining-raum.webp) 0 0/405px auto no-repeat;overflow:hidden}
+#mraum .g{position:absolute;width:25px;height:25px;translate:-50% -100%}#mraum .g.lauf{animation:lauf 1.6s ease-in-out infinite}@keyframes lauf{50%{filter:brightness(1.35) drop-shadow(0 0 3px #4cc9ff)}}
+#mzeile{height:28px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:#0b0f15;border-block:1px solid var(--li);font-size:12px}
+#mkarte,#zkarte{height:48px}
+/* Zeitreise */
+#zkopf{height:36px;padding:0 10px;display:flex;align-items:center;gap:9px;background:#0b0f15;border-bottom:1px solid var(--li);font-size:12px}#zkopf .h{font-size:14px}#zkopf .bal{flex:1}
+#zbuehne{position:relative;height:276px;overflow:hidden;background:radial-gradient(150px 22px at 50% 262px,#000c,#0000),radial-gradient(210px 190px at 50% 45%,#234a6d,#0000),linear-gradient(#101722,#1b2636 88%,#0c1119 88%)}
+#zmaschine{position:absolute;left:67px;top:3px;width:270px;height:270px;background:url(../bilder/ui/zeitmaschine.webp) calc(var(--m,0)*50%) 0/300% 100% no-repeat}
+#zwirbel{position:absolute;left:157.4px;top:68.8px;width:104px;height:104px;border-radius:50%;background:url(../bilder/ui/zeitmaschine.webp) -630.4px -65.8px/810px 270px no-repeat;-webkit-mask:radial-gradient(#000 52%,#0000 70%);mask:radial-gradient(#000 52%,#0000 70%);animation:dreh 7s linear infinite}@keyframes dreh{to{rotate:-360deg}}
+#zwirbel:not(.an){display:none}
+#zstand{position:absolute;left:10px;top:8px;font-size:13px;color:var(--gold)}
+#zsprung{margin:7px 8px 0;height:74px;border:1px solid #8a6a2c;border-radius:12px;background:linear-gradient(#1d2c42,#131b28);display:flex;align-items:center;gap:8px;padding:0 9px 0 11px;font-size:12px}
+#zsprung>div{flex:1;display:grid;gap:1px;line-height:16px}#zstart{height:50px;min-width:104px;font-size:15px}#zstart.zu{filter:grayscale(.9) brightness(.7)}
+#zblitz{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 38%,#fff,#7fe3ff 30%,#1b6fb8 65%,#0b1a33)}#zblitz.an{animation:zblitz 1.7s ease-in-out}@keyframes zblitz{35%,55%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#zwirbel,#mraum .g.lauf{animation:none}#zblitz.an{animation-duration:.6s}}
+#zteile .kl{font-size:10.4px}
+
+/* TASK-189: ein Stil fuer alle Seiten. Tafel = gebuerstetes Metall, Karte = Tafel mit Farbrahmen der Qualitaet, Auswahl immer Gold */
+.uhtml{--ra:#34415a;--tafel:repeating-linear-gradient(90deg,#ffffff06 0 1px,#0000 1px 3px),linear-gradient(#273142,#171e2a 55%,#121822);--kante:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #0009,0 2px 4px #0007}
+.zl,.wt,.fuss:not(.ab),#karte,#tkarte,#tnews,#zsprung{background:var(--tafel);border:1px solid var(--ra);border-radius:10px;box-shadow:var(--kante)}
+#werte-zeile,#tkopf,#zkopf,#mzeile{background:linear-gradient(#0a0e14,#131924);border:0;border-bottom:1px solid var(--ra)}
+.fuss:not(.ab),#zsprung{border-color:#8a6a2c}
+/* Karten */
+.pl,.kl,.mu12{border:1.5px solid color-mix(in srgb,var(--q,#34415a) 80%,#fff0);border-radius:10px;letter-spacing:-.02em;box-shadow:var(--kante);background:radial-gradient(70% 60% at 50% 34%,color-mix(in srgb,var(--q,#34415a) 42%,#0000),#0000),var(--tafel)}
+.pl.wahl,.kl.wahl,.mu12.an{outline:2px solid var(--gold);outline-offset:0;box-shadow:var(--kante),0 0 12px #f5b94280}
+.kl b,.pl b{color:var(--gold)}.pl b{border-radius:0 0 8px 8px;background:#0009}
+.kr .kl{font-size:10.6px;letter-spacing:-.04em}
+.mu12{height:88px;gap:8px;font-size:12px}.mu12 .kug{scale:1.25}.mu12.aus{opacity:1}.mu12.aus .kug{filter:grayscale(.7) brightness(.6)}.mu12.aus{color:var(--mu)}
+/* Reiter */
+#tabs,#gtabs{height:38px;padding:4px;gap:4px;background:#0a0e14;border:0;border-bottom:1px solid var(--ra)}
+#tabs{height:34px;padding:3px 4px}
+.tab{border-radius:7px;border:1px solid #0000}.tab[aria-selected=true]{color:var(--gold);background:var(--tafel);border-color:#8a6a2c;box-shadow:var(--kante)}
+.gs{inset:38px 0 0}
+.tr[aria-selected=true]{background:var(--tafel);box-shadow:var(--kante),inset 0 -2px 0 var(--gold)}
+/* Balken und Knoepfe */
+.bal{background:#070a0e;border-color:#2b364a;box-shadow:inset 0 1px 2px #000}.bal i{background:linear-gradient(#fff5,#0000 50%),linear-gradient(90deg,#b45309,#f5b942)}
+#evo .bal,#zkopf .bal{height:9px;border-radius:5px}
+.mal{background:var(--tafel);border-color:var(--ra);box-shadow:var(--kante)}.mal[aria-pressed=true]{background:linear-gradient(#4a3a18,#241c0c)}
+/* Werte als Tafeln */
+#werte dl{gap:5px 0;padding:8px;line-height:32px}#werte dt,#werte dd{background:var(--tafel);border:1px solid var(--ra);padding:0 10px}#werte dt{border-right:0;border-radius:8px 0 0 8px}#werte dd{border-left:0;border-radius:0 8px 8px 0;color:var(--gold)}
+#strasse{height:268px}.wt{height:64px}
+/* Zeitreise: 12 grosse Karten mit Symbol, Qualitaet, Wirkung */
+#zbuehne{height:204px;background:radial-gradient(130px 18px at 50% 194px,#000c,#0000),radial-gradient(200px 150px at 50% 45%,#2a5a86,#0000),linear-gradient(#101722,#1b2636 88%,#0c1119 88%)}
+#zmaschine{left:102px;top:2px;width:200px;height:200px}
+#zwirbel{left:169px;top:50.7px;width:77px;height:77px;background-position:-467px -48.7px;background-size:600px 200px}
+#zteile{grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px 0}
+#zteile .kl{height:75px;display:grid;grid-template:21px 21px 14px 12px/44px 1fr;align-content:center;justify-items:center;align-items:center;padding:0 3px;font-size:12px;letter-spacing:-.02em;background:radial-gradient(34px 30px at 25px 24px,color-mix(in srgb,var(--q) 60%,#0000),#0000),var(--tafel)}
+#zteile .g{grid-area:1/1/3/2;width:42px;height:42px;filter:drop-shadow(0 2px 2px #000a)}
+#zteile b{grid-area:1/2;font-size:12px;line-height:15px;padding:0 7px;border-radius:5px;color:#0b0f15;background:var(--q)}
+#zteile em{grid-area:2/2;font:700 15px/16px Rajdhani,Inter,sans-serif;color:#6ee7a8;letter-spacing:0;white-space:nowrap}
+#zteile span{grid-area:3/1/4/3;font-weight:700}#zteile small{grid-area:4/1/5/3;font-size:11px;line-height:12px;color:var(--mu);font-weight:500;letter-spacing:-.01em}
+#zteile .leer{border-style:dashed}#zteile .leer b{background:#2a3346;color:#a9b5c8;font-size:11px;padding:0 5px;letter-spacing:-.02em}#zteile .leer em{color:#5d6b82}#zteile .leer .g{filter:grayscale(1) brightness(.55)}
+#zkarte{margin-top:7px}
+#zsprung{height:70px;margin-top:6px}#zsprung>div{grid-template-columns:auto 1fr;gap:6px 8px;line-height:14px}#zsprung span{font-size:12px;white-space:nowrap}#zsprung span:nth-child(-n+2){color:#6ee7a8}
+/* TASK-180: Bauteil-Karten wie Zeitreise-Karten */
+#raster{gap:5px;padding:6px 8px 5px}
+#raster .pl{height:68px;display:grid;grid-template:18px 18px 14px 12px/40px 1fr;align-content:center;justify-items:center;align-items:center;padding:0 2px;font-size:11.5px;letter-spacing:-.03em;background:radial-gradient(32px 28px at 23px 21px,color-mix(in srgb,var(--q) 60%,#0000),#0000),var(--tafel)}
+#raster i{grid-area:1/1/3/2}#raster b{grid-area:1/2;width:auto;font-size:12px;line-height:14px;padding:0 6px;border-radius:5px;color:#0b0f15;background:var(--q)}
+#raster em{grid-area:2/2;font:700 14px/15px Rajdhani,Inter,sans-serif;color:#6ee7a8;letter-spacing:-.01em;white-space:nowrap}
+#raster span{grid-area:3/1/4/3;font-weight:700}#raster small{grid-area:4/1/5/3;font-size:11px;line-height:12px;color:var(--mu);font-weight:500}
+:is(#raster,#zteile) b{text-shadow:0 0 2px #fff6}
+.kn.arm{filter:grayscale(.8) brightness(.75)}
+#karte .mal,#tkarte .mal{width:32px}#karte,#tkarte{gap:4px}#karte .h,#tkarte .h{letter-spacing:.02em}#karte .mu{white-space:nowrap;letter-spacing:-.02em}
+/* TASK-181 */
+.mu12{height:90px;gap:2px;padding:0 3px;text-align:center}.mu12 b{font-size:12px;line-height:13px;letter-spacing:0;color:var(--gold)}.mu12 span+b+span{font-size:11px;line-height:12px;font-weight:500;color:#c5cfdd;letter-spacing:-.01em}.mu12.aus b{color:var(--mu)}.mu12 .kug{scale:1.1;margin-bottom:3px}
+#werte dl{grid-template-columns:1fr 1fr;gap:4px 5px;padding:6px 8px;line-height:36px;font-size:12px}#werte dl div{display:flex;justify-content:space-between;padding:0 9px;background:var(--tafel);border:1px solid var(--ra);border-radius:8px;box-shadow:var(--kante)}#werte dl div:last-child{grid-column:1/3;border-color:#8a6a2c}#werte dt,#werte dd{background:none;border:0!important;padding:0;white-space:nowrap}
+/* TASK-182: untere Leiste */
+#leiste{background:var(--tafel);border:0;border-top:2px solid #b9851f;box-shadow:inset 0 1px 0 #ffe09a55,0 -3px 8px #0008;padding:2px 3px;gap:2px}
+.nk{position:relative;border:1px solid #0000;border-radius:8px;padding-bottom:1px}.nk>i{width:26px;height:26px;filter:saturate(.35) brightness(.8) drop-shadow(0 1px 1px #000)}
+.nk[aria-current]{background:repeating-linear-gradient(90deg,#ffffff0a 0 1px,#0000 1px 3px),linear-gradient(#5a431a,#2a200f);border-color:var(--gold);box-shadow:inset 0 1px 0 #ffe09a80,0 0 10px #f5b94259}.nk[aria-current]>i{filter:drop-shadow(0 0 4px #f5b942b0)}
+.nk::after{content:attr(data-n);position:absolute;left:calc(50% + 9px);top:0;min-width:16px;height:15px;padding:0 4px;border-radius:8px;background:linear-gradient(#ff6b5e,#c62828);border:1px solid #ffb4a8;font:700 11px/13px Inter,sans-serif;color:#fff;text-align:center}.nk:not([data-n])::after,.nk[data-n=""]::after{display:none}
+/* TASK-184: Lebensanzeige */
+#leben{left:8px;width:158px;padding:4px 7px 6px;background:var(--tafel);border:1px solid #8a6a2c;border-radius:9px;box-shadow:var(--kante);text-shadow:none}
+#leben>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700}#lebenevo{padding:0 6px;border-radius:5px;background:linear-gradient(#ffd77a,#c98a1c);color:#1a1206;font-size:12px;line-height:15px}
+#leben .bal{height:10px;margin-top:4px;border-radius:4px}#leben .bal i{z-index:1;transition:width .12s;background:linear-gradient(#fff6,#0000 45%),linear-gradient(90deg,#0e9f6e,#5ee6a8)}#leben .bal u{position:absolute;inset:0 auto 0 0;background:#ffd9a0;transition:width .7s .35s ease-out}
+#leben .bal::after{content:"";position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1.5px),#070a0e calc(10% - 1.5px) 10%)}
+#leben.not{border-color:#ef4444;box-shadow:var(--kante),0 0 10px #ef444499}#leben.not .bal i{background:linear-gradient(#fff6,#0000 45%),linear-gradient(90deg,#b91c1c,#ff6b5e)}#leben.not #lebenzahl{color:#ff9d92}
+#muni-anzeige{right:8px;height:27px;padding:0 8px;background:var(--tafel);border:1px solid var(--ra);border-radius:9px;box-shadow:var(--kante);font-weight:700;font-size:12px;text-shadow:none}
+/* TASK-185: oberes HUD */
+#kopf{background:repeating-linear-gradient(90deg,#ffffff06 0 1px,#0000 1px 3px),linear-gradient(#273142,#121822);border-bottom:1px solid #b9851f;box-shadow:inset 0 1px 0 #ffffff24,0 2px 5px #0008}
+#chip-zeit{left:141px;top:3px;width:123px;height:35px;filter:none;border:1px solid #b9851f;border-radius:8px;background:linear-gradient(#0c1118,#1c2534);box-shadow:inset 0 1px 3px #000,0 1px 0 #ffffff14}#chip-zeit::before,#chip-zeit::after{display:none}#chip-zeit .h{margin-top:1px;font-size:15px;line-height:17px}
+#bildchen{border-width:1px;border-color:#b9851f}#chip-geld{top:7px;height:27px;border-color:#3a475e;box-shadow:inset 0 1px 3px #000}#chip-held .bal{height:5px}#menue-knopf svg{width:24px;height:24px;stroke-width:1.8}
+#ziele-knopf{top:42px;height:28px;padding:0 47px 0 9px;background:linear-gradient(#171e2aee,#0f141ddd);border-bottom:1px solid #3a475e;font-size:12px}#ziele-knopf>span{width:auto}#ziele-knopf .bal{height:2px}
+#stufe{left:126px;top:44px;width:134px;height:23px;padding:1px 0 0;clip-path:none;background:none;z-index:2}#stufe .h{font-size:13px;line-height:14px;letter-spacing:.03em}#stufe .bal{height:6px}
+#tempo,.mit-boss #tempo{top:45px;right:5px;width:36px;height:21px;border-radius:7px;border-color:#b9851f;background:var(--tafel);z-index:2;font-size:14px}#tempo::after{inset:-3px -5px -12px}
+#boss-knopf{left:8px;right:8px;top:75px;padding:4px 8px 6px;background:var(--tafel);border:1px solid #7a2a2a;border-radius:9px;box-shadow:var(--kante);font-weight:700}
+.sk,#auto{background:var(--tafel);border-color:#3a475e;box-shadow:var(--kante)}.sk.an{border-color:var(--gold)}
+.mu12{position:relative;justify-content:flex-end;padding-bottom:5px}.mu12 .kug{scale:1;margin-bottom:1px}.mu12 span+b+span{min-height:24px}.mu12 small{position:absolute;left:5px;top:4px;font:700 11px/13px Rajdhani,Inter,sans-serif;color:#dbe4f0}
+#raster b,#zteile b{background:#0b0f15!important;border:1px solid var(--q);color:#fff!important;line-height:13px!important;text-shadow:none!important}
+/* Lage ueber top, weil der Editor translate zum Verschieben nutzt */
+#leben,#muni-anzeige{top:var(--mech,0px);translate:none}
+#leben>div:first-child{white-space:nowrap;font-size:11px;gap:4px}
+
+/* Einbau ins Spiel: jede Seite liegt einzeln in ihrem Fenster statt in der 405×720-Tafel. */
+.uhtml.einzeln{position:relative;height:auto}
+:host{display:block}
+.uhtml.einzeln>section{position:relative!important;top:0!important;bottom:auto!important;display:block!important}

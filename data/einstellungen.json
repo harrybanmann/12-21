@@ -150,7 +150,7 @@
     "tech": {
       "zeitalter": 1,
       "name": "Tech-Baum",
-      "text": "Forsche mit Tech-Punkten. Gegner lassen manchmal welche fallen.",
+      "text": "Jeden Tag um 0:00 Uhr gibt es 2 Forschungspunkte, dazu 1 je Dungeon-Sieg.",
       "_hinweis": "Harry 17.11.2026: der Tech-Baum ist von Anfang an da."
     },
     "reittiere": {

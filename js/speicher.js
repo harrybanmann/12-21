@@ -1,3 +1,4 @@
+import { neueForschung, forschungPruefen } from "./forschung.js?v=126";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -51,6 +52,7 @@ export function neuerStand(startZeitalter) {
       einstellungen: {},
       figur: { name: "", gesicht: 0, aussehen: {} },
       tech: { punkte: 0, stufen: {}, laeuft: {} },
+      forschung: neueForschung(),
       perma: { punkte: 0, stufen: {}, neustarts: 0 },
       energie: { wert: 0, letzter: Date.now() },
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
@@ -256,6 +258,7 @@ export function pruefen(stand) {
       if (!tech.laeuft[astId] && l && typeof l.knoten === "string" && Number.isFinite(l.bis)) tech.laeuft[astId] = { knoten: l.knoten, bis: l.bis };
   }
   stand.gemeinsam.tech = tech;
+  stand.gemeinsam.forschung = forschungPruefen(stand.gemeinsam.forschung);
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) if (seite) delete seite.tech;
   if (!Number.isFinite(stand.zuletztGespeichert)) stand.zuletztGespeichert = Date.now();
   const fig = stand.gemeinsam.figur || {};

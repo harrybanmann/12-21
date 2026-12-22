@@ -48,6 +48,18 @@ nachher = true;
 for (let i = 0; i < 3000; i++) k.schritt(0.1);
 assert.ok(seite.kampf.stufe > 1);
 assert.ok(xpNachher > 0 && xpNachher < 1e5, "Reste ausgezahlt: " + xpNachher);
+// Der Zeitalter-Boss trifft um bossSchadenMal stärker, normale Gegner nicht.
+const staffel = d.einstellungen.kampf.gegnerJeZeitalter, mal = staffel.bossSchadenMal;
+assert.equal(mal.length, 12);
+const treffer = () => (k.neuStarten(), k.schritt(0.01), k.zustand().gegner[0].schaden);
+const bossTreffer = () => (k.bossStarten(), k.zustand().gegner[0].schaden);
+stark = 0;
+const mit = [treffer(), bossTreffer()];
+delete staffel.bossSchadenMal;
+const ohne = [treffer(), bossTreffer()];
+assert.equal(mit[0], ohne[0]);
+assert.ok(Math.abs(mit[1] / ohne[1] - mal[0]) < 1e-9);
+
 // „Erholung“ darf auch auf Höchststufe (Zeitalter 12) nur langsam heilen, sonst ist der Held unverwundbar.
 const erholung = json("upgrades").find((u) => u.id === "regeneration");
 assert.ok(erholung.wertProStufe * erholung.maxStufe * 12 <= 0.06 + 1e-9);

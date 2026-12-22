@@ -1,5 +1,5 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=127";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=127";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=128";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=128";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 

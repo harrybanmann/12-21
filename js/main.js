@@ -1,26 +1,26 @@
-import { zahl, btc, dauer } from "./format.js?v=127";
-import * as speicher from "./speicher.js?v=127";
-import { kampfSystem } from "./kampf.js?v=127";
-import { waffenSystem } from "./waffen.js?v=127";
-import { tierSystem } from "./tiere.js?v=127";
-import { dungeonSystem } from "./dungeons.js?v=127";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=127";
-import { bitcoinSystem } from "./bitcoin.js?v=127";
-import { techSystem } from "./tech.js?v=127";
-import { forschungSystem } from "./forschung.js?v=127";
-import { geldDaten, geldUmstellen } from "./geld.js?v=127";
-import { bauteilSystem } from "./bauteile.js?v=127";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=127";
-import { teileSystem } from "./teile.js?v=127";
-import * as grafik from "./grafik.js?v=127";
-import { haushaltSystem } from "./haushalt.js?v=127";
-import { farmSystem } from "./farm.js?v=127";
-import { reittierSystem } from "./reittiere.js?v=127";
-import { setSystem } from "./sets.js?v=127";
-import { permaSystem } from "./perma.js?v=127";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=127";
-import { G } from "./gemini.js?v=127";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=127";
+import { zahl, btc, dauer } from "./format.js?v=128";
+import * as speicher from "./speicher.js?v=128";
+import { kampfSystem } from "./kampf.js?v=128";
+import { waffenSystem } from "./waffen.js?v=128";
+import { tierSystem } from "./tiere.js?v=128";
+import { dungeonSystem } from "./dungeons.js?v=128";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=128";
+import { bitcoinSystem } from "./bitcoin.js?v=128";
+import { techSystem } from "./tech.js?v=128";
+import { forschungSystem } from "./forschung.js?v=128";
+import { geldDaten, geldUmstellen } from "./geld.js?v=128";
+import { bauteilSystem } from "./bauteile.js?v=128";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=128";
+import { teileSystem } from "./teile.js?v=128";
+import * as grafik from "./grafik.js?v=128";
+import { haushaltSystem } from "./haushalt.js?v=128";
+import { farmSystem } from "./farm.js?v=128";
+import { reittierSystem } from "./reittiere.js?v=128";
+import { setSystem } from "./sets.js?v=128";
+import { permaSystem } from "./perma.js?v=128";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=128";
+import { G } from "./gemini.js?v=128";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=128";
 
 const $ = (id) => document.getElementById(id);
 
@@ -3132,7 +3132,7 @@ async function start() {
     return;
   }
   try {
-    await held2Laden("127");
+    await held2Laden("128");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

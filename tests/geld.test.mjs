@@ -48,4 +48,7 @@ nachher = true;
 for (let i = 0; i < 3000; i++) k.schritt(0.1);
 assert.ok(seite.kampf.stufe > 1);
 assert.ok(xpNachher > 0 && xpNachher < 1e5, "Reste ausgezahlt: " + xpNachher);
+// „Erholung“ darf auch auf Höchststufe (Zeitalter 12) nur langsam heilen, sonst ist der Held unverwundbar.
+const erholung = json("upgrades").find((u) => u.id === "regeneration");
+assert.ok(erholung.wertProStufe * erholung.maxStufe * 12 <= 0.06 + 1e-9);
 console.log("ok");

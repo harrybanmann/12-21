@@ -96,9 +96,9 @@
   {
     "id": "regeneration",
     "name": "Erholung",
-    "text": "+0,5 % Leben pro Sekunde",
+    "text": "+0,05 % Leben pro Sekunde",
     "wirkung": "regeneration",
-    "wertProStufe": 0.005,
+    "wertProStufe": 0.0005,
     "grundKosten": 200,
     "kostenFaktor": 1.25,
     "maxStufe": 10,

@@ -60,6 +60,7 @@ export function faehigkeitenSystem(api) {
 
   // Laufender Kampf-Zustand (nicht gespeichert).
   let uhren = {};
+  const gewollt = new Set(); // von Hand ausgelöst
   let staerkeBis = 0;
   let staerkeWert = 0;
   let schutzBis = 0;
@@ -177,6 +178,7 @@ export function faehigkeitenSystem(api) {
         if (!e || !v || v.art === "flaeche") continue; // Passive lösen nicht aus
         uhren[key] = (uhren[key] || 0) + sekunden * (api.takt ? api.takt(v.art) : 1);
         if (uhren[key] < v.abklingen) continue;
+        if (api.auto && !api.auto() && !gewollt.delete(key)) continue; // Auto aus: wartet auf den Tipp
         uhren[key] = 0;
         const k = staerke(e);
         if (v.art === "schaden") kampf.treffen(api.grundSchaden() * v.wert * k, v.id);
@@ -192,6 +194,14 @@ export function faehigkeitenSystem(api) {
         }
       }
     },
+    // Kampf-Anzeige: Rest der Abklingzeit in Sekunden und als Anteil. Passive haben keine.
+    rest(key) {
+      const e = finde(key), v = e && vorlage(e.id);
+      if (!v || v.art === "flaeche") return { sekunden: 0, anteil: 0, passiv: true };
+      const offen = Math.max(0, v.abklingen - (uhren[key] || 0));
+      return { sekunden: offen / (api.takt ? api.takt(v.art) : 1), anteil: offen / v.abklingen, passiv: false };
+    },
+    ausloesen: (key) => void gewollt.add(key),
     // Für die Anzeige: läuft gerade eine Verstärkung oder ein Schutz?
     aktiv: () => ({ staerke: zeit < staerkeBis, schutz: zeit < schutzBis }),
     // Passiv (je eine für Nahkampf und Fernkampf): Anteil des Angriffsschadens, den alle anderen Gegner zusätzlich abbekommen (höchstens 100 %).

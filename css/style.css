@@ -1370,3 +1370,10 @@ html body .rund.an .rund-name { color: var(--a-gold); }
 @media (display-mode: standalone) {
   html body #kopf { height: calc(80px + env(safe-area-inset-top)); padding-top: calc(env(safe-area-inset-top) + 34px); }
 }
+/* Kampf-Anzeige aus dem Artefakt (js/artefakt-ui.js) ersetzt diese alten Felder */
+#anzeige { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+#stufe-text, #wellen-punkte, #aufstieg-balken, #boss-leben, #faehigkeit-leiste, #szene #ziele-knopf, #spieler-box > * { visibility: hidden; }
+html body #spieler-box { background: none; border: 0; box-shadow: none; }
+#kampf-kopf { z-index: 5; pointer-events: none; }
+#kampf-kopf > button { pointer-events: auto; }
+#kampf-kopf, #szene-knoepfe { translate: 0 28px; }

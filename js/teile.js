@@ -81,6 +81,11 @@ export function teileSystem(api) {
       }
       return n;
     },
+    // Niedrigste Qualität, bei der 3 gleiche liegen, sonst die beste vorhandene.
+    mergeQ(id) {
+      const q = liste(id).findIndex((n, i) => n >= 3 && (i < 11 || sterne(id) < 5));
+      return q >= 0 ? q : besteQ(id);
+    },
     mergbar: (id) => alle().some((t) => (!id || t.id === id) && (liste(t.id).slice(0, 11).some((x) => x >= 3) || (liste(t.id)[11] >= 3 && sterne(t.id) < 5))),
   };
 }

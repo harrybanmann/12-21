@@ -214,9 +214,9 @@ export function tradingSeite(fenster, api) {
 
 // Text und Knopf eines Sammel-Teils (3 gleiche werden zu einem besseren), gleich für Mining und Zeitmaschine.
 function teilZustand(teile, id) {
-  const g = teile.besteQ(id), n = teile.liste(id)[Math.max(0, g)], bereit = teile.mergbar(id);
+  const g = teile.besteQ(id), m = teile.mergeQ(id), n = teile.liste(id)[Math.max(0, m)], bereit = teile.mergbar(id);
   const fertig = g === 11 && teile.sterne(id) >= 5;
-  return { g, bereit, knopf: g < 0 ? "Fehlt" : "Mergen", klein: g < 0 ? "0 von 1" : fertig ? "Fertig" : bereit ? "3 von 3" : n + " von 3",
+  return { g, bereit, knopf: g < 0 ? "Fehlt" : "Mergen", klein: g < 0 ? "0 von 1" : fertig ? "Fertig" : bereit ? "3 von 3 Q" + (m + 1) : n + " von 3",
     prozent: Math.round(teile.prozent(id) * 10) / 10, name: g < 0 ? "fehlt" : "Q" + (g + 1) + (teile.sterne(id) ? "★" + teile.sterne(id) : "") };
 }
 function teilMergen(api, id, danach) {
@@ -441,4 +441,83 @@ export function mechSeite(fenster, api) {
     api.geaendert();
   });
   return zeichnen;
+}
+
+// ---------- Kampf-Anzeige ----------
+
+// Liegt über der Bühne. Obere Kante = Kopfzeile des Entwurfs (42 px), untere = seine Leiste (48 px).
+export function kampfAnzeige(szene, api) {
+  const { bauteile: bt, zahl } = api;
+  const wirt = document.createElement("div");
+  wirt.id = "anzeige";
+  szene.append(wirt);
+  const schatten = wirt.attachShadow({ mode: "open" });
+  schatten.innerHTML =
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=126"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<button id="ziele-knopf" type="button" aria-label="Ziele"><span>Ebene <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
+    '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
+    '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div></div>' +
+    '<div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div class="bal"><i></i><u></u></div></div>' +
+    '<div id="muni-anzeige"><span id="muniname"></span><span class="kug" id="munibild"></span></div>' +
+    '<div id="skills"><button id="auto" class="h" type="button">Auto<br><span id="autotext"></span></button></div></div></div>';
+  const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
+  q("link").addEventListener("load", () => (tafel.hidden = false));
+  new ResizeObserver(() => {
+    const f = szene.clientWidth / 405;
+    if (!f) return;
+    const hoch = szene.clientHeight / f + 90;
+    tafel.style.zoom = f;
+    tafel.style.height = q("#spiel").style.height = hoch + "px";
+    q("#spiel").style.setProperty("--mech", hoch - 98 + "px");
+  }).observe(szene);
+  q("#ziele-knopf").addEventListener("click", api.ziele);
+  q("#auto").addEventListener("click", () => (api.autoSetzen(!api.auto()), api.geaendert()));
+  let gezeigt = "";
+  return (z) => {
+    const ko = z.kosmos, m = z.spielerLeben / z.maxLeben, evo = bt.evo();
+    txt(q("#zielzahl"), ko ? "Bestes " + ko.beste : z.welle + "/" + z.wellenProStufe);
+    txt(q("#zielrechts"), api.frei("dungeons") ? "Schlüssel " + api.schluessel() : "Ziele");
+    q("#zielrechts").classList.toggle("neu", api.zieleNeu());
+    q("#zielbalken").style.width = api.fortschritt() * 100 + "%";
+    txt(q("#stufe-text"), z.boss ? "Boss Phase " + z.bossPhase : ko ? "Stockwerk " + ko.welle : "Welle " + z.stufe + "/100");
+    q("#wellenbalken").style.width = (z.boss ? 100 : Math.min(100, ko ? ((ko.welle - 1) % 10) * 10 + 10 : z.stufe)) + "%";
+    const g = z.gegner.find((x) => (x.boss || x.zwischen) && x.leben > 0);
+    q("#boss-knopf").hidden = !g;
+    if (g) {
+      const p = Math.ceil((100 * g.leben) / g.maxLeben);
+      txt(q("#bossname"), g.boss ? "Boss Zeitalter " + api.zeitalterNummer() : "Anführer");
+      txt(q("#bosszahl"), p + " %");
+      q("#bossbalken").style.width = p + "%";
+    }
+    txt(q("#lebenevo"), "Evo " + evo);
+    txt(q("#lebenzahl"), zahl(Math.ceil(z.spielerLeben)) + " / " + zahl(Math.ceil(z.maxLeben)));
+    for (const b of ["i", "u"]) q("#leben .bal " + b).style.width = m * 100 + "%";
+    q("#leben").classList.toggle("not", m < 0.25);
+    txt(q("#muniname"), z.nachladen > 0 ? "Lädt …" : bt.munition().name + " " + z.muni);
+    q("#munibild").style.backgroundPositionX = -60 * (evo - 1) + "px";
+    const skills = api.skills(), auto = api.auto(), k = skills.map((s) => s.key).join();
+    q("#auto").hidden = !skills.length;
+    q("#auto").setAttribute("aria-pressed", auto);
+    txt(q("#autotext"), auto ? "an" : "aus");
+    if (k !== gezeigt) {
+      gezeigt = k;
+      q("#skills").querySelectorAll(".sk").forEach((b) => b.remove());
+      for (const s of skills) {
+        const b = document.createElement("button");
+        b.className = "sk";
+        b.type = "button";
+        b.setAttribute("aria-label", s.name);
+        b.innerHTML = '<span class="bild"></span><i></i><em></em>';
+        b.firstChild.style.backgroundImage = s.bild;
+        b.addEventListener("click", () => api.skillTippen(s.key, s.name));
+        q("#auto").before(b);
+      }
+    }
+    q("#skills").querySelectorAll(".sk").forEach((b, i) => {
+      const r = skills[i].rest;
+      b.classList.toggle("an", !r.passiv && r.anteil === 0);
+      b.children[1].style.height = r.anteil * 100 + "%";
+      txt(b.lastChild, r.sekunden > 0 ? String(Math.ceil(r.sekunden)) : "");
+    });
+  };
 }

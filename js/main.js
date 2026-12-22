@@ -9,7 +9,7 @@ import { bitcoinSystem } from "./bitcoin.js?v=126";
 import { techSystem } from "./tech.js?v=126";
 import { forschungSystem } from "./forschung.js?v=126";
 import { bauteilSystem } from "./bauteile.js?v=126";
-import { mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=126";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=126";
 import { teileSystem } from "./teile.js?v=126";
 import * as grafik from "./grafik.js?v=126";
 import { haushaltSystem } from "./haushalt.js?v=126";
@@ -222,6 +222,7 @@ const tempoFaktor = () => 1 + (perma ? perma.wert("zeitalterTempo") * fruehAntei
 const fruehFaktor = () => 1 + (perma ? perma.wert("fruehStaerke") * fruehAnteil() : 0);
 // Reaktor-Kern, Evo und Feuerleit-Chip (der Artefakt-Mech verfehlt 17 % der Schüsse, der Chip senkt das; hier als mehr Schaden).
 const mechSchaden = () => (1 + bauteile.anteil(0)) * bauteile.evoFaktor() * ((1 - 0.17 * Math.max(0, 1 - bauteile.anteil(5))) / 0.83);
+const skillAuto = () => stand.gemeinsam.einstellungen.skillAuto !== false;
 function schaden() {
   const b = waffen.bonus();
   const tb = tiere.bonus();
@@ -254,13 +255,14 @@ function kampfWerte() {
   // Zusatzwerte der Ausrüstung plus Upgrades, gedeckelt wie bei der Ausrüstung.
   const deckel = (id) => ((daten.waffen.zusatzWerte || []).find((x) => x.id === id) || { max: 1 }).max;
   const wert = (id) => Math.min(deckel(id), (z[id] || 0) + summe(id) + setExtra(id));
+  const kritAlt = (wert("krit") + tech.wert("fernKrit")) * (1 + tech.wert("kritFaktor")); // ohne Mech; der Deckel 75 % nimmt davon nichts weg
   return {
     art: b.kampfArt,
     kombi: false,
     hand: b.hand,
     block: wert("block"),
     muni: bauteile.munition().werte,
-    krit: Math.min(0.75, (wert("krit") + tech.wert("fernKrit") + bauteile.anteil(1) + (bauteile.munition().werte.krit || 0)) * (1 + tech.wert("kritFaktor"))),
+    krit: Math.max(kritAlt, Math.min(0.75, kritAlt + (bauteile.anteil(1) + (bauteile.munition().werte.krit || 0)) * (1 + tech.wert("kritFaktor")))),
     raub: wert("raub"),
     ausweichen: Math.min(0.75, wert("ausweichen") + bauteile.anteil(11)),
     tempo: wert("tempo") + tech.wert("feuerrate") + bauteile.anteil(4),
@@ -642,6 +644,7 @@ function kampfZeichnen() {
     $("boss-fuellung").style.width = (100 * gross.leben) / gross.maxLeben + "%";
   }
   mechBildHolen();
+  kampfAnzeigen(z);
   muniZeichnen(z);
   spielerLebenVorher = z.spielerLeben;
 
@@ -1908,7 +1911,7 @@ function btcZeichnen() {
 
 // ---------- Tech-Baum (Aussehen aus dem Artefakt, js/artefakt-ui.js) ----------
 
-let bauteile, mechZeichnen, techZeichnen, haushaltZeichnen, tradingZeichnen, miningZeichnen, zeitreiseZeichnen;
+let bauteile, kampfAnzeigen, mechZeichnen, techZeichnen, haushaltZeichnen, tradingZeichnen, miningZeichnen, zeitreiseZeichnen;
 
 // Lage der Kreise im Baum-Bild (1536 × 2752 Pixel), automatisch aus dem Bild gemessen.
 const BAUM_B = 1536, BAUM_H = 2752;
@@ -2676,9 +2679,10 @@ function testSicherung() {
   const sicher = {};
   for (const [name, s] of Object.entries(stand.seiten)) {
     if (!s) continue;
-    sicher[name] = { w: { ...s.waehrungen }, fp: s.faehigkeiten.punkte, btc: s.btc.menge, schluessel: s.dungeons.schluessel, traenke: s.traenke };
+    sicher[name] = { w: { ...s.waehrungen }, fp: s.faehigkeiten.punkte, btc: s.btc.menge, schluessel: s.dungeons.schluessel, traenke: s.traenke, kauf: structuredClone({ farm: s.farm, trading: s.trading, haushalt: s.haushalt }) };
   }
   sicher.forschung = forschung.punkte();
+  sicher.mech = structuredClone(stand.gemeinsam.mech);
   try {
     localStorage.setItem(TEST_SICHERUNG, JSON.stringify(sicher));
   } catch {}
@@ -2717,7 +2721,9 @@ function testSchalten(an) {
           s.btc.menge = alt.btc;
           s.dungeons.schluessel = alt.schluessel;
           s.traenke = alt.traenke;
+          if (alt.kauf) Object.assign(s, alt.kauf);
         }
+        if (sicher.mech) stand.gemeinsam.mech = sicher.mech;
         // Sicherungen vor V126 kennen nur die alten Tech-Punkte.
         if ("forschung" in sicher) stand.gemeinsam.forschung.punkte = sicher.forschung;
         else stand.gemeinsam.tech.punkte = sicher.tech;
@@ -3231,6 +3237,29 @@ async function start() {
       sichern();
     },
   };
+  kampfAnzeigen = kampfAnzeige($("szene"), {
+    ...seitenApi,
+    ziele: aufgabenZeigen,
+    zieleNeu: () => $("ziele-knopf").classList.contains("neu"),
+    schluessel: () => seite().dungeons.schluessel,
+    fortschritt: () => {
+      const f = upgradeFortschritt();
+      return f.max ? f.hat / f.max : 0;
+    },
+    auto: skillAuto,
+    autoSetzen: (an) => (stand.gemeinsam.einstellungen.skillAuto = an),
+    skills: () =>
+      (frei("faehigkeiten") ? seite().faehigkeiten.ausgeruestet.slice(0, faehigkeiten.plaetze()) : [])
+        .map((key) => ({ key, w: faehigkeiten.werte(faehigkeiten.eintrag(key)) }))
+        .filter((x) => x.w)
+        .map(({ key, w }) => ({ key, name: w.name, bild: grafik.faehigkeitBild(w.art, w.id), rest: faehigkeiten.rest(key) })),
+    skillTippen: (key, name) => {
+      const r = faehigkeiten.rest(key);
+      if (r.passiv || skillAuto()) return kurzMeldung(name + (r.passiv ? ": wirkt immer" : ": läuft automatisch"));
+      if (r.anteil > 0) return kurzMeldung(name + ": noch " + Math.ceil(r.sekunden) + " Sek.");
+      faehigkeiten.ausloesen(key);
+    },
+  });
   mechZeichnen = mechSeite($("mech-fenster"), {
     ...seitenApi,
     malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(bauteile.evo()) && buehneFenster.MECHBILD(c),
@@ -3312,6 +3341,7 @@ async function start() {
     level: () => seite().level,
     grundSchaden: schaden,
     // Mech: Kühl-System kürzt die Abklingzeit, Getriebe gibt Schadens-Fähigkeiten (Raketen) mehr Takt, Energie-Magazin verlängert die Wirkung.
+    auto: skillAuto,
     takt: (art) => (1 + (art === "schaden" ? bauteile.anteil(7) : 0)) / (1 + bauteile.anteil(9)),
     dauer: () => 1 + bauteile.anteil(8),
     zeitalterNummer: () => zeitalter().nummer,

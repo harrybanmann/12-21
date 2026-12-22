@@ -351,7 +351,7 @@ export function kampfSystem(api) {
   // was: optionaler Name für die Anzeige (z. B. die Art der Fähigkeit). ziel: bestimmter Gegner, sonst der nächste.
   function treffen(menge, wie, ziel, was) {
     ziel = ziel || naechster();
-    if (!ziel) return 0;
+    if (!ziel || ziel.leben <= 0) return 0; // Überschuss kann ein Ziel der laufenden Runde schon besiegt haben
     const vorher = Math.max(0, ziel.leben);
     ziel.leben -= menge;
     const m = api.kampfWerte().muni;

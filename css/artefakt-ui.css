@@ -236,3 +236,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 :host{display:block}
 .uhtml.einzeln>section{position:relative!important;top:0!important;bottom:auto!important;display:block!important}
 .uhtml.einzeln>section{padding-bottom:8px}.uhtml.einzeln .gs{position:static}.uhtml.einzeln .fuss{position:static;margin:6px 8px 0}
+.kampf #ziele-knopf{pointer-events:auto;width:100%}.sk{overflow:hidden}.sk::after{display:none}.sk .bild{width:32px;height:32px;background:center/contain no-repeat}
+.kampf #spiel{top:-42px}.kampf #skills{bottom:106px}
+.kampf #boss-knopf{left:86px;right:64px}#zielrechts.neu::after{content:"";display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:var(--ro)}

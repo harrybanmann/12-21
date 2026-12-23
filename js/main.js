@@ -2005,6 +2005,7 @@ function einfuehrungSchritt() {
   const an = !!h && Date.now() >= hinweisAb && (!h.bereit || h.bereit()) && // erst, wenn das Geld reicht
     !document.querySelector(".fenster:not(.seite):not([hidden])");
   $("einfuehrung").hidden = !an;
+  $("einfuehrung").classList.toggle("oben", n === 2); // unten läge er auf „Ausbauen“
   if (an) $("einfuehrung-text").textContent = h.text;
   for (const k of document.querySelectorAll("#leiste .rund")) k.classList.toggle("leuchtet", an && k.dataset.id === h.gruppe && offeneGruppe !== h.gruppe);
   $("anzeige")?.classList.toggle("ziele-leuchten", an && n === 3);

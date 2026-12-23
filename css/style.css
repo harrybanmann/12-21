@@ -1467,7 +1467,7 @@ html body #dungeon-liste .kachel { background: var(--a-tafel) !important; border
 #geschichte-zu, #einfuehrung-zu { width: auto; flex: none; }
 #geschichte-zu { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; }
 #einfuehrung { position: fixed; z-index: 11; left: 12px; right: 12px; bottom: calc(152px + env(safe-area-inset-bottom, 0px)); max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #e9edf5; background: #121822; border: 2px solid var(--a-gold); border-radius: 12px; font-size: 14px; }
-#einfuehrung[hidden] { display: none; }
+#einfuehrung.oben { top: calc(172px + env(safe-area-inset-top, 0px)); bottom: auto; }
 #einfuehrung-text { flex: 1; min-width: 0; }
 #leiste .leuchtet { animation: leuchten 1.2s infinite alternate; border-radius: 12px; }
 @keyframes leuchten { to { box-shadow: 0 0 0 3px var(--a-gold), 0 0 18px #22d3ee; } }

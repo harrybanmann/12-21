@@ -97,7 +97,8 @@ export function tonSystem(werte) {
       note(["square", f, f, 0.2, 0.09, 0], musik, naechste);
     }
   }
-  document.addEventListener("pointerdown", wecken, true);
+  // Ein Finger zählt erst beim Loslassen als Tipp, die Maus schon beim Drücken
+  for (const art of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) document.addEventListener(art, wecken, true);
   document.addEventListener("visibilitychange", setzen);
   setInterval(musikSchritt, 150);
   return {

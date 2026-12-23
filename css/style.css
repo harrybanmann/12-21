@@ -1396,7 +1396,7 @@ details.tafel:not([open]) { padding: 4px 12px; }
 #zurueck { position: fixed; z-index: 7; top: calc(var(--rand-oben) + 84px); left: 50%; transform: translateX(-50%); width: min(100% - 20px, 460px); padding: 8px 10px 10px; border: 1px solid #b9851f; border-radius: 12px; background: var(--a-tafel); box-shadow: var(--a-kante), 0 6px 20px #000a; }
 .zurueck-kopf { display: flex; align-items: center; gap: 7px; font: 700 15px/1.2 Rajdhani, Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--a-gold); }
 .zurueck-uhr { width: 24px; height: 24px; background: url("../bilder/gemini/kleine-symbole/uhr.webp") center / contain no-repeat; }
-#zurueck-zeit { margin-left: auto; color: var(--text-muted); font-size: 13px; text-transform: none; }
+#zurueck-zeit { margin-left: auto; white-space: nowrap; color: var(--text-muted); font-size: 13px; text-transform: none; }
 #zurueck-beute { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 7px 0 8px; }
 .zurueck-teil { display: flex; align-items: center; gap: 4px; font: 14px/1.2 Inter, system-ui, sans-serif; }
 .zurueck-teil small { color: var(--text-muted); font-size: 12px; }

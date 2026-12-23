@@ -1679,7 +1679,7 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
   eintrag(grafik.symbolBild("schluessel"), beute.schluessel, "Schlüssel");
   eintrag(grafik.symbolBild("tiere"), beute.reittiere, beute.reittiere === 1 ? "Reittier" : "Reittiere");
   eintrag(grafik.symbolBild("blitz"), beute.energie, "Energie");
-  $("zurueck-zeit").textContent = dauer(gezaehlt).replace(/ \d+ Sek\.$/, "") + (wegSekunden > gezaehlt + 60 ? " (Höchstzeit)" : "");
+  $("zurueck-zeit").textContent = dauer(gezaehlt).replace(/ \d+ Sek\.$/, "").replace(" 00 Min.", "") + (wegSekunden > gezaehlt + 60 ? " (Höchstzeit)" : "");
   $("zurueck").hidden = false;
   const start = performance.now(), lang = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
   const zeigen = (jetzt) => {
@@ -1699,12 +1699,12 @@ function loginAnbieten(jetzt) {
   loginGezeigt = heute;
   loginZeigen();
 }
-// Was ein Tag bringt. Was noch gesperrt ist oder nicht mehr ins Lager passt, wird Geld.
-function loginLohn(nr) {
+// Was ein Tag bringt. Was noch gesperrt ist, wird Geld; am Tag des Abholens auch, was nicht mehr ins Lager passt.
+function loginLohn(nr, abholen) {
   const l = daten.einstellungen.login, t = l.tage[nr - 1];
   const o = { geld: t.geld || 0, teile: t.teile || 0, schluessel: t.schluessel || 0, forschung: t.forschung || 0, btc: 0 };
-  if (o.schluessel && (!frei("dungeons") || dungeons.schluesselPlatz() < o.schluessel)) (o.schluessel = 0), (o.geld += l.ersatzGeld);
-  if (o.teile && bauteile.summe() >= 12 * BAUTEILE.length) (o.teile = 0), (o.geld += l.ersatzGeld);
+  if (o.schluessel && (!frei("dungeons") || (abholen && dungeons.schluesselPlatz() < o.schluessel))) (o.schluessel = 0), (o.geld += l.ersatzGeld);
+  if (abholen && o.teile && bauteile.summe() >= 12 * BAUTEILE.length) (o.teile = 0), (o.geld += l.ersatzGeld);
   if (t.btcStunden && frei("bitcoin")) o.btc = Math.min(Math.max(l.btcMin, farm.btcProStunde() * t.btcStunden), Math.max(0, daten.bitcoin.maxBtc - seite().btc.menge));
   if (o.geld) o.geld = Math.max(l.geldMin, (proSekunde() + seite().kampf.rate) * o.geld * 60);
   return o;
@@ -1727,7 +1727,7 @@ function loginZeigen() {
       const k = el("div", "login-tag" + (i < fertig ? " da" : "") + (nr && i + 1 === heute ? " heute" : ""));
       k.append(el("span", null, "Tag " + (i + 1)));
       const reihe = el("div", "login-lohn");
-      for (const [bild, menge, name] of loginZeilen(loginLohn(i + 1))) {
+      for (const [bild, menge, name] of loginZeilen(loginLohn(i + 1, i + 1 === nr))) {
         const e = el("span"), b = el("i", bild ? "" : "bild-teil");
         if (bild) b.style.backgroundImage = bild;
         e.title = name;
@@ -1747,7 +1747,8 @@ function loginHolen() {
   const st = stand.gemeinsam.login, heute = tagNummer(Date.now()), nr = loginTag(st, heute);
   $("login").hidden = true;
   if (!nr) return;
-  const o = loginLohn(nr);
+  if (testModus || raffer) return kurzMeldung("Im Test-Modus gibt es keine Tagesbelohnung.");
+  const o = loginLohn(nr, true);
   Object.assign(st, { tag: heute, serie: nr });
   const zeilen = loginZeilen(o);
   gutschreiben(o.geld);
@@ -1927,6 +1928,7 @@ const neuFragen = () => rueckfrage("Alles löschen?", "Dein Fortschritt wird gel
 function neuAnfangen() {
   speicher.sichern(stand);
   stand = speicher.neuerStand(daten.einstellungen.startZeitalter);
+  loginGezeigt = 0;
   speichernGesperrt = false;
   letzterTick = Date.now();
   kampf.neuStarten();

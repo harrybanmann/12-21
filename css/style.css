@@ -1334,6 +1334,9 @@ html body #kopf #chip-level { position: absolute; inset: 0 auto auto 0; font: 70
 html body #kopf #chip-zeit { width: 118px; height: 36px; padding: 0; border: 1px solid #b9851f; border-radius: 8px; background: linear-gradient(#0c1118, #1c2534); box-shadow: inset 0 1px 3px #000, 0 1px 0 #ffffff14; display: grid; place-content: center; }
 html body #kopf #zeitalter-name { display: block; font: 700 14px/16px Rajdhani, Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--a-gold); text-align: center; }
 #zeitalter-name small { display: block; font: 600 11px/13px Inter, sans-serif; letter-spacing: 0; text-transform: none; color: #f8fafc; }
+/* Lange Namen (Goldstandard-Bruch …) laufen über zwei Zeilen */
+html body #kopf #zeitalter-name.lang { font-size: 12px; line-height: 12px; }
+#zeitalter-name.lang small { font-size: 10px; line-height: 10.5px; white-space: normal; letter-spacing: -.02em; }
 html body #kopf .chip-stapel { justify-self: end; }
 html body #kopf #chip-geld, html body #kopf #chip-geld.ohne-btc { height: 28px; padding: 0 7px 0 4px; border: 1px solid #3a475e; border-radius: 8px; background: #0b0f15; box-shadow: inset 0 1px 3px #000; display: flex; gap: 5px; align-items: center; }
 html body #kopf #zaehler-zahl { font: 700 12px/1 Inter, sans-serif; }
@@ -1377,3 +1380,5 @@ html body #spieler-box { background: none; border: 0; box-shadow: none; }
 #kampf-kopf { z-index: 5; pointer-events: none; }
 #kampf-kopf > button { pointer-events: auto; }
 #kampf-kopf, #szene-knoepfe { translate: 0 28px; }
+/* Beute fällt auf die Straße der Bühne, nicht zwischen Lebens- und Munitionsanzeige (TASK-196) */
+.arena .ei-beute { bottom: 72px; width: 30px; height: 30px; margin-left: -15px; }

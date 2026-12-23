@@ -913,6 +913,7 @@ function abzeichenZeichnen() {
 
 function allesZeichnen() {
   farbenSetzen();
+  $("zeitalter-name").classList.toggle("lang", zeitalter().name.length > 20);
   $("zeitalter-name").replaceChildren("Zeitalter " + zeitalter().nummer, el("small", "", zeitalter().name));
   upgradesZeichnen();
   freiVorher = freiListe().join(","); // Seitenwechsel oder Aufstieg: still übernehmen
@@ -1915,7 +1916,7 @@ function energieInfo() {
       zeilen: [
         "Alle " + Math.round(e.alleSekunden / 60) + " Minuten kommt 1 Energie dazu, höchstens " + e.max + ".",
         marken([[tempoRest() > 0 ? "Tempo ×" + e.tempo.faktor + " noch " + dauer(Math.ceil(tempoRest())) : "Tempo normal"], [naechste === null ? "voll" : "nächste in " + dauer(naechste)]]),
-        "Damit startest du doppeltes Kampf-Tempo für " + dauer(tempoDauer()) + ". Es läuft nur, solange das Spiel offen ist, und die Zeit läuft auch in der Pause ab.",
+        "Kampf-Tempo ×" + e.tempo.faktor + " hält " + dauer(tempoDauer()) + " Es läuft nur, solange das Spiel offen ist, und die Zeit läuft auch in der Pause ab.",
       ],
       knoepfe: [
         {

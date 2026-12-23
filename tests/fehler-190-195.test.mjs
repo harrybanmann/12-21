@@ -84,7 +84,7 @@ function farm(geld, offen) {
   const s = speicher.neueSeite("digital");
   s.farm.rechner = { [daten.farm.rechner[0].id]: 2 };
   s.farm.letzter = s.btcMarkt.letzter = 1;
-  r.f = farmSystem({ daten: () => daten, seite: () => s, zeitalterNummer: () => 12, tech: () => 0, jetzt: () => r.jetzt, guthaben: () => r.geld, btcOffen: () => offen, bezahlen: (n) => r.geld >= n && ((r.geld -= n), true), gutschreiben() {}, btcVerteilt: () => 0, maxBtc: () => 21e6, btcGeben: (n) => (r.btc += n), meldung: (t) => r.meldungen.push(t) });
+  r.f = farmSystem({ daten: () => daten, seite: () => s, zeitalterNummer: () => 12, tech: () => 0, jetzt: () => r.jetzt, guthaben: () => r.geld, btcOffen: () => offen, eventStunden: () => 0, bezahlen: (n) => r.geld >= n && ((r.geld -= n), true), gutschreiben() {}, btcVerteilt: () => 0, maxBtc: () => 21e6, btcGeben: (n) => (r.btc += n), meldung: (t) => r.meldungen.push(t) });
   r.s = s;
   return r;
 }

@@ -1,7 +1,8 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=136";
-import { reiseExp } from "./perma.js?v=136";
-import { loginPruefen } from "./login.js?v=136";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=136";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=137";
+import { reiseExp } from "./perma.js?v=137";
+import { loginPruefen } from "./login.js?v=137";
+import { taeglichPruefen } from "./taeglich.js?v=137";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=137";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -55,6 +56,7 @@ export function neuerStand(startZeitalter) {
       energie: { wert: 0, letzter: Date.now(), tempoBis: 0 },
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
       login: loginPruefen(),
+      taeglich: taeglichPruefen(),
     },
     seiten: {
       gut: neueSeite(startZeitalter),
@@ -199,6 +201,7 @@ export function pruefen(stand) {
   stand.gemeinsam.forschung = forschungPruefen(stand.gemeinsam.forschung);
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
   stand.gemeinsam.login = loginPruefen(stand.gemeinsam.login);
+  stand.gemeinsam.taeglich = taeglichPruefen(stand.gemeinsam.taeglich);
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) if (seite) delete seite.tech;
   if (!Number.isFinite(stand.zuletztGespeichert)) stand.zuletztGespeichert = Date.now();
   const fig = stand.gemeinsam.figur || {};

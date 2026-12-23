@@ -90,7 +90,7 @@ const alt = () => {
 }
 {
   const s = { dungeons: { schluessel: 20, stufe: {} } };
-  const d = dungeonSystem({ daten: () => json("dungeons"), seite: () => s, spieler: () => ({ schaden: 1e30, leben: 1e30 }), gegnerBasis: () => ({ leben: 1, schaden: 1 }), teilGlueck: () => 0 });
+  const d = dungeonSystem({ daten: () => json("dungeons"), seite: () => s, spieler: () => ({ schaden: 1e30, leben: 1e30 }), gegnerBasis: () => ({ leben: 1, schaden: 1 }), teilGlueck: () => 0, gratis: () => ({ frei: 0 }) });
   const teile = Array.from({ length: 10 }, () => d.kaempfen("steinzeit").teile);
   assert.deepEqual(teile.slice(0, 9), Array(9).fill(1));
   assert.ok(teile[9] > 1);

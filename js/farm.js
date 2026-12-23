@@ -195,13 +195,14 @@ export function farmSystem(api) {
       // Farm (höchstens 8 Std. + Tech nachholen)
       const maxStd = d().farm.offlineStunden + api.tech("offlineMining");
       const stundenFa = Math.min(maxStd, Math.max(0, (jetzt - (fa().letzter || jetzt)) / 3600000));
+      const alt = fa().letzter || jetzt;
       fa().letzter = jetzt;
       if (stundenFa > 0 && anzahlRechner() > 0 && api.btcOffen()) {
         const strom = stromProStunde() * stundenFa;
         // Reicht das Geld nicht für den ganzen Strom, läuft die Farm nur den bezahlten Teil der Zeit (Balancing Q37).
         const bezahlt = Math.min(strom, api.guthaben());
         api.bezahlen(bezahlt);
-        api.btcGeben(btcProStunde() * stundenFa * (strom > 0 ? bezahlt / strom : 1));
+        api.btcGeben(btcProStunde() * (stundenFa + api.eventStunden(alt, alt + stundenFa * 3600000)) * (strom > 0 ? bezahlt / strom : 1));
         fa().stromFehlt = bezahlt < strom;
       }
       // BTC-Markt

@@ -1,7 +1,7 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=136";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=136";
+import { KNOTEN } from "./forschung.js?v=137";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=137";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -9,7 +9,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=136"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=137"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -79,6 +79,7 @@ export function techSeite(fenster, api) {
     if (KNOTEN[wahl].ohne) return api.meldung(KNOTEN[wahl].ohne);
     if (fo.stufe(za, wahl) >= 12) return api.meldung("Schon auf Stufe 12");
     const n = fo.forschen(za, wahl, MENGEN[menge]);
+    api.zaehlen("forschung", n);
     if (!n) return api.meldung("Keine Punkte. 1 gibt es alle 10 Level, 5 je Zeitalter-Boss, 1 je Dungeon-Sieg, 2 am Tag");
     const k = KNOTEN[wahl];
     zeichnen();
@@ -439,6 +440,7 @@ export function mechSeite(fenster, api) {
     const [teil, n] = auftrag();
     if (!bt.plan(teil, n).length) return api.meldung("Schon auf Level 12");
     const { gebaut, evo } = bt.bauen(teil, n);
+    api.zaehlen("mech", gebaut);
     if (!gebaut) return api.meldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
     api.meldung(evo ? "EVO " + evo + "! Neue Munition: " + bt.munition().name : gebaut + " Level gebaut");
     zeichnen();
@@ -457,7 +459,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=136"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=137"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

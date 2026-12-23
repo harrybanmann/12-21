@@ -22,6 +22,30 @@
       { "geld": 240, "teile": 2, "btcStunden": 12 }
     ]
   },
+  "taeglich": {
+    "_hinweis": "TASK-201 Paket 5. 12 Schlüssel (Q64), 12 Aufgaben mit Truhe (Q56), Blitz-Auftrag alle 12 Stunden (Q34). Ziele und Belohnungen sind Vorschläge des Bau-Chats. Belohnungen wie bei der Login-Serie: geld = Minuten des jetzigen Einkommens, teile = Mech-Teile. ersatz: rückt nach, wenn eine Aufgabe heute nicht geht.",
+    "schluessel": 12,
+    "truhe": { "geld": 120, "teile": 1, "btcStunden": 2 },
+    "blitz": { "minuten": 5, "ziel": 60, "lohn": { "schluessel": 1, "teile": 1 } },
+    "aufgaben": [
+      { "id": "gegner", "art": "gegner", "ziel": 100, "text": "Besiege 100 Gegner" },
+      { "id": "elite", "art": "elite", "ziel": 5, "text": "Besiege 5 Elite-Gegner (Level 5, 10, 15 …)" },
+      { "id": "minuten", "art": "minuten", "ziel": 12, "text": "Spiele 12 Minuten" },
+      { "id": "login", "art": "login", "ziel": 1, "text": "Hole die Login-Belohnung ab" },
+      { "id": "energie", "art": "energie", "ziel": 1, "text": "Starte einmal das Energie-Tempo" },
+      { "id": "blitz", "art": "blitz", "ziel": 1, "text": "Schaffe einen Blitz-Auftrag" },
+      { "id": "upgrades", "art": "upgrades", "ziel": 3, "wenn": "upgrades", "text": "Kaufe 3 Upgrades" },
+      { "id": "mech", "art": "mech", "ziel": 3, "wenn": "mech", "text": "Baue 3 Mech-Level aus" },
+      { "id": "forschung", "art": "forschung", "ziel": 1, "wenn": "forschung", "text": "Erforsche 1 Stufe im Tech-Baum" },
+      { "id": "dungeon", "art": "dungeon", "ziel": 1, "wenn": "dungeon", "text": "Gewinne 1 Dungeon" },
+      { "id": "gegner2", "art": "gegner", "ziel": 300, "ersatz": true, "text": "Besiege 300 Gegner" },
+      { "id": "elite2", "art": "elite", "ziel": 12, "ersatz": true, "text": "Besiege 12 Elite-Gegner" },
+      { "id": "minuten2", "art": "minuten", "ziel": 24, "ersatz": true, "text": "Spiele 24 Minuten" },
+      { "id": "gegner3", "art": "gegner", "ziel": 600, "ersatz": true, "text": "Besiege 600 Gegner" },
+      { "id": "elite3", "art": "elite", "ziel": 24, "ersatz": true, "text": "Besiege 24 Elite-Gegner" },
+      { "id": "minuten3", "art": "minuten", "ziel": 36, "ersatz": true, "text": "Spiele 36 Minuten" }
+    ]
+  },
   "speichern": {
     "alleSekunden": 10
   },
@@ -150,7 +174,7 @@
     "dungeons": {
       "level": 4,
       "name": "Dungeons",
-      "text": "Mit Schlüsseln kämpfst du um Mech-Teile. Gegner lassen manchmal Schlüssel fallen."
+      "text": "Mit Schlüsseln kämpfst du um Mech-Teile. Jeden Tag gibt es 12 gratis, Gegner lassen manchmal weitere fallen."
     },
     "faehigkeiten": {
       "level": 7,

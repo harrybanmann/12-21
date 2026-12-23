@@ -1,6 +1,6 @@
 // Dungeons (Harry 16.11.2026): Jedes Zeitalter hat einen eigenen Dungeon.
-// Ein Schlüssel = ein Durchlauf. Schlüssel fallen im normalen Kampf, es gibt kein tägliches Warten mehr.
-// Ein Schlüssel geht nie verloren: Wer die neue Stufe nicht schafft, bekommt die Belohnung der letzten geschafften.
+// Ein Schlüssel = ein Sieg. Jeden Tag gibt es 12 gratis (Q64), sie verfallen um 0:00 Uhr und werden zuerst verbraucht.
+// Gefundene Schlüssel bleiben. Eine Niederlage kostet keinen Schlüssel und bringt nichts, geschaffte Stufen gehen per Auto.
 // Belohnung: Mech-Teile. Sets gibt es nicht mehr (Harry 23.12.2026, FRAGE-140).
 
 export function dungeonSystem(api) {
@@ -26,32 +26,32 @@ export function dungeonSystem(api) {
     return { teile: 1 + (st % d().meilensteinAlle === 0 ? d().meilensteinTeile : 0) + plus };
   }
 
+  const gratis = () => api.gratis();
+  const schluessel = () => gratis().frei + s().schluessel;
+  const verbrauchen = () => (gratis().frei > 0 ? (gratis().frei -= 1) : (s().schluessel -= 1));
+
   return {
     stufe,
-    schluessel: () => s().schluessel,
+    schluessel,
     schluesselPlatz: () => Math.max(0, d().schluesselMax + (api.schluesselPlus ? api.schluesselPlus() : 0) - s().schluessel),
     schluesselGeben(n) {
       s().schluessel = Math.min(d().schluesselMax + (api.schluesselPlus ? api.schluesselPlus() : 0), s().schluessel + n);
     },
     // Ergebnis: { text, teile } – teile = Zahl der gewonnenen Mech-Teile.
     kaempfen(zId) {
-      if (s().schluessel <= 0) return { text: "Kein Schlüssel. Gegner lassen manchmal welche fallen." };
+      if (schluessel() <= 0) return { text: "Kein Schlüssel. Um 0:00 Uhr gibt es 12 neue, Gegner lassen manchmal welche fallen." };
       const st = stufe(zId);
       if (schaffbar(zId, st)) {
-        s().schluessel -= 1;
+        verbrauchen();
         s().stufe[zId] = st + 1;
         return { sieg: true, stufe: st, ...belohnen(zId, st) };
       }
-      if (st > 1) {
-        s().schluessel -= 1;
-        return { sieg: false, stufe: st - 1, ...belohnen(zId, st - 1) };
-      }
-      return { text: "Stufe 1 war zu stark. Der Schlüssel bleibt dir. Rüste erst auf." };
+      return { text: "Stufe " + st + " war zu stark. Der Schlüssel bleibt dir. " + (st > 1 ? "Stufe " + (st - 1) + " geht mit Auto." : "Rüste erst auf.") };
     },
     autoClear(zId) {
       const st = stufe(zId) - 1;
-      if (st < 1 || s().schluessel <= 0) return null;
-      s().schluessel -= 1;
+      if (st < 1 || schluessel() <= 0) return null;
+      verbrauchen();
       return { sieg: true, auto: true, stufe: st, ...belohnen(zId, st) };
     },
   };

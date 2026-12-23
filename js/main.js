@@ -1,25 +1,25 @@
-import { zahl, btc, dauer } from "./format.js?v=138";
-import * as speicher from "./speicher.js?v=138";
-import { kampfSystem } from "./kampf.js?v=138";
-import { tierSystem } from "./tiere.js?v=138";
-import { dungeonSystem } from "./dungeons.js?v=138";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=138";
-import { loginTag } from "./login.js?v=138";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=138";
-import { techSystem } from "./tech.js?v=138";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=138";
-import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=138";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=138";
-import { bauplanSystem } from "./bauplaene.js?v=138";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=138";
-import { teileSystem } from "./teile.js?v=138";
-import * as grafik from "./grafik.js?v=138";
-import { haushaltSystem } from "./haushalt.js?v=138";
-import { farmSystem } from "./farm.js?v=138";
-import { reittierSystem } from "./reittiere.js?v=138";
-import { permaSystem } from "./perma.js?v=138";
-import { G } from "./gemini.js?v=138";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=138";
+import { zahl, btc, dauer } from "./format.js?v=139";
+import * as speicher from "./speicher.js?v=139";
+import { kampfSystem } from "./kampf.js?v=139";
+import { tierSystem } from "./tiere.js?v=139";
+import { dungeonSystem } from "./dungeons.js?v=139";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=139";
+import { loginTag } from "./login.js?v=139";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=139";
+import { techSystem } from "./tech.js?v=139";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=139";
+import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=139";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=139";
+import { bauplanSystem } from "./bauplaene.js?v=139";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=139";
+import { teileSystem } from "./teile.js?v=139";
+import * as grafik from "./grafik.js?v=139";
+import { haushaltSystem } from "./haushalt.js?v=139";
+import { farmSystem } from "./farm.js?v=139";
+import { reittierSystem } from "./reittiere.js?v=139";
+import { permaSystem } from "./perma.js?v=139";
+import { G } from "./gemini.js?v=139";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=139";
 
 const $ = (id) => document.getElementById(id);
 
@@ -330,6 +330,7 @@ function tick() {
   } else {
     gutschreiben(proSekunde() * sekunden * eventMal());
     tagZaehlen("minuten", sekunden / 60);
+    sterneBestes(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
     let rest = sekunden * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
     do {
@@ -776,7 +777,7 @@ const GRUPPEN = [
     name: "Mech",
     reiter: [
       ["mech-fenster", "Mech", () => mechZeichnen()],
-      ["upgrades-fenster", "Upgrades", () => (($("faehigkeit-ergebnis").textContent = ""), upgradesZeichnen())],
+      ["upgrades-fenster", "Upgrades", () => upgradesZeichnen()],
       ["tiere-fenster", "Haustiere", () => tiereZeichnen(), "tiere"],
       ["reittiere-fenster", "Reittiere", () => reittiereZeichnen(), "reittiere"],
     ],
@@ -1295,64 +1296,57 @@ function faehigkeitGeaendert() {
 }
 
 function faehigkeitenZeichnen() {
-  const f = seite().faehigkeiten;
-  $("punkte-text").textContent = "★ " + f.punkte;
-  $("ziehen-knopf").textContent = "Ziehen · ★ " + faehigkeiten.ziehenKosten();
-  $("ziehen-knopf").classList.toggle("matt", f.punkte < faehigkeiten.ziehenKosten());
-  const mitSternen = frei("sterne");
-  const kachel = (w, marke) =>
+  $("punkte-text").textContent = "★ " + zahl(seite().faehigkeiten.punkte);
+  const alle = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i)), ab = faehigkeiten.plaetzeAbLevel();
+  const kachel = (w, marke, gewaehlt) =>
     bildKachel({
-      rund: true,
+      rund: !w.passiv && !marke, // in der Liste eckig, sonst schneidet der Kreis den Namen ab
+      gewaehlt,
       titel: w.name,
-      farbe: w.seltenheit.farbe,
-      glanz: w.seltenheit.glanz,
-      bild: grafik.faehigkeitBild(w.art, w.id),
-      sterne: w.sterne,
-      lv: "Lv. " + w.level,
+      farbe: w.gefunden ? w.seltenheit.farbe : "",
+      glanz: w.gefunden && w.seltenheit.glanz,
+      bild: grafik.faehigkeitBild(w),
+      lv: !w.gefunden || w.wartet ? "gesucht" : "Lv. " + w.level,
       marke,
-      punkt: faehigkeiten.mergbar(w.key),
-      klick: () => faehigkeitInfo(w.key),
+      leer: !w.gefunden,
+      punkt: w.gefunden && !w.wartet && w.level < 12 && seite().faehigkeiten.punkte >= faehigkeiten.levelKosten(w.nr),
+      klick: () => faehigkeitInfo(w.nr),
     });
-
-  const plaetze = $("faehigkeit-plaetze");
-  plaetze.replaceChildren();
-  const ab = faehigkeiten.plaetzeAbLevel();
-  for (let i = 0; i < ab.length; i++) {
-    const offen = i < faehigkeiten.plaetze();
-    const w = offen ? faehigkeiten.werte(faehigkeiten.eintrag(f.ausgeruestet[i])) : null;
-    plaetze.append(w ? kachel(w) : bildKachel({ rund: true, leer: true, marke: offen ? "frei" : "Lv. " + ab[i] }));
+  for (const [id, passiv] of [["raketen", false], ["passive", true]]) {
+    const an = alle.filter((w) => w.passiv === passiv && w.angelegt);
+    $(id + "-plaetze").replaceChildren(...ab.map((level, i) => (an[i] ? kachel(an[i], "") : bildKachel({ rund: !passiv, leer: true, marke: i < faehigkeiten.plaetze() ? "frei" : "Lv. " + level }))));
+    $(id + "-liste").replaceChildren(...alle.filter((w) => w.passiv === passiv).map((w) => kachel(w, w.name, w.angelegt)));
   }
-
-  const liste = $("faehigkeit-liste");
-  liste.replaceChildren();
-  const alle = faehigkeiten.liste();
-  if (!alle.length) liste.append(el("p", "hinweis", "Noch keine Fähigkeit. Punkte (★) lassen Gegner manchmal fallen."));
-  for (const w of alle) liste.append(kachel(w, w.ausgeruestet ? "an" : w.kopien + "/2"));
   faehigkeitLeisteZeichnen();
 }
 
-function faehigkeitInfo(key) {
+function faehigkeitInfo(i) {
   infoZeigen(() => {
-    const f = seite().faehigkeiten;
-    const w = faehigkeiten.liste().find((x) => x.key === key);
-    if (!w) return null;
-    const e = faehigkeiten.eintrag(w.key);
+    const w = faehigkeiten.werte(i), punkte = seite().faehigkeiten.punkte;
     const tun = (aktion) => () => {
       aktion();
       faehigkeitGeaendert();
     };
+    const kosten = w.gefunden ? faehigkeiten.levelKosten(i) : 0;
+    const fehlt = i >= 12 && !faehigkeiten.werte(i - 12).gefunden ? "Zuerst brauchst du: " + faehigkeiten.werte(i - 12).name + "." : hoechstes() < w.abZeitalter ? "Gibt es ab Zeitalter " + w.abZeitalter + "." : "";
     return {
-      titel: w.name + " " + "★".repeat(w.sterne),
-      titelFarbe: w.seltenheit.farbe,
-      bild: grafik.faehigkeitBild(w.art, w.id),
-      farbe: w.seltenheit.farbe,
-      rund: true,
-      zeilen: [w.text, marken([[w.seltenheit.name, w.seltenheit.farbe], ["Lv. " + w.level], ["Stärke ×" + zahl(w.faktor)]])],
-      knoepfe: [
-        w.ausgeruestet ? { text: "Ablegen", rot: true, aktion: tun(() => faehigkeiten.ablegen(w.key)) } : { text: "Ausrüsten", aktion: tun(() => faehigkeiten.ausruesten(w.key)) },
-        { text: "Level +1 · ★ " + faehigkeiten.levelKosten(e), aus: f.punkte < faehigkeiten.levelKosten(e), aktion: tun(() => faehigkeiten.levelKaufen(w.key)) },
-        { text: "Mergen (3 gleiche → " + (w.rang >= daten.waffen.seltenheiten.length - 1 ? "+1 Stern" : "nächste Qualität") + ") · " + w.kopien + "/2", aus: !faehigkeiten.mergbar(w.key), aktion: tun(() => faehigkeiten.mergen(w.key)) },
-      ],
+      titel: w.name,
+      titelFarbe: w.gefunden ? w.seltenheit.farbe : "",
+      bild: grafik.faehigkeitBild(w),
+      farbe: w.gefunden ? w.seltenheit.farbe : "",
+      rund: !w.passiv,
+      zeilen: [
+        w.text,
+        w.gefunden ? marken([[w.seltenheit.name, w.seltenheit.farbe], ["Level " + w.level + "/12"], [w.wirkung], w.abklingen ? ["alle " + w.abklingen + " Sek."] : null].filter(Boolean)) : null,
+        !w.gefunden || w.wartet ? "Bauplan wird gesucht. " + (fehlt || "Gegner, Bosse und Dungeons lassen Baupläne fallen.") : null,
+      ].filter(Boolean),
+      knoepfe: w.gefunden
+        ? [
+            w.angelegt ? { text: "Ablegen", rot: true, aktion: tun(() => faehigkeiten.ablegen(i)) } : { text: "Anlegen", aktion: tun(() => faehigkeiten.ausruesten(i)) },
+            w.level < 12 ? { text: "Level +1 · ★ " + zahl(kosten), aus: punkte < kosten, aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
+            w.level < 11 ? { text: "Bis Level 12 · ★ " + zahl(kosten * (12 - w.level)), aus: punkte < kosten, aktion: tun(() => faehigkeiten.levelKaufen(i, 12)) } : null,
+          ].filter(Boolean)
+        : [],
     };
   });
 }
@@ -1360,17 +1354,15 @@ function faehigkeitInfo(key) {
 // Die ausgerüsteten Fähigkeiten als kleine runde Bilder unter dem Kampf.
 function faehigkeitLeisteZeichnen() {
   const leiste = $("faehigkeit-leiste");
-  const f = seite().faehigkeiten;
-  const aktiv = frei("faehigkeiten") ? f.ausgeruestet.slice(0, faehigkeiten.plaetze()) : [];
+  const aktiv = frei("faehigkeiten") ? faehigkeiten.aktive() : [];
   const k = aktiv.join(",");
   if (leiste.dataset.k === k) return;
   leiste.dataset.k = k;
   leiste.replaceChildren();
   for (const id of aktiv) {
-    const w = faehigkeiten.werte(faehigkeiten.eintrag(id));
-    if (!w) continue;
+    const w = faehigkeiten.werte(id);
     const b = el("span", "faehigkeit-punkt");
-    b.style.backgroundImage = grafik.faehigkeitBild(w.art, w.id);
+    b.style.backgroundImage = grafik.faehigkeitBild(w);
     b.style.backgroundColor = w.seltenheit.farbe;
     leiste.append(b);
   }
@@ -1582,6 +1574,7 @@ function kampfEreignis(name, gegner) {
     // ein Boss meldet erst „sieg“, dann „bossSieg“: nur einmal würfeln
     const fund = planFund(bauplaene.sieg(seitSieg, bauplanMal() * eventMal()));
     seitSieg = 0;
+    for (const i of fund.skills) beuteZeigen(gegner, grafik.faehigkeitBild(faehigkeiten.werte(i)));
     for (const [, k] of fund.neu) beuteZeigen(gegner, 'url("bilder/ui/tech-12.webp")', { backgroundSize: "1200% 100%", backgroundPosition: (k * 100) / 11 + "% 0" });
     weltBeute(gegner);
     waehrungZeigen(gegner);
@@ -1617,12 +1610,16 @@ function kampfEreignis(name, gegner) {
 const bauplanMal = () => (1 + tech.wert("beuteGlueck")) * (1 + teile.bonus("bauplaene"));
 function planFund(r) {
   if (r.neu.length && !$("tech-fenster").hidden) techZeichnen();
+  if (r.skills.length && !$("upgrades-fenster").hidden) faehigkeitenZeichnen();
   return r;
 }
-const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + KNOTEN[k].name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.sterne ? "+" + zahl(r.sterne) + " ★" : []).join(", ");
+const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + KNOTEN[k].name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.sterne ? "+" + zahl(r.sterne) + " ★" : []).join(", ");
 function mechPlaeneHolen() {
   const nr = hoechstes(), z = seite().endbossBesiegt || perma.durchlaeufe() ? 13 : nr;
-  if (bauplaene.mechSchritt(z, zeitalter().nummer === z ? kampf.weit() : 1).length && !$("mech-fenster").hidden) mechZeichnen();
+  const weit = zeitalter().nummer === z ? kampf.weit() : 1;
+  planFund(bauplaene.skillSchritt(z, weit));
+  faehigkeiten.schrittPlaetze();
+  if (bauplaene.mechSchritt(z, weit).length && !$("mech-fenster").hidden) mechZeichnen();
 }
 
 // Ein Ei fällt sichtbar beim besiegten Gegner auf den Weg und hüpft dann nach unten zum Helden-Knopf.
@@ -1726,10 +1723,18 @@ const offlineAnteil = () => Math.min(1, daten.einstellungen.offline.anteil + tec
 
 // Aus dem gemessenen Kampf-Tempo wird ausgerechnet, wie viele Gegner man in der Zeit besiegt hätte (im selben
 // Anteil wie das Geld). Daraus gibt es Erfahrung, Eier, Punkte und Schlüssel. Die Stufe bleibt stehen.
-// ★ je Sekunde beim Farmen nach dem gemessenen Kampf-Tempo
-function sterneJeSekunde() {
+// ★ je Sekunde beim Farmen nach dem gemessenen Kampf-Tempo, ohne Tech
+function sterneTempo() {
   const r = seite().kampf.raten || {}, c = daten.einstellungen.beute.fpunkte.chance;
-  return ["schwach", "normal", "elite"].reduce((s, t) => s + (r[t] || 0) * (c[t] || 0), 0) * (1 + tech.wert("fpunkte") + reittierBonus("fpunkte"));
+  return ["schwach", "normal", "elite"].reduce((s, t) => s + (r[t] || 0) * (c[t] || 0), 0);
+}
+// Bestes je erreichtes Tempo merken: offline zählt der beste Farm-Platz. Über etwa 1 Minute geglättet, damit eine einzelne schnelle Welle nicht zählt.
+function sterneBestes(sekunden) {
+  const k = faehigkeiten.raketen();
+  k.best += Math.max(0, sterneTempo() - k.best) * Math.min(1, sekunden / 60);
+}
+function sterneJeSekunde() {
+  return sterneTempo() * (1 + tech.wert("fpunkte") + reittierBonus("fpunkte"));
 }
 function offlineBeute(sekunden, extra) {
   const r = seite().kampf.raten || {};
@@ -1750,7 +1755,7 @@ function offlineBeute(sekunden, extra) {
     for (let i = 0; i < ergebnis.eier; i++) tiere.eiGeben(daten.tiere.eiRatio.normal, 0);
   }
   if (frei("faehigkeiten")) {
-    ergebnis.fpunkte = ganz(erwartet(b.fpunkte.chance, tech.wert("fpunkte") + reittierBonus("fpunkte")));
+    ergebnis.fpunkte = ganz(Math.max(sterneTempo(), faehigkeiten.raketen().best) * (sekunden + extra) * anteil * (1 + tech.wert("fpunkte") + reittierBonus("fpunkte")));
     seite().faehigkeiten.punkte += ergebnis.fpunkte;
   }
   if (frei("dungeons")) {
@@ -1759,7 +1764,7 @@ function offlineBeute(sekunden, extra) {
     ergebnis.schluessel = dungeons.schluessel() - vorher;
   }
   const fund = planFund(bauplaene.offline((sekunden + extra) * anteil, bauplanMal()));
-  ergebnis.plaene = fund.neu.length;
+  ergebnis.plaene = fund.neu.length + fund.skills.length;
   ergebnis.fpunkte += fund.sterne; // schon gutgeschrieben
   if (frei("reittiere") && b.reittier) {
     ergebnis.reittiere = Math.min(20, ganz(erwartet(b.reittier.chance, perma.wert("reittierChance"))));
@@ -2004,7 +2009,7 @@ function importUebernehmen(ergebnis) {
 function sicherungInfo() {
   const alt = speicher.sicherungLaden();
   infoZeigen(() => {
-    const vorUmbau = [138, 130, 51].filter((v) => speicher.vorUmbauText(v)).map((v) => ({ text: "Stand vor Version " + v + " als Datei", aktion: () => altStandHerunterladen(v) }));
+    const vorUmbau = [139, 138, 130, 51].filter((v) => speicher.vorUmbauText(v)).map((v) => ({ text: "Stand vor Version " + v + " als Datei", aktion: () => altStandHerunterladen(v) }));
     if (speicher.unlesbarText()) vorUmbau.push({ text: "Nicht lesbaren Stand als Datei", aktion: unlesbarHerunterladen });
     if (!alt) return { titel: "Keine Sicherung", bild: grafik.symbolBild("schloss"), zeilen: ["Es gibt noch keine Sicherung. Sie entsteht beim Löschen und bei jeder Zeitreise."], knoepfe: vorUmbau };
     const s = alt.seiten[alt.aktiveSeite];
@@ -2086,20 +2091,21 @@ function mechUmbauHinweis(gesichert) {
 }
 
 // Version 138 (TASK-202): Baupläne statt Mech-Teile.
-function bauplanHinweis(gesichert) {
+function bauplanHinweis({ version, gesichert }) {
   infoZeigen(() => ({
-    titel: "Neu: Baupläne",
+    titel: "Neu: Baupläne und Raketen",
     bild: mechBild || grafik.symbolBild("stern"),
     zeilen: [
       "Jedes Bauteil braucht für jede Evo einen Bauplan. Mech-Baupläne gibt es sicher alle 10 Level und von neuen Zeitalter-Bossen.",
       "Im Tech-Baum schaltet ein Bauplan den Knoten frei, Forschungspunkte leveln ihn. Tech-Baupläne lassen Gegner und Bosse fallen.",
+      "Fähigkeiten sind jetzt 12 Raketen und 12 Verbesserungen. Deine alten sind umgerechnet. Ziehen und Mergen gibt es nicht mehr, ★ leveln.",
       "Alles, was du schon hast, bleibt. " + (gesichert ? "Dein alter Spielstand ist unverändert im Browser gesichert." : "Der Browser-Speicher ist voll, darum konnte dein alter Stand nicht gesichert werden. Speichere ihn jetzt als Datei. Solange du unten nicht zustimmst, wird nichts gespeichert."),
     ],
     knoepfe: [
       gesichert
         ? { text: "Weiter", zu: true, aktion: () => {} }
         : { text: "Ohne Sicherung weiterspielen", zu: true, aktion: () => ((speichernGesperrt = false), sichern()) },
-      { text: "Alten Stand als Datei speichern", aktion: () => altStandHerunterladen(138) },
+      { text: "Alten Stand als Datei speichern", aktion: () => altStandHerunterladen(version) },
     ],
   }));
 }
@@ -2413,7 +2419,7 @@ function testSicherung() {
   const sicher = {};
   for (const [name, s] of Object.entries(stand.seiten)) {
     if (!s) continue;
-    sicher[name] = { geldV: s.geldV, w: { ...s.waehrungen }, fp: s.faehigkeiten.punkte, btc: s.btc.menge, schluessel: s.dungeons.schluessel, traenke: s.traenke, kauf: structuredClone({ farm: s.farm, trading: s.trading, haushalt: s.haushalt }) };
+    sicher[name] = { geldV: s.geldV, w: { ...s.waehrungen }, fp: s.faehigkeiten.punkte, raketen: structuredClone(s.faehigkeiten.raketen), btc: s.btc.menge, schluessel: s.dungeons.schluessel, traenke: s.traenke, kauf: structuredClone({ farm: s.farm, trading: s.trading, haushalt: s.haushalt }) };
   }
   sicher.forschung = forschung.punkte();
   sicher.mech = structuredClone(stand.gemeinsam.mech);
@@ -2455,6 +2461,7 @@ function testSchalten(an) {
           geldUmstellen(Object.assign(alt, { zeitalter: s.zeitalter, waehrungen: alt.w, ...alt.kauf }), daten.zeitalter);
           s.waehrungen = { ...alt.w };
           s.faehigkeiten.punkte = alt.fp;
+          if (alt.raketen) s.faehigkeiten.raketen = alt.raketen;
           s.btc.menge = alt.btc;
           s.dungeons.schluessel = alt.schluessel;
           s.traenke = alt.traenke;
@@ -2591,8 +2598,7 @@ function messHaken() {
       return r;
     };
   };
-  wickeln(bauteile, "gratis", "drop");
-  for (const [o, n] of [[tiere, "tier"], [reittiere, "reittier"], [faehigkeiten, "faehigkeit"], [teile, "teil"]]) {
+  for (const [o, n] of [[tiere, "tier"], [reittiere, "reittier"], [teile, "teil"]]) {
     wickeln(o, "mergen", n);
     wickeln(o, "allesMergen", n);
   }
@@ -2714,47 +2720,6 @@ function knoepfeVerbinden() {
     reittierAnzeigen();
     reittiereZeichnen();
     sichern();
-  });
-  $("ziehen-knopf").addEventListener("click", () => {
-    if (seite().faehigkeiten.punkte < faehigkeiten.ziehenKosten()) {
-      kurzMeldung("Zu wenig Punkte. Gegner lassen manchmal welche fallen.");
-      return;
-    }
-    const r = faehigkeiten.ziehen();
-    if (r) {
-      const e = $("faehigkeit-ergebnis");
-      e.textContent = r.seltenheit.name + ": " + r.name + (r.neu ? " – neu!" : " – schon da (Kopie zum Mergen).");
-      e.style.color = r.seltenheit.farbe;
-    }
-    faehigkeitGeaendert();
-  });
-  // Mehrfach ziehen (Harry 17.11.2026): ×10 / ×50 / ×100 mit den vorhandenen Punkten, dann Zusammenfassung.
-  for (const k of document.querySelectorAll("[data-ziehen]"))
-    k.addEventListener("click", () => {
-      const wunsch = Number(k.dataset.ziehen);
-      const n = Math.min(wunsch, Math.floor(seite().faehigkeiten.punkte / faehigkeiten.ziehenKosten()));
-      if (n < 1) return kurzMeldung("Zu wenig Punkte. Gegner lassen manchmal welche fallen.");
-      const proQ = {};
-      for (let i = 0; i < n; i++) {
-        const r = faehigkeiten.ziehen();
-        if (r) proQ[r.seltenheit.name] = (proQ[r.seltenheit.name] || 0) + 1;
-      }
-      const e = $("faehigkeit-ergebnis");
-      e.textContent = n + "× gezogen: " + Object.entries(proQ).map(([q, a]) => a + "× " + q).join(", ");
-      e.style.color = "";
-      faehigkeitGeaendert();
-    });
-  $("faehigkeiten-alle-mergen").addEventListener("click", () => {
-    let n = 0;
-    for (let runde = 0; runde < 2000; runde++) {
-      const w = faehigkeiten.liste().find((x) => faehigkeiten.mergbar(x.key));
-      if (!w || !faehigkeiten.mergen(w.key)) break;
-      n++;
-    }
-    const e = $("faehigkeit-ergebnis");
-    e.textContent = n ? n + "× gemergt." : "Nichts zum Mergen.";
-    e.style.color = "";
-    faehigkeitGeaendert();
   });
   $("ziele-knopf").addEventListener("click", aufgabenZeigen);
   $("export-datei").addEventListener("click", exportDatei);
@@ -2906,6 +2871,7 @@ async function start() {
     zeitalter: hoechstes,
     sterneJeMinute: () => 60 * sterneJeSekunde(),
     sterneGeben: (n) => (seite().faehigkeiten.punkte += n),
+    skills: { suche: (za) => faehigkeiten.suche(za), bauplan: (i) => faehigkeiten.bauplan(i) },
   });
   bauplaene.mechSchritt(hoechstes(), 1);
   forschung = forschungSystem({ stand: () => stand.gemeinsam.forschung, hatPlan: bauplaene.hatTech });
@@ -2981,13 +2947,13 @@ async function start() {
     auto: skillAuto,
     autoSetzen: (an) => (stand.gemeinsam.einstellungen.skillAuto = an),
     skills: () =>
-      (frei("faehigkeiten") ? seite().faehigkeiten.ausgeruestet.slice(0, faehigkeiten.plaetze()) : [])
-        .map((key) => ({ key, w: faehigkeiten.werte(faehigkeiten.eintrag(key)) }))
-        .filter((x) => x.w)
-        .map(({ key, w }) => ({ key, name: w.name, bild: grafik.faehigkeitBild(w.art, w.id), rest: faehigkeiten.rest(key) })),
+      (frei("faehigkeiten") ? faehigkeiten.aktive() : []).map((i) => {
+        const w = faehigkeiten.werte(i);
+        return { key: i, name: w.name, bild: grafik.faehigkeitBild(w), rest: faehigkeiten.rest(i) };
+      }),
     skillTippen: (key, name) => {
       const r = faehigkeiten.rest(key);
-      if (r.passiv || skillAuto()) return kurzMeldung(name + (r.passiv ? ": wirkt immer" : ": läuft automatisch"));
+      if (skillAuto()) return kurzMeldung(name + ": läuft automatisch");
       if (r.anteil > 0) return kurzMeldung(name + ": noch " + Math.ceil(r.sekunden) + " Sek.");
       faehigkeiten.ausloesen(key);
     },
@@ -3044,8 +3010,6 @@ async function start() {
     auto: skillAuto,
     takt: (art) => (1 + (art === "schaden" ? bauteile.anteil(7) : 0)) / (1 + bauteile.anteil(9)),
     dauer: () => 1 + bauteile.anteil(8),
-    zeitalterNummer: hoechstes,
-    sterneOffen: () => frei("sterne"),
   });
   dungeons = dungeonSystem({
     daten: () => daten.dungeons,
@@ -3084,7 +3048,7 @@ async function start() {
   }
   if (bauplanUmbau) {
     sichern();
-    bauplanHinweis(bauplanUmbau.gesichert);
+    bauplanHinweis(bauplanUmbau);
   }
   if (unlesbar) unlesbarHinweis(unlesbar);
 }

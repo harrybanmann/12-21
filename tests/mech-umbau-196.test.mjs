@@ -6,7 +6,6 @@ import { bauteilSystem, neuerMech, mechPruefen } from "../js/bauteile.js";
 import { permaSystem } from "../js/perma.js";
 import { teileSystem } from "../js/teile.js";
 import { dungeonSystem } from "../js/dungeons.js";
-import { faehigkeitenSystem } from "../js/faehigkeiten.js";
 const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url), "utf8"));
 
 const fach = new Map();
@@ -88,13 +87,5 @@ const alt = () => {
   const teile = Array.from({ length: 10 }, () => d.kaempfen("steinzeit").teile);
   assert.deepEqual(teile.slice(0, 9), Array(9).fill(1));
   assert.ok(teile[9] > 1);
-}
-{
-  const st = speicher.neuerStand("steinzeit"), l = json("faehigkeiten").liste;
-  st.seiten.gut.faehigkeiten = { punkte: 0, v2: true, sammlung: [0, 1].map((q) => ({ id: l[0].id, q, level: 1, sterne: 0, kopien: 0 })), ausgeruestet: [] };
-  const f = faehigkeitenSystem({ daten: () => json("faehigkeiten"), seite: () => st.seiten.gut, seltenheiten: () => json("waffen").seltenheiten, zeitalterNummer: () => 12, level: () => 99, seitenName: () => "gut" });
-  f.ausruesten(l[0].id + "@0");
-  f.ausruesten(l[0].id + "@1");
-  assert.deepEqual(st.seiten.gut.faehigkeiten.ausgeruestet, [l[0].id + "@1"]);
 }
 console.log("ok");

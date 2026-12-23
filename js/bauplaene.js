@@ -1,11 +1,13 @@
 // Baupläne (Harry 23.12.2026, TASK-202, FRAGE-151 bis 153). Mech: 12 Bauteile × 12 Evos in fester Reihenfolge, sicher von Leveln und Bossen.
-// Tech-Baum: 1 je Knoten, durch Zufall, von Bossen und aus Belohnungen. Alle Mengen stehen in data/einstellungen.json unter „bauplaene“.
-import { KNOTEN } from "./forschung.js?v=138";
+// Fähigkeiten: 24 × 12 Qualitäten, Tech-Baum: 1 je Knoten. Beide durch Zufall, von Bossen und aus Belohnungen, Fähigkeiten auch von Leveln.
+// Alle Mengen stehen in data/einstellungen.json unter „bauplaene“.
+import { KNOTEN } from "./forschung.js?v=139";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 export const MECH_PLAENE = 144;
 export const TECH_PLAENE = 12 * KNOTEN.filter((k) => !k.ohne).length;
-export const neueBauplaene = () => ({ mech: 0, tech: ["0-0"], tag: 0, dungeon: 0 });
+// skill = schon vergebene Level-Baupläne für Fähigkeiten, nachholen = Boss-Baupläne, die ein alter Stand noch bekommt
+export const neueBauplaene = () => ({ mech: 0, tech: ["0-0"], skill: 0, nachholen: 0, tag: 0, dungeon: 0 });
 
 // Baupläne, die jetzt gefunden werden können: erreichtes Zeitalter und am Anfang oder neben einem gefundenen.
 export function techSuche(tech, za) {
@@ -20,10 +22,11 @@ export function bauplaenePruefen(roh, mech, forschung, bosse, zufall = Math.rand
   const b = neueBauplaene();
   if (roh && typeof roh === "object") {
     const gibt = (s) => /^(\d|1[01])-(\d|1[01])$/.test(s) && !KNOTEN[+s.split("-")[1]].ohne;
-    Object.assign(b, { mech: ganz(roh.mech), tag: ganz(roh.tag), dungeon: ganz(roh.dungeon), tech: [...new Set(["0-0", ...(Array.isArray(roh.tech) ? roh.tech : []).filter(gibt)])] });
+    Object.assign(b, { mech: ganz(roh.mech), skill: ganz(roh.skill), nachholen: "skill" in roh ? ganz(roh.nachholen) : bosse, tag: ganz(roh.tag), dungeon: ganz(roh.dungeon), tech: [...new Set(["0-0", ...(Array.isArray(roh.tech) ? roh.tech : []).filter(gibt)])] });
   }
   b.mech = Math.min(MECH_PLAENE, roh ? b.mech : 12 * mech.evo);
   forschung.stufen.forEach((zeile, z) => zeile.forEach((n, k) => n > 0 && !b.tech.includes(z + "-" + k) && b.tech.push(z + "-" + k)));
+  if (!roh) b.nachholen = bosse;
   if (!roh)
     for (let i = 0; i < bosse; i++) {
       const l = techSuche(b.tech, forschung.za);
@@ -36,9 +39,16 @@ export function bauplanSystem(api) {
   const zufall = api.zufall || Math.random;
   const b = () => api.stand(), d = () => api.daten();
   const jeZa = () => d().mechLevel.length + d().mechBoss;
-  const leer = () => ({ neu: [], sterne: 0 });
-  function neu(r) {
-    const l = techSuche(b().tech, api.zeitalter());
+  const leer = () => ({ neu: [], skills: [], sterne: 0 });
+  // Je zur Hälfte Fähigkeit oder Tech. Ist ein Bereich voll, geht alles an den anderen.
+  function neu(r, art) {
+    const k = art === "tech" ? [] : api.skills.suche(api.zeitalter()), l = art === "skill" ? [] : techSuche(b().tech, api.zeitalter());
+    if (k.length && (!l.length || zufall() < 0.5)) {
+      const i = einer(k, zufall);
+      api.skills.bauplan(i);
+      r.skills.push(i);
+      return true;
+    }
     if (!l.length) return false;
     const s = einer(l, zufall);
     b().tech.push(s);
@@ -69,6 +79,14 @@ export function bauplanSystem(api) {
       while (b().mech < soll) neue.push(b().mech++);
       return neue;
     },
+    // Fähigkeits-Baupläne: 5 Level je Zeitalter, nur beim ersten Mal; dazu die nachgeholten von Bossen
+    skillSchritt(za, weit) {
+      const soll = Math.min(12, za - 1) * d().skillLevel.length + (za > 12 ? 0 : d().skillLevel.filter((l) => weit > l).length);
+      const n = Math.max(0, soll - b().skill) + b().nachholen;
+      b().skill = Math.max(b().skill, soll);
+      b().nachholen = 0;
+      return mehrere(n, (r) => neu(r, "skill") || doppelt(r));
+    },
     // Wo der Mech-Bauplan mit dieser Nummer liegt
     fundort(nr) {
       const n = nr - d().mechStart, za = Math.floor(n / jeZa()) + 1, level = d().mechLevel[n % jeZa()];
@@ -78,7 +96,7 @@ export function bauplanSystem(api) {
     sieg: (sekunden, mal) => mehrere(wurf((d().jeStunde * mal * Math.min(d().hoechstSekunden, sekunden)) / 3600), fund),
     offline: (sekunden, mal) => mehrere(wurf((d().jeStunde * mal * sekunden) / 3600), fund),
     belohnung: (n) => mehrere(n, fund),
-    boss: (n) => mehrere(n * d().techJeBoss, (r) => neu(r) || doppelt(r)),
+    boss: (n) => mehrere(n, (r) => ["tech", "skill"].forEach((art) => neu(r, art) || doppelt(r))),
     // Dungeons geben nur einige Baupläne am Tag, danach ★
     dungeon(n, heute) {
       if (heute > b().tag) Object.assign(b(), { tag: heute, dungeon: 0 });

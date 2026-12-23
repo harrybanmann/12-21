@@ -1,9 +1,10 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=138";
-import { reiseExp } from "./perma.js?v=138";
-import { loginPruefen } from "./login.js?v=138";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=138";
-import { taeglichPruefen } from "./taeglich.js?v=138";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=138";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=139";
+import { reiseExp } from "./perma.js?v=139";
+import { loginPruefen } from "./login.js?v=139";
+import { raketenPruefen } from "./faehigkeiten.js?v=139";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=139";
+import { taeglichPruefen } from "./taeglich.js?v=139";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=139";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -17,6 +18,7 @@ const SCHLUESSEL_UNLESBAR = "the-game-spielstand-unlesbar-";
 // Vor Version 130 (TASK-196: ohne Ausrüstung, Sets, Händler) kommt der alte Text unverändert unter diesen Schlüssel.
 const SCHLUESSEL_VOR_130 = "the-game-spielstand-vor-v130";
 const SCHLUESSEL_VOR_138 = "the-game-spielstand-vor-v138"; // vor den Bauplänen
+const SCHLUESSEL_VOR_139 = "the-game-spielstand-vor-v139"; // vor den Raketen-Fähigkeiten
 export const VERSION = 22;
 
 export function neueSeite(startZeitalter) {
@@ -166,6 +168,8 @@ export function pruefen(stand) {
       ausgeruestet: [...new Set(Array.isArray(fa.ausgeruestet) ? fa.ausgeruestet : [])].filter((id) => ids.has(id)).filter((k, i, a) => !a.slice(i + 1).some((x) => x.split("@")[0] === k.split("@")[0])), // jede Fähigkeit nur einmal (FRAGE-137)
     };
     if (fa.v2) seite.faehigkeiten.v2 = true;
+    const raketen = raketenPruefen(fa.raketen);
+    if (raketen) seite.faehigkeiten.raketen = raketen; // fehlt: faehigkeiten.js rechnet die alte Sammlung um
     // Dungeons (V30): Schlüssel statt Tages-Tickets, Stufe je Zeitalter. Alte Tickets werden zu Schlüsseln,
     // die alten Dungeons (Eier-Höhle, Waffenkammer, Schatzkammer) und ihre Stufen fallen weg.
     const du = seite.dungeons || {};
@@ -273,7 +277,7 @@ let altGesichert = false;
 // Nach laden(): null oder { gesichert }, wenn ein Stand vor Version 130 umgestellt wurde.
 let umbau130 = null;
 export const mechUmbau = () => umbau130;
-// Nach laden(): null oder { gesichert }, wenn der Stand noch keine Baupläne hatte.
+// Nach laden(): null oder { version, gesichert }, wenn der Stand noch keine Baupläne oder noch die alten Fähigkeiten hatte.
 let umbau138 = null;
 export const bauplanUmbau = () => umbau138;
 export const altWurdeGesichert = () => altGesichert;
@@ -328,10 +332,12 @@ export function laden() {
       return null;
     }
     const alt = stand && Number(stand.version) < 22, ohnePlaene = stand && stand.gemeinsam && !stand.gemeinsam.bauplaene;
+    const ohneRaketen = stand && Object.values(stand.seiten || {}).some((s) => s && s.faehigkeiten && (s.faehigkeiten.sammlung || []).length && !s.faehigkeiten.raketen);
     const fehler = pruefen(stand);
     if (fehler) return unlesbarSichern(text, fehler);
     if (alt) umbau130 = { gesichert: vorherSichern(SCHLUESSEL_VOR_130, text) };
-    else if (ohnePlaene) umbau138 = { gesichert: vorherSichern(SCHLUESSEL_VOR_138, text) };
+    else if (ohnePlaene) umbau138 = { version: 138, gesichert: vorherSichern(SCHLUESSEL_VOR_138, text) };
+    else if (ohneRaketen) umbau138 = { version: 139, gesichert: vorherSichern(SCHLUESSEL_VOR_139, text) };
     return stand;
   } catch {
     return text ? unlesbarSichern(text, "Der Spielstand ist beschädigt.") : null;
@@ -372,7 +378,7 @@ export function sicherungLaden() {
 export function vorUmbauText(version) {
   try {
     if (version === 130 && umbau130 && !umbau130.gesichert) return localStorage.getItem(SCHLUESSEL);
-    return localStorage.getItem(version === 138 ? SCHLUESSEL_VOR_138 : version === 130 ? SCHLUESSEL_VOR_130 : SCHLUESSEL_VOR_UMBAU);
+    return localStorage.getItem(version === 139 ? SCHLUESSEL_VOR_139 : version === 138 ? SCHLUESSEL_VOR_138 : version === 130 ? SCHLUESSEL_VOR_130 : SCHLUESSEL_VOR_UMBAU);
   } catch {
     return null;
   }

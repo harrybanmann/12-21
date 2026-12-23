@@ -1,0 +1,118 @@
+// Aufruf: node tests/faehigkeiten-139.test.mjs — 12 Raketen, 12 Verbesserungen, Baupläne, alte Spielstände (TASK-202).
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { faehigkeitenSystem } from "../js/faehigkeiten.js";
+import { bauplanSystem, neueBauplaene } from "../js/bauplaene.js";
+import { neuerStand, pruefen, laden, bauplanUmbau, vorUmbauText } from "../js/speicher.js";
+const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url)));
+const daten = json("faehigkeiten"), selten = json("waffen").seltenheiten;
+let level = 1;
+const system = (seite, mehr = {}) => faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => level, grundSchaden: () => 100, ...mehr });
+const leer = () => ({ faehigkeiten: { punkte: 0, sammlung: [], ausgeruestet: [] } });
+
+// Start: nur die Spreng-Rakete. Verbesserung erst nach der Rakete, Zeitriss ab Zeitalter 6, nächste Qualität erst auf Level 12.
+let s = leer(), f = system(s);
+assert.deepEqual(f.raketen().an, [0]);
+assert.deepEqual(f.suche(1), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
+assert.ok(f.suche(6).includes(11));
+s.faehigkeiten.punkte = 1e9;
+assert.equal(f.levelKaufen(0, 50), 11);
+assert.equal(s.faehigkeiten.punkte, 1e9 - 11);
+assert.ok(f.werte(0).wartet && f.suche(1).includes(0));
+f.bauplan(0);
+assert.deepEqual([f.werte(0).level, f.werte(0).rang, f.levelKosten(0)], [1, 1, 4]);
+
+// Plätze: Rakete und Verbesserung gehören zusammen, neue Plätze füllen sich
+f.bauplan(12);
+f.bauplan(1);
+assert.deepEqual(f.raketen().an, [0, 12]);
+level = 5;
+f.schrittPlaetze();
+assert.deepEqual(f.raketen().an, [0, 12, 1]);
+f.bauplan(2);
+f.ausruesten(2);
+assert.deepEqual(f.raketen().an, [1, 2]);
+f.ablegen(1);
+assert.deepEqual(f.raketen().an, [2]);
+
+// Kampf: Haupttreffer aufs erste Ziel, Fläche auf die anderen, geladene Raketen warten auf ein Ziel
+const lauf = (nr, sekunden, ziele, mehr) => {
+  const x = leer(), g = system(x, mehr);
+  g.raketen().stufe[nr] = 0;
+  g.raketen().an = [nr];
+  const treffer = ziele.map(() => 0), z = ziele.map((o, i) => ({ leben: 1, i, ...o }));
+  let da = false, heil = 0;
+  const kampf = { ziele: () => (da ? z : []), treffen: (m, was, ziel) => (treffer[ziel.i] += m), heilen: (a) => (heil += a), zeigen() {} };
+  for (let t = 0; t < 30; t += 0.5) g.schritt(0.5, kampf);
+  da = true;
+  for (let t = 0; t < sekunden; t += 0.5) g.schritt(0.5, kampf);
+  return { treffer: treffer.map((x) => Math.round(x)), heil, g };
+};
+assert.deepEqual(lauf(0, 1, [{}, {}, {}, {}]).treffer, [300, 150, 150, 150]);
+assert.deepEqual(lauf(3, 1, [{}, {}, {}, {}]).treffer, [200, 200, 200, 200]);
+assert.deepEqual(lauf(5, 1, [{}, {}, {}, {}]).treffer, [250, 125, 125, 0]);
+assert.deepEqual(lauf(1, 1, [{ boss: true }]).treffer, [600]);
+assert.deepEqual(lauf(2, 2.5, [{}, {}]).treffer, [200, 0]);
+assert.deepEqual(lauf(2, 6, [{}, {}]).treffer, [400, 0]);
+assert.ok(Math.abs(lauf(9, 1, [{}]).heil - 0.12) < 1e-9);
+assert.equal(lauf(7, 1, [{}]).g.schutzFaktor(), 0);
+assert.ok(Math.abs(lauf(6, 1, [{}]).g.schutzFaktor() - 0.6) < 1e-9);
+assert.equal(lauf(6, 5, [{}]).g.schutzFaktor(), 1);
+assert.equal(lauf(10, 1, [{}]).g.schadenFaktor(), 1.25);
+assert.deepEqual(lauf(0, 5, [{}], { auto: () => false }).treffer, [0]);
+
+// Alte Fähigkeiten: umgerechnet, alte Sammlung bleibt, Speichern und Laden ändert nichts mehr
+const st = neuerStand("steinzeit"), seite = st.seiten.gut;
+level = seite.level = 40;
+Object.assign(seite.faehigkeiten, { v2: true, punkte: 77, sammlung: [{ id: "feuerball", q: 3, level: 20, sterne: 1, kopien: 0 }, { id: "kraeuter", q: 1, level: 5, sterne: 0, kopien: 2 }, { id: "flaeche-nah", q: 2, level: 9, sterne: 0, kopien: 0 }], ausgeruestet: ["feuerball@3", "flaeche-nah@2"] });
+const vorher = structuredClone(seite.faehigkeiten);
+assert.equal(pruefen(st), null);
+const u = system(seite), r = u.raketen();
+for (const i of [0, 2, 3, 9, 12 + 2, 12 + 3, 12 + 9]) assert.ok(r.stufe[i] >= 0, "gefunden " + i);
+assert.equal(r.stufe[4], -1);
+assert.ok(r.stufe[2] > 0 && r.an.includes(2) && r.an.includes(14));
+assert.equal(r.bonus, 1);
+for (const k of ["punkte", "sammlung", "ausgeruestet"]) assert.deepEqual(seite.faehigkeiten[k], vorher[k]);
+r.best = 1.5;
+const geladen = JSON.parse(JSON.stringify(st));
+assert.equal(pruefen(geladen), null);
+assert.deepEqual(geladen.seiten.gut.faehigkeiten.raketen, seite.faehigkeiten.raketen);
+// Alles auf Höchststufe: nie schwächer, sonst Bonus
+const max = leer();
+max.faehigkeiten.sammlung = daten.alt.liste.map((x) => ({ id: x.id, q: 11, level: 500, sterne: 5, kopien: 0 }));
+max.faehigkeiten.ausgeruestet = ["feuerball@11", "doppelschlag@11", "steinwurf@11", "kriegsschrei@11"];
+assert.ok(system(max).raketen().bonus > 1);
+
+// Baupläne: je Zeitalter 5 von Leveln, einmalig; alte Stände holen Boss-Baupläne nach; am Ende sind alle 288 da
+const x = leer(), g = system(x), b = { ...neueBauplaene(), nachholen: 2 };
+level = 99;
+const bp = bauplanSystem({ daten: () => json("einstellungen").bauplaene, stand: () => b, zeitalter: () => 12, sterneJeMinute: () => 1, sterneGeben: (n) => (x.faehigkeiten.punkte += n), skills: { suche: (za) => g.suche(za), bauplan: (i) => g.bauplan(i) } });
+const anzahl = (e) => e.skills.length + e.sterne;
+assert.equal(anzahl(bp.skillSchritt(1, 15)), 2);
+assert.equal(anzahl(bp.skillSchritt(1, 16)), 1);
+assert.equal(anzahl(bp.skillSchritt(3, 1)), 9);
+assert.equal(anzahl(bp.skillSchritt(1, 100)), 0);
+assert.equal(anzahl(bp.skillSchritt(13, 1)), 50);
+x.faehigkeiten.punkte = 1e15;
+for (let i = 0; i < 3000; i++) {
+  bp.belohnung(1);
+  for (let k = 0; k < 24; k++) g.levelKaufen(k, 12);
+}
+assert.ok(g.raketen().stufe.every((k) => k === 143));
+assert.deepEqual(g.suche(12), []);
+assert.equal(g.raketen().an.length, 12);
+// Stand aus V138: vor dem Umrechnen einmal unverändert gesichert, Sicherung wird nie überschrieben
+const speicher = new Map();
+globalThis.localStorage = { getItem: (k) => speicher.get(k) ?? null, setItem: (k, v) => void speicher.set(k, v), removeItem: (k) => void speicher.delete(k) };
+const v138 = structuredClone(st);
+delete v138.seiten.gut.faehigkeiten.raketen;
+v138.gemeinsam.bauplaene = { mech: 6, tech: ["0-0"], tag: 0, dungeon: 0 };
+const text = JSON.stringify(v138);
+speicher.set("the-game-spielstand", text);
+assert.ok(laden());
+assert.deepEqual(bauplanUmbau(), { version: 139, gesichert: true });
+assert.equal(vorUmbauText(139), text);
+speicher.set("the-game-spielstand", text.replace('"punkte":77', '"punkte":78'));
+laden();
+assert.equal(vorUmbauText(139), text);
+console.log("ok");

@@ -7,7 +7,7 @@ import { forschungSystem, neueForschung } from "../js/forschung.js";
 import { neuerStand, pruefen } from "../js/speicher.js";
 const d = JSON.parse(readFileSync(new URL("../data/einstellungen.json", import.meta.url))).bauplaene;
 let b = neueBauplaene(), za = 1, sterne = 0;
-const s = bauplanSystem({ daten: () => d, stand: () => b, zeitalter: () => za, sterneJeMinute: () => 5, sterneGeben: (n) => (sterne += n) });
+const s = bauplanSystem({ daten: () => d, stand: () => b, zeitalter: () => za, sterneJeMinute: () => 5, sterneGeben: (n) => (sterne += n), skills: { suche: () => [], bauplan() {} } });
 
 // Mech: Startpaket, Level erst wenn geschafft, Boss = nächstes Zeitalter, zusammen 144; Wiederholen bringt nichts
 const mech = (z, w) => (s.mechSchritt(z, w), b.mech);
@@ -29,8 +29,8 @@ za = 12;
 for (let i = 0; i < 1500; i++) s.belohnung(1);
 assert.equal(s.tech(), TECH_PLAENE);
 sterne = 0;
-assert.deepEqual(s.boss(2), { neu: [], sterne: 10 });
-assert.equal(sterne, 10);
+assert.deepEqual(s.boss(2), { neu: [], skills: [], sterne: 20 });
+assert.equal(sterne, 20); // je Boss 1 Tech und 1 Fähigkeit
 
 // Menge: nach Zeit, höchstens 60 Sekunden je Sieg; Dungeons 12 am Tag
 b = neueBauplaene();
@@ -92,6 +92,6 @@ assert.ok(mitte.tech.includes("0-2") && mitte.tech.includes("4-0"));
 assert.equal(mitte.tech.length, 3 + 4);
 assert.equal(alt(12, 12, 12, [], 3).tech.length, 1 + 12);
 assert.deepEqual(pruefen(neuerStand("steinzeit")), null);
-assert.deepEqual(bauplaenePruefen({ mech: 999, tech: ["0-8", "99-1", "x", "1-0"] }, neuerMech(), neueForschung(), 0), { mech: 144, tech: ["0-0", "1-0"], tag: 0, dungeon: 0 });
+assert.deepEqual(bauplaenePruefen({ mech: 999, tech: ["0-8", "99-1", "x", "1-0"] }, neuerMech(), neueForschung(), 0), { mech: 144, tech: ["0-0", "1-0"], skill: 0, nachholen: 0, tag: 0, dungeon: 0 });
 assert.ok(techSuche([], 1).length === 1);
 console.log("ok");

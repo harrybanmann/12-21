@@ -64,12 +64,11 @@ function kampf({ schaden, za = "steinzeit", tempo = 0, fae }) {
 {
   // Fähigkeiten laden über kurze Wellen hinweg auf (vorher setzte jede Welle die Abklingzeit zurück).
   const s = speicher.neueSeite("steinzeit");
-  Object.assign(s.faehigkeiten, { v2: true, sammlung: [{ id: "steinwurf", q: 0, level: 1, sterne: 0, kopien: 0 }], ausgeruestet: ["steinwurf@0"] });
   const fae = faehigkeitenSystem({ daten: () => json("faehigkeiten"), seite: () => s, seltenheiten: () => json("waffen").seltenheiten, zeitalterNummer: () => 1, level: () => 99, seitenName: () => "gut", grundSchaden: () => 1e20 });
   const { k, e } = kampf({ schaden: 1e20, tempo: 9, fae });
   let zauber = 0;
   for (let i = 0; i < 400; i++) k.schritt(0.1), (zauber += k.zustand().effekte.filter((x) => x.art === "zauber").length);
-  assert.ok(e.length > 20 && zauber >= 5 && zauber <= 11, "Fähigkeiten: " + zauber);
+  assert.ok(e.length > 20 && zauber >= 3 && zauber <= 5, "Fähigkeiten: " + zauber);
 }
 
 // ---------- 191: Geld ----------
@@ -110,18 +109,6 @@ for (const offen of [false, true]) {
   assert.equal(speicher.pruefen(zurueck), null);
   assert.equal(zurueck.seiten.gut.endbossBesiegt, true);
   // Dass die Zeitreise den Sieg behält, prüft zeitreise.test.mjs.
-}
-
-// ---------- 193: Fähigkeiten ----------
-{
-  const st = speicher.neuerStand("digital"), fa = st.seiten.gut.faehigkeiten, id = json("faehigkeiten").liste[0].id;
-  Object.assign(fa, { v2: true, sammlung: [{ id, q: 0, level: 1, sterne: 0, kopien: 2 }, { id, q: 1, level: 1, sterne: 0, kopien: 0 }], ausgeruestet: [id + "@0", id + "@1"] });
-  const f = faehigkeitenSystem({ daten: () => json("faehigkeiten"), seite: () => st.seiten.gut, seltenheiten: () => json("waffen").seltenheiten, zeitalterNummer: () => 12, level: () => 99, seitenName: () => "gut" });
-  assert.ok(f.mergen(id + "@0"));
-  assert.deepEqual(fa.ausgeruestet, [id + "@1"]);
-  fa.ausgeruestet = [id + "@1", id + "@1"]; // alter Spielstand mit dem Fehler
-  assert.equal(speicher.pruefen(st), null);
-  assert.deepEqual(st.seiten.gut.faehigkeiten.ausgeruestet, [id + "@1"]);
 }
 
 // ---------- 194: nicht lesbarer Stand ----------

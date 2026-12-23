@@ -497,7 +497,12 @@ export function kampfSystem(api) {
     }
     const fae = api.faehigkeiten();
     fae.schritt(dt, {
-      treffen: (m, was) => treffen(m, "zauber", null, was),
+      // Erst das feste Ziel, dann die anderen Gegner von vorne nach hinten; leer, solange keiner in Reichweite ist.
+      ziele: () => {
+        const z = naechster();
+        return z && z.x <= 1.02 ? [z, ...lebende().filter((g) => g !== z).sort((a, b) => a.x - b.x)] : [];
+      },
+      treffen: (m, was, ziel, wie = "zauber") => treffen(m, wie, ziel, was),
       heilen: (anteil, was, id) => {
         const max = api.maxLeben();
         spielerLeben = Math.min(max, spielerLeben + max * anteil);

@@ -47,12 +47,12 @@
     ]
   },
   "bauplaene": {
-    "_hinweis": "TASK-202, Zahlen vom Balancing-Chat (Fassung 3). mechStart = Startpaket, mechLevel = Level mit sicherem Mech-Bauplan je Zeitalter, mechBoss = dazu vom Boss (zusammen 12 je Zeitalter). jeStunde = Zufalls-Funde je Stunde Spielzeit. V138: 3, weil die Hälfte der 6 für Fähigkeiten gedacht ist, die mit V139 kommen.",
+    "_hinweis": "TASK-202, Zahlen vom Balancing-Chat (Fassung 3). mechStart = Startpaket, mechLevel = Level mit sicherem Mech-Bauplan je Zeitalter, mechBoss = dazu vom Boss (zusammen 12 je Zeitalter). skillLevel = Level mit sicherem Fähigkeits-Bauplan je Zeitalter. Jeder Boss gibt je Durchlauf 1 Fähigkeit und 1 Tech. jeStunde = Zufalls-Funde je Stunde Spielzeit, halb Fähigkeiten, halb Tech.",
     "mechStart": 6,
     "mechLevel": [10, 20, 30, 40, 50, 60, 70, 80, 90],
     "mechBoss": 3,
-    "techJeBoss": 1,
-    "jeStunde": 3,
+    "skillLevel": [15, 35, 55, 75, 95],
+    "jeStunde": 6,
     "hoechstSekunden": 60,
     "fehlendAnteil": 0.75,
     "doppeltMinuten": 1,
@@ -189,9 +189,9 @@
       "text": "Mit Schlüsseln kämpfst du um Baupläne. Jeden Tag gibt es 12 gratis, Gegner lassen manchmal weitere fallen."
     },
     "faehigkeiten": {
-      "level": 7,
+      "level": 1,
       "name": "Fähigkeiten",
-      "text": "Sie lösen im Kampf von selbst aus. Punkte dafür lassen Gegner fallen."
+      "text": "Raketen aus dem Rucksack. Baupläne schalten sie frei, ★ leveln sie. Beides lassen Gegner fallen."
     },
     "tiere": {
       "zeitalter": 1,
@@ -230,11 +230,6 @@
       "zeitalter": 9,
       "name": "Trading",
       "text": "Kaufe Aktien und verkaufe sie, wenn der Kurs gestiegen ist."
-    },
-    "sterne": {
-      "zeitalter": 10,
-      "name": "Sterne",
-      "text": "3 gleiche Fähigkeiten der höchsten Qualität werden zu einem mit +1 Stern."
     },
     "bitcoin": {
       "zeitalter": 12,

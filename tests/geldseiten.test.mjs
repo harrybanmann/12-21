@@ -1,4 +1,4 @@
-// Prüft die neuen Regeln der Geld- und Zeitreise-Seite: Stücke kaufen und verkaufen, Strom kaufen, ein Teil mergen.
+// Prüft die neuen Regeln der Geld- und Zeitreise-Seite: Stücke kaufen und verkaufen, Strom kaufen, ein Teil ausbauen.
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
 import { farmSystem } from "../js/farm.js";
@@ -27,8 +27,18 @@ assert.equal(f.energieKaufen(1), null);
 assert.equal(geld, 0);
 assert.equal(f.energieName(), "Solar");
 const g = { gemeinsam: { teile: { anzahl: { "zm-feder": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "zm-spule": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } } } };
-const t = teileSystem({ daten: () => json("teile"), stand: () => g });
-assert(t.mergbar("zm-feder"));
-assert.equal(t.allesMergen("zm-feder"), 1);
-assert(!t.mergbar("zm-feder") && t.mergbar("zm-spule") && t.mergbar());
+const t = teileSystem({ daten: () => json("teile"), stand: () => g, guthaben: () => geld, bezahlen: (n) => (geld >= n ? ((geld -= n), true) : false) });
+// Alter Stand: beste Qualität auf Level 12, Wirkung wie vorher. Weiter geht es erst mit Bauplan und Geld.
+assert.equal(t.prozent("zm-feder"), 1);
+assert(t.fehltPlan("zm-feder") && !t.ausbauen("zm-feder"));
+assert(t.suche(10).includes("zm-feder") && !t.suche(10).includes("mi-regal") && !t.suche(9).length);
+t.bauplan("zm-feder");
+assert(!t.ausbauen("zm-feder"));
+geld = 1e19;
+assert(t.ausbauen("zm-feder") && t.besteQ("zm-feder") === 1 && t.level("zm-feder") === 1);
+assert.equal(geld, 1e19 - 1e18);
+assert(t.prozent("zm-feder") > 1 && t.prozent("zm-feder") < 2);
+t.bauplan("mi-regal");
+assert.equal(t.level("mi-regal"), 1);
+assert.deepEqual(g.gemeinsam.teile.anzahl["zm-feder"][0], 3);
 console.log("ok");

@@ -1,11 +1,12 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=149";
-import { reiseExp } from "./perma.js?v=149";
-import { loginPruefen } from "./login.js?v=149";
-import { raketenPruefen } from "./faehigkeiten.js?v=149";
-import { statistikPruefen } from "./statistik.js?v=149";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=149";
-import { taeglichPruefen } from "./taeglich.js?v=149";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=149";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=150";
+import { reiseExp } from "./perma.js?v=150";
+import { loginPruefen } from "./login.js?v=150";
+import { raketenPruefen } from "./faehigkeiten.js?v=150";
+import { statistikPruefen } from "./statistik.js?v=150";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=150";
+import { taeglichPruefen } from "./taeglich.js?v=150";
+import { drohnePruefen } from "./drohne.js?v=150";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=150";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -59,6 +60,7 @@ export function neuerStand(startZeitalter) {
       tech: { punkte: 0, stufen: {}, laeuft: {} },
       forschung: neueForschung(),
       mech: neuerMech(),
+      drohne: drohnePruefen(),
       bauplaene: neueBauplaene(),
       perma: { punkte: 0, stufen: {}, neustarts: 0, exp: 0, durchlaeufe: 0 },
       energie: { wert: 0, letzter: Date.now(), tempoBis: 0 },
@@ -214,6 +216,7 @@ export function pruefen(stand) {
   stand.gemeinsam.tech = tech;
   stand.gemeinsam.forschung = forschungPruefen(stand.gemeinsam.forschung);
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
+  stand.gemeinsam.drohne = drohnePruefen(stand.gemeinsam.drohne);
   stand.gemeinsam.login = loginPruefen(stand.gemeinsam.login);
   stand.gemeinsam.taeglich = taeglichPruefen(stand.gemeinsam.taeglich);
   const e = stand.gemeinsam.einfuehrung;

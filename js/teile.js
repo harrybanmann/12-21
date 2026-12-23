@@ -1,92 +1,69 @@
-// Zeitmaschine und Mining-Zubehör (Harry 1.12.2026, Balancing-Dokument; Regeln und Zahlen sind Vorschläge des Bau-Chats).
-// Beide sind Welt-Drops: Zeitmaschinen-Teile ab Zeitalter 10, Mining-Zubehör ab Zeitalter 12, nach dem Sieg über den
-// Zeitalter-12-Boss in allen Zeitaltern. 3 gleiche Teile derselben Qualität werden zu 1 Teil der nächsten Qualität
-// (12 Qualitäten, Primitiv bis Genesis). Auf Genesis geben 3 gleiche Teile +1 Stern (höchstens 5, je Stern +10 %).
-// Von jedem Teil zählt das beste Stück. Alles liegt im Fach „gemeinsam“ und bleibt bei Zeitreisen erhalten.
+// Zeitmaschine und Mining-Zubehör (Harry 1.12.2026). Seit V150 ohne Mergen: Jedes Teil hat 12 Qualitäten mit je 12 Leveln.
+// Jede Qualität braucht einen Bauplan, Geld levelt. Zeitmaschine ab Zeitalter 10, Mining-Zubehör ab Zeitalter 12.
+// Alles liegt im Fach „gemeinsam“ und bleibt bei Zeitreisen erhalten.
 
 export function teileSystem(api) {
   const d = () => api.daten();
   const st = () => {
     const g = api.stand().gemeinsam;
     if (!g.teile || typeof g.teile !== "object") g.teile = {};
-    if (!g.teile.anzahl) g.teile.anzahl = {}; // "typ" -> [Anzahl je Qualität 0..11]
-    if (!g.teile.sterne) g.teile.sterne = {}; // "typ" -> 0..5
-    return g.teile;
+    const t = g.teile;
+    if (!t.sterne) t.sterne = {}; // aus der Zeit mit Mergen, der Bonus bleibt
+    if (!t.stufe) {
+      // Stand vor V150: Die beste Qualität gilt als gefunden und steht auf Level 12, so bleibt die Wirkung gleich. „anzahl“ bleibt liegen.
+      t.stufe = {};
+      for (const [id, l] of Object.entries(t.anzahl || {})) {
+        const q = Array.isArray(l) ? l.slice(0, 12).findLastIndex((n) => n > 0) : -1;
+        if (q >= 0) t.stufe[id] = q * 12 + 11;
+      }
+    }
+    if (!t.plan) t.plan = {}; // id -> true: Bauplan der nächsten Qualität ist da
+    return t;
   };
   // „aus“: Sanduhr (Offline-Beute) hat keine Wirkung mehr, seit Offline immer 100 % bringt.
   const alle = () => [...d().zeitmaschine.map((t, nr) => ({ ...t, nr, gruppe: "zeit" })), ...d().mining.map((t) => ({ ...t, gruppe: "mining" }))].filter((t) => !t.aus);
-  const liste = (typ) => {
-    const a = st().anzahl;
-    if (!Array.isArray(a[typ]) || a[typ].length !== 12) a[typ] = Array(12).fill(0);
-    return a[typ];
+  // -1 = noch kein Bauplan, sonst Qualität (ab 0) × 12 + Level − 1
+  const stufe = (id) => Math.min(143, Math.floor(st().stufe[id] ?? -1));
+  const besteQ = (id) => Math.floor(stufe(id) / 12);
+  const level = (id) => (stufe(id) < 0 ? 0 : (stufe(id) % 12) + 1);
+  const sterne = (id) => Math.max(0, Math.min(5, st().sterne[id] || 0));
+  const fertig = (id) => stufe(id) >= 143;
+  const fehltPlan = (id) => stufe(id) < 0 || (level(id) === 12 && !fertig(id) && !st().plan[id]);
+  // Level 12 gibt den vollen Wert der Qualität, davor steigt es gleichmäßig.
+  const prozent = (id) => {
+    if (stufe(id) < 0) return 0;
+    const p = d().teileProzent, q = besteQ(id), vor = q ? p[q - 1] : 0;
+    return (vor + ((p[q] - vor) * level(id)) / 12) * (1 + 0.1 * sterne(id));
   };
-  const besteQ = (typ) => {
-    const l = liste(typ);
-    for (let q = 11; q >= 0; q--) if (l[q] > 0) return q;
-    return -1;
-  };
-  const sterne = (typ) => Math.max(0, Math.min(5, st().sterne[typ] || 0));
-  // Wirkung eines Teils in Prozent (Vorschlag): steigt mit der Qualität, Sterne geben je +10 % darauf.
-  const prozent = (typ) => {
-    const q = besteQ(typ);
-    if (q < 0) return 0;
-    return d().teileProzent[q] * (1 + 0.1 * sterne(typ));
-  };
+  const kosten = (id) => d().teileKosten[Math.floor((stufe(id) + 1) / 12)];
+  const baubar = (id) => !fehltPlan(id) && !fertig(id) && api.guthaben() >= kosten(id);
   return {
     alle,
-    liste,
     besteQ,
+    level,
     sterne,
     prozent,
+    fertig,
+    fehltPlan,
+    kosten,
+    baubar,
     // Summe der Boni für eine Wirkung (gleiche Namen wie im Tech-Baum), als Anteil (0.05 = +5 %).
     bonus(wirkung) {
       let s = 0;
       for (const t of alle()) if (t.wirkung === wirkung) s += prozent(t.id) / 100;
       return s;
     },
-    // Drop nach einem Sieg. art: "schwach" | "normal" | "elite" | "boss". Gibt [{typ, q, name}] zurück.
-    drop(art, zeitalterNr, endbossBesiegt, bonus = 0) {
-      const funde = [];
-      const c = d().teileDrop;
-      for (const gruppe of ["zeit", "mining"]) {
-        const ab = gruppe === "zeit" ? c.zeitAbZeitalter : c.miningAbZeitalter;
-        if (zeitalterNr < ab && !endbossBesiegt) continue;
-        const chance = (c.chance[art] || 0) * (1 + bonus);
-        if (Math.random() >= chance) continue;
-        const typen = alle().filter((t) => t.gruppe === gruppe);
-        const t = typen[Math.floor(Math.random() * typen.length)];
-        // Qualität: bis höchstens zur Stufe des Zeitalters, niedrige häufiger
-        const maxQ = Math.min(11, Math.max(0, zeitalterNr - 1));
-        const q = Math.min(maxQ, Math.floor(Math.pow(Math.random(), 2) * (maxQ + 1)));
-        liste(t.id)[q] += 1;
-        funde.push({ typ: t.id, q, name: t.name });
-      }
-      return funde;
+    // Teile, für die jetzt ein Bauplan fallen kann
+    suche: (zeitalter) => alle().filter((t) => zeitalter >= d().teileAb[t.gruppe] && fehltPlan(t.id)).map((t) => t.id),
+    bauplan(id) {
+      if (stufe(id) < 0) st().stufe[id] = 0;
+      else st().plan[id] = true;
     },
-    // 3 gleiche zu 1 besseren, Genesis zu Sternen, für ein Teil oder alle. Gibt die Zahl der Verschmelzungen zurück.
-    allesMergen(id) {
-      let n = 0;
-      for (const t of alle().filter((x) => !id || x.id === id)) {
-        const l = liste(t.id);
-        for (let q = 0; q < 11; q++)
-          while (l[q] >= 3) {
-            l[q] -= 3;
-            l[q + 1] += 1;
-            n++;
-          }
-        while (l[11] >= 3 && sterne(t.id) < 5) {
-          l[11] -= 2;
-          st().sterne[t.id] = sterne(t.id) + 1;
-          n++;
-        }
-      }
-      return n;
+    ausbauen(id) {
+      if (fehltPlan(id) || fertig(id) || !api.bezahlen(kosten(id))) return false;
+      if (level(id) === 12) delete st().plan[id];
+      st().stufe[id] = stufe(id) + 1;
+      return true;
     },
-    // Niedrigste Qualität, bei der 3 gleiche liegen, sonst die beste vorhandene.
-    mergeQ(id) {
-      const q = liste(id).findIndex((n, i) => n >= 3 && (i < 11 || sterne(id) < 5));
-      return q >= 0 ? q : besteQ(id);
-    },
-    mergbar: (id) => alle().some((t) => (!id || t.id === id) && (liste(t.id).slice(0, 11).some((x) => x >= 3) || (liste(t.id)[11] >= 3 && sterne(t.id) < 5))),
   };
 }

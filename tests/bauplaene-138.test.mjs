@@ -34,7 +34,7 @@ assert.equal(s.tech(), 22);
 for (baum = 2; baum < 12; baum++) for (let i = 0; i < 300; i++) s.belohnung(1);
 assert.equal(s.tech(), TECH_PLAENE);
 geld = 0;
-assert.deepEqual(s.boss(2), { neu: [], skills: [], geld: 20 });
+assert.deepEqual(s.boss(2), { neu: [], skills: [], teile: [], geld: 20 });
 assert.equal(geld, 20); // je Boss 1 Tech und 1 Fähigkeit
 
 // Menge: nach Zeit, höchstens 60 Sekunden je Sieg; Dungeons 12 am Tag, dann 48-mal Geld

@@ -1,27 +1,28 @@
-import { zahl, btc, dauer } from "./format.js?v=149";
-import * as speicher from "./speicher.js?v=149";
-import { kampfSystem } from "./kampf.js?v=149";
-import { tierSystem } from "./tiere.js?v=149";
-import { dungeonSystem } from "./dungeons.js?v=149";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=149";
-import { loginTag } from "./login.js?v=149";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=149";
-import { techSystem } from "./tech.js?v=149";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=149";
-import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=149";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=149";
-import { tonSystem, tonWerte } from "./ton.js?v=149";
-import { mechLevel } from "./statistik.js?v=149";
-import { bauplanSystem } from "./bauplaene.js?v=149";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=149";
-import { teileSystem } from "./teile.js?v=149";
-import * as grafik from "./grafik.js?v=149";
-import { haushaltSystem } from "./haushalt.js?v=149";
-import { farmSystem } from "./farm.js?v=149";
-import { reittierSystem } from "./reittiere.js?v=149";
-import { permaSystem } from "./perma.js?v=149";
-import { G } from "./gemini.js?v=149";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=149";
+import { zahl, btc, dauer } from "./format.js?v=150";
+import * as speicher from "./speicher.js?v=150";
+import { kampfSystem } from "./kampf.js?v=150";
+import { tierSystem } from "./tiere.js?v=150";
+import { dungeonSystem } from "./dungeons.js?v=150";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=150";
+import { loginTag } from "./login.js?v=150";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=150";
+import { techSystem } from "./tech.js?v=150";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=150";
+import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=150";
+import { drohnenSystem } from "./drohne.js?v=150";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=150";
+import { tonSystem, tonWerte } from "./ton.js?v=150";
+import { mechLevel } from "./statistik.js?v=150";
+import { bauplanSystem } from "./bauplaene.js?v=150";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=150";
+import { teileSystem } from "./teile.js?v=150";
+import * as grafik from "./grafik.js?v=150";
+import { haushaltSystem } from "./haushalt.js?v=150";
+import { farmSystem } from "./farm.js?v=150";
+import { reittierSystem } from "./reittiere.js?v=150";
+import { permaSystem } from "./perma.js?v=150";
+import { G } from "./gemini.js?v=150";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=150";
 
 const $ = (id) => document.getElementById(id);
 
@@ -53,6 +54,7 @@ let taeglich; // Tages-Aufgaben, Truhe, Blitz-Auftrag, Gratis-Schlüssel
 let faehigkeiten; // Fähigkeiten
 let tech; // alter Tech-Baum: Stufen wirken weiter, neue gibt es in forschung
 let forschung; // Tech-Baum 12 × 12 × 12 aus dem Artefakt
+let sammelDrohne; // js/drohne.js
 let teile; // Zeitmaschine und Mining-Zubehör (1.12.2026)
 let haushalt; // Haushalt und Firma
 let farm; // Trading, Mining Farm, BTC-Markt
@@ -108,7 +110,8 @@ async function datenLaden() {
     zeitmaschine: teileDaten.zeitmaschine,
     mining: teileDaten.mining,
     teileProzent: teileDaten.teileProzent,
-    teileDrop: teileDaten.teileDrop,
+    teileKosten: teileDaten.teileKosten,
+    teileAb: teileDaten.teileAb,
     neuigkeiten,
   };
 }
@@ -235,8 +238,8 @@ function kampfWerte() {
   const kritAlt = (wert("krit") + tech.wert("fernKrit")) * (1 + tech.wert("kritFaktor")); // ohne Mech; der Deckel 75 % nimmt davon nichts weg
   return {
     art: "nah",
-    muni: bauteile.munition().werte,
-    krit: Math.max(kritAlt, Math.min(0.75, kritAlt + (bauteile.anteil(1) + (bauteile.munition().werte.krit || 0)) * (1 + tech.wert("kritFaktor")))),
+    muni: bauteile.muniWirkung(),
+    krit: Math.max(kritAlt, Math.min(0.75, kritAlt + (bauteile.anteil(1) + (bauteile.muniWirkung().krit || 0)) * (1 + tech.wert("kritFaktor")))),
     raub: wert("raub"),
     ablenkung: bauteile.anteil(11),
     tempo: wert("tempo") + tech.wert("feuerrate") + bauteile.anteil(4),
@@ -287,7 +290,7 @@ function gutschreiben(menge) {
   s.gesamtVerdient += menge;
 }
 
-const beuteBonus = () => 1 + tech.wert("beute") + summe("beute");
+const beuteBonus = () => 1 + tech.wert("beute") + summe("beute") + sammelDrohne.geld();
 // Geld je Sekunde für Offline-Zeit, Belohnungen und doppelte Baupläne: bestes gemessenes Kampf-Tempo mit demselben Beute-Bonus wie aktiv (V148).
 const einkommen = () => proSekunde() + Math.max(seite().kampf.rate, seite().bestTempo) * beuteBonus();
 // Über etwa 1 Minute geglättet, damit eine einzelne schnelle Welle nicht zählt.
@@ -472,6 +475,7 @@ function anzeigeAktualisieren() {
   }
   kampfZeichnen();
   abzeichenZeichnen();
+  sammlerBildSetzen();
   if (!$("mech-fenster").hidden) mechZeichnen();
   if (!$("tech-fenster").hidden) techZeichnen();
   zieleKnopfZeichnen();
@@ -952,11 +956,11 @@ function leisteZeichnen() {
   }
   abzeichenZeichnen();
 }
-// Rote Zahlen wie im Artefakt: was man gerade ausbauen, erforschen oder mergen kann.
+// Rote Zahlen wie im Artefakt: was man gerade ausbauen, erforschen kann.
 function abzeichenZeichnen() {
-  const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.mergbar(t.id)).length;
+  const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.baubar(t.id)).length;
   const n = {
-    held: bauteile.baubar(),
+    held: bauteile.baubar() + (sammelDrohne.kaufbar(1) && guthaben() >= sammelDrohne.preis(1) ? 1 : 0),
     fortschritt: frei("tech") ? forschung.moeglich() : 0,
     geld: (frei("firma") && !haushalt.firmaVoll() && guthaben() >= haushalt.firmaKosten() ? 1 : 0) + (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
@@ -1559,10 +1563,6 @@ function weltBeute(gegner) {
     dungeons.schluesselGeben(menge("schluessel"));
     beuteZeigen(gegner, grafik.symbolBild("schluessel"), {}, "schluessel");
   }
-  // Harry 1.12.2026: Zeitmaschinen-Teile (ab Zeitalter 10) und Mining-Zubehör (ab Zeitalter 12) fallen in der Welt.
-  for (const f of teile.drop(typ === "boss" ? "boss" : typ === "elite" ? "elite" : typ === "schwach" ? "schwach" : "normal", zeitalter().nummer, !!seite().endbossBesiegt, mal * (1 + teile.bonus("teileDrop")) - 1)) {
-    beuteZeigen(gegner, G(teilBildDatei(f.typ)));
-  }
   // Harry 16.11.2026: Reittiere fallen selten auch bei Gegnern.
   if (frei("reittiere") && b.reittier && wurf("reittier", perma.wert("reittierChance"))) {
     const neu = reittiere.geben(zeitalter().id);
@@ -1586,11 +1586,12 @@ function kampfEreignis(name, gegner) {
     // ein Boss meldet erst „sieg“, dann „bossSieg“: nur einmal würfeln
     const fund = planFund(bauplaene.sieg(seitSieg, bauplanMal() * eventMal()));
     seitSieg = 0;
-    if (fund.neu.length || fund.skills.length) {
+    if (fund.neu.length || fund.skills.length || fund.teile.length) {
       ton.spielen("fund");
       ton.vibrieren(20);
     }
     for (const i of fund.skills) beuteZeigen(gegner, grafik.faehigkeitBild(faehigkeiten.werte(i)) + ", " + grafik.bauplanBild("q" + faehigkeiten.werte(i).rang), { backgroundSize: "56%, contain" }, "plan");
+    teilZeigen(gegner, fund);
     fund.neu.forEach(() => beuteZeigen(gegner, grafik.bauplanBild("tech"), {}, "plan"));
     weltBeute(gegner);
     waehrungZeigen(gegner);
@@ -1622,13 +1623,17 @@ function kampfEreignis(name, gegner) {
     if (!tagGesperrt() && gegner.dauer > 0) st.bossZeit = Math.min(st.bossZeit || Infinity, gegner.dauer);
     ton.spielen("sieg");
     ton.vibrieren(80);
+    // Ein Teile-Bauplan je Boss des höchsten erreichten Zeitalters
+    if (zeitalter().nummer === hoechstes()) teilZeigen(gegner, bauplaene.teilBoss());
     aufsteigen(gegner);
   }
 }
 
 
 // Baupläne (js/bauplaene.js). „Glück bei Beute“ und die Antenne erhöhen die Zufalls-Funde.
-const bauplanMal = () => (1 + tech.wert("beuteGlueck")) * (1 + teile.bonus("bauplaene"));
+const bauplanMal = () => (1 + tech.wert("beuteGlueck")) * (1 + teile.bonus("bauplaene")) * (1 + sammelDrohne.bauplaene());
+// Bauplan mit dem Bild des Teils darauf
+const teilZeigen = (gegner, fund) => fund.teile.forEach((id) => beuteZeigen(gegner, G(teilBildDatei(id)) + ", " + grafik.bauplanBild("tech"), { backgroundSize: "56%, contain" }, "plan"));
 function planFund(r) {
   if (r.neu.length && !$("tech-fenster").hidden) techZeichnen();
   if (r.skills.length && !$("upgrades-fenster").hidden) faehigkeitenZeichnen();
@@ -1640,8 +1645,11 @@ function mechPlaeneHolen() {
   const weit = zeitalter().nummer === z ? kampf.weit() : 1;
   planFund(bauplaene.skillSchritt(z, weit));
   faehigkeiten.schrittPlaetze();
+  const muni = bauplaene.munition(), drohnen = bauplaene.drohnen();
   if (!bauplaene.mechSchritt(z, weit).length) return;
   beuteZeigen({ x: 0.5 }, grafik.bauplanBild("mech"), {}, "plan");
+  if (bauplaene.munition() > muni) beuteZeigen({ x: 0.3 }, grafik.bauplanBild("rakete"), {}, "plan");
+  if (bauplaene.drohnen() > drohnen) beuteZeigen({ x: 0.7 }, `${drohnenBild(bauplaene.drohnen())}, ${grafik.bauplanBild("tech")}`, { backgroundSize: "180% auto, contain", backgroundPosition: "0 50%, center" }, "plan");
   if (!$("mech-fenster").hidden) mechZeichnen();
 }
 
@@ -1677,10 +1685,16 @@ function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
 // Sammel-Drohne (TASK-208, FRAGE-163): holt Funde vom Boden und wirft sie in den Rucksack des Mechs.
 // Nur Anzeige: Gutgeschrieben ist der Fund schon beim Fallen.
 const warten = (ms) => new Promise((r) => setTimeout(r, ms));
+const drohnenBild = (nr) => `url("bilder/sammler/${nr}.webp")`;
 const sammler = el("div", "sammler");
 sammler.append(el("i"));
 sammler.dataset.haltung = 0;
-sammler.style.setProperty("--bild", 'url("../bilder/sammler/1.webp")');
+// Im Bild ist immer die Drohne, die man gerade hat
+function sammlerBildSetzen() {
+  if (sammler.dataset.nr === String(sammelDrohne.nr())) return;
+  sammler.dataset.nr = sammelDrohne.nr();
+  sammler.style.setProperty("--bild", `url("../bilder/sammler/${sammelDrohne.nr() + 1}.webp")`);
+}
 $("arena").append(sammler);
 let sammlerX = 30, sammelt = false;
 // Greifer der Drohne sitzt 40 px rechts und 10 px über ihrer unteren linken Ecke
@@ -1839,7 +1853,7 @@ function offlineBeute(sekunden, extra) {
     ergebnis.schluessel = dungeons.schluessel() - vorher;
   }
   const fund = planFund(bauplaene.offline((sekunden + extra) * anteil, bauplanMal()));
-  ergebnis.plaene = fund.neu.length + fund.skills.length;
+  ergebnis.plaene = fund.neu.length + fund.skills.length + fund.teile.length;
   if (frei("reittiere") && b.reittier) {
     ergebnis.reittiere = Math.min(20, ganz(erwartet(b.reittier.chance, perma.wert("reittierChance"))));
     for (let i = 0; i < ergebnis.reittiere; i++) reittiere.geben(zeitalter().id);
@@ -2730,6 +2744,9 @@ function testSicherung() {
     sicher[name] = { geldV: s.geldV, w: { ...s.waehrungen }, fp: s.faehigkeiten.punkte, raketen: structuredClone(s.faehigkeiten.raketen), btc: s.btc.menge, schluessel: s.dungeons.schluessel, traenke: s.traenke, kauf: structuredClone({ farm: s.farm, trading: s.trading, haushalt: s.haushalt }) };
   }
   sicher.forschung = stand.gemeinsam.forschung.punkte;
+  sicher.stufen = structuredClone(stand.gemeinsam.forschung.stufen);
+  sicher.teile = structuredClone(stand.gemeinsam.teile);
+  sicher.drohne = structuredClone(stand.gemeinsam.drohne);
   sicher.mech = structuredClone(stand.gemeinsam.mech);
   sicher.taeglich = structuredClone(stand.gemeinsam.taeglich);
   sicher.bauplaene = structuredClone(stand.gemeinsam.bauplaene);
@@ -2773,6 +2790,9 @@ function testSchalten(an) {
           s.traenke = alt.traenke;
           if (alt.kauf) Object.assign(s, alt.kauf);
         }
+        if (sicher.stufen) stand.gemeinsam.forschung.stufen = sicher.stufen;
+        if (sicher.teile) stand.gemeinsam.teile = sicher.teile;
+        if (sicher.drohne) stand.gemeinsam.drohne = sicher.drohne;
         if (sicher.mech) stand.gemeinsam.mech = sicher.mech;
         if (sicher.taeglich) stand.gemeinsam.taeglich = sicher.taeglich;
         if (sicher.bauplaene) stand.gemeinsam.bauplaene = sicher.bauplaene;
@@ -2904,7 +2924,7 @@ function messHaken() {
       return r;
     };
   };
-  for (const [o, n] of [[tiere, "tier"], [reittiere, "reittier"], [teile, "teil"]]) {
+  for (const [o, n] of [[tiere, "tier"], [reittiere, "reittier"]]) {
     wickeln(o, "mergen", n);
     wickeln(o, "allesMergen", n);
   }
@@ -3141,7 +3161,8 @@ async function start() {
   if (unlesbar && !unlesbar.gesichert) speichernGesperrt = true; // sonst ginge der alte Text verloren
   upgradeBaenderUebernehmen();
   letzterTick = stand.zuletztGespeichert; // so rechnet der erste Tick die Offline-Zeit aus
-  bauteile = bauteilSystem({ stand: () => stand.gemeinsam.mech, guthaben, bezahlen, rabatt: () => tech.wert("rabatt"), plaene: () => stand.gemeinsam.bauplaene.mech });
+  bauteile = bauteilSystem({ stand: () => stand.gemeinsam.mech, guthaben, bezahlen, rabatt: () => tech.wert("rabatt"), plaene: () => stand.gemeinsam.bauplaene.mech, muniPlaene: () => bauplaene.munition() });
+  sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.kosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen });
   kampf = kampfSystem({
     seite,
     seitenName: () => stand.aktiveSeite,
@@ -3194,12 +3215,13 @@ async function start() {
     geldJeMinute: () => 60 * einkommen(),
     geldGeben: (n) => gutschreiben(n),
     skills: { suche: (za) => faehigkeiten.suche(za), bauplan: (i) => faehigkeiten.bauplan(i) },
+    teile: { suche: (za) => teile.suche(za), bauplan: (id) => teile.bauplan(id), bonus: (w) => teile.bonus(w) },
   });
   bauplaene.mechSchritt(hoechstes(), 1);
   forschung = forschungSystem({ stand: () => stand.gemeinsam.forschung, hatPlan: bauplaene.hatTech, kosten: (z) => daten.einstellungen.tech.kosten[z], guthaben, bezahlen });
   const techWert = tech.wert;
   // Zeitmaschine und Mining-Zubehör wirken auf dieselben Werte wie Tech- und Perma-Baum.
-  teile = teileSystem({ daten: () => daten, stand: () => stand });
+  teile = teileSystem({ daten: () => daten, stand: () => stand, guthaben, bezahlen });
   tech.wert = (id) => techWert(id) + forschung.wert(id) + perma.wert(id) + teile.bonus(id);
   haushalt = haushaltSystem({
     tagesEinkommen: () => 86400 * einkommen(),
@@ -3215,6 +3237,7 @@ async function start() {
     offen: frei,
   });
   farm = farmSystem({
+    tagesEinkommen: () => 86400 * einkommen(),
     daten: () => daten.farmIn(hoechstes()),
     seite,
     zeitalterNummer: hoechstes,
@@ -3236,12 +3259,13 @@ async function start() {
   });
   // Seiten aus dem Artefakt (Harry 22.12.2026): zeichnen nur, gerechnet wird in den Systemen oben.
   const seitenApi = {
-    bauteile, bauplaene, forschung, haushalt, farm, teile, zahl, btc, guthaben, frei, zeitreisen, zeitreiseFrei,
+    bauteile, bauplaene, drohne: sammelDrohne, forschung, haushalt, farm, teile, zahl, btc, guthaben, frei, zeitreisen, zeitreiseFrei,
     abZeitalter: (name) => daten.einstellungen.freischalten[name].zeitalter,
     zeitalterNummer: hoechstes,
     zeitalterName: (nr) => daten.zeitalter[nr - 1].name,
     stand: () => seite().haushalt,
     farbe: (q) => daten.waffen.seltenheiten[q].farbe,
+    qualitaet: (q) => daten.waffen.seltenheiten[q].name,
     permaPunkte: () => perma.punkte(),
     neuePunkte: zeitreisePunkte,
     gegnerFaktor: naechsterFaktor,

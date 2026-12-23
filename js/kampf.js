@@ -336,7 +336,7 @@ export function kampfSystem(api) {
       if (m.brand && Math.random() < m.brand) erster.brand = { rest: 3, jeSekunde: (api.schaden() * faktor) / 3 };
     }
     if (m.doppelt && Math.random() < m.doppelt && naechster()) gemacht += treffen(api.schaden() * faktor * kf, "mitSchlag", naechster(), "mehrfach");
-    if (m.weitere) for (const g of andere().slice(0, m.weitere)) gemacht += treffen(api.schaden() * faktor * m.anteil * kf, "mitSchlag", g, "durchschlag");
+    if (m.nachbar) andere().slice(0, 3).forEach((g, j) => m.nachbar[j] > 0 && (gemacht += treffen(api.schaden() * faktor * m.nachbar[j] * kf, "mitSchlag", g, "durchschlag")));
     if (w.durchschlag > 0 && andere()[0]) gemacht += treffen(api.schaden() * faktor * w.durchschlag * kf, "mitSchlag", andere()[0], "durchschlag");
     if (w.abpraller > 0 && Math.random() < w.abpraller) {
       const rest = andere();

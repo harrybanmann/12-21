@@ -26,14 +26,28 @@ export const MUNITION = [
 // Level 1 bis 12 je Munition (Harry 23.12.2026): +5 % Wirkung je Level. Dazu +0,5 % Schaden je Level, der auch nach der nächsten Evo bleibt.
 const MUNI_WIRKUNG = 0.05, MUNI_SCHADEN = 0.005;
 
-const GRUND = 700, WUCHS = 1.39; // V148, FRAGE-164
+// Ältere Munition wirkt mit diesem Anteil weiter (FRAGE-161)
+const MUNI_ALT = 0.3;
+// Mischt Wirkungen [werte, anteil] zu einem Satz für kampf.js. nachbar = Anteil für den 1., 2. und 3. weiteren Gegner, höchstens 1.
+export function muniMischen(liste) {
+  const r = { nachbar: [0, 0, 0] };
+  for (const [w, f] of liste)
+    for (const k in w) {
+      if (k === "weitere") for (let j = 0; j < w.weitere; j++) r.nachbar[j] = Math.min(1, r.nachbar[j] + w.anteil * f);
+      else if (k !== "anteil") r[k] = (r[k] || 0) + w[k] * f;
+    }
+  return r;
+}
 
-export const neuerMech = () => ({ evo: 1, lv: Array(12).fill(1), muni: Array(12).fill(1) });
+const GRUND = 700, WUCHS = 1.395; // FRAGE-164, Zahlen vom Balancing-Chat
+
+export const neuerMech = () => ({ evo: 1, lv: Array(12).fill(1), muni: Array(12).fill(1), muniAlt: 1 });
+// muniAlt = Munition, die ein Stand vor V150 schon hatte: alle bis zu seiner Evo
 export function mechPruefen(roh) {
   const m = roh && typeof roh === "object" ? roh : {};
   const ganz = (x) => Math.min(12, Math.max(1, Math.floor(Number(x)) || 1));
   const zwoelf = (l) => Array.from({ length: 12 }, (_, i) => ganz(Array.isArray(l) ? l[i] : 1));
-  const mech = { evo: ganz(m.evo), lv: zwoelf(m.lv), muni: zwoelf(m.muni) };
+  const mech = { evo: ganz(m.evo), lv: zwoelf(m.lv), muni: zwoelf(m.muni), muniAlt: ganz("muniAlt" in m ? m.muniAlt : m.evo) };
   return mech.evo < 12 && mech.lv.every((l) => l >= 12) ? { ...mech, evo: mech.evo + 1, lv: Array(12).fill(1) } : mech;
 }
 
@@ -60,11 +74,13 @@ export function bauteilSystem(api) {
     m().lv.fill(1);
     return (m().evo += 1);
   };
+  // So viele Munitionen wirken: Evo erreicht und Bauplan gefunden
+  const muniOffen = () => Math.min(m().evo, Math.max(m().muniAlt || 1, api.muniPlaene()));
   // Munition i (0–11) auf Level l: { name, werte, text }
   const muniWerte = (i, l) => Object.fromEntries(Object.entries(MUNITION[i].werte).map(([k, v]) => [k, k === "weitere" ? v : v * (1 + MUNI_WIRKUNG * (l - 1))]));
-  const munition = (i = m().evo - 1, l = m().muni[i]) => ({ name: MUNITION[i].name, werte: muniWerte(i, l), text: MUNITION[i].text(muniWerte(i, l)) });
+  const munition = (i = muniOffen() - 1, l = m().muni[i]) => ({ name: MUNITION[i].name, werte: muniWerte(i, l), text: MUNITION[i].text(muniWerte(i, l)) });
   // Preise [Level] der nächsten Stufen, so teuer wie ein Bauteil der Evo dieser Munition
-  const muniPlan = (i, menge) => (i < m().evo ? Array.from({ length: Math.min(12 - m().muni[i], menge) }, (_, k) => m().muni[i] + k) : []);
+  const muniPlan = (i, menge) => (i < muniOffen() ? Array.from({ length: Math.min(12 - m().muni[i], menge) }, (_, k) => m().muni[i] + k) : []);
   return {
     evo: () => m().evo,
     fertig: () => m().evo >= 12 && m().lv.every((l) => l >= 12),
@@ -76,6 +92,9 @@ export function bauteilSystem(api) {
     anteil: (i) => wert(i) / 100,
     evoFaktor: () => 1 + 0.15 * (m().evo - 1),
     munition,
+    muniOffen,
+    // Alles zusammen: die neueste voll, jede ältere schwächer
+    muniWirkung: () => muniMischen(Array.from({ length: muniOffen() }, (_, i) => [muniWerte(i, m().muni[i]), i === muniOffen() - 1 ? 1 : MUNI_ALT])),
     muniLevel: (i) => m().muni[i],
     muniPreis: (i, menge) => muniPlan(i, menge).reduce((s, l) => s + kosten(l, i + 1), 0),
     muniSchaden: () => MUNI_SCHADEN * m().muni.reduce((s, l) => s + l - 1, 0),

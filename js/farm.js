@@ -186,11 +186,13 @@ export function farmSystem(api) {
       // Dividenden für gehaltene Long-Positionen auf ruhige Werte
       const stundenTr = Math.max(0, (jetzt - (tr().dividendeLetzter || jetzt)) / 3600000);
       tr().dividendeLetzter = jetzt;
-      let dividende = 0;
+      let einsatz = 0;
       for (const p of tr().positionen) {
         const w = d().trading.werte.find((x) => x.id === p.wert);
-        if (p.richtung === "long" && w && w.art === "ruhig") dividende += p.einsatz * d().trading.dividendeProStunde * stundenTr;
+        if (p.richtung === "long" && w && w.art === "ruhig") einsatz += p.einsatz;
       }
+      // Höchstens ein Tageseinkommen zählt, wie bei der Bank. Sonst schlägt Sparen alle Preise.
+      const dividende = Math.min(einsatz, api.tagesEinkommen ? api.tagesEinkommen() : Infinity) * d().trading.dividendeProStunde * stundenTr;
       if (dividende > 0) api.gutschreiben(dividende);
       // Farm (höchstens 8 Std. + Tech nachholen)
       const maxStd = d().farm.offlineStunden + api.tech("offlineMining");

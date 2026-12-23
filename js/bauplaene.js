@@ -1,7 +1,7 @@
 // Baupläne (Harry 23.12.2026, TASK-202, FRAGE-151 bis 153). Mech: 12 Bauteile × 12 Evos in fester Reihenfolge, sicher von Leveln und Bossen.
 // Fähigkeiten: 24 × 12 Qualitäten, Tech-Baum: 1 je Knoten. Beide durch Zufall, von Bossen und aus Belohnungen, Fähigkeiten auch von Leveln.
 // Alle Mengen stehen in data/einstellungen.json unter „bauplaene“.
-import { KNOTEN } from "./forschung.js?v=149";
+import { KNOTEN } from "./forschung.js?v=150";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 export const MECH_PLAENE = 144;
@@ -39,7 +39,7 @@ export function bauplanSystem(api) {
   const zufall = api.zufall || Math.random;
   const b = () => api.stand(), d = () => api.daten();
   const jeZa = () => d().mechLevel.length + d().mechBoss;
-  const leer = () => ({ neu: [], skills: [], geld: 0 });
+  const leer = () => ({ neu: [], skills: [], teile: [], geld: 0 });
   // Nur der offene Baum, und nur wenn sein Zeitalter erreicht ist (FRAGE-160)
   const suche = () => (api.baum() < Math.min(12, api.zeitalter()) ? techSuche(b().tech, api.baum()) : []);
   // Je zur Hälfte Fähigkeit oder Tech. Ist ein Bereich voll, geht alles an den anderen.
@@ -57,6 +57,17 @@ export function bauplanSystem(api) {
     r.neu.push(s.split("-").map(Number));
     return true;
   }
+  // Zeitmaschine und Mining-Zubehör
+  function teil(r) {
+    const l = api.teile ? api.teile.suche(api.zeitalter()) : [];
+    if (!l.length) return false;
+    const id = einer(l, zufall);
+    api.teile.bauplan(id);
+    r.teile.push(id);
+    return true;
+  }
+  // Ein Drittel der Funde im Kampf und offline geht an die Teile, solange welche zu finden sind.
+  const weltFund = (r) => (zufall() < d().teileAnteil * (1 + (api.teile ? api.teile.bonus("teileDrop") : 0)) && teil(r)) || fund(r);
   // Doppelter Bauplan: Geld wie einige Minuten Offline-Einkommen
   function doppelt(r) {
     const n = Math.max(1, api.geldJeMinute() * d().doppeltMinuten);
@@ -89,14 +100,18 @@ export function bauplanSystem(api) {
       b().nachholen = 0;
       return mehrere(n, (r) => neu(r, "skill") || doppelt(r));
     },
+    // Sicher, kein Zufall: Munition n+1 nach Level 90 von Zeitalter n, Drohne n+1 nach seinem Boss. Beides steht im Mech-Fortschritt.
+    munition: () => Math.min(12, Math.max(1, Math.floor((b().mech - d().mechStart + d().mechBoss) / jeZa()) + 1)),
+    drohnen: () => Math.min(12, Math.max(1, Math.floor((b().mech - d().mechStart) / jeZa()) + 1)),
+    teilBoss: () => mehrere(1, teil),
     // Wo der Mech-Bauplan mit dieser Nummer liegt
     fundort(nr) {
       const n = nr - d().mechStart, za = Math.floor(n / jeZa()) + 1, level = d().mechLevel[n % jeZa()];
       return level ? "Zeitalter " + za + ", Level " + level : "Boss von Zeitalter " + za;
     },
     // Nach Spielzeit statt nach Gegnern: schnelle Spieler finden nicht mehr als langsame.
-    sieg: (sekunden, mal) => mehrere(wurf((d().jeStunde * mal * Math.min(d().hoechstSekunden, sekunden)) / 3600), fund),
-    offline: (sekunden, mal) => mehrere(wurf((d().jeStunde * mal * sekunden) / 3600), fund),
+    sieg: (sekunden, mal) => mehrere(wurf((d().jeStunde * mal * Math.min(d().hoechstSekunden, sekunden)) / 3600), weltFund),
+    offline: (sekunden, mal) => mehrere(wurf((d().jeStunde * mal * sekunden) / 3600), weltFund),
     belohnung: (n) => mehrere(n, fund),
     boss: (n) => mehrere(n, (r) => ["tech", "skill"].forEach((art) => neu(r, art) || doppelt(r))),
     // Dungeons geben nur einige Baupläne am Tag, danach einige Male Geld, danach nichts mehr

@@ -1,7 +1,7 @@
 // Dungeons (Harry 16.11.2026): Jedes Zeitalter hat einen eigenen Dungeon.
 // Ein Schlüssel = ein Sieg. Jeden Tag gibt es 12 gratis (Q64), sie verfallen um 0:00 Uhr und werden zuerst verbraucht.
 // Gefundene Schlüssel bleiben. Eine Niederlage kostet keinen Schlüssel und bringt nichts, geschaffte Stufen gehen per Auto.
-// Belohnung: Mech-Teile. Sets gibt es nicht mehr (Harry 23.12.2026, FRAGE-140).
+// Belohnung: Zufalls-Baupläne (js/bauplaene.js). Sets gibt es nicht mehr (Harry 23.12.2026, FRAGE-140).
 
 export function dungeonSystem(api) {
   const d = () => api.daten();
@@ -19,7 +19,7 @@ export function dungeonSystem(api) {
     return (runden - 1) * schaden < spieler.leben;
   }
 
-  // Belohnung: Mech-Teile (FRAGE-140). Meilensteine geben mehr, Tech und Perma-Baum die Chance auf eines dazu.
+  // Belohnung: Baupläne (Zahl in „teile“). Meilensteine geben mehr, Tech und Perma-Baum die Chance auf eines dazu.
   function belohnen(zId, st) {
     const x = api.teilGlueck();
     const plus = Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);
@@ -37,7 +37,7 @@ export function dungeonSystem(api) {
     schluesselGeben(n) {
       s().schluessel = Math.min(d().schluesselMax + (api.schluesselPlus ? api.schluesselPlus() : 0), s().schluessel + n);
     },
-    // Ergebnis: { text, teile } – teile = Zahl der gewonnenen Mech-Teile.
+    // Ergebnis: { text, teile } – teile = Zahl der gewonnenen Baupläne.
     kaempfen(zId) {
       if (schluessel() <= 0) return { text: "Kein Schlüssel. Um 0:00 Uhr gibt es 12 neue, Gegner lassen manchmal welche fallen." };
       const st = stufe(zId);

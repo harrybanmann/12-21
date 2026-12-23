@@ -10,23 +10,23 @@
     "meldungAbSekunden": 60
   },
   "login": {
-    "_hinweis": "Login-Serie (Q77), 12 Tage im Kreis. geld = Minuten des jetzigen Einkommens (mindestens geldMin), teile = Mech-Teile, schluessel = Dungeon-Schlüssel, forschung = Forschungspunkte, btcStunden = Stunden Mining (mindestens btcMin). Die Mengen sind Vorschläge des Bau-Chats.",
+    "_hinweis": "Login-Serie (Q77), 12 Tage im Kreis. geld = Minuten des jetzigen Einkommens (mindestens geldMin), plaene = Zufalls-Baupläne, schluessel = Dungeon-Schlüssel, forschung = Forschungspunkte, btcStunden = Stunden Mining (mindestens btcMin). Die Mengen sind Vorschläge des Bau-Chats.",
     "geldMin": 75,
     "btcMin": 0.001,
     "ersatzGeld": 90,
     "tage": [
       { "geld": 30 }, { "geld": 45 }, { "geld": 60 },
-      { "teile": 1 }, { "teile": 1 }, { "teile": 2 },
+      { "plaene": 1 }, { "plaene": 1 }, { "plaene": 2 },
       { "schluessel": 1 }, { "schluessel": 2 }, { "schluessel": 3 },
       { "forschung": 1 }, { "forschung": 1 },
-      { "geld": 240, "teile": 2, "btcStunden": 12 }
+      { "geld": 240, "plaene": 2, "btcStunden": 12 }
     ]
   },
   "taeglich": {
-    "_hinweis": "TASK-201 Paket 5. 12 Schlüssel (Q64), 12 Aufgaben mit Truhe (Q56), Blitz-Auftrag alle 12 Stunden (Q34). Ziele und Belohnungen sind Vorschläge des Bau-Chats. Belohnungen wie bei der Login-Serie: geld = Minuten des jetzigen Einkommens, teile = Mech-Teile. ersatz: rückt nach, wenn eine Aufgabe heute nicht geht.",
+    "_hinweis": "TASK-201 Paket 5. 12 Schlüssel (Q64), 12 Aufgaben mit Truhe (Q56), Blitz-Auftrag alle 12 Stunden (Q34). Ziele und Belohnungen sind Vorschläge des Bau-Chats. Belohnungen wie bei der Login-Serie: geld = Minuten des jetzigen Einkommens, plaene = Zufalls-Baupläne. ersatz: rückt nach, wenn eine Aufgabe heute nicht geht.",
     "schluessel": 12,
-    "truhe": { "geld": 120, "teile": 1, "btcStunden": 2 },
-    "blitz": { "minuten": 5, "ziel": 30, "lohn": { "schluessel": 1, "teile": 1 } },
+    "truhe": { "geld": 120, "plaene": 1, "btcStunden": 2 },
+    "blitz": { "minuten": 5, "ziel": 30, "lohn": { "schluessel": 1, "plaene": 1 } },
     "aufgaben": [
       { "id": "gegner", "art": "gegner", "ziel": 100, "text": "Besiege 100 Gegner" },
       { "id": "elite", "art": "elite", "ziel": 5, "text": "Besiege 5 Elite-Gegner (Level 5, 10, 15 …)" },
@@ -45,6 +45,18 @@
       { "id": "elite3", "art": "elite", "ziel": 24, "ersatz": true, "text": "Besiege 24 Elite-Gegner" },
       { "id": "minuten3", "art": "minuten", "ziel": 36, "ersatz": true, "text": "Spiele 36 Minuten" }
     ]
+  },
+  "bauplaene": {
+    "_hinweis": "TASK-202, Zahlen vom Balancing-Chat (Fassung 3). mechStart = Startpaket, mechLevel = Level mit sicherem Mech-Bauplan je Zeitalter, mechBoss = dazu vom Boss (zusammen 12 je Zeitalter). jeStunde = Zufalls-Funde je Stunde Spielzeit. V138: 3, weil die Hälfte der 6 für Fähigkeiten gedacht ist, die mit V139 kommen.",
+    "mechStart": 6,
+    "mechLevel": [10, 20, 30, 40, 50, 60, 70, 80, 90],
+    "mechBoss": 3,
+    "techJeBoss": 1,
+    "jeStunde": 3,
+    "hoechstSekunden": 60,
+    "fehlendAnteil": 0.75,
+    "doppeltMinuten": 1,
+    "dungeonJeTag": 12
   },
   "speichern": {
     "alleSekunden": 10
@@ -174,7 +186,7 @@
     "dungeons": {
       "level": 4,
       "name": "Dungeons",
-      "text": "Mit Schlüsseln kämpfst du um Mech-Teile. Jeden Tag gibt es 12 gratis, Gegner lassen manchmal weitere fallen."
+      "text": "Mit Schlüsseln kämpfst du um Baupläne. Jeden Tag gibt es 12 gratis, Gegner lassen manchmal weitere fallen."
     },
     "faehigkeiten": {
       "level": 7,
@@ -231,11 +243,6 @@
     }
   },
   "beute": {
-    "mechTeile": {
-      "_hinweis": "TASK-196 (Harry 23.12.2026): Gegner und Bosse lassen Mech-Teile fallen, 1 Teil = 1 Gratis-Level. Chance je besiegtem Gegner (über 1 = sicher so viele). Zahlen sind Vorschläge des Bau-Chats.",
-      "chance": { "normal": 0.0005, "elite": 0.01, "anfuehrer": 1, "boss": 3 },
-      "offlineMax": 12
-    },
     "_hinweis": "Harry 16.11.2026: Fähigkeitspunkte, Tech-Punkte (seltener) und Dungeon-Schlüssel fallen im normalen Kampf. Chancen je besiegtem Gegner und Mengen sind Vorschläge.",
     "fpunkte": {
       "chance": {

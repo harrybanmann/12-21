@@ -56,12 +56,6 @@ const alt = () => {
   voll = false;
 }
 {
-  // Mech-Teile: gratis, nie über Level 12, Evo steigt, am Ende -1
-  const m = neuerMech(), b = bauteilSystem({ stand: () => m, guthaben: () => 0, bezahlen: () => false, rabatt: () => 0 });
-  let n = 0;
-  while (b.gratis() >= 0) n++;
-  assert.equal(n, 12 * 132);
-  assert.ok(b.fertig());
   assert.deepEqual(mechPruefen({ evo: 1, lv: Array(12).fill(12) }), { evo: 2, lv: Array(12).fill(1) });
 }
 {
@@ -82,7 +76,7 @@ const alt = () => {
   const g = { teile: { anzahl: { "zm-antenne": [5, ...Array(11).fill(0)] } } }, t = teileSystem({ daten: () => json("teile"), stand: () => ({ gemeinsam: g }) });
   assert.equal(t.alle().filter((x) => x.gruppe === "zeit").length, 11);
   // FRAGE-145: alte Teile wirken sofort wieder.
-  assert.ok(t.bonus("mechTeile") > 0);
+  assert.ok(t.bonus("bauplaene") > 0);
   assert.equal(t.bonus("energieTempo"), 0);
   g.teile.anzahl["zm-kondensator"] = [1, ...Array(11).fill(0)];
   assert.ok(t.bonus("energieTempo") > 0);

@@ -1,8 +1,9 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=137";
-import { reiseExp } from "./perma.js?v=137";
-import { loginPruefen } from "./login.js?v=137";
-import { taeglichPruefen } from "./taeglich.js?v=137";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=137";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=138";
+import { reiseExp } from "./perma.js?v=138";
+import { loginPruefen } from "./login.js?v=138";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=138";
+import { taeglichPruefen } from "./taeglich.js?v=138";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=138";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -15,6 +16,7 @@ const SCHLUESSEL_VOR_UMBAU = "the-game-spielstand-vor-v51";
 const SCHLUESSEL_UNLESBAR = "the-game-spielstand-unlesbar-";
 // Vor Version 130 (TASK-196: ohne Ausrüstung, Sets, Händler) kommt der alte Text unverändert unter diesen Schlüssel.
 const SCHLUESSEL_VOR_130 = "the-game-spielstand-vor-v130";
+const SCHLUESSEL_VOR_138 = "the-game-spielstand-vor-v138"; // vor den Bauplänen
 export const VERSION = 22;
 
 export function neueSeite(startZeitalter) {
@@ -52,6 +54,7 @@ export function neuerStand(startZeitalter) {
       tech: { punkte: 0, stufen: {}, laeuft: {} },
       forschung: neueForschung(),
       mech: neuerMech(),
+      bauplaene: neueBauplaene(),
       perma: { punkte: 0, stufen: {}, neustarts: 0, exp: 0, durchlaeufe: 0 },
       energie: { wert: 0, letzter: Date.now(), tempoBis: 0 },
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
@@ -236,6 +239,8 @@ export function pruefen(stand) {
     stand.gemeinsam.mech = mechPruefen({ evo: mech.evo, lv: mech.lv.map((l) => l + 1) });
     stand.aktiveSeite = "gut";
   }
+  const fo = stand.gemeinsam.forschung, fertig = stand.gemeinsam.perma.durchlaeufe > 0 || Object.values(stand.seiten).some((s) => s && s.endbossBesiegt);
+  stand.gemeinsam.bauplaene = bauplaenePruefen(stand.gemeinsam.bauplaene, stand.gemeinsam.mech, fo, fertig ? 12 : fo.za - 1);
   stand.version = VERSION; // ältere Spielstände sind jetzt ergänzt
   return null;
 }
@@ -268,6 +273,9 @@ let altGesichert = false;
 // Nach laden(): null oder { gesichert }, wenn ein Stand vor Version 130 umgestellt wurde.
 let umbau130 = null;
 export const mechUmbau = () => umbau130;
+// Nach laden(): null oder { gesichert }, wenn der Stand noch keine Baupläne hatte.
+let umbau138 = null;
+export const bauplanUmbau = () => umbau138;
 export const altWurdeGesichert = () => altGesichert;
 
 // Nach laden(): null oder { grund, gesichert }. gesichert = false: Der alte Text liegt nur noch am alten Platz.
@@ -296,9 +304,9 @@ export function unlesbarText() {
 }
 
 // Nie überschreiben: der erste alte Stand bleibt. false = Speicher voll.
-function vor130Sichern(text) {
+function vorherSichern(schluessel, text) {
   try {
-    if (!localStorage.getItem(SCHLUESSEL_VOR_130)) localStorage.setItem(SCHLUESSEL_VOR_130, text);
+    if (!localStorage.getItem(schluessel)) localStorage.setItem(schluessel, text);
     return true;
   } catch {
     return false;
@@ -319,10 +327,11 @@ export function laden() {
       altGesichert = true;
       return null;
     }
-    const alt = stand && Number(stand.version) < 22;
+    const alt = stand && Number(stand.version) < 22, ohnePlaene = stand && stand.gemeinsam && !stand.gemeinsam.bauplaene;
     const fehler = pruefen(stand);
     if (fehler) return unlesbarSichern(text, fehler);
-    if (alt) umbau130 = { gesichert: vor130Sichern(text) };
+    if (alt) umbau130 = { gesichert: vorherSichern(SCHLUESSEL_VOR_130, text) };
+    else if (ohnePlaene) umbau138 = { gesichert: vorherSichern(SCHLUESSEL_VOR_138, text) };
     return stand;
   } catch {
     return text ? unlesbarSichern(text, "Der Spielstand ist beschädigt.") : null;
@@ -363,7 +372,7 @@ export function sicherungLaden() {
 export function vorUmbauText(version) {
   try {
     if (version === 130 && umbau130 && !umbau130.gesichert) return localStorage.getItem(SCHLUESSEL);
-    return localStorage.getItem(version === 130 ? SCHLUESSEL_VOR_130 : SCHLUESSEL_VOR_UMBAU);
+    return localStorage.getItem(version === 138 ? SCHLUESSEL_VOR_138 : version === 130 ? SCHLUESSEL_VOR_130 : SCHLUESSEL_VOR_UMBAU);
   } catch {
     return null;
   }

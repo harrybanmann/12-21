@@ -200,7 +200,7 @@
           "wirkung": "setSelten",
           "wert": 0.02,
           "max": 20,
-          "text": "2 % Chance auf ein Mech-Teil mehr je Dungeon"
+          "text": "2 % Chance auf einen Bauplan mehr je Dungeon"
         }
       ]
     },

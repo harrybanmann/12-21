@@ -44,7 +44,7 @@ function kampf({ schaden, za = "steinzeit", tempo = 0, fae }) {
   k.bossStarten();
   for (let i = 0; i < 400 && !e.some((x) => x[0] === "bossSieg"); i++) k.schritt(0.1);
   assert.equal(e.filter((x) => x[0] === "sieg" && x[1].boss).length, 1);
-  assert.equal(readFileSync(new URL("../js/main.js", import.meta.url), "utf8").match(/ mechBeute\(gegner\);/g).length, 1);
+  assert.equal(readFileSync(new URL("../js/main.js", import.meta.url), "utf8").match(/bauplaene\.sieg\(/g).length, 1);
 }
 {
   // Betäuben dauert Sekunden: Auch ein schneller Mech schießt in dieser Zeit nicht.
@@ -149,7 +149,7 @@ for (const offen of [false, true]) {
 
 // ---------- 195: rote Zahl nur, wenn etwas erforschbar ist ----------
 {
-  const st = { ...neueForschung(), punkte: 3 }, fo = forschungSystem({ stand: () => st });
+  const st = { ...neueForschung(), punkte: 3 }, fo = forschungSystem({ stand: () => st, hatPlan: () => true });
   assert.ok(fo.moeglich());
   st.stufen[0].fill(12);
   st.stufen[0][8] = 0; // Bunker ist gesperrt

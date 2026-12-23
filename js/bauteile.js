@@ -35,14 +35,17 @@ export function mechPruefen(roh) {
 
 export function bauteilSystem(api) {
   const m = () => api.stand();
-  const wert = (i, l = m().lv[i]) => BAUTEILE[i][2] * ((m().evo - 1) * 11 + l);
+  // Jede Evo braucht je Bauteil einen eigenen Bauplan (FRAGE-153). Ohne ihn bleibt die alte Wirkung, in Evo 1 gibt es noch keine.
+  const nummer = (i, evo = m().evo) => (evo - 1) * 12 + i;
+  const hatPlan = (i, evo) => api.plaene() > nummer(i, evo);
+  const wert = (i, l = m().lv[i]) => (m().evo === 1 && !hatPlan(i) ? 0 : BAUTEILE[i][2] * ((m().evo - 1) * 11 + l));
   // Eine Evo kostet ×9,31 der vorigen, so stark wächst auch das Geld je Zeitalter (js/geld.js). Keine feste Sperre (FRAGE-103 B).
   const kosten = (l) => GRUND * Math.pow(1.25, (((m().evo - 1) * 12 + l - 1) * 10) / 12) * (1 - Math.min(0.6, api.rabatt()));
   // Einzelschritte [Bauteil, Level], billigster zuerst. teil null = alle Bauteile.
   const plan = (teil, menge) => {
     const s = [];
     m().lv.forEach((l, i) => {
-      if (teil !== null && teil !== i) return;
+      if ((teil !== null && teil !== i) || !hatPlan(i)) return;
       for (let k = l; k < Math.min(12, l + menge); k++) s.push([i, k]);
     });
     return s.sort((a, b) => a[1] - b[1]);
@@ -56,15 +59,8 @@ export function bauteilSystem(api) {
   return {
     evo: () => m().evo,
     fertig: () => m().evo >= 12 && m().lv.every((l) => l >= 12),
-    // Mech-Teil: ein zufälliges Bauteil unter Level 12 steigt gratis um 1. Gibt seine Nummer zurück, -1 = alles fertig.
-    gratis(zufall = Math.random) {
-      const offen = m().lv.flatMap((l, i) => (l < 12 ? [i] : []));
-      if (!offen.length) return -1;
-      const i = offen[Math.floor(zufall() * offen.length)];
-      m().lv[i] += 1;
-      evoPruefen();
-      return i;
-    },
+    nummer,
+    hatPlan,
     level: (i) => m().lv[i],
     summe: () => m().lv.reduce((a, b) => a + b, 0),
     wert, // in Prozent
@@ -74,7 +70,7 @@ export function bauteilSystem(api) {
     kosten,
     plan,
     preis: (p) => p.reduce((s, x) => s + kosten(x[1]), 0),
-    baubar: () => m().lv.filter((l) => l < 12 && api.guthaben() >= kosten(l)).length,
+    baubar: () => m().lv.filter((l, i) => l < 12 && hatPlan(i) && api.guthaben() >= kosten(l)).length,
     // Baut, solange das Geld reicht. Gibt { gebaut, evo } zurück; evo = neue Evo oder 0.
     bauen(teil, menge) {
       let gebaut = 0;

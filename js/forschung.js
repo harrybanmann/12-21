@@ -1,4 +1,4 @@
-import { reiseExp } from "./perma.js?v=137";
+import { reiseExp } from "./perma.js?v=138";
 
 // Tech-Baum aus dem Artefakt (TASK-039, FRAGE-133/134): 12 Zeitalter × 12 Knoten × 12 Stufen, jede Stufe kostet 1 Punkt.
 // Der alte Baum (tech.js) bleibt im Spielstand; seine Stufen wirken weiter, neue Forschung gibt es nur hier.
@@ -13,7 +13,7 @@ export const KNOTEN = [
   { name: "Feuerrate", prozent: 1, text: "Feuerrate", x: 287, y: 338, vor: [0], wirkt: { feuerrate: 0.01 } },
   { name: "Geld", prozent: 2, text: "Geld", x: 66, y: 241, vor: [1], wirkt: { beute: 0.02, produktion: 0.02 } },
   { name: "Beute", prozent: 1, text: "Glück bei Beute", x: 66, y: 144, vor: [3], wirkt: { beuteGlueck: 0.01 } },
-  { name: "Dungeons", prozent: 1, text: "Chance auf 1 Mech-Teil mehr", x: 202, y: 144, vor: [6], wirkt: { setSelten: 0.01 } },
+  { name: "Dungeons", prozent: 1, text: "Chance auf 1 Bauplan mehr", x: 202, y: 144, vor: [6], wirkt: { setSelten: 0.01 } },
   { name: "Krit", prozent: 1, text: "kritische Treffer", x: 202, y: 241, vor: [1, 2], wirkt: { kritFaktor: 0.01 } },
   { name: "Offline", prozent: 2, text: "Offline-Zeit", x: 66, y: 48, vor: [4], wirkt: { offlineFaktor: 0.02 } },
   { name: "Bunker", prozent: 2, text: "Bunker-Schutz", x: 339, y: 144, vor: [10], wirkt: {}, ohne: "Kommt mit dem Bunker" },
@@ -47,11 +47,16 @@ export const tagNummer = (ms) => Math.floor((ms - new Date(ms).getTimezoneOffset
 export function forschungSystem(api) {
   const f = () => api.stand();
   const stufe = (z, k) => f().stufen[z][k];
-  const sichtbar = (z, k) => stufe(z, k) > 0 || !KNOTEN[k].vor.length || KNOTEN[k].vor.some((v) => stufe(z, v) > 0);
-  const kaufbar = (z, k, wunsch) => (z < f().za && !KNOTEN[k].ohne && sichtbar(z, k) ? Math.min(wunsch, MAX - stufe(z, k), f().punkte) : 0);
+  // Der Bauplan schaltet frei, Punkte leveln (FRAGE-152). Gezeigt wird auch, was als Nächstes gesucht wird.
+  const erreichbar = (z, k) => stufe(z, k) > 0 || !KNOTEN[k].vor.length || KNOTEN[k].vor.some((v) => stufe(z, v) > 0);
+  const hatPlan = (z, k) => api.hatPlan(z, k);
+  const sichtbar = (z, k) => erreichbar(z, k) || hatPlan(z, k) || KNOTEN[k].vor.some((v) => hatPlan(z, v));
+  const kaufbar = (z, k, wunsch) => (z < f().za && !KNOTEN[k].ohne && hatPlan(z, k) && erreichbar(z, k) ? Math.min(wunsch, MAX - stufe(z, k), f().punkte) : 0);
   return {
     stufe,
     sichtbar,
+    erreichbar,
+    hatPlan,
     kaufbar,
     punkte: () => f().punkte,
     moeglich: () => f().stufen.some((zeile, z) => zeile.some((_, k) => kaufbar(z, k, 1) > 0)),

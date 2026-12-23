@@ -246,3 +246,4 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #tbaum{height:100%;min-height:430px}#tlinien{height:100%}#tlinien path{vector-effect:non-scaling-stroke}
 .kampf #herausfordern{position:absolute;left:50%;top:75px;transform:translateX(-50%);min-height:44px;padding:0 18px;background:linear-gradient(#ff7b6b,#c62828);color:#fff;border:1px solid #7a2a2a;border-radius:9px;box-shadow:var(--kante);font-weight:700;font-size:15px}.kampf #herausfordern[hidden]{display:none}
 .kampf #wutleiste{margin-top:3px;height:5px}.kampf #wutleiste i{background:linear-gradient(#ffd54a,#ff8f00)}
+.pl.ohne i{filter:grayscale(1) brightness(.45)}.pl.ohne b{color:var(--mu)}#karte>div,#tkarte>div{min-width:0}#karte #kinfo,#tkarte #tinfo{white-space:normal;line-height:1.15;display:inline-block}

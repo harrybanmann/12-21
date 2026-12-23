@@ -8,7 +8,7 @@ assert.equal(pruefen(alt), null);
 assert.deepEqual(alt.gemeinsam.mech, neuerMech());
 assert.deepEqual(mechPruefen({ evo: 99, lv: [0, 13, "x"] }).lv.slice(0, 3), [1, 12, 1]);
 let geld = 1000;
-const m = neuerMech(), b = bauteilSystem({ stand: () => m, guthaben: () => geld, bezahlen: (n) => (geld >= n ? ((geld -= n), true) : false), rabatt: () => 0 });
+const m = neuerMech(), b = bauteilSystem({ stand: () => m, guthaben: () => geld, bezahlen: (n) => (geld >= n ? ((geld -= n), true) : false), rabatt: () => 0, plaene: () => 144 });
 assert.deepEqual(b.bauen(0, 12), { gebaut: 1, evo: 0 });
 assert.equal(b.level(0), 2);
 geld = 1e6;

@@ -10,7 +10,7 @@
     { "id": "zm-sanduhr", "aus": true, "name": "Sanduhr", "wirkung": "offlineBeute", "text": "Offline-Beute" },
     { "id": "zm-kristall", "name": "Kristall", "wirkung": "fpunkte", "text": "Fähigkeitspunkte", "kurz": "Fähigkeiten" },
     { "id": "zm-kondensator", "name": "Kondensator", "wirkung": "energieTempo", "text": "Energie" },
-    { "id": "zm-antenne", "name": "Antenne", "wirkung": "mechTeile", "text": "Mech-Teile" },
+    { "id": "zm-antenne", "name": "Antenne", "wirkung": "bauplaene", "text": "Baupläne" },
     { "id": "zm-reaktor", "name": "Reaktor", "wirkung": "teileDrop", "text": "Teile-Drops" },
     { "id": "zm-steuerpult", "name": "Steuerpult", "wirkung": "rabatt", "text": "Rabatt auf Upgrades", "kurz": "Rabatt" }
   ],

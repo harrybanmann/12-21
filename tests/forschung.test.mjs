@@ -12,7 +12,7 @@ assert.equal(pruefen(alt), null);
 assert.deepEqual(alt.gemeinsam.tech, vorher);
 assert.deepEqual(alt.gemeinsam.forschung, neueForschung());
 
-const fo = forschungSystem({ stand: () => alt.gemeinsam.forschung });
+const fo = forschungSystem({ stand: () => alt.gemeinsam.forschung, hatPlan: () => true });
 const mittag = new Date(2026, 11, 22, 12).getTime(), tag = 86400000;
 assert.equal(fo.schritt(mittag, 3), 2);
 assert.equal(fo.schritt(mittag + 3600e3, 1), 0);
@@ -40,10 +40,10 @@ assert.deepEqual(forschungPruefen({ punkte: -3, za: 99, stufen: [[50, "x"]] }).s
 const bunker = KNOTEN.findIndex((k) => k.ohne), zeile = Array(12).fill(12);
 const zurueck = forschungPruefen({ punkte: 1, za: 1, stufen: [zeile] });
 assert.deepEqual([zurueck.punkte, zurueck.stufen[0][bunker], forschungPruefen(zurueck).punkte], [13, 0, 13]);
-assert.equal(forschungSystem({ stand: () => zurueck }).kaufbar(0, bunker, 1), 0);
+assert.equal(forschungSystem({ stand: () => zurueck, hatPlan: () => true }).kaufbar(0, bunker, 1), 0);
 
 // FRAGE-148: 1 Punkt je 10 Level, 5 je Boss, jede Marke nur einmal je Durchlauf.
-const lauf = { ...neueForschung() }, fl = forschungSystem({ stand: () => lauf });
+const lauf = { ...neueForschung() }, fl = forschungSystem({ stand: () => lauf, hatPlan: () => true });
 assert.equal(fl.fortschritt(1, 9), 0);
 assert.equal(fl.fortschritt(1, 10), 1);
 assert.equal(fl.fortschritt(1, 10), 0);

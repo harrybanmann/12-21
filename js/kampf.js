@@ -256,7 +256,9 @@ export function kampfSystem(api) {
     }
     k().raten = r;
     const vorher = k().stufe;
-    if (vorher < w().maxStufe) {
+    if (k().halten) {
+      // Farmen: dieses Level wird wiederholt, bis man es abschaltet.
+    } else if (vorher < w().maxStufe) {
       const n = sprung(vorher);
       k().stufe += 1 + n;
       if (n > 0) {
@@ -275,6 +277,7 @@ export function kampfSystem(api) {
   function bossZurueck() {
     k().stufe = w().maxStufe;
     k().bossWartet = true;
+    k().halten = false;
   }
 
   // Fehlerliste SPR-008 (Harry 3.12.2026): Der Held stirbt sichtbar. Kurze Pause, dann geht es weiter.
@@ -301,6 +304,7 @@ export function kampfSystem(api) {
     } else {
       // Q44: zurück zum letzten 10er-Level. Fiel dort kein einziger Gegner, noch 10 tiefer, sonst gäbe es nie wieder Geld.
       const s = k().stufe, fest = s % 10 === 0 && lebende().length === gegner.length;
+      k().weit = Math.max(k().weit || 1, s);
       k().stufe = Math.max(1, Math.floor(s / 10) * 10 - (fest ? 10 : 0));
     }
     welleStellen("voll");
@@ -310,7 +314,12 @@ export function kampfSystem(api) {
     if (!effekte.some((e) => e.art === "heldTod")) effekte.push({ art: "heldTod" });
   }
 
-  const naechster = () => lebende().reduce((a, g) => (!a || g.x < a.x ? g : a), null);
+  // Harry 23.12.2026: immer ein Gegner nach dem anderen. Das Ziel bleibt, bis es besiegt ist, auch wenn es zurückgestoßen wird.
+  let festesZiel = null;
+  const naechster = () => {
+    if (!festesZiel || festesZiel.leben <= 0 || !gegner.includes(festesZiel)) festesZiel = lebende().reduce((a, g) => (!a || g.x < a.x ? g : a), null);
+    return festesZiel;
+  };
   const merken = (e) => {
     if (effekte.length < 40) effekte.push(e);
   };
@@ -329,7 +338,7 @@ export function kampfSystem(api) {
     const rest = menge - vorher;
     const ek = (api.einstellungen && api.einstellungen().kampf) || {};
     if (rest > 0 && ek.ueberschuss && !bossKampf && !ziel.boss) {
-      const weiter = lebende().sort((a, b) => a.x - b.x)[0];
+      const weiter = naechster();
       if (weiter) return vorher + treffen(rest, wie ? "mitSchlag" : "", weiter, "ueberschuss");
     }
     return Math.min(vorher, menge);
@@ -366,7 +375,7 @@ export function kampfSystem(api) {
       if (rest.length) gemacht += treffen(api.schaden() * faktor * 0.5 * kf, "mitSchlag", rest[Math.floor(Math.random() * rest.length)], "abpraller");
     }
     if (w.mehrfach > 0 && Math.random() < w.mehrfach) {
-      const z2 = andere()[0] || naechster();
+      const z2 = naechster(); // kein Flächenschaden: auch die Zusatz-Schüsse gehen auf dasselbe Ziel
       if (z2) gemacht += treffen(api.schaden() * faktor * kf, "mitSchlag", z2, "mehrfach");
     }
     // Passiver Flächenschaden: alle anderen Gegner bekommen einen Teil des Schadens, egal ob nah oder fern.
@@ -597,6 +606,16 @@ export function kampfSystem(api) {
       }
     },
     bossStarten,
+    // Farmen (Harry 23.12.2026): höchstes erreichtes Level dieses Zeitalters und freie Wahl darunter.
+    weit: () => (k().bossWartet ? w().maxStufe : Math.max(k().weit || 1, Math.min(w().maxStufe, k().stufe))),
+    levelWaehlen(n) {
+      if (bossKampf || kosmos) return false;
+      k().weit = this.weit();
+      k().stufe = Math.min(k().weit, Math.max(1, Math.round(n)));
+      k().welle = 1;
+      this.neuStarten();
+      return true;
+    },
     neuStarten() {
       effekte = [];
       aussetzen = 0;
@@ -628,6 +647,7 @@ export function kampfSystem(api) {
       const max = api.maxLeben();
       return {
         gegner,
+        ziel: naechster(),
         effekte: nurLesen ? [] : effekte.splice(0),
         boss: bossKampf,
         kosmos: kosmos ? { welle: ks().welle, beste: ks().beste || 0, mult: kosmosMult(ks().welle), art: kosmosArt(ks().welle), lebend: lebende().length, gesamt: gegner.length } : null,

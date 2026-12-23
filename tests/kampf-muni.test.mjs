@@ -5,7 +5,7 @@ import { kampfSystem } from "../js/kampf.js";
 import { MUNITION } from "../js/bauteile.js";
 const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url)));
 const einst = json("einstellungen"), gegner = json("gegner");
-assert.ok(einst.kampf.ueberschuss);
+einst.kampf.ueberschuss = true; // im Spiel seit V136 aus, die Regel selbst bleibt geprüft
 for (const [i, muni] of MUNITION.entries()) {
   const siege = new Map();
   let schritte = 0;

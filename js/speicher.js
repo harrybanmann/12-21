@@ -1,7 +1,7 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=135";
-import { reiseExp } from "./perma.js?v=135";
-import { loginPruefen } from "./login.js?v=135";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=135";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=136";
+import { reiseExp } from "./perma.js?v=136";
+import { loginPruefen } from "./login.js?v=136";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=136";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -85,6 +85,8 @@ export function pruefen(stand) {
       stufe: Math.max(1, Math.floor(Number(k.stufe)) || 1),
       welle: 1,
       bossWartet: !!k.bossWartet,
+      weit: Math.min(99, Math.max(1, Math.floor(Number(k.weit)) || 1, Math.floor(Number(k.stufe)) || 1)),
+      halten: !!k.halten,
     });
     seite.kampf = kampfPruefen(seite.kampf || {});
     // Zeitalter-Auswahl (V135): Kampf-Stand der anderen Zeitalter dieses Durchlaufs.

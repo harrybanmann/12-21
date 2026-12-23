@@ -1,23 +1,23 @@
-import { zahl, btc, dauer } from "./format.js?v=135";
-import * as speicher from "./speicher.js?v=135";
-import { kampfSystem } from "./kampf.js?v=135";
-import { tierSystem } from "./tiere.js?v=135";
-import { dungeonSystem } from "./dungeons.js?v=135";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=135";
-import { loginTag } from "./login.js?v=135";
-import { techSystem } from "./tech.js?v=135";
-import { forschungSystem, tagNummer } from "./forschung.js?v=135";
-import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=135";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=135";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=135";
-import { teileSystem } from "./teile.js?v=135";
-import * as grafik from "./grafik.js?v=135";
-import { haushaltSystem } from "./haushalt.js?v=135";
-import { farmSystem } from "./farm.js?v=135";
-import { reittierSystem } from "./reittiere.js?v=135";
-import { permaSystem } from "./perma.js?v=135";
-import { G } from "./gemini.js?v=135";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=135";
+import { zahl, btc, dauer } from "./format.js?v=136";
+import * as speicher from "./speicher.js?v=136";
+import { kampfSystem } from "./kampf.js?v=136";
+import { tierSystem } from "./tiere.js?v=136";
+import { dungeonSystem } from "./dungeons.js?v=136";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=136";
+import { loginTag } from "./login.js?v=136";
+import { techSystem } from "./tech.js?v=136";
+import { forschungSystem, tagNummer } from "./forschung.js?v=136";
+import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=136";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=136";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=136";
+import { teileSystem } from "./teile.js?v=136";
+import * as grafik from "./grafik.js?v=136";
+import { haushaltSystem } from "./haushalt.js?v=136";
+import { farmSystem } from "./farm.js?v=136";
+import { reittierSystem } from "./reittiere.js?v=136";
+import { permaSystem } from "./perma.js?v=136";
+import { G } from "./gemini.js?v=136";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=136";
 
 const $ = (id) => document.getElementById(id);
 
@@ -980,6 +980,35 @@ function zeitalterGehen(z) {
   kurzMeldung("Du kämpfst jetzt in Zeitalter " + z.nummer + ": " + z.name);
 }
 
+// Farmen (Harry 23.12.2026): ein erreichtes Level wählen und dort bleiben.
+function levelWahl() {
+  const box = el("div", "level-wahl"), k = seite().kampf, weit = kampf.weit();
+  const gehen = (n) => {
+    fortschrittZaehlen();
+    if (!kampf.levelWaehlen(n)) return kurzMeldung(kampf.istBoss() ? "Erst den Boss-Kampf beenden." : "Im Endlos-Turm gibt es keine Level-Auswahl.");
+    sichern();
+    infoZeichnen();
+  };
+  const knopf = (text, name, n) => {
+    const b = el("button", "", text);
+    b.type = "button";
+    b.setAttribute("aria-label", name);
+    b.disabled = n < 1 ? k.stufe <= 1 : k.stufe >= weit;
+    b.addEventListener("click", () => gehen(Math.max(1, k.stufe + n)));
+    return b;
+  };
+  const halten = el("button", "halten" + (k.halten ? " an" : ""), k.halten ? "Bleibt hier" : "Hier bleiben");
+  halten.type = "button";
+  halten.setAttribute("aria-pressed", String(!!k.halten));
+  halten.addEventListener("click", () => {
+    k.halten = !k.halten;
+    sichern();
+    infoZeichnen();
+  });
+  box.append(knopf("−10", "10 Level zurück", -10), knopf("−1", "1 Level zurück", -1), el("b", "", "Level " + k.stufe), knopf("+1", "1 Level vor", 1), knopf("+10", "10 Level vor", 10), halten);
+  return box;
+}
+
 function zeitalterInfo() {
   infoZeigen(() => {
     const fehlt = aufstiegFehlt();
@@ -997,6 +1026,7 @@ function zeitalterInfo() {
         fehlt === null ? "" : fehlt.length ? "Für den Boss fehlt noch:" : "Der Boss wartet. Tippe im Kampf auf „Boss herausfordern“.",
         fehlt && fehlt.length ? marken(fehlt.map((x) => [x])) : "",
         naechstes ? "Als Nächstes: " + f[naechstes].name + (naechstes === "dungeons" ? " nach der ersten Zeitreise" : f[naechstes].zeitalter ? " ab Zeitalter " + f[naechstes].zeitalter : " ab Level " + f[naechstes].level) + "." : "",
+        levelWahl(),
         zeitalterKarten(),
       ],
     };
@@ -1534,6 +1564,7 @@ function kampfEreignis(name, gegner) {
   if (name === "sieg") {
     mechBeute(gegner); // ein Boss meldet erst „sieg“, dann „bossSieg“: nur einmal würfeln
     weltBeute(gegner);
+    waehrungZeigen(gegner);
     if (gegner.boss && frei("tiere") && Math.random() < tech.wert("bossEi")) {
       const extra = tiere.eiGeben(2.5, 0);
     }
@@ -1594,12 +1625,17 @@ function eiZeigen(gegner, farbe) {
   beuteZeigen(gegner, grafik.eiBild(farbe));
 }
 
+// Die Währung des Zeitalters fällt sichtbar, ohne Text (Harry 23.12.2026). Höchstens 3 zugleich, damit Platz für andere Beute bleibt.
+function waehrungZeigen(gegner) {
+  if ($("arena").querySelectorAll(".ei-beute.geld").length < 3) beuteZeigen(gegner, grafik.waehrungBild(zeitalter()), {}, "geld");
+}
+
 // Etwas fällt sichtbar beim besiegten Gegner auf den Weg (Ei, Punkte, Schlüssel) und hüpft dann weg.
-function beuteZeigen(gegner, bild, stil = {}) {
+function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
   if (document.hidden) return;
   const arena = $("arena");
-  if (arena.querySelectorAll(".ei-beute").length >= 5) return;
-  const ei = el("div", "ei-beute");
+  if (!klasse && arena.querySelectorAll(".ei-beute:not(.geld)").length >= 5) return;
+  const ei = el("div", ("ei-beute " + klasse).trim());
   ei.style.backgroundImage = bild;
   Object.assign(ei.style, stil);
   ei.style.left = 27 + Math.min(1.1, Math.max(0, gegner.x)) * 62 + "%";

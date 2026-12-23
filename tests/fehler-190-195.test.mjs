@@ -64,7 +64,7 @@ function kampf({ schaden, za = "steinzeit", tempo = 0, fae }) {
 {
   // Fähigkeiten laden über kurze Wellen hinweg auf (vorher setzte jede Welle die Abklingzeit zurück).
   const s = speicher.neueSeite("steinzeit");
-  const fae = faehigkeitenSystem({ daten: () => json("faehigkeiten"), seite: () => s, seltenheiten: () => json("waffen").seltenheiten, zeitalterNummer: () => 1, level: () => 99, seitenName: () => "gut", grundSchaden: () => 1e20 });
+  const fae = faehigkeitenSystem({ daten: () => json("faehigkeiten"), seite: () => s, seltenheiten: () => json("waffen").seltenheiten, zeitalterNummer: () => 1, level: () => 99, angriffPlaetze: () => 5, bezahlen: () => true, seitenName: () => "gut", grundSchaden: () => 1e20 });
   const { k, e } = kampf({ schaden: 1e20, tempo: 9, fae });
   let zauber = 0;
   for (let i = 0; i < 400; i++) k.schritt(0.1), (zauber += k.zustand().effekte.filter((x) => x.art === "zauber").length);
@@ -136,7 +136,7 @@ for (const offen of [false, true]) {
 
 // ---------- 195: rote Zahl nur, wenn etwas erforschbar ist ----------
 {
-  const st = { ...neueForschung(), punkte: 3 }, fo = forschungSystem({ stand: () => st, hatPlan: () => true });
+  const st = neueForschung(), fo = forschungSystem({ stand: () => st, hatPlan: () => true, kosten: () => 1, guthaben: () => 3, bezahlen: () => true });
   assert.ok(fo.moeglich());
   st.stufen[0].fill(12);
   st.stufen[0][8] = 0; // Bunker ist gesperrt

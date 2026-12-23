@@ -1,27 +1,27 @@
-import { zahl, btc, dauer } from "./format.js?v=147";
-import * as speicher from "./speicher.js?v=147";
-import { kampfSystem } from "./kampf.js?v=147";
-import { tierSystem } from "./tiere.js?v=147";
-import { dungeonSystem } from "./dungeons.js?v=147";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=147";
-import { loginTag } from "./login.js?v=147";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=147";
-import { techSystem } from "./tech.js?v=147";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=147";
-import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=147";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=147";
-import { tonSystem, tonWerte } from "./ton.js?v=147";
-import { mechLevel } from "./statistik.js?v=147";
-import { bauplanSystem } from "./bauplaene.js?v=147";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=147";
-import { teileSystem } from "./teile.js?v=147";
-import * as grafik from "./grafik.js?v=147";
-import { haushaltSystem } from "./haushalt.js?v=147";
-import { farmSystem } from "./farm.js?v=147";
-import { reittierSystem } from "./reittiere.js?v=147";
-import { permaSystem } from "./perma.js?v=147";
-import { G } from "./gemini.js?v=147";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=147";
+import { zahl, btc, dauer } from "./format.js?v=148";
+import * as speicher from "./speicher.js?v=148";
+import { kampfSystem } from "./kampf.js?v=148";
+import { tierSystem } from "./tiere.js?v=148";
+import { dungeonSystem } from "./dungeons.js?v=148";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=148";
+import { loginTag } from "./login.js?v=148";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=148";
+import { techSystem } from "./tech.js?v=148";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=148";
+import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=148";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=148";
+import { tonSystem, tonWerte } from "./ton.js?v=148";
+import { mechLevel } from "./statistik.js?v=148";
+import { bauplanSystem } from "./bauplaene.js?v=148";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=148";
+import { teileSystem } from "./teile.js?v=148";
+import * as grafik from "./grafik.js?v=148";
+import { haushaltSystem } from "./haushalt.js?v=148";
+import { farmSystem } from "./farm.js?v=148";
+import { reittierSystem } from "./reittiere.js?v=148";
+import { permaSystem } from "./perma.js?v=148";
+import { G } from "./gemini.js?v=148";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=148";
 
 const $ = (id) => document.getElementById(id);
 
@@ -264,7 +264,7 @@ function kernwerte() {
     ["Krit-Chance", prozent(w.krit)],
     ["Krit-Schaden", "×" + zahl2(2 + w.kritSchaden)],
     ["Leben / Rüstung", zahl(maxLeben()) + " / " + prozent(bauteile.anteil(3))],
-    ["Beute-Bonus", "+" + prozent((1 + tech.wert("beute") + summe("beute")) * perma.ertrag() - 1)],
+    ["Beute-Bonus", "+" + prozent(beuteBonus() * perma.ertrag() - 1)],
   ];
 }
 const zahl2 = (x) => x.toFixed(2).replace(".", ",");
@@ -285,6 +285,25 @@ function gutschreiben(menge) {
   const s = seite();
   s.waehrungen[waehrung().id] = guthaben() + menge;
   s.gesamtVerdient += menge;
+}
+
+const beuteBonus = () => 1 + tech.wert("beute") + summe("beute");
+// Geld je Sekunde für Offline-Zeit, Belohnungen und doppelte Baupläne: bestes gemessenes Kampf-Tempo mit demselben Beute-Bonus wie aktiv (V148).
+const einkommen = () => proSekunde() + Math.max(seite().kampf.rate, seite().bestTempo) * beuteBonus();
+// Über etwa 1 Minute geglättet, damit eine einzelne schnelle Welle nicht zählt.
+function tempoMerken(sekunden) {
+  const s = seite();
+  s.bestTempo += Math.max(0, s.kampf.rate - s.bestTempo) * Math.min(1, sekunden / 60);
+}
+// Stände vor V148: ★ (je 0,3 Sekunden Einkommen) und Forschungspunkte (je 5) werden einmal zu Geld. Danach stehen beide auf 0.
+function punkteUmrechnen() {
+  const s = seite(), f = stand.gemeinsam.forschung, sekunden = s.faehigkeiten.punkte * 0.3 + f.punkte * 5;
+  if (testModus || !sekunden) return 0;
+  const tempo = Math.max(s.kampf.rate, ...Object.values(s.zaKampf || {}).map((k) => (k && k.rate) || 0));
+  const menge = (tempo || 120 * geldFaktor(hoechstes()) * perma.ertrag()) * beuteBonus() * sekunden;
+  s.waehrungen[waehrung().id] = guthaben() + menge;
+  s.faehigkeiten.punkte = f.punkte = 0;
+  return menge;
 }
 
 function bezahlen(preis) {
@@ -326,7 +345,7 @@ function tick() {
     // Spiel war zu oder im Hintergrund: Formel statt Einzel-Schritte, mit Obergrenze.
     const gezaehlt = Math.min(sekunden, offlineMaxStunden() * 3600);
     const extra = eventSekunden(vorher, vorher + gezaehlt * 1000); // 12:21-Event zählt auch in der Pause doppelt
-    const menge = (proSekunde() + seite().kampf.rate) * (gezaehlt + extra) * offlineAnteil();
+    const menge = einkommen() * (gezaehlt + extra) * offlineAnteil();
     gutschreiben(menge);
     const beute = offlineBeute(gezaehlt, extra);
     statZaehlen("gegner", beute.siege);
@@ -337,7 +356,7 @@ function tick() {
     gutschreiben(proSekunde() * sekunden * eventMal());
     tagZaehlen("minuten", sekunden / 60);
     drohneSchritt(sekunden);
-    sterneBestes(sekunden);
+    tempoMerken(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
     let rest = sekunden * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
     do {
@@ -364,13 +383,8 @@ function tick() {
     sichern();
   }
   mechPlaeneHolen();
-  const neuePunkte = forschung.schritt(jetzt, zeitalter().nummer) + fortschrittZaehlen();
-  if (neuePunkte) {
-    leisteZeichnen();
-    if (frei("tech")) kurzMeldung("+" + neuePunkte + (neuePunkte === 1 ? " Forschungspunkt" : " Forschungspunkte"));
-    if (!$("tech-fenster").hidden) techZeichnen();
-    sichern();
-  }
+  forschung.schritt(zeitalter().nummer);
+  fortschrittZaehlen();
   for (const tier of frei("tiere") ? tiere.schritt(jetzt) : []) {
     kurzMeldung((tier.reittier ? "Neues Reittier: " : "Geschlüpft: ") + tier.seltenheit.name + " – " + tier.name);
     if (tier.reittier) reittierAnzeigen();
@@ -459,6 +473,7 @@ function anzeigeAktualisieren() {
   kampfZeichnen();
   abzeichenZeichnen();
   if (!$("mech-fenster").hidden) mechZeichnen();
+  if (!$("tech-fenster").hidden) techZeichnen();
   zieleKnopfZeichnen();
   if (!$("tiere-fenster").hidden) brutZeichnen();
 }
@@ -942,7 +957,7 @@ function abzeichenZeichnen() {
   const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.mergbar(t.id)).length;
   const n = {
     held: bauteile.baubar(),
-    fortschritt: frei("tech") && forschung.moeglich() ? forschung.punkte() : 0,
+    fortschritt: frei("tech") ? forschung.moeglich() : 0,
     geld: (frei("firma") && !haushalt.firmaVoll() && guthaben() >= haushalt.firmaKosten() ? 1 : 0) + (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
   };
@@ -1239,6 +1254,7 @@ function dungeonStreifen(text, nochmal) {
   if (!da) streifenZeit = setTimeout(() => ($("beute-streifen").hidden = true), 6000);
 }
 function dungeonLauf(art, zId) {
+  if (bauplaene.dungeonVoll(tagNummer(Date.now()))) return kurzMeldung("Für heute ist die Beute leer. Morgen gibt es neue, der Schlüssel bleibt dir.");
   dungeonErgebnis(dungeons[art](zId), () => dungeonLauf(art, zId));
 }
 function dungeonErgebnis(r, nochmal) {
@@ -1248,13 +1264,9 @@ function dungeonErgebnis(r, nochmal) {
       tagZaehlen("dungeon", 1);
       statZaehlen("dungeons", 1);
       ton.spielen("fund");
-      // Jeder Dungeon-Sieg bringt 1 Forschungspunkt (Balancing-Blatt); alte „Tech-Punkte“-Boni sind die Chance auf weitere.
-      const plus = tech.wert("techpunkte");
-      const punkte = 1 + Math.floor(plus) + (Math.random() < plus % 1 ? 1 : 0);
-      forschung.geben(punkte);
       const namen = planText(planFund(bauplaene.dungeon(r.teile, tagNummer(Date.now()))));
       dungeonStreifen(
-        (r.auto ? "Auto Stufe " : "Sieg in Stufe ") + r.stufe + ": " + namen + (punkte ? ", +" + punkte + " Forschungspunkt" + (punkte > 1 ? "e" : "") : ""),
+        (r.auto ? "Auto Stufe " : "Sieg in Stufe ") + r.stufe + ": " + namen,
         nochmal,
       );
     }
@@ -1304,7 +1316,7 @@ function dungeonInfo(s) {
       bild: G("dungeon-eingaenge/ausruestung"), // Gemini-Eingang (3.12.2026)
       farbe: s.farbe,
       zeilen: [
-        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt einen Zufalls-Bauplan (höchstens " + daten.einstellungen.bauplaene.dungeonJeTag + " am Tag, danach ★) und 1 Forschungspunkt.",
+        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt einen Zufalls-Bauplan (höchstens " + daten.einstellungen.bauplaene.dungeonJeTag + " am Tag, danach Geld).",
         marken([["Stufe " + st], ["🗝 " + k]]),
       ],
       knoepfe: [
@@ -1324,8 +1336,7 @@ function faehigkeitGeaendert() {
 }
 
 function faehigkeitenZeichnen() {
-  $("punkte-text").textContent = "★ " + zahl(seite().faehigkeiten.punkte);
-  const alle = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i)), ab = faehigkeiten.plaetzeAbLevel();
+  const alle = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i)), ab = [0, ...faehigkeiten.plaetzeAngriff()];
   const kachel = (w, marke, gewaehlt) =>
     bildKachel({
       rund: !w.passiv && !marke, // in der Liste eckig, sonst schneidet der Kreis den Namen ab
@@ -1337,12 +1348,12 @@ function faehigkeitenZeichnen() {
       lv: !w.gefunden || w.wartet ? "gesucht" : "Lv. " + w.level,
       marke,
       leer: !w.gefunden,
-      punkt: w.gefunden && !w.wartet && w.level < 12 && seite().faehigkeiten.punkte >= faehigkeiten.levelKosten(w.nr),
+      punkt: w.gefunden && !w.wartet && w.level < 12 && guthaben() >= faehigkeiten.levelKosten(w.nr),
       klick: () => faehigkeitInfo(w.nr),
     });
   for (const [id, passiv] of [["raketen", false], ["passive", true]]) {
     const an = alle.filter((w) => w.passiv === passiv && w.angelegt);
-    $(id + "-plaetze").replaceChildren(...ab.map((level, i) => (an[i] ? kachel(an[i], "") : bildKachel({ rund: !passiv, leer: true, marke: i < faehigkeiten.plaetze() ? "frei" : "Lv. " + level }))));
+    $(id + "-plaetze").replaceChildren(...ab.map((za, i) => (an[i] ? kachel(an[i], "") : bildKachel({ rund: !passiv, leer: true, marke: i < faehigkeiten.plaetze() ? "frei" : "Angriff " + za }))));
     $(id + "-liste").replaceChildren(...alle.filter((w) => w.passiv === passiv).map((w) => kachel(w, w.name, w.angelegt)));
   }
   faehigkeitLeisteZeichnen();
@@ -1350,7 +1361,7 @@ function faehigkeitenZeichnen() {
 
 function faehigkeitInfo(i) {
   infoZeigen(() => {
-    const w = faehigkeiten.werte(i), punkte = seite().faehigkeiten.punkte;
+    const w = faehigkeiten.werte(i), geld = guthaben();
     const tun = (aktion) => () => {
       aktion();
       faehigkeitGeaendert();
@@ -1371,8 +1382,8 @@ function faehigkeitInfo(i) {
       knoepfe: w.gefunden
         ? [
             w.angelegt ? { text: "Ablegen", rot: true, aktion: tun(() => faehigkeiten.ablegen(i)) } : { text: "Anlegen", aktion: tun(() => faehigkeiten.ausruesten(i)) },
-            w.level < 12 ? { text: "Level +1 · ★ " + zahl(kosten), aus: punkte < kosten, aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
-            w.level < 11 ? { text: "Bis Level 12 · ★ " + zahl(kosten * (12 - w.level)), aus: punkte < kosten, aktion: tun(() => faehigkeiten.levelKaufen(i, 12)) } : null,
+            w.level < 12 ? { text: "Level +1 · " + zahl(kosten), aus: geld < kosten, aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
+            w.level < 11 ? { text: "Bis Level 12 · " + zahl(kosten * (12 - w.level)), aus: geld < kosten, aktion: tun(() => faehigkeiten.levelKaufen(i, 12)) } : null,
           ].filter(Boolean)
         : [],
     };
@@ -1535,19 +1546,15 @@ function zieleKnopfZeichnen() {
 
 // ---------- Kampf: Boss und Aufstieg ----------
 
-// Beute in der freien Welt (Harry 16.11.2026): Fähigkeitspunkte, Tech-Punkte (seltener) und Dungeon-Schlüssel.
+// Beute in der freien Welt (Harry 16.11.2026): Dungeon-Schlüssel, Teile und Baupläne.
 function weltBeute(gegner) {
   const b = daten.einstellungen.beute;
   const typ = gegner.boss || gegner.zwischen ? "boss" : gegner.typ; // Zwischen-Boss gibt Boss-Beute
   // Je weiter man in den Kampfstufen ist, desto öfter fällt etwas (Harry 17.11.2026).
   const stufenBonus = 1 + ((b.stufenBonus && b.stufenBonus.jeStufe) || 0) * (seite().kampf.stufe - 1);
   const mal = (gegner.einheiten || 1) * eventMal(); // V134: ein Gegner zählt so viel wie früher mehrere, wie bei der Offline-Beute
-  const wurf = (art, plus) => Math.random() < mal * (b[art].chance[typ] || 0) * (1 + plus) * stufenBonus * (art === "fpunkte" ? perma.ertrag() : 1);
+  const wurf = (art, plus) => Math.random() < mal * (b[art].chance[typ] || 0) * (1 + plus) * stufenBonus;
   const menge = (art) => (b[art].menge && b[art].menge[typ]) || 1;
-  if (frei("faehigkeiten") && wurf("fpunkte", tech.wert("fpunkte") + reittierBonus("fpunkte"))) {
-    seite().faehigkeiten.punkte += menge("fpunkte");
-    beuteZeigen(gegner, grafik.symbolBild("stern"));
-  }
   if (frei("dungeons") && wurf("schluessel", tech.wert("tickets") + reittierBonus("schluessel"))) {
     dungeons.schluesselGeben(menge("schluessel"));
     beuteZeigen(gegner, grafik.symbolBild("schluessel"), {}, "schluessel");
@@ -1627,7 +1634,7 @@ function planFund(r) {
   if (r.skills.length && !$("upgrades-fenster").hidden) faehigkeitenZeichnen();
   return r;
 }
-const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + KNOTEN[k].name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.sterne ? "+" + zahl(r.sterne) + " ★" : []).join(", ");
+const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + KNOTEN[k].name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.geld ? "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
 function mechPlaeneHolen() {
   const nr = hoechstes(), z = seite().endbossBesiegt || perma.durchlaeufe() ? 13 : nr;
   const weit = zeitalter().nummer === z ? kampf.weit() : 1;
@@ -1713,11 +1720,11 @@ function aufsteigen(boss) {
   protokoll("aufstieg", { von: zeitalter().nummer, boss: boss.name, endboss: !!boss.endboss });
   if (boss.endboss) {
     seite().endbossBesiegt = true;
-    const punkte = fortschritt(true);
+    fortschritt(true);
     sichern();
     return hinweis(
       "Geschafft!",
-      boss.name + " ist besiegt. Du hast die ganze Geschichte des Geldes durchgespielt – von Feuerstein bis Bitcoin. Die Zeitreise und der Endlos-Turm sind jetzt offen." + (punkte ? " +" + punkte + " Forschungspunkte." : ""),
+      boss.name + " ist besiegt. Du hast die ganze Geschichte des Geldes durchgespielt – von Feuerstein bis Bitcoin. Die Zeitreise und der Endlos-Turm sind jetzt offen.",
       "🏆"
     );
   }
@@ -1805,19 +1812,6 @@ const offlineAnteil = () => Math.min(1, daten.einstellungen.offline.anteil + tec
 
 // Aus dem gemessenen Kampf-Tempo wird ausgerechnet, wie viele Gegner man in der Zeit besiegt hätte (im selben
 // Anteil wie das Geld). Daraus gibt es Erfahrung, Eier, Punkte und Schlüssel. Die Stufe bleibt stehen.
-// ★ je Sekunde beim Farmen nach dem gemessenen Kampf-Tempo, ohne Tech
-function sterneTempo() {
-  const r = seite().kampf.raten || {}, c = daten.einstellungen.beute.fpunkte.chance;
-  return ["schwach", "normal", "elite"].reduce((s, t) => s + (r[t] || 0) * (c[t] || 0), 0);
-}
-// Bestes je erreichtes Tempo merken: offline zählt der beste Farm-Platz. Über etwa 1 Minute geglättet, damit eine einzelne schnelle Welle nicht zählt.
-function sterneBestes(sekunden) {
-  const k = faehigkeiten.raketen();
-  k.best += Math.max(0, sterneTempo() - k.best) * Math.min(1, sekunden / 60);
-}
-function sterneJeSekunde() {
-  return sterneTempo() * (1 + tech.wert("fpunkte") + reittierBonus("fpunkte"));
-}
 function offlineBeute(sekunden, extra) {
   const r = seite().kampf.raten || {};
   const anteil = offlineAnteil();
@@ -1826,7 +1820,7 @@ function offlineBeute(sekunden, extra) {
   // Erwartungswert ganzzahlig machen: Ganzes sicher, Rest als Wurf.
   const ganz = (x) => Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0);
   const erwartet = (chance, plus) => typen.reduce((s, t) => s + (r[t] || 0) * (sekunden + extra) * anteil * (chance[t] || 0), 0) * (1 + plus);
-  const ergebnis = { siege: Math.round(typen.reduce((s, t) => s + (r[t] || 0), 0) * sekunden * anteil), xp: 0, eier: 0, fpunkte: 0, schluessel: 0, reittiere: 0 };
+  const ergebnis = { siege: Math.round(typen.reduce((s, t) => s + (r[t] || 0), 0) * sekunden * anteil), xp: 0, eier: 0, schluessel: 0, reittiere: 0 };
   const levelVorher = seite().level;
   ergebnis.xp = Math.round((r.xp || 0) * sekunden * anteil);
   if (ergebnis.xp > 0) xpGeben(ergebnis.xp);
@@ -1836,10 +1830,6 @@ function offlineBeute(sekunden, extra) {
     ergebnis.eier = Math.min(platz, ganz(erwartet(daten.tiere.eiChance, tech.wert("eier") + reittierBonus("eier"))));
     for (let i = 0; i < ergebnis.eier; i++) tiere.eiGeben(daten.tiere.eiRatio.normal, 0);
   }
-  if (frei("faehigkeiten")) {
-    ergebnis.fpunkte = ganz(Math.max(sterneTempo(), faehigkeiten.raketen().best) * (sekunden + extra) * anteil * (1 + tech.wert("fpunkte") + reittierBonus("fpunkte")));
-    seite().faehigkeiten.punkte += ergebnis.fpunkte;
-  }
   if (frei("dungeons")) {
     const vorher = dungeons.schluessel();
     dungeons.schluesselGeben(ganz(erwartet(b.schluessel.chance, tech.wert("tickets") + reittierBonus("schluessel"))));
@@ -1847,7 +1837,6 @@ function offlineBeute(sekunden, extra) {
   }
   const fund = planFund(bauplaene.offline((sekunden + extra) * anteil, bauplanMal()));
   ergebnis.plaene = fund.neu.length + fund.skills.length;
-  ergebnis.fpunkte += fund.sterne; // schon gutgeschrieben
   if (frei("reittiere") && b.reittier) {
     ergebnis.reittiere = Math.min(20, ganz(erwartet(b.reittier.chance, perma.wert("reittierChance"))));
     for (let i = 0; i < ergebnis.reittiere; i++) reittiere.geben(zeitalter().id);
@@ -1874,7 +1863,6 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
   eintrag(grafik.symbolBild("stern"), beute.xp, beute.level > 0 ? "Erfahrung, +" + beute.level + " Level" : "Erfahrung");
   eintrag(grafik.bauplanBild("mech"), beute.plaene, beute.plaene === 1 ? "Bauplan" : "Baupläne");
   eintrag(grafik.symbolBild("ei"), beute.eier, beute.eier === 1 ? "Ei" : "Eier");
-  eintrag(G("tech-symbole/fpunkte"), beute.fpunkte, "Fähigkeitspunkte");
   eintrag(grafik.symbolBild("schluessel"), beute.schluessel, "Schlüssel");
   eintrag(grafik.symbolBild("tiere"), beute.reittiere, beute.reittiere === 1 ? "Reittier" : "Reittiere");
   eintrag(grafik.symbolBild("blitz"), beute.energie, "Energie");
@@ -1903,10 +1891,10 @@ const loginLohn = (nr, abholen) => lohnRechnen(daten.einstellungen.login.tage[nr
 // Gemeinsame Belohnung für Login-Serie, Tages-Truhe und Blitz-Auftrag.
 function lohnRechnen(t, abholen) {
   const l = daten.einstellungen.login;
-  const o = { geld: t.geld || 0, plaene: t.plaene || 0, schluessel: t.schluessel || 0, forschung: t.forschung || 0, btc: 0 };
+  const o = { geld: t.geld || 0, plaene: t.plaene || 0, schluessel: t.schluessel || 0, btc: 0 };
   if (o.schluessel && (!frei("dungeons") || (abholen && dungeons.schluesselPlatz() < o.schluessel))) (o.schluessel = 0), (o.geld += l.ersatzGeld);
   if (t.btcStunden && frei("bitcoin")) o.btc = Math.min(Math.max(l.btcMin, farm.btcProStunde() * t.btcStunden), Math.max(0, daten.bitcoin.maxBtc - seite().btc.menge));
-  if (o.geld) o.geld = Math.max(l.geldMin, (proSekunde() + seite().kampf.rate) * o.geld * 60);
+  if (o.geld) o.geld = Math.max(l.geldMin, einkommen() * o.geld * 60);
   return o;
 }
 // Schreibt die Belohnung gut und meldet sie.
@@ -1915,7 +1903,6 @@ function lohnGeben(o, kopf = "") {
   const text = kopf + loginZeilen({ ...o, plaene: 0 }).map(([, menge, name]) => "+" + menge + " " + name).concat(o.plaene ? planText(planFund(bauplaene.belohnung(o.plaene))) : []).join(", ");
   gutschreiben(o.geld);
   if (o.schluessel) dungeons.schluesselGeben(o.schluessel);
-  forschung.geben(o.forschung);
   seite().btc.menge += o.btc;
   sichern();
   leisteZeichnen();
@@ -1927,7 +1914,6 @@ function loginZeilen(o) {
     o.geld && [grafik.waehrungBild(zeitalter()), zahl(o.geld), waehrung().name],
     o.plaene && [grafik.bauplanBild("mech"), String(o.plaene), o.plaene === 1 ? "Bauplan" : "Baupläne"],
     o.schluessel && [grafik.symbolBild("schluessel"), String(o.schluessel), "Schlüssel"],
-    o.forschung && [G("untere-leiste/tech"), String(o.forschung), o.forschung === 1 ? "Forschungspunkt" : "Forschungspunkte"],
     o.btc && [G("untere-leiste/geld"), btc(o.btc), "Bitcoin"],
   ].filter(Boolean);
 }
@@ -2308,6 +2294,7 @@ function importUebernehmen(ergebnis) {
   speichernGesperrt = false;
   upgradeBaenderUebernehmen();
   perma.erstatten();
+  punkteUmrechnen();
   letzterTick = Date.now(); // Import zählt nicht als Offline-Zeit
   kampf.neuStarten();
   sichern();
@@ -2322,7 +2309,7 @@ function importUebernehmen(ergebnis) {
 function sicherungInfo() {
   const alt = speicher.sicherungLaden();
   infoZeigen(() => {
-    const vorUmbau = [139, 138, 130, 51].filter((v) => speicher.vorUmbauText(v)).map((v) => ({ text: "Stand vor Version " + v + " als Datei", aktion: () => altStandHerunterladen(v) }));
+    const vorUmbau = [148, 139, 138, 130, 51].filter((v) => speicher.vorUmbauText(v)).map((v) => ({ text: "Stand vor Version " + v + " als Datei", aktion: () => altStandHerunterladen(v) }));
     if (speicher.unlesbarText()) vorUmbau.push({ text: "Nicht lesbaren Stand als Datei", aktion: unlesbarHerunterladen });
     if (!alt) return { titel: "Keine Sicherung", bild: grafik.symbolBild("schloss"), zeilen: ["Es gibt noch keine Sicherung. Sie entsteht beim Löschen und bei jeder Zeitreise."], knoepfe: vorUmbau };
     const s = alt.seiten[alt.aktiveSeite];
@@ -2404,14 +2391,19 @@ function mechUmbauHinweis(gesichert) {
 }
 
 // Version 138 (TASK-202): Baupläne statt Mech-Teile.
-function bauplanHinweis({ version, gesichert }) {
+function bauplanHinweis({ version, gesichert }, geld) {
   infoZeigen(() => ({
-    titel: "Neu: Baupläne und Raketen",
+    titel: version === 148 ? "Neu: Alles kostet Geld" : "Neu: Baupläne und Raketen",
     bild: mechBild || grafik.symbolBild("stern"),
     zeilen: [
+      ...(version === 148
+        ? ["Fähigkeiten und Tech-Baum levelst du jetzt mit Geld. Sterne und Forschungspunkte gibt es nicht mehr.", "Der nächste Tech-Baum öffnet sich, wenn alle Knoten des vorigen auf 12/12 stehen. Was du schon erforscht hast, wirkt weiter."]
+        : [
       "Jedes Bauteil braucht für jede Evo einen Bauplan. Mech-Baupläne gibt es sicher alle 10 Level und von neuen Zeitalter-Bossen.",
-      "Im Tech-Baum schaltet ein Bauplan den Knoten frei, Forschungspunkte leveln ihn. Tech-Baupläne lassen Gegner und Bosse fallen.",
-      "Fähigkeiten sind jetzt 12 Raketen und 12 Verbesserungen. Deine alten sind umgerechnet. Ziehen und Mergen gibt es nicht mehr, ★ leveln.",
+      "Im Tech-Baum schaltet ein Bauplan den Knoten frei, Geld levelt ihn. Tech-Baupläne lassen Gegner und Bosse fallen.",
+      "Fähigkeiten sind jetzt 12 Raketen und 12 Verbesserungen. Deine alten sind umgerechnet. Ziehen und Mergen gibt es nicht mehr, Geld levelt sie.",
+      ]),
+      geld ? "Für deine gesparten Punkte bekommst du " + zahl(geld) + " " + waehrung().name + "." : "",
       "Alles, was du schon hast, bleibt. " + (gesichert ? "Dein alter Spielstand ist unverändert im Browser gesichert." : "Der Browser-Speicher ist voll, darum konnte dein alter Stand nicht gesichert werden. Speichere ihn jetzt als Datei. Solange du unten nicht zustimmst, wird nichts gespeichert."),
     ],
     knoepfe: [
@@ -2551,9 +2543,8 @@ const fortschrittZaehlen = () => fortschritt(!!seite().endbossBesiegt && !zeitre
 // Je neu besiegtem Boss dieses Durchlaufs gibt es auch Baupläne; die Marken verhindern, dass kurze Zeitreisen sie abfarmen.
 function fortschritt(boss) {
   const bosse = () => Math.floor(stand.gemeinsam.forschung.marke / 11), vorher = bosse();
-  const punkte = forschung.fortschritt(zeitalter().nummer, seite().kampf.stufe, boss);
+  forschung.fortschritt(zeitalter().nummer, seite().kampf.stufe, boss);
   if (bosse() > vorher) planFund(bauplaene.boss(bosse() - vorher));
-  return punkte;
 }
 // FRAGE-149: Belohnung nach dem Fortschritt seit der letzten Zeitreise (Marken in js/forschung.js), voll erst nach dem Boss von Zeitalter 12.
 const zeitreisePunkte = () => Math.round(forschung.reise().punkte * (1 + tech.wert("zeitreise")));
@@ -2574,8 +2565,8 @@ function zeitreiseInfo() {
         marken([["+" + p + " Perma-Punkte"], [naechsterFaktor() > 1 ? "Gegner ×" + naechsterFaktor().toFixed(2).replace(".", ",") : "Gegner gleich stark"], ["Zeitreise-Level " + perma.levelNach(forschung.reise().exp)]]),
         "Alles bleibt: Level, Geld, Upgrades, Fähigkeiten, Mech, Firma, Mining, Aktien, Bitcoin, Dungeons und alle Bäume.",
         "Deine Reise beginnt wieder in Zeitalter 1." + (zeitreisen() ? "" : " Die Dungeons öffnen sich."),
-        forschung.reise().voll ? "Du hast den Boss von Zeitalter 12 besiegt: volle Belohnung, und alle Forschungspunkte gibt es noch einmal." : "Es lohnt sich am meisten nach dem Boss von Zeitalter 12. Erst dann gibt es alle Forschungspunkte noch einmal.",
-        "Jedes Zeitreise-Level bringt 12 % mehr Geld, Bitcoin und Fähigkeitspunkte.",
+        forschung.reise().voll ? "Du hast den Boss von Zeitalter 12 besiegt: volle Belohnung, und beim nächsten Mal gibt es sie noch einmal." : "Es lohnt sich am meisten nach dem Boss von Zeitalter 12. Erst danach zählt der ganze Weg noch einmal.",
+        "Jedes Zeitreise-Level bringt 12 % mehr Geld und Bitcoin.",
       ],
       knoepfe: [{ text: "Zeitreise starten" + (p > 0 ? " · +" + p + " 👑" : ""), zu: true, aktion: zeitreiseMachen }],
     };
@@ -2728,14 +2719,14 @@ let testModus = false;
 try {
   testModus = localStorage.getItem(TEST_AN) === "an";
 } catch {}
-const GROSS = 1e21;
+const GROSS = 1e24;
 function testSicherung() {
   const sicher = {};
   for (const [name, s] of Object.entries(stand.seiten)) {
     if (!s) continue;
     sicher[name] = { geldV: s.geldV, w: { ...s.waehrungen }, fp: s.faehigkeiten.punkte, raketen: structuredClone(s.faehigkeiten.raketen), btc: s.btc.menge, schluessel: s.dungeons.schluessel, traenke: s.traenke, kauf: structuredClone({ farm: s.farm, trading: s.trading, haushalt: s.haushalt }) };
   }
-  sicher.forschung = forschung.punkte();
+  sicher.forschung = stand.gemeinsam.forschung.punkte;
   sicher.mech = structuredClone(stand.gemeinsam.mech);
   sicher.taeglich = structuredClone(stand.gemeinsam.taeglich);
   sicher.bauplaene = structuredClone(stand.gemeinsam.bauplaene);
@@ -2748,11 +2739,9 @@ function testAuffuellen() {
     if (!s) continue;
     for (const id of Object.keys(s.waehrungen)) if (s.waehrungen[id] < GROSS) s.waehrungen[id] = GROSS;
     s.waehrungen[(daten.zeitalter.find((z) => z.id === s.zeitalter) || daten.zeitalter[0]).waehrung.id] = Math.max(GROSS, s.waehrungen[(daten.zeitalter.find((z) => z.id === s.zeitalter) || daten.zeitalter[0]).waehrung.id] || 0);
-    if (s.faehigkeiten.punkte < 1e6) s.faehigkeiten.punkte = 1e6;
     if (s.btc.menge < 1) s.btc.menge = Math.min(daten.bitcoin.maxBtc * 0.5, 1e6);
     if (s.dungeons.schluessel < 30) s.dungeons.schluessel = 30;
   }
-  if (forschung.punkte() < 2000) forschung.geben(2000);
   stand.gemeinsam.energie.wert = Math.max(stand.gemeinsam.energie.wert, 100);
 }
 function testSchalten(an) {
@@ -2787,6 +2776,7 @@ function testSchalten(an) {
         // Sicherungen vor V126 kennen nur die alten Tech-Punkte.
         if ("forschung" in sicher) stand.gemeinsam.forschung.punkte = sicher.forschung;
         else stand.gemeinsam.tech.punkte = sicher.tech;
+        punkteUmrechnen(); // Sicherung aus der Zeit vor V148
       }
       localStorage.removeItem(TEST_AN);
       localStorage.removeItem(TEST_SICHERUNG);
@@ -3163,7 +3153,7 @@ async function start() {
     tempo: angriffsTempo,
     kampfWerte,
     wellen: () => daten.einstellungen.kampf.wellen,
-    gutschreiben: (m) => gutschreiben(m * eventMal() * (1 + tech.wert("beute") + summe("beute")) * tempoFaktor()),
+    gutschreiben: (m) => gutschreiben(m * eventMal() * beuteBonus() * tempoFaktor()),
     schutz: () => (1 - bauteile.anteil(3)),
     bossRegeln: () => daten.einstellungen.kampf.boss,
     bossSchaden: () => (perma ? perma.wert("bossSchaden") : 0),
@@ -3197,17 +3187,19 @@ async function start() {
     daten: () => daten.einstellungen.bauplaene,
     stand: () => stand.gemeinsam.bauplaene,
     zeitalter: hoechstes,
-    sterneJeMinute: () => 60 * sterneJeSekunde(),
-    sterneGeben: (n) => (seite().faehigkeiten.punkte += n),
+    baum: () => forschung.baum(),
+    geldJeMinute: () => 60 * einkommen(),
+    geldGeben: (n) => gutschreiben(n),
     skills: { suche: (za) => faehigkeiten.suche(za), bauplan: (i) => faehigkeiten.bauplan(i) },
   });
   bauplaene.mechSchritt(hoechstes(), 1);
-  forschung = forschungSystem({ stand: () => stand.gemeinsam.forschung, hatPlan: bauplaene.hatTech });
+  forschung = forschungSystem({ stand: () => stand.gemeinsam.forschung, hatPlan: bauplaene.hatTech, kosten: (z) => daten.einstellungen.tech.kosten[z], guthaben, bezahlen });
   const techWert = tech.wert;
   // Zeitmaschine und Mining-Zubehör wirken auf dieselben Werte wie Tech- und Perma-Baum.
   teile = teileSystem({ daten: () => daten, stand: () => stand });
   tech.wert = (id) => techWert(id) + forschung.wert(id) + perma.wert(id) + teile.bonus(id);
   haushalt = haushaltSystem({
+    tagesEinkommen: () => 86400 * einkommen(),
     daten: () => daten.haushaltIn(hoechstes()),
     seite,
     zeitalterId: () => daten.zeitalter[hoechstes() - 1].id,
@@ -3333,6 +3325,8 @@ async function start() {
     seite,
     seitenName: () => stand.aktiveSeite,
     level: () => seite().level,
+    angriffPlaetze: () => daten.faehigkeiten.plaetzeAngriff.filter((z) => forschung.voll(z - 1, 0)).length,
+    bezahlen,
     grundSchaden: schaden,
     // Mech: Kühl-System kürzt die Abklingzeit, Getriebe gibt Schadens-Fähigkeiten (Raketen) mehr Takt, Energie-Magazin verlängert die Wirkung.
     auto: skillAuto,
@@ -3362,6 +3356,7 @@ async function start() {
       : upgradeFortschritt().max - upgradeFortschritt().hat >= 3,
   });
   perma.erstatten();
+  const punkteGeld = punkteUmrechnen();
   knoepfeVerbinden();
   neuBeginnen();
   allesZeichnen();
@@ -3377,7 +3372,7 @@ async function start() {
   }
   if (bauplanUmbau) {
     sichern();
-    bauplanHinweis(bauplanUmbau);
+    bauplanHinweis(bauplanUmbau, punkteGeld);
   }
   if (unlesbar) unlesbarHinweis(unlesbar);
 }

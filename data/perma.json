@@ -87,6 +87,7 @@
         },
         {
           "id": "p-fpunkte",
+          "aus": true,
           "name": "Sternensammler",
           "wirkung": "fpunkte",
           "wert": 0.05,
@@ -95,6 +96,7 @@
         },
         {
           "id": "p-tech",
+          "aus": true,
           "name": "Forscherglück",
           "wirkung": "techpunkte",
           "wert": 0.05,

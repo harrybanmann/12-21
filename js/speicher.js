@@ -1,11 +1,11 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=147";
-import { reiseExp } from "./perma.js?v=147";
-import { loginPruefen } from "./login.js?v=147";
-import { raketenPruefen } from "./faehigkeiten.js?v=147";
-import { statistikPruefen } from "./statistik.js?v=147";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=147";
-import { taeglichPruefen } from "./taeglich.js?v=147";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=147";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=148";
+import { reiseExp } from "./perma.js?v=148";
+import { loginPruefen } from "./login.js?v=148";
+import { raketenPruefen } from "./faehigkeiten.js?v=148";
+import { statistikPruefen } from "./statistik.js?v=148";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=148";
+import { taeglichPruefen } from "./taeglich.js?v=148";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=148";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -20,6 +20,7 @@ const SCHLUESSEL_UNLESBAR = "the-game-spielstand-unlesbar-";
 const SCHLUESSEL_VOR_130 = "the-game-spielstand-vor-v130";
 const SCHLUESSEL_VOR_138 = "the-game-spielstand-vor-v138"; // vor den Bauplänen
 const SCHLUESSEL_VOR_139 = "the-game-spielstand-vor-v139"; // vor den Raketen-Fähigkeiten
+const SCHLUESSEL_VOR_148 = "the-game-spielstand-vor-v148"; // vor der Umrechnung von ★ und Forschungspunkten in Geld
 export const VERSION = 22;
 
 export function neueSeite(startZeitalter) {
@@ -29,6 +30,7 @@ export function neueSeite(startZeitalter) {
     geldV: 2, // Geld je Zeitalter schon umgestellt (js/geld.js)
     upgrades: { _baender: 2 },
     gesamtVerdient: 0,
+    bestTempo: 0,
     level: 1,
     xp: 0,
     kampf: { index: 0, rate: 0, raten: {}, stufe: 1, welle: 1 },
@@ -152,6 +154,7 @@ export function pruefen(stand) {
       firma: Math.max(0, Math.floor(Number(hh.firma)) || 0),
       letzter: Number.isFinite(hh.letzter) ? hh.letzter : 0,
     };
+    seite.bestTempo = Math.max(0, Number(seite.bestTempo) || 0); // bestes Kampf-Tempo (Geld je Sekunde), zählt offline
     const bt = seite.btc || {};
     // Händler entfallen (FRAGE-139): was in ihrer Kasse lag, gehört wieder dir.
     seite.btc = { menge: Math.max(0, Number(bt.menge) || 0) + Math.max(0, Number(bt.kasse) || 0) };
@@ -341,11 +344,13 @@ export function laden() {
     }
     const alt = stand && Number(stand.version) < 22, ohnePlaene = stand && stand.gemeinsam && !stand.gemeinsam.bauplaene;
     const ohneRaketen = stand && Object.values(stand.seiten || {}).some((s) => s && s.faehigkeiten && (s.faehigkeiten.sammlung || []).length && !s.faehigkeiten.raketen);
+    const mitPunkten = stand && (((stand.gemeinsam || {}).forschung || {}).punkte > 0 || Object.values(stand.seiten || {}).some((s) => s && s.faehigkeiten && s.faehigkeiten.punkte > 0));
     const fehler = pruefen(stand);
     if (fehler) return unlesbarSichern(text, fehler);
     if (alt) umbau130 = { gesichert: vorherSichern(SCHLUESSEL_VOR_130, text) };
     else if (ohnePlaene) umbau138 = { version: 138, gesichert: vorherSichern(SCHLUESSEL_VOR_138, text) };
     else if (ohneRaketen) umbau138 = { version: 139, gesichert: vorherSichern(SCHLUESSEL_VOR_139, text) };
+    else if (mitPunkten) umbau138 = { version: 148, gesichert: vorherSichern(SCHLUESSEL_VOR_148, text) };
     return stand;
   } catch {
     return text ? unlesbarSichern(text, "Der Spielstand ist beschädigt.") : null;
@@ -386,7 +391,7 @@ export function sicherungLaden() {
 export function vorUmbauText(version) {
   try {
     if (version === 130 && umbau130 && !umbau130.gesichert) return localStorage.getItem(SCHLUESSEL);
-    return localStorage.getItem(version === 139 ? SCHLUESSEL_VOR_139 : version === 138 ? SCHLUESSEL_VOR_138 : version === 130 ? SCHLUESSEL_VOR_130 : SCHLUESSEL_VOR_UMBAU);
+    return localStorage.getItem(version === 148 ? SCHLUESSEL_VOR_148 : version === 139 ? SCHLUESSEL_VOR_139 : version === 138 ? SCHLUESSEL_VOR_138 : version === 130 ? SCHLUESSEL_VOR_130 : SCHLUESSEL_VOR_UMBAU);
   } catch {
     return null;
   }

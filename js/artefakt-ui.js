@@ -1,8 +1,8 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=147";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=147";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=147";
+import { KNOTEN } from "./forschung.js?v=148";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=148";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=148";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -10,7 +10,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=147"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=148"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -29,7 +29,7 @@ export function techSeite(fenster, api) {
   const fo = api.forschung;
   const q = seiteBauen(
     fenster,
-    '<section id="tech-seite"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go" id="tpunkte"></b><small>1 je 10 Level, 5 je Boss</small></span><span id="tstand"><b></b><small></small></span></div>' +
+    '<section id="tech-seite"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go" id="tpunkte"></b><small>Baum fertig = nächster öffnet</small></span><span id="tstand"><b></b><small></small></span></div>' +
       '<div id="treiter" role="tablist">' + mal12((i) => `<button class="tr" role="tab" type="button" aria-label="Zeitalter ${i + 1}"><i style="background-position:${-22 * i}px 0"></i><span>${i + 1}</span></button>`) + "</div>" +
       '<div id="tfeld"><div id="tbaum"><svg id="tlinien" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true">' +
       KNOTEN.map((k, i) => k.vor.map((v) => `<path data-v="${v}" data-n="${i}" d="M${KNOTEN[v].x} ${KNOTEN[v].y - 10}L${k.x} ${k.y + (KNOTEN[v].x === k.x ? 45 : -10)}"/>`).join("")).join("") +
@@ -38,13 +38,13 @@ export function techSeite(fenster, api) {
   );
   let za = null, wahl = 0, menge = 0;
   // Warum der gewählte Knoten noch nicht geht, sonst ""
-  const sperre = () => (!fo.hatPlan(za, wahl) ? "Bauplan wird gesucht" : fo.erreichbar(za, wahl) ? "" : "Erst " + KNOTEN[wahl].vor.map((v) => KNOTEN[v].name).join(" oder ") + " erforschen");
+  const sperre = () => (!fo.offen(za) ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : !fo.hatPlan(za, wahl) ? "Bauplan wird gesucht" : fo.erreichbar(za, wahl) ? "" : "Erst " + KNOTEN[wahl].vor.map((v) => KNOTEN[v].name).join(" oder ") + " erforschen");
   const MENGEN = [1, 12, Infinity];
   const reiter = [...q("#treiter").children], knoten = [...q("#tbaum").querySelectorAll(".kt")], mengen = [...q("#tkarte").querySelectorAll(".mal")];
   function zeichnen() {
-    if (za === null) za = api.zeitalterNummer() - 1;
-    const k = KNOTEN[wahl], st = fo.stufe(za, wahl), n = fo.kaufbar(za, wahl, MENGEN[menge]), p = fo.punkte();
-    txt(q("#tpunkte"), p + (p === 1 ? " Forschungspunkt" : " Forschungspunkte"));
+    if (za === null) za = Math.min(fo.baum(), api.zeitalterNummer() - 1);
+    const k = KNOTEN[wahl], st = fo.stufe(za, wahl), n = fo.kaufbar(za, wahl, MENGEN[menge]), frei = !k.ohne && !sperre() && st < 12;
+    txt(q("#tpunkte"), api.zahl(api.guthaben()));
     txt(q("#tstand").firstChild, "Level " + fo.summe(za) + "/" + TECH_PLAENE);
     txt(q("#tstand").lastChild, "Baupläne " + api.bauplaene.tech() + "/" + TECH_PLAENE);
     reiter.forEach((b, i) => {
@@ -67,12 +67,14 @@ export function techSeite(fenster, api) {
     }
     txt(q("#tname"), k.name + " " + st + "/12");
     txt(q("#tinfo"), k.ohne || (sperre() ? k.text + ". " : "+" + k.prozent * st + " % " + k.text) + sperre());
-    txt(q("#tkosten"), k.ohne ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "Kein Bauplan" : st >= 12 ? "Fertig" : n ? n + (n === 1 ? " Punkt" : " Punkte") : "Keine Punkte");
+    txt(q("#tkosten"), k.ohne ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "Kein Bauplan" : st >= 12 ? "Fertig" : !frei ? "Gesperrt" : api.zahl(Math.max(1, n) * fo.kosten(za)));
+    q("#forschen").classList.toggle("arm", !n);
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
   }
   reiter.forEach((b, i) =>
     b.addEventListener("click", () => {
-      if (!fo.offen(i)) return api.meldung("Kommt mit Zeitalter " + (i + 1));
+      // Schon erforschte Stufen späterer Bäume darf man ansehen
+      if (!fo.offen(i) && !fo.summe(i)) return api.meldung(i < api.zeitalterNummer() ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen, alle Knoten auf 12/12" : "Kommt mit Zeitalter " + (i + 1));
       za = i;
       wahl = 0;
       zeichnen();
@@ -83,10 +85,10 @@ export function techSeite(fenster, api) {
   q("#forschen").addEventListener("click", () => {
     if (KNOTEN[wahl].ohne) return api.meldung(KNOTEN[wahl].ohne);
     if (fo.stufe(za, wahl) >= 12) return api.meldung("Schon auf Stufe 12");
-    if (sperre()) return api.meldung(sperre() + (fo.hatPlan(za, wahl) ? "" : ". Gegner, Bosse und Dungeons lassen Baupläne fallen"));
+    if (sperre()) return api.meldung(sperre() + (fo.hatPlan(za, wahl) || !fo.offen(za) ? "" : ". Gegner, Bosse und Dungeons lassen Baupläne fallen"));
     const n = fo.forschen(za, wahl, MENGEN[menge]);
     api.zaehlen("forschung", n);
-    if (!n) return api.meldung("Keine Punkte. 1 gibt es alle 10 Level, 5 je Zeitalter-Boss, 1 je Dungeon-Sieg, 2 am Tag");
+    if (!n) return api.meldung("Zu wenig Geld");
     const k = KNOTEN[wahl];
     zeichnen();
     blitzen(knoten[wahl]);
@@ -162,7 +164,7 @@ export function haushaltSeite(fenster, api) {
     txt(w[1], zahl(haushalt.rechnungProStunde()) + " / Std.");
     txt(w[2], api.frei("bank") ? (zins * 100).toFixed(1).replace(".", ",") + " % am Tag" : "ab Zeitalter " + api.abZeitalter("bank"));
     txt(w[3], h.schulden > 0 ? zahl(h.schulden) : "Keine");
-    const rest = ein + (api.guthaben() * zins) / 24 - haushalt.rechnungProStunde();
+    const rest = ein + haushalt.zinsenProTag() / 24 - haushalt.rechnungProStunde();
     txt(q("#hsumme b"), (rest < 0 ? "−" : "+") + zahl(Math.abs(rest)));
   }
   return zeichnen;
@@ -511,7 +513,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=147"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=148"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

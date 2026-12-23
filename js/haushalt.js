@@ -23,6 +23,9 @@ export function haushaltSystem(api) {
     return z > 0 ? z + api.tech("sparzins") : 0;
   }
 
+  // Verzinst wird höchstens ein Tageseinkommen, sonst schlägt langes Sparen alle Preise (V148)
+  const zinsenProTag = () => Math.min(api.guthaben(), api.tagesEinkommen ? api.tagesEinkommen() : Infinity) * zinsProTag();
+
   const ertrag = () => (api.ertrag ? api.ertrag() : 1); // Zeitreise-Level
   const firmaEinkommenProMinute = () => !offen("firma") ? 0 : h().firma * d().firma.einkommenJeStufeProMinute * (1 + api.tech("gehalt")) * ertrag();
   const gehaltProMinute = () => job().gehaltProMinute * (1 + api.tech("gehalt")) * ertrag();
@@ -34,6 +37,7 @@ export function haushaltSystem(api) {
     job,
     bremse,
     zinsProTag,
+    zinsenProTag,
     gehaltProMinute,
     rechnungProStunde,
     firmaEinkommenProMinute,
@@ -59,7 +63,7 @@ export function haushaltSystem(api) {
       h().letzter = jetzt;
       if (sek <= 0) return;
       const minuten = sek / 60;
-      const zins = api.guthaben() * zinsProTag() * (sek / 86400);
+      const zins = zinsenProTag() * (sek / 86400);
       api.gutschreiben((gehaltProMinute() + firmaEinkommenProMinute()) * minuten + zins);
       const rechnung = rechnungProStunde() * (sek / 3600);
       if (api.guthaben() >= rechnung) api.bezahlen(rechnung);

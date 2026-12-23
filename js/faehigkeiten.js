@@ -11,14 +11,15 @@ export function raketenPruefen(r) {
   if (!r || !Array.isArray(r.stufe)) return null;
   const stufe = Array.from({ length: ANZAHL }, (_, i) => (Number(r.stufe[i]) >= 0 ? Math.min(LETZTE, ganz(r.stufe[i], 0)) : -1));
   stufe[0] = Math.max(0, stufe[0]);
-  return { stufe, an: [...new Set(Array.isArray(r.an) ? r.an : [])].filter((i) => stufe[i] >= 0), plaetze: ganz(r.plaetze, 0), bonus: Math.max(1, Number(r.bonus) || 1), best: Math.max(0, Number(r.best) || 0) };
+  return { stufe, an: [...new Set(Array.isArray(r.an) ? r.an : [])].filter((i) => stufe[i] >= 0), plaetze: ganz(r.plaetze, 0), frei: ganz("frei" in r ? r.frei : r.plaetze, 1), bonus: Math.max(1, Number(r.bonus) || 1) };
 }
 
 export function faehigkeitenSystem(api) {
   const d = () => api.daten();
   const f = () => api.seite().faehigkeiten;
   const offen = (liste) => liste.filter((ab) => api.level() >= ab).length;
-  const plaetze = () => offen(d().plaetzeAbLevel);
+  // Plätze je Art: 1 am Anfang, je voll erforschtem Angriff-Knoten einer mehr (FRAGE-158). „frei“ = vor V148 schon offene Plätze bleiben.
+  const plaetze = () => Math.min(d().plaetzeAngriff.length + 1, Math.max(r().frei, 1 + api.angriffPlaetze()));
   const paar = (i) => (i < 12 ? i + 12 : i - 12);
   const passivWert = (s) => (s < 0 ? 0 : d().passivStart + d().passivJeLevel * s);
   // Schaden je Sekunde in normalen Schüssen, Flächenschaden zählt 40 %
@@ -31,7 +32,7 @@ export function faehigkeitenSystem(api) {
   // Alter Stand: jede alte Art schaltet ihre Rakete frei, dann gratis Level, bis die Kraft 3-mal so hoch ist wie vorher.
   // Die alte Sammlung bleibt unverändert gespeichert.
   function umrechnen(x) {
-    const alt = d().alt, stufe = Array(ANZAHL).fill(-1), vorlage = (e) => alt.liste.find((v) => v.id === e.id);
+    const alt = d().alt, frei = Math.max(1, offen(alt.plaetzeBisV147)), stufe = Array(ANZAHL).fill(-1), vorlage = (e) => alt.liste.find((v) => v.id === e.id);
     const q = (e) => (Number.isFinite(e.q) ? e.q : vorlage(e).seltenheit);
     stufe[0] = 0;
     const da = (x.sammlung || []).filter(vorlage);
@@ -47,15 +48,15 @@ export function faehigkeitenSystem(api) {
     }
     const soll = alt.kraftMal * (schaden + Math.min(1, flaeche) * 0.4) * (1 + mehr);
     const summe = (an) => an.reduce((s, i) => s + kraft(i, stufe), 0);
-    let an = beste(stufe, plaetze());
+    let an = beste(stufe, frei);
     for (;;) {
       if (summe(an) >= soll) break;
       const l = an.flatMap((i) => [i, i + 12]).filter((i) => stufe[i] >= 0 && stufe[i] < LETZTE).sort((a, b) => stufe[a] - stufe[b]);
       if (!l.length) break;
       stufe[l[0]] += 1;
-      an = beste(stufe, plaetze());
+      an = beste(stufe, frei);
     }
-    return { stufe, an: an.concat(an.map((i) => i + 12).filter((i) => stufe[i] >= 0)), plaetze: plaetze(), bonus: 1, best: 0 };
+    return { stufe, an: an.concat(an.map((i) => i + 12).filter((i) => stufe[i] >= 0)), plaetze: frei, frei, bonus: 1 };
   }
   const r = () => f().raketen || (f().raketen = umrechnen(f()));
   const aktive = () => r().an.filter((i) => i < 12).slice(0, plaetze());
@@ -100,7 +101,7 @@ export function faehigkeitenSystem(api) {
 
   return {
     plaetze,
-    plaetzeAbLevel: () => d().plaetzeAbLevel,
+    plaetzeAngriff: () => d().plaetzeAngriff,
     voll,
     levelKosten,
     aktive,
@@ -118,7 +119,7 @@ export function faehigkeitenSystem(api) {
       r().stufe[i] += 1;
       if (neu) fuellen();
     },
-    // Neuer Platz durch ein Level: gleich füllen
+    // Neuer Platz durch den Tech-Baum: gleich füllen
     schrittPlaetze: () => void (r().plaetze !== plaetze() && fuellen()),
     werte(i) {
       const s = r().stufe[i], a = d().aktiv[i % 12], q = Math.max(0, Math.floor(s / 12)), prozent = (x) => Math.round(x * 100) + " %";
@@ -144,8 +145,7 @@ export function faehigkeitenSystem(api) {
     // Gibt die Zahl der gekauften Level zurück
     levelKaufen(i, n = 1) {
       let k = 0;
-      while (k < n && r().stufe[i] >= 0 && !voll(i) && f().punkte >= levelKosten(i)) {
-        f().punkte -= levelKosten(i);
+      while (k < n && r().stufe[i] >= 0 && !voll(i) && api.bezahlen(levelKosten(i))) {
         r().stufe[i] += 1;
         k++;
       }

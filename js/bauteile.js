@@ -26,7 +26,7 @@ export const MUNITION = [
 // Level 1 bis 12 je Munition (Harry 23.12.2026): +5 % Wirkung je Level. Dazu +0,5 % Schaden je Level, der auch nach der nächsten Evo bleibt.
 const MUNI_WIRKUNG = 0.05, MUNI_SCHADEN = 0.005;
 
-const GRUND = 1000;
+const GRUND = 700, WUCHS = 1.39; // V148, FRAGE-164
 
 export const neuerMech = () => ({ evo: 1, lv: Array(12).fill(1), muni: Array(12).fill(1) });
 export function mechPruefen(roh) {
@@ -43,8 +43,8 @@ export function bauteilSystem(api) {
   const nummer = (i, evo = m().evo) => (evo - 1) * 12 + i;
   const hatPlan = (i, evo) => api.plaene() > nummer(i, evo);
   const wert = (i, l = m().lv[i]) => (m().evo === 1 && !hatPlan(i) ? 0 : BAUTEILE[i][2] * ((m().evo - 1) * 11 + l));
-  // Eine Evo kostet ×9,31 der vorigen, so stark wächst auch das Geld je Zeitalter (js/geld.js). Keine feste Sperre (FRAGE-103 B).
-  const kosten = (l, evo = m().evo) => GRUND * Math.pow(1.25, (((evo - 1) * 12 + l - 1) * 10) / 12) * (1 - Math.min(0.6, api.rabatt()));
+  // Kosten wachsen je Evo schneller (×26,9) als das Geld je Zeitalter (×9,31, js/geld.js): Jedes Zeitalter dauert länger. Keine feste Sperre (FRAGE-103 B).
+  const kosten = (l, evo = m().evo) => GRUND * Math.pow(WUCHS, (((evo - 1) * 12 + l - 1) * 10) / 12) * (1 - Math.min(0.6, api.rabatt()));
   // Einzelschritte [Bauteil, Level], billigster zuerst. teil null = alle Bauteile.
   const plan = (teil, menge) => {
     const s = [];

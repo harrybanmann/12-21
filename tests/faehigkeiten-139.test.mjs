@@ -6,8 +6,9 @@ import { bauplanSystem, neueBauplaene } from "../js/bauplaene.js";
 import { neuerStand, pruefen, laden, bauplanUmbau, vorUmbauText } from "../js/speicher.js";
 const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url)));
 const daten = json("faehigkeiten"), selten = json("waffen").seltenheiten;
-let level = 1;
-const system = (seite, mehr = {}) => faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => level, grundSchaden: () => 100, ...mehr });
+let level = 1, plus = 0, geld = 0; // plus = Plätze aus dem Tech-Baum
+const bezahlen = (n) => geld >= n && ((geld -= n), true);
+const system = (seite, mehr = {}) => faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => level, angriffPlaetze: () => plus, bezahlen, grundSchaden: () => 100, ...mehr });
 const leer = () => ({ faehigkeiten: { punkte: 0, sammlung: [], ausgeruestet: [] } });
 
 // Start: nur die Spreng-Rakete. Verbesserung erst nach der Rakete, Zeitriss ab Zeitalter 6, nächste Qualität erst auf Level 12.
@@ -15,18 +16,21 @@ let s = leer(), f = system(s);
 assert.deepEqual(f.raketen().an, [0]);
 assert.deepEqual(f.suche(1), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
 assert.ok(f.suche(6).includes(11));
-s.faehigkeiten.punkte = 1e9;
+geld = 1e9;
 assert.equal(f.levelKaufen(0, 50), 11);
-assert.equal(s.faehigkeiten.punkte, 1e9 - 11);
+assert.equal(geld, 1e9 - 11 * 150);
 assert.ok(f.werte(0).wartet && f.suche(1).includes(0));
 f.bauplan(0);
-assert.deepEqual([f.werte(0).level, f.werte(0).rang, f.levelKosten(0)], [1, 1, 4]);
+assert.deepEqual([f.werte(0).level, f.werte(0).rang, f.levelKosten(0)], [1, 1, 5000]);
 
 // Plätze: Rakete und Verbesserung gehören zusammen, neue Plätze füllen sich
 f.bauplan(12);
 f.bauplan(1);
 assert.deepEqual(f.raketen().an, [0, 12]);
-level = 5;
+level = 99; // das Spieler-Level öffnet keine Plätze mehr
+f.schrittPlaetze();
+assert.deepEqual(f.raketen().an, [0, 12]);
+plus = 1;
 f.schrittPlaetze();
 assert.deepEqual(f.raketen().an, [0, 12, 1]);
 f.bauplan(2);
@@ -34,6 +38,9 @@ f.ausruesten(2);
 assert.deepEqual(f.raketen().an, [1, 2]);
 f.ablegen(1);
 assert.deepEqual(f.raketen().an, [2]);
+
+plus = 0;
+level = 1;
 
 // Kampf: Haupttreffer aufs erste Ziel, Fläche auf die anderen, geladene Raketen warten auf ein Ziel
 const lauf = (nr, sekunden, ziele, mehr) => {
@@ -84,7 +91,7 @@ assert.equal(r.stufe[4], -1);
 assert.ok(r.stufe[2] > 0 && r.an.includes(2) && r.an.includes(14));
 assert.equal(r.bonus, 1);
 for (const k of ["punkte", "sammlung", "ausgeruestet"]) assert.deepEqual(seite.faehigkeiten[k], vorher[k]);
-r.best = 1.5;
+assert.equal(u.plaetze(), 4); // Level 40 hatte schon 4 Plätze, sie bleiben
 const geladen = JSON.parse(JSON.stringify(st));
 assert.equal(pruefen(geladen), null);
 assert.deepEqual(geladen.seiten.gut.faehigkeiten.raketen, seite.faehigkeiten.raketen);
@@ -96,16 +103,16 @@ const voll = system(max);
 assert.ok(voll.raketen().stufe[0] >= 0);
 
 // Baupläne: je Zeitalter 5 von Leveln, einmalig; alte Stände holen Boss-Baupläne nach; am Ende sind alle 288 da
-const x = leer(), g = system(x), b = { ...neueBauplaene(), nachholen: 2 };
 level = 99;
-const bp = bauplanSystem({ daten: () => json("einstellungen").bauplaene, stand: () => b, zeitalter: () => 12, sterneJeMinute: () => 1, sterneGeben: (n) => (x.faehigkeiten.punkte += n), skills: { suche: (za) => g.suche(za), bauplan: (i) => g.bauplan(i) } });
-const anzahl = (e) => e.skills.length + e.sterne;
+const x = leer(), g = system(x), b = { ...neueBauplaene(), nachholen: 2 };
+const bp = bauplanSystem({ daten: () => json("einstellungen").bauplaene, stand: () => b, zeitalter: () => 12, baum: () => 12, geldJeMinute: () => 1, geldGeben() {}, skills: { suche: (za) => g.suche(za), bauplan: (i) => g.bauplan(i) } });
+const anzahl = (e) => e.skills.length + e.geld;
 assert.equal(anzahl(bp.skillSchritt(1, 15)), 2);
 assert.equal(anzahl(bp.skillSchritt(1, 16)), 1);
 assert.equal(anzahl(bp.skillSchritt(3, 1)), 9);
 assert.equal(anzahl(bp.skillSchritt(1, 100)), 0);
 assert.equal(anzahl(bp.skillSchritt(13, 1)), 50);
-x.faehigkeiten.punkte = 1e15;
+geld = 1e30;
 for (let i = 0; i < 3000; i++) {
   bp.belohnung(1);
   for (let k = 0; k < 24; k++) g.levelKaufen(k, 12);
@@ -127,4 +134,14 @@ assert.equal(vorUmbauText(139), text);
 speicher.set("the-game-spielstand", text.replace('"punkte":77', '"punkte":78'));
 laden();
 assert.equal(vorUmbauText(139), text);
+// V148: Stand mit Sternen wird vor der Umrechnung gesichert, offene Plätze aus V147 bleiben, danach kommt der Hinweis nicht mehr
+const v147 = structuredClone(st);
+v147.seiten.gut.faehigkeiten.raketen = { stufe: Array(24).fill(0), an: [0], plaetze: 6, bonus: 1, best: 9 };
+const text147 = JSON.stringify(v147);
+speicher.set("the-game-spielstand", text147);
+const neu148 = laden();
+assert.deepEqual(bauplanUmbau(), { version: 148, gesichert: true });
+assert.equal(vorUmbauText(148), text147);
+assert.equal(system(neu148.seiten.gut).plaetze(), 6);
+assert.equal(neu148.seiten.gut.bestTempo, 0);
 console.log("ok");

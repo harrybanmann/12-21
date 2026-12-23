@@ -12,7 +12,7 @@
     "wirkung": "klick",
     "wertProStufe": 10,
     "grundKosten": 125,
-    "kostenFaktor": 1.25,
+    "kostenFaktor": 1.39,
     "maxStufe": 10
   },
   {
@@ -23,7 +23,7 @@
     "jeZeitalterFaktor": 9.3132257,
     "wertProStufe": 1.0,
     "grundKosten": 75,
-    "kostenFaktor": 1.25,
+    "kostenFaktor": 1.39,
     "maxStufe": 10
   },
   {
@@ -39,7 +39,7 @@
     "wirkung": "schaden",
     "wertProStufe": 10,
     "grundKosten": 150,
-    "kostenFaktor": 1.25,
+    "kostenFaktor": 1.39,
     "maxStufe": 10,
     "jeZeitalterFaktor": 10
   },
@@ -56,7 +56,7 @@
     "wirkung": "leben",
     "wertProStufe": 50,
     "grundKosten": 150,
-    "kostenFaktor": 1.25,
+    "kostenFaktor": 1.39,
     "maxStufe": 10,
     "jeZeitalterFaktor": 10
   },
@@ -67,7 +67,7 @@
     "wirkung": "tempo",
     "wertProStufe": 0.05,
     "grundKosten": 200,
-    "kostenFaktor": 1.25,
+    "kostenFaktor": 1.39,
     "maxStufe": 10,
     "abZeitalter": 2
   },
@@ -78,7 +78,7 @@
     "wirkung": "krit",
     "wertProStufe": 0.02,
     "grundKosten": 200,
-    "kostenFaktor": 1.25,
+    "kostenFaktor": 1.39,
     "maxStufe": 10,
     "abZeitalter": 2
   },
@@ -89,7 +89,7 @@
     "wirkung": "regeneration",
     "wertProStufe": 0.0005,
     "grundKosten": 200,
-    "kostenFaktor": 1.25,
+    "kostenFaktor": 1.39,
     "maxStufe": 10,
     "abZeitalter": 3
   },
@@ -100,7 +100,7 @@
     "wirkung": "kritSchaden",
     "wertProStufe": 0.2,
     "grundKosten": 200,
-    "kostenFaktor": 1.25,
+    "kostenFaktor": 1.39,
     "maxStufe": 10,
     "abZeitalter": 4
   },
@@ -111,7 +111,7 @@
     "wirkung": "beute",
     "wertProStufe": 0.1,
     "grundKosten": 200,
-    "kostenFaktor": 1.25,
+    "kostenFaktor": 1.39,
     "maxStufe": 10,
     "abZeitalter": 4
   },
@@ -122,7 +122,7 @@
     "wirkung": "raub",
     "wertProStufe": 0.005,
     "grundKosten": 200,
-    "kostenFaktor": 1.25,
+    "kostenFaktor": 1.39,
     "maxStufe": 10,
     "abZeitalter": 6
   }

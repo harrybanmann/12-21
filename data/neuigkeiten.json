@@ -1,4 +1,5 @@
 [
+  { "version": 148, "punkte": ["Fähigkeiten und Tech-Baum kosten jetzt Geld. Gesparte Sterne und Forschungspunkte werden zu Geld", "Der nächste Tech-Baum öffnet sich, wenn der vorige ganz fertig ist", "Mehr Fähigkeits-Plätze gibt es über den Knoten Angriff in Zeitalter 2, 4, 6, 8 und 10", "Neue Preise für Mech, Munition und Upgrades, das Spiel dauert jetzt länger", "Offline gibt es so viel Geld wie beim Spielen, dafür verzinst die Bank höchstens ein Tageseinkommen", "Der erste Boss ist leichter"] },
   { "version": 147, "punkte": ["Sammel-Drohne: holt Geld, Baupläne und Schlüssel vom Boden und wirft sie in den Rucksack", "Baupläne leuchten am Boden, bis die Drohne sie holt"] },
   { "version": 146, "punkte": ["Baupläne bleiben leuchtend am Boden liegen und fliegen dann in den Rucksack", "Knöpfe leuchten beim Tippen und sprühen Funken beim Ausbauen", "Tech-Baum, Mech und Munition mit neuen Effekten"] },
   { "version": 145, "punkte": ["Jedes Level wird gespielt, keine Level mehr übersprungen", "Lebensbalken über allen Gegnern, Elite mit Goldrand", "Geld, Baupläne und Schlüssel fallen jeweils anders"] },

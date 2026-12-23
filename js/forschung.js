@@ -1,9 +1,9 @@
-import { reiseExp } from "./perma.js?v=147";
+import { reiseExp } from "./perma.js?v=148";
 
-// Tech-Baum aus dem Artefakt (TASK-039, FRAGE-133/134): 12 Zeitalter × 12 Knoten × 12 Stufen, jede Stufe kostet 1 Punkt.
+// Tech-Baum aus dem Artefakt (TASK-039, FRAGE-133/134): 12 Zeitalter × 12 Knoten × 12 Stufen, jede Stufe kostet Geld (FRAGE-159).
 // Der alte Baum (tech.js) bleibt im Spielstand; seine Stufen wirken weiter, neue Forschung gibt es nur hier.
-const ANZAHL = 12, MAX = 12, PUNKTE_JE_TAG = 2, PUNKTE_JE_BOSS = 5;
-// Marken eines Durchlaufs (FRAGE-148): je Zeitalter die Level 10 bis 100 (je 1 Punkt), danach der Boss (5 Punkte).
+const ANZAHL = 12, MAX = 12;
+// Marken eines Durchlaufs (FRAGE-148): je Zeitalter die Level 10 bis 100, danach der Boss. Sie bestimmen die Belohnung der Zeitreise.
 const MARKEN = 11;
 
 // wirkt: Wirkungs-Id -> Wert je Stufe. „ohne“ = gesperrt (den Bunker gibt es im Spiel noch nicht).
@@ -24,6 +24,7 @@ export const KNOTEN = [
 
 const ganz = (x, max = Number.MAX_SAFE_INTEGER) => Math.min(max, Math.max(0, Math.floor(Number(x)) || 0));
 
+// punkte = Forschungspunkte aus Ständen vor V148, main.js macht daraus einmal Geld.
 export const neueForschung = () => ({ punkte: 0, tag: 0, marke: 0, belohnt: 0, za: 1, stufen: Array.from({ length: ANZAHL }, () => Array(ANZAHL).fill(0)) });
 
 // Macht aus einem beliebigen (auch fehlenden oder kaputten) Fach ein gültiges.
@@ -47,20 +48,29 @@ export const tagNummer = (ms) => Math.floor((ms - new Date(ms).getTimezoneOffset
 export function forschungSystem(api) {
   const f = () => api.stand();
   const stufe = (z, k) => f().stufen[z][k];
-  // Der Bauplan schaltet frei, Punkte leveln (FRAGE-152). Gezeigt wird auch, was als Nächstes gesucht wird.
+  // Nummer des offenen Baums ab 0: Der nächste öffnet erst, wenn alle Knoten auf 12 stehen (FRAGE-160). 12 = alles fertig.
+  const baum = () => {
+    const z = f().stufen.findIndex((zeile) => zeile.some((n, k) => n < MAX && !KNOTEN[k].ohne));
+    return z < 0 ? ANZAHL : z;
+  };
+  const offen = (z) => z < f().za && z <= baum();
+  // Der Bauplan schaltet frei, Geld levelt. Gezeigt wird auch, was als Nächstes gesucht wird.
   const erreichbar = (z, k) => stufe(z, k) > 0 || !KNOTEN[k].vor.length || KNOTEN[k].vor.some((v) => stufe(z, v) > 0);
   const hatPlan = (z, k) => api.hatPlan(z, k);
   const sichtbar = (z, k) => erreichbar(z, k) || hatPlan(z, k) || KNOTEN[k].vor.some((v) => hatPlan(z, v));
-  const kaufbar = (z, k, wunsch) => (z < f().za && !KNOTEN[k].ohne && hatPlan(z, k) && erreichbar(z, k) ? Math.min(wunsch, MAX - stufe(z, k), f().punkte) : 0);
+  const kaufbar = (z, k, wunsch) => (offen(z) && !KNOTEN[k].ohne && hatPlan(z, k) && erreichbar(z, k) ? Math.min(wunsch, MAX - stufe(z, k), Math.floor(api.guthaben() / api.kosten(z))) : 0);
   return {
     stufe,
     sichtbar,
     erreichbar,
     hatPlan,
     kaufbar,
-    punkte: () => f().punkte,
-    moeglich: () => f().stufen.some((zeile, z) => zeile.some((_, k) => kaufbar(z, k, 1) > 0)),
-    offen: (z) => z < f().za,
+    baum,
+    offen,
+    kosten: (z) => api.kosten(z),
+    // Zahl der Knoten, die jetzt bezahlbar sind
+    moeglich: () => (baum() < ANZAHL ? KNOTEN.filter((_, k) => kaufbar(baum(), k, 1) > 0).length : 0),
+    voll: (z, k) => stufe(z, k) >= MAX,
     summe: (z) => f().stufen[z].reduce((a, b) => a + b, 0),
     wert(id) {
       let summe = 0;
@@ -69,37 +79,25 @@ export function forschungSystem(api) {
       });
       return summe;
     },
-    geben: (n) => (f().punkte += n),
     forschen(z, k, wunsch) {
       const n = kaufbar(z, k, wunsch);
+      if (!n || !api.bezahlen(n * api.kosten(z))) return 0;
       f().stufen[z][k] += n;
-      f().punkte -= n;
       return n;
     },
-    // Punkte für neu erreichte Marken. Es zählt nur die höchste, deshalb bringt Zurückfallen nichts und Übersprungenes zählt mit.
+    // Es zählt nur die höchste Marke, deshalb bringt Zurückfallen nichts.
     fortschritt(zeitalter, level, boss) {
       const bis = (zeitalter - 1) * MARKEN + (boss ? MARKEN : Math.min(MARKEN - 1, Math.floor(level / 10)));
-      let neu = 0;
-      while (f().marke < bis) neu += ++f().marke % MARKEN ? 1 : PUNKTE_JE_BOSS;
-      f().punkte += neu;
-      return neu;
+      f().marke = Math.max(f().marke, bis);
     },
     // Was die Zeitreise jetzt bringt: 1 Perma-Punkt je Marke und die EXP dazu, jede Marke zahlt nur einmal.
     reise: () => ({ punkte: f().marke - f().belohnt, exp: reiseExp(f().marke) - reiseExp(f().belohnt), voll: f().marke === ANZAHL * MARKEN }),
-    // Erst nach dem Boss von Zeitalter 12 zählen alle Marken neu, sonst wären kurze Reisen die schnellste Punktquelle (FRAGE-149).
+    // Erst nach dem Boss von Zeitalter 12 zählen alle Marken neu, sonst wären kurze Reisen die schnellste Quelle für Perma-Punkte (FRAGE-149).
     neueReise() {
       if (f().marke === ANZAHL * MARKEN) f().marke = 0;
       f().belohnt = f().marke;
     },
-    // Je neuem Kalendertag 2 Punkte; eine zurückgestellte Uhr bringt nichts. Gibt die neuen Punkte zurück.
-    schritt(jetzt, zeitalter) {
-      f().za = Math.max(f().za, zeitalter); // einmal erreichte Zeitalter bleiben nach der Zeitreise offen
-      const heute = tagNummer(jetzt);
-      if (heute <= f().tag) return 0;
-      const neu = PUNKTE_JE_TAG * (f().tag ? heute - f().tag : 1);
-      f().tag = heute;
-      f().punkte += neu;
-      return neu;
-    },
+    // Einmal erreichte Zeitalter bleiben nach der Zeitreise offen.
+    schritt: (zeitalter) => void (f().za = Math.max(f().za, zeitalter)),
   };
 }

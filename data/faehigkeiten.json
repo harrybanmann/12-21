@@ -1,7 +1,7 @@
 {
-  "_hinweis": "TASK-202 (Harry 23.12.2026), Zahlen vom Balancing-Chat. wert = Schaden der ganzen Salve in normalen Schüssen, abklingen in Sekunden. Jede Qualität hat 12 Level und braucht einen eigenen Bauplan (js/bauplaene.js). kosten = ★ je Level nach Qualität. passiv: Nummer = Nummer der Rakete. Seit V143 (Harry 23.12.2026: zu viele und zu starke Raketen): Abklingzeit verdoppelt, wachstum 1,006 statt 1,025, passivJeLevel 0,003 statt 0,01. alt = Werte der alten Fähigkeiten, nur zum Umrechnen alter Spielstände.",
-  "plaetzeAbLevel": [1, 5, 15, 30, 60, 90],
-  "kosten": [1, 4, 9, 16, 32, 64, 2000, 20000, 75000, 330000, 660000, 1300000],
+  "_hinweis": "TASK-202 (Harry 23.12.2026), Zahlen vom Balancing-Chat. wert = Schaden der ganzen Salve in normalen Schüssen, abklingen in Sekunden. Jede Qualität hat 12 Level und braucht einen eigenen Bauplan (js/bauplaene.js). kosten = Geld je Level nach Qualität (V148, FRAGE-157). plaetzeAngriff = Zeitalter, deren voll erforschter Knoten Angriff je einen Platz mehr öffnet (FRAGE-158). passiv: Nummer = Nummer der Rakete. Seit V143 (Harry 23.12.2026: zu viele und zu starke Raketen): Abklingzeit verdoppelt, wachstum 1,006 statt 1,025, passivJeLevel 0,003 statt 0,01. alt = Werte der alten Fähigkeiten, nur zum Umrechnen alter Spielstände.",
+  "plaetzeAngriff": [2, 4, 6, 8, 10],
+  "kosten": [150, 5e3, 3e6, 2e9, 1.5e12, 1e15, 1e18, 6e18, 5e19, 2.2e20, 6e20, 1.2e21],
   "wachstum": 1.006,
   "passivStart": 0.1,
   "passivJeLevel": 0.003,
@@ -21,6 +21,7 @@
   ],
   "passiv": ["Doppelladung", "Wolfram-Spitze", "Napalm", "Stahlhagel", "Zielrechner", "Überspannung", "Kälteschock", "Kurzschluss", "Ätznebel", "Nano-Werkzeug", "Schwachstelle", "Zeitschleife"],
   "alt": {
+    "plaetzeBisV147": [1, 5, 15, 30, 60, 90],
     "plaetzeAbLevel": [1, 5, 15, 30],
     "levelBonus": 0.04,
     "sternBonus": 0.25,

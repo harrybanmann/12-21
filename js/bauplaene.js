@@ -1,7 +1,7 @@
 // Baupläne (Harry 23.12.2026, TASK-202, FRAGE-151 bis 153). Mech: 12 Bauteile × 12 Evos in fester Reihenfolge, sicher von Leveln und Bossen.
 // Fähigkeiten: 24 × 12 Qualitäten, Tech-Baum: 1 je Knoten. Beide durch Zufall, von Bossen und aus Belohnungen, Fähigkeiten auch von Leveln.
 // Alle Mengen stehen in data/einstellungen.json unter „bauplaene“.
-import { KNOTEN } from "./forschung.js?v=147";
+import { KNOTEN } from "./forschung.js?v=148";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 export const MECH_PLAENE = 144;
@@ -9,10 +9,10 @@ export const TECH_PLAENE = 12 * KNOTEN.filter((k) => !k.ohne).length;
 // skill = schon vergebene Level-Baupläne für Fähigkeiten, nachholen = Boss-Baupläne, die ein alter Stand noch bekommt
 export const neueBauplaene = () => ({ mech: 0, tech: ["0-0"], skill: 0, nachholen: 0, tag: 0, dungeon: 0 });
 
-// Baupläne, die jetzt gefunden werden können: erreichtes Zeitalter und am Anfang oder neben einem gefundenen.
-export function techSuche(tech, za) {
+// Tech-Baupläne, die in Baum z (ab 0) jetzt gefunden werden können: am Anfang oder neben einem gefundenen.
+export function techSuche(tech, z) {
   const da = new Set(tech), l = [];
-  for (let z = 0; z < za; z++) KNOTEN.forEach((k, i) => !k.ohne && !da.has(z + "-" + i) && (!k.vor.length || k.vor.some((v) => da.has(z + "-" + v))) && l.push(z + "-" + i));
+  KNOTEN.forEach((k, i) => !k.ohne && !da.has(z + "-" + i) && (!k.vor.length || k.vor.some((v) => da.has(z + "-" + v))) && l.push(z + "-" + i));
   return l;
 }
 const einer = (l, zufall) => l[Math.floor(zufall() * l.length)];
@@ -29,7 +29,7 @@ export function bauplaenePruefen(roh, mech, forschung, bosse, zufall = Math.rand
   if (!roh) b.nachholen = bosse;
   if (!roh)
     for (let i = 0; i < bosse; i++) {
-      const l = techSuche(b.tech, forschung.za);
+      const l = Array.from({ length: forschung.za }, (_, z) => techSuche(b.tech, z)).flat();
       if (l.length) b.tech.push(einer(l, zufall));
     }
   return b;
@@ -39,10 +39,12 @@ export function bauplanSystem(api) {
   const zufall = api.zufall || Math.random;
   const b = () => api.stand(), d = () => api.daten();
   const jeZa = () => d().mechLevel.length + d().mechBoss;
-  const leer = () => ({ neu: [], skills: [], sterne: 0 });
+  const leer = () => ({ neu: [], skills: [], geld: 0 });
+  // Nur der offene Baum, und nur wenn sein Zeitalter erreicht ist (FRAGE-160)
+  const suche = () => (api.baum() < Math.min(12, api.zeitalter()) ? techSuche(b().tech, api.baum()) : []);
   // Je zur Hälfte Fähigkeit oder Tech. Ist ein Bereich voll, geht alles an den anderen.
   function neu(r, art) {
-    const k = art === "tech" ? [] : api.skills.suche(api.zeitalter()), l = art === "skill" ? [] : techSuche(b().tech, api.zeitalter());
+    const k = art === "tech" ? [] : api.skills.suche(api.zeitalter()), l = art === "skill" ? [] : suche();
     if (k.length && (!l.length || zufall() < 0.5)) {
       const i = einer(k, zufall);
       api.skills.bauplan(i);
@@ -55,11 +57,11 @@ export function bauplanSystem(api) {
     r.neu.push(s.split("-").map(Number));
     return true;
   }
-  // Doppelter Bauplan: ★ wie einige Minuten Farmen
+  // Doppelter Bauplan: Geld wie einige Minuten Offline-Einkommen
   function doppelt(r) {
-    const n = Math.max(1, Math.round(api.sterneJeMinute() * d().doppeltMinuten));
-    api.sterneGeben(n);
-    r.sterne += n;
+    const n = Math.max(1, api.geldJeMinute() * d().doppeltMinuten);
+    api.geldGeben(n);
+    r.geld += n;
   }
   const fund = (r) => (zufall() < d().fehlendAnteil && neu(r)) || doppelt(r);
   const mehrere = (n, was) => {
@@ -97,10 +99,11 @@ export function bauplanSystem(api) {
     offline: (sekunden, mal) => mehrere(wurf((d().jeStunde * mal * sekunden) / 3600), fund),
     belohnung: (n) => mehrere(n, fund),
     boss: (n) => mehrere(n, (r) => ["tech", "skill"].forEach((art) => neu(r, art) || doppelt(r))),
-    // Dungeons geben nur einige Baupläne am Tag, danach ★
+    // Dungeons geben nur einige Baupläne am Tag, danach einige Male Geld, danach nichts mehr
+    dungeonVoll: (heute) => heute <= b().tag && b().dungeon >= d().dungeonJeTag + d().dungeonGeldJeTag,
     dungeon(n, heute) {
       if (heute > b().tag) Object.assign(b(), { tag: heute, dungeon: 0 });
-      return mehrere(n, (r) => (b().dungeon < d().dungeonJeTag ? (b().dungeon++, fund(r)) : doppelt(r)));
+      return mehrere(n, (r) => (b().dungeon++ < d().dungeonJeTag ? fund(r) : b().dungeon <= d().dungeonJeTag + d().dungeonGeldJeTag && doppelt(r)));
     },
   };
 }

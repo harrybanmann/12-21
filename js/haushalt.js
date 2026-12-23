@@ -23,7 +23,7 @@ export function haushaltSystem(api) {
     return z > 0 ? z + api.tech("sparzins") : 0;
   }
 
-  const firmaEinkommenProMinute = () => h().firma * d().firma.einkommenJeStufeProMinute * (1 + api.tech("gehalt"));
+  const firmaEinkommenProMinute = () => !offen("firma") ? 0 : h().firma * d().firma.einkommenJeStufeProMinute * (1 + api.tech("gehalt"));
   const gehaltProMinute = () => job().gehaltProMinute * (1 + api.tech("gehalt"));
   const rechnungProStunde = () => job().rechnungProStunde * (1 - Math.min(0.6, api.tech("rechnungen")));
   const firmaKosten = () =>

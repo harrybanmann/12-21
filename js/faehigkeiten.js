@@ -109,7 +109,7 @@ export function faehigkeitenSystem(api) {
       if (neu) {
         eintrag = { id: wahl.id, q, level: 1, sterne: 0, kopien: 0 };
         f().sammlung.push(eintrag);
-        if (f().ausgeruestet.length < plaetze()) f().ausgeruestet.push(schluesselVon(eintrag));
+        if (f().ausgeruestet.length < plaetze() && !f().ausgeruestet.some((k) => k.startsWith(wahl.id + "@"))) f().ausgeruestet.push(schluesselVon(eintrag));
       } else {
         eintrag.kopien += 1;
       }
@@ -155,6 +155,8 @@ export function faehigkeitenSystem(api) {
     },
     ausruesten(key) {
       if (!finde(key) || f().ausgeruestet.includes(key)) return false;
+      // Jede Fähigkeit nur einmal, die zuletzt angelegte zählt (FRAGE-137).
+      f().ausgeruestet = f().ausgeruestet.filter((k) => k.split("@")[0] !== key.split("@")[0]);
       if (f().ausgeruestet.length >= plaetze()) f().ausgeruestet.shift();
       f().ausgeruestet.push(key);
       return true;

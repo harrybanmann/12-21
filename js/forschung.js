@@ -9,7 +9,7 @@ export const KNOTEN = [
   { name: "Feuerrate", prozent: 1, text: "Feuerrate", x: 287, y: 338, vor: [0], wirkt: { feuerrate: 0.01 } },
   { name: "Geld", prozent: 2, text: "Geld", x: 66, y: 241, vor: [1], wirkt: { beute: 0.02, produktion: 0.02 } },
   { name: "Beute", prozent: 1, text: "Glück bei Beute", x: 66, y: 144, vor: [3], wirkt: { beuteGlueck: 0.01 } },
-  { name: "Dungeons", prozent: 1, text: "seltenere Dungeon-Beute", x: 202, y: 144, vor: [6], wirkt: { setSelten: 0.01 } },
+  { name: "Dungeons", prozent: 1, text: "Chance auf 1 Mech-Teil mehr", x: 202, y: 144, vor: [6], wirkt: { setSelten: 0.01 } },
   { name: "Krit", prozent: 1, text: "kritische Treffer", x: 202, y: 241, vor: [1, 2], wirkt: { kritFaktor: 0.01 } },
   { name: "Offline", prozent: 2, text: "Offline-Zeit", x: 66, y: 48, vor: [4], wirkt: { offlineFaktor: 0.02 } },
   { name: "Bunker", prozent: 2, text: "Bunker-Schutz", x: 339, y: 144, vor: [10], wirkt: {}, ohne: "Kommt mit dem Bunker" },

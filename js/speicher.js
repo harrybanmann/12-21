@@ -1,5 +1,5 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=129";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=129";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=130";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=130";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -10,12 +10,9 @@ const SCHLUESSEL_SICHERUNG = "the-game-spielstand-sicherung";
 const SCHLUESSEL_VOR_UMBAU = "the-game-spielstand-vor-v51";
 // Ein nicht lesbarer oder zu neuer Stand kommt unverändert unter diesen Schlüssel plus Uhrzeit, bevor neu gespeichert wird.
 const SCHLUESSEL_UNLESBAR = "the-game-spielstand-unlesbar-";
-export const VERSION = 21;
-
-// Die 12 Set-Plätze (Harry 25.11.2026): gleich wie die 12 Ausrüstungs-Plätze.
-export const SET_TEILE = ["helm", "ruestung", "handschuhe", "hose", "stiefel", "waffe", "schild", "guertel", "amulett", "ring1", "ring2", "ohrringe"];
-// Alte Set-Plätze (bis V50) auf die neuen: ein Ring wird Ring rechts, Schulter und Umhang gibt es nicht mehr.
-const SET_ALT = { ring: "ring1", schulter: "ohrringe", umhang: "schild" };
+// Vor Version 130 (TASK-196: ohne Ausrüstung, Sets, Händler) kommt der alte Text unverändert unter diesen Schlüssel.
+const SCHLUESSEL_VOR_130 = "the-game-spielstand-vor-v130";
+export const VERSION = 22;
 
 export function neueSeite(startZeitalter) {
   return {
@@ -27,20 +24,14 @@ export function neueSeite(startZeitalter) {
     level: 1,
     xp: 0,
     kampf: { index: 0, rate: 0, raten: {}, stufe: 1, welle: 1 },
-    schmiede: { stufe: 0, geschmiedet: 0, geschmiedetZA: 0, ausbauBis: null },
-    waffen: { waffe: null, stil: null },
-    ruestung: { helm: null, handschuhe: null, ruestung: null, hose: null, stiefel: null, schild: null },
-    schmuck: { ring1: null, ring2: null, amulett: null, guertel: null, ohrringe: null },
-    lager: [],
     traenke: 0,
     trading: { kurse: {}, positionen: [], letzter: 0, dividendeLetzter: 0 },
     farm: { rechner: {}, teile: {}, letzter: 0 },
     btcMarkt: { faktor: 1, crashBis: 0, vorCrash: 1, letzter: 0 },
     haushalt: { schulden: 0, firma: 0, letzter: 0 },
-    btc: { menge: 0, kasse: 0, upgrades: { _v10: 1 }, letzterRueckfluss: 0 },
+    btc: { menge: 0 },
     faehigkeiten: { punkte: 0, sammlung: [], ausgeruestet: [] },
     dungeons: { schluessel: 0, stufe: {} },
-    sets: { sammlung: [], an: Object.fromEntries(SET_TEILE.map((k) => [k, null])) },
     tiere: { eier: [], brueten: [], sammlung: [], naechsteNr: 1, kaempfer: null, supporter: [] },
     reittiere: { sammlung: [], naechsteNr: 1, aktiv: null },
   };
@@ -59,7 +50,7 @@ export function neuerStand(startZeitalter) {
       forschung: neueForschung(),
       mech: neuerMech(),
       perma: { punkte: 0, stufen: {}, neustarts: 0 },
-      energie: { wert: 0, letzter: Date.now() },
+      energie: { wert: 0, letzter: Date.now(), tempoBis: 0 },
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
     },
     seiten: {
@@ -92,38 +83,8 @@ export function pruefen(stand) {
       stufe: Math.max(1, Math.floor(Number(k.stufe)) || 1),
       welle: Math.max(1, Math.floor(Number(k.welle)) || 1),
     };
-    const sch = seite.schmiede || {};
-    seite.schmiede = {
-      stufe: Math.max(0, Math.floor(Number(sch.stufe)) || 0),
-      geschmiedet: Math.max(0, Math.floor(Number(sch.geschmiedet)) || 0),
-      geschmiedetZA: Math.max(0, Math.floor(Number(sch.geschmiedetZA)) || 0), // Schmieden im jetzigen Zeitalter (Preis steigt)
-      ausbauBis: Number.isFinite(sch.ausbauBis) ? sch.ausbauBis : null,
-    };
-    const w = seite.waffen || {};
-    const waffe = (x) =>
-      x && typeof x.id === "string"
-        ? {
-            id: x.id,
-            seltenheit: Math.max(0, Math.floor(Number(x.seltenheit)) || 0),
-            sterne: Math.max(0, Math.floor(Number(x.sterne)) || 0),
-          }
-        : null;
-    // Früher zwei Waffen (nah und fern), jetzt eine: die seltenere bleibt angelegt, die andere geht ins Lager.
-    const alteWaffen = [waffe(w.nah), waffe(w.fern)].filter(Boolean).sort((a, b) => b.seltenheit - a.seltenheit || b.sterne - a.sterne);
-    const uebrig = waffe(w.waffe) ? alteWaffen : alteWaffen.slice(1);
-    seite.waffen = { waffe: waffe(w.waffe) || alteWaffen[0] || null, stil: w.stil === "nah" || w.stil === "fern" ? w.stil : null };
-    const r = seite.ruestung || {};
-    seite.ruestung = { helm: waffe(r.helm), handschuhe: waffe(r.handschuhe), ruestung: waffe(r.ruestung), hose: waffe(r.hose), stiefel: waffe(r.stiefel), schild: waffe(r.schild) };
-    const sm = seite.schmuck || {};
-    seite.schmuck = { ring1: waffe(sm.ring1), ring2: waffe(sm.ring2), amulett: waffe(sm.amulett), guertel: waffe(sm.guertel), ohrringe: waffe(sm.ohrringe) };
-    seite.lager = (Array.isArray(seite.lager) ? seite.lager : [])
-      .map((x) => {
-        const stueck = waffe(x);
-        const anzahl = Math.floor(Number(x && x.anzahl)) || 0;
-        return stueck && anzahl > 0 ? { ...stueck, anzahl } : null;
-      })
-      .filter(Boolean);
-    for (const alt of uebrig) seite.lager.push({ ...alt, anzahl: 1 });
+    // TASK-196: Ausrüstung, Lager, Sets und Schmiede gibt es nicht mehr.
+    for (const k of ["schmiede", "waffen", "ruestung", "schmuck", "lager", "sets"]) delete seite[k];
     seite.tiere = tierePruefen(seite.tiere);
     const rt = seite.reittiere || {};
     const rtListe = (Array.isArray(rt.sammlung) ? rt.sammlung : [])
@@ -173,27 +134,8 @@ export function pruefen(stand) {
       letzter: Number.isFinite(hh.letzter) ? hh.letzter : 0,
     };
     const bt = seite.btc || {};
-    const ups = {};
-    for (const [platz, n] of Object.entries(bt.upgrades || {})) {
-      const st = Math.floor(Number(n));
-      if (Number.isFinite(st) && st > 0) ups[platz] = st;
-    }
-    // Händler-Stufen der alten Plätze nah/fern gelten jetzt für die eine Waffe (die höhere zählt).
-    if (ups.nah || ups.fern) ups.waffe = Math.max(ups.waffe || 0, ups.nah || 0, ups.fern || 0);
-    delete ups.nah;
-    delete ups.fern;
-    // Version 51: alte Set-Plätze auf die neuen 12 (Ring → Ring rechts, Schulter → Ohrringe, Umhang → Schild).
-    for (const [alt, neu] of Object.entries(SET_ALT))
-      if (ups["set-" + alt]) {
-        ups["set-" + neu] = Math.max(ups["set-" + neu] || 0, ups["set-" + alt]);
-        delete ups["set-" + alt];
-      }
-    seite.btc = {
-      menge: Math.max(0, Number(bt.menge) || 0),
-      kasse: Math.max(0, Number(bt.kasse) || 0),
-      upgrades: ups,
-      letzterRueckfluss: Number.isFinite(bt.letzterRueckfluss) ? bt.letzterRueckfluss : 0,
-    };
+    // Händler entfallen (FRAGE-139): was in ihrer Kasse lag, gehört wieder dir.
+    seite.btc = { menge: Math.max(0, Number(bt.menge) || 0) + Math.max(0, Number(bt.kasse) || 0) };
     const fa = seite.faehigkeiten || {};
     const ganz = (x, min) => Math.max(min, Math.floor(Number(x)) || 0);
     const sammlung = (Array.isArray(fa.sammlung) ? fa.sammlung : [])
@@ -208,7 +150,7 @@ export function pruefen(stand) {
     seite.faehigkeiten = {
       punkte: ganz(fa.punkte, 0),
       sammlung,
-      ausgeruestet: [...new Set(Array.isArray(fa.ausgeruestet) ? fa.ausgeruestet : [])].filter((id) => ids.has(id)),
+      ausgeruestet: [...new Set(Array.isArray(fa.ausgeruestet) ? fa.ausgeruestet : [])].filter((id) => ids.has(id)).filter((k, i, a) => !a.slice(i + 1).some((x) => x.split("@")[0] === k.split("@")[0])), // jede Fähigkeit nur einmal (FRAGE-137)
     };
     if (fa.v2) seite.faehigkeiten.v2 = true;
     // Dungeons (V30): Schlüssel statt Tages-Tickets, Stufe je Zeitalter. Alte Tickets werden zu Schlüsseln,
@@ -223,23 +165,6 @@ export function pruefen(stand) {
       if (!ALT.includes(k) && Number.isFinite(n) && n >= 1) dStufe[k] = n;
     }
     seite.dungeons = { schluessel: Math.max(0, Math.min(Number.isFinite(Number(du.schluessel)) ? 999 : 30, schluessel || 0)), stufe: dStufe };
-    const se = seite.sets || {};
-    const teil = (x) =>
-      x && typeof x.z === "string" && typeof x.teil === "string" ? { z: x.z, teil: x.teil, thema: typeof x.thema === "string" ? x.thema : "berserker", seltenheit: Math.max(0, Math.floor(Number(x.seltenheit)) || 0) } : null;
-    const an = { ...(se.an || {}) };
-    for (const [alt, neu] of Object.entries(SET_ALT)) if (an[alt] && !an[neu]) an[neu] = { ...an[alt], teil: neu };
-    const umbenennen = (x) => (x && SET_ALT[x.teil] ? { ...x, teil: SET_ALT[x.teil] } : x);
-    se.sammlung = (Array.isArray(se.sammlung) ? se.sammlung : []).map(umbenennen);
-    seite.sets = {
-      sammlung: (Array.isArray(se.sammlung) ? se.sammlung : [])
-        .map((x) => {
-          const t = teil(x);
-          const n = Math.floor(Number(x && x.anzahl)) || 0;
-          return t && n > 0 ? { ...t, anzahl: n } : null;
-        })
-        .filter(Boolean),
-      an: Object.fromEntries(SET_TEILE.map((k) => [k, teil(an[k])])),
-    };
     for (const k of Object.keys(seite.waehrungen)) {
       const n = Number(seite.waehrungen[k]);
       seite.waehrungen[k] = Number.isFinite(n) && n > 0 ? n : 0;
@@ -287,10 +212,16 @@ export function pruefen(stand) {
     stufen: Object.fromEntries(Object.entries(pe.stufen || {}).filter(([k, v]) => typeof k === "string" && Number(v) > 0).map(([k, v]) => [k, zahlOder0(v)])),
   };
   const en = stand.gemeinsam.energie || {};
-  stand.gemeinsam.energie = { wert: Math.min(100, zahlOder0(en.wert)), letzter: Number.isFinite(en.letzter) ? en.letzter : Date.now() };
+  stand.gemeinsam.energie = { wert: Math.min(100, zahlOder0(en.wert)), letzter: Number.isFinite(en.letzter) ? en.letzter : Date.now(), tempoBis: Math.min(Date.now() + 600000, zahlOder0(en.tempoBis)) }; // Tempo höchstens 10 Minuten
   const sb = stand.gemeinsam.sammelbuch || {};
   const fach = (x) => Object.fromEntries(Object.entries(x && typeof x === "object" ? x : {}).filter(([k, v]) => typeof k === "string" && Number.isFinite(v)).map(([k, v]) => [k, zahlOder0(v)]));
   stand.gemeinsam.sammelbuch = { tiere: fach(sb.tiere), reittiere: fach(sb.reittiere), sets: fach(sb.sets) };
+  if (stand.version < 22) {
+    // Startmaterial für den Mech-Umbau (FRAGE-106, Vorschlag): jedes Bauteil einmal +1. Böse Seite bleibt gespeichert, aber Pause.
+    const mech = stand.gemeinsam.mech;
+    stand.gemeinsam.mech = mechPruefen({ evo: mech.evo, lv: mech.lv.map((l) => l + 1) });
+    stand.aktiveSeite = "gut";
+  }
   stand.version = VERSION; // ältere Spielstände sind jetzt ergänzt
   return null;
 }
@@ -320,6 +251,9 @@ function tierePruefen(roh) {
 
 // true, wenn beim Laden ein alter Stand (vor V51) gesichert und durch einen Neustart ersetzt wurde.
 let altGesichert = false;
+// Nach laden(): null oder { gesichert }, wenn ein Stand vor Version 130 umgestellt wurde.
+let umbau130 = null;
+export const mechUmbau = () => umbau130;
 export const altWurdeGesichert = () => altGesichert;
 
 // Nach laden(): null oder { grund, gesichert }. gesichert = false: Der alte Text liegt nur noch am alten Platz.
@@ -347,6 +281,16 @@ export function unlesbarText() {
   }
 }
 
+// Nie überschreiben: der erste alte Stand bleibt. false = Speicher voll.
+function vor130Sichern(text) {
+  try {
+    if (!localStorage.getItem(SCHLUESSEL_VOR_130)) localStorage.setItem(SCHLUESSEL_VOR_130, text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function laden() {
   let text = null;
   unlesbar = null;
@@ -361,8 +305,11 @@ export function laden() {
       altGesichert = true;
       return null;
     }
+    const alt = stand && Number(stand.version) < 22;
     const fehler = pruefen(stand);
-    return fehler ? unlesbarSichern(text, fehler) : stand;
+    if (fehler) return unlesbarSichern(text, fehler);
+    if (alt) umbau130 = { gesichert: vor130Sichern(text) };
+    return stand;
   } catch {
     return text ? unlesbarSichern(text, "Der Spielstand ist beschädigt.") : null;
   }
@@ -398,10 +345,11 @@ export function sicherungLaden() {
   }
 }
 
-// Der unveränderte Stand von vor dem Umbau (Version 51) als Text, oder null.
-export function vorUmbauText() {
+// Der unveränderte Stand von vor dem Umbau auf Version 51 oder 130 als Text, oder null.
+export function vorUmbauText(version) {
   try {
-    return localStorage.getItem(SCHLUESSEL_VOR_UMBAU);
+    if (version === 130 && umbau130 && !umbau130.gesichert) return localStorage.getItem(SCHLUESSEL);
+    return localStorage.getItem(version === 130 ? SCHLUESSEL_VOR_130 : SCHLUESSEL_VOR_UMBAU);
   } catch {
     return null;
   }

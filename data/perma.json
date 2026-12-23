@@ -70,7 +70,7 @@
           "text": "+5 % Schlüssel-Chance"
         },
         {
-          "id": "p-eier",
+          "id": "p-eier", "aus": true,
           "name": "Nestsucher",
           "wirkung": "eier",
           "wert": 0.05,
@@ -78,7 +78,7 @@
           "text": "+5 % Eier-Chance"
         },
         {
-          "id": "p-reittier",
+          "id": "p-reittier", "aus": true,
           "name": "Pferdeflüsterer",
           "wirkung": "reittierChance",
           "wert": 0.1,
@@ -109,7 +109,7 @@
       "bild": "amboss",
       "knoten": [
         {
-          "id": "p-selten",
+          "id": "p-selten", "aus": true,
           "name": "Glückshand",
           "wirkung": "schmiedeSelten",
           "wert": 0.02,
@@ -117,7 +117,7 @@
           "text": "Bessere Qualität bei Beute 2 % häufiger"
         },
         {
-          "id": "p-auto",
+          "id": "p-auto", "aus": true,
           "name": "Schneller Hammer",
           "wirkung": "autoSchmiede",
           "wert": 0.05,
@@ -143,9 +143,9 @@
           "id": "p-energie",
           "name": "Zeitkraft",
           "wirkung": "energieZeit",
-          "wert": 1,
+          "wert": 5,
           "max": 59,
-          "text": "+1 Minute pro Energie-Punkt"
+          "text": "Doppeltes Kampf-Tempo hält 5 Sekunden länger"
         },
         {
           "id": "p-offline",
@@ -164,7 +164,7 @@
           "text": "+2 % Offline-Ertrag"
         },
         {
-          "id": "p-schluepfen",
+          "id": "p-schluepfen", "aus": true,
           "name": "Warmes Nest",
           "wirkung": "schluepfen",
           "wert": 0.03,
@@ -179,7 +179,7 @@
       "bild": "tiere",
       "knoten": [
         {
-          "id": "p-supporter",
+          "id": "p-supporter", "aus": true,
           "name": "Rudelführer",
           "wirkung": "supporter",
           "wert": 0.03,
@@ -187,7 +187,7 @@
           "text": "+3 % Supporter-Bonus"
         },
         {
-          "id": "p-setstaerke",
+          "id": "p-setstaerke", "aus": true,
           "name": "Set-Meister",
           "wirkung": "setStaerke",
           "wert": 0.03,
@@ -200,7 +200,7 @@
           "wirkung": "setSelten",
           "wert": 0.02,
           "max": 20,
-          "text": "Seltene Set-Teile 2 % häufiger"
+          "text": "2 % Chance auf ein Mech-Teil mehr je Dungeon"
         }
       ]
     },

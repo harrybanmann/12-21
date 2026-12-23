@@ -3,7 +3,7 @@
     "id": "steinzeit",
     "nummer": 1,
     "staerke": 1,
-    "name": "Steinzeit-Tausch",
+    "name": "Steinzeit & Tauschhandel",
     "farben": {
       "haupt": "#8B5A2B",
       "zweit": "#E8D5A8",
@@ -22,7 +22,7 @@
     "id": "muscheln",
     "nummer": 2,
     "staerke": 3,
-    "name": "Muscheln und erste Bauern",
+    "name": "Antike & Bronzezeit",
     "farben": {
       "haupt": "#4FA7B5",
       "zweit": "#E3C16F",
@@ -42,7 +42,7 @@
     "id": "bronzezeit",
     "nummer": 3,
     "staerke": 9,
-    "name": "Bronzezeit und Mesopotamien",
+    "name": "Münzprägung & Imperien",
     "farben": {
       "haupt": "#C26A2E",
       "zweit": "#E8C9A0",
@@ -62,7 +62,7 @@
     "id": "muenzen",
     "nummer": 4,
     "staerke": 27,
-    "name": "Erste Münzen (Lydien)",
+    "name": "Mittelalter & Gilden",
     "farben": {
       "haupt": "#7C8B3A",
       "zweit": "#F2E2B0",
@@ -82,7 +82,7 @@
     "id": "rom",
     "nummer": 5,
     "staerke": 81,
-    "name": "Rom",
+    "name": "Renaissance & Wechselbriefe",
     "farben": {
       "haupt": "#7B2A6B",
       "zweit": "#F1EEE6",
@@ -102,7 +102,7 @@
     "id": "mittelalter",
     "nummer": 6,
     "staerke": 243,
-    "name": "Seidenstraße und Mittelalter",
+    "name": "Industrielle Revolution",
     "farben": {
       "haupt": "#A63A32",
       "zweit": "#E9E2D6",
@@ -122,7 +122,7 @@
     "id": "banken",
     "nummer": 7,
     "staerke": 729,
-    "name": "Papiergeld und erste Banken",
+    "name": "Goldstandard-Bruch (1914–1971)",
     "farben": {
       "haupt": "#25355E",
       "zweit": "#EFE3C2",
@@ -142,7 +142,7 @@
     "id": "entdeckungen",
     "nummer": 8,
     "staerke": 2187,
-    "name": "Entdeckungen und Kolonien",
+    "name": "Fiat-Ära & Gelddruck",
     "farben": {
       "haupt": "#1E8C93",
       "zweit": "#E8DCC4",
@@ -162,7 +162,7 @@
     "id": "aktien",
     "nummer": 9,
     "staerke": 6561,
-    "name": "Banknoten und Aktien",
+    "name": "Globale Schuldenblase",
     "farben": {
       "haupt": "#2E7D4F",
       "zweit": "#F0EAD6",
@@ -182,7 +182,7 @@
     "id": "industrie",
     "nummer": 10,
     "staerke": 19683,
-    "name": "Industrie und Goldstandard",
+    "name": "Überwachungs-Währung (CBDC)",
     "farben": {
       "haupt": "#5F6B76",
       "zweit": "#D8D2C8",
@@ -202,7 +202,7 @@
     "id": "fiat",
     "nummer": 11,
     "staerke": 59049,
-    "name": "Fiat-Zeit",
+    "name": "Der 12:21-Kollaps",
     "farben": {
       "haupt": "#3FA34D",
       "zweit": "#D8DCE0",
@@ -222,7 +222,7 @@
     "id": "digital",
     "nummer": 12,
     "staerke": 177147,
-    "name": "Digital und Bitcoin",
+    "name": "Genesis-Widerstand",
     "farben": {
       "haupt": "#0F1230",
       "zweit": "#1FE3E3",

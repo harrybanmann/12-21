@@ -1,9 +1,7 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=129";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=129";
-
-export const ZEITALTER_NAMEN = ["Steinzeit", "Tauschhandel", "Bronzezeit", "Lydien", "Rom", "Mittelalter", "Handel", "Kolonien", "Banken", "Industrie", "Fiat", "Bitcoin"];
+import { KNOTEN } from "./forschung.js?v=130";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=130";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -11,7 +9,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=129"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=130"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => karte.clientWidth && (tafel.style.zoom = karte.clientWidth / 405)).observe(karte);
@@ -40,7 +38,7 @@ export function techSeite(fenster, api) {
     if (za === null) za = api.zeitalterNummer() - 1;
     const k = KNOTEN[wahl], st = fo.stufe(za, wahl), n = fo.kaufbar(za, wahl, MENGEN[menge]), p = fo.punkte();
     txt(q("#tpunkte"), p + (p === 1 ? " Forschungspunkt" : " Forschungspunkte"));
-    txt(q("#tstand"), ZEITALTER_NAMEN[za] + " " + fo.summe(za) + "/" + 12 * KNOTEN.filter((k) => !k.ohne).length);
+    txt(q("#tstand"), api.zeitalterName(za + 1) + " " + fo.summe(za) + "/" + 12 * KNOTEN.filter((k) => !k.ohne).length);
     reiter.forEach((b, i) => {
       b.setAttribute("aria-selected", i === za);
       b.classList.toggle("zu", !fo.offen(i));
@@ -323,7 +321,7 @@ export function zeitreiseSeite(fenster, api) {
   const q = seiteBauen(
     fenster,
     '<section id="zeit-seite"><div id="zkopf"><span class="h go"></span><span id="zperma" style="margin-left:auto"></span></div><div id="zbuehne"><i id="zmaschine"></i><i id="zwirbel"></i><span class="h" id="zstand"></span></div>' +
-      '<div class="kr" id="zteile">' + ids.map((t, i) => `<button class="kl" type="button">${G44(i % 8, i < 8 ? 4 : 5)}<span>${t.name}</span><em></em><small>${t.kurz || t.text}</small><b></b></button>`).join("") + "</div>" +
+      '<div class="kr" id="zteile">' + ids.map((t) => `<button class="kl" type="button">${G44(t.nr % 8, t.nr < 8 ? 4 : 5)}<span>${t.name}</span><em></em><small>${t.kurz || t.text}</small><b></b></button>`).join("") + "</div>" +
       '<div class="zl" id="zkarte"><div><span class="h"></span><br><span class="mu"></span></div><button class="kn" id="zbau" type="button"><span></span><small></small></button></div>' +
       '<div id="zsprung"><div><span id="zpunkte"></span><span>Teile und Tech bleiben</span><span id="zgegner"></span><span>Start in Zeitalter 1</span></div><button class="kn" id="zstart" type="button">Zeitreise<small></small></button></div></section>',
   );
@@ -333,9 +331,9 @@ export function zeitreiseSeite(fenster, api) {
     const da = ids.filter((t) => teile.besteQ(t.id) >= 0).length, auf = api.zeitreiseFrei();
     txt(q("#zkopf .h"), "Zeitreisen: " + api.zeitreisen());
     txt(q("#zperma"), api.permaPunkte() + " Perma-Punkte");
-    q("#zmaschine").style.setProperty("--m", da === 12 ? 2 : da ? 1 : 0);
-    q("#zwirbel").classList.toggle("an", da === 12);
-    txt(q("#zstand"), da === 12 ? "Zeitmaschine läuft" : da + "/12 Teile");
+    q("#zmaschine").style.setProperty("--m", da === ids.length ? 2 : da ? 1 : 0);
+    q("#zwirbel").classList.toggle("an", da === ids.length);
+    txt(q("#zstand"), da === ids.length ? "Zeitmaschine läuft" : da + "/" + ids.length + " Teile");
     karten.forEach((b, i) => {
       const t = teilZustand(teile, ids[i].id);
       txt(b.lastElementChild, t.name);
@@ -456,7 +454,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=129"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=130"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span>Ebene <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div></div>' +

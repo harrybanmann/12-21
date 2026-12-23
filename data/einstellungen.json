@@ -136,7 +136,7 @@
     "dungeons": {
       "level": 4,
       "name": "Dungeons",
-      "text": "Mit Schlüsseln kämpfst du um Set-Teile. Gegner lassen manchmal Schlüssel fallen."
+      "text": "Mit Schlüsseln kämpfst du um Mech-Teile. Gegner lassen manchmal Schlüssel fallen."
     },
     "faehigkeiten": {
       "level": 7,
@@ -184,15 +184,20 @@
     "sterne": {
       "zeitalter": 10,
       "name": "Sterne",
-      "text": "3 gleiche Tiere oder Fähigkeiten der höchsten Qualität werden zu einem mit +1 Stern."
+      "text": "3 gleiche Fähigkeiten der höchsten Qualität werden zu einem mit +1 Stern."
     },
     "bitcoin": {
       "zeitalter": 12,
       "name": "Bitcoin",
-      "text": "Kaufe und schürfe Bitcoin. Händler nehmen ab jetzt Bitcoin."
+      "text": "Schürfe Bitcoin mit deinen Rechnern."
     }
   },
   "beute": {
+    "mechTeile": {
+      "_hinweis": "TASK-196 (Harry 23.12.2026): Gegner und Bosse lassen Mech-Teile fallen, 1 Teil = 1 Gratis-Level. Chance je besiegtem Gegner (über 1 = sicher so viele). Zahlen sind Vorschläge des Bau-Chats.",
+      "chance": { "normal": 0.0005, "elite": 0.01, "anfuehrer": 1, "boss": 3 },
+      "offlineMax": 12
+    },
     "_hinweis": "Harry 16.11.2026: Fähigkeitspunkte, Tech-Punkte (seltener) und Dungeon-Schlüssel fallen im normalen Kampf. Chancen je besiegtem Gegner und Mengen sind Vorschläge.",
     "fpunkte": {
       "chance": {
@@ -242,6 +247,7 @@
     }
   },
   "energie": {
+    "tempo": { "_hinweis": "FRAGE-141: Energie startet kurz doppeltes Kampf-Tempo. Kosten und Dauer sind Vorschläge des Bau-Chats.", "kosten": 10, "minuten": 5, "faktor": 2 },
     "_hinweis": "Harry 16.11.2026: alle 10 Minuten 1 Energie, höchstens 100. Energie verkürzt Wartezeiten (Schmiede-Ausbau, Forschung, Brüten). 1 Punkt = 1 Minute, im Perma-Baum bis 1 Stunde.",
     "alleSekunden": 600,
     "max": 100,

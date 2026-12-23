@@ -29,7 +29,8 @@ export const neuerMech = () => ({ evo: 1, lv: Array(12).fill(1) });
 export function mechPruefen(roh) {
   const m = roh && typeof roh === "object" ? roh : {};
   const ganz = (x) => Math.min(12, Math.max(1, Math.floor(Number(x)) || 1));
-  return { evo: ganz(m.evo), lv: Array.from({ length: 12 }, (_, i) => ganz(Array.isArray(m.lv) ? m.lv[i] : 1)) };
+  const mech = { evo: ganz(m.evo), lv: Array.from({ length: 12 }, (_, i) => ganz(Array.isArray(m.lv) ? m.lv[i] : 1)) };
+  return mech.evo < 12 && mech.lv.every((l) => l >= 12) ? { evo: mech.evo + 1, lv: Array(12).fill(1) } : mech;
 }
 
 export function bauteilSystem(api) {
@@ -46,8 +47,24 @@ export function bauteilSystem(api) {
     });
     return s.sort((a, b) => a[1] - b[1]);
   };
+  // Alle 12 auf Level 12: nächste Evo. Gibt die neue Evo oder 0 zurück.
+  const evoPruefen = () => {
+    if (m().evo >= 12 || m().lv.some((l) => l < 12)) return 0;
+    m().lv.fill(1);
+    return (m().evo += 1);
+  };
   return {
     evo: () => m().evo,
+    fertig: () => m().evo >= 12 && m().lv.every((l) => l >= 12),
+    // Mech-Teil: ein zufälliges Bauteil unter Level 12 steigt gratis um 1. Gibt seine Nummer zurück, -1 = alles fertig.
+    gratis(zufall = Math.random) {
+      const offen = m().lv.flatMap((l, i) => (l < 12 ? [i] : []));
+      if (!offen.length) return -1;
+      const i = offen[Math.floor(zufall() * offen.length)];
+      m().lv[i] += 1;
+      evoPruefen();
+      return i;
+    },
     level: (i) => m().lv[i],
     summe: () => m().lv.reduce((a, b) => a + b, 0),
     wert, // in Prozent
@@ -66,12 +83,7 @@ export function bauteilSystem(api) {
         m().lv[i] = l + 1;
         gebaut++;
       }
-      let evo = 0;
-      if (gebaut && m().evo < 12 && m().lv.every((l) => l >= 12)) {
-        evo = m().evo += 1;
-        m().lv.fill(1);
-      }
-      return { gebaut, evo };
+      return { gebaut, evo: gebaut ? evoPruefen() : 0 };
     },
   };
 }

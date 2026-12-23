@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=129">
+  <link rel="stylesheet" href="css/style.css?v=130">
 </head>
 <body>
   <div id="spiel">
@@ -91,9 +91,6 @@
       </label>
       <textarea id="import-text" rows="4" placeholder="Spielstand-Text hier einfügen"></textarea>
       <button id="import-knopf" class="knopf" type="button">Text importieren</button>
-      <h3>Gut und Böse</h3>
-      <button id="seite-knopf" class="knopf" type="button"></button>
-      <p class="hinweis">Beide Seiten spielen sich gleich, nur Gegner, Namen und Look sind anders. Jede Seite hat ihren eigenen Spielstand.</p>
       <button id="sicherung-knopf" class="knopf" type="button">Sicherung zurückholen ↩</button>
       <button id="neu-anfangen" class="knopf rot" type="button">Alles löschen und neu anfangen</button>
       <h3>Test-Modus (nur für Harry)</h3>
@@ -119,7 +116,7 @@
   <div id="perma-fenster" class="fenster" hidden>
     <div class="karte">
       <div class="titel-zeile"><h2>Perma-Baum</h2><span id="perma-punkte" class="chip"></span></div>
-      <p class="hinweis">Perma-Punkte gibt es nur durch einen Neustart. Alles hier bleibt für immer. Beim Neustart bleiben Tech-Baum, Perma-Baum, Energie und Sammelbuch.</p>
+      <p class="hinweis">Perma-Punkte gibt es nur durch einen Neustart. Alles hier bleibt für immer. Beim Neustart bleiben Tech-Baum, Perma-Baum, Energie, Mech, Firma und Mining.</p>
       <div id="perma-inhalt"></div>
     </div>
   </div>
@@ -135,37 +132,6 @@
 
   <div id="mech-fenster" class="fenster" hidden>
     <div class="karte"></div>
-  </div>
-
-  <div id="waffen-fenster" class="fenster" hidden>
-    <div class="karte">
-    <section id="ausruestung-bereich" aria-label="Ausrüstung">
-      <div id="ausruestung-raster"></div>
-      <div id="amboss-reihe">
-        <button id="schmiede-stufe-knopf" type="button" aria-label="Lager und Mergen">
-          <span id="schmiede-stufe-zahl"></span>
-          <span id="schmiede-zeit"></span>
-        </button>
-      </div>
-    </section>
-      <div id="lager-teil">
-        <div class="titel-zeile"><h2 id="lager-titel"></h2><button id="alles-mergen" class="knopf klein" type="button">Alles mergen</button></div>
-        <p class="hinweis">3 gleiche Stücke werden zu einem Stück der nächsten Qualität. Sterne gibt es nur für Genesis in Zeitalter 12.</p>
-        <div id="stueck-info" class="info-box"></div>
-        <div id="lager" class="kachel-raster"></div>
-      </div>
-      <!-- Alte Schmiede-Ansicht: wird nicht mehr gezeigt, die Felder bleiben für den Code erhalten. -->
-      <div hidden>
-        <div id="schmiede-raster"></div>
-        <button id="schmieden-knopf" type="button"></button>
-        <p id="schmiede-ergebnis"></p>
-        <h3 id="schmiede-stufe"></h3>
-        <button id="schmiede-knopf" type="button"></button>
-        <div id="schmiede-chancen"></div>
-        <p id="waffen-set"></p><p id="ruestung-set"></p><p id="schmuck-set"></p>
-      </div>
-      <button class="knopf rot" type="button" data-schliessen="waffen-fenster">Zurück</button>
-    </div>
   </div>
 
   <div id="tiere-fenster" class="fenster" hidden>
@@ -196,11 +162,6 @@
       <div class="titel-zeile"><h2>Dungeons</h2><span id="schluessel-text" class="zahl-chip"></span></div>
       <div id="dungeon-liste" class="kachel-raster drei"></div>
       <p id="dungeon-ergebnis" class="ergebnis"></p>
-      <h3>Dein Set</h3>
-      <div id="set-plaetze" class="kachel-raster vier"></div>
-      <p id="set-bonus" class="hinweis"></p>
-      <div class="titel-zeile"><h3 id="set-titel">Sammlung</h3><button id="set-mergen" class="knopf klein" type="button">Alles mergen</button></div>
-      <div id="set-sammlung" class="kachel-raster"></div>
       <button class="knopf rot" type="button" data-schliessen="dungeon-fenster">Zurück</button>
     </div>
   </div>
@@ -210,18 +171,6 @@
       <h2>Upgrades</h2>
       <h3>Werte</h3>
       <section id="upgrades" class="kachel-raster vier" aria-label="Verbesserungen"></section>
-      <div id="up-ausruestung-box">
-        <h3>Ausrüstung</h3>
-        <div id="up-ausruestung" class="kachel-raster"></div>
-      </div>
-      <div id="up-tiere-box" hidden>
-        <h3>Haustiere</h3>
-        <div id="up-tiere" class="kachel-raster"></div>
-      </div>
-      <div id="up-reittiere-box" hidden>
-        <h3>Reittiere</h3>
-        <div id="up-reittiere" class="kachel-raster"></div>
-      </div>
       <div id="faehigkeiten-box" hidden>
         <div class="titel-zeile"><h3>Fähigkeiten</h3><span id="punkte-text" class="zahl-chip"></span></div>
         <div id="faehigkeit-plaetze" class="kachel-raster"></div>
@@ -236,24 +185,6 @@
         <div id="faehigkeit-liste" class="kachel-raster"></div>
       </div>
       <button class="knopf rot" type="button" data-schliessen="upgrades-fenster">Zurück</button>
-    </div>
-  </div>
-
-  <div id="btc-fenster" class="fenster" hidden>
-    <div class="karte">
-      <h2>Händler</h2>
-      <div id="btc-teil">
-        <p id="btc-guthaben" class="gross-zahl"></p>
-        <p id="btc-kurs" class="hinweis"></p>
-        <div class="btc-kauf">
-          <button class="knopf klein" type="button" data-btc-kauf="0.25">25 % kaufen</button>
-          <button class="knopf klein" type="button" data-btc-kauf="0.5">50 % kaufen</button>
-          <button class="knopf klein" type="button" data-btc-kauf="1">Alles kaufen</button>
-        </div>
-        <p class="hinweis">Die Händler nehmen jetzt ₿ und geben es langsam zurück, indem sie dir Güter abkaufen.</p>
-      </div>
-      <div id="haendler-liste" class="kachel-raster"></div>
-      <button class="knopf rot" type="button" data-schliessen="btc-fenster">Zurück</button>
     </div>
   </div>
 
@@ -319,11 +250,10 @@
     </div>
   </div>
 
-  <div id="wechsel-animation" hidden></div>
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=129"></script>
+  <script type="module" src="js/main.js?v=130"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {

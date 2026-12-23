@@ -1,7 +1,7 @@
-// Dungeons (Harry 16.11.2026): Jedes Zeitalter hat einen eigenen Dungeon mit eigenem Set.
+// Dungeons (Harry 16.11.2026): Jedes Zeitalter hat einen eigenen Dungeon.
 // Ein Schlüssel = ein Durchlauf. Schlüssel fallen im normalen Kampf, es gibt kein tägliches Warten mehr.
 // Ein Schlüssel geht nie verloren: Wer die neue Stufe nicht schafft, bekommt die Belohnung der letzten geschafften.
-// Belohnung: ein Set-Teil des Dungeons (höhere Stufe = seltener) und ein Heiltrank.
+// Belohnung: Mech-Teile. Sets gibt es nicht mehr (Harry 23.12.2026, FRAGE-140).
 
 export function dungeonSystem(api) {
   const d = () => api.daten();
@@ -19,16 +19,11 @@ export function dungeonSystem(api) {
     return (runden - 1) * schaden < spieler.leben;
   }
 
+  // Belohnung: Mech-Teile (FRAGE-140). Meilensteine geben mehr, Tech und Perma-Baum die Chance auf eines dazu.
   function belohnen(zId, st) {
-    const meilenstein = st % d().meilensteinAlle === 0;
-    const sel = d().seltenheit;
-    const ratio = Math.max(sel.ratioEnde, sel.ratioStart - sel.ratioProStufe * (st - 1));
-    const teile = [];
-    const anzahl = 1 + (meilenstein ? d().set.meilensteinTeile : 0);
-    for (let i = 0; i < anzahl; i++) teile.push(api.setTeilGeben(zId, ratio));
-    const vorher = api.seite().traenke;
-    api.seite().traenke = Math.min(api.traenkeMax ? api.traenkeMax() : d().heiltrank.max, vorher + d().traenkeJeSieg);
-    return { teile, traenke: api.seite().traenke - vorher };
+    const x = api.teilGlueck();
+    const plus = Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);
+    return { teile: 1 + (st % d().meilensteinAlle === 0 ? d().meilensteinTeile : 0) + plus };
   }
 
   return {
@@ -37,7 +32,7 @@ export function dungeonSystem(api) {
     schluesselGeben(n) {
       s().schluessel = Math.min(d().schluesselMax + (api.schluesselPlus ? api.schluesselPlus() : 0), s().schluessel + n);
     },
-    // Ergebnis: { text, teile } – teile sind die gewonnenen Set-Teile (für die Anzeige).
+    // Ergebnis: { text, teile } – teile = Zahl der gewonnenen Mech-Teile.
     kaempfen(zId) {
       if (s().schluessel <= 0) return { text: "Kein Schlüssel. Gegner lassen manchmal welche fallen." };
       const st = stufe(zId);

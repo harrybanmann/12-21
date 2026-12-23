@@ -13,7 +13,8 @@ export function teileSystem(api) {
     if (!g.teile.sterne) g.teile.sterne = {}; // "typ" -> 0..5
     return g.teile;
   };
-  const alle = () => [...d().zeitmaschine.map((t) => ({ ...t, gruppe: "zeit" })), ...d().mining.map((t) => ({ ...t, gruppe: "mining" }))];
+  // „aus“: Kondensator (Eier) und Antenne (Sets) haben keine Wirkung mehr und fehlen, bis Harry entscheidet (FRAGE-145).
+  const alle = () => [...d().zeitmaschine.map((t, nr) => ({ ...t, nr, gruppe: "zeit" })), ...d().mining.map((t) => ({ ...t, gruppe: "mining" }))].filter((t) => !t.aus);
   const liste = (typ) => {
     const a = st().anzahl;
     if (!Array.isArray(a[typ]) || a[typ].length !== 12) a[typ] = Array(12).fill(0);

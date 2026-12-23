@@ -1,8 +1,8 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=145";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=145";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=145";
+import { KNOTEN } from "./forschung.js?v=146";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=146";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=146";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -10,7 +10,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=145"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=146"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -56,6 +56,7 @@ export function techSeite(fenster, api) {
       b.hidden = !fo.sichtbar(za, i);
       txt(b.lastElementChild, KNOTEN[i].ohne || fo.hatPlan(za, i) ? s + "/12" : "gesucht");
       b.classList.toggle("leer", !s);
+      b.classList.toggle("bereit", fo.kaufbar(za, i, 1) > 0);
       b.classList.toggle("wahl", i === wahl);
       b.setAttribute("aria-pressed", i === wahl);
     });
@@ -88,6 +89,7 @@ export function techSeite(fenster, api) {
     if (!n) return api.meldung("Keine Punkte. 1 gibt es alle 10 Level, 5 je Zeitalter-Boss, 1 je Dungeon-Sieg, 2 am Tag");
     const k = KNOTEN[wahl];
     zeichnen();
+    blitzen(knoten[wahl]);
     api.geaendert();
     api.meldung(k.name + " +" + k.prozent * n + " %");
   });
@@ -98,7 +100,21 @@ export function techSeite(fenster, api) {
 
 const G44 = (x, y, art = "") => `<i class="g ${art}" style="--x:${x};--y:${y}"></i>`;
 // Ausgebautes leuchtet kurz auf
-const blitzen = (b) => matchMedia("(prefers-reduced-motion: reduce)").matches || b.animate([{ filter: "brightness(2.2)" }, { filter: "none" }], { duration: 600, easing: "ease-out" });
+export function blitzen(b) {
+  if (!b || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  b.animate([{ filter: "brightness(2.2)", scale: 1.1 }, { filter: "none", scale: 1 }], { duration: 600, easing: "ease-out" });
+  // Goldener Rahmen und Funken liegen auf der ganzen Seite, damit kein Fenster sie abschneidet
+  const r = b.getBoundingClientRect(), teile = [["ring", 0, 0]];
+  if (!r.width) return;
+  for (let i = 0; i < 10; i++) teile.push(["funke", Math.cos(i * 0.63) * (r.width / 2 + 22), Math.sin(i * 0.63) * (r.height / 2 + 22)]);
+  for (const [art, x, y] of teile) {
+    const f = document.createElement("i"), ring = art === "ring";
+    f.className = "tipp " + art;
+    f.style.cssText = ring ? `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` : `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
+    document.body.append(f);
+    f.animate(ring ? [{ scale: 0.9, opacity: 1 }, { scale: 1.25, opacity: 0 }] : [{ translate: "0 0", opacity: 1 }, { translate: `${x}px ${y}px`, scale: 0.2, opacity: 0 }], { duration: ring ? 500 : 650, easing: "ease-out" }).onfinish = () => f.remove();
+  }
+}
 const kachel = (x, y, name) => `<button class="kl" type="button">${G44(x, y)}<span>${name}</span><b></b></button>`;
 const kinder = (e) => [...e.children];
 const vorzeichen = (e, v) => {
@@ -495,7 +511,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=145"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=146"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

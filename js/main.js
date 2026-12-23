@@ -1,27 +1,27 @@
-import { zahl, btc, dauer } from "./format.js?v=145";
-import * as speicher from "./speicher.js?v=145";
-import { kampfSystem } from "./kampf.js?v=145";
-import { tierSystem } from "./tiere.js?v=145";
-import { dungeonSystem } from "./dungeons.js?v=145";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=145";
-import { loginTag } from "./login.js?v=145";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=145";
-import { techSystem } from "./tech.js?v=145";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=145";
-import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=145";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=145";
-import { tonSystem, tonWerte } from "./ton.js?v=145";
-import { mechLevel } from "./statistik.js?v=145";
-import { bauplanSystem } from "./bauplaene.js?v=145";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=145";
-import { teileSystem } from "./teile.js?v=145";
-import * as grafik from "./grafik.js?v=145";
-import { haushaltSystem } from "./haushalt.js?v=145";
-import { farmSystem } from "./farm.js?v=145";
-import { reittierSystem } from "./reittiere.js?v=145";
-import { permaSystem } from "./perma.js?v=145";
-import { G } from "./gemini.js?v=145";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=145";
+import { zahl, btc, dauer } from "./format.js?v=146";
+import * as speicher from "./speicher.js?v=146";
+import { kampfSystem } from "./kampf.js?v=146";
+import { tierSystem } from "./tiere.js?v=146";
+import { dungeonSystem } from "./dungeons.js?v=146";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=146";
+import { loginTag } from "./login.js?v=146";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=146";
+import { techSystem } from "./tech.js?v=146";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=146";
+import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=146";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=146";
+import { tonSystem, tonWerte } from "./ton.js?v=146";
+import { mechLevel } from "./statistik.js?v=146";
+import { bauplanSystem } from "./bauplaene.js?v=146";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=146";
+import { teileSystem } from "./teile.js?v=146";
+import * as grafik from "./grafik.js?v=146";
+import { haushaltSystem } from "./haushalt.js?v=146";
+import { farmSystem } from "./farm.js?v=146";
+import { reittierSystem } from "./reittiere.js?v=146";
+import { permaSystem } from "./perma.js?v=146";
+import { G } from "./gemini.js?v=146";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=146";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1652,7 +1652,8 @@ function waehrungZeigen(gegner) {
 function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
   if (document.hidden) return;
   const arena = $("arena");
-  if (klasse !== "geld" && arena.querySelectorAll(".ei-beute:not(.geld)").length >= 5) return;
+  const plan = klasse === "plan";
+  if (klasse !== "geld" && arena.querySelectorAll(plan ? ".ei-beute.plan" : ".ei-beute:not(.geld,.plan)").length >= 5) return;
   const ei = el("div", ("ei-beute " + klasse).trim());
   ei.style.backgroundImage = bild;
   Object.assign(ei.style, stil);
@@ -1664,7 +1665,9 @@ function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
     ei.style.setProperty("--x", z.left + z.width / 2 - a.left - ei.offsetLeft - 11 + "px");
     ei.style.setProperty("--y", z.top + z.height / 2 - a.top - ei.offsetTop - 11 + "px");
   }
-  setTimeout(() => ei.remove(), 1700);
+  // Baupläne liegen leuchtend am Boden und fliegen dann in den Rucksack des Mechs
+  if (plan) ei.style.setProperty("--x", arena.clientWidth * 0.12 - ei.offsetLeft - 19 + "px");
+  setTimeout(() => ei.remove(), plan ? 8000 : 1700);
 }
 
 function aufsteigen(boss) {
@@ -1710,14 +1713,17 @@ const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
 document.addEventListener("click", (e) => {
   const k = e.composedPath().find((x) => x.tagName === "BUTTON");
   if (!k || k.disabled || ruhig.matches || k.classList.contains("drohne")) return;
+  // Lichtwelle unter dem Finger (Tastatur-Klicks haben keinen Ort)
+  if (e.clientX || e.clientY) {
+    const w = el("i", "tipp welle");
+    w.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`;
+    document.body.append(w);
+    w.animate([{ scale: 0.2, opacity: 0.9 }, { scale: 1.6, opacity: 0 }], { duration: 380, easing: "ease-out" }).onfinish = () => w.remove();
+  }
   // Die Leiste wird beim Tippen neu gezeichnet: dann federt der Knopf am selben Platz
   const eltern = k.parentNode, platz = [...eltern.children].indexOf(k);
   setTimeout(() => (k.isConnected ? k : eltern.children[platz])?.animate([{ scale: 0.9 }, { scale: 1.06, offset: 0.55 }, { scale: 1 }], { duration: 240, easing: "ease-out" }));
 }, true);
-// Gekauftes leuchtet auf
-function glanz(k) {
-  if (k && !ruhig.matches) k.animate([{ filter: "brightness(2)", scale: 1.12 }, { filter: "none", scale: 1 }], { duration: 550, easing: "ease-out" });
-}
 function kaufen(u) {
   const preis = kosten(u);
   if (stufe(u) >= capOf(u) || guthaben() < preis) return;
@@ -1727,7 +1733,7 @@ function kaufen(u) {
   tagZaehlen("upgrades", 1);
   ton.spielen("kauf");
   upgradesZeichnen();
-  glanz(document.querySelector(`#upgrades [data-upgrade="${u.id}"]`));
+  blitzen(document.querySelector(`#upgrades [data-upgrade="${u.id}"]`));
   sichern();
 }
 

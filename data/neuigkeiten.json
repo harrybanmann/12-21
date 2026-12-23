@@ -1,4 +1,5 @@
 [
+  { "version": 146, "punkte": ["Baupläne bleiben leuchtend am Boden liegen und fliegen dann in den Rucksack", "Knöpfe leuchten beim Tippen und sprühen Funken beim Ausbauen", "Tech-Baum, Mech und Munition mit neuen Effekten"] },
   { "version": 145, "punkte": ["Jedes Level wird gespielt, keine Level mehr übersprungen", "Lebensbalken über allen Gegnern, Elite mit Goldrand", "Geld, Baupläne und Schlüssel fallen jeweils anders"] },
   { "version": 144, "punkte": ["Neue Oberfläche: Metallrahmen für Karten, Knöpfe, Reiter, Fenster und Leisten", "Was ausgewählt ist, leuchtet golden", "Raketen auf der Upgrades-Seite ohne alte Steinrahmen"] },
   { "version": 143, "punkte": ["Weniger und schwächere Raketen, deine Upgrades zählen wieder mehr", "Bei Schaden, Leben und Tempo siehst du vorher, was das Upgrade bringt", "Knöpfe und Mech-Bauteile sind animiert"] },

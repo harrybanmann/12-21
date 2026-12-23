@@ -1,10 +1,10 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=153";
-import { KNOTEN } from "./forschung.js?v=153";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=153";
-import { DROHNEN } from "./drohne.js?v=153";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=153";
+import { FARBEN } from "./farben.js?v=154";
+import { KNOTEN } from "./forschung.js?v=154";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=154";
+import { DROHNEN } from "./drohne.js?v=154";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=154";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -12,7 +12,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=153"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=154"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -553,7 +553,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=153"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=154"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

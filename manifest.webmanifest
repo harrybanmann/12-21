@@ -1,21 +1,21 @@
 {
-  "name": "The Game",
-  "short_name": "The Game",
+  "name": "12:21",
+  "short_name": "12:21",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#14110f",
-  "theme_color": "#3b2412",
+  "background_color": "#0F131A",
+  "theme_color": "#0F131A",
   "icons": [
     {
-      "src": "bilder/symbol-192.png",
+      "src": "bilder/symbol-1221-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "bilder/symbol-512.png",
+      "src": "bilder/symbol-1221-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

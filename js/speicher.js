@@ -1,5 +1,5 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=130";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=130";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=131";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=131";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -62,7 +62,7 @@ export function neuerStand(startZeitalter) {
 
 export function pruefen(stand) {
   if (!stand || typeof stand !== "object") return "Das ist kein Spielstand.";
-  if (stand.spiel !== "the-game") return "Das ist kein Spielstand von The Game.";
+  if (stand.spiel !== "the-game") return "Das ist kein Spielstand von 12:21.";
   if (typeof stand.version !== "number" || stand.version > VERSION) return "Der Spielstand ist von einer neueren Version.";
   if (!stand.seiten || !stand.seiten.gut || !stand.gemeinsam) return "Im Spielstand fehlen Fächer.";
   if (stand.aktiveSeite !== "gut" && stand.aktiveSeite !== "boese") return "Im Spielstand fehlt die aktive Seite.";

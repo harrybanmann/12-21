@@ -1,22 +1,22 @@
-import { zahl, btc, dauer } from "./format.js?v=130";
-import * as speicher from "./speicher.js?v=130";
-import { kampfSystem } from "./kampf.js?v=130";
-import { tierSystem } from "./tiere.js?v=130";
-import { dungeonSystem } from "./dungeons.js?v=130";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=130";
-import { techSystem } from "./tech.js?v=130";
-import { forschungSystem } from "./forschung.js?v=130";
-import { geldDaten, geldUmstellen, umtauschen } from "./geld.js?v=130";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=130";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=130";
-import { teileSystem } from "./teile.js?v=130";
-import * as grafik from "./grafik.js?v=130";
-import { haushaltSystem } from "./haushalt.js?v=130";
-import { farmSystem } from "./farm.js?v=130";
-import { reittierSystem } from "./reittiere.js?v=130";
-import { permaSystem } from "./perma.js?v=130";
-import { G } from "./gemini.js?v=130";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=130";
+import { zahl, btc, dauer } from "./format.js?v=131";
+import * as speicher from "./speicher.js?v=131";
+import { kampfSystem } from "./kampf.js?v=131";
+import { tierSystem } from "./tiere.js?v=131";
+import { dungeonSystem } from "./dungeons.js?v=131";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=131";
+import { techSystem } from "./tech.js?v=131";
+import { forschungSystem } from "./forschung.js?v=131";
+import { geldDaten, geldUmstellen, umtauschen } from "./geld.js?v=131";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=131";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=131";
+import { teileSystem } from "./teile.js?v=131";
+import * as grafik from "./grafik.js?v=131";
+import { haushaltSystem } from "./haushalt.js?v=131";
+import { farmSystem } from "./farm.js?v=131";
+import { reittierSystem } from "./reittiere.js?v=131";
+import { permaSystem } from "./perma.js?v=131";
+import { G } from "./gemini.js?v=131";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=131";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1716,7 +1716,7 @@ function exportDatei() {
   const datum = new Date().toISOString().slice(0, 10);
   const link = el("a");
   link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  link.download = "the-game-spielstand-" + datum + ".json";
+  link.download = "12-21-spielstand-" + datum + ".json";
   document.body.append(link);
   link.click();
   link.remove();
@@ -1792,8 +1792,8 @@ function sicherungInfo() {
 }
 
 // Unveränderte Stände von vor einem Umbau (Version 51 und 130) als Datei.
-const altStandHerunterladen = (v) => alsDatei(speicher.vorUmbauText(v), "the-game-spielstand-vor-version-" + v + ".json");
-const unlesbarHerunterladen = () => alsDatei(speicher.unlesbarText(), "the-game-spielstand-nicht-lesbar.json");
+const altStandHerunterladen = (v) => alsDatei(speicher.vorUmbauText(v), "12-21-spielstand-vor-version-" + v + ".json");
+const unlesbarHerunterladen = () => alsDatei(speicher.unlesbarText(), "12-21-spielstand-nicht-lesbar.json");
 function alsDatei(text, name) {
   if (!text) return kurzMeldung("Diesen alten Spielstand gibt es nicht mehr.");
   const link = el("a");
@@ -2332,7 +2332,7 @@ function protokollSichern() {
   const text = JSON.stringify({ erstellt: new Date(echtJetzt()).toISOString(), messung: window.theGameMessung, protokoll: protokollListe }, null, 1);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  a.download = "the-game-test-protokoll.json";
+  a.download = "12-21-test-protokoll.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }

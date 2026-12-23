@@ -1,27 +1,27 @@
-import { zahl, btc, dauer } from "./format.js?v=140";
-import * as speicher from "./speicher.js?v=140";
-import { kampfSystem } from "./kampf.js?v=140";
-import { tierSystem } from "./tiere.js?v=140";
-import { dungeonSystem } from "./dungeons.js?v=140";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=140";
-import { loginTag } from "./login.js?v=140";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=140";
-import { techSystem } from "./tech.js?v=140";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=140";
-import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=140";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=140";
-import { tonSystem, tonWerte } from "./ton.js?v=140";
-import { mechLevel } from "./statistik.js?v=140";
-import { bauplanSystem } from "./bauplaene.js?v=140";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=140";
-import { teileSystem } from "./teile.js?v=140";
-import * as grafik from "./grafik.js?v=140";
-import { haushaltSystem } from "./haushalt.js?v=140";
-import { farmSystem } from "./farm.js?v=140";
-import { reittierSystem } from "./reittiere.js?v=140";
-import { permaSystem } from "./perma.js?v=140";
-import { G } from "./gemini.js?v=140";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=140";
+import { zahl, btc, dauer } from "./format.js?v=141";
+import * as speicher from "./speicher.js?v=141";
+import { kampfSystem } from "./kampf.js?v=141";
+import { tierSystem } from "./tiere.js?v=141";
+import { dungeonSystem } from "./dungeons.js?v=141";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=141";
+import { loginTag } from "./login.js?v=141";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=141";
+import { techSystem } from "./tech.js?v=141";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=141";
+import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=141";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=141";
+import { tonSystem, tonWerte } from "./ton.js?v=141";
+import { mechLevel } from "./statistik.js?v=141";
+import { bauplanSystem } from "./bauplaene.js?v=141";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=141";
+import { teileSystem } from "./teile.js?v=141";
+import * as grafik from "./grafik.js?v=141";
+import { haushaltSystem } from "./haushalt.js?v=141";
+import { farmSystem } from "./farm.js?v=141";
+import { reittierSystem } from "./reittiere.js?v=141";
+import { permaSystem } from "./perma.js?v=141";
+import { G } from "./gemini.js?v=141";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=141";
 
 const $ = (id) => document.getElementById(id);
 
@@ -208,7 +208,7 @@ const fruehAnteil = () => (13 - Math.min(12, Math.max(1, zeitalter().nummer))) /
 const tempoFaktor = () => 1 + (perma ? perma.wert("zeitalterTempo") * fruehAnteil() : 0);
 const fruehFaktor = () => 1 + (perma ? perma.wert("fruehStaerke") * fruehAnteil() : 0);
 // Reaktor-Kern, Evo und Feuerleit-Chip (der Artefakt-Mech verfehlt 17 % der Schüsse, der Chip senkt das; hier als mehr Schaden).
-const mechSchaden = () => (1 + bauteile.anteil(0)) * bauteile.evoFaktor() * ((1 - 0.17 * Math.max(0, 1 - bauteile.anteil(5))) / 0.83);
+const mechSchaden = () => (1 + bauteile.anteil(0)) * (1 + bauteile.muniSchaden()) * bauteile.evoFaktor() * ((1 - 0.17 * Math.max(0, 1 - bauteile.anteil(5))) / 0.83);
 // Haustiere sind pausiert (FRAGE-095): Daten bleiben im Spielstand, wirken aber nicht.
 const KEIN_TIER = { schaden: 0, leben: 0, schadenProzent: 0, lebenProzent: 0 };
 const tierBonus = () => (frei("tiere") ? tiere.bonus() : KEIN_TIER);
@@ -589,6 +589,8 @@ function kampfZeichnen() {
   buehneZeigen(z, {
     za: zeitalter().nummer,
     evo: bauteile.evo(),
+    raketen: daten.faehigkeiten.aktiv.map((a) => a.id),
+    mitRaketen: frei("faehigkeiten") && faehigkeiten.aktive().length > 0,
     zeitreisen: zeitreisen(),
     befreit: !!s.endbossBesiegt,
     tempo: (1 + angriffsTempo()) / daten.einstellungen.kampf.sekundenProSchlag,
@@ -1597,8 +1599,8 @@ function kampfEreignis(name, gegner) {
       ton.spielen("fund");
       ton.vibrieren(20);
     }
-    for (const i of fund.skills) beuteZeigen(gegner, grafik.faehigkeitBild(faehigkeiten.werte(i)));
-    for (const [, k] of fund.neu) beuteZeigen(gegner, 'url("bilder/ui/tech-12.webp")', { backgroundSize: "1200% 100%", backgroundPosition: (k * 100) / 11 + "% 0" });
+    for (const i of fund.skills) beuteZeigen(gegner, grafik.faehigkeitBild(faehigkeiten.werte(i)) + ", " + grafik.bauplanBild("q" + faehigkeiten.werte(i).rang), { backgroundSize: "56%, contain" });
+    fund.neu.forEach(() => beuteZeigen(gegner, grafik.bauplanBild("tech")));
     weltBeute(gegner);
     waehrungZeigen(gegner);
     if (gegner.boss && frei("tiere") && Math.random() < tech.wert("bossEi")) {
@@ -1647,7 +1649,9 @@ function mechPlaeneHolen() {
   const weit = zeitalter().nummer === z ? kampf.weit() : 1;
   planFund(bauplaene.skillSchritt(z, weit));
   faehigkeiten.schrittPlaetze();
-  if (bauplaene.mechSchritt(z, weit).length && !$("mech-fenster").hidden) mechZeichnen();
+  if (!bauplaene.mechSchritt(z, weit).length) return;
+  beuteZeigen({ x: 0.5 }, grafik.bauplanBild("mech"));
+  if (!$("mech-fenster").hidden) mechZeichnen();
 }
 
 // Ein Ei fällt sichtbar beim besiegten Gegner auf den Weg und hüpft dann nach unten zum Helden-Knopf.
@@ -1819,7 +1823,7 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
   };
   eintrag(grafik.waehrungBild(zeitalter()), menge, waehrung().name);
   eintrag(grafik.symbolBild("stern"), beute.xp, beute.level > 0 ? "Erfahrung, +" + beute.level + " Level" : "Erfahrung");
-  eintrag(null, beute.plaene, beute.plaene === 1 ? "Bauplan" : "Baupläne");
+  eintrag(grafik.bauplanBild("mech"), beute.plaene, beute.plaene === 1 ? "Bauplan" : "Baupläne");
   eintrag(grafik.symbolBild("ei"), beute.eier, beute.eier === 1 ? "Ei" : "Eier");
   eintrag(G("tech-symbole/fpunkte"), beute.fpunkte, "Fähigkeitspunkte");
   eintrag(grafik.symbolBild("schluessel"), beute.schluessel, "Schlüssel");
@@ -1872,7 +1876,7 @@ function lohnGeben(o, kopf = "") {
 function loginZeilen(o) {
   return [
     o.geld && [grafik.waehrungBild(zeitalter()), zahl(o.geld), waehrung().name],
-    o.plaene && [null, String(o.plaene), o.plaene === 1 ? "Bauplan" : "Baupläne"],
+    o.plaene && [grafik.bauplanBild("mech"), String(o.plaene), o.plaene === 1 ? "Bauplan" : "Baupläne"],
     o.schluessel && [grafik.symbolBild("schluessel"), String(o.schluessel), "Schlüssel"],
     o.forschung && [G("untere-leiste/tech"), String(o.forschung), o.forschung === 1 ? "Forschungspunkt" : "Forschungspunkte"],
     o.btc && [G("untere-leiste/geld"), btc(o.btc), "Bitcoin"],
@@ -1966,6 +1970,7 @@ function geschichteZeigen(nr = 0) {
     if (!stand.gemeinsam.einfuehrung) einfuehrungSetzen(1);
     return;
   }
+  $("geschichte").style.backgroundImage = "linear-gradient(#0a0d1300 35%, #0a0d13e6 72%), url(bilder/geschichte/" + (nr + 1) + ".webp)";
   $("geschichte-nr").textContent = nr + 1 + " / " + GESCHICHTE.length;
   $("geschichte-titel").textContent = karte[0];
   $("geschichte-text").textContent = karte[1];

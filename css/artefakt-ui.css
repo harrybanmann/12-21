@@ -79,8 +79,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .pl span{white-space:nowrap}.pl i{width:38px;height:38px;background:url(../bilder/ui/teile-12.webp) 0 0/456px 38px no-repeat}
 .pl b{width:100%;font:700 13px/16px Rajdhani,Inter,sans-serif;color:var(--tx);background:color-mix(in srgb,var(--q) 45%,#0b0f15);border-radius:0 0 7px 7px}
 .pl.wahl{outline:2px solid #fff;outline-offset:1px}
-#karte,#tkarte{margin:0 8px;height:42px;border:1px solid var(--li);border-radius:12px;background:var(--fl);display:flex;align-items:center;gap:6px;padding:0 5px 0 10px}
-#karte>div,#tkarte>div{flex:1;min-width:0;font-size:11px;line-height:14px}#karte .h,#tkarte .h{font-size:14px;white-space:nowrap}
+#karte,#tkarte,#mkarte{margin:0 8px;height:42px;border:1px solid var(--li);border-radius:12px;background:var(--fl);display:flex;align-items:center;gap:6px;padding:0 5px 0 10px}
+#karte>div,#tkarte>div,#mkarte>div{flex:1;min-width:0;font-size:11px;line-height:14px}#karte .h,#tkarte .h,#mkarte .h{font-size:14px;white-space:nowrap}
 .mal{width:36px;height:34px;border-radius:8px;border:1px solid var(--li);background:var(--fl2);font-size:12px}.mal[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .kn{height:34px;min-width:84px;padding:0 8px;border-radius:9px;background:linear-gradient(#ffd77a,#f5b942 45%,#b9770f);color:#1a1206;font-size:13px;line-height:14px;box-shadow:inset 0 1px 0 #fff8,0 2px 0 #5c3806}
 .kn small{display:block;font:700 11px Inter,sans-serif;letter-spacing:0;text-transform:none}.kn:active{translate:0 2px}
@@ -157,12 +157,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 /* TASK-189: ein Stil fuer alle Seiten. Tafel = gebuerstetes Metall, Karte = Tafel mit Farbrahmen der Qualitaet, Auswahl immer Gold */
 .uhtml{--ra:#34415a;--tafel:repeating-linear-gradient(90deg,#ffffff06 0 1px,#0000 1px 3px),linear-gradient(#273142,#171e2a 55%,#121822);--kante:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #0009,0 2px 4px #0007}
-.zl,.wt,.fuss:not(.ab),#karte,#tkarte,#tnews,#zsprung{background:var(--tafel);border:1px solid var(--ra);border-radius:10px;box-shadow:var(--kante)}
+.zl,.wt,.fuss:not(.ab),#karte,#tkarte,#mkarte,#tnews,#zsprung{background:var(--tafel);border:1px solid var(--ra);border-radius:10px;box-shadow:var(--kante)}
 #werte-zeile,#tkopf,#zkopf,#mzeile{background:linear-gradient(#0a0e14,#131924);border:0;border-bottom:1px solid var(--ra)}
 .fuss:not(.ab),#zsprung{border-color:#8a6a2c}
 /* Karten */
 .pl,.kl,.mu12{border:1.5px solid color-mix(in srgb,var(--q,#34415a) 80%,#fff0);border-radius:10px;letter-spacing:-.02em;box-shadow:var(--kante);background:radial-gradient(70% 60% at 50% 34%,color-mix(in srgb,var(--q,#34415a) 42%,#0000),#0000),var(--tafel)}
-.pl.wahl,.kl.wahl,.mu12.an{outline:2px solid var(--gold);outline-offset:0;box-shadow:var(--kante),0 0 12px #f5b94280}
+.pl.wahl,.kl.wahl,.mu12.wahl{outline:2px solid var(--gold);outline-offset:0;box-shadow:var(--kante),0 0 12px #f5b94280}
 .kl b,.pl b{color:var(--gold)}.pl b{border-radius:0 0 8px 8px;background:#0009}
 .kr .kl{font-size:10.6px;letter-spacing:-.04em}
 .mu12{height:88px;gap:8px;font-size:12px}.mu12 .kug{scale:1.25}.mu12.aus{opacity:1}.mu12.aus .kug{filter:grayscale(.7) brightness(.6)}.mu12.aus{color:var(--mu)}
@@ -200,7 +200,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #raster span{grid-area:3/1/4/3;font-weight:700}#raster small{grid-area:4/1/5/3;font-size:11px;line-height:12px;color:var(--mu);font-weight:500}
 :is(#raster,#zteile) b{text-shadow:0 0 2px #fff6}
 .kn.arm{filter:grayscale(.8) brightness(.75)}
-#karte .mal,#tkarte .mal{width:32px}#karte,#tkarte{gap:4px}#karte .h,#tkarte .h{letter-spacing:.02em}#karte .mu{white-space:nowrap;letter-spacing:-.02em}
+#karte .mal,#tkarte .mal,#mkarte .mal{width:32px}#karte,#tkarte,#mkarte{gap:4px}#karte .h,#tkarte .h,#mkarte .h{letter-spacing:.02em}#karte .mu{white-space:nowrap;letter-spacing:-.02em}
 /* TASK-181 */
 .mu12{height:90px;gap:2px;padding:0 3px;text-align:center}.mu12 b{font-size:12px;line-height:13px;letter-spacing:0;color:var(--gold)}.mu12 span+b+span{font-size:11px;line-height:12px;font-weight:500;color:#c5cfdd;letter-spacing:-.01em}.mu12.aus b{color:var(--mu)}.mu12 .kug{scale:1.1;margin-bottom:3px}
 #werte dl{grid-template-columns:1fr 1fr;gap:4px 5px;padding:6px 8px;line-height:36px;font-size:12px}#werte dl div{display:flex;justify-content:space-between;padding:0 9px;background:var(--tafel);border:1px solid var(--ra);border-radius:8px;box-shadow:var(--kante)}#werte dl div:nth-child(5){grid-column:1/3}#werte dl div:last-child{grid-column:1/3;border-color:#8a6a2c}#werte dt,#werte dd{background:none;border:0!important;padding:0;white-space:nowrap}
@@ -241,11 +241,14 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .kampf #boss-knopf{left:86px;right:64px}#zielrechts.neu::after{content:"";display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:var(--ro)}
 /* Tech-Seite: Der Baum nimmt den freien Platz, die Karte mit „Forschen“ bleibt immer ganz sichtbar. Wird es eng, rollt nur der Baum. */
 .uhtml.einzeln>#tech-seite{display:flex!important;flex-direction:column;height:var(--platz,600px);padding-bottom:6px;box-sizing:border-box}
-#tkopf,#treiter,#tkarte{flex:none}
+#tkopf,#treiter,#tkarte,#mkarte{flex:none}
 #tfeld{flex:1;min-height:0;overflow-y:auto;margin-bottom:6px}
 #tbaum{height:100%;min-height:430px}#tlinien{height:100%}#tlinien path{vector-effect:non-scaling-stroke}
 .kampf #herausfordern{position:absolute;left:50%;top:75px;transform:translateX(-50%);min-height:44px;padding:0 18px;background:linear-gradient(#ff7b6b,#c62828);color:#fff;border:1px solid #7a2a2a;border-radius:9px;box-shadow:var(--kante);font-weight:700;font-size:15px}.kampf #herausfordern[hidden]{display:none}
 .kampf #wutleiste{margin-top:3px;height:5px}.kampf #wutleiste i{background:linear-gradient(#ffd54a,#ff8f00)}
-.pl.ohne i{filter:grayscale(1) brightness(.45)}.pl.ohne b{color:var(--mu)}#karte>div,#tkarte>div{min-width:0}#karte #kinfo,#tkarte #tinfo{white-space:normal;line-height:1.15;display:inline-block}
+.pl.ohne i{filter:grayscale(1) brightness(.45)}.pl.ohne b{color:var(--mu)}#karte>div,#tkarte>div,#mkarte>div{min-width:0}#karte #kinfo,#tkarte #tinfo,#mkarte #tinfo{white-space:normal;line-height:1.15;display:inline-block}
 
 :host(.ziele-leuchten) #ziele-knopf>#zielrechts{width:auto;padding:1px 8px;border-radius:8px;background:#f5b942;color:#171e2a;font-weight:700;box-shadow:0 0 12px #22d3ee}
+
+#mkarte{margin-top:6px}.mu12.an small{color:var(--gold)}
+#mkarte{position:sticky;bottom:6px;z-index:2}

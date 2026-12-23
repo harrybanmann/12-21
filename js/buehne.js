@@ -1,6 +1,6 @@
 // Kampf-Bühne (Artefakt „Hintergründe und Mech“, Harry 22.12.2026): buehne/index.html zeichnet Welt, Mech, Gegner und Bosse.
 // Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
-import { zahl } from "./format.js?v=140";
+import { zahl } from "./format.js?v=141";
 
 let rahmen = null, letzte = 0;
 const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
@@ -12,7 +12,7 @@ export function buehneStarten(szene, fertig) {
   rahmen.title = "Kampf";
   rahmen.tabIndex = -1;
   rahmen.setAttribute("aria-hidden", "true");
-  rahmen.src = "buehne/index.html?v=140";
+  rahmen.src = "buehne/index.html?v=141";
   rahmen.addEventListener("load", () => {
     rahmen.contentWindow.ZAHL = zahl;
     fertig(rahmen.contentWindow);
@@ -28,7 +28,7 @@ export const heilStufe = (zeitreisen, befreit) => {
 // Tageszeit nach Kampfstufe: Morgen bis 24, Tag bis 49, Abend bis 74, dann Nacht; Boss hat eigenen Himmel.
 export const tagesZeit = (stufe, boss) => (boss ? 4 : stufe < 25 ? 0 : stufe < 50 ? 1 : stufe < 75 ? 2 : 3);
 
-// z = kampf.zustand(); o: za, evo, zeitreisen, befreit, tempo (Schläge je Sekunde), schaden (am Helden), verdeckt, spielTempo (1–3), ohneZahlen
+// z = kampf.zustand(); o: za, evo, zeitreisen, befreit, tempo (Schläge je Sekunde), schaden (am Helden), verdeckt, spielTempo (1–3), ohneZahlen, raketen (Kennungen), mitRaketen
 export function buehneZeigen(z, o) {
   const b = B();
   if (!b) return;
@@ -50,7 +50,7 @@ export function buehneZeigen(z, o) {
       letzte = performance.now();
       b.treffer(o.schaden, o.schaden > z.maxLeben * 0.1);
     }
-    if (z.effekte.some((e) => e.art === "zauber")) b.salve();
+    for (const n of new Set(z.effekte.filter((e) => e.art === "zauber" || e.art === "heldZauber").map((e) => o.raketen.indexOf(e.id || e.was)))) if (n >= 0) b.salve(n);
   }
   b.stand({
     za: o.za,
@@ -65,5 +65,6 @@ export function buehneZeigen(z, o) {
     tempo: o.tempo,
     laden: z.nachladen > 0,
     faehrt: z.heldLaeuft,
+    raketen: o.mitRaketen, // sonst schießt der Rucksack von selbst
   });
 }

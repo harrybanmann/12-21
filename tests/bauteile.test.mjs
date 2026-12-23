@@ -20,4 +20,22 @@ for (let i = 0; i < 20; i++) b.bauen(null, 12);
 assert.equal(b.evo(), 12);
 assert.equal(b.plan(null, 12).length, 0);
 assert.equal(MUNITION.length, BAUTEILE.length);
+// Munition: Level 1 wirkt wie vor V141, gesperrte Evos kosten nichts, Level bleiben bei der nächsten Evo
+{
+  let g = 0;
+  const m = neuerMech(), b = bauteilSystem({ stand: () => m, guthaben: () => g, bezahlen: (n) => (g >= n ? ((g -= n), true) : false), rabatt: () => 0, plaene: () => 144 });
+  assert.deepEqual(MUNITION.map((_, i) => b.munition(i, 1).werte), MUNITION.map((x) => x.werte));
+  assert.equal(b.muniBauen(0, 12), 0);
+  g = 1e30;
+  assert.equal(b.muniBauen(1, 12), 0);
+  assert.equal(b.muniPreis(0, 1), b.kosten(1));
+  assert.equal(b.muniBauen(0, 12), 11);
+  assert.equal(b.muniPreis(0, 12), 0);
+  assert.ok(Math.abs(b.munition().werte.stoss - 0.031) < 1e-9);
+  b.bauen(null, 12);
+  assert.equal(b.evo(), 2);
+  assert.ok(Math.abs(b.muniSchaden() - 0.055) < 1e-9);
+  assert.equal(b.munition(3, 12).werte.weitere, 1);
+  assert.deepEqual(mechPruefen({ evo: 2, lv: m.lv }).muni, Array(12).fill(1)); // alter Stand
+}
 console.log("ok");

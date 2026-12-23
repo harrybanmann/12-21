@@ -2,8 +2,8 @@
 // Stil laut Brain: flacher, weicher Cartoon, dicke dunkle Umrisse, runde Formen, wenige Farbflächen.
 // Alles wird aus wenigen Bausteinen erzeugt und mit den Farben des Zeitalters eingefärbt.
 
-import { fernVon } from "./fernwaffen.js?v=140";
-import { G, TIER_DATEI, REITTIER_DATEI } from "./gemini.js?v=140";
+import { fernVon } from "./fernwaffen.js?v=141";
+import { G, TIER_DATEI, REITTIER_DATEI } from "./gemini.js?v=141";
 
 const U = "#2e1c12"; // Umriss
 const S = `stroke="${U}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
@@ -401,7 +401,7 @@ export function setTeilBild(teil, set, q = 0) {
     const kraft = Math.max(0, q);
     const auflage = alsBild(["muni", set.thema, kraft].join("|"), () => svg(64, 64, veredelung("schild", kraft, set)));
     const hinten = kraft >= 6 ? ", " + alsBild(["muni-aura"], () => svg(64, 64, aura())) : "";
-    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=140")${hinten}`;
+    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=141")${hinten}`;
   }
   // Gemini-Set-Teile (3.12.2026) für Berserker, Bollwerk, Sturm und Plünderer, je Gut und Böse; Set-Waffe = Minigun.
   if (set && ["berserker", "bollwerk", "sturm", "pluenderer"].includes(set.thema) && teil !== "schild") {
@@ -464,10 +464,10 @@ export function stueckBild(platz, zeitalter, id, leer) {
   const datei = ITEM_PLAETZE.includes(platz) ? platz : platz === "ring" ? "ring1" : "waffe";
   // Fernwaffen (Grafik-Chat 2.12.2026): eigenes Symbol je Waffe
   const fw = datei === "waffe" && zeitalter ? fernVon(zeitalter.nummer, id) : null;
-  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=140")`;
+  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=141")`;
   // Harry 3.12.2026: der Schild-Platz ist der Munitionsbehälter, Gemini-Bild je Zeitalter (Ordner munition)
   if (platz === "schild" && zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return G("munition/" + MUNITION[zeitalter.nummer - 1]);
-  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=140")`;
+  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=141")`;
   const art = platz.startsWith("ring") ? "ring" : platz;
   const v = varianten.get(id) || 0;
   return alsBild(["stueck", art, zeitalter.id, v, leer ? 1 : 0].join("|"), () => {
@@ -926,17 +926,19 @@ export function reittierBild(id) {
 const FAEHIGKEIT = {
   heilung: `<path d="M32,56 Q4,36 10,18 Q18,4 32,18 Q46,4 54,18 Q60,36 32,56 Z" fill="#e8475a" ${S}/><path d="M32,24 v18 M23,33 h18" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`,
 };
-// Bis die 24 Bilder von Gemini da sind (TASK-204): die Raketen-Bilder vom Rucksack, Verbesserungen wie ihre Rakete.
+// 24 Bilder von Gemini (TASK-204), Nummer wie in js/faehigkeiten.js. Bauplan-Bilder: TASK-203.
 export function faehigkeitBild(w) {
-  return w.bild ? 'url("bilder/mech/' + w.bild + '.png")' : alsBild("faehigkeit|heilung", () => svg(64, 64, FAEHIGKEIT.heilung));
+  return 'url("bilder/faehigkeiten/' + w.nr + '.webp")';
 }
+// was: "mech", "tech" oder "q0" bis "q11" (leerer Rahmen je Qualität)
+export const bauplanBild = (was) => 'url("bilder/bauplan/' + was + '.webp")';
 // Gemini-Ei ist weiß: einmal je Seltenheits-Farbe eingefärbt (Farbe multipliziert, Umriss bleibt). Bis es fertig ist, das alte Ei.
 const eiFertig = {}, eiLaeuft = {};
 let eiWeiss = null;
 function eiFaerben(farbe) {
   if (eiLaeuft[farbe]) return;
   eiLaeuft[farbe] = true;
-  if (!eiWeiss) eiWeiss = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "bilder/gemini/eier/ei.webp?v=140"; });
+  if (!eiWeiss) eiWeiss = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "bilder/gemini/eier/ei.webp?v=141"; });
   eiWeiss.then((i) => {
     if (!i) return;
     const c = document.createElement("canvas");

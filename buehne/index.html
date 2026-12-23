@@ -42,7 +42,7 @@ function shards(X,Y,n,col,v){if(AIR){n*=.7;if(!col)col='#8f98a1'}for(let i=0;i<n
 function drops(X,Y,n,col){if(AIR)n*=.8;for(let i=0;i<n;i++){const a=rnd(PI*1.08,PI*1.92),sp=rnd(4,15);SP.push({x:X,y:Y-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rnd(14,28),max:28,g:.5,col})}}
 let AIR=0;
 function dirt(X,Y,n){if(AIR)return;for(let i=0;i<n;i++){const d=i%2?1:-1;PF.push({x:X+d*rnd(4,24),y:Y+2,age:0,life:rnd(24,38),sz:rnd(36,60),vx:d*rnd(3,8),vy:rnd(-.4,0),dark:1,flat:1})}}
-function impact(r){if(r.f)zahlAn(r.tx,r.ty,6);AIR=r.f?1:0;if(r.f&&r.f.boss&&(r.armed||!G_WAIT[r.k]))treffRuck(r.f,r.o,r.k==='s'?.4:1);if(r.f&&r.f.boss&&(r.armed||!G_WAIT[r.k])&&![3,5,7].includes(r.k)){const f=r.f;(f.nb=f.nb||[]).push({o:r.o,r:rnd(38,62),t:120});if(f.nb.length>9)f.nb.shift()}impact2(r);AIR=0}
+function impact(r){if(r.n===9){for(let i=0;i<16;i++)SP.push({x:r.x+rnd(-30,30),y:r.y+rnd(-20,20),vx:rnd(-3,1),vy:rnd(2,7),life:rnd(14,26),max:26,col:'120,255,150'});GL.push({x:r.x,y:r.y,t:5});return}if(r.f)zahlAn(r.tx,r.ty,6);AIR=r.f?1:0;if(r.f&&r.f.boss&&(r.armed||!G_WAIT[r.k]))treffRuck(r.f,r.o,r.k==='s'?.4:1);if(r.f&&r.f.boss&&(r.armed||!G_WAIT[r.k])&&![3,5,7].includes(r.k)){const f=r.f;(f.nb=f.nb||[]).push({o:r.o,r:rnd(38,62),t:120});if(f.nb.length>9)f.nb.shift()}impact2(r);AIR=0}
 function impact2(r){const at={f:r.f,o:r.o},k=r.k||0,X=r.tx,Y=r.ty;if(!k||k==='s'){boom(X,Y,k?.7:1);return}
  // Bohrer, Plasma, Mine und Sonde zuenden erst nach kurzer Wartezeit
  if(G_WAIT[k]&&!r.armed){DL.push({...at,k,x:X,y:Y,t:G_WAIT[k],max:G_WAIT[k]});if(k===11)IE.push({...at,k,x:X,y:Y,age:0,z:.7,life:20});if(k!==8)dirt(X,Y,6);return}
@@ -562,7 +562,7 @@ function melden(){KAMPF.mech=TOD?TOD.l:MHP;const b=FOES.find(f=>f.boss);KAMPF.hp
 function lenk(r,dt){const d=dt*r.r;r.age+=d;
  if(!r.v){r.v=9;r.hoch=PT-rnd(200,520)-(r.k===2?160:0);r.dreh=Math.random()<.5?-1:1;r.kx=CW*rnd(.42,.7);r.ky=GYb-rnd(1250,1500);r.kr=rnd(170,330);r.jagd=0}
  if(!r.f||r.f.hp<=0||!FOES.includes(r.f)){r.f=0;const f=ZFIG();if(f){r.f=f;r.o=bossO(f);r.jagd=0}}
- r.steigt=r.steigt!==false&&r.y>r.hoch;let z,w,v=r.k===8?30:r.k===1?34:42;
+ r.steigt=r.steigt!==false&&r.y>r.hoch;if(r.n===9&&!r.steigt){r.tx=r.x;r.ty=r.y;return 1}let z,w,v=r.k===8?30:r.k===1?34:42;
  if(r.steigt){z=-PI/2+.22+.1*Math.sin(r.age*.5+r.kr);w=.2;v=30}
  else if(r.f){const P=bossP(r.f,r.o[0],r.o[1]),dx=P[0]-r.x,dy=P[1]-r.y,l=Math.hypot(dx,dy);r.jagd+=d;r.tx=P[0];r.ty=P[1];z=Math.atan2(dy,dx);w=.07+r.jagd*.012;
   if(l<r.v*d+34){r.x=P[0];r.y=P[1];return 1}if(r.k===4&&l<420&&r.jagd>4){r.nah=1}}
@@ -633,15 +633,16 @@ function shoot(k){const ev=+(EVO||'').slice(3);k=k||['lo','bk','up'][gun++%3];if
   for(let j=0;j<(mini?1:many?4:6);j++)SP.push({x:mx+8,y:my,px:mx+8,py:my,vx:rnd(6,17),vy:rnd(-4,4),life:rnd(4,9),max:9,tr:1,g:.25});
   if(!mini||i===0)WS.push({x:mx+4,y:my,vx:rnd(.4,1.3),vy:rnd(-1,-.3),age:0,life:rnd(20,30),sz:rnd(10,17)});
   if(!mini||i%2===0)CS.push({x:bx(p[0]),y:by(p[1])+i*(mini?1.5:4),vx:rnd(-7.5,3.5),vy:rnd(-8,-5.6),r:rnd(0,6.28),vr:rnd(-.5,.5),gy:GY+rnd(-3,8),b:0,rest:false,e:ev});if(CS.length>420)CS.shift()})}
-function launch(i,n,r){const sx=bx(OPEN[0])+rnd(-6,6),sy=by(OPEN[1]);
+const RT=[2,6,10,4,1,8,7,3,5,0,11,8],QU=[];const los=N=>{ph={n:"rocket",t:0,shots:0,fired:0,lv:LV,g:Math.min(GAPR,24/LV),typ:N}};
+function launch(i,n,r,N){const sx=bx(OPEN[0])+rnd(-6,6),sy=by(OPEN[1]);
  // Raketen streuen nur hinten: nie neben dem Mech, manche ueber das Bild hinaus
  const near=Math.max(CW-420,bx(620)),F=ZFIG(),W=1,G=F&&(F.boss||W>.4)?F:0,o=G&&bossO(G),P=G&&bossP(G,o[0],o[1]),tx=G?P[0]:W<.15?CW+rnd(60,300):F?Math.max(bx(560),F.x+rnd(-90,70)):rnd(near,CW-20),ty=G?P[1]:GYb+rnd(-12,80),ap=PT-rnd(160,430);
- const k=GT===12?1+Math.floor(Math.random()*11):GT;let dur=(32+(tx-sx)/75)*rnd(.94,1.06),p1=[sx+rnd(0,22),ap-110],p2=[tx-(tx-sx)*.3,ap-90];
+ const k=N>=0?RT[N]:GT===12?1+Math.floor(Math.random()*11):GT;let dur=(32+(tx-sx)/75)*rnd(.94,1.06),p1=[sx+rnd(0,22),ap-110],p2=[tx-(tx-sx)*.3,ap-90];
  if(k===2){p1=[sx+rnd(0,16),ap-230];p2=[tx-(tx-sx)*.18,ap-210];dur*=1.2}
  else if(k===1){p1=[sx+30,ap-60];p2=[tx-120,ap-50];dur*=1.15}
  else if(k===9){p1=[sx+20,ap-40];p2=[tx-(tx-sx)*.55,ty-30];dur*=1.1}
  else if(k===8){dur*=1.3}
- RK.push({f:G,o,k,age:0,dur,r,sx,sy,p1,p2,tx,ty,em:0,x:sx,y:sy,ang:-PI/2});
+ RK.push({n:N,f:G,o,k,age:0,dur,r,sx,sy,p1,p2,tx,ty,em:0,x:sx,y:sy,ang:-PI/2});
  LP.push({age:0});GL.push({x:sx,y:sy,t:5,big:1})}
 function bez(r,p){const q=1-p,a=q*q*q,b=3*q*q*p,c=3*q*p*p,d=p*p*p;return[a*r.sx+b*r.p1[0]+c*r.p2[0]+d*r.tx,a*r.sy+b*r.p1[1]+c*r.p2[1]+d*r.ty]}
 function boom(x,y,q=1){hurt(x,y,190,14);const z=rnd(.95,1.3);EX.push({air:AIR,x,y,q,age:0,z:(AIR?klein():1)*z*(.55+.45*q),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])});
@@ -655,8 +656,8 @@ function run(dt){const p=ph;p.t+=dt*rate[p.n];
  if(p.n==='mg'){while(p.shots<10&&p.t>=p.shots*3.2){shoot();p.shots++}if(p.t>=10*3.2+4){ph=null;gap=6}}
  else if(p.n==='laser'){if(p.t>=30){ph=null;gap=6}}
  else{const tc=5+p.g*p.lv+7;lid=p.t<2?1:p.t<4?2:p.t<tc?3:p.t<tc+2?4:5;
-  while(p.fired<p.lv&&p.t>=5+p.g*p.fired){if(RK.filter(r=>r.k!=='s').length<LV)launch(p.fired,p.lv,rate.rocket);p.fired++}
-  if(p.t>=tc+4){ph=null;gap=6;lid=0}}}
+  while(p.fired<p.lv&&p.t>=5+p.g*p.fired){if(p.typ>=0&&p.fired<2||RK.filter(r=>r.k!=='s').length<LV)launch(p.fired,p.lv,rate.rocket,p.typ);p.fired++}
+  if(p.t>=tc+4){ph=null;gap=6;lid=0;if(QU.length)los(QU.shift())}}}
 // Deckel wie eine Klappe: schnell auf, kurz anschlagen, stillhalten, fallen, einmal nachklacken
 const L={a:0,k:0,from:0,open:false,shut:false};
 function lidStep(dt,open){const MAX=1.75; // ca. 100 Grad, wie beim schwarzen Mech
@@ -890,7 +891,8 @@ function draw(){
    if(u>.55){const a=(u-.55)/.45;cx.globalAlpha=a*.8;cx.fillStyle='rgba(140,240,255,1)';cx.fillRect(d.x-2,0,4,d.y);cx.globalAlpha=1}cx.globalCompositeOperation='source-over'}}
  for(const b of BM){const f=(b.age<8?1:1-(b.age-8)/8)*(b.air?Math.max(.22,.7-LAST*.045)/Math.max(1,BM.length/2):1);cx.globalCompositeOperation='lighter';const g=cx.createLinearGradient(b.x-40,0,b.x+40,0);g.addColorStop(0,'rgba(120,220,255,0)');g.addColorStop(.5,'rgba(235,252,255,1)');g.addColorStop(1,'rgba(120,220,255,0)');cx.globalAlpha=f;cx.fillStyle=g;cx.fillRect(b.x-40*(1+Math.min(b.age,8)*.15),0,80*(1+Math.min(b.age,8)*.15),b.y+10);cx.globalAlpha=1;radial(b.x,b.y,160*f+40,'rgba(200,245,255,1)','rgba(80,180,255,0)',f*.7);cx.globalCompositeOperation='source-over'}
  for(const r of RK){const u=r.age/r.dur;if(r.k==='s'){if(!ok(IM.rakete))continue;cx.save();cx.translate(r.x,r.y);cx.rotate(r.ang);cx.globalCompositeOperation='lighter';radial(-24,0,14,'rgba(255,190,90,.9)','rgba(255,90,0,0)',.8);cx.globalCompositeOperation='source-over';cx.drawImage(IM.rakete,-26,-9,52,17);cx.restore();continue}
-  if(r.k){const im=IM['p'+r.k];if(!ok(im))continue;cx.save();cx.translate(r.x,r.y);cx.scale(.8,.8);if(!G_NOROT.includes(r.k))cx.rotate(r.ang);else if(r.k===8)cx.rotate(Math.sin(r.age*.4)*.15);
+  if(r.n===9||r.n===11){cx.globalCompositeOperation='lighter';radial(r.x,r.y,70,r.n===9?'rgba(80,255,130,1)':'rgba(170,90,255,1)','rgba(0,0,0,0)',.6);cx.globalCompositeOperation='source-over'}
+  if(r.k&&r.n!==11){const im=IM['p'+r.k];if(!ok(im))continue;cx.save();cx.translate(r.x,r.y);cx.scale(.8,.8);if(!G_NOROT.includes(r.k))cx.rotate(r.ang);else if(r.k===8)cx.rotate(Math.sin(r.age*.4)*.15);
   if(G_FLAME.includes(r.k)&&u>.07){cx.globalCompositeOperation='lighter';const f=(r.k===10?44:26)+Math.random()*24,fc={5:'140,255,60',7:'120,215,255',11:'255,120,110'}[r.k]||'255,160,40',g=cx.createLinearGradient(-50-f,0,-44,0);g.addColorStop(0,'rgba('+fc+',0)');g.addColorStop(.55,'rgba('+fc+',.85)');g.addColorStop(1,'rgba(255,255,230,1)');cx.fillStyle=g;cx.beginPath();cx.moveTo(-44,-8);cx.lineTo(-50-f,0);cx.lineTo(-44,8);cx.fill();cx.globalCompositeOperation='source-over'}
   if(G_GLOW.includes(r.k)){cx.globalCompositeOperation='lighter';radial(0,0,60,G_COL[r.k],'rgba(0,0,0,0)',.35+.15*Math.sin(r.age*1.3));cx.globalCompositeOperation='source-over'}
   const w=r.k===8||r.k===9?84:104,h=w*im.naturalHeight/im.naturalWidth;cx.drawImage(im,-w/2,-h/2,w,h);cx.restore();continue}
@@ -932,26 +934,30 @@ function kommt(g,za){
  const y=s===2?GYb-(pl?rnd(430,500):rnd(385,430)):GYb+(s===0?rnd(24,36):s===3?rnd(4,12):rnd(-10,0));
  figur({za,s,x:CW+60+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:s===2?(pl?rnd(1480,1600):rnd(1200,1330)):1150+pl*225+rnd(-15,15),pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0},g);
  FOES.sort((a,b)=>a.y-b.y)}
+// Wer beschossen wird, muss zu sehen sein (Harry 23.12.2026: „Gegner sind unsichtbar“)
+const sicht=f=>f.boss?1e9:CW-170-f.pl*90;
 window.BUEHNE={
  // o: za, evo, heil (1-5), zeit (0-4), turm, boss, gegner, leben (0-1), tempo, laden, faehrt
  stand(o){
   LV=2*o.evo;ZG=o.ziel;
   const da=new Set(o.gegner);
-  for(const[g,f]of GF){if(g.leben<=0){f._hp=0;GF.delete(g)}else if(!da.has(g)){FOES=FOES.filter(x=>x!==f);GF.delete(g)}else f._hp=f.mx*Math.max(.001,g.leben/g.maxLeben)}
+  for(const[g,f]of GF){if(g.leben<=0){f._hp=0;f.x=Math.min(f.x,sicht(f));GF.delete(g)}else if(!da.has(g)){FOES=FOES.filter(x=>x!==f);GF.delete(g)}else f._hp=f.mx*Math.max(.001,g.leben/g.maxLeben)}
   // Der Boss darf zu Ende explodieren, bevor die Welt wechselt
-  if(FOES.some(f=>f.boss&&f.hp<=0)&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;if(EVO!==evo){ladeEvo(evo);setMech(evo)}
+  if(FOES.some(f=>f.boss&&f.hp<=0&&f.dead<34)&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;if(EVO!==evo){ladeEvo(evo);setMech(evo)}
   const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;FOES=[];BS=[];BR=[];GF.clear()}
   window.ZA=o.za;window.BOSSZ=o.boss?o.za:0;SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
-  window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;if(!TOD)MHP=Math.max(.01,o.leben);
+  window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;on.rocket=!o.raketen;if(!TOD)MHP=Math.max(.01,o.leben);
   if(o.faehrt!==drive)setDrive(o.faehrt);
   // Starke Helden töten schneller, als Trümmer verschwinden: höchstens 8 gleichzeitig
   const alt=FOES.filter(f=>f.hp<=0&&!f.boss);if(alt.length>8){const weg=new Set(alt.sort((a,b)=>b.dead-a.dead).slice(0,alt.length-8));FOES=FOES.filter(f=>!weg.has(f))}
-  if(!TOD)for(const g of o.gegner){if(GF.size>=5)break;if(g.leben>0&&!GF.has(g))kommt(g,o.za)}},
+  if(!TOD)for(const g of o.gegner){if(GF.size>=5)break;if(g.leben>0&&!GF.has(g))kommt(g,o.za)}
+  for(const[g,f]of GF)if(g.x<=1.02&&f.x>sicht(f))f.x=Math.max(sicht(f),f.x-60)},
  schaden(g,menge,krit){const f=GF.get(g);if(!f||f.x>CW-10)return;f.hit=krit?2:1.5;if(window.OHNEZAHLEN)return;const i=[0,1,2,3].find(i=>!DN.some(d=>d.o===i));if(i===undefined||TM-DNt<2&&!krit&&TM>=DNt)return;
   DNt=TM;DN.push({o:i,x:Math.min(CW-130,f.x+rnd(-30,30)),y:(f.boss?GYb-300:f.y-120)-20-i*72,t:0,k:krit,v:menge})},
  treffer(menge,gross){if(!TOD){hit(gross);if(!window.OHNEZAHLEN)mzahl(menge,gross)}},
- salve(){if(!TOD&&!(ph&&ph.n==='rocket'))ph={n:'rocket',t:0,shots:0,fired:0,lv:LV,g:GAPR}},
- tod(){FOES=[];BS=[];BR=[];GF.clear();sterben()},
+ // N = Nummer der gewählten Rakete; fliegt schon eine Salve, wartet sie (höchstens 4)
+ salve(N){if(TOD)return;if(ph&&ph.n==='rocket'){if(QU.length<4)QU.push(N)}else los(N)},
+ tod(){QU.length=0;FOES=[];BS=[];BR=[];GF.clear();sterben()},
  fertig:nr=>EVO==='evo'+nr&&['b0','gun-up','gun-lo','gun-bk'].every(k=>ok(IM[EVO+'-'+k]))&&!!kBild(),
  test:()=>({FOES,EVO,TOD,MHP,step,PL})
 };

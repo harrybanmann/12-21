@@ -35,7 +35,7 @@ const alt = () => {
   assert.equal(s.seiten.gut.tiere.sammlung.length, 1);
   assert.ok(s.seiten.boese);
   assert.equal(s.aktiveSeite, "gut");
-  assert.deepEqual(s.gemeinsam.mech, { evo: 2, lv: [12, 4, ...Array(10).fill(2)] });
+  assert.deepEqual(s.gemeinsam.mech, { evo: 2, lv: [12, 4, ...Array(10).fill(2)], muni: Array(12).fill(1) });
   assert.deepEqual(s.seiten.gut.faehigkeiten.ausgeruestet, ["b@0", "a@1"]);
   // Zweites Laden: kein zweites Startmaterial
   fach.set("the-game-spielstand", JSON.stringify(s));
@@ -55,7 +55,7 @@ const alt = () => {
   voll = false;
 }
 {
-  assert.deepEqual(mechPruefen({ evo: 1, lv: Array(12).fill(12) }), { evo: 2, lv: Array(12).fill(1) });
+  assert.deepEqual(mechPruefen({ evo: 1, lv: Array(12).fill(12) }), { evo: 2, lv: Array(12).fill(1), muni: Array(12).fill(1) });
 }
 {
   // Perma: alles aus ausgeblendeten Knoten zurück, Folge-Knoten erreichbar

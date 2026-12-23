@@ -1,6 +1,8 @@
 // Tech-Baum aus dem Artefakt (TASK-039, FRAGE-133/134): 12 Zeitalter × 12 Knoten × 12 Stufen, jede Stufe kostet 1 Punkt.
 // Der alte Baum (tech.js) bleibt im Spielstand; seine Stufen wirken weiter, neue Forschung gibt es nur hier.
-const ANZAHL = 12, MAX = 12, PUNKTE_JE_TAG = 2;
+const ANZAHL = 12, MAX = 12, PUNKTE_JE_TAG = 2, PUNKTE_JE_BOSS = 5;
+// Marken eines Durchlaufs (FRAGE-148): je Zeitalter die Level 10 bis 100 (je 1 Punkt), danach der Boss (5 Punkte).
+const MARKEN = 11;
 
 // wirkt: Wirkungs-Id -> Wert je Stufe. „ohne“ = gesperrt (den Bunker gibt es im Spiel noch nicht).
 export const KNOTEN = [
@@ -20,7 +22,7 @@ export const KNOTEN = [
 
 const ganz = (x, max = Number.MAX_SAFE_INTEGER) => Math.min(max, Math.max(0, Math.floor(Number(x)) || 0));
 
-export const neueForschung = () => ({ punkte: 0, tag: 0, za: 1, stufen: Array.from({ length: ANZAHL }, () => Array(ANZAHL).fill(0)) });
+export const neueForschung = () => ({ punkte: 0, tag: 0, marke: 0, za: 1, stufen: Array.from({ length: ANZAHL }, () => Array(ANZAHL).fill(0)) });
 
 // Macht aus einem beliebigen (auch fehlenden oder kaputten) Fach ein gültiges.
 export function forschungPruefen(roh) {
@@ -28,6 +30,7 @@ export function forschungPruefen(roh) {
   if (!roh || typeof roh !== "object") return f;
   f.punkte = ganz(roh.punkte);
   f.tag = ganz(roh.tag);
+  f.marke = ganz(roh.marke, ANZAHL * MARKEN);
   f.za = Math.max(1, ganz(roh.za, ANZAHL));
   f.stufen = f.stufen.map((zeile, z) => zeile.map((_, k) => ganz(((roh.stufen || [])[z] || [])[k], MAX)));
   // Punkte in gesperrten Knoten kommen zurück.
@@ -65,6 +68,15 @@ export function forschungSystem(api) {
       f().punkte -= n;
       return n;
     },
+    // Punkte für neu erreichte Marken. Es zählt nur die höchste, deshalb bringt Zurückfallen nichts und Übersprungenes zählt mit.
+    fortschritt(zeitalter, level, boss) {
+      const bis = (zeitalter - 1) * MARKEN + (boss ? MARKEN : Math.min(MARKEN - 1, Math.floor(level / 10)));
+      let neu = 0;
+      while (f().marke < bis) neu += ++f().marke % MARKEN ? 1 : PUNKTE_JE_BOSS;
+      f().punkte += neu;
+      return neu;
+    },
+    neueReise: () => void (f().marke = 0),
     // Je neuem Kalendertag 2 Punkte; eine zurückgestellte Uhr bringt nichts. Gibt die neuen Punkte zurück.
     schritt(jetzt, zeitalter) {
       f().za = Math.max(f().za, zeitalter); // einmal erreichte Zeitalter bleiben nach der Zeitreise offen

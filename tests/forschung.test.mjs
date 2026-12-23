@@ -42,6 +42,25 @@ const zurueck = forschungPruefen({ punkte: 1, za: 1, stufen: [zeile] });
 assert.deepEqual([zurueck.punkte, zurueck.stufen[0][bunker], forschungPruefen(zurueck).punkte], [13, 0, 13]);
 assert.equal(forschungSystem({ stand: () => zurueck }).kaufbar(0, bunker, 1), 0);
 
+// FRAGE-148: 1 Punkt je 10 Level, 5 je Boss, jede Marke nur einmal je Durchlauf.
+const lauf = { ...neueForschung() }, fl = forschungSystem({ stand: () => lauf });
+assert.equal(fl.fortschritt(1, 9), 0);
+assert.equal(fl.fortschritt(1, 10), 1);
+assert.equal(fl.fortschritt(1, 10), 0);
+assert.equal(fl.fortschritt(1, 42), 3); // übersprungene Marken zählen mit
+assert.equal(fl.fortschritt(1, 1), 0); // zurückgefallen
+assert.equal(fl.fortschritt(1, 42), 0);
+assert.equal(fl.fortschritt(2, 1), 11); // Rest von Zeitalter 1 plus Boss
+assert.deepEqual(forschungPruefen(JSON.parse(JSON.stringify(lauf))), lauf); // neu laden
+assert.equal(fl.fortschritt(12, 100), 15 * 10 + 10);
+assert.equal(fl.fortschritt(12, 100, true), 5);
+assert.equal(fl.fortschritt(12, 100, true), 0); // Boss wiederholt
+assert.equal(lauf.punkte, 180);
+fl.neueReise();
+assert.equal(lauf.punkte, 180); // Punkte bleiben
+assert.equal(fl.fortschritt(1, 10), 1);
+assert.equal(forschungPruefen({ punkte: 7 }).marke, 0); // alter Spielstand
+
 // Jeder Knoten ist von Angriff aus erreichbar.
 const erreicht = new Set([0]);
 for (let i = 0; i < 12; i++) KNOTEN.forEach((k, n) => k.vor.some((v) => erreicht.has(v)) && erreicht.add(n));

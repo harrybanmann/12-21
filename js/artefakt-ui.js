@@ -28,7 +28,7 @@ export function techSeite(fenster, api) {
   const fo = api.forschung;
   const q = seiteBauen(
     fenster,
-    '<section id="tech-seite"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go" id="tpunkte"></b><small>Um 0:00 Uhr 2 neue, dazu 1 je Dungeon-Sieg</small></span><span id="tstand"></span></div>' +
+    '<section id="tech-seite"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go" id="tpunkte"></b><small>1 je 10 Level, 5 je Zeitalter-Boss</small></span><span id="tstand"></span></div>' +
       '<div id="treiter" role="tablist">' + mal12((i) => `<button class="tr" role="tab" type="button" aria-label="Zeitalter ${i + 1}"><i style="background-position:${-22 * i}px 0"></i><span>${i + 1}</span></button>`) + "</div>" +
       '<div id="tfeld"><div id="tbaum"><svg id="tlinien" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true">' +
       KNOTEN.map((k, i) => k.vor.map((v) => `<path data-v="${v}" data-n="${i}" d="M${KNOTEN[v].x} ${KNOTEN[v].y - 10}L${k.x} ${k.y + (KNOTEN[v].x === k.x ? 45 : -10)}"/>`).join("")).join("") +
@@ -79,7 +79,7 @@ export function techSeite(fenster, api) {
     if (KNOTEN[wahl].ohne) return api.meldung(KNOTEN[wahl].ohne);
     if (fo.stufe(za, wahl) >= 12) return api.meldung("Schon auf Stufe 12");
     const n = fo.forschen(za, wahl, MENGEN[menge]);
-    if (!n) return api.meldung("Keine Punkte. Um 0:00 Uhr gibt es 2 neue, dazu 1 je Dungeon-Sieg");
+    if (!n) return api.meldung("Keine Punkte. 1 gibt es alle 10 Level, 5 je Zeitalter-Boss, 1 je Dungeon-Sieg, 2 am Tag");
     const k = KNOTEN[wahl];
     zeichnen();
     api.geaendert();

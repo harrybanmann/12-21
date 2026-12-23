@@ -166,7 +166,7 @@
     "tech": {
       "zeitalter": 1,
       "name": "Tech-Baum",
-      "text": "Jeden Tag um 0:00 Uhr gibt es 2 Forschungspunkte, dazu 1 je Dungeon-Sieg.",
+      "text": "Alle 10 Level gibt es 1 Forschungspunkt, je Zeitalter-Boss 5, dazu 1 je Dungeon-Sieg und 2 am Tag.",
       "_hinweis": "Harry 17.11.2026: der Tech-Baum ist von Anfang an da."
     },
     "reittiere": {

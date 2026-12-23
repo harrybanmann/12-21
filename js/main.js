@@ -324,10 +324,10 @@ function tick() {
     if (!$("tech-fenster").hidden) techZeichnen();
     sichern();
   }
-  const neuePunkte = forschung.schritt(jetzt, zeitalter().nummer);
+  const neuePunkte = forschung.schritt(jetzt, zeitalter().nummer) + forschung.fortschritt(zeitalter().nummer, seite().kampf.stufe);
   if (neuePunkte) {
     leisteZeichnen();
-    if (frei("tech")) kurzMeldung("+" + neuePunkte + " Forschungspunkte");
+    if (frei("tech")) kurzMeldung("+" + neuePunkte + (neuePunkte === 1 ? " Forschungspunkt" : " Forschungspunkte"));
     if (!$("tech-fenster").hidden) techZeichnen();
     sichern();
   }
@@ -1550,10 +1550,11 @@ function aufsteigen(boss) {
   protokoll("aufstieg", { von: zeitalter().nummer, boss: boss.name, endboss: !!boss.endboss });
   if (boss.endboss) {
     seite().endbossBesiegt = true;
+    const punkte = forschung.fortschritt(zeitalter().nummer, 0, true);
     sichern();
     return hinweis(
       "Geschafft!",
-      boss.name + " ist besiegt. Du hast die ganze Geschichte des Geldes durchgespielt – von Feuerstein bis Bitcoin. Du kannst weiter aufrüsten und Stufen klettern.",
+      boss.name + " ist besiegt. Du hast die ganze Geschichte des Geldes durchgespielt – von Feuerstein bis Bitcoin. Du kannst weiter aufrüsten und Stufen klettern." + (punkte ? " +" + punkte + " Forschungspunkte." : ""),
       "🏆"
     );
   }
@@ -2047,6 +2048,8 @@ function neustartMachen() {
   speicher.sichern(stand); // Sicherung des alten Stands
   sammelbuchPruefen();
   perma.gutschreiben(p);
+  forschung.fortschritt(zeitalter().nummer, seite().kampf.stufe);
+  forschung.neueReise();
   // Arbeitsanweisung FINAL (25.11.2026): Perma-Baum und Tech-Bäume (Fach „gemeinsam“ = „bleibt“) bleiben ohnehin;
   // die Tier-Sammlung bleibt jetzt auch. Alles andere (Zeitalter, Währung, Ausrüstung, Kampfstufe, Upgrades) ist der Run.
   const tiereVorher = seite().tiere;

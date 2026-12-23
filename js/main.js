@@ -305,7 +305,7 @@ function tick() {
   const vorher = letzterTick;
   const sekunden = Math.max(0, (jetzt - vorher) / 1000);
   letzterTick = jetzt;
-  if (taeglich.schritt(jetzt)) {
+  if (!tagGesperrt() && taeglich.schritt(jetzt)) {
     if (!loginTag(stand.gemeinsam.login, tagNummer(jetzt))) tagZaehlen("login", 1); // heute schon abgeholt
     sichern();
   }

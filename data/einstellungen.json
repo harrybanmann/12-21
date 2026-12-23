@@ -26,7 +26,7 @@
     "_hinweis": "TASK-201 Paket 5. 12 Schlüssel (Q64), 12 Aufgaben mit Truhe (Q56), Blitz-Auftrag alle 12 Stunden (Q34). Ziele und Belohnungen sind Vorschläge des Bau-Chats. Belohnungen wie bei der Login-Serie: geld = Minuten des jetzigen Einkommens, teile = Mech-Teile. ersatz: rückt nach, wenn eine Aufgabe heute nicht geht.",
     "schluessel": 12,
     "truhe": { "geld": 120, "teile": 1, "btcStunden": 2 },
-    "blitz": { "minuten": 5, "ziel": 60, "lohn": { "schluessel": 1, "teile": 1 } },
+    "blitz": { "minuten": 5, "ziel": 30, "lohn": { "schluessel": 1, "teile": 1 } },
     "aufgaben": [
       { "id": "gegner", "art": "gegner", "ziel": 100, "text": "Besiege 100 Gegner" },
       { "id": "elite", "art": "elite", "ziel": 5, "text": "Besiege 5 Elite-Gegner (Level 5, 10, 15 …)" },

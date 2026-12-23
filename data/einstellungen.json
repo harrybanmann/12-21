@@ -26,6 +26,7 @@
     "_hinweis": "TASK-201 Paket 5. 12 Schlüssel (Q64), 12 Aufgaben mit Truhe (Q56), Blitz-Auftrag alle 12 Stunden (Q34). Ziele und Belohnungen sind Vorschläge des Bau-Chats. Belohnungen wie bei der Login-Serie: geld = Minuten des jetzigen Einkommens, plaene = Zufalls-Baupläne. ersatz: rückt nach, wenn eine Aufgabe heute nicht geht.",
     "schluessel": 12,
     "truhe": { "geld": 120, "plaene": 1, "btcStunden": 2 },
+    "drohne": { "_hinweis": "Schatz-Drohne (Q35): alle 15 bis 30 Minuten Spielzeit, 18 Sekunden Zeit, 10- bis 50-fache Beute. treffer, minutenJeMal (1x = so viele Minuten Einkommen, etwa ein Level), schluessel und bauplan (Chancen) sind Vorschläge des Bau-Chats.", "minuten": [15, 30], "sekunden": 18, "treffer": 3, "mal": [10, 50], "minutenJeMal": 0.2, "schluessel": 0.25, "bauplan": 0.1 },
     "blitz": { "minuten": 5, "ziel": 30, "lohn": { "schluessel": 1, "plaene": 1 } },
     "aufgaben": [
       { "id": "gegner", "art": "gegner", "ziel": 100, "text": "Besiege 100 Gegner" },

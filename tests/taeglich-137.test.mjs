@@ -81,6 +81,22 @@ assert.equal(du.autoClear("steinzeit"), null);
 
 // Alter Spielstand ohne das Fach
 const alt = neuerStand("steinzeit");
+// Schatz-Drohne: 15 bis 30 Minuten, wartet auf die Kampf-Ansicht, Beute 10- bis 50-fach
+{
+  const s = taeglichPruefen(undefined), t = taeglichSystem({ daten: () => d, stand: () => s, geht: () => true });
+  for (let i = 0; i < 200; i++) {
+    s.drohne = 0;
+    assert.equal(t.drohneSchritt(0, true), false);
+    assert.ok(s.drohne >= 900 && s.drohne <= 1800);
+    const l = t.drohneLohn();
+    assert.ok(l.geld >= 2 && l.geld <= 10);
+  }
+  s.drohne = 5;
+  assert.equal(t.drohneSchritt(10, false), false);
+  assert.equal(taeglichPruefen(s).drohne, 1); // fällig bleibt fällig, auch nach dem Laden
+  assert.equal(t.drohneSchritt(0.1, true), true);
+  assert.ok(s.drohne >= 900);
+}
 delete alt.gemeinsam.taeglich;
 alt.seiten.gut.dungeons.schluessel = 7;
 assert.equal(pruefen(alt), null);

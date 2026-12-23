@@ -1,6 +1,6 @@
 // Jeden Tag (Harry, TASK-201 Paket 5): 12 Tages-Aufgaben mit Truhe (Q56), Blitz-Auftrag alle 12 Stunden (Q34),
 // 12 Gratis-Schlüssel am Tag (Q64) und das 12:21-Event (F7). Nur Rechnen, Belohnung und Anzeige macht main.js.
-import { tagNummer } from "./forschung.js?v=141";
+import { tagNummer } from "./forschung.js?v=142";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 export const taeglichPruefen = (roh) => {
@@ -10,6 +10,7 @@ export const taeglichPruefen = (roh) => {
     frei: ganz(t.frei), // Gratis-Schlüssel von heute, verfallen um 0:00 Uhr
     aufgaben: (Array.isArray(t.aufgaben) ? t.aufgaben : []).filter((a) => a && typeof a.id === "string" && a.ziel > 0).slice(0, 12).map((a) => ({ id: a.id, ziel: ganz(a.ziel), n: Math.max(0, Number(a.n) || 0) })),
     truhe: !!t.truhe,
+    drohne: Math.min(1800, Math.max(0, Number(t.drohne) || 0)), // Spielsekunden bis zur nächsten Schatz-Drohne, 0 = noch nicht ausgelost
     blitz: { fach: ganz(b.fach), start: ganz(b.start), n: ganz(b.n) },
   };
 };
@@ -68,6 +69,20 @@ export function taeglichSystem(api) {
     truheBereit: () => t().aufgaben.length > 0 && fertig() === t().aufgaben.length && !t().truhe,
     truheGeholt: () => t().truhe,
     truheHolen: () => (t().truhe = true),
+    // Schatz-Drohne (Q35): true = jetzt losfliegen. Ist sie fällig, wartet sie, bis der Kampf zu sehen ist (darf).
+    drohneSchritt(sekunden, darf) {
+      const [min, max] = d().drohne.minuten;
+      const neu = () => (min + Math.random() * (max - min)) * 60;
+      t().drohne = Math.max(1, (t().drohne || neu()) - sekunden);
+      if (t().drohne > 1 || !darf) return false;
+      t().drohne = neu();
+      return true;
+    },
+    // Beute: 10- bis 50-mal so viel Geld wie ein Level, dazu manchmal Schlüssel oder Bauplan (Form wie lohnRechnen in main.js)
+    drohneLohn() {
+      const e = d().drohne;
+      return { geld: (e.mal[0] + Math.random() * (e.mal[1] - e.mal[0])) * e.minutenJeMal, schluessel: Math.random() < e.schluessel ? 1 : 0, plaene: Math.random() < e.bauplan ? 1 : 0 };
+    },
     blitzRest,
     blitzBereit: (jetzt) => !blitzRest(jetzt) && blitzFach(jetzt) > t().blitz.fach,
     blitzStand: () => t().blitz.n,

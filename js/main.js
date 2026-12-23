@@ -1,27 +1,27 @@
-import { zahl, btc, dauer } from "./format.js?v=141";
-import * as speicher from "./speicher.js?v=141";
-import { kampfSystem } from "./kampf.js?v=141";
-import { tierSystem } from "./tiere.js?v=141";
-import { dungeonSystem } from "./dungeons.js?v=141";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=141";
-import { loginTag } from "./login.js?v=141";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=141";
-import { techSystem } from "./tech.js?v=141";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=141";
-import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=141";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=141";
-import { tonSystem, tonWerte } from "./ton.js?v=141";
-import { mechLevel } from "./statistik.js?v=141";
-import { bauplanSystem } from "./bauplaene.js?v=141";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=141";
-import { teileSystem } from "./teile.js?v=141";
-import * as grafik from "./grafik.js?v=141";
-import { haushaltSystem } from "./haushalt.js?v=141";
-import { farmSystem } from "./farm.js?v=141";
-import { reittierSystem } from "./reittiere.js?v=141";
-import { permaSystem } from "./perma.js?v=141";
-import { G } from "./gemini.js?v=141";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=141";
+import { zahl, btc, dauer } from "./format.js?v=142";
+import * as speicher from "./speicher.js?v=142";
+import { kampfSystem } from "./kampf.js?v=142";
+import { tierSystem } from "./tiere.js?v=142";
+import { dungeonSystem } from "./dungeons.js?v=142";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=142";
+import { loginTag } from "./login.js?v=142";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=142";
+import { techSystem } from "./tech.js?v=142";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=142";
+import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=142";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=142";
+import { tonSystem, tonWerte } from "./ton.js?v=142";
+import { mechLevel } from "./statistik.js?v=142";
+import { bauplanSystem } from "./bauplaene.js?v=142";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=142";
+import { teileSystem } from "./teile.js?v=142";
+import * as grafik from "./grafik.js?v=142";
+import { haushaltSystem } from "./haushalt.js?v=142";
+import { farmSystem } from "./farm.js?v=142";
+import { reittierSystem } from "./reittiere.js?v=142";
+import { permaSystem } from "./perma.js?v=142";
+import { G } from "./gemini.js?v=142";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=142";
 
 const $ = (id) => document.getElementById(id);
 
@@ -336,6 +336,7 @@ function tick() {
   } else {
     gutschreiben(proSekunde() * sekunden * eventMal());
     tagZaehlen("minuten", sekunden / 60);
+    drohneSchritt(sekunden);
     sterneBestes(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
     let rest = sekunden * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
@@ -2090,6 +2091,70 @@ function tagZaehlen(art, n) {
   if (taeglich.zaehlen(art, n, Date.now()) !== "blitz") return;
   tagZaehlen("blitz", 1);
   lohnGeben(lohnRechnen(daten.einstellungen.taeglich.blitz.lohn, true), "Blitz-Auftrag geschafft! ");
+}
+// ---------- Schatz-Drohne (Q35, Bilder TASK-205): antippen, bis sie abstürzt. Ohne Text, die Beute fällt sichtbar. ----------
+let drohne = null; // { knopf, rest, treffer }
+function drohneSchritt(sekunden) {
+  const e = daten.einstellungen.taeglich.drohne;
+  if (drohne) {
+    drohne.rest -= sekunden;
+    if (drohne.rest <= 0) {
+      drohne.knopf.remove();
+      drohne = null;
+      return;
+    }
+    drohne.knopf.querySelector("b").textContent = Math.ceil(drohne.rest);
+    drohne.knopf.querySelector("i").style.width = (100 * drohne.rest) / e.sekunden + "%";
+    return;
+  }
+  if (tagGesperrt()) return;
+  const darf = !document.hidden && !kampf.istBoss() && $("zurueck").hidden && (!offenerReiter || offenerReiter === "arena") && !document.querySelector(".fenster:not([hidden])");
+  if (!taeglich.drohneSchritt(sekunden, darf)) return;
+  const knopf = el("button", "drohne");
+  knopf.type = "button";
+  knopf.setAttribute("aria-label", "Schatz-Drohne abschießen");
+  knopf.style.animationDuration = e.sekunden + "s";
+  knopf.innerHTML = '<span class="drohne-bild"></span><span class="drohne-zeit"><i></i><b></b></span>';
+  knopf.addEventListener("click", drohneTreffen);
+  drohne = { knopf, rest: e.sekunden, treffer: 0 };
+  document.body.append(knopf);
+  ton.spielen("level");
+}
+function drohneTreffen() {
+  if (!drohne) return;
+  const { knopf } = drohne;
+  drohne.treffer += 1;
+  ton.vibrieren(15);
+  if (drohne.treffer < daten.einstellungen.taeglich.drohne.treffer) {
+    ton.spielen("krit");
+    knopf.firstChild.classList.remove("getroffen");
+    void knopf.offsetWidth; // Animation neu starten
+    knopf.firstChild.classList.add("getroffen");
+    return;
+  }
+  drohne = null;
+  // Truhe bleibt, wo die Drohne getroffen wurde
+  const r = knopf.getBoundingClientRect();
+  knopf.style.animation = "none";
+  knopf.style.left = Math.min(innerWidth - r.width, Math.max(0, r.left)) + "px";
+  knopf.style.top = r.top + "px";
+  knopf.disabled = true;
+  knopf.classList.add("ab");
+  setTimeout(() => knopf.classList.add("offen"), 500);
+  setTimeout(() => knopf.remove(), 2600);
+  ton.spielen("jackpot");
+  const o = lohnRechnen(taeglich.drohneLohn(), true), ort = { x: Math.min(1, Math.max(0, (r.left / innerWidth) * 1.4 - 0.2)) };
+  gutschreiben(o.geld);
+  for (const versatz of [0, 0.12, 0.24]) beuteZeigen({ x: ort.x + versatz }, grafik.waehrungBild(zeitalter()), {}, "geld");
+  if (o.schluessel) {
+    dungeons.schluesselGeben(o.schluessel);
+    beuteZeigen(ort, grafik.symbolBild("schluessel"));
+  }
+  if (o.plaene) {
+    const fund = planFund(bauplaene.belohnung(o.plaene));
+    if (fund.neu.length || fund.skills.length) beuteZeigen({ x: ort.x + 0.06 }, grafik.bauplanBild(fund.neu.length ? "tech" : "rakete"));
+  }
+  sichern();
 }
 const minSek = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 function eventBandZeichnen(jetzt) {

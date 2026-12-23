@@ -162,7 +162,6 @@ export function kampfSystem(api) {
       seitWelle = 0;
       beuteWelle = 0;
       siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0 };
-      api.faehigkeiten().kampfStart();
       return;
     }
     const d = api.gegnerDaten();
@@ -231,7 +230,6 @@ export function kampfSystem(api) {
     seitWelle = 0;
     beuteWelle = 0;
     siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0 };
-    api.faehigkeiten().kampfStart();
   }
 
   const lebende = () => gegner.filter((g) => g.leben > 0);
@@ -320,6 +318,7 @@ export function kampfSystem(api) {
   function niederlage() {
     todPause = 1.4;
     stufeLeeren();
+    api.faehigkeiten().kampfStart();
     heldTod();
     if (kosmos) {
       // Überforderung: zurück um einige Wellen (Vorschlag 5), Hinweis auf Ausrüstung und Tech-Baum.
@@ -609,6 +608,7 @@ export function kampfSystem(api) {
       effekte = [];
       aussetzen = 0;
       stufeLeeren();
+      api.faehigkeiten().kampfStart(); // nicht bei jeder Welle, sonst lädt bei kurzen Wellen keine Fähigkeit auf
       takt = 0;
       heldX = 0;
       welleStellen("voll");
@@ -624,6 +624,7 @@ export function kampfSystem(api) {
       if (an === kosmos || (an && bossKampf)) return;
       kosmos = an;
       stufeLeeren();
+      api.faehigkeiten().kampfStart();
       takt = 0;
       heldX = 0;
       welleStellen("voll");

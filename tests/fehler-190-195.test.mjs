@@ -11,14 +11,14 @@ const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", im
 const einst = json("einstellungen"), gegner = json("gegner");
 
 // ---------- 190: Kampf ----------
-function kampf({ schaden, za = "steinzeit", tempo = 0 }) {
+function kampf({ schaden, za = "steinzeit", tempo = 0, fae }) {
   const e = [], seite = { kampf: { stufe: 5, welle: 1, raten: {}, rate: 0 }, traenke: 0, dungeons: {} };
   const k = kampfSystem({
     seite: () => seite, seitenName: () => "gut", gegnerDaten: () => gegner[za], schaden: () => schaden, maxLeben: () => 1e30, schlagZeit: () => 1,
     einstellungen: () => einst, lauf: () => einst.kampf.lauf, tempo: () => tempo, wellen: () => einst.kampf.wellen, bossRegeln: () => einst.kampf.boss, zeitalterNummer: () => 1,
     kampfWerte: () => ({ muni: {}, krit: 1, kritSchaden: 1, magazin: 1e9, nachladen: 0, block: 0, ausweichen: 0, raub: 0, regeneration: 0, explosiv: 0 }),
     gutschreiben() {}, xpGeben() {}, hinweis() {}, tierAngriff: () => null, trank: () => ({ bossMax: 0 }), ereignis: (art, g) => e.push([art, g]),
-    faehigkeiten: () => ({ kampfStart() {}, schritt() {}, schadenFaktor: () => 1, schutzFaktor: () => 1, flaeche: () => 0 }),
+    faehigkeiten: () => fae || ({ kampfStart() {}, schritt() {}, schadenFaktor: () => 1, schutzFaktor: () => 1, flaeche: () => 0 }),
   });
   return { k, e, seite };
 }
@@ -59,6 +59,17 @@ function kampf({ schaden, za = "steinzeit", tempo = 0 }) {
     if (begonnen) laengste = Math.max(laengste, pause);
   }
   assert.ok(laengste >= 0.9 && laengste < 1.4, "Pause " + laengste);
+}
+
+{
+  // Fähigkeiten laden über kurze Wellen hinweg auf (vorher setzte jede Welle die Abklingzeit zurück).
+  const s = speicher.neueSeite("steinzeit");
+  Object.assign(s.faehigkeiten, { v2: true, sammlung: [{ id: "steinwurf", q: 0, level: 1, sterne: 0, kopien: 0 }], ausgeruestet: ["steinwurf@0"] });
+  const fae = faehigkeitenSystem({ daten: () => json("faehigkeiten"), seite: () => s, seltenheiten: () => json("waffen").seltenheiten, zeitalterNummer: () => 1, level: () => 99, seitenName: () => "gut", grundSchaden: () => 1e20 });
+  const { k, e } = kampf({ schaden: 1e20, tempo: 9, fae });
+  let zauber = 0;
+  for (let i = 0; i < 400; i++) k.schritt(0.1), (zauber += k.zustand().effekte.filter((x) => x.art === "zauber").length);
+  assert.ok(e.length > 20 && zauber >= 5 && zauber <= 11, "Fähigkeiten: " + zauber);
 }
 
 // ---------- 191: Geld ----------

@@ -22,7 +22,7 @@ for (let s = 1; s <= 99; s++) {
   assert.ok(g.length >= 3 && g.length <= (el > 6 ? 10 : 6), "Anzahl " + s + ": " + g.length);
 }
 // Tod: zurück zum letzten 10er-Level.
-for (const [von, nach] of [[47, 40], [40, 40], [9, 1]]) {
+for (const [von, nach] of [[47, 40], [40, 30], [10, 1], [9, 1]]) {
   const { k, seite } = kampf(von, 0, 0.001);
   for (let i = 0; i < 100 && seite.kampf.stufe === von; i++) k.schritt(0.1);
   assert.equal(seite.kampf.stufe, nach);

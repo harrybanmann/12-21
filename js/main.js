@@ -327,7 +327,7 @@ function tick() {
     if (!$("tech-fenster").hidden) techZeichnen();
     sichern();
   }
-  const neuePunkte = forschung.schritt(jetzt, zeitalter().nummer) + forschung.fortschritt(zeitalter().nummer, seite().kampf.stufe);
+  const neuePunkte = forschung.schritt(jetzt, zeitalter().nummer) + fortschrittZaehlen();
   if (neuePunkte) {
     leisteZeichnen();
     if (frei("tech")) kurzMeldung("+" + neuePunkte + (neuePunkte === 1 ? " Forschungspunkt" : " Forschungspunkte"));
@@ -2023,6 +2023,8 @@ function brutInfo(i) {
   });
 }
 
+// Vor der ersten Reise zählt ein besiegter Endboss immer, auch wenn der Sieg älter ist als die Marken.
+const fortschrittZaehlen = () => forschung.fortschritt(zeitalter().nummer, seite().kampf.stufe, !!seite().endbossBesiegt && !zeitreisen());
 // FRAGE-149: Belohnung nach dem Fortschritt seit der letzten Zeitreise (Marken in js/forschung.js), voll erst nach dem Boss von Zeitalter 12.
 const zeitreisePunkte = () => Math.round(forschung.reise().punkte * (1 + tech.wert("zeitreise")));
 // Gegner werden nur nach ganzen Durchläufen stärker, sonst könnte man sich mit schnellen Zeitreisen festfahren.
@@ -2054,10 +2056,9 @@ function zeitreiseMachen() {
   if (!zeitreiseFrei()) return kurzMeldung("Die Zeitreise öffnet sich nach dem Boss von Zeitalter 12.");
   speicher.sichern(stand); // Sicherung des alten Stands
   sammelbuchPruefen();
-  const nr = zeitalter().nummer, st = seite().kampf.stufe, f = stand.gemeinsam.forschung;
+  const nr = zeitalter().nummer, f = stand.gemeinsam.forschung;
   f.za = Math.max(f.za, nr);
-  forschung.fortschritt(nr, st);
-  if (!zeitreisen()) forschung.fortschritt(12, 0, true); // erste Reise: der Boss ist besiegt, auch wenn das vor den Marken war
+  fortschrittZaehlen();
   const p = zeitreisePunkte();
   perma.gutschreiben(p, forschung.reise());
   forschung.neueReise();

@@ -298,7 +298,11 @@ export function kampfSystem(api) {
     if (bossKampf) {
       bossZurueck();
       api.ereignis("bossNiederlage", gegner[0]);
-    } else k().stufe = Math.max(1, Math.floor(k().stufe / 10) * 10);
+    } else {
+      // Q44: zurück zum letzten 10er-Level. Fiel dort kein einziger Gegner, noch 10 tiefer, sonst gäbe es nie wieder Geld.
+      const s = k().stufe, fest = s % 10 === 0 && lebende().length === gegner.length;
+      k().stufe = Math.max(1, Math.floor(s / 10) * 10 - (fest ? 10 : 0));
+    }
     welleStellen("voll");
     heldTod();
   }

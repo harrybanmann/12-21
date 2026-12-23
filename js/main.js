@@ -1,25 +1,27 @@
-import { zahl, btc, dauer } from "./format.js?v=139";
-import * as speicher from "./speicher.js?v=139";
-import { kampfSystem } from "./kampf.js?v=139";
-import { tierSystem } from "./tiere.js?v=139";
-import { dungeonSystem } from "./dungeons.js?v=139";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=139";
-import { loginTag } from "./login.js?v=139";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=139";
-import { techSystem } from "./tech.js?v=139";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=139";
-import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=139";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=139";
-import { bauplanSystem } from "./bauplaene.js?v=139";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=139";
-import { teileSystem } from "./teile.js?v=139";
-import * as grafik from "./grafik.js?v=139";
-import { haushaltSystem } from "./haushalt.js?v=139";
-import { farmSystem } from "./farm.js?v=139";
-import { reittierSystem } from "./reittiere.js?v=139";
-import { permaSystem } from "./perma.js?v=139";
-import { G } from "./gemini.js?v=139";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=139";
+import { zahl, btc, dauer } from "./format.js?v=140";
+import * as speicher from "./speicher.js?v=140";
+import { kampfSystem } from "./kampf.js?v=140";
+import { tierSystem } from "./tiere.js?v=140";
+import { dungeonSystem } from "./dungeons.js?v=140";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=140";
+import { loginTag } from "./login.js?v=140";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=140";
+import { techSystem } from "./tech.js?v=140";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=140";
+import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=140";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=140";
+import { tonSystem, tonWerte } from "./ton.js?v=140";
+import { mechLevel } from "./statistik.js?v=140";
+import { bauplanSystem } from "./bauplaene.js?v=140";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=140";
+import { teileSystem } from "./teile.js?v=140";
+import * as grafik from "./grafik.js?v=140";
+import { haushaltSystem } from "./haushalt.js?v=140";
+import { farmSystem } from "./farm.js?v=140";
+import { reittierSystem } from "./reittiere.js?v=140";
+import { permaSystem } from "./perma.js?v=140";
+import { G } from "./gemini.js?v=140";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=140";
 
 const $ = (id) => document.getElementById(id);
 
@@ -70,7 +72,7 @@ async function json(pfad) {
 }
 
 async function datenLaden() {
-  const [einstellungen, zeitalter, upgrades, gegner, waffenDaten, tierDaten, dungeonDaten, faehigkeitDaten, btcDaten, techDaten, haushaltDaten, farmDaten, reittierDaten, permaDaten, teileDaten] = await Promise.all([
+  const [einstellungen, zeitalter, upgrades, gegner, waffenDaten, tierDaten, dungeonDaten, faehigkeitDaten, btcDaten, techDaten, haushaltDaten, farmDaten, reittierDaten, permaDaten, teileDaten, neuigkeiten] = await Promise.all([
     json("data/einstellungen.json"),
     json("data/zeitalter.json"),
     json("data/upgrades.json"),
@@ -86,6 +88,7 @@ async function datenLaden() {
     json("data/reittiere.json"),
     json("data/perma.json"),
     json("data/teile.json"),
+    json("data/neuigkeiten.json"),
   ]);
   return {
     einstellungen,
@@ -106,6 +109,7 @@ async function datenLaden() {
     mining: teileDaten.mining,
     teileProzent: teileDaten.teileProzent,
     teileDrop: teileDaten.teileDrop,
+    neuigkeiten,
   };
 }
 
@@ -296,6 +300,7 @@ function xpGeben(menge) {
   while (s.xp >= xpBedarf(s.level)) {
     s.xp -= xpBedarf(s.level);
     s.level += 1;
+    ton.spielen("level");
     effekt(document.getElementById("spieler-box"), "effekte-treffer/stufe-auf", { groesse: "120px", dauer: 700 });
   }
 }
@@ -324,6 +329,7 @@ function tick() {
     const menge = (proSekunde() + seite().kampf.rate) * (gezaehlt + extra) * offlineAnteil();
     gutschreiben(menge);
     const beute = offlineBeute(gezaehlt, extra);
+    statZaehlen("gegner", beute.siege);
     beute.energie = stand.gemeinsam.energie.wert - energieVorher;
     if (sekunden >= off.meldungAbSekunden) offlineMeldung(sekunden, gezaehlt, menge, beute);
     sichern();
@@ -341,6 +347,9 @@ function tick() {
     } while (rest > 1e-9);
   }
   messTick();
+  statZaehlen("btc", Math.max(0, seite().btc.menge - btcVorher));
+  btcVorher = seite().btc.menge;
+  einfuehrungSchritt();
 
   const nachrichten = farm.schritt(jetzt);
   if (!$("trading-fenster").hidden) tradingZeichnen(nachrichten[0]);
@@ -596,6 +605,7 @@ function kampfZeichnen() {
   }
   mechBildHolen();
   kampfAnzeigen(z);
+  kampfToene(z);
   muniZeichnen(z);
   spielerLebenVorher = z.spielerLeben;
 
@@ -1220,6 +1230,8 @@ function dungeonErgebnis(r, nochmal) {
     if (r.text) kurzMeldung(r.text);
     else {
       tagZaehlen("dungeon", 1);
+      statZaehlen("dungeons", 1);
+      ton.spielen("fund");
       // Jeder Dungeon-Sieg bringt 1 Forschungspunkt (Balancing-Blatt); alte „Tech-Punkte“-Boni sind die Chance auf weitere.
       const plus = tech.wert("techpunkte");
       const punkte = 1 + Math.floor(plus) + (Math.random() < plus % 1 ? 1 : 0);
@@ -1487,6 +1499,7 @@ function aufgaben() {
 }
 
 function aufgabenZeigen() {
+  if (stand.gemeinsam.einfuehrung === 3) einfuehrungSetzen(4);
   infoZeigen(() => {
     const box = el("div", "ziel-liste");
     for (const a of aufgaben()) {
@@ -1566,14 +1579,24 @@ function sprungBeute(n, stufe) {
 }
 
 function kampfEreignis(name, gegner) {
+  if (name === "krit") {
+    const st = stand.gemeinsam.statistik;
+    if (!tagGesperrt()) st.krit = Math.max(st.krit, gegner);
+    return;
+  }
   messEreignis(name, gegner);
   if (name === "sprung") return sprungBeute(gegner.n, gegner.stufe);
   if (name === "sieg") {
     tagZaehlen("gegner", 1);
+    statZaehlen("gegner", 1);
     if (gegner.typ === "elite") tagZaehlen("elite", 1);
     // ein Boss meldet erst „sieg“, dann „bossSieg“: nur einmal würfeln
     const fund = planFund(bauplaene.sieg(seitSieg, bauplanMal() * eventMal()));
     seitSieg = 0;
+    if (fund.neu.length || fund.skills.length) {
+      ton.spielen("fund");
+      ton.vibrieren(20);
+    }
     for (const i of fund.skills) beuteZeigen(gegner, grafik.faehigkeitBild(faehigkeiten.werte(i)));
     for (const [, k] of fund.neu) beuteZeigen(gegner, 'url("bilder/ui/tech-12.webp")', { backgroundSize: "1200% 100%", backgroundPosition: (k * 100) / 11 + "% 0" });
     weltBeute(gegner);
@@ -1601,6 +1624,11 @@ function kampfEreignis(name, gegner) {
   if (name === "bossNiederlage") {
     kurzMeldung((gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.");
   } else if (name === "bossSieg") {
+    statZaehlen("bosse", 1);
+    const st = stand.gemeinsam.statistik;
+    if (!tagGesperrt() && gegner.dauer > 0) st.bossZeit = Math.min(st.bossZeit || Infinity, gegner.dauer);
+    ton.spielen("sieg");
+    ton.vibrieren(80);
     aufsteigen(gegner);
   }
 }
@@ -1690,6 +1718,7 @@ function kaufen(u) {
   seite().waehrungen[waehrung().id] = guthaben() - preis;
   seite().upgrades[u.id] = stufe(u) + 1;
   tagZaehlen("upgrades", 1);
+  ton.spielen("kauf");
   upgradesZeichnen();
   sichern();
 }
@@ -1811,7 +1840,7 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
 let loginGezeigt = 0; // Kalendertag, an dem das Fenster schon von selbst aufging
 function loginAnbieten(jetzt) {
   const heute = tagNummer(jetzt);
-  if (testModus || raffer || speichernGesperrt || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
+  if (testModus || raffer || speichernGesperrt || stand.gemeinsam.einfuehrung < 2 || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
   if (offeneGruppe || kampf.zustand().boss || document.querySelector(".fenster:not([hidden])")) return; // nichts unterbrechen
   loginGezeigt = heute;
   loginZeigen();
@@ -1829,6 +1858,7 @@ function lohnRechnen(t, abholen) {
 }
 // Schreibt die Belohnung gut und meldet sie.
 function lohnGeben(o, kopf = "") {
+  ton.spielen("jackpot");
   const text = kopf + loginZeilen({ ...o, plaene: 0 }).map(([, menge, name]) => "+" + menge + " " + name).concat(o.plaene ? planText(planFund(bauplaene.belohnung(o.plaene))) : []).join(", ");
   gutschreiben(o.geld);
   if (o.schluessel) dungeons.schluesselGeben(o.schluessel);
@@ -1884,6 +1914,168 @@ function loginHolen() {
   lohnGeben(o);
 }
 
+// ---------- Ton, Einführung, Statistik, Neuigkeiten (TASK-201 Paket 6) ----------
+const tonEinst = () => tonWerte(stand && stand.gemeinsam.einstellungen.ton);
+const ton = tonSystem(tonEinst);
+function tonAendern(neu) {
+  stand.gemeinsam.einstellungen.ton = { ...tonEinst(), ...neu };
+  tonZeichnen();
+  ton.setzen();
+  sichern();
+}
+function tonZeichnen() {
+  const w = tonEinst();
+  $("ton-knopf").textContent = w.aus ? "🔇" : "🔊";
+  $("ton-knopf").setAttribute("aria-pressed", w.aus);
+  $("ton-aus").checked = w.aus;
+  for (const k of ["fx", "musik"]) {
+    $("ton-" + k).value = w[k];
+    $("ton-" + k + "-zahl").textContent = w[k] + " %";
+    $("ton-" + k + "-an").checked = !w[k + "Aus"];
+  }
+  $("vibration").checked = w.vibration;
+  $("vibration").parentElement.hidden = !navigator.vibrate;
+}
+let bossVorher = false;
+function kampfToene(z) {
+  ton.stillen(!!raffer);
+  if (z.boss && !bossVorher) ton.spielen("boss");
+  bossVorher = z.boss;
+  if (offeneGruppe && offeneGruppe !== "kampf") return; // Kampf ist nicht zu sehen
+  for (const e of z.effekte) {
+    if (e.was === "krit") {
+      ton.spielen("krit");
+      ton.vibrieren(15);
+    } else if (e.art === "schuss") ton.spielen("schuss");
+    else if (e.art === "zauber") ton.spielen("rakete");
+    else if (e.art === "nachladen") ton.spielen("nachladen");
+    else if (e.art === "heldTod") ton.spielen("tod");
+  }
+}
+
+// Texte: Blatt „Spieltexte & Story“, Block A. Maschinen statt Skelett-Legion (FRAGE-132), Mech auf Ketten statt Mauer (FRAGE-105).
+const GESCHICHTE = [
+  ["12:21 – Der Zeitriss", "Um genau 12:21 Uhr riss die Weltregierung das Gefüge der Zeit auf, um ihr bröckelndes Fiat-Monopol mit Gewalt zu sichern. Aus dem Riss strömen seither ihre Kampfmaschinen – und verseuchen die Welt mit tödlicher Zeitstrahlung."],
+  ["Der Heimat-Bunker", "Tief unter der verstrahlten Oberfläche warten deine Frau und deine Tochter im gesicherten Heimat-Bunker. Jede Sekunde, die du die Linie hältst, hält ihre Luftfilter, Vorräte und Hoffnung am Leben."],
+  ["Die Virtuelle Maschine", "Aus deinem verborgenen Unterschlupf verbindest du dich mit der Virtuellen Maschine. Du steuerst deinen Cyborg-Mech auf Ketten draußen im Kampf – kämpfe dich im reinen Fernkampf durch 12 Epochen des Geldes, bis du die Zeit zurückdrehen kannst!"],
+];
+function geschichteZeigen(nr = 0) {
+  const karte = GESCHICHTE[nr];
+  $("geschichte").hidden = !karte;
+  if (!karte) {
+    if (!stand.gemeinsam.einfuehrung) einfuehrungSetzen(1);
+    return;
+  }
+  $("geschichte-nr").textContent = nr + 1 + " / " + GESCHICHTE.length;
+  $("geschichte-titel").textContent = karte[0];
+  $("geschichte-text").textContent = karte[1];
+  $("geschichte-weiter").textContent = nr === GESCHICHTE.length - 1 ? "Verbindung herstellen" : "Weiter";
+  $("geschichte-weiter").onclick = () => geschichteZeigen(nr + 1);
+  $("geschichte-weiter").focus();
+}
+// Drei Hinweise, jeder verschwindet, sobald er erledigt ist
+const HINWEISE = [
+  null,
+  { gruppe: "held", text: "Tippe auf „Mech“, dann auf „Upgrades“ und kaufe dein erstes Upgrade.", bereit: () => upgradesHier().some((u) => guthaben() >= kosten(u)), fertig: () => daten.upgrades.some((u) => stufe(u) > 0) },
+  { gruppe: "held", text: "Tippe auf „Mech“, wähle ein Bauteil und tippe unten auf „Ausbauen“.", bereit: () => bauteile.baubar() > 0, fertig: () => mechLevel(stand.gemeinsam.mech) > 0 },
+  { gruppe: "kampf", text: "Tippe im Kampf oben rechts auf „Ziele“. Dort stehen deine Aufgaben für heute.", fertig: () => false },
+];
+let hinweisAb = 0;
+let btcVorher = 0; // Zugänge je Tick zählen für „Bitcoin insgesamt“
+// Neuer Stand: Neuigkeiten gelten als gesehen, dann die Geschichte
+function neuBeginnen() {
+  btcVorher = seite().btc.menge;
+  if (!stand.gemeinsam.einfuehrung) {
+    stand.gemeinsam.einstellungen.gesehen ??= NEUSTE();
+    geschichteZeigen();
+  }
+  neuigkeitenPunkt();
+  tonZeichnen();
+  ton.setzen();
+}
+function einfuehrungSetzen(n) {
+  stand.gemeinsam.einfuehrung = n;
+  hinweisAb = Date.now() + (n === 1 ? 5000 : 0);
+  einfuehrungSchritt();
+  sichern();
+}
+function einfuehrungSchritt() {
+  const n = stand.gemeinsam.einfuehrung, h = HINWEISE[n];
+  if (h && h.fertig()) return einfuehrungSetzen(n + 1);
+  const an = !!h && Date.now() >= hinweisAb && (!h.bereit || h.bereit()) && // erst, wenn das Geld reicht
+    !document.querySelector(".fenster:not(.seite):not([hidden])");
+  $("einfuehrung").hidden = !an;
+  if (an) $("einfuehrung-text").textContent = h.text;
+  for (const k of document.querySelectorAll("#leiste .rund")) k.classList.toggle("leuchtet", an && k.dataset.id === h.gruppe && offeneGruppe !== h.gruppe);
+  $("anzeige")?.classList.toggle("ziele-leuchten", an && n === 3);
+}
+
+function statZaehlen(was, n) {
+  if (!tagGesperrt()) stand.gemeinsam.statistik[was] += n;
+}
+function statistikZeigen() {
+  infoZeigen(() => {
+    const st = stand.gemeinsam.statistik, liste = el("dl", "statistik");
+    const reisen = zeitreisen();
+    for (const [name, wert] of [
+      ["Besiegte Gegner", zahl(st.gegner)],
+      ["Boss-Siege", zahl(st.bosse)],
+      ["Schnellster Boss-Sieg", st.bossZeit ? st.bossZeit.toFixed(1).replace(".", ",") + " Sek." : "–"],
+      ["Höchster kritischer Treffer", st.krit ? zahl(st.krit) : "–"],
+      ["Zeitreisen", zahl(reisen)],
+      ["Bitcoin insgesamt", btc(st.btc)],
+      ["Höchstes Zeitalter", reisen || seite().endbossBesiegt ? "12, Boss besiegt" : hoechstes() + (zeitalter().nummer === hoechstes() ? ", Level " + kampf.weit() : "")],
+      ["Abgewehrte Überfälle", "kommt mit dem Unterschlupf"],
+      ["Dungeon-Siege", zahl(st.dungeons)],
+      ["Bauteil-Level gebaut", zahl(mechLevel(stand.gemeinsam.mech))],
+      ["Tages-Truhen geöffnet", zahl(st.truhen)],
+      ["Login-Serie", stand.gemeinsam.login.serie + (stand.gemeinsam.login.serie === 1 ? " Tag" : " Tage")],
+    ])
+      liste.append(el("dt", "", name), el("dd", "", wert));
+    return { titel: "Statistik", zeilen: [liste, "Gegner, schnellster Boss, Treffer, Bitcoin und Truhen zählen seit Version 140."] };
+  });
+}
+
+const NEUSTE = () => daten.neuigkeiten[0].version;
+const neuigkeitenPunkt = () => {
+  const neu = !(stand.gemeinsam.einstellungen.gesehen >= NEUSTE());
+  for (const id of ["menue-knopf", "neuigkeiten-knopf"]) $(id).classList.toggle("neu-punkt", neu);
+};
+function neuigkeitenZeigen() {
+  stand.gemeinsam.einstellungen.gesehen = NEUSTE();
+  neuigkeitenPunkt();
+  sichern();
+  infoZeigen(() => {
+    const box = el("div", "neuigkeiten");
+    for (const n of daten.neuigkeiten) {
+      const l = el("ul");
+      l.append(...n.punkte.map((p) => el("li", "", p)));
+      box.append(el("h3", "", "Version " + n.version), l);
+    }
+    return { titel: "Neuigkeiten", zeilen: [box] };
+  });
+}
+function syndikatZeigen() {
+  infoZeigen(() => ({
+    titel: "🔒 Syndikat · Kommt bald",
+    zeilen: ["Dieses Syndikat-/Zukunfts-Modul wird in einem kommenden Update freigeschaltet.", "Geplant: Syndikate gründen, gemeinsame Zeitrisse, eine Bitcoin-Kasse, wöchentliche Groß-Bosse und Bestenlisten."],
+  }));
+}
+// Nur Spielwerte, nichts Persönliches
+const statusText = () =>
+  "[12:21] Version " + $("version").textContent + " | Zeitalter " + zeitalter().nummer + " | Level " + seite().kampf.stufe + " | Spieler-Level " + seite().level + " | Mech Evo " + bauteile.evo() + " | Zeitreisen " + zeitreisen() + " | Sprache de";
+function feedbackZeigen() {
+  const text = statusText();
+  infoZeigen(() => ({
+    titel: "Feedback / Bug melden",
+    zeilen: ["Das hilft uns beim Suchen. Es stehen nur Spielwerte darin:", text, "Kopiere den Text und schreib dazu, was passiert ist."],
+    knoepfe: [
+      { text: "Text kopieren", aktion: () => navigator.clipboard.writeText(text).then(() => kurzMeldung("Kopiert."), () => kurzMeldung("Kopieren geht hier nicht. Mach bitte ein Bildschirmfoto.")) },
+      navigator.share && { text: "Teilen", still: true, aktion: () => navigator.share({ text }).catch(() => {}) },
+    ],
+  }));
+}
+
 // ---------- Jeden Tag (js/taeglich.js) ----------
 const eventMal = () => (eventRest(Date.now()) ? 2 : 1);
 const tagGesperrt = () => testModus || !!raffer;
@@ -1919,6 +2111,7 @@ function tagZeilen() {
     if (!taeglich.truheBereit() || tagGesperrt()) return;
     const o = lohnRechnen(e.truhe, true);
     taeglich.truheHolen();
+    statZaehlen("truhen", 1);
     lohnGeben(o, "Tages-Truhe: ");
   });
   zeile(
@@ -2002,6 +2195,7 @@ function importUebernehmen(ergebnis) {
   allesZeichnen();
   $("import-text").value = "";
   fensterSchliessen("menue");
+  neuBeginnen();
   kurzMeldung("Spielstand importiert.");
 }
 
@@ -2133,9 +2327,10 @@ function neuAnfangen() {
   speichernGesperrt = false;
   letzterTick = Date.now();
   kampf.neuStarten();
-  sichern();
   allesZeichnen();
   fensterSchliessen("menue");
+  neuBeginnen();
+  sichern();
 }
 
 // ---------- Version 34: Energie, Neustart, Perma-Baum, Sammelbuch (Harry 16.11.2026) ----------
@@ -2742,6 +2937,22 @@ function knoepfeVerbinden() {
     sichern();
   });
   $("login-knopf").addEventListener("click", loginZeigen);
+  $("ton-knopf").addEventListener("click", () => tonAendern({ aus: !tonEinst().aus }));
+  $("ton-aus").addEventListener("change", (e) => tonAendern({ aus: e.target.checked }));
+  for (const k of ["fx", "musik"]) {
+    $("ton-" + k).addEventListener("input", (e) => tonAendern({ [k]: +e.target.value }));
+    $("ton-" + k + "-an").addEventListener("change", (e) => tonAendern({ [k + "Aus"]: !e.target.checked }));
+  }
+  $("ton-fx").addEventListener("change", () => ton.spielen("fund")); // Hörprobe
+  $("vibration").addEventListener("change", (e) => tonAendern({ vibration: e.target.checked }));
+  tonZeichnen();
+  $("geschichte-zu").addEventListener("click", () => geschichteZeigen(GESCHICHTE.length));
+  $("einfuehrung-zu").addEventListener("click", () => einfuehrungSetzen(4));
+  $("statistik-knopf").addEventListener("click", statistikZeigen);
+  $("neuigkeiten-knopf").addEventListener("click", neuigkeitenZeigen);
+  $("geschichte-knopf").addEventListener("click", () => geschichteZeigen());
+  $("feedback-knopf").addEventListener("click", feedbackZeigen);
+  $("syndikat-knopf").addEventListener("click", syndikatZeigen);
   $("login-holen").addEventListener("click", loginHolen);
   $("zurueck-knopf").addEventListener("click", () => ($("zurueck").hidden = true));
   $("version").textContent = new URL(import.meta.url).searchParams.get("v");
@@ -3035,6 +3246,7 @@ async function start() {
   });
   perma.erstatten();
   knoepfeVerbinden();
+  neuBeginnen();
   allesZeichnen();
   tick();
   setInterval(tick, 150);

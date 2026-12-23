@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=139">
+  <link rel="stylesheet" href="css/style.css?v=140">
 </head>
 <body>
   <div id="spiel">
@@ -41,6 +41,7 @@
     <main id="szene">
       <div id="kampf-kopf">
         <button id="energie-chip" class="chip energie" type="button" aria-label="Energie"></button>
+        <button id="ton-knopf" class="chip" type="button" aria-label="Ton aus" aria-pressed="false">🔊</button>
         <button id="test-knopf" class="chip" type="button" aria-label="Test mit Zeitraffer">⏩ Test</button>
         <div id="stufe-text"></div>
         <div id="wellen-punkte" aria-hidden="true"></div>
@@ -90,6 +91,23 @@
           <textarea id="import-text" rows="4" placeholder="Spielstand-Text hier einfügen"></textarea>
           <button id="import-knopf" class="knopf still" type="button">Text laden</button>
         </details>
+      </section>
+      <section class="tafel">
+        <h3>Ton</h3>
+        <label class="schalter"><input id="ton-aus" type="checkbox"> Alles stumm</label>
+        <div class="ton-zeile"><label class="schalter"><input id="ton-fx-an" type="checkbox"> Effekte</label><input id="ton-fx" type="range" min="0" max="100" step="5" aria-label="Lautstärke Effekte"><span id="ton-fx-zahl"></span></div>
+        <div class="ton-zeile"><label class="schalter"><input id="ton-musik-an" type="checkbox"> Musik</label><input id="ton-musik" type="range" min="0" max="100" step="5" aria-label="Lautstärke Musik"><span id="ton-musik-zahl"></span></div>
+        <label class="schalter"><input id="vibration" type="checkbox"> Vibration</label>
+      </section>
+      <section class="tafel">
+        <h3>12:21</h3>
+        <div class="knopf-paar">
+          <button id="statistik-knopf" class="knopf still" type="button">Statistik</button>
+          <button id="neuigkeiten-knopf" class="knopf still" type="button">Neuigkeiten</button>
+          <button id="geschichte-knopf" class="knopf still" type="button">Geschichte</button>
+          <button id="feedback-knopf" class="knopf still" type="button">Feedback / Bug</button>
+        </div>
+        <button id="syndikat-knopf" class="knopf still matt" type="button">🔒 Syndikat <small>Kommt bald</small></button>
       </section>
       <section class="tafel">
         <h3>Anzeige</h3>
@@ -276,11 +294,21 @@
     <div id="zurueck-beute"></div>
     <button id="zurueck-knopf" class="knopf" type="button">Alles einsammeln</button>
   </section>
+  <div id="geschichte" class="fenster" role="dialog" aria-labelledby="geschichte-titel" hidden>
+    <button id="geschichte-zu" class="knopf still klein" type="button">Überspringen ✕</button>
+    <div>
+      <span id="geschichte-nr"></span>
+      <h2 id="geschichte-titel"></h2>
+      <p id="geschichte-text"></p>
+      <button id="geschichte-weiter" class="knopf" type="button"></button>
+    </div>
+  </div>
+  <div id="einfuehrung" role="status" hidden><span id="einfuehrung-text"></span><button id="einfuehrung-zu" class="knopf still klein" type="button">Überspringen</button></div>
   <div id="event-band" role="status" hidden></div>
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=139"></script>
+  <script type="module" src="js/main.js?v=140"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {

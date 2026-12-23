@@ -1,10 +1,11 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=139";
-import { reiseExp } from "./perma.js?v=139";
-import { loginPruefen } from "./login.js?v=139";
-import { raketenPruefen } from "./faehigkeiten.js?v=139";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=139";
-import { taeglichPruefen } from "./taeglich.js?v=139";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=139";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=140";
+import { reiseExp } from "./perma.js?v=140";
+import { loginPruefen } from "./login.js?v=140";
+import { raketenPruefen } from "./faehigkeiten.js?v=140";
+import { statistikPruefen } from "./statistik.js?v=140";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=140";
+import { taeglichPruefen } from "./taeglich.js?v=140";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=140";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -62,6 +63,9 @@ export function neuerStand(startZeitalter) {
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
       login: loginPruefen(),
       taeglich: taeglichPruefen(),
+      einfuehrung: 0, // 0 = Geschichte, 1 bis 3 = Hinweise, 4 = fertig
+      statistik: { gegner: 0, bosse: 0, bossZeit: 0, krit: 0, dungeons: 0, truhen: 0, btc: 0 },
+      syndikat: { clanId: null, clanRole: "NONE", clanContribution: 0, weeklyRaidScore: 0, lastSyncTimestamp: null }, // für später (F8)
     },
     seiten: {
       gut: neueSeite(startZeitalter),
@@ -209,6 +213,10 @@ export function pruefen(stand) {
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
   stand.gemeinsam.login = loginPruefen(stand.gemeinsam.login);
   stand.gemeinsam.taeglich = taeglichPruefen(stand.gemeinsam.taeglich);
+  const e = stand.gemeinsam.einfuehrung;
+  stand.gemeinsam.einfuehrung = [0, 1, 2, 3].includes(e) ? e : 4; // alte Stände brauchen keine Einführung
+  stand.gemeinsam.syndikat = { ...neuerStand("").gemeinsam.syndikat, ...stand.gemeinsam.syndikat };
+  stand.gemeinsam.statistik = statistikPruefen(stand.gemeinsam.statistik, stand);
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) if (seite) delete seite.tech;
   if (!Number.isFinite(stand.zuletztGespeichert)) stand.zuletztGespeichert = Date.now();
   const fig = stand.gemeinsam.figur || {};

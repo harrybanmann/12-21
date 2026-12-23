@@ -230,6 +230,7 @@ export function kampfSystem(api) {
   function welleGeschafft() {
     if (bossKampf) {
       const boss = gegner[0];
+      boss.dauer = kampfZeit;
       bossKampf = false;
       bossZurueck();
       api.ereignis("bossSieg", boss);
@@ -360,6 +361,7 @@ export function kampfSystem(api) {
       const anteil = n === 0 ? 1 : w.zweihandNebenschaden;
       gemacht += treffen(api.schaden() * faktor * anteil * (1 + (m.ziel || 0)) * (krit ? 2 + (w.kritSchaden || 0) : 1), n === 0 ? (art === "nah" ? "schlag" : "schuss") : "mitSchlag", ziel, krit ? "krit" : "");
     });
+    if (krit && erster) api.ereignis("krit", api.schaden() * faktor * (1 + (m.ziel || 0)) * (2 + (w.kritSchaden || 0)));
     // Fernkampf-Ast (3.12.2026): Durchschlag, Abpraller, Mehrfachschuss und Explosiv.
     const kf = krit ? 2 + (w.kritSchaden || 0) : 1;
     const andere = () => lebende().filter((g) => !ziele.includes(g)).sort((a, b) => a.x - b.x);

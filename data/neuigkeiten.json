@@ -1,4 +1,5 @@
 [
+  { "version": 147, "punkte": ["Sammel-Drohne: holt Geld, Baupläne und Schlüssel vom Boden und wirft sie in den Rucksack", "Baupläne leuchten am Boden, bis die Drohne sie holt"] },
   { "version": 146, "punkte": ["Baupläne bleiben leuchtend am Boden liegen und fliegen dann in den Rucksack", "Knöpfe leuchten beim Tippen und sprühen Funken beim Ausbauen", "Tech-Baum, Mech und Munition mit neuen Effekten"] },
   { "version": 145, "punkte": ["Jedes Level wird gespielt, keine Level mehr übersprungen", "Lebensbalken über allen Gegnern, Elite mit Goldrand", "Geld, Baupläne und Schlüssel fallen jeweils anders"] },
   { "version": 144, "punkte": ["Neue Oberfläche: Metallrahmen für Karten, Knöpfe, Reiter, Fenster und Leisten", "Was ausgewählt ist, leuchtet golden", "Raketen auf der Upgrades-Seite ohne alte Steinrahmen"] },

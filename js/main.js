@@ -1,27 +1,27 @@
-import { zahl, btc, dauer } from "./format.js?v=146";
-import * as speicher from "./speicher.js?v=146";
-import { kampfSystem } from "./kampf.js?v=146";
-import { tierSystem } from "./tiere.js?v=146";
-import { dungeonSystem } from "./dungeons.js?v=146";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=146";
-import { loginTag } from "./login.js?v=146";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=146";
-import { techSystem } from "./tech.js?v=146";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=146";
-import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=146";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=146";
-import { tonSystem, tonWerte } from "./ton.js?v=146";
-import { mechLevel } from "./statistik.js?v=146";
-import { bauplanSystem } from "./bauplaene.js?v=146";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=146";
-import { teileSystem } from "./teile.js?v=146";
-import * as grafik from "./grafik.js?v=146";
-import { haushaltSystem } from "./haushalt.js?v=146";
-import { farmSystem } from "./farm.js?v=146";
-import { reittierSystem } from "./reittiere.js?v=146";
-import { permaSystem } from "./perma.js?v=146";
-import { G } from "./gemini.js?v=146";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=146";
+import { zahl, btc, dauer } from "./format.js?v=147";
+import * as speicher from "./speicher.js?v=147";
+import { kampfSystem } from "./kampf.js?v=147";
+import { tierSystem } from "./tiere.js?v=147";
+import { dungeonSystem } from "./dungeons.js?v=147";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=147";
+import { loginTag } from "./login.js?v=147";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=147";
+import { techSystem } from "./tech.js?v=147";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=147";
+import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=147";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=147";
+import { tonSystem, tonWerte } from "./ton.js?v=147";
+import { mechLevel } from "./statistik.js?v=147";
+import { bauplanSystem } from "./bauplaene.js?v=147";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=147";
+import { teileSystem } from "./teile.js?v=147";
+import * as grafik from "./grafik.js?v=147";
+import { haushaltSystem } from "./haushalt.js?v=147";
+import { farmSystem } from "./farm.js?v=147";
+import { reittierSystem } from "./reittiere.js?v=147";
+import { permaSystem } from "./perma.js?v=147";
+import { G } from "./gemini.js?v=147";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=147";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1652,22 +1652,61 @@ function waehrungZeigen(gegner) {
 function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
   if (document.hidden) return;
   const arena = $("arena");
-  const plan = klasse === "plan";
-  if (klasse !== "geld" && arena.querySelectorAll(plan ? ".ei-beute.plan" : ".ei-beute:not(.geld,.plan)").length >= 5) return;
+  if (arena.querySelectorAll(":scope > .ei-beute").length >= 8) return;
   const ei = el("div", ("ei-beute " + klasse).trim());
   ei.style.backgroundImage = bild;
   Object.assign(ei.style, stil);
   ei.style.left = 27 + Math.min(1.1, Math.max(0, gegner.x)) * 62 + "%";
   arena.append(ei);
-  if (klasse === "geld") {
-    // Geld fliegt am Ende zur Geld-Anzeige oben. offsetLeft/offsetTop zählen ohne die laufende Animation.
-    const a = arena.getBoundingClientRect(), z = $("chip-geld").getBoundingClientRect();
-    ei.style.setProperty("--x", z.left + z.width / 2 - a.left - ei.offsetLeft - 11 + "px");
-    ei.style.setProperty("--y", z.top + z.height / 2 - a.top - ei.offsetTop - 11 + "px");
+  setTimeout(() => {
+    ei.classList.add("liegt");
+    sammeln();
+  }, 1200);
+}
+
+// Sammel-Drohne (TASK-208, FRAGE-163): holt Funde vom Boden und wirft sie in den Rucksack des Mechs.
+// Nur Anzeige: Gutgeschrieben ist der Fund schon beim Fallen.
+const warten = (ms) => new Promise((r) => setTimeout(r, ms));
+const sammler = el("div", "sammler");
+sammler.append(el("i"));
+sammler.dataset.haltung = 0;
+sammler.style.setProperty("--bild", 'url("../bilder/sammler/1.webp")');
+$("arena").append(sammler);
+let sammlerX = 30, sammelt = false;
+// Greifer der Drohne sitzt 40 px rechts und 10 px über ihrer unteren linken Ecke
+async function sammlerFlug(x, y) {
+  const ms = Math.max(220, Math.abs(x - sammlerX) * 1.6);
+  const von = getComputedStyle(sammler).transform;
+  sammlerX = x;
+  sammler.style.transform = `translate(${x}px, ${-y}px)`;
+  // finished statt Zeitgeber: Auf langsamen Geräten greift sie sonst zu, bevor sie da ist
+  await sammler.animate([{ transform: von }, { transform: sammler.style.transform }], { duration: ms, easing: "ease-in-out" }).finished;
+}
+async function sammeln() {
+  if (sammelt) return;
+  sammelt = true;
+  const arena = $("arena");
+  let funde;
+  while ((funde = [...arena.querySelectorAll(":scope > .ei-beute.liegt")].slice(0, 4)).length) {
+    funde.sort((a, b) => a.offsetLeft - b.offsetLeft);
+    for (const f of funde) {
+      sammler.dataset.haltung = 0;
+      await sammlerFlug(f.offsetLeft + f.offsetWidth / 2 - 40, 104);
+      sammler.dataset.haltung = 1;
+      f.classList.add("getragen");
+      f.style.left = "";
+      sammler.append(f);
+      await warten(120);
+    }
+    await sammlerFlug(-14, 168);
+    sammler.dataset.haltung = 2;
+    for (const f of funde) f.classList.add("abwurf");
+    await warten(420);
+    for (const f of funde) f.remove();
   }
-  // Baupläne liegen leuchtend am Boden und fliegen dann in den Rucksack des Mechs
-  if (plan) ei.style.setProperty("--x", arena.clientWidth * 0.12 - ei.offsetLeft - 19 + "px");
-  setTimeout(() => ei.remove(), plan ? 8000 : 1700);
+  sammler.dataset.haltung = 0;
+  sammelt = false;
+  sammlerFlug(30, 188);
 }
 
 function aufsteigen(boss) {

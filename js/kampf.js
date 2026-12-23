@@ -22,10 +22,6 @@ export function kampfSystem(api) {
   let tierUhr = 0;
   let spielerUhr = 0;
   const staerker = () => (api.gegnerFaktor ? api.gegnerFaktor() : 1); // Zeitreise
-  let welleMaxLeben = 0; // höchstes Leben eines Gegners der aktuellen Ebene (für das Überspringen von Stufen)
-  let stufeBeute = 0; // Geld und Erfahrung der laufenden Stufe: übersprungene Stufen zahlen das aus
-  let stufeXp = 0;
-  const stufeLeeren = () => (stufeBeute = stufeXp = 0);
   let heldX = 0;
   let heldLaeuft = false;
   let effekte = []; // nur für die Anzeige: Schüsse und Schläge seit dem letzten Zeichnen
@@ -103,7 +99,6 @@ export function kampfSystem(api) {
     const zeitalterNr = api.zeitalterNummer ? api.zeitalterNummer() : 1;
     const l = api.lauf();
     gegner = [];
-    welleMaxLeben = 0;
     let nahe = 0;
     for (let i = 0; i < n; i++) {
       const typ = art0 ? "elite" : i % 2 ? "normal" : "schwach";
@@ -163,7 +158,6 @@ export function kampfSystem(api) {
     const faktor = Math.pow(c.staerkeFaktor, s - 1);
     const beuteFaktor = Math.pow(c.beuteFaktor, s - 1);
     gegner = [];
-    welleMaxLeben = 0;
     const l = api.lauf();
     let nahe = 0;
     for (let i = 0; i < n; i++) {
@@ -176,7 +170,6 @@ export function kampfSystem(api) {
       const art = zauberer ? "fern" : "nah";
       const halt = l.nahHalt + l.nahAbstand * nahe++;
       const g = machGegner(d.typen[typ], typ, faktor, beuteFaktor, false, art, startOrt(l, i), halt);
-      welleMaxLeben = Math.max(welleMaxLeben, g.maxLeben);
       g.leben = g.maxLeben *= el ? (c.eliteLebenMal * gruppe) / 10 : (c.lebenMal * gruppe) / n;
       g.schaden *= el ? (c.eliteSchadenMal * gruppe) / 10 : (c.schadenMal * gruppe) / n;
       g.einheiten = el ? c.eliteBeuteMal : einheiten;
@@ -205,26 +198,9 @@ export function kampfSystem(api) {
     api.gutschreiben(g.beute);
     api.xpGeben(g.xp);
     beuteWelle += g.beute;
-    stufeBeute += g.beute;
-    stufeXp += g.xp;
     if (!g.boss && siegeWelle[g.typ] !== undefined) siegeWelle[g.typ] += g.einheiten || 1;
     if (!g.boss) siegeWelle.xp += g.xp;
     api.ereignis("sieg", g);
-  }
-
-  // Harry 17.11.2026: Ist der Held viel stärker als die Gegner, überspringt er Level, aber nie das nächste 10er-Level
-  // (fünf Elite-Gegner) und nie Level 99.
-  function sprung(stufe) {
-    const u = api.ueberspringen ? api.ueberspringen() : null;
-    if (!u || !(welleMaxLeben > 0)) return 0;
-    const schlag = api.schaden() * api.faehigkeiten().schadenFaktor();
-    const verhaeltnis = schlag / welleMaxLeben;
-    if (verhaeltnis < u.abFaktor) return 0;
-    let n = Math.min(u.maxSprung, Math.floor(verhaeltnis / u.abFaktor));
-    const grenze = Math.min(u.hoechsteStufe, (Math.floor(stufe / 10) + 1) * 10);
-    if (stufe + 1 >= grenze) return 0;
-    n = Math.min(n, grenze - (stufe + 1));
-    return Math.max(0, n);
   }
 
   function welleGeschafft() {
@@ -260,17 +236,8 @@ export function kampfSystem(api) {
     if (k().halten) {
       // Farmen: dieses Level wird wiederholt, bis man es abschaltet.
     } else if (vorher < w().maxStufe) {
-      const n = sprung(vorher);
-      k().stufe += 1 + n;
-      if (n > 0) {
-        // Belohnung fürs Überspringen (Harry 17.11.2026): jedes übersprungene Level zahlt wie das eben gespielte.
-        api.gutschreiben(stufeBeute * n);
-        api.xpGeben(stufeXp * n);
-        api.ereignis("sprung", { n, stufe: vorher });
-        api.hinweis("Level übersprungen: " + vorher + " → " + k().stufe + " (Belohnung ×" + (n + 1) + ")");
-      }
+      k().stufe += 1; // jedes Level wird gespielt (Harry 23.12.2026, FRAGE-156)
     } else if (!k().bossWartet) return bossStarten(); // beim ersten Mal kommt der Boss von selbst
-    stufeLeeren();
     welleStellen("voll");
   }
 
@@ -285,7 +252,6 @@ export function kampfSystem(api) {
   let todPause = 0;
   function niederlage() {
     todPause = 1.4;
-    stufeLeeren();
     api.faehigkeiten().kampfStart();
     heldTod();
     if (kosmos) {
@@ -470,7 +436,6 @@ export function kampfSystem(api) {
       if (kampfZeit >= r.sekunden) {
         bossZurueck();
         api.ereignis("bossNiederlage", { ...g, zeitUm: true });
-        stufeLeeren();
         api.faehigkeiten().kampfStart();
         return welleStellen("voll"), true;
       }
@@ -566,7 +531,6 @@ export function kampfSystem(api) {
   function bossStarten() {
     const boss = api.gegnerDaten().boss;
     if (!boss || bossKampf) return;
-    if (kosmos) stufeLeeren();
     kosmos = false; // der Zeitalter-Boss beendet den Kosmos
     takt = 0;
     traenkeDabei = Math.min(api.seite().traenke, api.trank().bossMax);
@@ -626,7 +590,6 @@ export function kampfSystem(api) {
     neuStarten() {
       effekte = [];
       aussetzen = 0;
-      stufeLeeren();
       api.faehigkeiten().kampfStart(); // nicht bei jeder Welle, sonst lädt bei kurzen Wellen keine Fähigkeit auf
       takt = 0;
       heldX = 0;
@@ -642,7 +605,6 @@ export function kampfSystem(api) {
       an = !!an;
       if (an === kosmos || (an && bossKampf)) return;
       kosmos = an;
-      stufeLeeren();
       api.faehigkeiten().kampfStart();
       takt = 0;
       heldX = 0;

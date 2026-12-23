@@ -155,12 +155,6 @@
       ],
       "stufe": 100,
       "_hinweisV38": "Version 38: Boss-Leben ×10 (vorher ×5), damit der Held mit voll ausgebauten Upgrades etwa 20 bis 25 Schläge braucht und mit der Hälfte der Upgrades verliert (Wand am Zeitalter-Boss)."
-    },
-    "ueberspringen": {
-      "_hinweis": "Version 38 (Harry 17.11.2026): Ist der Held viel stärker als die Gegner, werden Stufen übersprungen. Nie auf die Stufe 100 (die erreicht man nur Schritt für Schritt), nie über den nächsten Anführer (alle 10 Stufen) hinweg. Zahlen sind Vorschläge.",
-      "abFaktor": 1,
-      "maxSprung": 5,
-      "hoechsteStufe": 99
     }
   },
   "level": {

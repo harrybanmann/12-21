@@ -1,27 +1,27 @@
-import { zahl, btc, dauer } from "./format.js?v=144";
-import * as speicher from "./speicher.js?v=144";
-import { kampfSystem } from "./kampf.js?v=144";
-import { tierSystem } from "./tiere.js?v=144";
-import { dungeonSystem } from "./dungeons.js?v=144";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=144";
-import { loginTag } from "./login.js?v=144";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=144";
-import { techSystem } from "./tech.js?v=144";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=144";
-import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=144";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=144";
-import { tonSystem, tonWerte } from "./ton.js?v=144";
-import { mechLevel } from "./statistik.js?v=144";
-import { bauplanSystem } from "./bauplaene.js?v=144";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=144";
-import { teileSystem } from "./teile.js?v=144";
-import * as grafik from "./grafik.js?v=144";
-import { haushaltSystem } from "./haushalt.js?v=144";
-import { farmSystem } from "./farm.js?v=144";
-import { reittierSystem } from "./reittiere.js?v=144";
-import { permaSystem } from "./perma.js?v=144";
-import { G } from "./gemini.js?v=144";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=144";
+import { zahl, btc, dauer } from "./format.js?v=145";
+import * as speicher from "./speicher.js?v=145";
+import { kampfSystem } from "./kampf.js?v=145";
+import { tierSystem } from "./tiere.js?v=145";
+import { dungeonSystem } from "./dungeons.js?v=145";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=145";
+import { loginTag } from "./login.js?v=145";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=145";
+import { techSystem } from "./tech.js?v=145";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=145";
+import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=145";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=145";
+import { tonSystem, tonWerte } from "./ton.js?v=145";
+import { mechLevel } from "./statistik.js?v=145";
+import { bauplanSystem } from "./bauplaene.js?v=145";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=145";
+import { teileSystem } from "./teile.js?v=145";
+import * as grafik from "./grafik.js?v=145";
+import { haushaltSystem } from "./haushalt.js?v=145";
+import { farmSystem } from "./farm.js?v=145";
+import { reittierSystem } from "./reittiere.js?v=145";
+import { permaSystem } from "./perma.js?v=145";
+import { G } from "./gemini.js?v=145";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=145";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1550,7 +1550,7 @@ function weltBeute(gegner) {
   }
   if (frei("dungeons") && wurf("schluessel", tech.wert("tickets") + reittierBonus("schluessel"))) {
     dungeons.schluesselGeben(menge("schluessel"));
-    beuteZeigen(gegner, grafik.symbolBild("schluessel"));
+    beuteZeigen(gegner, grafik.symbolBild("schluessel"), {}, "schluessel");
   }
   // Harry 1.12.2026: Zeitmaschinen-Teile (ab Zeitalter 10) und Mining-Zubehör (ab Zeitalter 12) fallen in der Welt.
   for (const f of teile.drop(typ === "boss" ? "boss" : typ === "elite" ? "elite" : typ === "schwach" ? "schwach" : "normal", zeitalter().nummer, !!seite().endbossBesiegt, mal * (1 + teile.bonus("teileDrop")) - 1)) {
@@ -1565,35 +1565,6 @@ function weltBeute(gegner) {
   }
 }
 
-// Überspringen gibt Beute (Harry 17.11.2026): für jedes übersprungene Level werden die Drops gewürfelt (55 Würfe wie vor V134).
-function sprungBeute(n, stufe) {
-  const b = daten.einstellungen.beute;
-  const anzahl = n * 55 * eventMal();
-  const stufenBonus = 1 + ((b.stufenBonus && b.stufenBonus.jeStufe) || 0) * (stufe - 1);
-  const wurf = (art, plus) => Math.random() < (b[art].chance.normal || 0) * (1 + plus) * stufenBonus * (art === "fpunkte" ? perma.ertrag() : 1);
-  const menge = (art) => (b[art].menge && b[art].menge.normal) || 1;
-  const sum = { fpunkte: 0, schluessel: 0, reittiere: 0, eier: 0 };
-  for (let i = 0; i < anzahl; i++) {
-    if (frei("faehigkeiten") && wurf("fpunkte", tech.wert("fpunkte") + reittierBonus("fpunkte"))) {
-      seite().faehigkeiten.punkte += menge("fpunkte");
-      sum.fpunkte += menge("fpunkte");
-    }
-    if (frei("dungeons") && wurf("schluessel", tech.wert("tickets") + reittierBonus("schluessel"))) {
-      dungeons.schluesselGeben(menge("schluessel"));
-      sum.schluessel += menge("schluessel");
-    }
-    if (frei("reittiere") && b.reittier && wurf("reittier", perma.wert("reittierChance"))) {
-      reittiere.geben(zeitalter().id);
-      sum.reittiere += 1;
-    }
-    if (frei("tiere") && tiere.eiWurf("normal")) sum.eier += 1;
-  }
-  // Harry 3.12.2026: keine Drop-Meldungen oben mehr, die Beute fliegt nur als Bild.
-  reittierAnzeigen();
-  if (!$("tiere-fenster").hidden) tiereZeichnen();
-  if (!$("reittiere-fenster").hidden) reittiereZeichnen();
-}
-
 function kampfEreignis(name, gegner) {
   if (name === "krit") {
     const st = stand.gemeinsam.statistik;
@@ -1601,7 +1572,6 @@ function kampfEreignis(name, gegner) {
     return;
   }
   messEreignis(name, gegner);
-  if (name === "sprung") return sprungBeute(gegner.n, gegner.stufe);
   if (name === "sieg") {
     tagZaehlen("gegner", 1);
     statZaehlen("gegner", 1);
@@ -1613,8 +1583,8 @@ function kampfEreignis(name, gegner) {
       ton.spielen("fund");
       ton.vibrieren(20);
     }
-    for (const i of fund.skills) beuteZeigen(gegner, grafik.faehigkeitBild(faehigkeiten.werte(i)) + ", " + grafik.bauplanBild("q" + faehigkeiten.werte(i).rang), { backgroundSize: "56%, contain" });
-    fund.neu.forEach(() => beuteZeigen(gegner, grafik.bauplanBild("tech")));
+    for (const i of fund.skills) beuteZeigen(gegner, grafik.faehigkeitBild(faehigkeiten.werte(i)) + ", " + grafik.bauplanBild("q" + faehigkeiten.werte(i).rang), { backgroundSize: "56%, contain" }, "plan");
+    fund.neu.forEach(() => beuteZeigen(gegner, grafik.bauplanBild("tech"), {}, "plan"));
     weltBeute(gegner);
     waehrungZeigen(gegner);
     if (gegner.boss && frei("tiere") && Math.random() < tech.wert("bossEi")) {
@@ -1664,7 +1634,7 @@ function mechPlaeneHolen() {
   planFund(bauplaene.skillSchritt(z, weit));
   faehigkeiten.schrittPlaetze();
   if (!bauplaene.mechSchritt(z, weit).length) return;
-  beuteZeigen({ x: 0.5 }, grafik.bauplanBild("mech"));
+  beuteZeigen({ x: 0.5 }, grafik.bauplanBild("mech"), {}, "plan");
   if (!$("mech-fenster").hidden) mechZeichnen();
 }
 
@@ -1682,12 +1652,18 @@ function waehrungZeigen(gegner) {
 function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
   if (document.hidden) return;
   const arena = $("arena");
-  if (!klasse && arena.querySelectorAll(".ei-beute:not(.geld)").length >= 5) return;
+  if (klasse !== "geld" && arena.querySelectorAll(".ei-beute:not(.geld)").length >= 5) return;
   const ei = el("div", ("ei-beute " + klasse).trim());
   ei.style.backgroundImage = bild;
   Object.assign(ei.style, stil);
   ei.style.left = 27 + Math.min(1.1, Math.max(0, gegner.x)) * 62 + "%";
   arena.append(ei);
+  if (klasse === "geld") {
+    // Geld fliegt am Ende zur Geld-Anzeige oben. offsetLeft/offsetTop zählen ohne die laufende Animation.
+    const a = arena.getBoundingClientRect(), z = $("chip-geld").getBoundingClientRect();
+    ei.style.setProperty("--x", z.left + z.width / 2 - a.left - ei.offsetLeft - 11 + "px");
+    ei.style.setProperty("--y", z.top + z.height / 2 - a.top - ei.offsetTop - 11 + "px");
+  }
   setTimeout(() => ei.remove(), 1700);
 }
 
@@ -2175,11 +2151,11 @@ function drohneTreffen() {
   for (const versatz of [0, 0.12, 0.24]) beuteZeigen({ x: ort.x + versatz }, grafik.waehrungBild(zeitalter()), {}, "geld");
   if (o.schluessel) {
     dungeons.schluesselGeben(o.schluessel);
-    beuteZeigen(ort, grafik.symbolBild("schluessel"));
+    beuteZeigen(ort, grafik.symbolBild("schluessel"), {}, "schluessel");
   }
   if (o.plaene) {
     const fund = planFund(bauplaene.belohnung(o.plaene));
-    if (fund.neu.length || fund.skills.length) beuteZeigen({ x: ort.x + 0.06 }, grafik.bauplanBild(fund.neu.length ? "tech" : "rakete"));
+    if (fund.neu.length || fund.skills.length) beuteZeigen({ x: ort.x + 0.06 }, grafik.bauplanBild(fund.neu.length ? "tech" : "rakete"), {}, "plan");
   }
   sichern();
 }
@@ -2870,7 +2846,6 @@ function messTick() {
 }
 function messEreignis(name, gegner) {
   if (name === "sieg") mess.kills += 1;
-  if (name === "sprung") mess.kills += gegner.n || 0;
   if (name === "bossSieg" || name === "bossNiederlage") {
     const b = mess.boss || { start: Date.now(), name: gegner.name };
     mess.bossLetzter = { name: gegner.name || b.name, sieg: name === "bossSieg", dauerSek: +((Date.now() - b.start) / 1000).toFixed(1), restLeben: name === "bossSieg" ? b.restLeben : 0, bossRest: name === "bossSieg" ? 0 : b.bossRest, phase: b.phase };
@@ -3146,7 +3121,6 @@ async function start() {
     gutschreiben: (m) => gutschreiben(m * eventMal() * (1 + tech.wert("beute") + summe("beute")) * tempoFaktor()),
     schutz: () => (1 - bauteile.anteil(3)),
     bossRegeln: () => daten.einstellungen.kampf.boss,
-    ueberspringen: () => daten.einstellungen.kampf.ueberspringen,
     bossSchaden: () => (perma ? perma.wert("bossSchaden") : 0),
     zeitalterNummer: () => zeitalter().nummer,
     xpGeben,

@@ -1,4 +1,5 @@
 [
+  { "version": 145, "punkte": ["Jedes Level wird gespielt, keine Level mehr übersprungen", "Lebensbalken über allen Gegnern, Elite mit Goldrand", "Geld, Baupläne und Schlüssel fallen jeweils anders"] },
   { "version": 144, "punkte": ["Neue Oberfläche: Metallrahmen für Karten, Knöpfe, Reiter, Fenster und Leisten", "Was ausgewählt ist, leuchtet golden", "Raketen auf der Upgrades-Seite ohne alte Steinrahmen"] },
   { "version": 143, "punkte": ["Weniger und schwächere Raketen, deine Upgrades zählen wieder mehr", "Bei Schaden, Leben und Tempo siehst du vorher, was das Upgrade bringt", "Knöpfe und Mech-Bauteile sind animiert"] },
   { "version": 142, "punkte": ["Schatz-Drohne: fliegt alle 15 bis 30 Minuten Spielzeit durchs Bild, antippen und Beute holen"] },

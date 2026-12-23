@@ -35,7 +35,7 @@ let za = 12, xpNachher = 0, nachher = false, stark = 1e30;
 const seite = { kampf: { stufe: 90, raten: {}, rate: 0 }, traenke: 0, dungeons: {} };
 const k = kampfSystem({
   seite: () => seite, seitenName: () => "gut", gegnerDaten: () => d.gegner[d.zeitalter[za - 1].id], schaden: () => stark, maxLeben: () => 1e40, schlagZeit: () => 1,
-  einstellungen: () => d.einstellungen, lauf: () => d.einstellungen.kampf.lauf, tempo: () => 0, wellen: () => d.einstellungen.kampf.wellen, ueberspringen: () => d.einstellungen.kampf.ueberspringen || d.einstellungen.ueberspringen, bossRegeln: () => d.einstellungen.kampf.boss, zeitalterNummer: () => za,
+  einstellungen: () => d.einstellungen, lauf: () => d.einstellungen.kampf.lauf, tempo: () => 0, wellen: () => d.einstellungen.kampf.wellen, bossRegeln: () => d.einstellungen.kampf.boss, zeitalterNummer: () => za,
   kampfWerte: () => ({ muni: {}, krit: 0, kritSchaden: 1, magazin: 10, nachladen: 0, ablenkung: 0, raub: 0, regeneration: 0, explosiv: 0 }),
   gutschreiben() {}, xpGeben: (n) => nachher && (xpNachher = Math.max(xpNachher, n)), hinweis() {}, tierAngriff: () => null, trank: () => ({ bossMax: 0 }), ereignis() {},
   faehigkeiten: () => ({ kampfStart() {}, schritt() {}, schadenFaktor: () => 1, schutzFaktor: () => 1, flaeche: () => 0 }),
@@ -45,7 +45,12 @@ za = 1;
 seite.kampf = { stufe: 1, welle: 1, raten: {}, rate: 0 };
 k.neuStarten();
 nachher = true;
-for (let i = 0; i < 3000; i++) k.schritt(0.1);
+let letztes = 1;
+for (let i = 0; i < 3000; i++) {
+  k.schritt(0.1);
+  assert.ok(seite.kampf.stufe - letztes <= 1, "Level übersprungen"); // FRAGE-156
+  letztes = seite.kampf.stufe;
+}
 assert.ok(seite.kampf.stufe > 1);
 assert.ok(xpNachher > 0 && xpNachher < 1e5, "Reste ausgezahlt: " + xpNachher);
 // Der Zeitalter-Boss trifft um bossSchadenMal stärker, normale Gegner nicht.
@@ -54,6 +59,7 @@ assert.equal(mal.length, 12);
 const treffer = () => (k.neuStarten(), k.schritt(0.01), k.zustand().gegner[0].schaden);
 const bossTreffer = () => (k.bossStarten(), k.zustand().gegner[0].schaden);
 stark = 0;
+seite.kampf.stufe = 99; // beide Messungen auf demselben Level
 const mit = [treffer(), bossTreffer()];
 delete staffel.bossSchadenMal;
 const ohne = [treffer(), bossTreffer()];

@@ -502,6 +502,10 @@ function drawFoes(){for(const f of FOES){if(f.boss){drawBoss(f);continue}if(!ok(
  if(h.l)for(const m of o.q.m){const p=foeW(h,m[0],m[1]);radial(p[0],p[1],(f.s===3?46:30)*h.l,'rgba('+c+',1)','rgba('+c+',0)',h.l*.8);radial(p[0],p[1],12*h.l,'rgba(255,255,240,1)','rgba('+c+',0)',h.l)}
  cx.restore();mFlash(f);cx.globalCompositeOperation='source-over';
  const E=IE.some(e=>e.f===f)?0:st===7?IM.e7:st===10?IM.e10:0;if(ok(E)){const w2=(st===7?150:120)*Math.max(1,o.b/90),h2=w2*E.naturalHeight/E.naturalWidth*(st===10?1+.15*S(f.x+performance.now()/70):1);cx.globalAlpha=Math.min(.9,f.stt/6);cx.drawImage(E,f.x-w2/2,f.y+8-h2-(st===10?50:0),w2,h2);cx.globalAlpha=1}}}
+function drawLeben(){for(const f of FOES){if(f.boss||f.hp<=0||f.dead||!ok(FIM[f.za]))continue;
+ const o=GD[f.za][f.s],e=f.elite,w=e?190:140,h=e?20:16,u=Math.min(1,f.hp/f.mx),l=Math.min(CW-w-12,f.x-w/2),t=f.y+o.oy-h-14-(f.s===2?0:(f.pl||0)*30); // hintereinander stehende Gegner: Balken gestaffelt
+ f.lag=Math.max(u,(f.lag??1)-.03);cx.fillStyle=e?'#f5b942':'#0b0f15';cx.fillRect(l-4,t-4,w+8,h+8);cx.fillStyle='#2a1215';cx.fillRect(l,t,w,h);
+ cx.fillStyle='#ffd9a0';cx.fillRect(l,t,w*f.lag,h);cx.fillStyle='#e0402f';cx.fillRect(l,t,w*u,h);cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(l,t,w*u,h*.3)}}
 function startNext(){if(single){single=false;ph={n:'rocket',t:0,shots:0,fired:0,lv:1,g:GAPR};return}
  const L=ORDER.length;for(let i=1;i<=L;i++){const k=ORDER[(ci+i+L)%L];if(on[k]){ci=(ci+i+L)%L;ph={n:k,t:0,shots:0,fired:0,lv:LV,g:GAPR};return}}ph=null;gap=3}
 // Muendungen je Lauf; ohne Eintrag zaehlt der eine Punkt aus MU
@@ -881,7 +885,7 @@ function draw(){
  dust(true);
  if(TOD)todMal();else mechTreffer();
  dust(false);
- drawFoes();
+ drawFoes();drawLeben();
  for(const l of LP){const w=(60+11*l.age)*S,a=1-l.age/6;cx.globalAlpha=a*.8;cx.drawImage(SOFT[0],bx(OPEN[0])-w/2,by(OPEN[1])-w*.6-9*l.age*S,w,w);cx.globalAlpha=1}
  // Raketen
  for(const d of DL){const u=1-d.t/d.max;if(d.k===9){const im=IM.p9;if(ok(im)){const w=66,h=w*im.naturalHeight/im.naturalWidth;cx.drawImage(im,d.x-w/2,d.y+12-h,w,h)}const on=Math.sin(u*u*40)>0;if(on){cx.globalCompositeOperation='lighter';radial(d.x,d.y+12-22,26+u*20,'rgba(255,60,40,1)','rgba(255,0,0,0)',.9);cx.globalCompositeOperation='source-over'}}
@@ -925,7 +929,7 @@ window.setBoden=y=>{const d=y-GYb;if(!d)return;PT+=d;GYb+=d;GY+=d;for(const c of
 // ---- Anschluss ans Spiel: js/kampf.js rechnet den Kampf, diese Bühne zeichnet ihn nur.
 // Leben kommt immer vom Spiel, Treffer der Bühne ziehen nichts ab (Setter ohne Wirkung).
 const GF=new Map();let SK_='',NEUE=null;
-function figur(o,g){Object.defineProperty(o,'hp',{get(){return o._hp},set(){}});o._hp=o.mx*Math.max(.001,g.leben/g.maxLeben);FOES.push(o);GF.set(g,o)}
+function figur(o,g){o.elite=g.typ==='elite'||g.zwischen;Object.defineProperty(o,'hp',{get(){return o._hp},set(){}});o._hp=o.mx*Math.max(.001,g.leben/g.maxLeben);FOES.push(o);GF.set(g,o)}
 function kommt(g,za){
  if(g.boss)return figur({boss:za,x:CW+380,y:GYb+20,v:16,stop:Math.max(1380,bx(740)),mx:1000,hit:0,t:0,dead:0},g);
  const frei=(flug,n)=>{for(let i=0;i<n;i++)if(![...GF.values()].some(f=>(f.s===2)===flug&&f.pl===i))return i;return -1};

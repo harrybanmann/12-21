@@ -1,7 +1,7 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=131";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=131";
+import { KNOTEN } from "./forschung.js?v=132";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=132";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -9,10 +9,14 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=131"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=132"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
-  new ResizeObserver(() => karte.clientWidth && (tafel.style.zoom = karte.clientWidth / 405)).observe(karte);
+  new ResizeObserver(() => {
+    if (!karte.clientWidth) return;
+    tafel.style.zoom = karte.clientWidth / 405;
+    tafel.style.setProperty("--platz", (karte.clientHeight * 405) / karte.clientWidth + "px"); // sichtbare Höhe in Entwurfs-Punkten
+  }).observe(karte);
   return (s) => schatten.querySelector(s);
 }
 const txt = (e, t) => {
@@ -26,9 +30,9 @@ export function techSeite(fenster, api) {
     fenster,
     '<section id="tech-seite"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go" id="tpunkte"></b><small>Um 0:00 Uhr 2 neue, dazu 1 je Dungeon-Sieg</small></span><span id="tstand"></span></div>' +
       '<div id="treiter" role="tablist">' + mal12((i) => `<button class="tr" role="tab" type="button" aria-label="Zeitalter ${i + 1}"><i style="background-position:${-22 * i}px 0"></i><span>${i + 1}</span></button>`) + "</div>" +
-      '<div id="tbaum"><svg id="tlinien" viewBox="0 0 405 482" aria-hidden="true">' +
+      '<div id="tfeld"><div id="tbaum"><svg id="tlinien" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true">' +
       KNOTEN.map((k, i) => k.vor.map((v) => `<path data-v="${v}" data-n="${i}" d="M${KNOTEN[v].x} ${KNOTEN[v].y - 10}L${k.x} ${k.y + (KNOTEN[v].x === k.x ? 45 : -10)}"/>`).join("")).join("") +
-      "</svg>" + KNOTEN.map((k, i) => `<button class="kt" type="button" style="left:${k.x}px;top:${k.y}px"><i style="background-position:${-66 * i}px 0"></i><span>${k.name}</span><b></b></button>`).join("") + "</div>" +
+      "</svg>" + KNOTEN.map((k, i) => `<button class="kt" type="button" style="left:${k.x}px;top:${(k.y / 482) * 100}%"><i style="background-position:${-66 * i}px 0"></i><span>${k.name}</span><b></b></button>`).join("") + "</div></div>" +
       '<div id="tkarte"><div><span class="h" id="tname"></span><br><span class="mu" id="tinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="forschen" type="button">Forschen<small id="tkosten"></small></button></div></section>',
   );
   let za = null, wahl = 0, menge = 0;
@@ -454,7 +458,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=131"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=132"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span>Ebene <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div></div>' +

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-palette="B" data-mode="dark">
+<html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=131">
+  <link rel="stylesheet" href="css/style.css?v=132">
 </head>
 <body>
   <div id="spiel">
@@ -73,40 +73,48 @@
 
   <div id="menue" class="fenster" hidden>
     <div class="karte">
-      <h2>Menü</h2>
-      <h3>Farben</h3>
-      <p class="hinweis">Gilt nur auf diesem Gerät.</p>
-      <div class="farb-wahl">
-        <button class="knopf klein" type="button" data-palette="A">Pergament / Wald</button>
-        <button class="knopf klein" type="button" data-palette="B">Stahl / Cyan</button>
-        <button class="knopf klein" type="button" data-modus="light">Hell</button>
-        <button class="knopf klein" type="button" data-modus="dark">Dunkel</button>
-      </div>
-      <h3>Spielstand</h3>
-      <p id="speicher-hinweis" class="hinweis"></p>
-      <button id="export-datei" class="knopf" type="button">Exportieren (Datei)</button>
-      <button id="export-text" class="knopf" type="button">Exportieren (Text kopieren)</button>
-      <label class="knopf datei-knopf">Importieren (Datei)
-        <input id="import-datei" type="file" accept="application/json,.json">
-      </label>
-      <textarea id="import-text" rows="4" placeholder="Spielstand-Text hier einfügen"></textarea>
-      <button id="import-knopf" class="knopf" type="button">Text importieren</button>
-      <button id="sicherung-knopf" class="knopf" type="button">Sicherung zurückholen ↩</button>
-      <button id="neu-anfangen" class="knopf rot" type="button">Alles löschen und neu anfangen</button>
-      <h3>Test-Modus (nur für Harry)</h3>
-      <p class="hinweis">Zum Testen des Endgames: Alles kostet nichts, es gibt Schnellknöpfe. Der Schalter gilt nur auf diesem Gerät. Nicht exportieren, solange er an ist. Beim Ausschalten kommen deine echten Vorräte zurück.</p>
-      <button id="test-schalter" class="knopf" type="button"></button>
-      <div id="test-knoepfe" hidden>
-        <button class="knopf klein" type="button" data-test="upgrades">Alle Upgrades auf Max</button>
-        <button class="knopf klein" type="button" data-test="zeit">Alle Wartezeiten fertig</button>
-        <button class="knopf klein" type="button" data-test="zeitalter">Nächstes Zeitalter</button>
-        <button class="knopf klein" type="button" data-test="stufe99">Stufe 99</button>
-        <button class="knopf klein" type="button" data-test="level">Level +10</button>
-        <button class="knopf klein" type="button" data-test="boss">Boss freischalten (Level, Stufe 100)</button>
-      </div>
-      <h3>Zeitraffer-Test</h3>
-      <button id="test-menue-knopf" class="knopf klein" type="button">Test-Menü mit Zeitraffer öffnen ⏩</button>
-      <button class="knopf rot" type="button" data-schliessen="menue">Zurück</button>
+      <h2>Einstellungen</h2>
+      <section class="tafel">
+        <h3>Spielstand</h3>
+        <p id="speicher-hinweis" class="hinweis"></p>
+        <div class="knopf-paar">
+          <button id="export-datei" class="knopf" type="button">Als Datei sichern</button>
+          <label class="knopf still datei-knopf" tabindex="0">Datei laden
+            <input id="import-datei" type="file" accept="application/json,.json">
+          </label>
+          <button id="export-text" class="knopf still" type="button">Text kopieren</button>
+          <button id="sicherung-knopf" class="knopf still" type="button">Sicherung holen</button>
+        </div>
+        <details id="import-klappe">
+          <summary>Spielstand als Text laden</summary>
+          <textarea id="import-text" rows="4" placeholder="Spielstand-Text hier einfügen"></textarea>
+          <button id="import-knopf" class="knopf still" type="button">Text laden</button>
+        </details>
+      </section>
+      <section class="tafel">
+        <h3>Tägliche Belohnung</h3>
+        <button id="login-knopf" class="knopf still" type="button">12-Tage-Serie ansehen</button>
+      </section>
+      <section class="tafel">
+        <h3>Neu anfangen</h3>
+        <p class="hinweis">Löscht deinen Fortschritt. Vorher entsteht eine Sicherung.</p>
+        <button id="neu-anfangen" class="knopf rot" type="button">Alles löschen</button>
+      </section>
+      <details class="tafel">
+        <summary>Test-Modus</summary>
+        <p class="hinweis">Zum Testen: Alles kostet nichts, es gibt Schnellknöpfe. Gilt nur auf diesem Gerät. Nicht sichern, solange er an ist. Beim Ausschalten kommen deine echten Vorräte zurück.</p>
+        <button id="test-schalter" class="knopf still" type="button"></button>
+        <div id="test-knoepfe" hidden>
+          <button class="knopf still klein" type="button" data-test="upgrades">Alle Upgrades auf Max</button>
+          <button class="knopf still klein" type="button" data-test="zeit">Alle Wartezeiten fertig</button>
+          <button class="knopf still klein" type="button" data-test="zeitalter">Nächstes Zeitalter</button>
+          <button class="knopf still klein" type="button" data-test="stufe99">Stufe 99</button>
+          <button class="knopf still klein" type="button" data-test="level">Level +10</button>
+          <button class="knopf still klein" type="button" data-test="boss">Boss freischalten (Level, Stufe 100)</button>
+        </div>
+        <button id="test-menue-knopf" class="knopf still" type="button">Test mit Zeitraffer</button>
+      </details>
+      <p class="fusszeile">12:21 · Version <span id="version"></span><br>Entwickelt von HB Labs</p>
     </div>
   </div>
 
@@ -126,7 +134,7 @@
       <h2>Sammelbuch</h2>
       <p class="hinweis">Alles, was du je gefunden hast, mit der besten Seltenheit. Bleibt auch nach einem Neustart.</p>
       <div id="sammelbuch-inhalt"></div>
-      <button class="knopf rot" type="button" data-schliessen="sammelbuch">Zurück</button>
+      <button class="knopf still" type="button" data-schliessen="sammelbuch">Zurück</button>
     </div>
   </div>
 
@@ -144,7 +152,7 @@
       <div id="tier-team" class="kachel-raster"></div>
       <div class="titel-zeile"><h3 id="sammlung-titel">Sammlung</h3><button id="tier-mergen" class="knopf klein" type="button">Alles mergen</button></div>
       <div id="tier-sammlung" class="kachel-raster"></div>
-      <button class="knopf rot" type="button" data-schliessen="tiere-fenster">Zurück</button>
+      <button class="knopf still" type="button" data-schliessen="tiere-fenster">Zurück</button>
     </div>
   </div>
 
@@ -153,7 +161,7 @@
       <div class="titel-zeile"><h2>Reittiere</h2><span id="reittier-tempo" class="zahl-chip"></span></div>
       <div class="titel-zeile"><h3>Stall</h3><button id="reittier-mergen" class="knopf klein" type="button">Alles mergen</button></div>
       <div id="reittier-liste" class="kachel-raster"></div>
-      <button class="knopf rot" type="button" data-schliessen="reittiere-fenster">Zurück</button>
+      <button class="knopf still" type="button" data-schliessen="reittiere-fenster">Zurück</button>
     </div>
   </div>
 
@@ -162,7 +170,7 @@
       <div class="titel-zeile"><h2>Dungeons</h2><span id="schluessel-text" class="zahl-chip"></span></div>
       <div id="dungeon-liste" class="kachel-raster drei"></div>
       <p id="dungeon-ergebnis" class="ergebnis"></p>
-      <button class="knopf rot" type="button" data-schliessen="dungeon-fenster">Zurück</button>
+      <button class="knopf still" type="button" data-schliessen="dungeon-fenster">Zurück</button>
     </div>
   </div>
 
@@ -184,7 +192,7 @@
         <p id="faehigkeit-ergebnis" class="ergebnis"></p>
         <div id="faehigkeit-liste" class="kachel-raster"></div>
       </div>
-      <button class="knopf rot" type="button" data-schliessen="upgrades-fenster">Zurück</button>
+      <button class="knopf still" type="button" data-schliessen="upgrades-fenster">Zurück</button>
     </div>
   </div>
 
@@ -236,7 +244,7 @@
         <button id="raffer-protokoll" class="knopf klein" type="button">Protokoll als Datei sichern</button>
         <button id="raffer-ende" class="knopf rot" type="button">Echten Test beenden (echter Stand zurück)</button>
       </div>
-      <button class="knopf rot" type="button" data-schliessen="test-fenster">Zurück</button>
+      <button class="knopf still" type="button" data-schliessen="test-fenster">Zurück</button>
     </div>
   </div>
 
@@ -250,10 +258,24 @@
     </div>
   </div>
 
+  <div id="login" class="fenster" hidden>
+    <div class="karte">
+      <h2>Tägliche Belohnung</h2>
+      <p id="login-text" class="hinweis"></p>
+      <div id="login-tage"></div>
+      <button id="login-holen" class="knopf" type="button"></button>
+    </div>
+  </div>
+
+  <section id="zurueck" aria-label="Willkommen zurück" hidden>
+    <div class="zurueck-kopf"><span class="zurueck-uhr"></span><b>Willkommen zurück</b><span id="zurueck-zeit"></span></div>
+    <div id="zurueck-beute"></div>
+    <button id="zurueck-knopf" class="knopf" type="button">Alles einsammeln</button>
+  </section>
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=131"></script>
+  <script type="module" src="js/main.js?v=132"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {

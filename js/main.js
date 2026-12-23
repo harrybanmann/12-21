@@ -1,22 +1,23 @@
-import { zahl, btc, dauer } from "./format.js?v=131";
-import * as speicher from "./speicher.js?v=131";
-import { kampfSystem } from "./kampf.js?v=131";
-import { tierSystem } from "./tiere.js?v=131";
-import { dungeonSystem } from "./dungeons.js?v=131";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=131";
-import { techSystem } from "./tech.js?v=131";
-import { forschungSystem } from "./forschung.js?v=131";
-import { geldDaten, geldUmstellen, umtauschen } from "./geld.js?v=131";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=131";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=131";
-import { teileSystem } from "./teile.js?v=131";
-import * as grafik from "./grafik.js?v=131";
-import { haushaltSystem } from "./haushalt.js?v=131";
-import { farmSystem } from "./farm.js?v=131";
-import { reittierSystem } from "./reittiere.js?v=131";
-import { permaSystem } from "./perma.js?v=131";
-import { G } from "./gemini.js?v=131";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=131";
+import { zahl, btc, dauer } from "./format.js?v=132";
+import * as speicher from "./speicher.js?v=132";
+import { kampfSystem } from "./kampf.js?v=132";
+import { tierSystem } from "./tiere.js?v=132";
+import { dungeonSystem } from "./dungeons.js?v=132";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=132";
+import { loginTag } from "./login.js?v=132";
+import { techSystem } from "./tech.js?v=132";
+import { forschungSystem, tagNummer } from "./forschung.js?v=132";
+import { geldDaten, geldUmstellen, umtauschen } from "./geld.js?v=132";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=132";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=132";
+import { teileSystem } from "./teile.js?v=132";
+import * as grafik from "./grafik.js?v=132";
+import { haushaltSystem } from "./haushalt.js?v=132";
+import { farmSystem } from "./farm.js?v=132";
+import { reittierSystem } from "./reittiere.js?v=132";
+import { permaSystem } from "./perma.js?v=132";
+import { G } from "./gemini.js?v=132";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=132";
 
 const $ = (id) => document.getElementById(id);
 
@@ -339,6 +340,7 @@ function tick() {
   }
 
   freiPruefen();
+  loginAnbieten(jetzt);
   if (jetzt - letztesSpeichern >= daten.einstellungen.speichern.alleSekunden * 1000) sichern();
   anzeigeAktualisieren();
 }
@@ -458,7 +460,7 @@ function infoZeichnen() {
   knoepfe.replaceChildren();
   for (const k of o.knoepfe || []) {
     if (!k) continue;
-    const b = el("button", "knopf" + (k.rot ? " rot" : "") + (k.aus ? " matt" : ""), k.text);
+    const b = el("button", "knopf" + (k.rot ? " rot" : "") + (k.still ? " still" : "") + (k.aus ? " matt" : ""), k.text);
     b.type = "button";
     b.disabled = !!k.aus;
     b.addEventListener("click", () => {
@@ -689,7 +691,7 @@ function upgradesZeichnen() {
     const voll = stufe(u) >= capOf(u);
     const k = bildKachel({
       titel: upgradeName(u),
-      farbe: "#3d6fb8",
+      farbe: "var(--a-tafel)",
       bild: grafik.upgradeBild(u.wirkung),
       lv: "Lv. " + stufe(u),
       marke: voll ? "Max" : zahl(kosten(u)),
@@ -708,7 +710,7 @@ function upgradeInfo(u) {
     return {
       titel: upgradeName(u),
       bild: grafik.upgradeBild(u.wirkung),
-      farbe: "#3d6fb8",
+      farbe: "var(--a-tafel)",
       zeilen: [upgradeText(u) + " je Stufe.", marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
       knoepfe: [
         {
@@ -767,7 +769,7 @@ const GRUPPEN = [
     ],
   },
   { id: "zeitreise", name: "Zeitreise", reiter: [["zeitmaschine-fenster", "Zeitreise", () => zeitreiseZeichnen(), "zeitreise"], ["perma-fenster", "Perma-Baum", () => permaSeiteZeichnen(), "zeitreise"]] },
-  { id: "menue", name: "Menü", versteckt: true, reiter: [["menue", "Menü", () => {}]] },
+  { id: "menue", name: "Menü", versteckt: true, reiter: [["menue", "Einstellungen", () => {}]] },
 ];
 // Symbole der unteren Leiste (einfache Linien-Symbole aus der Gemini-Vorlage)
 const NAV_SVG = {
@@ -840,25 +842,6 @@ function seiteOeffnen(gruppeId, fensterId) {
   f.querySelector(".karte").scrollTop = 0;
   leisteZeichnen();
   document.documentElement.style.setProperty("--unten", $("leiste").offsetHeight + (leiste.hidden ? 0 : leiste.offsetHeight) + "px");
-}
-
-// Farbschema (Variante A Pergament/Wald, B Stahl/Cyan; hell oder dunkel), nur auf diesem Gerät gespeichert.
-function farbeSetzen(palette, modus) {
-  const h = document.documentElement;
-  if (palette) h.dataset.palette = palette;
-  if (modus) h.dataset.mode = modus;
-  try {
-    localStorage.setItem("the-game-farbe", JSON.stringify({ palette: h.dataset.palette, modus: h.dataset.mode }));
-  } catch (e) {}
-  document.querySelectorAll(".farb-wahl [data-palette]").forEach((b) => b.classList.toggle("an", b.dataset.palette === h.dataset.palette));
-  document.querySelectorAll(".farb-wahl [data-modus]").forEach((b) => b.classList.toggle("an", b.dataset.modus === h.dataset.mode));
-}
-function farbenLaden() {
-  let f = null;
-  try {
-    f = JSON.parse(localStorage.getItem("the-game-farbe") || "null");
-  } catch (e) {}
-  farbeSetzen(f && f.palette, f && f.modus);
 }
 
 // Gemini-Bilder (3.12.2026): je Teil ein Bild, die Zeitmaschine ganz (aus, halb, an).
@@ -947,7 +930,7 @@ function geldInfo() {
     bild: grafik.waehrungBild(zeitalter()),
     zeilen: [
       marken([["+" + zahl(proSekunde()) + " pro Sek."], ["Kampf +" + zahl(seite().kampf.rate) + " pro Sek."]]),
-      marken([["⏱ Offline zählen höchstens " + offlineMaxStunden() + " Std."], ["Ertrag " + Math.round(offlineAnteil() * 100) + " %"]]),
+      marken([["⏱ Offline zählen höchstens " + offlineMaxStunden() + " Std."]]),
     ],
   }));
 }
@@ -1673,33 +1656,114 @@ function offlineBeute(sekunden) {
   return ergebnis;
 }
 
-// Willkommen-Fenster: wie lange weg, wie viel davon zählt, und jede Belohnung als Symbol mit Zahl.
+// Willkommen-Streifen (Q66): kurz, was die Pause gebracht hat, ein Tipp schließt ihn.
+// Gutgeschrieben ist da schon alles (tick), darum geht nichts verloren und nichts zählt doppelt.
 function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
-  infoZeigen(() => {
-    const zeilen = [
-      marken([["⏱ Weg: " + dauer(wegSekunden)]]),
-      marken([["Gezählt: " + dauer(gezaehlt) + " von höchstens " + offlineMaxStunden() + " Std."], ["Ertrag " + Math.round(offlineAnteil() * 100) + " %"]]),
-    ];
-    const liste = el("div", "beute-liste");
-    const eintrag = (bild, text) => {
-      const e = el("span", "beute-eintrag");
-      const b = el("span", "wert-bild gross");
-      b.style.backgroundImage = bild;
-      e.append(b, el("span", null, text));
-      liste.append(e);
-    };
-    eintrag(grafik.waehrungBild(zeitalter()), "+" + zahl(menge) + " " + waehrung().name);
-    if (beute.xp > 0) eintrag(grafik.symbolBild("stern"), "+" + zahl(beute.xp) + " Erfahrung" + (beute.level > 0 ? " (+" + beute.level + " Level)" : ""));
-    if (beute.eier > 0) eintrag(grafik.symbolBild("ei"), "+" + beute.eier + (beute.eier === 1 ? " Ei" : " Eier"));
-    if (beute.fpunkte > 0) eintrag(grafik.symbolBild("stern"), "+" + beute.fpunkte + " Fähigkeitspunkte");
-    if (beute.mechTeile > 0) eintrag(mechBild || grafik.symbolBild("stern"), "+" + beute.mechTeile + (beute.mechTeile === 1 ? " Mech-Teil" : " Mech-Teile"));
-    if (beute.schluessel > 0) eintrag(grafik.symbolBild("schluessel"), "+" + beute.schluessel + " Schlüssel");
-    if (beute.reittiere > 0) eintrag(grafik.symbolBild("tiere"), "+" + beute.reittiere + (beute.reittiere === 1 ? " Reittier" : " Reittiere"));
-    if (beute.energie > 0) eintrag(grafik.symbolBild("blitz"), "+" + beute.energie + " Energie");
-    zeilen.push(liste);
-    if (beute.siege > 0) zeilen.push(el("div", "hinweis", "Etwa " + zahl(beute.siege) + " Gegner besiegt. Die Stufe bleibt, bis du wieder spielst."));
-    return { titel: "Willkommen zurück!", bild: grafik.symbolBild("uhr"), rund: true, zeilen, knoepfe: [{ text: "Weiter", zu: true, aktion: () => {} }] };
-  });
+  const liste = $("zurueck-beute");
+  liste.replaceChildren();
+  const zaehler = [];
+  const eintrag = (bild, wert, name) => {
+    if (!(wert > 0)) return;
+    const e = el("span", "zurueck-teil"), b = el("span", "wert-bild gross"), n = el("b");
+    if (bild) b.style.backgroundImage = bild;
+    else b.className = "bild-teil";
+    e.append(b, n, el("small", null, name));
+    liste.append(e);
+    zaehler.push([n, wert]);
+  };
+  eintrag(grafik.waehrungBild(zeitalter()), menge, waehrung().name);
+  eintrag(grafik.symbolBild("stern"), beute.xp, beute.level > 0 ? "Erfahrung, +" + beute.level + " Level" : "Erfahrung");
+  eintrag(null, beute.mechTeile, beute.mechTeile === 1 ? "Mech-Teil" : "Mech-Teile");
+  eintrag(grafik.symbolBild("ei"), beute.eier, beute.eier === 1 ? "Ei" : "Eier");
+  eintrag(G("tech-symbole/fpunkte"), beute.fpunkte, "Fähigkeitspunkte");
+  eintrag(grafik.symbolBild("schluessel"), beute.schluessel, "Schlüssel");
+  eintrag(grafik.symbolBild("tiere"), beute.reittiere, beute.reittiere === 1 ? "Reittier" : "Reittiere");
+  eintrag(grafik.symbolBild("blitz"), beute.energie, "Energie");
+  $("zurueck-zeit").textContent = dauer(gezaehlt).replace(/ \d+ Sek\.$/, "") + (wegSekunden > gezaehlt + 60 ? " (Höchstzeit)" : "");
+  $("zurueck").hidden = false;
+  const start = performance.now(), lang = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
+  const zeigen = (jetzt) => {
+    const a = lang ? Math.min(1, Math.max(0, (jetzt - start) / lang)) : 1;
+    for (const [n, wert] of zaehler) n.textContent = "+" + zahl(a < 1 ? Math.floor(wert * a) : wert);
+    if (a < 1) requestAnimationFrame(zeigen);
+  };
+  zeigen(start);
+}
+
+// ---------- Tägliche Login-Serie (js/login.js) ----------
+let loginGezeigt = 0; // Kalendertag, an dem das Fenster schon von selbst aufging
+function loginAnbieten(jetzt) {
+  const heute = tagNummer(jetzt);
+  if (testModus || raffer || speichernGesperrt || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
+  if (offeneGruppe || kampf.zustand().boss || document.querySelector(".fenster:not([hidden])")) return; // nichts unterbrechen
+  loginGezeigt = heute;
+  loginZeigen();
+}
+// Was ein Tag bringt. Was noch gesperrt ist oder nicht mehr ins Lager passt, wird Geld.
+function loginLohn(nr) {
+  const l = daten.einstellungen.login, t = l.tage[nr - 1];
+  const o = { geld: t.geld || 0, teile: t.teile || 0, schluessel: t.schluessel || 0, forschung: t.forschung || 0, btc: 0 };
+  if (o.schluessel && (!frei("dungeons") || dungeons.schluesselPlatz() < o.schluessel)) (o.schluessel = 0), (o.geld += l.ersatzGeld);
+  if (o.teile && bauteile.summe() >= 12 * BAUTEILE.length) (o.teile = 0), (o.geld += l.ersatzGeld);
+  if (t.btcStunden && frei("bitcoin")) o.btc = Math.min(Math.max(l.btcMin, farm.btcProStunde() * t.btcStunden), Math.max(0, daten.bitcoin.maxBtc - seite().btc.menge));
+  if (o.geld) o.geld = Math.max(l.geldMin, (proSekunde() + seite().kampf.rate) * o.geld * 60);
+  return o;
+}
+function loginZeilen(o) {
+  return [
+    o.geld && [grafik.waehrungBild(zeitalter()), zahl(o.geld), waehrung().name],
+    o.teile && [null, String(o.teile), o.teile === 1 ? "Mech-Teil" : "Mech-Teile"],
+    o.schluessel && [grafik.symbolBild("schluessel"), String(o.schluessel), "Schlüssel"],
+    o.forschung && [G("untere-leiste/tech"), String(o.forschung), o.forschung === 1 ? "Forschungspunkt" : "Forschungspunkte"],
+    o.btc && [G("untere-leiste/geld"), btc(o.btc), "Bitcoin"],
+  ].filter(Boolean);
+}
+function loginZeigen() {
+  const st = stand.gemeinsam.login, nr = loginTag(st, tagNummer(Date.now()));
+  const heute = nr || st.serie, fertig = nr ? nr - 1 : st.serie;
+  $("login-text").textContent = nr === 1 && st.tag ? "Die Serie beginnt neu bei Tag 1." : "Jeden Tag eine Belohnung. Verpasst du einen Tag, beginnt die Serie neu.";
+  $("login-tage").replaceChildren(
+    ...daten.einstellungen.login.tage.map((_, i) => {
+      const k = el("div", "login-tag" + (i < fertig ? " da" : "") + (nr && i + 1 === heute ? " heute" : ""));
+      k.append(el("span", null, "Tag " + (i + 1)));
+      const reihe = el("div", "login-lohn");
+      for (const [bild, menge, name] of loginZeilen(loginLohn(i + 1))) {
+        const e = el("span"), b = el("i", bild ? "" : "bild-teil");
+        if (bild) b.style.backgroundImage = bild;
+        e.title = name;
+        e.setAttribute("aria-label", menge + " " + name);
+        e.append(b, el("b", null, menge));
+        reihe.append(e);
+      }
+      k.append(reihe);
+      return k;
+    }),
+  );
+  $("login-holen").textContent = nr ? "Tag " + nr + " abholen" : "Morgen gibt es mehr";
+  $("login-holen").classList.toggle("still", !nr);
+  $("login").hidden = false;
+}
+function loginHolen() {
+  const st = stand.gemeinsam.login, heute = tagNummer(Date.now()), nr = loginTag(st, heute);
+  $("login").hidden = true;
+  if (!nr) return;
+  const o = loginLohn(nr);
+  Object.assign(st, { tag: heute, serie: nr });
+  const zeilen = loginZeilen(o);
+  gutschreiben(o.geld);
+  mechTeile(o.teile);
+  if (o.schluessel) dungeons.schluesselGeben(o.schluessel);
+  forschung.geben(o.forschung);
+  seite().btc.menge += o.btc;
+  sichern();
+  leisteZeichnen();
+  anzeigeAktualisieren();
+  kurzMeldung(zeilen.map(([, menge, name]) => "+" + menge + " " + name).join(", "));
+}
+
+// Rückfrage im Spiel-Look statt des Browser-Fensters.
+function rueckfrage(titel, text, knopf, aktion) {
+  infoZeigen(() => ({ titel, zeilen: [text], knoepfe: [{ text: knopf, rot: true, zu: true, aktion }, { text: "Abbrechen", still: true, zu: true, aktion: () => {} }] }));
 }
 
 function hinweis(titel, text, menge) {
@@ -1731,6 +1795,7 @@ async function exportText() {
     await navigator.clipboard.writeText(text);
     kurzMeldung("Spielstand kopiert.");
   } catch {
+    $("import-klappe").open = true;
     kurzMeldung("Text steht im Feld unten, bitte dort kopieren.");
   }
 }
@@ -1741,7 +1806,9 @@ function importieren(text) {
     kurzMeldung(ergebnis.fehler);
     return;
   }
-  if (!confirm("Den jetzigen Spielstand durch den importierten ersetzen?")) return;
+  rueckfrage("Spielstand laden?", "Der jetzige Spielstand wird durch den geladenen ersetzt. Vorher entsteht eine Sicherung.", "Laden", () => importUebernehmen(ergebnis));
+}
+function importUebernehmen(ergebnis) {
   speicher.sichern(stand); // alter Stand bleibt als Sicherung im Browser
   stand = ergebnis.stand;
   speichernGesperrt = false;
@@ -1856,8 +1923,8 @@ function umbauHinweis() {
   }));
 }
 
+const neuFragen = () => rueckfrage("Alles löschen?", "Dein Fortschritt wird gelöscht und das Spiel beginnt neu. Vorher entsteht eine Sicherung. Du bekommst sie mit „Sicherung holen“ zurück.", "Ja, alles löschen", neuAnfangen);
 function neuAnfangen() {
-  if (!confirm("Wirklich neu anfangen? Der jetzige Spielstand wird ersetzt.")) return;
   speicher.sichern(stand);
   stand = speicher.neuerStand(daten.einstellungen.startZeitalter);
   speichernGesperrt = false;
@@ -2406,9 +2473,6 @@ function knoepfeVerbinden() {
   $("chip-held").addEventListener("click", heldInfo);
   // Zahnrad oben rechts: Menü (Harry 1.12.2026, UI-Redesign)
   $("menue-knopf").addEventListener("click", () => (offeneGruppe === "menue" ? seiteSchliessen() : seiteOeffnen("menue")));
-  farbenLaden();
-  document.querySelectorAll(".farb-wahl [data-palette]").forEach((b) => b.addEventListener("click", () => farbeSetzen(b.dataset.palette, null)));
-  document.querySelectorAll(".farb-wahl [data-modus]").forEach((b) => b.addEventListener("click", () => farbeSetzen(null, b.dataset.modus)));
   $("chip-geld").addEventListener("click", geldInfo);
   $("chip-zeit").addEventListener("click", zeitalterInfo);
   $("info-zu").addEventListener("click", infoZu);
@@ -2480,7 +2544,11 @@ function knoepfeVerbinden() {
     if (datei) importieren(await datei.text());
     e.target.value = "";
   });
-  $("neu-anfangen").addEventListener("click", neuAnfangen);
+  $("neu-anfangen").addEventListener("click", neuFragen);
+  $("login-knopf").addEventListener("click", loginZeigen);
+  $("login-holen").addEventListener("click", loginHolen);
+  $("zurueck-knopf").addEventListener("click", () => ($("zurueck").hidden = true));
+  $("version").textContent = new URL(import.meta.url).searchParams.get("v");
   $("test-schalter").addEventListener("click", () => testSchalten(!testModus));
   for (const b of document.querySelectorAll("[data-raffer]")) b.addEventListener("click", () => rafferSetzen(+b.dataset.raffer));
   $("raffer-start").addEventListener("click", () => echtTestStarten(false));

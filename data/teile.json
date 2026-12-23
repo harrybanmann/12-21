@@ -7,7 +7,7 @@
     { "id": "zm-spule", "name": "Spule", "wirkung": "produktion", "text": "Produktion" },
     { "id": "zm-linse", "name": "Linse", "wirkung": "techpunkte", "text": "Forschungspunkte", "kurz": "Forschung" },
     { "id": "zm-kompass", "name": "Kompass", "wirkung": "tickets", "text": "Dungeon-Schlüssel", "kurz": "Schlüssel" },
-    { "id": "zm-sanduhr", "name": "Sanduhr", "wirkung": "offlineBeute", "text": "Offline-Beute" },
+    { "id": "zm-sanduhr", "aus": true, "name": "Sanduhr", "wirkung": "offlineBeute", "text": "Offline-Beute" },
     { "id": "zm-kristall", "name": "Kristall", "wirkung": "fpunkte", "text": "Fähigkeitspunkte", "kurz": "Fähigkeiten" },
     { "id": "zm-kondensator", "aus": true, "name": "Kondensator", "wirkung": "eier", "text": "Eier" },
     { "id": "zm-antenne", "aus": true, "name": "Antenne", "wirkung": "setStaerke", "text": "Set-Stärke" },

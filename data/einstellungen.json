@@ -3,10 +3,24 @@
   "spielName": "12:21",
   "startZeitalter": "steinzeit",
   "offline": {
-    "maxStunden": 8,
-    "anteil": 0.5,
+    "_hinweis": "TASK-199 (Harry 23.12.2026): Offline bringt 100 % wie aktives Spielen, Start 12 Stunden, höchstens 24.",
+    "maxStunden": 12,
+    "anteil": 1,
     "abSekunden": 10,
     "meldungAbSekunden": 60
+  },
+  "login": {
+    "_hinweis": "Login-Serie (Q77), 12 Tage im Kreis. geld = Minuten des jetzigen Einkommens (mindestens geldMin), teile = Mech-Teile, schluessel = Dungeon-Schlüssel, forschung = Forschungspunkte, btcStunden = Stunden Mining (mindestens btcMin). Die Mengen sind Vorschläge des Bau-Chats.",
+    "geldMin": 75,
+    "btcMin": 0.001,
+    "ersatzGeld": 90,
+    "tage": [
+      { "geld": 30 }, { "geld": 45 }, { "geld": 60 },
+      { "teile": 1 }, { "teile": 1 }, { "teile": 2 },
+      { "schluessel": 1 }, { "schluessel": 2 }, { "schluessel": 3 },
+      { "forschung": 1 }, { "forschung": 1 },
+      { "geld": 240, "teile": 2, "btcStunden": 12 }
+    ]
   },
   "speichern": {
     "alleSekunden": 10

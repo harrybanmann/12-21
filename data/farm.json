@@ -77,7 +77,7 @@
     }
   },
   "farm": {
-    "offlineStunden": 8,
+    "offlineStunden": 12,
     "btcJeHashProStunde": 3e-07,
     "rechner": [
       {

@@ -239,3 +239,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .kampf #ziele-knopf{pointer-events:auto;width:100%}.sk{overflow:hidden}.sk::after{display:none}.sk .bild{width:32px;height:32px;background:center/contain no-repeat}
 .kampf #spiel{top:-42px}.kampf #skills{bottom:106px}
 .kampf #boss-knopf{left:86px;right:64px}#zielrechts.neu::after{content:"";display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:var(--ro)}
+/* Tech-Seite: Der Baum nimmt den freien Platz, die Karte mit „Forschen“ bleibt immer ganz sichtbar. Wird es eng, rollt nur der Baum. */
+.uhtml.einzeln>#tech-seite{display:flex!important;flex-direction:column;height:var(--platz,600px);padding-bottom:6px;box-sizing:border-box}
+#tkopf,#treiter,#tkarte{flex:none}
+#tfeld{flex:1;min-height:0;overflow-y:auto;margin-bottom:6px}
+#tbaum{height:100%;min-height:430px}#tlinien{height:100%}#tlinien path{vector-effect:non-scaling-stroke}

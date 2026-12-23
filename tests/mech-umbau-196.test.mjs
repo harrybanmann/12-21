@@ -80,7 +80,7 @@ const alt = () => {
 }
 {
   const g = { teile: { anzahl: { "zm-antenne": [5, ...Array(11).fill(0)] } } }, t = teileSystem({ daten: () => json("teile"), stand: () => ({ gemeinsam: g }) });
-  assert.equal(t.alle().filter((x) => x.gruppe === "zeit").length, 10);
+  assert.equal(t.alle().filter((x) => x.gruppe === "zeit").length, 9);
   assert.equal(t.bonus("setStaerke"), 0);
   assert.equal(t.mergbar(), false);
   assert.equal(g.teile.anzahl["zm-antenne"][0], 5); // Besitz bleibt

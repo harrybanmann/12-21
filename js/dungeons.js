@@ -29,6 +29,7 @@ export function dungeonSystem(api) {
   return {
     stufe,
     schluessel: () => s().schluessel,
+    schluesselPlatz: () => Math.max(0, d().schluesselMax + (api.schluesselPlus ? api.schluesselPlus() : 0) - s().schluessel),
     schluesselGeben(n) {
       s().schluessel = Math.min(d().schluesselMax + (api.schluesselPlus ? api.schluesselPlus() : 0), s().schluessel + n);
     },

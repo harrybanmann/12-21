@@ -156,7 +156,7 @@
           "text": "+0,5 Std. Offline-Zeit"
         },
         {
-          "id": "p-offlinebeute",
+          "id": "p-offlinebeute", "aus": true,
           "name": "Fleißige Helfer",
           "wirkung": "offlineBeute",
           "wert": 0.02,

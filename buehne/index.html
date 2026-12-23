@@ -146,7 +146,7 @@ const MECH={
  alt:{MU:{lo:[412,276],up:[457,252]},PORT:{lo:[335,262],up:[375,258]},GUN:{up:[392,243],lo:[332,266]},LAS:[222,208],OPEN:[158,142],FACE:[301,71,55,76]}};
 const KEYS=[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'evo'+n).concat('alt');
 function ladeEvo(e){if(IM[e+'-b0'])return;const n=+e.slice(3);for(const k of 'bfih'){const i=new Image();i.src='s/m'+n+'-'+k+'.webp';MX[k+n]=i}
- for(const k of ['b0','open','lid','gun-up','gun-lo','gun-bk',...(n>9?['lidtop']:[]),...(n===12?[0,1,2,3,4,5,6].map(i=>'sp'+i):[])]){const i=new Image();i.src='s/'+e+'/'+k+'.webp';IM[e+'-'+k]=i}}
+ for(const k of ['b0','open','lid','gun-up','gun-lo','gun-bk',...(n>9?['lidtop']:[]),...(n===12?[0,1,2,3,4,5,6].map(i=>'sp'+i):[])]){const i=new Image();i.onload=()=>farbe1(e,k);i.src='s/'+e+'/'+k+'.webp';IM[e+'-'+k]=i}}
 const BKX={"evo4":165.1,"evo5":165.8,"evo6":164.6,"evo7":164.6,"evo8":156.9,"evo9":164.6,evo10:142.2,evo11:147.2,evo12:147.2,};let EVO='evo1',FACE,lidA=0,HINGE;
 function mass(){const m=PL>=PMID-.5;MK=.74*Math.pow(1.05,EVO?+EVO.slice(3)-6:0);S=560/482*MK;PMID=CW/2-241*S;PT=GYb-426*S;PL=m?PMID:Math.min(PL,PMID)}
 function setMech(e){todEnde();EVO=e==='alt'?0:e;mass();
@@ -519,7 +519,7 @@ const KI={},KX=78,KY=374,KN=12,KH=108;
 // Antennen: Spitze x,y und Fusspunkt x,y am Kopf (Evo 10 bis 12 haben starre Hoerner)
 const A1=[184.5,88,205,111],AT={evo1:[A1],evo2:[[197,68,217,102],[298,65,310,96]],evo3:[[197,69,217,102],[298,68,310,97]],evo4:[A1,[202,70,219,100]],evo5:[A1,[202.5,71,220,101]],evo6:[A1,[194,76,215,102]],evo7:[A1,[198,83,212,102]],evo8:[A1,[203,78,216,103]],evo9:[A1]};
 function stab(g,q,f){const[x,y,X,Y]=q,l=Math.hypot(X-x,Y-y),a=(x-X)/l,b=(y-Y)/l;g.beginPath();[[X-b*3.6,Y+a*3.6],[x+a*3-b*3.6,y+b*3+a*3.6],[x+a*3+b*3.6,y+b*3-a*3.6],[X+b*3.6,Y-a*3.6]].forEach((p,i)=>g[i?'lineTo':'moveTo'](f(p[0],0),f(p[1],1)));g.closePath()}
-function kBild(){let i=KI[EVO];if(!i){i=KI[EVO]=new Image();i.src='s/'+EVO+'/kette.webp'}return ok(i)?i:0}
+function kBild(){let i=KI[EVO];if(!i){const e=EVO;i=KI[e]=new Image();i.onload=()=>farbe1(e,'kette');i.src='s/'+EVO+'/kette.webp'}return ok(i)?i:0}
 // Koerper ohne Kette und ohne Antennenspitzen; beides wird bewegt darueber gezeichnet
 function koerperOhne(im){const k=kBild();if(!k)return 0;if(KB.e!==EVO)KB={e:EVO};if(KB[im.src])return KB[im.src];
  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
@@ -926,6 +926,16 @@ function loop(now){const dt=Math.min(3,(now-last)/70);last=now;if(!window.NURMEN
 requestAnimationFrame(loop);
 function setDrive(v){drive=v&&!TOD}
 window.setBoden=y=>{const d=y-GYb;if(!d)return;PT+=d;GYb+=d;GY+=d;for(const c of CS){c.y+=d;c.gy+=d}for(const L of [SC,DB,DU,PF,LB,IE,DL,BM,RN,EX,GL,WS,BU,RK,SP,HI,HK,GKN])L.length=0};
+// ---- Mech-Farbe (TASK-108): Die Grundbilder sind grau und werden einmal umgefärbt. Panzer = Körper und Kette, Akzent = Waffen und Visier.
+// Umrisse bleiben dunkel. Ein gefärbtes Bild ist ein Canvas, das sich für ok() wie ein geladenes Bild verhält.
+const ROH={};let FARBE=null,FNR=0;
+function gefaerbt(im,e,k){const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);
+ const B=g.getImageData(0,0,w,h),d=B.data,hell=+e.slice(3)<10?158:107,A=FARBE[1],P=k.startsWith('gun')?A:FARBE[0],F=k==='b0'||k==='open'?MECH[e].FACE.map(v=>v*2):0;
+ for(let i=0,n=0;i<d.length;i+=4,n++){if(!d[i+3])continue;const l=.3*d[i]+.59*d[i+1]+.11*d[i+2],x=n%w,y=(n-x)/w;
+  if(F&&x>=F[0]&&x<F[0]+F[2]&&y>=F[1]&&y<F[1]+F[3]&&d[i+2]>d[i]+4){const q=Math.min(1,l*2.2/255+.12);for(let j=0;j<3;j++)d[i+j]=A[j]*q;continue}
+  const m=Math.max(0,Math.min(1,(l-25)/31))*.9,L=Math.min(1.6,l/hell);if(m)for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-m)+m*(L<1?P[j]*L:P[j]+(255-P[j])*(L-1)*.9)}
+ g.putImageData(B,0,0);return Object.assign(c,{complete:true,naturalWidth:w,naturalHeight:h,src:e+k+FNR})}
+function farbe1(e,k){const n=e+'-'+k,o=k==='kette'?KI:IM,s=k==='kette'?e:n;ROH[n]=ROH[n]||[e,k,o[s]];o[s]=FARBE?gefaerbt(ROH[n][2],e,k):ROH[n][2];KB={};KTn=''}
 // ---- Anschluss ans Spiel: js/kampf.js rechnet den Kampf, diese Bühne zeichnet ihn nur.
 // Leben kommt immer vom Spiel, Treffer der Bühne ziehen nichts ab (Setter ohne Wirkung).
 const GF=new Map();let SK_='',NEUE=null;
@@ -941,6 +951,8 @@ function kommt(g,za){
 // Wer beschossen wird, muss zu sehen sein (Harry 23.12.2026: „Gegner sind unsichtbar“)
 const sicht=f=>f.boss?1e9:CW-170-f.pl*90;
 window.BUEHNE={
+ // p = Panzer, a = Akzent, je [r,g,b]; ohne p die Farben aus den Bildern
+ farbe(p,a){FARBE=p?[p,a]:null;FNR++;for(const n in ROH)farbe1(ROH[n][0],ROH[n][1])},
  // o: za, evo, heil (1-5), zeit (0-4), turm, boss, gegner, leben (0-1), tempo, laden, faehrt
  stand(o){
   LV=2*o.evo;ZG=o.ziel;

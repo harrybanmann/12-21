@@ -1,12 +1,14 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=150";
-import { reiseExp } from "./perma.js?v=150";
-import { loginPruefen } from "./login.js?v=150";
-import { raketenPruefen } from "./faehigkeiten.js?v=150";
-import { statistikPruefen } from "./statistik.js?v=150";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=150";
-import { taeglichPruefen } from "./taeglich.js?v=150";
-import { drohnePruefen } from "./drohne.js?v=150";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=150";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=151";
+import { reiseExp } from "./perma.js?v=151";
+import { loginPruefen } from "./login.js?v=151";
+import { erfolgePruefen } from "./erfolge.js?v=151";
+import { farbePruefen } from "./farben.js?v=151";
+import { raketenPruefen } from "./faehigkeiten.js?v=151";
+import { statistikPruefen } from "./statistik.js?v=151";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=151";
+import { taeglichPruefen } from "./taeglich.js?v=151";
+import { drohnePruefen } from "./drohne.js?v=151";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=151";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -57,6 +59,7 @@ export function neuerStand(startZeitalter) {
     gemeinsam: {
       einstellungen: {},
       figur: { name: "", gesicht: 0, aussehen: {} },
+      erfolge: {},
       tech: { punkte: 0, stufen: {}, laeuft: {} },
       forschung: neueForschung(),
       mech: neuerMech(),
@@ -224,11 +227,13 @@ export function pruefen(stand) {
   stand.gemeinsam.syndikat = { ...neuerStand("").gemeinsam.syndikat, ...stand.gemeinsam.syndikat };
   stand.gemeinsam.statistik = statistikPruefen(stand.gemeinsam.statistik, stand);
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) if (seite) delete seite.tech;
+  stand.gemeinsam.erfolge = erfolgePruefen(stand.gemeinsam.erfolge);
   if (!Number.isFinite(stand.zuletztGespeichert)) stand.zuletztGespeichert = Date.now();
   const fig = stand.gemeinsam.figur || {};
   const au = fig.aussehen || {};
   stand.gemeinsam.figur = {
     name: typeof fig.name === "string" ? fig.name : "",
+    farbe: farbePruefen(fig.farbe),
     // Harry 29.11.2026: Gesicht wählbar, Start mit dem ersten Gesicht (-1 = kein Gesicht)
     gesicht: Number.isInteger(fig.gesicht) && fig.gesicht >= -1 && fig.gesicht <= 5 ? fig.gesicht : 0,
     aussehen: {

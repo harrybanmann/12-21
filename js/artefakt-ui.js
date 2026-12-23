@@ -1,9 +1,10 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=150";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=150";
-import { DROHNEN } from "./drohne.js?v=150";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=150";
+import { FARBEN } from "./farben.js?v=151";
+import { KNOTEN } from "./forschung.js?v=151";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=151";
+import { DROHNEN } from "./drohne.js?v=151";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=151";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -11,7 +12,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=150"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=151"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -401,7 +402,7 @@ export function mechSeite(fenster, api) {
     fenster,
     '<section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span></div>' +
       '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas></div>' +
-      '<div id="tabs" role="tablist">' + ["Bauteile", "Munition", "Drohne", "Werte"].map((n) => `<button class="tab" role="tab" type="button">${n}</button>`).join("") + "</div>" +
+      '<div id="tabs" role="tablist">' + ["Bauteile", "Munition", "Drohne", "Farbe", "Werte"].map((n) => `<button class="tab" role="tab" type="button">${n}</button>`).join("") + "</div>" +
       '<div class="seite" id="bauteile"><div id="raster">' + BAUTEILE.map((b, i) => `<button class="pl" type="button"><i style="background-position:${-38 * i}px 0"></i><span>${b[0]}</span><em></em><small>${b[1]}</small><b></b></button>`).join("") + "</div>" +
       '<div id="karte"><div><span class="h" id="kname"></span><br><span class="mu" id="kinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="bauen" type="button">Ausbauen<small id="kosten"></small></button></div>' +
       '<div id="evo"><b class="go" id="evotext"></b><div class="bal"><i id="evobalken"></i></div><span id="evozahl"></span></div></div>' +
@@ -409,10 +410,12 @@ export function mechSeite(fenster, api) {
       '<div id="mkarte"><div><span class="h" id="mname"></span><br><span class="mu" id="minfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="mbauen" type="button">Ausbauen<small id="mkosten"></small></button></div></div>' +
       '<div class="seite" id="drohne"><div id="drohnen">' + Array.from({ length: DROHNEN }, (_, i) => `<div class="mu12 dr"><span class="kug" style="background-image:url(bilder/sammler/${i + 1}.webp)"></span><b>${api.qualitaet(i)}</b><span></span></div>`).join("") + "</div>" +
       '<div id="dkarte"><div><span class="h" id="dname"></span><br><span class="mu" id="dinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="dbauen" type="button">Ausbauen<small id="dkosten"></small></button></div></div>' +
+      '<div class="seite" id="farbe"><div id="farben">' + [["Original", "#74747f", "#3a6f86"], ...FARBEN].map(([n, p, a]) => `<button class="mu12 fa" type="button" style="--p:${p};--a:${a}"><i></i><b>${n}</b></button>`).join("") + "</div>" +
+      '<div id="fkarte"><span class="h">Eigene Farbe</span><label>Panzer <input type="color" id="fpanzer"></label><label>Waffen, Visier <input type="color" id="fakzent"></label></div></div>' +
       '<div class="seite" id="werte"><dl></dl></div></section>',
   );
   const alle = (w) => [...q(".uhtml").querySelectorAll(w)];
-  const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr");
+  const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), farben = alle(".fa");
   let tab = 0, wahl = 0, menge = 0, malt = false, mWahl = bt.muniOffen() - 1, mMenge = 1, dMenge = 1;
   // ×1 und ×12 bauen das gewählte Teil, MAX alle Teile (billige zuerst)
   const auftrag = () => (menge === 2 ? [null, 12] : [wahl, [1, 12][menge]]);
@@ -478,7 +481,12 @@ export function mechSeite(fenster, api) {
     txt(q("#dkosten"), kann ? zahl(dr.preis(dMenge)) : dr.fertig() ? "Fertig" : "Kein Bauplan");
     q("#dbauen").classList.toggle("arm", !kann || api.guthaben() < dr.preis(1));
     dMengen.forEach((b, i) => b.setAttribute("aria-pressed", dMenge === [1, 12][i]));
-    if (tab !== 3) return;
+    const fa = api.mechFarbe(), fw = fa ? FARBEN.findIndex((f) => f[1] === fa[0] && f[2] === fa[1]) + 1 || -1 : 0;
+    farben.forEach((b, i) => (b.classList.toggle("wahl", i === fw), b.setAttribute("aria-pressed", i === fw)));
+    q("#fkarte").classList.toggle("wahl", fw < 0);
+    // Nicht überschreiben, während die Farbauswahl offen ist
+    [q("#fpanzer"), q("#fakzent")].forEach((f, i) => f === f.getRootNode().activeElement || (f.value = (fa || FARBEN[0].slice(1))[i]));
+    if (tab !== 4) return;
     const zeilen = [...api.kernwerte(), ["Munition", bt.munition().name + " Lv " + bt.muniLevel(offen - 1) + ": " + bt.munition().text]];
     const html = zeilen.map((z) => `<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join("");
     if (q("#werte dl").dataset.t !== html) q("#werte dl").innerHTML = q("#werte dl").dataset.t = html;
@@ -495,6 +503,8 @@ export function mechSeite(fenster, api) {
   munis.forEach((b, i) => b.addEventListener("click", () => ((mWahl = i), zeichnen())));
   mMengen.forEach((b, i) => b.addEventListener("click", () => ((mMenge = [1, 12][i]), zeichnen())));
   dMengen.forEach((b, i) => b.addEventListener("click", () => ((dMenge = [1, 12][i]), zeichnen())));
+  farben.forEach((b, i) => b.addEventListener("click", () => (api.mechFarbeSetzen(i ? FARBEN[i - 1].slice(1) : null), blitzen(q("#mechbild")), zeichnen())));
+  for (const f of [q("#fpanzer"), q("#fakzent")]) f.addEventListener("change", () => (api.mechFarbeSetzen([q("#fpanzer").value, q("#fakzent").value]), f.blur(), zeichnen()));
   q("#dbauen").addEventListener("click", () => {
     if (dr.fertig()) return api.meldung("Schon auf höchster Stufe");
     if (!dr.kaufbar(1)) return api.meldung("Der Bauplan der nächsten Drohne kommt vom Boss von Zeitalter " + (dr.nr() + 1));
@@ -543,7 +553,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=150"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=151"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

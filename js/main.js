@@ -1692,7 +1692,7 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
     if (beute.xp > 0) eintrag(grafik.symbolBild("stern"), "+" + zahl(beute.xp) + " Erfahrung" + (beute.level > 0 ? " (+" + beute.level + " Level)" : ""));
     if (beute.eier > 0) eintrag(grafik.symbolBild("ei"), "+" + beute.eier + (beute.eier === 1 ? " Ei" : " Eier"));
     if (beute.fpunkte > 0) eintrag(grafik.symbolBild("stern"), "+" + beute.fpunkte + " Fähigkeitspunkte");
-    if (beute.mechTeile > 0) eintrag(mechBild || "", "+" + beute.mechTeile + (beute.mechTeile === 1 ? " Mech-Teil" : " Mech-Teile"));
+    if (beute.mechTeile > 0) eintrag(mechBild || grafik.symbolBild("stern"), "+" + beute.mechTeile + (beute.mechTeile === 1 ? " Mech-Teil" : " Mech-Teile"));
     if (beute.schluessel > 0) eintrag(grafik.symbolBild("schluessel"), "+" + beute.schluessel + " Schlüssel");
     if (beute.reittiere > 0) eintrag(grafik.symbolBild("tiere"), "+" + beute.reittiere + (beute.reittiere === 1 ? " Reittier" : " Reittiere"));
     if (beute.energie > 0) eintrag(grafik.symbolBild("blitz"), "+" + beute.energie + " Energie");
@@ -1830,11 +1830,13 @@ function mechUmbauHinweis(gesichert) {
     zeilen: [
       "Ausrüstung, Lager, Sets und Händler gibt es nicht mehr. Haustiere machen Pause, sie bleiben gespeichert.",
       "Als Ausgleich ist jedes Bauteil deines Mechs 1 Level gestiegen. Mech-Teile fallen ab jetzt von Gegnern, Bossen und in Dungeons. Jedes Teil hebt ein Bauteil gratis um 1 Level.",
-      gesichert ? "Dein alter Spielstand ist unverändert im Browser gesichert." : "Der Browser-Speicher ist voll, darum konnte dein alter Stand nicht gesichert werden. Es wird nichts gespeichert, bis du ihn als Datei gespeichert und die Seite neu geladen hast.",
+      gesichert ? "Dein alter Spielstand ist unverändert im Browser gesichert." : "Der Browser-Speicher ist voll, darum konnte dein alter Stand nicht gesichert werden. Speichere ihn jetzt als Datei. Solange du unten nicht zustimmst, wird nichts gespeichert.",
     ],
     knoepfe: [
       { text: "Alten Stand als Datei speichern", aktion: () => altStandHerunterladen(130) },
-      { text: "Weiter", zu: true, aktion: () => {} },
+      gesichert
+        ? { text: "Weiter", zu: true, aktion: () => {} }
+        : { text: "Ohne Sicherung weiterspielen", zu: true, aktion: () => ((speichernGesperrt = false), sichern()) },
     ],
   }));
 }
@@ -1961,7 +1963,7 @@ function neustartInfo() {
       bild: grafik.symbolBild("krone"),
       zeilen: [
         marken([["+" + p + " Perma-Punkte"], ["Zeitalter " + nr], ["Stufe " + st]]),
-        "Neu beginnt auf dieser Seite: Zeitalter, Level, Geld, Schulden, Upgrades, Stufe, Fähigkeiten und Aktien. Deine Aktien sind dann weg: Verkaufe sie vorher, wenn du das Geld noch nutzen willst.",
+        "Neu beginnt auf dieser Seite: Zeitalter, Level, Geld, Schulden, Upgrades, Stufe, Fähigkeiten und Aktien. Deine Aktien sind dann weg: Verkaufe sie vorher und steck das Geld in Mech, Firma oder Mining, denn die bleiben.",
         "Es bleibt: dein Mech, die Teile für Zeitmaschine und Mining, deine Firma, das ganze Mining mit Ausbau, Bitcoin, der Rekord im Endlos-Turm, der Sieg über den Endboss, Dungeons, Tech-Baum, Perma-Baum und Energie. Nach der ersten Zeitreise öffnen sich die Dungeons.",
         "Perma-Punkte gibt es nur durch einen Neustart: 10 je Zeitalter ab dem zweiten, dazu 1 je 5 Stufen. Ausgeben unter Zeitreise → Perma-Baum.",
       ],

@@ -1,30 +1,30 @@
-import { zahl, btc, dauer } from "./format.js?v=151";
-import * as speicher from "./speicher.js?v=151";
-import { kampfSystem } from "./kampf.js?v=151";
-import { tierSystem } from "./tiere.js?v=151";
-import { dungeonSystem } from "./dungeons.js?v=151";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=151";
-import { loginTag } from "./login.js?v=151";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=151";
-import { techSystem } from "./tech.js?v=151";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=151";
-import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=151";
-import { drohnenSystem } from "./drohne.js?v=151";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=151";
-import { tonSystem, tonWerte } from "./ton.js?v=151";
-import { erfolgeSystem } from "./erfolge.js?v=151";
-import { rgb } from "./farben.js?v=151";
-import { mechLevel } from "./statistik.js?v=151";
-import { bauplanSystem } from "./bauplaene.js?v=151";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=151";
-import { teileSystem } from "./teile.js?v=151";
-import * as grafik from "./grafik.js?v=151";
-import { haushaltSystem } from "./haushalt.js?v=151";
-import { farmSystem } from "./farm.js?v=151";
-import { reittierSystem } from "./reittiere.js?v=151";
-import { permaSystem } from "./perma.js?v=151";
-import { G } from "./gemini.js?v=151";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=151";
+import { zahl, btc, dauer } from "./format.js?v=152";
+import * as speicher from "./speicher.js?v=152";
+import { kampfSystem } from "./kampf.js?v=152";
+import { tierSystem } from "./tiere.js?v=152";
+import { dungeonSystem } from "./dungeons.js?v=152";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=152";
+import { loginTag } from "./login.js?v=152";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=152";
+import { techSystem } from "./tech.js?v=152";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=152";
+import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=152";
+import { drohnenSystem } from "./drohne.js?v=152";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=152";
+import { tonSystem, tonWerte } from "./ton.js?v=152";
+import { erfolgeSystem } from "./erfolge.js?v=152";
+import { rgb } from "./farben.js?v=152";
+import { mechLevel } from "./statistik.js?v=152";
+import { bauplanSystem } from "./bauplaene.js?v=152";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=152";
+import { teileSystem } from "./teile.js?v=152";
+import * as grafik from "./grafik.js?v=152";
+import { haushaltSystem } from "./haushalt.js?v=152";
+import { farmSystem } from "./farm.js?v=152";
+import { reittierSystem } from "./reittiere.js?v=152";
+import { permaSystem } from "./perma.js?v=152";
+import { G } from "./gemini.js?v=152";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=152";
 
 const $ = (id) => document.getElementById(id);
 
@@ -3331,6 +3331,11 @@ async function start() {
     boss: bossTippen,
     tempo: spielTempo,
     tempoWechseln,
+    levelWeiter: () => {
+      seite().kampf.halten = false;
+      sichern();
+      anzeigeAktualisieren();
+    },
     ...seitenApi,
     zeitalterNummer: () => zeitalter().nummer,
     ziele: aufgabenZeigen,

@@ -626,6 +626,7 @@ export function kampfSystem(api) {
         elite: !bossKampf && elite(k().stufe) > 0,
         bossWartet: !bossKampf && !kosmos && !!k().bossWartet && k().stufe >= w().maxStufe,
         stufe: k().stufe,
+        haelt: !bossKampf && !kosmos && !!k().halten, // „Hier bleiben“ ist an
         gesamt: gegner.length,
         lebend: lebende().length,
         heldX,

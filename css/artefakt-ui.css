@@ -315,3 +315,5 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #fkarte.wahl{border-image-source:url(../bilder/ui/rahmen/karteg.webp)}#fkarte label{display:flex;align-items:center;gap:5px}#fkarte input{width:44px;height:36px;padding:0;border:0;background:none}
 #tabs .tab{letter-spacing:0;font-size:12px}
 .mu12.fa:first-child{grid-column:1/-1;height:40px;flex-direction:row;justify-content:center;align-items:center;gap:8px;padding:0}.mu12.fa:first-child i{margin:0;height:20px}
+/* Hinweis, dass „Hier bleiben“ an ist */
+.kampf #weiter{position:absolute;left:50%;top:75px;transform:translateX(-50%);min-height:44px;padding:3px 16px;background:linear-gradient(#e6b957,#cb953d);color:#1a1206;border:1px solid #6b4a14;border-radius:9px;box-shadow:var(--kante);font-size:12px;line-height:16px;white-space:nowrap}.kampf #weiter b{font-size:15px}.kampf #weiter[hidden]{display:none}

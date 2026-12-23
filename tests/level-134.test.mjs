@@ -44,4 +44,16 @@ for (const [von, nach] of [[47, 40], [40, 30], [10, 1], [9, 1]]) {
   assert.equal(seite.kampf.stufe, 99);
   assert.equal(k.zustand().bossWartet, true);
 }
+{
+  // „Hier bleiben“ hält das Level und zeigt es an; ausgeschaltet geht es weiter.
+  const { k, seite } = kampf(1, 1e20);
+  seite.kampf.halten = true;
+  for (let i = 0; i < 300; i++) k.schritt(0.1);
+  assert.equal(seite.kampf.stufe, 1);
+  assert.equal(k.zustand().haelt, true);
+  seite.kampf.halten = false;
+  for (let i = 0; i < 300; i++) k.schritt(0.1);
+  assert.ok(seite.kampf.stufe > 1);
+  assert.equal(k.zustand().haelt, false);
+}
 console.log("ok");

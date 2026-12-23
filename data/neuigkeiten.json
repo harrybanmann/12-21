@@ -1,4 +1,5 @@
 [
+  { "version": 152, "punkte": ["Ist „Hier bleiben“ an, siehst du das jetzt im Kampf und kannst es dort mit einem Tipp ausschalten"] },
   { "version": 151, "punkte": ["144 Erfolge: Jede Stufe bringt für immer 1 % mehr Geld, Schaden oder Bitcoin", "Neuer Reiter Farbe auf der Mech-Seite: 12 fertige Farben oder zwei eigene"] },
   { "version": 150, "punkte": ["Neuer Reiter Drohne auf der Mech-Seite: 12 Drohnen mit je 12 Leveln, sie bringen mehr Geld und mehr Baupläne", "Alte Munition wirkt mit 30 % weiter, neue Munition kommt mit Bauplan", "Zeitmaschine und Mining-Zubehör: kein Mergen mehr, Baupläne schalten frei und Geld levelt", "Preise neu eingestellt"] },
   { "version": 149, "punkte": ["Baupläne bleiben länger am Boden liegen und leuchten mit einem Lichtstrahl nach oben", "Die Sammel-Drohne fliegt viel langsamer"] },

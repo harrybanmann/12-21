@@ -1,10 +1,10 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=151";
-import { KNOTEN } from "./forschung.js?v=151";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=151";
-import { DROHNEN } from "./drohne.js?v=151";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=151";
+import { FARBEN } from "./farben.js?v=152";
+import { KNOTEN } from "./forschung.js?v=152";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=152";
+import { DROHNEN } from "./drohne.js?v=152";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=152";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -12,7 +12,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=151"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=152"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -553,12 +553,13 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=151"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=152"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +
     '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div><div class="bal" id="wutleiste" title="Wut"><i id="wutbalken"></i></div></div>' +
     '<button id="herausfordern" class="h" type="button" hidden>Boss herausfordern</button>' +
+    '<button id="weiter" class="h" type="button" hidden>Level bleibt stehen<br><b>Antippen: weiter</b></button>' +
     '<div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div class="bal"><i></i><u></u></div></div>' +
     '<div id="muni-anzeige"><span id="muniname"></span><span class="kug" id="munibild"></span></div>' +
     '<div id="skills"><button id="auto" class="h" type="button">Auto<br><span id="autotext"></span></button></div></div></div>';
@@ -574,6 +575,7 @@ export function kampfAnzeige(szene, api) {
   }).observe(szene);
   q("#ziele-knopf").addEventListener("click", api.ziele);
   q("#herausfordern").addEventListener("click", api.boss);
+  q("#weiter").addEventListener("click", api.levelWeiter);
   q("#tempo").addEventListener("click", api.tempoWechseln);
   q("#auto").addEventListener("click", () => (api.autoSetzen(!api.auto()), api.geaendert()));
   let gezeigt = "";
@@ -591,6 +593,7 @@ export function kampfAnzeige(szene, api) {
     const g = z.gegner.find((x) => (x.boss || x.zwischen) && x.leben > 0);
     q("#boss-knopf").hidden = !g;
     q("#herausfordern").hidden = !z.bossWartet;
+    q("#weiter").hidden = !z.haelt || z.bossWartet;
     if (g) {
       const p = Math.ceil((100 * g.leben) / g.maxLeben);
       txt(q("#bossname"), g.boss ? "Boss Zeitalter " + api.zeitalterNummer() : "Anführer");

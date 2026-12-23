@@ -156,7 +156,9 @@ export function kampfSystem(api) {
     const n = anzahl(s);
     angreiferMax = n;
     // Ein Gegner zählt bei Beute und Erfahrung so viel wie früher mehrere, damit ein Level gleich viel einbringt.
-    const einheiten = (c.beuteJeLevel * Math.max(10, s)) / n;
+    const einheiten = (c.beuteJeLevel * s) / n;
+    // Leben und Schaden der ganzen Gruppe: 1 Einheit auf Level 1, ab Level 19 immer 10, verteilt auf n Gegner.
+    const gruppe = Math.min(10, (s + 1) / 2);
     const zeitalterNr = api.zeitalterNummer ? api.zeitalterNummer() : 1;
     const faktor = Math.pow(c.staerkeFaktor, s - 1);
     const beuteFaktor = Math.pow(c.beuteFaktor, s - 1);
@@ -175,8 +177,8 @@ export function kampfSystem(api) {
       const halt = l.nahHalt + l.nahAbstand * nahe++;
       const g = machGegner(d.typen[typ], typ, faktor, beuteFaktor, false, art, startOrt(l, i), halt);
       welleMaxLeben = Math.max(welleMaxLeben, g.maxLeben);
-      g.leben = g.maxLeben *= el ? c.eliteLebenMal : c.lebenMal;
-      g.schaden *= el ? c.eliteSchadenMal : c.schadenMal;
+      g.leben = g.maxLeben *= el ? (c.eliteLebenMal * gruppe) / 10 : (c.lebenMal * gruppe) / n;
+      g.schaden *= el ? (c.eliteSchadenMal * gruppe) / 10 : (c.schadenMal * gruppe) / n;
       g.einheiten = el ? c.eliteBeuteMal : einheiten;
       g.beute *= g.einheiten;
       g.xp *= g.einheiten;

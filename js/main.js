@@ -1,26 +1,26 @@
-import { zahl, btc, dauer } from "./format.js?v=128";
-import * as speicher from "./speicher.js?v=128";
-import { kampfSystem } from "./kampf.js?v=128";
-import { waffenSystem } from "./waffen.js?v=128";
-import { tierSystem } from "./tiere.js?v=128";
-import { dungeonSystem } from "./dungeons.js?v=128";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=128";
-import { bitcoinSystem } from "./bitcoin.js?v=128";
-import { techSystem } from "./tech.js?v=128";
-import { forschungSystem } from "./forschung.js?v=128";
-import { geldDaten, geldUmstellen } from "./geld.js?v=128";
-import { bauteilSystem } from "./bauteile.js?v=128";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=128";
-import { teileSystem } from "./teile.js?v=128";
-import * as grafik from "./grafik.js?v=128";
-import { haushaltSystem } from "./haushalt.js?v=128";
-import { farmSystem } from "./farm.js?v=128";
-import { reittierSystem } from "./reittiere.js?v=128";
-import { setSystem } from "./sets.js?v=128";
-import { permaSystem } from "./perma.js?v=128";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=128";
-import { G } from "./gemini.js?v=128";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=128";
+import { zahl, btc, dauer } from "./format.js?v=129";
+import * as speicher from "./speicher.js?v=129";
+import { kampfSystem } from "./kampf.js?v=129";
+import { waffenSystem } from "./waffen.js?v=129";
+import { tierSystem } from "./tiere.js?v=129";
+import { dungeonSystem } from "./dungeons.js?v=129";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=129";
+import { bitcoinSystem } from "./bitcoin.js?v=129";
+import { techSystem } from "./tech.js?v=129";
+import { forschungSystem } from "./forschung.js?v=129";
+import { geldDaten, geldUmstellen, umtauschen } from "./geld.js?v=129";
+import { bauteilSystem } from "./bauteile.js?v=129";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, ZEITALTER_NAMEN } from "./artefakt-ui.js?v=129";
+import { teileSystem } from "./teile.js?v=129";
+import * as grafik from "./grafik.js?v=129";
+import { haushaltSystem } from "./haushalt.js?v=129";
+import { farmSystem } from "./farm.js?v=129";
+import { reittierSystem } from "./reittiere.js?v=129";
+import { setSystem } from "./sets.js?v=129";
+import { permaSystem } from "./perma.js?v=129";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=129";
+import { G } from "./gemini.js?v=129";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=129";
 
 const $ = (id) => document.getElementById(id);
 
@@ -709,7 +709,7 @@ function aufstiegFehlt() {
   const s = seite();
   const fehlt = [];
   if (a.levelJeZeitalter && s.level < a.levelJeZeitalter * nr) fehlt.push("Level " + a.levelJeZeitalter * nr + " (du: " + s.level + ")");
-  if (a.stufe && s.kampf.stufe < a.stufe) fehlt.push("Kampfstufe " + a.stufe + " (du: " + s.kampf.stufe + ")");
+  if (a.stufe && s.kampf.stufe < a.stufe) fehlt.push("Stufe " + a.stufe + " (du: " + s.kampf.stufe + ")");
   if (a.alleUpgradesMax) {
     const f = upgradeFortschritt();
     if (f.voll < f.anzahl) fehlt.push("Alle Upgrades auf Höchststufe (fertig: " + f.voll + " von " + f.anzahl + ")");
@@ -1127,7 +1127,7 @@ function abzeichenZeichnen() {
   const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.mergbar(t.id)).length;
   const n = {
     held: bauteile.baubar(),
-    fortschritt: frei("tech") ? forschung.punkte() : 0,
+    fortschritt: frei("tech") && forschung.moeglich() ? forschung.punkte() : 0,
     geld: (frei("firma") && !haushalt.firmaVoll() && guthaben() >= haushalt.firmaKosten() ? 1 : 0) + (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
   };
@@ -1206,16 +1206,18 @@ function zeitalterInfo() {
     const fehlt = aufstiegFehlt();
     const f = daten.einstellungen.freischalten;
     // Was als Nächstes aufgeht (das früheste noch gesperrte System).
+    // Reittiere gibt es nicht mehr; Dungeons öffnet die erste Zeitreise (ab Zeitalter 10).
+    const ab = (n) => (n === "dungeons" ? 10 : f[n].zeitalter || 1);
     const naechstes = Object.keys(f)
-      .filter((n) => n[0] !== "_" && !frei(n))
-      .sort((a, b) => (f[a].zeitalter || 1) - (f[b].zeitalter || 1) || (f[a].level || 1) - (f[b].level || 1))[0];
+      .filter((n) => n[0] !== "_" && n !== "reittiere" && !frei(n))
+      .sort((a, b) => ab(a) - ab(b) || (f[a].level || 1) - (f[b].level || 1))[0];
     return {
       titel: "Zeitalter " + zeitalter().nummer + ": " + zeitalter().name,
       bild: grafik.waehrungBild(zeitalter()),
       zeilen: [
-        fehlt === null ? "" : fehlt.length ? "Für den Boss fehlt noch:" : "Der Boss wartet. Tippe unten rechts auf die Krone.",
+        fehlt === null ? "" : fehlt.length ? "Für den Boss fehlt noch:" : "Der Boss wartet. Tippe oben rechts auf die Krone.",
         fehlt && fehlt.length ? marken(fehlt.map((x) => [x])) : "",
-        naechstes ? "Als Nächstes: " + f[naechstes].name + (f[naechstes].zeitalter ? " ab Zeitalter " + f[naechstes].zeitalter : " ab Level " + f[naechstes].level) + "." : "",
+        naechstes ? "Als Nächstes: " + f[naechstes].name + (naechstes === "dungeons" ? " nach der ersten Zeitreise" : f[naechstes].zeitalter ? " ab Zeitalter " + f[naechstes].zeitalter : " ab Level " + f[naechstes].level) + "." : "",
       ],
     };
   });
@@ -1704,7 +1706,7 @@ function dungeonInfo(s) {
       bild: G("dungeon-eingaenge/ausruestung"), // Gemini-Eingang (3.12.2026)
       farbe: s.farbe,
       zeilen: [
-        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt ein Teil des Sets " + s.name + ".",
+        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt ein Teil aus einem der Sets " + daten.dungeons.set.themen.map((t) => t.name).join(", ") + ".",
         marken([["Stufe " + st], ["🗝 " + k]]),
       ],
       // Harry 17.11.2026: Das Fenster bleibt nach einem Kampf offen. Es schließt nur, wenn keine Schlüssel mehr da sind
@@ -1885,7 +1887,7 @@ function btcKnoepfe() {
   $("btc-teil").hidden = !btcDa;
   if (!btcDa) return;
   $("btc-guthaben").textContent = "Dein ₿: " + btc(b.menge);
-  $("btc-kurs").textContent = "Kurs: 1 " + waehrung().name + " = " + btc(waehrung().btcProStueck) + " ₿ · Händler-Kasse: " + btc(b.kasse) + " ₿";
+  $("btc-kurs").textContent = "Kurs: 1 ₿ = " + zahl(1 / btcKurs()) + " " + waehrung().name + " · Händler-Kasse: " + btc(b.kasse) + " ₿";
 }
 
 function btcZeichnen() {
@@ -1970,8 +1972,9 @@ function aufgaben() {
   const maxStufe = daten.einstellungen.kampf.wellen.maxStufe || 100;
   // 1. Zeitalter-Boss
   const fehlt = aufstiegFehlt();
-  if (fehlt === null) liste.push({ kopf: "Zeitalter-Boss", text: "Letztes Zeitalter erreicht." + (s.endbossBesiegt ? " Endboss besiegt." : " Der Endboss wartet auf Stufe " + maxStufe + "."), fertig: !!s.endbossBesiegt });
-  else if (s.kampf.stufe < maxStufe) liste.push({ kopf: "Zeitalter-Boss", text: "Kampfstufe " + s.kampf.stufe + " von " + maxStufe + ". Auf Stufe " + maxStufe + " wartet der Boss von Zeitalter " + nr + "." });
+  if (gegnerDaten().boss.endboss && s.endbossBesiegt) liste.push({ kopf: "Zeitalter-Boss", text: "Endboss besiegt. Du kannst ihn weiter herausfordern.", fertig: true });
+  else if (fehlt === null) liste.push({ kopf: "Zeitalter-Boss", text: "Das nächste Zeitalter kommt später." });
+  else if (s.kampf.stufe < maxStufe) liste.push({ kopf: "Zeitalter-Boss", text: "Stufe " + s.kampf.stufe + " von " + maxStufe + ". Auf Stufe " + maxStufe + " wartet der Boss von Zeitalter " + nr + "." });
   else liste.push({ kopf: "Zeitalter-Boss", text: fehlt.length ? "Boss wartet. Dafür fehlt noch: " + fehlt.join(", ") + "." : "Boss bereit: tippe auf den Boss-Knopf.", neu: !fehlt.length });
   // 2. Set-Dungeon des Zeitalters
   if (frei("dungeons")) {
@@ -2086,8 +2089,8 @@ function sprungBeute(n, stufe) {
 function kampfEreignis(name, gegner) {
   messEreignis(name, gegner);
   if (name === "sprung") return sprungBeute(gegner.n, gegner.stufe);
-  if (name === "sieg" || name === "bossSieg") itemBeute(gegner);
   if (name === "sieg") {
+    itemBeute(gegner); // ein Boss meldet erst „sieg“, dann „bossSieg“: nur einmal würfeln
     weltBeute(gegner);
     if (gegner.boss && frei("tiere") && Math.random() < tech.wert("bossEi")) {
       const extra = tiere.eiGeben(2.5, 0);
@@ -2160,11 +2163,8 @@ function aufsteigen(boss) {
   const s = seite();
   const alt = waehrung();
   const menge = guthaben();
-  const getauscht = menge * (neu.umtauschVonVorher || 1);
-  s.waehrungen[alt.id] = 0;
-  s.waehrungen[neu.waehrung.id] = (s.waehrungen[neu.waehrung.id] || 0) + getauscht;
-  // Arbeitsanweisung FINAL (Nr. 2): Schulden werden beim Aufstieg wie die Währung durch 5 geteilt.
-  if (s.haushalt) s.haushalt.schulden = (s.haushalt.schulden || 0) * (neu.umtauschVonVorher || 1);
+  // Arbeitsanweisung FINAL (Nr. 2): Schulden werden beim Aufstieg wie die Währung durch 5 geteilt, Aktien ebenso.
+  const getauscht = umtauschen(s, alt.id, neu.waehrung.id, neu.umtauschVonVorher || 1);
   const vorher = freiListe();
   s.zeitalter = neu.id;
   s.kampf = { index: 0, rate: 0, stufe: 1, welle: 1 };
@@ -2340,6 +2340,7 @@ function importieren(text) {
   if (!confirm("Den jetzigen Spielstand durch den importierten ersetzen?")) return;
   speicher.sichern(stand); // alter Stand bleibt als Sicherung im Browser
   stand = ergebnis.stand;
+  speichernGesperrt = false;
   upgradeBaenderUebernehmen();
   letzterTick = Date.now(); // Import zählt nicht als Offline-Zeit
   kampf.neuStarten();
@@ -2355,6 +2356,7 @@ function sicherungInfo() {
   const alt = speicher.sicherungLaden();
   infoZeigen(() => {
     const vorUmbau = speicher.vorUmbauText() ? [{ text: "Stand vor Version 51 als Datei", aktion: altStandHerunterladen }] : [];
+    if (speicher.unlesbarText()) vorUmbau.push({ text: "Nicht lesbaren Stand als Datei", aktion: unlesbarHerunterladen });
     if (!alt) return { titel: "Keine Sicherung", bild: grafik.symbolBild("schloss"), zeilen: ["Es gibt noch keine Sicherung. Sie entsteht beim Löschen und bei jedem Neustart."], knoepfe: vorUmbau };
     const s = alt.seiten[alt.aktiveSeite];
     const z = daten.zeitalter.find((x) => x.id === s.zeitalter) || daten.zeitalter[0];
@@ -2386,15 +2388,35 @@ function sicherungInfo() {
 
 // Version 51: der unveränderte Stand von vor dem Umbau als Datei (für Harry zum Aufheben).
 function altStandHerunterladen() {
-  const text = speicher.vorUmbauText();
-  if (!text) return kurzMeldung("Es gibt keinen alten Spielstand von vor Version 51.");
+  alsDatei(speicher.vorUmbauText(), "the-game-spielstand-vor-version-51.json");
+}
+const unlesbarHerunterladen = () => alsDatei(speicher.unlesbarText(), "the-game-spielstand-nicht-lesbar.json");
+function alsDatei(text, name) {
+  if (!text) return kurzMeldung("Diesen alten Spielstand gibt es nicht mehr.");
   const link = el("a");
   link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  link.download = "the-game-spielstand-vor-version-51.json";
+  link.download = name;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// Der gespeicherte Stand war beschädigt oder von einer neueren Version: sagen, was passiert ist, und den alten Text anbieten.
+function unlesbarHinweis(u) {
+  infoZeigen(() => ({
+    titel: "Spielstand nicht lesbar",
+    bild: grafik.symbolBild("schloss"),
+    zeilen: [
+      u.grund + " Darum startet das Spiel neu.",
+      u.gesichert ? "Dein alter Stand ist im Browser gesichert. Du kannst ihn auch als Datei speichern." : "Der Browser-Speicher ist voll. Es wird nichts gespeichert, damit dein alter Stand erhalten bleibt. Speichere ihn jetzt als Datei.",
+      u.grund.includes("neueren Version") ? "Lade die Seite neu, um die neueste Version zu holen. Dann kannst du die Datei im Menü importieren." : "",
+    ],
+    knoepfe: [
+      { text: "Alten Stand als Datei speichern", aktion: unlesbarHerunterladen },
+      { text: "Weiter", zu: true, aktion: () => {} },
+    ],
+  }));
 }
 
 function umbauHinweis() {
@@ -2416,6 +2438,7 @@ function neuAnfangen() {
   if (!confirm("Wirklich neu anfangen? Der jetzige Spielstand wird ersetzt.")) return;
   speicher.sichern(stand);
   stand = speicher.neuerStand(daten.einstellungen.startZeitalter);
+  speichernGesperrt = false;
   letzterTick = Date.now();
   kampf.neuStarten();
   sichern();
@@ -2473,7 +2496,7 @@ function energieInfo() {
       zeilen: [
         "Alle " + Math.round(e.alleSekunden / 60) + " Minuten kommt 1 Energie dazu, höchstens " + e.max + ".",
         marken([["1 Energie = " + energieMinuten() + " Min."], [naechste === null ? "voll" : "nächste in " + dauer(naechste)]]),
-        "Damit verkürzt du Wartezeiten: Forschung und Brüten (dort antippen). Im Perma-Baum wird 1 Energie bis zu 1 Stunde wert.",
+        "Damit verkürzt du das Brüten der Eier (dort antippen). Im Perma-Baum wird 1 Energie bis zu 1 Stunde wert.",
       ],
     };
   });
@@ -2506,8 +2529,8 @@ function neustartInfo() {
       bild: grafik.symbolBild("krone"),
       zeilen: [
         marken([["+" + p + " Perma-Punkte"], ["Zeitalter " + nr], ["Stufe " + st]]),
-        "Neu beginnt auf dieser Seite: Zeitalter, Level, Geld, Upgrades, Kampfstufe, Fähigkeiten.",
-        "Es bleibt: die ganze Ausrüstung mit Lager, Sets, Bitcoin, Dungeons, Tiere, Tech-Baum, Perma-Baum, Energie und Sammelbuch. Nach der ersten Zeitreise öffnen sich die Dungeons.",
+        "Neu beginnt auf dieser Seite: Zeitalter, Level, Geld, Schulden, Upgrades, Stufe, Fähigkeiten, Firma, Aktien, Mining-Rechner mit Ausbau, Rekord im Endlos-Turm und Eier.",
+        "Es bleibt: dein Mech, die Teile für Zeitmaschine und Mining, Bitcoin mit Händler-Stufen, der Sieg über den Endboss, Dungeons, Sets, Ausrüstung mit Lager, geschlüpfte Tiere, Tech-Baum, Perma-Baum, Energie und Sammelbuch. Nach der ersten Zeitreise öffnen sich die Dungeons.",
         "Perma-Punkte gibt es nur durch einen Neustart: 10 je Zeitalter ab dem zweiten, dazu 1 je 5 Stufen. Ausgeben unter Zeitreise → Perma-Baum.",
       ],
       knoepfe: [{ text: p > 0 ? "Neustart · +" + p + " 👑" : "Noch keine Perma-Punkte", aus: p <= 0, zu: true, aktion: neustartMachen }],
@@ -2529,7 +2552,7 @@ function neustartMachen() {
   const alt = seite();
   const bleibt = { waffen: alt.waffen, ruestung: alt.ruestung, schmuck: alt.schmuck, lager: alt.lager, sets: alt.sets, dungeons: alt.dungeons, btcMenge: alt.btc ? alt.btc.menge : 0, btcUpgrades: alt.btc ? alt.btc.upgrades : {} };
   stand.seiten[stand.aktiveSeite] = speicher.neueSeite(daten.einstellungen.startZeitalter);
-  Object.assign(seite(), { waffen: bleibt.waffen, ruestung: bleibt.ruestung, schmuck: bleibt.schmuck, lager: bleibt.lager, sets: bleibt.sets, dungeons: bleibt.dungeons });
+  Object.assign(seite(), { waffen: bleibt.waffen, ruestung: bleibt.ruestung, schmuck: bleibt.schmuck, lager: bleibt.lager, sets: bleibt.sets, dungeons: bleibt.dungeons, endbossBesiegt: !!alt.endbossBesiegt });
   seite().btc.menge = bleibt.btcMenge;
   seite().btc.upgrades = bleibt.btcUpgrades;
   seite().tiere = { ...seite().tiere, sammlung: tiereVorher.sammlung, naechsteNr: tiereVorher.naechsteNr, kaempfer: tiereVorher.kaempfer, supporter: tiereVorher.supporter };
@@ -2760,7 +2783,7 @@ function testAktion(was) {
     s.kampf.stufe = 99;
     s.kampf.welle = 1;
     kampf.neuStarten();
-    kurzMeldung("Kampfstufe 99.");
+    kurzMeldung("Stufe 99.");
   } else if (was === "level") {
     s.level += 10;
     s.xp = 0;
@@ -2817,7 +2840,7 @@ function messTick() {
     mess.lauf.zaSeit = jetzt;
   }
   if (kampf.istBoss()) {
-    const z = kampf.zustand();
+    const z = kampf.zustand(true);
     const g = z.gegner.find((x) => x.boss) || z.gegner[0];
     if (!mess.boss) mess.boss = { start: jetzt, name: g ? g.name : "" };
     mess.boss.restLeben = z.spielerLeben / z.maxLeben;
@@ -2865,7 +2888,7 @@ const nurLesen = (o) => JSON.parse(JSON.stringify(o));
 Object.defineProperty(window, "theGameMessung", {
   get() {
     if (!stand || !kampf) return null;
-    const kw = kampfWerte(), z = kampf.zustand(), s = seite();
+    const kw = kampfWerte(), z = kampf.zustand(true), s = seite();
     return nurLesen({
       zeit: { echterTest: !!raffer, zeitraffer: raffer ? raffer.faktor : 1, spielMinuten: spielMinuten(), auffuellen: !!(raffer && raffer.auffuellen) || testModus },
       held: { schaden: schaden(), leben: maxLeben(), lebenJetzt: z.spielerLeben, tempo: angriffsTempo(), krit: kw.krit, block: kw.block, ausweichen: kw.ausweichen, magazin: kw.magazin, nachladen: kw.nachladen },
@@ -3132,7 +3155,7 @@ async function start() {
     return;
   }
   try {
-    await held2Laden("128");
+    await held2Laden("129");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
@@ -3144,6 +3167,8 @@ async function start() {
   });
   stand = speicher.laden() || speicher.neuerStand(daten.einstellungen.startZeitalter);
   const altErsetzt = speicher.altWurdeGesichert();
+  const unlesbar = speicher.unlesbarerStand();
+  if (unlesbar && !unlesbar.gesichert) speichernGesperrt = true; // sonst ginge der alte Text verloren
   upgradeBaenderUebernehmen();
   letzterTick = stand.zuletztGespeichert; // so rechnet der erste Tick die Offline-Zeit aus
   bauteile = bauteilSystem({ stand: () => stand.gemeinsam.mech, guthaben, bezahlen, rabatt: () => tech.wert("rabatt") });
@@ -3213,8 +3238,10 @@ async function start() {
     zeitalterNummer: () => zeitalter().nummer,
     tech: (id) => tech.wert(id),
     jetzt: () => Date.now(),
+    guthaben,
     bezahlen,
     gutschreiben,
+    btcOffen: () => frei("bitcoin"),
     btcVerteilt: () => seite().btc.menge + seite().btc.kasse,
     maxBtc: () => daten.bitcoin.maxBtc,
     btcGeben: (menge) => {
@@ -3379,6 +3406,7 @@ async function start() {
     sichern();
     umbauHinweis();
   }
+  if (unlesbar) unlesbarHinweis(unlesbar);
 }
 
 start();

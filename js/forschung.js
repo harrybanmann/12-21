@@ -48,6 +48,7 @@ export function forschungSystem(api) {
     sichtbar,
     kaufbar,
     punkte: () => f().punkte,
+    moeglich: () => f().stufen.some((zeile, z) => zeile.some((_, k) => kaufbar(z, k, 1) > 0)),
     offen: (z) => z < f().za,
     summe: (z) => f().stufen[z].reduce((a, b) => a + b, 0),
     wert(id) {

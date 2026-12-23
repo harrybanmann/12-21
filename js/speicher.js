@@ -1,5 +1,5 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=128";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=128";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=129";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=129";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -8,6 +8,8 @@ const SCHLUESSEL_SICHERUNG = "the-game-spielstand-sicherung";
 // Version 51 (Umbau 25.11.2026): Vor dem ersten Laden mit dem neuen Ausrüstungs-System wird der alte Spielstand
 // unverändert unter diesem Schlüssel abgelegt und nie wieder überschrieben (Export unter Sicherung möglich).
 const SCHLUESSEL_VOR_UMBAU = "the-game-spielstand-vor-v51";
+// Ein nicht lesbarer oder zu neuer Stand kommt unverändert unter diesen Schlüssel plus Uhrzeit, bevor neu gespeichert wird.
+const SCHLUESSEL_UNLESBAR = "the-game-spielstand-unlesbar-";
 export const VERSION = 21;
 
 // Die 12 Set-Plätze (Harry 25.11.2026): gleich wie die 12 Ausrüstungs-Plätze.
@@ -206,7 +208,7 @@ export function pruefen(stand) {
     seite.faehigkeiten = {
       punkte: ganz(fa.punkte, 0),
       sammlung,
-      ausgeruestet: (Array.isArray(fa.ausgeruestet) ? fa.ausgeruestet : []).filter((id) => ids.has(id)),
+      ausgeruestet: [...new Set(Array.isArray(fa.ausgeruestet) ? fa.ausgeruestet : [])].filter((id) => ids.has(id)),
     };
     if (fa.v2) seite.faehigkeiten.v2 = true;
     // Dungeons (V30): Schlüssel statt Tages-Tickets, Stufe je Zeitalter. Alte Tickets werden zu Schlüsseln,
@@ -320,9 +322,36 @@ function tierePruefen(roh) {
 let altGesichert = false;
 export const altWurdeGesichert = () => altGesichert;
 
-export function laden() {
+// Nach laden(): null oder { grund, gesichert }. gesichert = false: Der alte Text liegt nur noch am alten Platz.
+let unlesbar = null;
+export const unlesbarerStand = () => unlesbar;
+function unlesbarSichern(text, grund) {
+  unlesbar = { grund, gesichert: false };
   try {
-    const text = localStorage.getItem(SCHLUESSEL);
+    localStorage.setItem(SCHLUESSEL_UNLESBAR + Date.now(), text);
+    unlesbar.gesichert = true;
+  } catch {
+    /* Speicher voll: main.js speichert dann nicht, damit der alte Text erhalten bleibt */
+  }
+  return null;
+}
+
+// Der zuletzt gesicherte nicht lesbare Stand als Text, oder null.
+export function unlesbarText() {
+  try {
+    if (unlesbar && !unlesbar.gesichert) return localStorage.getItem(SCHLUESSEL);
+    const namen = Object.keys(localStorage).filter((k) => k.startsWith(SCHLUESSEL_UNLESBAR)).sort();
+    return namen.length ? localStorage.getItem(namen.pop()) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function laden() {
+  let text = null;
+  unlesbar = null;
+  try {
+    text = localStorage.getItem(SCHLUESSEL);
     if (!text) return null;
     const stand = JSON.parse(text);
     // Version 51 (Arbeitsanweisung FINAL 25.11.2026): Ein alter Stand (vor V51) wird unverändert gesichert
@@ -332,9 +361,10 @@ export function laden() {
       altGesichert = true;
       return null;
     }
-    return pruefen(stand) ? null : stand;
+    const fehler = pruefen(stand);
+    return fehler ? unlesbarSichern(text, fehler) : stand;
   } catch {
-    return null;
+    return text ? unlesbarSichern(text, "Der Spielstand ist beschädigt.") : null;
   }
 }
 

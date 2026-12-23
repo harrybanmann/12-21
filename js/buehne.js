@@ -1,6 +1,6 @@
 // Kampf-Bühne (Artefakt „Hintergründe und Mech“, Harry 22.12.2026): buehne/index.html zeichnet Welt, Mech, Gegner und Bosse.
 // Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
-import { zahl } from "./format.js?v=128";
+import { zahl } from "./format.js?v=129";
 
 let rahmen = null, letzte = 0;
 const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
@@ -12,7 +12,7 @@ export function buehneStarten(szene, fertig) {
   rahmen.title = "Kampf";
   rahmen.tabIndex = -1;
   rahmen.setAttribute("aria-hidden", "true");
-  rahmen.src = "buehne/index.html?v=128";
+  rahmen.src = "buehne/index.html?v=129";
   rahmen.addEventListener("load", () => {
     rahmen.contentWindow.ZAHL = zahl;
     fertig(rahmen.contentWindow);
@@ -34,14 +34,15 @@ export function buehneZeigen(z, o) {
   if (!b) return;
   const w = rahmen.contentWindow;
   w.NURMENUE = o.verdeckt;
-  const krit = new Set(z.effekte.filter((e) => e.was === "krit").map((e) => e.i));
+  const krit = new Set(z.effekte.filter((e) => e.was === "krit").map((e) => e.g));
   const tot = z.effekte.some((e) => e.art === "heldTod");
   if (!document.hidden && !o.verdeckt) {
-    z.gegner.forEach((g, i) => {
+    // Auch Gegner der letzten Welle, die seit dem letzten Bild gefallen sind.
+    for (const g of new Set([...z.effekte.map((e) => e.g).filter(Boolean), ...z.gegner])) {
       const weniger = (vorher.get(g) ?? g.maxLeben) - g.leben;
-      if (weniger > 0.001) b.schaden(g, weniger, krit.has(i));
+      if (weniger > 0.001) b.schaden(g, weniger, krit.has(g));
       vorher.set(g, g.leben);
-    });
+    }
     if (tot) b.tod();
     else if (o.schaden > 0.001 && performance.now() - letzte > 350) {
       letzte = performance.now();

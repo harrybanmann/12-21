@@ -181,7 +181,7 @@
           "wert": 0,
           "alle": 9,
           "dauer": 1,
-          "text": "Der Bronze-Pharao verkündet ein Gesetz: du setzt einen Schlag aus!"
+          "text": "Der Bronze-Pharao verkündet ein Gesetz: du bist 1 Sekunde betäubt!"
         }
       ]
     }
@@ -383,7 +383,7 @@
           "wert": 0,
           "alle": 10,
           "dauer": 1,
-          "text": "Pfeilhagel: du setzt einen Schlag aus!"
+          "text": "Pfeilhagel: du bist 1 Sekunde betäubt!"
         }
       ]
     }
@@ -725,7 +725,7 @@
           "wert": 0,
           "alle": 8,
           "dauer": 1,
-          "text": "Geld-Schock: du setzt einen Schlag aus!"
+          "text": "Geld-Schock: du bist 1 Sekunde betäubt!"
         },
         {
           "id": "druckerpresse",

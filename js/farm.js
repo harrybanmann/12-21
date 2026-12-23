@@ -76,7 +76,7 @@ export function farmSystem(api) {
     if (m.crashBis && jetzt >= m.crashBis) {
       m.faktor = m.vorCrash * c.erholung;
       m.crashBis = 0;
-      api.meldung("Bitcoin hat sich erholt und steht höher als vor dem Crash.");
+      if (api.btcOffen()) api.meldung("Bitcoin hat sich erholt und steht höher als vor dem Crash.");
     }
     m.faktor *= Math.pow(1 + c.wachstumProTag, stunden / 24);
     if (!m.crashBis && Math.random() < 1 - Math.pow(1 - c.crashChanceProStunde, stunden)) {
@@ -84,7 +84,7 @@ export function farmSystem(api) {
       m.vorCrash = m.faktor;
       m.faktor *= 1 - tiefe;
       m.crashBis = jetzt + c.crashStunden * 3600000;
-      api.meldung("Bitcoin-Crash: −" + Math.round(tiefe * 100) + " %! Gute Zeit zum Nachkaufen.");
+      if (api.btcOffen()) api.meldung("Bitcoin-Crash: −" + Math.round(tiefe * 100) + " %! Gute Zeit zum Nachkaufen.");
     }
   }
 
@@ -170,6 +170,7 @@ export function farmSystem(api) {
     },
     // BTC-Markt
     marktFaktor: () => mk().faktor,
+    stromFehlt: () => !!fa().stromFehlt,
     imCrash: () => !!mk().crashBis,
     // Zeit: Kurse, Dividenden, Mining, Strom, Markt
     schritt(jetzt) {
@@ -197,8 +198,11 @@ export function farmSystem(api) {
       fa().letzter = jetzt;
       if (stundenFa > 0 && anzahlRechner() > 0) {
         const strom = stromProStunde() * stundenFa;
-        if (api.bezahlen(strom)) api.btcGeben(btcProStunde() * stundenFa);
-        else fa().stromFehlt = true;
+        // Reicht das Geld nicht für den ganzen Strom, läuft die Farm nur den bezahlten Teil der Zeit (Balancing Q37).
+        const bezahlt = Math.min(strom, api.guthaben());
+        api.bezahlen(bezahlt);
+        api.btcGeben(btcProStunde() * stundenFa * (strom > 0 ? bezahlt / strom : 1));
+        fa().stromFehlt = bezahlt < strom;
       }
       // BTC-Markt
       const stundenMk = Math.max(0, (jetzt - (mk().letzter || jetzt)) / 3600000);

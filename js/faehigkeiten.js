@@ -142,6 +142,7 @@ export function faehigkeitenSystem(api) {
         f().sammlung = f().sammlung.filter((x) => x !== e);
         const i = f().ausgeruestet.indexOf(key);
         if (i >= 0) f().ausgeruestet[i] = neuKey;
+        f().ausgeruestet = [...new Set(f().ausgeruestet)]; // die neue Qualität war vielleicht schon angelegt
       }
       return true;
     },

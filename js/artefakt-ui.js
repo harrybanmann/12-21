@@ -1,7 +1,7 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=128";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=128";
+import { KNOTEN } from "./forschung.js?v=129";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=129";
 
 export const ZEITALTER_NAMEN = ["Steinzeit", "Tauschhandel", "Bronzezeit", "Lydien", "Rom", "Mittelalter", "Handel", "Kolonien", "Banken", "Industrie", "Fiat", "Bitcoin"];
 
@@ -11,7 +11,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=128"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=129"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => karte.clientWidth && (tafel.style.zoom = karte.clientWidth / 405)).observe(karte);
@@ -26,7 +26,7 @@ export function techSeite(fenster, api) {
   const fo = api.forschung;
   const q = seiteBauen(
     fenster,
-    '<section id="tech-seite"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go" id="tpunkte"></b><small>Jeden Tag um 0:00 Uhr 2 neue</small></span><span id="tstand"></span></div>' +
+    '<section id="tech-seite"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go" id="tpunkte"></b><small>Um 0:00 Uhr 2 neue, dazu 1 je Dungeon-Sieg</small></span><span id="tstand"></span></div>' +
       '<div id="treiter" role="tablist">' + mal12((i) => `<button class="tr" role="tab" type="button" aria-label="Zeitalter ${i + 1}"><i style="background-position:${-22 * i}px 0"></i><span>${i + 1}</span></button>`) + "</div>" +
       '<div id="tbaum"><svg id="tlinien" viewBox="0 0 405 482" aria-hidden="true">' +
       KNOTEN.map((k, i) => k.vor.map((v) => `<path data-v="${v}" data-n="${i}" d="M${KNOTEN[v].x} ${KNOTEN[v].y - 10}L${k.x} ${k.y + (KNOTEN[v].x === k.x ? 45 : -10)}"/>`).join("")).join("") +
@@ -77,7 +77,7 @@ export function techSeite(fenster, api) {
     if (KNOTEN[wahl].ohne) return api.meldung(KNOTEN[wahl].ohne);
     if (fo.stufe(za, wahl) >= 12) return api.meldung("Schon auf Stufe 12");
     const n = fo.forschen(za, wahl, MENGEN[menge]);
-    if (!n) return api.meldung("Keine Punkte. Um 0:00 Uhr gibt es 2 neue");
+    if (!n) return api.meldung("Keine Punkte. Um 0:00 Uhr gibt es 2 neue, dazu 1 je Dungeon-Sieg");
     const k = KNOTEN[wahl];
     zeichnen();
     api.geaendert();
@@ -244,7 +244,7 @@ export function miningSeite(fenster, api) {
     const preisText = (x) => (x >= 100 ? zahl(x) : x.toLocaleString("de-DE", { maximumSignificantDigits: 3 }));
     const re = farm.rechnerListe(), strom = farm.energieListe(), z = kinder(q("#mzeile")).map((e) => e.lastElementChild);
     txt(z[0], api.btc(farm.btcProStunde()) + " ₿ / Std.");
-    txt(z[1], "−" + zahl(farm.stromProStunde()) + " / Std.");
+    txt(z[1], farm.stromFehlt() ? "Geld fehlt" : "−" + zahl(farm.stromProStunde()) + " / Std.");
     txt(z[2], farm.anzahlRechner() + " / " + farm.plaetze());
     const jetzt = re.map((r) => r.anzahl).join();
     if (jetzt !== raum) {
@@ -456,7 +456,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=128"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=129"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span>Ebene <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div></div>' +
@@ -482,7 +482,7 @@ export function kampfAnzeige(szene, api) {
     txt(q("#zielrechts"), api.frei("dungeons") ? "Schlüssel " + api.schluessel() : "Ziele");
     q("#zielrechts").classList.toggle("neu", api.zieleNeu());
     q("#zielbalken").style.width = api.fortschritt() * 100 + "%";
-    txt(q("#stufe-text"), z.boss ? "Boss Phase " + z.bossPhase : ko ? "Stockwerk " + ko.welle : "Welle " + z.stufe + "/100");
+    txt(q("#stufe-text"), z.boss ? "Boss Phase " + z.bossPhase : ko ? "Stockwerk " + ko.welle : "Stufe " + z.stufe + "/100");
     q("#wellenbalken").style.width = (z.boss ? 100 : Math.min(100, ko ? ((ko.welle - 1) % 10) * 10 + 10 : z.stufe)) + "%";
     const g = z.gegner.find((x) => (x.boss || x.zwischen) && x.leben > 0);
     q("#boss-knopf").hidden = !g;

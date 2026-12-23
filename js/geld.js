@@ -48,3 +48,13 @@ export function geldUmstellen(seite, zeitalter) {
   seite.geldV = 2;
   return seite;
 }
+
+// Aufstieg: Vorrat, Schulden und der Einsatz in Aktien wechseln zum selben Kurs in die neue Währung. Gibt den getauschten Vorrat zurück.
+export function umtauschen(seite, altId, neuId, kurs) {
+  const getauscht = (seite.waehrungen[altId] || 0) * kurs;
+  seite.waehrungen[altId] = 0;
+  seite.waehrungen[neuId] = (seite.waehrungen[neuId] || 0) + getauscht;
+  if (seite.haushalt) seite.haushalt.schulden = (seite.haushalt.schulden || 0) * kurs;
+  for (const p of (seite.trading && seite.trading.positionen) || []) p.einsatz *= kurs;
+  return getauscht;
+}

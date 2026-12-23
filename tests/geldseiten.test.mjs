@@ -6,7 +6,7 @@ import { teileSystem } from "../js/teile.js";
 const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url)));
 let geld = 1000;
 const s = { trading: { kurse: { a: { preis: 10, verlauf: [10] } }, positionen: [] }, farm: { rechner: {}, teile: {}, strom: 0 } };
-const f = farmSystem({ daten: () => json("farm"), seite: () => s, zeitalterNummer: () => 12, tech: () => 0, jetzt: () => 0, bezahlen: (n) => (geld >= n ? ((geld -= n), true) : false), gutschreiben: (n) => (geld += n), btcVerteilt: () => 0, maxBtc: () => 21e6 });
+const f = farmSystem({ daten: () => json("farm"), seite: () => s, zeitalterNummer: () => 12, tech: () => 0, jetzt: () => 0, guthaben: () => geld, btcOffen: () => true, bezahlen: (n) => (geld >= n ? ((geld -= n), true) : false), gutschreiben: (n) => (geld += n), btcVerteilt: () => 0, maxBtc: () => 21e6 });
 assert(f.eroeffnen("a", "long", 100));
 s.trading.kurse.a.preis = 20;
 assert.equal(f.depot("a").stueck, 10);

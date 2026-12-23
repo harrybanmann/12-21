@@ -156,7 +156,6 @@ export function kampfSystem(api) {
       kosmosWelle();
       spielerUhr = 0;
       heldX = 0;
-      effekte = [];
       bossKampf = false;
       const max = api.maxLeben();
       spielerLeben = heilen === "voll" ? max : Math.min(max, spielerLeben + max * (kc().heilung ?? 0.25));
@@ -225,7 +224,6 @@ export function kampfSystem(api) {
     }
     spielerUhr = 0;
     heldX = 0; // jede Welle beginnt am Startplatz: Held und Gegner laufen neu aufeinander zu
-    effekte = [];
     bossKampf = false;
     const max = api.maxLeben();
     if (heilen === "voll") spielerLeben = max;
@@ -339,7 +337,6 @@ export function kampfSystem(api) {
     welleStellen("voll");
     heldTod();
   }
-  // nach welleStellen erneut merken, falls die Welle die Effekte geleert hat
   function heldTod() {
     if (!effekte.some((e) => e.art === "heldTod")) effekte.push({ art: "heldTod" });
   }
@@ -357,7 +354,7 @@ export function kampfSystem(api) {
     ziel.leben -= menge;
     const m = api.kampfWerte().muni;
     if (m && m.hinrichten && !ziel.boss && !ziel.zwischen && ziel.leben < ziel.maxLeben * m.hinrichten) ziel.leben = 0;
-    if (wie) merken({ art: wie, i: gegner.indexOf(ziel), was });
+    if (wie) merken({ art: wie, i: gegner.indexOf(ziel), g: ziel, was });
     if (ziel.leben <= 0) besiegt(ziel);
     // Balancing Testlauf 2 (3.12.2026): Überschuss-Schaden geht auf den nächsten Gegner über (Horde), nicht bei Bossen.
     const rest = menge - vorher;
@@ -511,6 +508,7 @@ export function kampfSystem(api) {
     const inReichweite = !fern ? ziel.x - heldX <= reichweite(ziel) + 0.005 : ziel.x <= 1.02;
     // Munitionskiste (Fehlerliste BAL-011, Harry 3.12.2026): nach dem letzten Schuss wird nachgeladen.
     if (muni === null || muni > w.magazin) muni = w.magazin;
+    if (aussetzen > 0) aussetzen -= dt; // betäubt: so viele Sekunden lang kein Schuss
     if (nachladen > 0) {
       nachladen -= dt;
       spielerUhr = 0;
@@ -518,19 +516,16 @@ export function kampfSystem(api) {
         nachladen = 0;
         muni = w.magazin;
       }
-    } else {
+    } else if (aussetzen <= 0) {
       spielerUhr = Math.min(abstand, spielerUhr + dt);
       if (spielerUhr >= abstand && inReichweite) {
         spielerUhr = 0;
-        if (aussetzen > 0) aussetzen -= 1;
-        else {
-          heldAngriff(heldArtJetzt, fae.schadenFaktor() * schild());
-          muni -= 1;
-          if (muni <= 0 && w.nachladen > 0) {
-            nachladen = w.nachladen;
-            merken({ art: "nachladen" });
-          } else if (muni <= 0) muni = w.magazin;
-        }
+        heldAngriff(heldArtJetzt, fae.schadenFaktor() * schild());
+        muni -= 1;
+        if (muni <= 0 && w.nachladen > 0) {
+          nachladen = w.nachladen;
+          merken({ art: "nachladen" });
+        } else if (muni <= 0) muni = w.magazin;
       }
     }
     if (!lebende().length) return welleGeschafft(), true;
@@ -611,6 +606,8 @@ export function kampfSystem(api) {
       api.faehigkeiten().kampfStart();
     },
     neuStarten() {
+      effekte = [];
+      aussetzen = 0;
       stufeLeeren();
       takt = 0;
       heldX = 0;
@@ -631,12 +628,13 @@ export function kampfSystem(api) {
       heldX = 0;
       welleStellen("voll");
     },
-    zustand() {
+    // nurLesen: für Messungen, die Effekte bleiben für das Zeichnen liegen.
+    zustand(nurLesen) {
       if (!gegner.length) welleStellen("voll");
       const max = api.maxLeben();
       return {
         gegner,
-        effekte: effekte.splice(0),
+        effekte: nurLesen ? [] : effekte.splice(0),
         boss: bossKampf,
         kosmos: kosmos ? { welle: ks().welle, beste: ks().beste || 0, mult: kosmosMult(ks().welle), art: kosmosArt(ks().welle), lebend: lebende().length, gesamt: gegner.length } : null,
         bossPhase,

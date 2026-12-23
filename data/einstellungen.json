@@ -136,12 +136,12 @@
     "dungeons": {
       "level": 4,
       "name": "Dungeons",
-      "text": "Mit Tickets kämpfst du um Belohnungen."
+      "text": "Mit Schlüsseln kämpfst du um Set-Teile. Gegner lassen manchmal Schlüssel fallen."
     },
     "faehigkeiten": {
       "level": 7,
       "name": "Fähigkeiten",
-      "text": "Sie lösen im Kampf von selbst aus. Punkte dafür gibt es in den Dungeons."
+      "text": "Sie lösen im Kampf von selbst aus. Punkte dafür lassen Gegner fallen."
     },
     "tiere": {
       "zeitalter": 1,
@@ -179,12 +179,12 @@
     "trading": {
       "zeitalter": 9,
       "name": "Trading",
-      "text": "Setze auf steigende oder fallende Kurse."
+      "text": "Kaufe Aktien und verkaufe sie, wenn der Kurs gestiegen ist."
     },
     "sterne": {
       "zeitalter": 10,
       "name": "Sterne",
-      "text": "3 gleiche Stücke, Tiere oder Fähigkeiten werden zu einem mit +1 Stern."
+      "text": "3 gleiche Tiere oder Fähigkeiten der höchsten Qualität werden zu einem mit +1 Stern."
     },
     "bitcoin": {
       "zeitalter": 12,

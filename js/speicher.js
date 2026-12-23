@@ -1,6 +1,7 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=132";
-import { loginPruefen } from "./login.js?v=132";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=132";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=133";
+import { reiseExp } from "./perma.js?v=133";
+import { loginPruefen } from "./login.js?v=133";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=133";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -50,7 +51,7 @@ export function neuerStand(startZeitalter) {
       tech: { punkte: 0, stufen: {}, laeuft: {} },
       forschung: neueForschung(),
       mech: neuerMech(),
-      perma: { punkte: 0, stufen: {}, neustarts: 0 },
+      perma: { punkte: 0, stufen: {}, neustarts: 0, exp: 0 },
       energie: { wert: 0, letzter: Date.now(), tempoBis: 0 },
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
       login: loginPruefen(),
@@ -212,6 +213,7 @@ export function pruefen(stand) {
   stand.gemeinsam.perma = {
     punkte: zahlOder0(pe.punkte),
     neustarts: zahlOder0(pe.neustarts),
+    exp: "exp" in pe ? zahlOder0(pe.exp) : zahlOder0(pe.neustarts) * reiseExp(12, 100), // vor V133: jede Reise zählt voll
     stufen: Object.fromEntries(Object.entries(pe.stufen || {}).filter(([k, v]) => typeof k === "string" && Number(v) > 0).map(([k, v]) => [k, zahlOder0(v)])),
   };
   const en = stand.gemeinsam.energie || {};
@@ -336,7 +338,7 @@ export function sichern(stand) {
   }
 }
 
-// Die Sicherung (wird vor „Alles löschen“ und vor einem Neustart angelegt) lesen; null, wenn keine da ist.
+// Die Sicherung (wird vor „Alles löschen“ und vor jeder Zeitreise angelegt) lesen; null, wenn keine da ist.
 export function sicherungLaden() {
   try {
     const text = localStorage.getItem(SCHLUESSEL_SICHERUNG);

@@ -1,23 +1,23 @@
-import { zahl, btc, dauer } from "./format.js?v=132";
-import * as speicher from "./speicher.js?v=132";
-import { kampfSystem } from "./kampf.js?v=132";
-import { tierSystem } from "./tiere.js?v=132";
-import { dungeonSystem } from "./dungeons.js?v=132";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=132";
-import { loginTag } from "./login.js?v=132";
-import { techSystem } from "./tech.js?v=132";
-import { forschungSystem, tagNummer } from "./forschung.js?v=132";
-import { geldDaten, geldUmstellen, umtauschen } from "./geld.js?v=132";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=132";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=132";
-import { teileSystem } from "./teile.js?v=132";
-import * as grafik from "./grafik.js?v=132";
-import { haushaltSystem } from "./haushalt.js?v=132";
-import { farmSystem } from "./farm.js?v=132";
-import { reittierSystem } from "./reittiere.js?v=132";
-import { permaSystem } from "./perma.js?v=132";
-import { G } from "./gemini.js?v=132";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=132";
+import { zahl, btc, dauer } from "./format.js?v=133";
+import * as speicher from "./speicher.js?v=133";
+import { kampfSystem } from "./kampf.js?v=133";
+import { tierSystem } from "./tiere.js?v=133";
+import { dungeonSystem } from "./dungeons.js?v=133";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=133";
+import { loginTag } from "./login.js?v=133";
+import { techSystem } from "./tech.js?v=133";
+import { forschungSystem, tagNummer } from "./forschung.js?v=133";
+import { geldDaten, geldUmstellen, umtauschen, zurueckAufAnfang } from "./geld.js?v=133";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=133";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=133";
+import { teileSystem } from "./teile.js?v=133";
+import * as grafik from "./grafik.js?v=133";
+import { haushaltSystem } from "./haushalt.js?v=133";
+import { farmSystem } from "./farm.js?v=133";
+import { reittierSystem } from "./reittiere.js?v=133";
+import { permaSystem } from "./perma.js?v=133";
+import { G } from "./gemini.js?v=133";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=133";
 
 const $ = (id) => document.getElementById(id);
 
@@ -51,7 +51,7 @@ let haushalt; // Haushalt und Firma
 let farm; // Trading, Mining Farm, BTC-Markt
 let reittiere; // Reittiere (Angriffstempo)
 // Harry 18.11.2026: Reittiere sind im Kampf nicht zu sehen (Held als Puppe); ihre Boni gelten weiter.
-let perma; // Perma-Baum (Punkte nur durch Neustart)
+let perma; // Perma-Baum (Punkte nur durch Zeitreisen)
 let sammelTakt = 0;
 let letzterTick = Date.now();
 let letztesSpeichern = Date.now();
@@ -109,10 +109,13 @@ async function datenLaden() {
 const seite = () => stand.seiten[stand.aktiveSeite];
 const zeitalter = () => daten.zeitalter.find((z) => z.id === seite().zeitalter) || daten.zeitalter[0];
 const waehrung = () => zeitalter().waehrung;
+// Höchstes je erreichtes Zeitalter. Bei der Zeitreise geht nichts verloren (Q40): Freischaltungen, Höchststufen und Preise
+// richten sich danach, nur Gegner und Reise nach dem jetzigen Zeitalter.
+const hoechstes = () => Math.max(zeitalter().nummer, stand.gemeinsam.forschung.za);
 // Das Sammeln per Fingertipp gibt es nicht mehr (Harry 16.11.2026), deshalb fehlen die Tipp-Upgrades in der Liste.
 // Harry 16.11.2026: 10 Kampf-Werte als Upgrades; die neuen kommen nach und nach (abZeitalter).
 const upgradesHier = () =>
-  daten.upgrades.filter((u) => u.wirkung !== "klick" && (!u.zeitalter || u.zeitalter === zeitalter().id) && zeitalter().nummer >= (u.abZeitalter || 1));
+  daten.upgrades.filter((u) => u.wirkung !== "klick" && (!u.zeitalter || u.zeitalter === zeitalter().id) && hoechstes() >= (u.abZeitalter || 1));
 const upgradeName = (u) => (u.namen && u.namen[zeitalter().id]) || u.name;
 const upgradeText = (u) =>
   u.jeZeitalterFaktor && zeitalter().nummer > 1
@@ -122,7 +125,7 @@ const stufe = (u) => seite().upgrades[u.id] || 0;
 // Harry 17.11.2026: Jedes Zeitalter erweitert die Upgrades um 100 Stufen (1. bis 100, 2. bis 200 …), die alten Stufen bleiben.
 // Jede Stufe zählt mit dem Wert ihres Zeitalters.
 // Harry 4.12.2026: alle Upgrades gehen bis 10 × Zeitalter, auch später dazugekommene.
-const capOf = (u) => (u.zeitalter ? u.maxStufe : u.maxStufe * zeitalter().nummer);
+const capOf = (u) => (u.zeitalter ? u.maxStufe : u.maxStufe * hoechstes());
 const bandVon = (u, st) => (u.zeitalter ? 0 : Math.floor(st / u.maxStufe));
 // Harry 4.12.2026: jede Stufe kostet ×1,25 der vorigen, ohne Rückfall beim Zeitalter-Wechsel. Die Beute wächst mit (js/geld.js).
 const kosten = (u) =>
@@ -131,15 +134,15 @@ const guthaben = () => seite().waehrungen[waehrung().id] || 0;
 
 // Inhalte kommen nach und nach (Harry 16.11.2026): je System ein Zeitalter oder Level, ab dem es offen ist.
 // Harry 1.12.2026 (Balancing-Dokument): Reittiere sind aus dem Spiel. Dungeons öffnen sich erst nach der ersten
-// Zeitreise und bleiben dann für immer offen. Die Zeitreise selbst öffnet sich ab Zeitalter 10.
+// Zeitreise und bleiben dann für immer offen. Die Zeitreise selbst öffnet der erste Sieg über den Boss von Zeitalter 12 (Q40).
 const zeitreisen = () => (stand && stand.gemeinsam && stand.gemeinsam.perma ? stand.gemeinsam.perma.neustarts || 0 : 0);
-const zeitreiseFrei = () => zeitalter().nummer >= 10 || zeitreisen() > 0;
+const zeitreiseFrei = () => !!seite().endbossBesiegt || zeitreisen() > 0;
 function frei(name) {
   if (name === "reittiere" || name === "tiere") return false; // pausiert (FRAGE-095)
   if (name === "dungeons") return zeitreisen() >= 1;
   const f = daten.einstellungen.freischalten[name];
   if (!f) return true;
-  return seite().level >= (f.level || 1) && zeitalter().nummer >= (f.zeitalter || 1);
+  return seite().level >= (f.level || 1) && hoechstes() >= (f.zeitalter || 1);
 }
 const freiListe = () => Object.keys(daten.einstellungen.freischalten).filter((n) => n[0] !== "_" && frei(n));
 let freiVorher = null;
@@ -190,7 +193,7 @@ function upgradeFortschritt() {
 }
 
 const klickWert = () => (zeitalter().klickGrundwert + summe("klick")) * (1 + tech.wert("produktion"));
-const proSekunde = () => summe("proSekunde") * (1 + tech.wert("produktion"));
+const proSekunde = () => summe("proSekunde") * (1 + tech.wert("produktion")) * perma.ertrag();
 // Harry 17.11.2026: Dauerhafte Aufstiegs-Boni (Perma-Baum) wirken im ersten Zeitalter voll und nehmen bis zum letzten ab.
 const fruehAnteil = () => (13 - Math.min(12, Math.max(1, zeitalter().nummer))) / 12;
 const tempoFaktor = () => 1 + (perma ? perma.wert("zeitalterTempo") * fruehAnteil() : 0);
@@ -860,7 +863,7 @@ function leisteZeichnen() {
       const r = el("span", "rund-symbol");
       r.style.setProperty("--bild", G("untere-leiste/zeitreise"));
       k.append(r, el("span", "rund-name", g.name));
-      k.addEventListener("click", () => kurzMeldung("Die Zeitreise öffnet sich in Zeitalter 10."));
+      k.addEventListener("click", () => kurzMeldung("Die Zeitreise öffnet sich nach dem Boss von Zeitalter 12."));
       leiste.append(k);
       continue;
     }
@@ -940,7 +943,7 @@ function zeitalterInfo() {
     const fehlt = aufstiegFehlt();
     const f = daten.einstellungen.freischalten;
     // Was als Nächstes aufgeht (das früheste noch gesperrte System).
-    // Reittiere gibt es nicht mehr; Dungeons öffnet die erste Zeitreise (ab Zeitalter 10).
+    // Reittiere gibt es nicht mehr; Dungeons öffnet die erste Zeitreise.
     const ab = (n) => (n === "dungeons" ? 10 : f[n].zeitalter || 1);
     const naechstes = Object.keys(f)
       .filter((n) => n[0] !== "_" && n !== "reittiere" && n !== "tiere" && !frei(n))
@@ -1126,7 +1129,7 @@ function dungeonErgebnis(r) {
   sichern();
 }
 
-const offeneDungeons = () => daten.dungeons.sets.filter((x) => zeitalterVon(x.zeitalter).nummer <= zeitalter().nummer && daten.zeitalter.some((z) => z.id === x.zeitalter));
+const offeneDungeons = () => daten.dungeons.sets.filter((x) => zeitalterVon(x.zeitalter).nummer <= hoechstes() && daten.zeitalter.some((z) => z.id === x.zeitalter));
 
 // Ein Dungeon je Zeitalter (bis zum aktuellen).
 function dungeonsZeichnen() {
@@ -1413,7 +1416,7 @@ function weltBeute(gegner) {
   const typ = gegner.boss || gegner.zwischen ? "boss" : gegner.typ; // Zwischen-Boss gibt Boss-Beute
   // Je weiter man in den Kampfstufen ist, desto öfter fällt etwas (Harry 17.11.2026).
   const stufenBonus = 1 + ((b.stufenBonus && b.stufenBonus.jeStufe) || 0) * (seite().kampf.stufe - 1);
-  const wurf = (art, plus) => Math.random() < (b[art].chance[typ] || 0) * (1 + plus) * stufenBonus;
+  const wurf = (art, plus) => Math.random() < (b[art].chance[typ] || 0) * (1 + plus) * stufenBonus * (art === "fpunkte" ? perma.ertrag() : 1);
   const menge = (art) => (b[art].menge && b[art].menge[typ]) || 1;
   if (frei("faehigkeiten") && wurf("fpunkte", tech.wert("fpunkte") + reittierBonus("fpunkte"))) {
     seite().faehigkeiten.punkte += menge("fpunkte");
@@ -1442,7 +1445,7 @@ function sprungBeute(n, stufe) {
   const pro = daten.einstellungen.kampf.wellen.proStufe;
   const anzahl = Math.round(n * ((pro * (pro + 1)) / 2));
   const stufenBonus = 1 + ((b.stufenBonus && b.stufenBonus.jeStufe) || 0) * (stufe - 1);
-  const wurf = (art, plus) => Math.random() < (b[art].chance.normal || 0) * (1 + plus) * stufenBonus;
+  const wurf = (art, plus) => Math.random() < (b[art].chance.normal || 0) * (1 + plus) * stufenBonus * (art === "fpunkte" ? perma.ertrag() : 1);
   const menge = (art) => (b[art].menge && b[art].menge.normal) || 1;
   const sum = { fpunkte: 0, schluessel: 0, reittiere: 0, eier: 0 };
   for (let i = 0; i < anzahl; i++) {
@@ -1564,7 +1567,7 @@ function aufsteigen(boss) {
   const alt = waehrung();
   const menge = guthaben();
   // Arbeitsanweisung FINAL (Nr. 2): Schulden werden beim Aufstieg wie die Währung durch 5 geteilt, Aktien ebenso.
-  const getauscht = umtauschen(s, alt.id, neu.waehrung.id, neu.umtauschVonVorher || 1);
+  const getauscht = umtauschen(s, alt.id, neu.waehrung.id, neu.nummer <= hoechstes() ? 1 : neu.umtauschVonVorher || 1); // schon bereiste Zeitalter: Geld bleibt 1:1
   const vorher = freiListe();
   s.zeitalter = neu.id;
   s.kampf = { index: 0, rate: 0, stufe: 1, welle: 1 };
@@ -1831,7 +1834,7 @@ function sicherungInfo() {
   infoZeigen(() => {
     const vorUmbau = [130, 51].filter((v) => speicher.vorUmbauText(v)).map((v) => ({ text: "Stand vor Version " + v + " als Datei", aktion: () => altStandHerunterladen(v) }));
     if (speicher.unlesbarText()) vorUmbau.push({ text: "Nicht lesbaren Stand als Datei", aktion: unlesbarHerunterladen });
-    if (!alt) return { titel: "Keine Sicherung", bild: grafik.symbolBild("schloss"), zeilen: ["Es gibt noch keine Sicherung. Sie entsteht beim Löschen und bei jedem Neustart."], knoepfe: vorUmbau };
+    if (!alt) return { titel: "Keine Sicherung", bild: grafik.symbolBild("schloss"), zeilen: ["Es gibt noch keine Sicherung. Sie entsteht beim Löschen und bei jeder Zeitreise."], knoepfe: vorUmbau };
     const s = alt.seiten[alt.aktiveSeite];
     const z = daten.zeitalter.find((x) => x.id === s.zeitalter) || daten.zeitalter[0];
     const wann = new Date(alt.zuletztGespeichert || Date.now()).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
@@ -2021,52 +2024,42 @@ function brutInfo(i) {
 }
 
 const zeitreisePunkte = () => Math.round(perma.punkteFuer(zeitalter().nummer, seite().kampf.stufe) * (1 + tech.wert("zeitreise")));
-// Neustart: alles auf dieser Seite beginnt neu, außer dem, was neustartMachen() behält.
-function neustartInfo() {
-  // aus dem Perma-Reiter heraus
+// Zeitreise (Q40): Alles bleibt, nur die Reise beginnt wieder in Zeitalter 1 mit stärkeren Gegnern.
+function zeitreiseInfo() {
   infoZeigen(() => {
-    const nr = zeitalter().nummer;
-    const st = seite().kampf.stufe;
     const p = zeitreisePunkte();
     return {
       titel: "Zeitreise",
       bild: grafik.symbolBild("krone"),
       zeilen: [
-        marken([["+" + p + " Perma-Punkte"], ["Zeitalter " + nr], ["Stufe " + st]]),
-        "Neu beginnt auf dieser Seite: Zeitalter, Level, Geld, Schulden, Upgrades, Stufe, Fähigkeiten und Aktien. Deine Aktien sind dann weg: Verkaufe sie vorher und steck das Geld in Mech, Firma oder Mining, denn die bleiben.",
-        "Es bleibt: dein Mech, die Teile für Zeitmaschine und Mining, deine Firma, das ganze Mining mit Ausbau, Bitcoin, der Rekord im Endlos-Turm, der Sieg über den Endboss, Dungeons, Tech-Baum, Perma-Baum und Energie. Nach der ersten Zeitreise öffnen sich die Dungeons.",
-        "Perma-Punkte gibt es nur durch einen Neustart: 10 je Zeitalter ab dem zweiten, dazu 1 je 5 Stufen. Ausgeben unter Zeitreise → Perma-Baum.",
+        marken([["+" + p + " Perma-Punkte"], ["Gegner ×" + zahl(daten.einstellungen.zeitreise.gegnerJeReise)], ["Zeitreise-Level " + perma.levelNach(zeitalter().nummer, seite().kampf.stufe)]]),
+        "Alles bleibt: Level, Geld, Upgrades, Fähigkeiten, Mech, Firma, Mining, Aktien, Bitcoin, Dungeons und alle Bäume.",
+        "Deine Reise beginnt wieder in Zeitalter 1. Die Gegner sind stärker, und du kannst alle Forschungspunkte noch einmal holen." + (zeitreisen() ? "" : " Die Dungeons öffnen sich."),
+        "Jedes Zeitreise-Level bringt 12 % mehr Geld, Bitcoin und Fähigkeitspunkte.",
       ],
-      knoepfe: [{ text: p > 0 ? "Neustart · +" + p + " 👑" : "Noch keine Perma-Punkte", aus: p <= 0, zu: true, aktion: neustartMachen }],
+      knoepfe: [{ text: p > 0 ? "Zeitreise starten · +" + p + " 👑" : "Noch keine Perma-Punkte", aus: p <= 0, zu: true, aktion: zeitreiseMachen }],
     };
   });
 }
-function neustartMachen() {
+
+function zeitreiseMachen() {
   const p = zeitreisePunkte();
   if (p <= 0) return;
-  if (!zeitreiseFrei()) return kurzMeldung("Die Zeitreise öffnet sich in Zeitalter 10.");
+  if (!zeitreiseFrei()) return kurzMeldung("Die Zeitreise öffnet sich nach dem Boss von Zeitalter 12.");
   speicher.sichern(stand); // Sicherung des alten Stands
   sammelbuchPruefen();
-  perma.gutschreiben(p);
-  forschung.fortschritt(zeitalter().nummer, seite().kampf.stufe);
+  const nr = zeitalter().nummer, st = seite().kampf.stufe, f = stand.gemeinsam.forschung;
+  f.za = Math.max(f.za, nr);
+  forschung.fortschritt(nr, st);
   forschung.neueReise();
-  // Arbeitsanweisung FINAL (25.11.2026): Perma-Baum und Tech-Bäume (Fach „gemeinsam“ = „bleibt“) bleiben ohnehin;
-  // die Tier-Sammlung bleibt jetzt auch. Alles andere (Zeitalter, Währung, Ausrüstung, Kampfstufe, Upgrades) ist der Run.
-  const tiereVorher = seite().tiere;
-  // Es bleiben auch Bitcoin, Dungeon-Fortschritt, Firma, Mining-Ausbau und der Turm-Rekord (FRAGE-138).
-  const alt = seite();
-  stand.seiten[stand.aktiveSeite] = speicher.neueSeite(daten.einstellungen.startZeitalter);
-  Object.assign(seite(), { dungeons: alt.dungeons, farm: alt.farm, endbossBesiegt: !!alt.endbossBesiegt });
-  if (alt.kosmos) seite().kosmos = alt.kosmos;
-  seite().haushalt.firma = alt.haushalt.firma;
-  seite().btc.menge = alt.btc.menge;
-  seite().tiere = { ...seite().tiere, sammlung: tiereVorher.sammlung, naechsteNr: tiereVorher.naechsteNr, kaempfer: tiereVorher.kaempfer, supporter: tiereVorher.supporter };
+  perma.gutschreiben(p, nr, st);
+  zurueckAufAnfang(seite(), waehrung().id, daten.zeitalter[0]);
   letzterTick = Date.now();
   kampf.neuStarten();
   sichern();
   allesZeichnen();
   seiteSchliessen();
-  hinweis("Neustart!", "Du hast " + p + " Perma-Punkte bekommen. Gib sie unter Zeitreise → Perma-Baum aus – sie bleiben für immer.", "👑");
+  hinweis("Zeitreise!", "Du bist wieder in Zeitalter 1, alles ist noch da. +" + p + " Perma-Punkte, Zeitreise-Level " + perma.reiseLevel() + ".", "👑");
 }
 
 const PERMA_BILD = {
@@ -2074,7 +2067,7 @@ const PERMA_BILD = {
   reittierChance: "tiere", fpunkte: "stern", techpunkte: "tech", schmiedeSelten: "amboss", autoSchmiede: "uhr", rabatt: "upgrades",
   energieZeit: "blitz", offline: "uhr", offlineBeute: "beutel", schluepfen: "nest", supporter: "tiere", setStaerke: "schild", setSelten: "schatz",
 };
-// Eigene Seite „Perma“ unter Forschung, mit dem Neustart-Knopf ganz oben.
+// Eigene Seite „Perma“ unter Forschung, mit den Perma-Punkten ganz oben.
 function permaSeiteZeichnen() {
   $("perma-punkte").textContent = "👑 " + perma.punkte();
   const box = $("perma-inhalt");
@@ -2082,7 +2075,7 @@ function permaSeiteZeichnen() {
   permaZeichnen(box);
 }
 function permaZeichnen(box) {
-  box.append(el("div", "tech-ast-name", perma.neustarts() + " Neustarts bisher"));
+  box.append(el("div", "tech-ast-name", perma.neustarts() + (perma.neustarts() === 1 ? " Zeitreise bisher" : " Zeitreisen bisher")));
   // Harry 4.12.2026: Perma-Baum als Gemini-Bild; die Äste füllen die Kreise der Reihe nach, unten im Stamm die Punkte.
   const baum = el("div", "baum-bild perma");
   baum.style.backgroundImage = G("baeume/perma-baum");
@@ -2123,7 +2116,7 @@ function permaInfo(astId, i) {
       zeilen: [
         k.text + " je Stufe.",
         marken([["Stufe " + st + "/" + k.max], voll ? ["fertig"] : ["👑 " + perma.kosten(k)], ["Du hast 👑 " + perma.punkte()]]),
-        offen ? "Bleibt für immer, auch nach jedem Neustart." : "Gesperrt: erst den Knoten davor einmal kaufen.",
+        offen ? "Bleibt für immer, auch nach jeder Zeitreise." : "Gesperrt: erst den Knoten davor einmal kaufen.",
       ],
       knoepfe: [
         {
@@ -2636,6 +2629,7 @@ async function start() {
     maxLeben,
     schlagZeit: () => daten.einstellungen.kampf.sekundenProSchlag,
     zeitreisen: () => zeitreisen(),
+    ertrag: () => perma.ertrag(),
     einstellungen: () => daten.einstellungen,
     lauf: () => daten.einstellungen.kampf.lauf,
     tempo: angriffsTempo,
@@ -2662,7 +2656,7 @@ async function start() {
   tech = techSystem({
     daten: () => daten.tech,
     techStand: () => stand.gemeinsam.tech,
-    zeitalterNummer: () => zeitalter().nummer,
+    zeitalterNummer: hoechstes,
     systemOffen: (name) =>
       // Äste öffnen sich erst, wenn ihr System nach dem Freischalt-Plan da ist (alte Spielstände hatten Farm und Firma schon früher).
       name === "immer" ||
@@ -2678,9 +2672,10 @@ async function start() {
   teile = teileSystem({ daten: () => daten, stand: () => stand });
   tech.wert = (id) => techWert(id) + forschung.wert(id) + perma.wert(id) + teile.bonus(id);
   haushalt = haushaltSystem({
-    daten: () => daten.haushaltIn(zeitalter().nummer),
+    daten: () => daten.haushaltIn(hoechstes()),
     seite,
-    zeitalterId: () => zeitalter().id,
+    zeitalterId: () => daten.zeitalter[hoechstes() - 1].id,
+    ertrag: () => perma.ertrag(),
     tech: (id) => tech.wert(id),
     guthaben,
     gutschreiben,
@@ -2689,9 +2684,10 @@ async function start() {
     offen: frei,
   });
   farm = farmSystem({
-    daten: () => daten.farmIn(zeitalter().nummer),
+    daten: () => daten.farmIn(hoechstes()),
     seite,
-    zeitalterNummer: () => zeitalter().nummer,
+    zeitalterNummer: hoechstes,
+    ertrag: () => perma.ertrag(),
     tech: (id) => tech.wert(id),
     jetzt: () => Date.now(),
     guthaben,
@@ -2710,14 +2706,15 @@ async function start() {
   const seitenApi = {
     bauteile, forschung, haushalt, farm, teile, zahl, btc, guthaben, frei, zeitreisen, zeitreiseFrei,
     abZeitalter: (name) => daten.einstellungen.freischalten[name].zeitalter,
-    zeitalterNummer: () => zeitalter().nummer,
+    zeitalterNummer: hoechstes,
     zeitalterName: (nr) => daten.zeitalter[nr - 1].name,
     stand: () => seite().haushalt,
     farbe: (q) => daten.waffen.seltenheiten[q].farbe,
     permaPunkte: () => perma.punkte(),
     neuePunkte: zeitreisePunkte,
     gegnerFaktor: () => daten.einstellungen.zeitreise.gegnerJeReise,
-    zeitreise: neustartInfo,
+    zeitreise: zeitreiseInfo,
+    reise: () => ({ level: perma.reiseLevel(), ertrag: perma.ertrag() }),
     meldung: (t) => kurzMeldung(t),
     geaendert: () => {
       anzeigeAktualisieren();
@@ -2726,6 +2723,7 @@ async function start() {
   };
   kampfAnzeigen = kampfAnzeige($("szene"), {
     ...seitenApi,
+    zeitalterNummer: () => zeitalter().nummer,
     ziele: aufgabenZeigen,
     zieleNeu: () => $("ziele-knopf").classList.contains("neu"),
     schluessel: () => seite().dungeons.schluessel,
@@ -2798,7 +2796,7 @@ async function start() {
     auto: skillAuto,
     takt: (art) => (1 + (art === "schaden" ? bauteile.anteil(7) : 0)) / (1 + bauteile.anteil(9)),
     dauer: () => 1 + bauteile.anteil(8),
-    zeitalterNummer: () => zeitalter().nummer,
+    zeitalterNummer: hoechstes,
     sterneOffen: () => frei("sterne"),
   });
   dungeons = dungeonSystem({

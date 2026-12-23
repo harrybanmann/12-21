@@ -64,7 +64,7 @@ export function farmSystem(api) {
   // Die Farm schürft nur aus dem noch nicht verteilten Vorrat (21 Mio.): je weniger übrig, desto weniger.
   // Ertrag wächst mit dem Zeitalter (×10 je Zeitalter, wie die Währungen).
   const btcProStunde = () =>
-    leistung().hash * d().farm.btcJeHashProStunde * Math.pow(10, api.zeitalterNummer() - 1) * Math.max(0, 1 - api.btcVerteilt() / api.maxBtc());
+    (api.ertrag ? api.ertrag() : 1) * leistung().hash * d().farm.btcJeHashProStunde * Math.pow(10, api.zeitalterNummer() - 1) * Math.max(0, 1 - api.btcVerteilt() / api.maxBtc());
   const teilKosten = (id) => Math.ceil(d().farm.teilKosten.grund * Math.pow(d().farm.teilKosten.faktor, teilStufe(id)));
   const rechnerPreis = (r) => Math.ceil(r.preis * (1 - Math.min(0.6, api.tech("farmRabatt"))));
 

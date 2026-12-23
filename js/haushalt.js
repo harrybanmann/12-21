@@ -23,8 +23,9 @@ export function haushaltSystem(api) {
     return z > 0 ? z + api.tech("sparzins") : 0;
   }
 
-  const firmaEinkommenProMinute = () => !offen("firma") ? 0 : h().firma * d().firma.einkommenJeStufeProMinute * (1 + api.tech("gehalt"));
-  const gehaltProMinute = () => job().gehaltProMinute * (1 + api.tech("gehalt"));
+  const ertrag = () => (api.ertrag ? api.ertrag() : 1); // Zeitreise-Level
+  const firmaEinkommenProMinute = () => !offen("firma") ? 0 : h().firma * d().firma.einkommenJeStufeProMinute * (1 + api.tech("gehalt")) * ertrag();
+  const gehaltProMinute = () => job().gehaltProMinute * (1 + api.tech("gehalt")) * ertrag();
   const rechnungProStunde = () => job().rechnungProStunde * (1 - Math.min(0.6, api.tech("rechnungen")));
   const firmaKosten = () =>
     h().firma === 0 ? d().firma.gruenden : Math.ceil(d().firma.ausbauGrund * Math.pow(d().firma.ausbauFaktor, h().firma));

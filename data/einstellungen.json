@@ -141,9 +141,8 @@
     "_hinweisV51": "Harry 25.11.2026 (FINAL Nr. 13): Aufstieg direkt nach dem Sieg über den Zeitalter-Boss, ohne Level-Hürde (Boss auf Kampfstufe 100). Umtausch 5:1 (Nr. 1/2)."
   },
   "zeitreise": {
-    "_hinweis": "Harry 1.12.2026 (Balancing-Dokument, Prestige-Schleife): Jede Zeitreise macht Gegner (Leben und Schaden) stärker und bringt mehr Geld. Faktoren je Zeitreise sind Vorschläge des Bau-Chats.",
-    "gegnerJeReise": 3,
-    "geldJeReise": 3
+    "_hinweis": "Harry 1.12.2026 (Balancing-Dokument, Prestige-Schleife): Jede Zeitreise macht Gegner (Leben und Schaden) stärker, ×3 nach FRAGE-096. Mehr Geld kommt vom Zeitreise-Level, +12 % je Level (Q32, js/perma.js).",
+    "gegnerJeReise": 3
   },
   "freischalten": {
     "_hinweis": "Harry 16.11.2026: Inhalte kommen nach und nach, historisch passend. Zeitalter und Level sind Vorschläge des Bau-Chats.",

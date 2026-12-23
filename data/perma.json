@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Harry 16.11.2026: Neustart setzt alles zurück außer Tech-Baum (und diesem Perma-Baum). Dafür gibt es Perma-Punkte, nur durch Neustart. Der Baum verbessert alles im Spiel und soll lange dauern. Punkte, Kosten und Werte sind Vorschläge des Bau-Chats.",
+  "_hinweis": "Harry 16.11.2026: Perma-Punkte gibt es nur durch eine Zeitreise. Harry 23.12.2026 (Q40): die Zeitreise setzt nichts zurück. Der Baum verbessert alles im Spiel und soll lange dauern. Punkte, Kosten und Werte sind Vorschläge des Bau-Chats.",
   "belohnung": {
     "jeZeitalter": 10,
     "stufenJePunkt": 5
@@ -228,5 +228,5 @@
       ]
     }
   ],
-  "_hinweisV38": "Version 38 (Harry 17.11.2026): Wer nach einem Neustart permanente Upgrades kauft, kommt schneller durch die Zeitalter: Ast „Aufstieg“. Der Bonus wirkt im ersten Zeitalter voll und nimmt bis zum letzten auf 1/12 ab. Zahlen sind Vorschläge."
+  "_hinweisV38": "Version 38 (Harry 17.11.2026): Wer nach einer Zeitreise permanente Upgrades kauft, kommt schneller durch die Zeitalter: Ast „Aufstieg“. Der Bonus wirkt im ersten Zeitalter voll und nimmt bis zum letzten auf 1/12 ab. Zahlen sind Vorschläge."
 }

@@ -1,11 +1,12 @@
-// Perma-Baum (Harry 16.11.2026): Punkte gibt es nur durch einen Neustart. Der Neustart setzt alles zurück
-// außer Tech-Baum, Perma-Baum, Energie und Sammelbuch. Jeder Knoten hat Stufen; der nächste Knoten eines Astes
+// Perma-Baum (Harry 16.11.2026): Punkte gibt es nur durch eine Zeitreise. Jeder Knoten hat Stufen; der nächste Knoten eines Astes
 // öffnet sich, sobald der davor mindestens Stufe 1 hat. Gespeichert in gemeinsam.perma.
 // „aus“ (TASK-196) = Knoten wirkt nur auf Entferntes: unsichtbar, wird übersprungen, Punkte kommen zurück.
 
+export const reiseExp = (za, stufe) => Math.round((10 * za ** 1.5 * stufe) / 100);
+
 export function permaSystem(api) {
   const d = () => api.daten();
-  const p = () => api.permaStand(); // { punkte, stufen: {}, neustarts }
+  const p = () => api.permaStand(); // { punkte, stufen: {}, neustarts, exp }
 
   const stufe = (id) => p().stufen[id] || 0;
   const ast = (id) => d().aeste.find((a) => a.id === id);
@@ -23,7 +24,15 @@ export function permaSystem(api) {
     return summe;
   }
 
-  // Punkte für einen Neustart: je erreichtem Zeitalter (ab dem zweiten) und je paar Stufen.
+  // Zeitreise-Level (Blatt Balancing, Abschnitt 2): EXP je Reise 10 · ZA^1,5 · Level/100, nötig sind 50 · L^1,6, höchstens Level 100.
+  const levelBei = (exp) => {
+    let l = 0;
+    while (l < 100 && exp >= Math.round(50 * (l + 1) ** 1.6)) l++;
+    return l;
+  };
+  const reiseLevel = () => levelBei(p().exp || 0);
+
+  // Punkte für eine Zeitreise: je erreichtem Zeitalter (ab dem zweiten) und je paar Stufen.
   function punkteFuer(zeitalterNummer, kampfStufe) {
     const b = d().belohnung;
     return Math.max(0, (zeitalterNummer - 1) * b.jeZeitalter + Math.floor(kampfStufe / b.stufenJePunkt));
@@ -38,8 +47,12 @@ export function permaSystem(api) {
     punkte: () => p().punkte,
     neustarts: () => p().neustarts || 0,
     punkteFuer,
-    gutschreiben(n) {
+    reiseLevel,
+    levelNach: (za, stufe) => levelBei((p().exp || 0) + reiseExp(za, stufe)),
+    ertrag: () => 1 + 0.12 * reiseLevel(), // Geld und Ressourcen, +12 % je Zeitreise-Level (Q32)
+    gutschreiben(n, za, stufe) {
       p().punkte += n;
+      p().exp = (p().exp || 0) + reiseExp(za, stufe);
       p().neustarts = (p().neustarts || 0) + 1;
     },
     // Punkte aus ausgeblendeten Knoten zurückgeben (Stufe n hat grund + jeStufe·(n−1) gekostet).
@@ -61,7 +74,7 @@ export function permaSystem(api) {
       if (k.aus) return "Diesen Knoten gibt es nicht mehr.";
       if (!offen(astId, i)) return "Erst den Knoten davor einmal kaufen.";
       if (stufe(k.id) >= k.max) return "Schon auf Höchststufe.";
-      if (p().punkte < kosten(k)) return "Zu wenig Perma-Punkte. Die gibt es nur durch einen Neustart.";
+      if (p().punkte < kosten(k)) return "Zu wenig Perma-Punkte. Die gibt es nur durch eine Zeitreise.";
       p().punkte -= kosten(k);
       p().stufen[k.id] = stufe(k.id) + 1;
       return null;

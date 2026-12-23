@@ -58,3 +58,10 @@ export function umtauschen(seite, altId, neuId, kurs) {
   for (const p of (seite.trading && seite.trading.positionen) || []) p.einsatz *= kurs;
   return getauscht;
 }
+
+// Zeitreise (Q40): nur Zeitalter und Level beginnen von vorn. Vorrat, Schulden und Aktien behalten ihren Betrag.
+export function zurueckAufAnfang(seite, altId, start) {
+  if (altId !== start.waehrung.id) umtauschen(seite, altId, start.waehrung.id, 1);
+  seite.zeitalter = start.id;
+  seite.kampf = { index: 0, rate: 0, raten: {}, stufe: 1, welle: 1 };
+}

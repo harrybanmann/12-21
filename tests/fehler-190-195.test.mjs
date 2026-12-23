@@ -109,7 +109,7 @@ for (const offen of [false, true]) {
   const zurueck = JSON.parse(JSON.stringify(st));
   assert.equal(speicher.pruefen(zurueck), null);
   assert.equal(zurueck.seiten.gut.endbossBesiegt, true);
-  assert.match(readFileSync(new URL("../js/main.js", import.meta.url), "utf8"), /endbossBesiegt: !!alt\.endbossBesiegt/);
+  // Dass die Zeitreise den Sieg behält, prüft zeitreise.test.mjs.
 }
 
 // ---------- 193: Fähigkeiten ----------

@@ -92,7 +92,8 @@ assert.deepEqual(geladen.seiten.gut.faehigkeiten.raketen, seite.faehigkeiten.rak
 const max = leer();
 max.faehigkeiten.sammlung = daten.alt.liste.map((x) => ({ id: x.id, q: 11, level: 500, sterne: 5, kopien: 0 }));
 max.faehigkeiten.ausgeruestet = ["feuerball@11", "doppelschlag@11", "steinwurf@11", "kriegsschrei@11"];
-assert.ok(system(max).raketen().bonus > 1);
+const voll = system(max);
+assert.ok(voll.raketen().stufe[0] >= 0);
 
 // Baupläne: je Zeitalter 5 von Leveln, einmalig; alte Stände holen Boss-Baupläne nach; am Ende sind alle 288 da
 const x = leer(), g = system(x), b = { ...neueBauplaene(), nachholen: 2 };

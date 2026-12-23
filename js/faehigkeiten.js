@@ -55,7 +55,7 @@ export function faehigkeitenSystem(api) {
       stufe[l[0]] += 1;
       an = beste(stufe, plaetze());
     }
-    return { stufe, an: an.concat(an.map((i) => i + 12).filter((i) => stufe[i] >= 0)), plaetze: plaetze(), bonus: Math.max(1, soll / summe(an)), best: 0 };
+    return { stufe, an: an.concat(an.map((i) => i + 12).filter((i) => stufe[i] >= 0)), plaetze: plaetze(), bonus: 1, best: 0 };
   }
   const r = () => f().raketen || (f().raketen = umrechnen(f()));
   const aktive = () => r().an.filter((i) => i < 12).slice(0, plaetze());
@@ -63,7 +63,7 @@ export function faehigkeitenSystem(api) {
   const passivAn = (i) => (passive().includes(i + 12) ? passivWert(r().stufe[i + 12]) : 0);
   const voll = (i) => r().stufe[i] % 12 === 11;
   const nebenwert = (a, s) => a.von + ((a.bis - a.von) * s) / LETZTE;
-  const salve = (i) => d().aktiv[i].wert * d().wachstum ** r().stufe[i] * (1 + passivAn(i)) * r().bonus;
+  const salve = (i) => d().aktiv[i].wert * d().wachstum ** r().stufe[i] * (1 + passivAn(i));
   const levelKosten = (i) => d().kosten[Math.floor(r().stufe[i] / 12)];
 
   // Freie Plätze füllen: erst die stärksten Raketen, dann die Verbesserungen angelegter Raketen

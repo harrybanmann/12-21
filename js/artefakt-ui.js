@@ -1,8 +1,8 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=142";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=142";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=142";
+import { KNOTEN } from "./forschung.js?v=143";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=143";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=143";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -10,7 +10,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=142"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=143"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -97,6 +97,8 @@ export function techSeite(fenster, api) {
 // ---------- Geld ----------
 
 const G44 = (x, y, art = "") => `<i class="g ${art}" style="--x:${x};--y:${y}"></i>`;
+// Ausgebautes leuchtet kurz auf
+const blitzen = (b) => matchMedia("(prefers-reduced-motion: reduce)").matches || b.animate([{ filter: "brightness(2.2)" }, { filter: "none" }], { duration: 600, easing: "ease-out" });
 const kachel = (x, y, name) => `<button class="kl" type="button">${G44(x, y)}<span>${name}</span><b></b></button>`;
 const kinder = (e) => [...e.children];
 const vorzeichen = (e, v) => {
@@ -462,6 +464,7 @@ export function mechSeite(fenster, api) {
     const n = bt.muniBauen(mWahl, mMenge);
     if (!n) return api.meldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
     api.zaehlen("mech", n);
+    blitzen(munis[mWahl]);
     api.meldung(bt.munition(mWahl).name + " +" + n + " Level");
     zeichnen();
     api.geaendert();
@@ -473,6 +476,8 @@ export function mechSeite(fenster, api) {
     api.zaehlen("mech", gebaut);
     if (evo) mWahl = evo - 1;
     if (!gebaut) return api.meldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
+    for (const b of teil === null ? teile : [teile[teil]]) blitzen(b);
+    blitzen(q("#mechbild"));
     api.meldung(evo ? "EVO " + evo + "! Neue Munition: " + bt.munition().name : gebaut + " Level gebaut");
     zeichnen();
     api.geaendert();
@@ -490,7 +495,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=142"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=143"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

@@ -1,27 +1,27 @@
-import { zahl, btc, dauer } from "./format.js?v=142";
-import * as speicher from "./speicher.js?v=142";
-import { kampfSystem } from "./kampf.js?v=142";
-import { tierSystem } from "./tiere.js?v=142";
-import { dungeonSystem } from "./dungeons.js?v=142";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=142";
-import { loginTag } from "./login.js?v=142";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=142";
-import { techSystem } from "./tech.js?v=142";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=142";
-import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=142";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=142";
-import { tonSystem, tonWerte } from "./ton.js?v=142";
-import { mechLevel } from "./statistik.js?v=142";
-import { bauplanSystem } from "./bauplaene.js?v=142";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=142";
-import { teileSystem } from "./teile.js?v=142";
-import * as grafik from "./grafik.js?v=142";
-import { haushaltSystem } from "./haushalt.js?v=142";
-import { farmSystem } from "./farm.js?v=142";
-import { reittierSystem } from "./reittiere.js?v=142";
-import { permaSystem } from "./perma.js?v=142";
-import { G } from "./gemini.js?v=142";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=142";
+import { zahl, btc, dauer } from "./format.js?v=143";
+import * as speicher from "./speicher.js?v=143";
+import { kampfSystem } from "./kampf.js?v=143";
+import { tierSystem } from "./tiere.js?v=143";
+import { dungeonSystem } from "./dungeons.js?v=143";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=143";
+import { loginTag } from "./login.js?v=143";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=143";
+import { techSystem } from "./tech.js?v=143";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=143";
+import { abwehrErstatten, geldDaten, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=143";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=143";
+import { tonSystem, tonWerte } from "./ton.js?v=143";
+import { mechLevel } from "./statistik.js?v=143";
+import { bauplanSystem } from "./bauplaene.js?v=143";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=143";
+import { teileSystem } from "./teile.js?v=143";
+import * as grafik from "./grafik.js?v=143";
+import { haushaltSystem } from "./haushalt.js?v=143";
+import { farmSystem } from "./farm.js?v=143";
+import { reittierSystem } from "./reittiere.js?v=143";
+import { permaSystem } from "./perma.js?v=143";
+import { G } from "./gemini.js?v=143";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=143";
 
 const $ = (id) => document.getElementById(id);
 
@@ -748,6 +748,19 @@ function upgradesZeichnen() {
   anzeigeAktualisieren();
 }
 
+// Was die nächste Stufe bringt: probeweise eine Stufe höher rechnen. Die übrigen Upgrades nennen ihren Wert schon im Text.
+const GEWINN = { schaden: ["Schaden", schaden], leben: ["Leben", () => maxLeben()], tempo: ["Schüsse", () => 1 + angriffsTempo()] };
+function upgradeGewinn(u) {
+  const [name, wert] = GEWINN[u.wirkung] || [];
+  if (!wert) return "";
+  const vorher = wert(), liste = seite().upgrades, alt = liste[u.id];
+  liste[u.id] = stufe(u) + 1;
+  const nachher = wert();
+  liste[u.id] = alt;
+  const z = u.wirkung === "tempo" ? (x) => "×" + zahl2(x) : zahl;
+  return nachher > vorher ? name + " " + z(vorher) + " → " + z(nachher) + " (+" + ((nachher / vorher - 1) * 100).toFixed(1).replace(".", ",") + " %)" : "";
+}
+
 function upgradeInfo(u) {
   infoZeigen(() => {
     const voll = stufe(u) >= capOf(u);
@@ -755,7 +768,7 @@ function upgradeInfo(u) {
       titel: upgradeName(u),
       bild: grafik.upgradeBild(u.wirkung),
       farbe: "var(--a-tafel)",
-      zeilen: [upgradeText(u) + " je Stufe.", marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
+      zeilen: [upgradeText(u) + " je Stufe.", ...(voll ? [] : [upgradeGewinn(u)].filter(Boolean)), marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
       knoepfe: [
         {
           text: voll ? "Maximum" : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
@@ -1716,6 +1729,19 @@ function aufsteigen(boss) {
   );
 }
 
+// Jeder Knopf federt beim Tippen, auch in den Schatten-Seiten (Harry 23.12.2026).
+const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
+document.addEventListener("click", (e) => {
+  const k = e.composedPath().find((x) => x.tagName === "BUTTON");
+  if (!k || k.disabled || ruhig.matches || k.classList.contains("drohne")) return;
+  // Die Leiste wird beim Tippen neu gezeichnet: dann federt der Knopf am selben Platz
+  const eltern = k.parentNode, platz = [...eltern.children].indexOf(k);
+  setTimeout(() => (k.isConnected ? k : eltern.children[platz])?.animate([{ scale: 0.9 }, { scale: 1.06, offset: 0.55 }, { scale: 1 }], { duration: 240, easing: "ease-out" }));
+}, true);
+// Gekauftes leuchtet auf
+function glanz(k) {
+  if (k && !ruhig.matches) k.animate([{ filter: "brightness(2)", scale: 1.12 }, { filter: "none", scale: 1 }], { duration: 550, easing: "ease-out" });
+}
 function kaufen(u) {
   const preis = kosten(u);
   if (stufe(u) >= capOf(u) || guthaben() < preis) return;
@@ -1725,6 +1751,7 @@ function kaufen(u) {
   tagZaehlen("upgrades", 1);
   ton.spielen("kauf");
   upgradesZeichnen();
+  glanz(document.querySelector(`#upgrades [data-upgrade="${u.id}"]`));
   sichern();
 }
 

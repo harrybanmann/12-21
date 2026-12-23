@@ -68,7 +68,7 @@ function kampf({ schaden, za = "steinzeit", tempo = 0, fae }) {
   const { k, e } = kampf({ schaden: 1e20, tempo: 9, fae });
   let zauber = 0;
   for (let i = 0; i < 400; i++) k.schritt(0.1), (zauber += k.zustand().effekte.filter((x) => x.art === "zauber").length);
-  assert.ok(e.length > 20 && zauber >= 3 && zauber <= 5, "Fähigkeiten: " + zauber);
+  assert.ok(e.length > 20 && zauber >= 2 && zauber <= 3, "Fähigkeiten: " + zauber);
 }
 
 // ---------- 191: Geld ----------

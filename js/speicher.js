@@ -1,11 +1,11 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=142";
-import { reiseExp } from "./perma.js?v=142";
-import { loginPruefen } from "./login.js?v=142";
-import { raketenPruefen } from "./faehigkeiten.js?v=142";
-import { statistikPruefen } from "./statistik.js?v=142";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=142";
-import { taeglichPruefen } from "./taeglich.js?v=142";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=142";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=143";
+import { reiseExp } from "./perma.js?v=143";
+import { loginPruefen } from "./login.js?v=143";
+import { raketenPruefen } from "./faehigkeiten.js?v=143";
+import { statistikPruefen } from "./statistik.js?v=143";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=143";
+import { taeglichPruefen } from "./taeglich.js?v=143";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=143";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 

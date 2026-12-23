@@ -1,7 +1,7 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=133";
-import { reiseExp } from "./perma.js?v=133";
-import { loginPruefen } from "./login.js?v=133";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=133";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=134";
+import { reiseExp } from "./perma.js?v=134";
+import { loginPruefen } from "./login.js?v=134";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=134";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -51,7 +51,7 @@ export function neuerStand(startZeitalter) {
       tech: { punkte: 0, stufen: {}, laeuft: {} },
       forschung: neueForschung(),
       mech: neuerMech(),
-      perma: { punkte: 0, stufen: {}, neustarts: 0, exp: 0 },
+      perma: { punkte: 0, stufen: {}, neustarts: 0, exp: 0, durchlaeufe: 0 },
       energie: { wert: 0, letzter: Date.now(), tempoBis: 0 },
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
       login: loginPruefen(),
@@ -84,7 +84,8 @@ export function pruefen(stand) {
       rate: Math.max(0, Number(k.rate) || 0),
       raten: Object.fromEntries(["schwach", "normal", "elite", "xp"].map((a) => [a, Math.max(0, Number(k.raten && k.raten[a]) || 0)])),
       stufe: Math.max(1, Math.floor(Number(k.stufe)) || 1),
-      welle: Math.max(1, Math.floor(Number(k.welle)) || 1),
+      welle: 1,
+      bossWartet: !!k.bossWartet,
     };
     // TASK-196: Ausrüstung, Lager, Sets und Schmiede gibt es nicht mehr.
     for (const k of ["schmiede", "waffen", "ruestung", "schmuck", "lager", "sets"]) delete seite[k];
@@ -213,7 +214,8 @@ export function pruefen(stand) {
   stand.gemeinsam.perma = {
     punkte: zahlOder0(pe.punkte),
     neustarts: zahlOder0(pe.neustarts),
-    exp: "exp" in pe ? zahlOder0(pe.exp) : zahlOder0(pe.neustarts) * reiseExp(12, 100), // vor V133: jede Reise zählt voll
+    exp: "exp" in pe ? zahlOder0(pe.exp) : zahlOder0(pe.neustarts) * reiseExp(132), // vor V133: jede Reise zählt voll
+    durchlaeufe: zahlOder0(pe.durchlaeufe ?? pe.neustarts),
     stufen: Object.fromEntries(Object.entries(pe.stufen || {}).filter(([k, v]) => typeof k === "string" && Number(v) > 0).map(([k, v]) => [k, zahlOder0(v)])),
   };
   const en = stand.gemeinsam.energie || {};

@@ -32,7 +32,7 @@ assert.equal(st.seiten.gut.geldV, 2);
 
 // Beute-Fehler: Reste aus Zeitalter 12 dürfen nach der Zeitreise nicht ausgezahlt werden.
 let za = 12, xpNachher = 0, nachher = false, stark = 1e30;
-const seite = { kampf: { stufe: 99, welle: 1, raten: {}, rate: 0 }, traenke: 0, dungeons: {} };
+const seite = { kampf: { stufe: 90, raten: {}, rate: 0 }, traenke: 0, dungeons: {} };
 const k = kampfSystem({
   seite: () => seite, seitenName: () => "gut", gegnerDaten: () => d.gegner[d.zeitalter[za - 1].id], schaden: () => stark, maxLeben: () => 1e40, schlagZeit: () => 1,
   einstellungen: () => d.einstellungen, lauf: () => d.einstellungen.kampf.lauf, tempo: () => 0, wellen: () => d.einstellungen.kampf.wellen, ueberspringen: () => d.einstellungen.kampf.ueberspringen || d.einstellungen.ueberspringen, bossRegeln: () => d.einstellungen.kampf.boss, zeitalterNummer: () => za,
@@ -40,7 +40,7 @@ const k = kampfSystem({
   gutschreiben() {}, xpGeben: (n) => nachher && (xpNachher = Math.max(xpNachher, n)), hinweis() {}, tierAngriff: () => null, trank: () => ({ bossMax: 0 }), ereignis() {},
   faehigkeiten: () => ({ kampfStart() {}, schritt() {}, schadenFaktor: () => 1, schutzFaktor: () => 1, flaeche: () => 0 }),
 });
-while (seite.kampf.welle < 5) k.schritt(0.1);
+while (seite.kampf.stufe < 95) k.schritt(0.1);
 za = 1;
 seite.kampf = { stufe: 1, welle: 1, raten: {}, rate: 0 };
 k.neuStarten();

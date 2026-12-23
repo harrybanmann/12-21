@@ -9,8 +9,8 @@
     { "id": "zm-kompass", "name": "Kompass", "wirkung": "tickets", "text": "Dungeon-Schlüssel", "kurz": "Schlüssel" },
     { "id": "zm-sanduhr", "aus": true, "name": "Sanduhr", "wirkung": "offlineBeute", "text": "Offline-Beute" },
     { "id": "zm-kristall", "name": "Kristall", "wirkung": "fpunkte", "text": "Fähigkeitspunkte", "kurz": "Fähigkeiten" },
-    { "id": "zm-kondensator", "aus": true, "name": "Kondensator", "wirkung": "eier", "text": "Eier" },
-    { "id": "zm-antenne", "aus": true, "name": "Antenne", "wirkung": "setStaerke", "text": "Set-Stärke" },
+    { "id": "zm-kondensator", "name": "Kondensator", "wirkung": "energieTempo", "text": "Energie" },
+    { "id": "zm-antenne", "name": "Antenne", "wirkung": "mechTeile", "text": "Mech-Teile" },
     { "id": "zm-reaktor", "name": "Reaktor", "wirkung": "teileDrop", "text": "Teile-Drops" },
     { "id": "zm-steuerpult", "name": "Steuerpult", "wirkung": "rabatt", "text": "Rabatt auf Upgrades", "kurz": "Rabatt" }
   ],

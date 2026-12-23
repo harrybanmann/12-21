@@ -46,27 +46,22 @@
     "grundLeben": 20,
     "sekundenProSchlag": 1,
     "wellen": {
-      "proStufe": 10,
-      "startGegner": 1,
-      "mehrAlleStufen": 3,
-      "maxGegner": 10,
-      "hordeMax": 100,
-      "_hinweisHorde": "Harry 29.11.2026: Je näher Stufe 100, desto mehr Gegner: Stufe × Ebene / 10, höchstens hordeMax (Stufe 100 Ebene 10 = 100). Die Horde hat zusammen so viel Leben wie die alte Ebene, Beute je Gegner bleibt. Angreifen dürfen nur so viele vorne wie früher auf der Ebene. Zahlen sind Vorschläge.",
+      "_hinweis": "V134 (TASK-201 Paket 3): 99 Level mit 3 bis 6 Gegnern und Boss auf Level 100. Elite: Level 5, 15, 25 … bringen 1, 2, 3 …, jedes 10. Level bringt eliteAnzahl. lebenMal/schadenMal: ein Gegner ersetzt mehrere der alten zehn Ebenen. beuteJeLevel × Level = Beute-Einheiten je Level, gleich viel wie vor V134. Zahlen gemessen, Vorschläge des Bau-Chats.",
+      "maxStufe": 99,
+      "gegnerMin": 3,
+      "gegnerMax": 6,
+      "lebenMal": 6,
+      "schadenMal": 1.5,
+      "beuteJeLevel": 5.5,
+      "eliteAnzahl": 5,
+      "eliteLebenMal": 5,
+      "eliteSchadenMal": 1,
+      "eliteBeuteMal": 25,
+      "eliteMax": 10,
       "staerkeFaktor": 1.01116,
       "beuteFaktor": 1.02353,
-      "eliteAlleStufen": 5,
       "heilungZwischen": 0.25,
-      "_hinweis": "Harry 16.11.2026: jedes Zeitalter hat 100 Kampfstufen mit je 10 Ebenen (Ebene n = n Gegner). Alle 5 Stufen ist die letzte Ebene 5 Elite-Gegner, alle 10 Stufen ein Zwischen-Boss (Anführer). Auf Stufe 100 wartet der starke Zeitalter-Boss. Gegner werden über die 100 Stufen 3× stärker (wie der Sprung ins nächste Zeitalter), die Beute 10× (die nächste Währung ist 10× mehr wert). Zahlen sind Vorschläge.",
-      "maxStufe": 100,
-      "eliteAnzahl": 5,
-      "eliteMax": 10,
-      "_hinweisElite": "Harry 29.11.2026: Normale Gegner bis 100, Elite höchstens 10, Boss und Anführer immer 1. Elite: 5 bis Stufe 50, dann Stufe/10 (Stufe 100 = 10). Jeder Elite-Gegner behält seine volle Stärke. Gegner stehen hintereinander in einer Reihe (Abstand 0.42 = etwa eine Figur breit). Zahlen sind Vorschläge.",
-      "zwischenBossAlle": 10,
-      "zwischenBoss": {
-        "leben": 6,
-        "schaden": 1.5,
-        "beute": 10
-      }
+      "zwischenBoss": { "leben": 6, "schaden": 1.5, "beute": 10 }
     },
     "lauf": {
       "_hinweis": "Abstand 1 = rechter Rand, 0 = Startplatz des Helden. tempo = Strecke pro Sekunde. Vorschlag.",
@@ -103,6 +98,10 @@
       "_hinweis": "Harry 16.11.2026: Der Zeitalter-Boss auf Stufe 100 ist sehr stark: so stark wie die Gegner auf Stufe 100, Leben × 5, Schaden × 1,5. Unter 2/3 und 1/3 Leben wechselt er die Phase (mehr Schaden, schnellere Fähigkeiten, kurz ein Schild). Zahlen sind Vorschläge.",
       "lebenFaktor": 10,
       "schadenFaktor": 1.5,
+      "sekunden": 30,
+      "wutSekunden": 12,
+      "wutSchaden": 3,
+      "_hinweisWut": "Q55: 30 Sekunden Zeit. Die Wut-Leiste füllt sich in wutSekunden, dann trifft der Boss einmal wutSchaden-fach.",
       "schildSekunden": 2,
       "phasen": [
         {
@@ -136,13 +135,14 @@
     "_hinweis": "Harry 16.11.2026: Aufsteigen erst, wenn alle Upgrades des Zeitalters auf Lv 100 sind. Beim Aufstieg beginnen die Upgrades wieder bei 0 (neue Währung, 10× mehr wert); Schaden und Leben bringen je Zeitalter 10× mehr.",
     "alleUpgradesMax": false,
     "_hinweisSperre": "Harry 1.12.2026 (Balancing-Dokument): keine Zwangssperren vor dem Boss, Upgrades müssen nicht auf Höchststufe sein. Es bleibt Kampfstufe 100.",
-    "stufe": 100,
+    "stufe": 99,
     "_hinweis2": "Version 38 (17.11.2026, Bau-Chat-Vorschlag aus Balancing-Zahlenpruefung-V37): Level 8 × Zeitalter, Schmiede 2 × Zeitalter, sonst ab Zeitalter 5 bis 8 nicht mehr erreichbar.",
     "_hinweisV51": "Harry 25.11.2026 (FINAL Nr. 13): Aufstieg direkt nach dem Sieg über den Zeitalter-Boss, ohne Level-Hürde (Boss auf Kampfstufe 100). Umtausch 5:1 (Nr. 1/2)."
   },
   "zeitreise": {
-    "_hinweis": "Harry 1.12.2026 (Balancing-Dokument, Prestige-Schleife): Jede Zeitreise macht Gegner (Leben und Schaden) stärker, ×3 nach FRAGE-096. Mehr Geld kommt vom Zeitreise-Level, +12 % je Level (Q32, js/perma.js).",
-    "gegnerJeReise": 3
+    "_hinweis": "Harry 1.12.2026 (Balancing-Dokument, Prestige-Schleife): Jede Zeitreise macht Gegner (Leben und Schaden) stärker, aber nur nach einem ganzen Durchlauf bis zum Boss von Zeitalter 12 (FRAGE-149, ersetzt ×3 aus FRAGE-096). gegnerHoechstens deckelt, damit jeder Durchlauf schaffbar bleibt; nach dem Perma-Baum (Paket 10) neu messen. Mehr Geld kommt vom Zeitreise-Level, +12 % je Level (Q32, js/perma.js).",
+    "gegnerJeReise": 1.5,
+    "gegnerHoechstens": 6
   },
   "freischalten": {
     "_hinweis": "Harry 16.11.2026: Inhalte kommen nach und nach, historisch passend. Zeitalter und Level sind Vorschläge des Bau-Chats.",

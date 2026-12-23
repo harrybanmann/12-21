@@ -1,3 +1,5 @@
+import { reiseExp } from "./perma.js?v=134";
+
 // Tech-Baum aus dem Artefakt (TASK-039, FRAGE-133/134): 12 Zeitalter × 12 Knoten × 12 Stufen, jede Stufe kostet 1 Punkt.
 // Der alte Baum (tech.js) bleibt im Spielstand; seine Stufen wirken weiter, neue Forschung gibt es nur hier.
 const ANZAHL = 12, MAX = 12, PUNKTE_JE_TAG = 2, PUNKTE_JE_BOSS = 5;
@@ -22,7 +24,7 @@ export const KNOTEN = [
 
 const ganz = (x, max = Number.MAX_SAFE_INTEGER) => Math.min(max, Math.max(0, Math.floor(Number(x)) || 0));
 
-export const neueForschung = () => ({ punkte: 0, tag: 0, marke: 0, za: 1, stufen: Array.from({ length: ANZAHL }, () => Array(ANZAHL).fill(0)) });
+export const neueForschung = () => ({ punkte: 0, tag: 0, marke: 0, belohnt: 0, za: 1, stufen: Array.from({ length: ANZAHL }, () => Array(ANZAHL).fill(0)) });
 
 // Macht aus einem beliebigen (auch fehlenden oder kaputten) Fach ein gültiges.
 export function forschungPruefen(roh) {
@@ -31,6 +33,7 @@ export function forschungPruefen(roh) {
   f.punkte = ganz(roh.punkte);
   f.tag = ganz(roh.tag);
   f.marke = ganz(roh.marke, ANZAHL * MARKEN);
+  f.belohnt = ganz(roh.belohnt, f.marke); // bis hierher hat eine Zeitreise schon gezahlt
   f.za = Math.max(1, ganz(roh.za, ANZAHL));
   f.stufen = f.stufen.map((zeile, z) => zeile.map((_, k) => ganz(((roh.stufen || [])[z] || [])[k], MAX)));
   // Punkte in gesperrten Knoten kommen zurück.
@@ -76,7 +79,13 @@ export function forschungSystem(api) {
       f().punkte += neu;
       return neu;
     },
-    neueReise: () => void (f().marke = 0),
+    // Was die Zeitreise jetzt bringt: 1 Perma-Punkt je Marke und die EXP dazu, jede Marke zahlt nur einmal.
+    reise: () => ({ punkte: f().marke - f().belohnt, exp: reiseExp(f().marke) - reiseExp(f().belohnt), voll: f().marke === ANZAHL * MARKEN }),
+    // Erst nach dem Boss von Zeitalter 12 zählen alle Marken neu, sonst wären kurze Reisen die schnellste Punktquelle (FRAGE-149).
+    neueReise() {
+      if (f().marke === ANZAHL * MARKEN) f().marke = 0;
+      f().belohnt = f().marke;
+    },
     // Je neuem Kalendertag 2 Punkte; eine zurückgestellte Uhr bringt nichts. Gibt die neuen Punkte zurück.
     schritt(jetzt, zeitalter) {
       f().za = Math.max(f().za, zeitalter); // einmal erreichte Zeitalter bleiben nach der Zeitreise offen

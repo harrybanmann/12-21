@@ -13,8 +13,7 @@ export function teileSystem(api) {
     if (!g.teile.sterne) g.teile.sterne = {}; // "typ" -> 0..5
     return g.teile;
   };
-  // „aus“: Kondensator (Eier) und Antenne (Sets) haben keine Wirkung mehr und fehlen, bis Harry entscheidet (FRAGE-145).
-  // Sanduhr (Offline-Beute) ebenso, seit Offline immer 100 % bringt.
+  // „aus“: Sanduhr (Offline-Beute) hat keine Wirkung mehr, seit Offline immer 100 % bringt.
   const alle = () => [...d().zeitmaschine.map((t, nr) => ({ ...t, nr, gruppe: "zeit" })), ...d().mining.map((t) => ({ ...t, gruppe: "mining" }))].filter((t) => !t.aus);
   const liste = (typ) => {
     const a = st().anzahl;

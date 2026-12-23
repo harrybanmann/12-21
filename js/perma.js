@@ -2,11 +2,12 @@
 // öffnet sich, sobald der davor mindestens Stufe 1 hat. Gespeichert in gemeinsam.perma.
 // „aus“ (TASK-196) = Knoten wirkt nur auf Entferntes: unsichtbar, wird übersprungen, Punkte kommen zurück.
 
-export const reiseExp = (za, stufe) => Math.round((10 * za ** 1.5 * stufe) / 100);
+// EXP bis zu einer Marke des Durchlaufs (0 bis 132, js/forschung.js): 10 · ZA^1,5, dazwischen glatt.
+export const reiseExp = (marke) => Math.round(10 * (marke / 11) ** 1.5);
 
 export function permaSystem(api) {
   const d = () => api.daten();
-  const p = () => api.permaStand(); // { punkte, stufen: {}, neustarts, exp }
+  const p = () => api.permaStand(); // { punkte, stufen: {}, neustarts, exp, durchlaeufe }
 
   const stufe = (id) => p().stufen[id] || 0;
   const ast = (id) => d().aeste.find((a) => a.id === id);
@@ -24,19 +25,13 @@ export function permaSystem(api) {
     return summe;
   }
 
-  // Zeitreise-Level (Blatt Balancing, Abschnitt 2): EXP je Reise 10 · ZA^1,5 · Level/100, nötig sind 50 · L^1,6, höchstens Level 100.
+  // Zeitreise-Level (Blatt Balancing, Abschnitt 2): nötig sind 50 · L^1,6, höchstens Level 100.
   const levelBei = (exp) => {
     let l = 0;
     while (l < 100 && exp >= Math.round(50 * (l + 1) ** 1.6)) l++;
     return l;
   };
   const reiseLevel = () => levelBei(p().exp || 0);
-
-  // Punkte für eine Zeitreise: je erreichtem Zeitalter (ab dem zweiten) und je paar Stufen.
-  function punkteFuer(zeitalterNummer, kampfStufe) {
-    const b = d().belohnung;
-    return Math.max(0, (zeitalterNummer - 1) * b.jeZeitalter + Math.floor(kampfStufe / b.stufenJePunkt));
-  }
 
   return {
     aeste: () => d().aeste,
@@ -46,13 +41,14 @@ export function permaSystem(api) {
     wert,
     punkte: () => p().punkte,
     neustarts: () => p().neustarts || 0,
-    punkteFuer,
+    durchlaeufe: () => p().durchlaeufe || 0, // Zeitreisen nach dem Boss von Zeitalter 12
     reiseLevel,
-    levelNach: (za, stufe) => levelBei((p().exp || 0) + reiseExp(za, stufe)),
+    levelNach: (exp) => levelBei((p().exp || 0) + exp),
     ertrag: () => 1 + 0.12 * reiseLevel(), // Geld und Ressourcen, +12 % je Zeitreise-Level (Q32)
-    gutschreiben(n, za, stufe) {
+    gutschreiben(n, reise) {
       p().punkte += n;
-      p().exp = (p().exp || 0) + reiseExp(za, stufe);
+      p().exp = (p().exp || 0) + reise.exp;
+      if (reise.voll) p().durchlaeufe = (p().durchlaeufe || 0) + 1;
       p().neustarts = (p().neustarts || 0) + 1;
     },
     // Punkte aus ausgeblendeten Knoten zurückgeben (Stufe n hat grund + jeStufe·(n−1) gekostet).

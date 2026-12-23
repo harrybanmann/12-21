@@ -31,9 +31,13 @@ assert.equal(z1.waehrungen[w1], 10);
 
 const pst = { punkte: 0, stufen: {}, neustarts: 0 }, p = permaSystem({ daten: () => json("perma"), permaStand: () => pst });
 assert.equal(p.ertrag(), 1);
-assert.equal(reiseExp(12, 100), 416);
-assert.equal(p.levelNach(12, 100), 3);
-p.gutschreiben(130, 12, 100);
+assert.equal(reiseExp(132), 416);
+assert.equal(p.levelNach(416), 3);
+p.gutschreiben(130, { exp: 416, voll: true });
+assert.equal(p.durchlaeufe(), 1);
+p.gutschreiben(0, { exp: 0, voll: false }); // früh gereist: nichts gewonnen, Gegner nicht stärker
+assert.equal(p.durchlaeufe(), 1);
+pst.neustarts = 1;
 assert.deepEqual([p.reiseLevel(), p.neustarts(), p.punkte(), +p.ertrag().toFixed(2)], [3, 1, 130, 1.36]);
 pst.exp = 1e9;
 assert.equal(p.reiseLevel(), 100);

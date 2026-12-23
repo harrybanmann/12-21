@@ -34,7 +34,7 @@ function kampf({ schaden, za = "steinzeit", tempo = 0, fae }) {
   // Der letzte Treffer einer Welle bleibt über den Wellenwechsel erhalten und zeigt auf den gefallenen Gegner.
   const { k, seite } = kampf({ schaden: 1e20 });
   k.zustand();
-  while (seite.kampf.welle < 2) k.schritt(0.1);
+  while (seite.kampf.stufe < 6) k.schritt(0.1);
   const z = k.zustand(), krit = z.effekte.filter((x) => x.was === "krit");
   assert.ok(krit.length && krit.every((x) => x.g.leben <= 0 && !z.gegner.includes(x.g)));
 }

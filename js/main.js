@@ -1,23 +1,23 @@
-import { zahl, btc, dauer } from "./format.js?v=133";
-import * as speicher from "./speicher.js?v=133";
-import { kampfSystem } from "./kampf.js?v=133";
-import { tierSystem } from "./tiere.js?v=133";
-import { dungeonSystem } from "./dungeons.js?v=133";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=133";
-import { loginTag } from "./login.js?v=133";
-import { techSystem } from "./tech.js?v=133";
-import { forschungSystem, tagNummer } from "./forschung.js?v=133";
-import { geldDaten, geldUmstellen, umtauschen, zurueckAufAnfang } from "./geld.js?v=133";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=133";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=133";
-import { teileSystem } from "./teile.js?v=133";
-import * as grafik from "./grafik.js?v=133";
-import { haushaltSystem } from "./haushalt.js?v=133";
-import { farmSystem } from "./farm.js?v=133";
-import { reittierSystem } from "./reittiere.js?v=133";
-import { permaSystem } from "./perma.js?v=133";
-import { G } from "./gemini.js?v=133";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=133";
+import { zahl, btc, dauer } from "./format.js?v=134";
+import * as speicher from "./speicher.js?v=134";
+import { kampfSystem } from "./kampf.js?v=134";
+import { tierSystem } from "./tiere.js?v=134";
+import { dungeonSystem } from "./dungeons.js?v=134";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=134";
+import { loginTag } from "./login.js?v=134";
+import { techSystem } from "./tech.js?v=134";
+import { forschungSystem, tagNummer } from "./forschung.js?v=134";
+import { geldDaten, geldUmstellen, umtauschen, zurueckAufAnfang } from "./geld.js?v=134";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=134";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=134";
+import { teileSystem } from "./teile.js?v=134";
+import * as grafik from "./grafik.js?v=134";
+import { haushaltSystem } from "./haushalt.js?v=134";
+import { farmSystem } from "./farm.js?v=134";
+import { reittierSystem } from "./reittiere.js?v=134";
+import { permaSystem } from "./perma.js?v=134";
+import { G } from "./gemini.js?v=134";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=134";
 
 const $ = (id) => document.getElementById(id);
 
@@ -525,19 +525,17 @@ function mechBildHolen() {
 function kampfZeichnen() {
   const z = kampf.zustand();
   const s = seite();
-  // Harry 16.11.2026: Stufe und Ebene wie „46-3“ (10 Ebenen je Stufe).
   const ko = z.kosmos;
   $("stufe-text").textContent = z.boss
-    ? "Boss · Phase " + z.bossPhase
+    ? "Boss · " + Math.ceil(z.bossRest) + " Sek."
     : ko
       ? "Stockwerk " + ko.welle + (ko.art === "zwischen" ? " · Turm-Wächter" : ko.art === "elite" ? " · Elite" : "") + " · ×" + ko.mult.toFixed(2).replace(".", ",")
-      : "Stufe " + z.stufe + "-" + z.welle + (z.besondere === "zwischen" ? " · Anführer" : z.besondere === "elite" ? " · Elite" : "");
+      : "Level " + z.stufe + (z.elite ? " · Elite" : "");
   document.body.classList.toggle("im-kosmos", !!ko); // Kosmos heißt seit 3.12.2026 „Endlos-Turm“ (Harry), Kennungen bleiben
   $("stufe-text").classList.toggle("turm-waechter", !!ko && ko.art === "zwischen");
-  // Punkte für die Wellen der Stufe: geschaffte sind gefüllt, die laufende ist größer.
   // Im Kosmos: 10 Punkte je Zehner-Block (die 10. Welle ist der Wächter), die beste Welle ist markiert.
   const punkte = $("wellen-punkte");
-  const kp = z.boss ? "boss" : ko ? "k|" + ko.welle + "|" + ko.beste : z.wellenProStufe + "|" + z.welle;
+  const kp = z.boss ? "boss" : ko ? "k|" + ko.welle + "|" + ko.beste : "";
   if (punkte.dataset.k !== kp) {
     punkte.dataset.k = kp;
     punkte.replaceChildren();
@@ -545,7 +543,7 @@ function kampfZeichnen() {
       const ab = Math.floor((ko.welle - 1) / 10) * 10;
       for (let i = ab + 1; i <= ab + 10; i++)
         punkte.append(el("span", "punkt klein" + (i < ko.welle ? " fertig" : i === ko.welle ? " jetzt" : "") + (i === ko.beste ? " beste" : "")));
-    } else if (!z.boss) for (let i = 1; i <= z.wellenProStufe; i++) punkte.append(el("span", "punkt klein" + (i < z.welle ? " fertig" : i === z.welle ? " jetzt" : "")));
+    }
   }
   $("spieler-balken").style.width = (100 * z.spielerLeben) / z.maxLeben + "%";
   $("spieler-leben").textContent = zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben));
@@ -632,7 +630,7 @@ function aufstiegFehlt() {
   const s = seite();
   const fehlt = [];
   if (a.levelJeZeitalter && s.level < a.levelJeZeitalter * nr) fehlt.push("Level " + a.levelJeZeitalter * nr + " (du: " + s.level + ")");
-  if (a.stufe && s.kampf.stufe < a.stufe) fehlt.push("Stufe " + a.stufe + " (du: " + s.kampf.stufe + ")");
+  if (a.stufe && s.kampf.stufe < a.stufe) fehlt.push("Level " + a.stufe + " (du: " + s.kampf.stufe + ")");
   if (a.alleUpgradesMax) {
     const f = upgradeFortschritt();
     if (f.voll < f.anzahl) fehlt.push("Alle Upgrades auf Höchststufe (fertig: " + f.voll + " von " + f.anzahl + ")");
@@ -739,8 +737,8 @@ const GRUPPEN = [
     name: "Kampf",
     reiter: [
       ["arena", "Kampf", () => kosmosUmschalten(false)],
-      // Kosmos (kein Fenster): dieselbe Bühne, aber endlose Wellen (von Anfang an spielbar).
-      ["kosmos-buehne", "Endlos-Turm", () => kosmosUmschalten(true)],
+      // Kosmos (kein Fenster): dieselbe Bühne, aber endlose Wellen, offen nach dem Boss von Zeitalter 12 (TASK-043).
+      ["kosmos-buehne", "Endlos-Turm", () => kosmosUmschalten(true), "zeitreise"],
       ["dungeon-fenster", "Dungeons", () => (($("dungeon-ergebnis").textContent = ""), dungeonsZeichnen()), "dungeons"],
     ],
   },
@@ -1367,7 +1365,7 @@ function aufgaben() {
   const fehlt = aufstiegFehlt();
   if (gegnerDaten().boss.endboss && s.endbossBesiegt) liste.push({ kopf: "Zeitalter-Boss", text: "Endboss besiegt. Du kannst ihn weiter herausfordern.", fertig: true });
   else if (fehlt === null) liste.push({ kopf: "Zeitalter-Boss", text: "Das nächste Zeitalter kommt später." });
-  else if (s.kampf.stufe < maxStufe) liste.push({ kopf: "Zeitalter-Boss", text: "Stufe " + s.kampf.stufe + " von " + maxStufe + ". Auf Stufe " + maxStufe + " wartet der Boss von Zeitalter " + nr + "." });
+  else if (s.kampf.stufe < maxStufe) liste.push({ kopf: "Zeitalter-Boss", text: "Level " + s.kampf.stufe + " von 100. Auf Level 100 wartet der Boss von Zeitalter " + nr + "." });
   else liste.push({ kopf: "Zeitalter-Boss", text: fehlt.length ? "Boss wartet. Dafür fehlt noch: " + fehlt.join(", ") + "." : "Boss bereit: tippe auf den Boss-Knopf.", neu: !fehlt.length });
   // 2. Dungeon des Zeitalters
   if (frei("dungeons")) {
@@ -1439,11 +1437,10 @@ function weltBeute(gegner) {
   }
 }
 
-// Überspringen gibt Beute (Harry 17.11.2026): für jede übersprungene Stufe werden die Drops der Gegner (Ebene 1–10) gewürfelt.
+// Überspringen gibt Beute (Harry 17.11.2026): für jedes übersprungene Level werden die Drops gewürfelt (55 Würfe wie vor V134).
 function sprungBeute(n, stufe) {
   const b = daten.einstellungen.beute;
-  const pro = daten.einstellungen.kampf.wellen.proStufe;
-  const anzahl = Math.round(n * ((pro * (pro + 1)) / 2));
+  const anzahl = n * 55;
   const stufenBonus = 1 + ((b.stufenBonus && b.stufenBonus.jeStufe) || 0) * (stufe - 1);
   const wurf = (art, plus) => Math.random() < (b[art].chance.normal || 0) * (1 + plus) * stufenBonus * (art === "fpunkte" ? perma.ertrag() : 1);
   const menge = (art) => (b[art].menge && b[art].menge.normal) || 1;
@@ -1462,8 +1459,8 @@ function sprungBeute(n, stufe) {
       sum.reittiere += 1;
     }
     if (frei("tiere") && tiere.eiWurf("normal")) sum.eier += 1;
-    mechTeile(mechWurf("normal"));
   }
+  for (let i = 0; i < n * daten.einstellungen.kampf.wellen.gegnerMin; i++) mechTeile(mechWurf("normal"));
   // Harry 3.12.2026: keine Drop-Meldungen oben mehr, die Beute fliegt nur als Bild.
   reittierAnzeigen();
   if (!$("tiere-fenster").hidden) tiereZeichnen();
@@ -1497,7 +1494,7 @@ function kampfEreignis(name, gegner) {
     return;
   }
   if (name === "bossNiederlage") {
-    kurzMeldung(gegner.name + " war zu stark. Rüste auf und versuch es noch mal.");
+    kurzMeldung((gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.");
   } else if (name === "bossSieg") {
     aufsteigen(gegner);
   }
@@ -1520,7 +1517,7 @@ function mechTeile(n) {
 // Wie viele Teile fallen; „Glück bei Beute“ aus dem Tech-Baum hebt die Chance.
 function mechWurf(art) {
   const b = daten.einstellungen.beute.mechTeile;
-  const x = (b.chance[art] || 0) * (1 + (art === "normal" || art === "elite" ? tech.wert("beuteGlueck") : 0));
+  const x = (b.chance[art] || 0) * (1 + (art === "normal" || art === "elite" ? tech.wert("beuteGlueck") : 0)) * (1 + teile.bonus("mechTeile"));
   return Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);
 }
 function mechBeute(gegner) {
@@ -1557,7 +1554,7 @@ function aufsteigen(boss) {
     sichern();
     return hinweis(
       "Geschafft!",
-      boss.name + " ist besiegt. Du hast die ganze Geschichte des Geldes durchgespielt – von Feuerstein bis Bitcoin. Du kannst weiter aufrüsten und Stufen klettern." + (punkte ? " +" + punkte + " Forschungspunkte." : ""),
+      boss.name + " ist besiegt. Du hast die ganze Geschichte des Geldes durchgespielt – von Feuerstein bis Bitcoin. Die Zeitreise und der Endlos-Turm sind jetzt offen." + (punkte ? " +" + punkte + " Forschungspunkte." : ""),
       "🏆"
     );
   }
@@ -1842,7 +1839,7 @@ function sicherungInfo() {
       titel: "Sicherung zurückholen",
       bild: grafik.symbolBild("uhr"),
       zeilen: [
-        marken([["Zeitalter " + z.nummer], ["Stufe " + ((s.kampf && s.kampf.stufe) || 1)], ["Lv " + (s.level || 1)]]),
+        marken([["Zeitalter " + z.nummer], ["Level " + ((s.kampf && s.kampf.stufe) || 1)], ["Lv " + (s.level || 1)]]),
         "Gespeichert am " + wann + ". Dein jetziger Stand wird dafür zur neuen Sicherung, du kannst also zurücktauschen.",
       ],
       knoepfe: [
@@ -1943,11 +1940,13 @@ function neuAnfangen() {
 
 // ---------- Version 34: Energie, Neustart, Perma-Baum, Sammelbuch (Harry 16.11.2026) ----------
 
+// Millisekunden je Punkt Energie; der Kondensator der Zeitmaschine macht es schneller (FRAGE-145).
+const energieTakt = () => (daten.einstellungen.energie.alleSekunden * 1000) / (1 + teile.bonus("energieTempo"));
 // Alle 10 Minuten 1 Energie, höchstens 100 (läuft auch offline über die Uhrzeit).
 function energieSchritt(jetzt) {
   const e = daten.einstellungen.energie;
   const en = stand.gemeinsam.energie;
-  const takt = e.alleSekunden * 1000;
+  const takt = energieTakt();
   if (en.wert >= e.max) {
     en.letzter = jetzt;
     return;
@@ -1984,12 +1983,12 @@ function energieInfo() {
   infoZeigen(() => {
     const e = daten.einstellungen.energie;
     const en = stand.gemeinsam.energie;
-    const naechste = en.wert >= e.max ? null : Math.max(0, Math.ceil((en.letzter + e.alleSekunden * 1000 - Date.now()) / 1000));
+    const naechste = en.wert >= e.max ? null : Math.max(0, Math.ceil((en.letzter + energieTakt() - Date.now()) / 1000));
     return {
       titel: "Energie " + en.wert + "/" + e.max,
       bild: grafik.symbolBild("blitz"),
       zeilen: [
-        "Alle " + Math.round(e.alleSekunden / 60) + " Minuten kommt 1 Energie dazu, höchstens " + e.max + ".",
+        "Alle " + zahl(Math.round(energieTakt() / 6000) / 10) + " Minuten kommt 1 Energie dazu, höchstens " + e.max + ".",
         marken([[tempoRest() > 0 ? "Tempo ×" + e.tempo.faktor + " noch " + dauer(Math.ceil(tempoRest())) : "Tempo normal"], [naechste === null ? "voll" : "nächste in " + dauer(naechste)]]),
         "Kampf-Tempo ×" + e.tempo.faktor + " hält " + dauer(tempoDauer()) + " Es läuft nur, solange das Spiel offen ist, und die Zeit läuft auch in der Pause ab.",
       ],
@@ -2023,7 +2022,14 @@ function brutInfo(i) {
   });
 }
 
-const zeitreisePunkte = () => Math.round(perma.punkteFuer(zeitalter().nummer, seite().kampf.stufe) * (1 + tech.wert("zeitreise")));
+// FRAGE-149: Belohnung nach dem Fortschritt seit der letzten Zeitreise (Marken in js/forschung.js), voll erst nach dem Boss von Zeitalter 12.
+const zeitreisePunkte = () => Math.round(forschung.reise().punkte * (1 + tech.wert("zeitreise")));
+// Gegner werden nur nach ganzen Durchläufen stärker, sonst könnte man sich mit schnellen Zeitreisen festfahren.
+const gegnerFaktor = (n = perma.durchlaeufe()) => {
+  const z = daten.einstellungen.zeitreise;
+  return Math.min(z.gegnerHoechstens, z.gegnerJeReise ** n);
+};
+const naechsterFaktor = () => gegnerFaktor(perma.durchlaeufe() + (forschung.reise().voll ? 1 : 0)) / gegnerFaktor();
 // Zeitreise (Q40): Alles bleibt, nur die Reise beginnt wieder in Zeitalter 1 mit stärkeren Gegnern.
 function zeitreiseInfo() {
   infoZeigen(() => {
@@ -2032,27 +2038,28 @@ function zeitreiseInfo() {
       titel: "Zeitreise",
       bild: grafik.symbolBild("krone"),
       zeilen: [
-        marken([["+" + p + " Perma-Punkte"], ["Gegner ×" + zahl(daten.einstellungen.zeitreise.gegnerJeReise)], ["Zeitreise-Level " + perma.levelNach(zeitalter().nummer, seite().kampf.stufe)]]),
+        marken([["+" + p + " Perma-Punkte"], [naechsterFaktor() > 1 ? "Gegner ×" + naechsterFaktor().toFixed(2).replace(".", ",") : "Gegner gleich stark"], ["Zeitreise-Level " + perma.levelNach(forschung.reise().exp)]]),
         "Alles bleibt: Level, Geld, Upgrades, Fähigkeiten, Mech, Firma, Mining, Aktien, Bitcoin, Dungeons und alle Bäume.",
-        "Deine Reise beginnt wieder in Zeitalter 1. Die Gegner sind stärker, und du kannst alle Forschungspunkte noch einmal holen." + (zeitreisen() ? "" : " Die Dungeons öffnen sich."),
+        "Deine Reise beginnt wieder in Zeitalter 1." + (zeitreisen() ? "" : " Die Dungeons öffnen sich."),
+        forschung.reise().voll ? "Du hast den Boss von Zeitalter 12 besiegt: volle Belohnung, und alle Forschungspunkte gibt es noch einmal." : "Es lohnt sich am meisten nach dem Boss von Zeitalter 12. Erst dann gibt es alle Forschungspunkte noch einmal.",
         "Jedes Zeitreise-Level bringt 12 % mehr Geld, Bitcoin und Fähigkeitspunkte.",
       ],
-      knoepfe: [{ text: p > 0 ? "Zeitreise starten · +" + p + " 👑" : "Noch keine Perma-Punkte", aus: p <= 0, zu: true, aktion: zeitreiseMachen }],
+      knoepfe: [{ text: "Zeitreise starten" + (p > 0 ? " · +" + p + " 👑" : ""), zu: true, aktion: zeitreiseMachen }],
     };
   });
 }
 
 function zeitreiseMachen() {
-  const p = zeitreisePunkte();
-  if (p <= 0) return;
   if (!zeitreiseFrei()) return kurzMeldung("Die Zeitreise öffnet sich nach dem Boss von Zeitalter 12.");
   speicher.sichern(stand); // Sicherung des alten Stands
   sammelbuchPruefen();
   const nr = zeitalter().nummer, st = seite().kampf.stufe, f = stand.gemeinsam.forschung;
   f.za = Math.max(f.za, nr);
   forschung.fortschritt(nr, st);
+  if (!zeitreisen()) forschung.fortschritt(12, 0, true); // erste Reise: der Boss ist besiegt, auch wenn das vor den Marken war
+  const p = zeitreisePunkte();
+  perma.gutschreiben(p, forschung.reise());
   forschung.neueReise();
-  perma.gutschreiben(p, nr, st);
   zurueckAufAnfang(seite(), waehrung().id, daten.zeitalter[0]);
   letzterTick = Date.now();
   kampf.neuStarten();
@@ -2274,7 +2281,7 @@ function testAktion(was) {
     s.kampf.stufe = 99;
     s.kampf.welle = 1;
     kampf.neuStarten();
-    kurzMeldung("Stufe 99.");
+    kurzMeldung("Level 99.");
   } else if (was === "level") {
     s.level += 10;
     s.xp = 0;
@@ -2628,7 +2635,7 @@ async function start() {
     schaden,
     maxLeben,
     schlagZeit: () => daten.einstellungen.kampf.sekundenProSchlag,
-    zeitreisen: () => zeitreisen(),
+    gegnerFaktor,
     ertrag: () => perma.ertrag(),
     einstellungen: () => daten.einstellungen,
     lauf: () => daten.einstellungen.kampf.lauf,
@@ -2712,7 +2719,7 @@ async function start() {
     farbe: (q) => daten.waffen.seltenheiten[q].farbe,
     permaPunkte: () => perma.punkte(),
     neuePunkte: zeitreisePunkte,
-    gegnerFaktor: () => daten.einstellungen.zeitreise.gegnerJeReise,
+    gegnerFaktor: naechsterFaktor,
     zeitreise: zeitreiseInfo,
     reise: () => ({ level: perma.reiseLevel(), ertrag: perma.ertrag() }),
     meldung: (t) => kurzMeldung(t),
@@ -2722,6 +2729,7 @@ async function start() {
     },
   };
   kampfAnzeigen = kampfAnzeige($("szene"), {
+    boss: bossTippen,
     ...seitenApi,
     zeitalterNummer: () => zeitalter().nummer,
     ziele: aufgabenZeigen,

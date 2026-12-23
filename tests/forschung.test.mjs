@@ -56,9 +56,17 @@ assert.equal(fl.fortschritt(12, 100), 15 * 10 + 10);
 assert.equal(fl.fortschritt(12, 100, true), 5);
 assert.equal(fl.fortschritt(12, 100, true), 0); // Boss wiederholt
 assert.equal(lauf.punkte, 180);
+assert.deepEqual(fl.reise(), { punkte: 132, exp: 416, voll: true });
 fl.neueReise();
 assert.equal(lauf.punkte, 180); // Punkte bleiben
 assert.equal(fl.fortschritt(1, 10), 1);
+// FRAGE-149: früh und oft reisen bringt zusammen nie mehr als der Fortschritt selbst.
+let perma = 0;
+for (let i = 0; i < 20; i++) { perma += fl.reise().punkte; fl.neueReise(); assert.equal(fl.fortschritt(1, 10), 0); }
+assert.deepEqual([perma, lauf.punkte], [1, 181]);
+assert.equal(fl.fortschritt(12, 100, true), 179);
+assert.equal(perma + fl.reise().punkte, 132);
+assert.deepEqual(forschungPruefen(JSON.parse(JSON.stringify(lauf))), lauf);
 assert.equal(forschungPruefen({ punkte: 7 }).marke, 0); // alter Spielstand
 
 // Jeder Knoten ist von Angriff aus erreichbar.

@@ -1,7 +1,7 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=133";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=133";
+import { KNOTEN } from "./forschung.js?v=134";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=134";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -9,7 +9,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=133"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=134"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -354,7 +354,7 @@ export function zeitreiseSeite(fenster, api) {
     txt(q("#zbau small"), t.klein);
     q("#zbau").classList.toggle("arm", !t.bereit);
     txt(q("#zpunkte"), "+" + api.neuePunkte() + " Perma-Punkte");
-    txt(q("#zgegner"), "Gegner ×" + String(Math.round(api.gegnerFaktor() * 10) / 10).replace(".", ",") + " stärker");
+    txt(q("#zgegner"), api.gegnerFaktor() > 1 ? "Gegner ×" + api.gegnerFaktor().toFixed(2).replace(".", ",") : "Gegner gleich stark");
     q("#zstart").classList.toggle("zu", !auf);
     txt(q("#zstart small"), auf ? "starten" : "nach Boss 12");
   }
@@ -458,10 +458,11 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=133"><div class="uhtml kampf" hidden><div id="spiel">' +
-    '<button id="ziele-knopf" type="button" aria-label="Ziele"><span>Ebene <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=134"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
-    '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div></div>' +
+    '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div><div class="bal" id="wutleiste" title="Wut"><i id="wutbalken"></i></div></div>' +
+    '<button id="herausfordern" class="h" type="button" hidden>Boss herausfordern</button>' +
     '<div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div class="bal"><i></i><u></u></div></div>' +
     '<div id="muni-anzeige"><span id="muniname"></span><span class="kug" id="munibild"></span></div>' +
     '<div id="skills"><button id="auto" class="h" type="button">Auto<br><span id="autotext"></span></button></div></div></div>';
@@ -476,23 +477,28 @@ export function kampfAnzeige(szene, api) {
     q("#spiel").style.setProperty("--mech", hoch - 98 + "px");
   }).observe(szene);
   q("#ziele-knopf").addEventListener("click", api.ziele);
+  q("#herausfordern").addEventListener("click", api.boss);
   q("#auto").addEventListener("click", () => (api.autoSetzen(!api.auto()), api.geaendert()));
   let gezeigt = "";
   return (z) => {
     const ko = z.kosmos, m = z.spielerLeben / z.maxLeben, evo = bt.evo();
-    txt(q("#zielzahl"), ko ? "Bestes " + ko.beste : z.welle + "/" + z.wellenProStufe);
+    txt(q("#zielzahl"), ko ? "Bestes " + ko.beste : z.lebend + "/" + z.gesamt);
+    q("#zielwort").hidden = !!ko;
     txt(q("#zielrechts"), api.frei("dungeons") ? "Schlüssel " + api.schluessel() : "Ziele");
     q("#zielrechts").classList.toggle("neu", api.zieleNeu());
     q("#zielbalken").style.width = api.fortschritt() * 100 + "%";
-    txt(q("#stufe-text"), z.boss ? "Boss Phase " + z.bossPhase : ko ? "Stockwerk " + ko.welle : "Stufe " + z.stufe + "/100");
-    q("#wellenbalken").style.width = (z.boss ? 100 : Math.min(100, ko ? ((ko.welle - 1) % 10) * 10 + 10 : z.stufe)) + "%";
+    txt(q("#stufe-text"), z.boss ? "Boss · " + Math.ceil(z.bossRest) + " Sek." : ko ? "Stockwerk " + ko.welle : "Level " + z.stufe + "/100" + (z.elite ? " · Elite" : ""));
+    q("#wellenbalken").style.width = (z.boss ? (100 * z.bossRest) / 30 : Math.min(100, ko ? ((ko.welle - 1) % 10) * 10 + 10 : z.stufe)) + "%";
     const g = z.gegner.find((x) => (x.boss || x.zwischen) && x.leben > 0);
     q("#boss-knopf").hidden = !g;
+    q("#herausfordern").hidden = !z.bossWartet;
     if (g) {
       const p = Math.ceil((100 * g.leben) / g.maxLeben);
       txt(q("#bossname"), g.boss ? "Boss Zeitalter " + api.zeitalterNummer() : "Anführer");
       txt(q("#bosszahl"), p + " %");
       q("#bossbalken").style.width = p + "%";
+      q("#wutleiste").hidden = !g.boss;
+      q("#wutbalken").style.width = z.bossWut * 100 + "%";
     }
     txt(q("#lebenevo"), "Evo " + evo);
     txt(q("#lebenzahl"), zahl(Math.ceil(z.spielerLeben)) + " / " + zahl(Math.ceil(z.maxLeben)));

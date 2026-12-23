@@ -80,9 +80,12 @@ const alt = () => {
 }
 {
   const g = { teile: { anzahl: { "zm-antenne": [5, ...Array(11).fill(0)] } } }, t = teileSystem({ daten: () => json("teile"), stand: () => ({ gemeinsam: g }) });
-  assert.equal(t.alle().filter((x) => x.gruppe === "zeit").length, 9);
-  assert.equal(t.bonus("setStaerke"), 0);
-  assert.equal(t.mergbar(), false);
+  assert.equal(t.alle().filter((x) => x.gruppe === "zeit").length, 11);
+  // FRAGE-145: alte Teile wirken sofort wieder.
+  assert.ok(t.bonus("mechTeile") > 0);
+  assert.equal(t.bonus("energieTempo"), 0);
+  g.teile.anzahl["zm-kondensator"] = [1, ...Array(11).fill(0)];
+  assert.ok(t.bonus("energieTempo") > 0);
   assert.equal(g.teile.anzahl["zm-antenne"][0], 5); // Besitz bleibt
 }
 {

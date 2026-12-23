@@ -914,7 +914,7 @@ function draw(){
  for(const h of HI){const im=MX['i'+h.e];if(!ok(im))continue;const u=h.age/5,w=(h.e===4||h.e===12?120:h.e===5||h.e===10||h.e===11?74:92)*(.55+.55*Math.sqrt(u));cx.save();cx.translate(h.x,h.y);cx.rotate(h.r);cx.globalAlpha=Math.min(1,(1-u)*1.8);cx.drawImage(im,-w/2,-w/2,w,w);cx.restore()}
  if(ok(IM.huelse))for(const c of CS){cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.scale(MK,MK);const hi=MX['h'+c.e];if(ok(hi)){const w=MH[c.e]||28,h=w*hi.naturalHeight/hi.naturalWidth;cx.drawImage(hi,-w/2,-h/2,w,h)}else cx.drawImage(IM.huelse,-15,-5,30,10);cx.restore()}}
 let last=performance.now();
-function loop(now){const dt=Math.min(3,(now-last)/70);last=now;if(!window.NURMENUE){step(dt);draw();zahlen(dt);melden()}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(3,(now-last)/70);last=now;if(!window.NURMENUE){for(let i=window.TEMPO||1;i>0;i--)step(dt);draw();zahlen(dt);melden()}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 function setDrive(v){drive=v&&!TOD}
 window.setBoden=y=>{const d=y-GYb;if(!d)return;PT+=d;GYb+=d;GY+=d;for(const c of CS){c.y+=d;c.gy+=d}for(const L of [SC,DB,DU,PF,LB,IE,DL,BM,RN,EX,GL,WS,BU,RK,SP,HI,HK,GKN])L.length=0};
@@ -944,9 +944,9 @@ window.BUEHNE={
   // Starke Helden töten schneller, als Trümmer verschwinden: höchstens 8 gleichzeitig
   const alt=FOES.filter(f=>f.hp<=0&&!f.boss);if(alt.length>8){const weg=new Set(alt.sort((a,b)=>b.dead-a.dead).slice(0,alt.length-8));FOES=FOES.filter(f=>!weg.has(f))}
   if(!TOD)for(const g of o.gegner){if(GF.size>=5)break;if(g.leben>0&&!GF.has(g))kommt(g,o.za)}},
- schaden(g,menge,krit){const f=GF.get(g);if(!f||f.x>CW-10)return;f.hit=krit?2:1.5;const i=[0,1,2,3].find(i=>!DN.some(d=>d.o===i));if(i===undefined||TM-DNt<2&&!krit&&TM>=DNt)return;
+ schaden(g,menge,krit){const f=GF.get(g);if(!f||f.x>CW-10)return;f.hit=krit?2:1.5;if(window.OHNEZAHLEN)return;const i=[0,1,2,3].find(i=>!DN.some(d=>d.o===i));if(i===undefined||TM-DNt<2&&!krit&&TM>=DNt)return;
   DNt=TM;DN.push({o:i,x:Math.min(CW-130,f.x+rnd(-30,30)),y:(f.boss?GYb-300:f.y-120)-20-i*72,t:0,k:krit,v:menge})},
- treffer(menge,gross){if(!TOD){hit(gross);mzahl(menge,gross)}},
+ treffer(menge,gross){if(!TOD){hit(gross);if(!window.OHNEZAHLEN)mzahl(menge,gross)}},
  salve(){if(!TOD&&!(ph&&ph.n==='rocket'))ph={n:'rocket',t:0,shots:0,fired:0,lv:8,g:GAPR}},
  tod(){FOES=[];BS=[];BR=[];GF.clear();sterben()},
  fertig:nr=>EVO==='evo'+nr&&['b0','gun-up','gun-lo','gun-bk'].every(k=>ok(IM[EVO+'-'+k]))&&!!kBild(),

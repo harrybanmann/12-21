@@ -16,7 +16,7 @@ function kampf({ schaden, za = "steinzeit", tempo = 0, fae }) {
   const k = kampfSystem({
     seite: () => seite, seitenName: () => "gut", gegnerDaten: () => gegner[za], schaden: () => schaden, maxLeben: () => 1e30, schlagZeit: () => 1,
     einstellungen: () => einst, lauf: () => einst.kampf.lauf, tempo: () => tempo, wellen: () => einst.kampf.wellen, bossRegeln: () => einst.kampf.boss, zeitalterNummer: () => 1,
-    kampfWerte: () => ({ muni: {}, krit: 1, kritSchaden: 1, magazin: 1e9, nachladen: 0, block: 0, ausweichen: 0, raub: 0, regeneration: 0, explosiv: 0 }),
+    kampfWerte: () => ({ muni: {}, krit: 1, kritSchaden: 1, magazin: 1e9, nachladen: 0, ablenkung: 0, raub: 0, regeneration: 0, explosiv: 0 }),
     gutschreiben() {}, xpGeben() {}, hinweis() {}, tierAngriff: () => null, trank: () => ({ bossMax: 0 }), ereignis: (art, g) => e.push([art, g]),
     faehigkeiten: () => fae || ({ kampfStart() {}, schritt() {}, schadenFaktor: () => 1, schutzFaktor: () => 1, flaeche: () => 0 }),
   });

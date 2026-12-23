@@ -1,7 +1,7 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=134";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=134";
+import { KNOTEN } from "./forschung.js?v=135";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=135";
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -9,7 +9,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=134"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=135"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -421,8 +421,7 @@ export function mechSeite(fenster, api) {
       m.classList.toggle("an", i === e - 1);
     });
     if (tab !== 2) return;
-    const m = bt.munition();
-    const zeilen = [["Schaden/Sek.", zahl(w.dps)], ["Kampfkraft", zahl(w.kraft)], ["Leben", zahl(w.leben)], ["Reparatur/Sek.", p(w.reparatur)], ["Krit-Chance", p(w.krit)], ["Krit-Schaden", "×" + w.kritSchaden.toFixed(2).replace(".", ",")], ["Feuerrate", "×" + w.tempo.toFixed(2).replace(".", ",")], ["Rüstung", p(w.ruestung)], ["Ablenkung", p(w.ablenkung)], ["Skill-Dauer", dez(bt.wert(8))], ["Munition: " + m.name, m.text]];
+    const zeilen = api.kernwerte();
     const html = zeilen.map((z) => `<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join("");
     if (q("#werte dl").dataset.t !== html) q("#werte dl").innerHTML = q("#werte dl").dataset.t = html;
   }
@@ -458,9 +457,10 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=134"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=135"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
+    '<button id="tempo" class="h" type="button"></button>' +
     '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div><div class="bal" id="wutleiste" title="Wut"><i id="wutbalken"></i></div></div>' +
     '<button id="herausfordern" class="h" type="button" hidden>Boss herausfordern</button>' +
     '<div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div class="bal"><i></i><u></u></div></div>' +
@@ -478,6 +478,7 @@ export function kampfAnzeige(szene, api) {
   }).observe(szene);
   q("#ziele-knopf").addEventListener("click", api.ziele);
   q("#herausfordern").addEventListener("click", api.boss);
+  q("#tempo").addEventListener("click", api.tempoWechseln);
   q("#auto").addEventListener("click", () => (api.autoSetzen(!api.auto()), api.geaendert()));
   let gezeigt = "";
   return (z) => {
@@ -486,6 +487,8 @@ export function kampfAnzeige(szene, api) {
     q("#zielwort").hidden = !!ko;
     txt(q("#zielrechts"), api.frei("dungeons") ? "Schlüssel " + api.schluessel() : "Ziele");
     q("#zielrechts").classList.toggle("neu", api.zieleNeu());
+    txt(q("#tempo"), api.tempo() + "×");
+    q("#tempo").setAttribute("aria-label", "Kampf-Tempo " + api.tempo() + "-fach, antippen zum Wechseln");
     q("#zielbalken").style.width = api.fortschritt() * 100 + "%";
     txt(q("#stufe-text"), z.boss ? "Boss · " + Math.ceil(z.bossRest) + " Sek." : ko ? "Stockwerk " + ko.welle : "Level " + z.stufe + "/100" + (z.elite ? " · Elite" : ""));
     q("#wellenbalken").style.width = (z.boss ? (100 * z.bossRest) / 30 : Math.min(100, ko ? ((ko.welle - 1) % 10) * 10 + 10 : z.stufe)) + "%";

@@ -1,6 +1,6 @@
 // Kampf-Bühne (Artefakt „Hintergründe und Mech“, Harry 22.12.2026): buehne/index.html zeichnet Welt, Mech, Gegner und Bosse.
 // Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
-import { zahl } from "./format.js?v=134";
+import { zahl } from "./format.js?v=135";
 
 let rahmen = null, letzte = 0;
 const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
@@ -12,7 +12,7 @@ export function buehneStarten(szene, fertig) {
   rahmen.title = "Kampf";
   rahmen.tabIndex = -1;
   rahmen.setAttribute("aria-hidden", "true");
-  rahmen.src = "buehne/index.html?v=134";
+  rahmen.src = "buehne/index.html?v=135";
   rahmen.addEventListener("load", () => {
     rahmen.contentWindow.ZAHL = zahl;
     fertig(rahmen.contentWindow);
@@ -28,12 +28,14 @@ export const heilStufe = (zeitreisen, befreit) => {
 // Tageszeit nach Kampfstufe: Morgen bis 24, Tag bis 49, Abend bis 74, dann Nacht; Boss hat eigenen Himmel.
 export const tagesZeit = (stufe, boss) => (boss ? 4 : stufe < 25 ? 0 : stufe < 50 ? 1 : stufe < 75 ? 2 : 3);
 
-// z = kampf.zustand(); o: za, evo, zeitreisen, befreit, tempo (Schläge je Sekunde), schaden (am Helden), verdeckt
+// z = kampf.zustand(); o: za, evo, zeitreisen, befreit, tempo (Schläge je Sekunde), schaden (am Helden), verdeckt, spielTempo (1–3), ohneZahlen
 export function buehneZeigen(z, o) {
   const b = B();
   if (!b) return;
   const w = rahmen.contentWindow;
   w.NURMENUE = o.verdeckt;
+  w.TEMPO = o.spielTempo;
+  w.OHNEZAHLEN = o.ohneZahlen;
   const krit = new Set(z.effekte.filter((e) => e.was === "krit").map((e) => e.g));
   const tot = z.effekte.some((e) => e.art === "heldTod");
   if (!document.hidden && !o.verdeckt) {

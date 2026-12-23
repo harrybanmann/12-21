@@ -408,10 +408,9 @@ export function kampfSystem(api) {
     const wut = g.boss && kampfZeit < bossWutBis ? 1 + (g.faehigkeiten.find((f) => f.art === "wut") || { wert: 0 }).wert : 1;
     g.schlaege = (g.schlaege || 0) + 1; // für die Bewegung: Treffer wechseln zwischen vorderer und hinterer Kralle
     merken({ art: g.art === "fern" ? "gegnerSchuss" : "gegnerSchlag", i: gegner.indexOf(g) });
-    // Block und Ausweichen wehren den Treffer ganz ab.
-    if (Math.random() < w.block) merken({ art: "block" });
-    else if (Math.random() < w.ausweichen) merken({ art: "ausweichen" });
-    else spielerLeben -= mal * g.schaden * api.faehigkeiten().schutzFaktor() * (api.schutz ? api.schutz() : 1) * (g.boss ? wut * phaseRegel().schaden : 1);
+    // Das Deflektor-Feld lenkt den Treffer ganz ab.
+    if (Math.random() < w.ablenkung) return;
+    spielerLeben -= mal * g.schaden * api.faehigkeiten().schutzFaktor() * (api.schutz ? api.schutz() : 1) * (g.boss ? wut * phaseRegel().schaden : 1);
   }
 
   // Ein kleiner Zeitschritt. Gibt true zurück, wenn die Welle gewechselt hat.

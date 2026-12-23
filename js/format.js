@@ -1,15 +1,12 @@
-// Zahlen lesbar machen (deutsche Schreibweise, Kurzformen ab 1.000: 1,5k, 2M, 3a …).
+// Zahlen lesbar machen (deutsche Schreibweise, Kurzformen ab 1.000: 1,5K, 2M, 3B, 4T, 5aa …).
 
-// Harry 25.11.2026 (Arbeitsanweisung Umbau): 1 bis 999 direkt, dann 1k/10k/100k, ab 1 Million sofort M (1M/10M/100M),
-// danach Buchstaben: 1a bis 100z (je Buchstabe ×1000), dann 1aa, 1ab … Nie „1000k“: wer auf 1000 rundet, rutscht eine Einheit hoch.
+// Harry (Q69, TASK-201): K, M, B, T mit bis zu 2 Nachkommastellen, danach aa, ab, ac … (je Schritt ×1000).
+// Nie „1000K“: wer auf 1000 rundet, rutscht eine Einheit hoch.
 // Bitcoin bleibt bei der eigenen Schreibweise (21-Mio.-Grenze, siehe btc()).
 function einheit(stufe) {
-  // stufe 1 = k (10^3), 2 = M (10^6), 3 = a (10^9) … 28 = z, 29 = aa, 30 = ab …
-  if (stufe === 1) return "k";
-  if (stufe === 2) return "M";
-  const i = stufe - 3;
-  if (i < 26) return String.fromCharCode(97 + i);
-  const j = i - 26;
+  // stufe 1 = K (10^3), 2 = M (10^6), 3 = B (10^9), 4 = T (10^12), 5 = aa (10^15), 6 = ab …
+  if (stufe <= 4) return "KMBT"[stufe - 1];
+  const j = stufe - 5;
   return String.fromCharCode(97 + (Math.floor(j / 26) % 26)) + String.fromCharCode(97 + (j % 26));
 }
 
@@ -24,14 +21,12 @@ export function zahl(wert) {
       stufe -= 1;
       v = n / Math.pow(1000, stufe);
     }
-    // Stellen: unter 10 zwei Nachkommastellen, unter 100 eine, sonst keine (1,25k · 12,5k · 125k).
-    const stellen = v < 10 ? 2 : v < 100 ? 1 : 0;
-    // Rundet die Zahl auf 1000 (z. B. 999,99k), dann die nächste Einheit: 1M statt 1000k.
-    if (Math.round(v * Math.pow(10, stellen)) >= 1000 * Math.pow(10, stellen)) {
+    // Rundet die Zahl auf 1000 (z. B. 999,999K), dann die nächste Einheit: 1M statt 1000K.
+    if (Math.round(v * 100) >= 100000) {
       stufe += 1;
       v = n / Math.pow(1000, stufe);
     }
-    return v.toLocaleString("de-DE", { maximumFractionDigits: v < 10 ? 2 : v < 100 ? 1 : 0 }) + einheit(stufe);
+    return v.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + einheit(stufe);
   }
   if (n >= 100) return Math.floor(n).toLocaleString("de-DE");
   return n.toLocaleString("de-DE", { maximumFractionDigits: 1 });

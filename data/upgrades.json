@@ -83,17 +83,6 @@
     "abZeitalter": 2
   },
   {
-    "id": "block",
-    "name": "Abwehr",
-    "text": "+1,5 % Chance zu blocken",
-    "wirkung": "block",
-    "wertProStufe": 0.015,
-    "grundKosten": 200,
-    "kostenFaktor": 1.25,
-    "maxStufe": 10,
-    "abZeitalter": 3
-  },
-  {
     "id": "regeneration",
     "name": "Erholung",
     "text": "+0,05 % Leben pro Sekunde",
@@ -125,17 +114,6 @@
     "kostenFaktor": 1.25,
     "maxStufe": 10,
     "abZeitalter": 4
-  },
-  {
-    "id": "ausweichen",
-    "name": "Flinke Füße",
-    "text": "+1,5 % Chance auszuweichen",
-    "wirkung": "ausweichen",
-    "wertProStufe": 0.015,
-    "grundKosten": 200,
-    "kostenFaktor": 1.25,
-    "maxStufe": 10,
-    "abZeitalter": 5
   },
   {
     "id": "raub",

@@ -1,7 +1,7 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=134";
-import { reiseExp } from "./perma.js?v=134";
-import { loginPruefen } from "./login.js?v=134";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=134";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=135";
+import { reiseExp } from "./perma.js?v=135";
+import { loginPruefen } from "./login.js?v=135";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=135";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -78,15 +78,17 @@ export function pruefen(stand) {
     seite.gesamtVerdient = Number(seite.gesamtVerdient) || 0;
     seite.level = Math.max(1, Math.floor(Number(seite.level)) || 1);
     seite.xp = Math.max(0, Number(seite.xp) || 0);
-    const k = seite.kampf || {};
-    seite.kampf = {
+    const kampfPruefen = (k) => ({
       index: Math.max(0, Math.floor(Number(k.index)) || 0),
       rate: Math.max(0, Number(k.rate) || 0),
       raten: Object.fromEntries(["schwach", "normal", "elite", "xp"].map((a) => [a, Math.max(0, Number(k.raten && k.raten[a]) || 0)])),
       stufe: Math.max(1, Math.floor(Number(k.stufe)) || 1),
       welle: 1,
       bossWartet: !!k.bossWartet,
-    };
+    });
+    seite.kampf = kampfPruefen(seite.kampf || {});
+    // Zeitalter-Auswahl (V135): Kampf-Stand der anderen Zeitalter dieses Durchlaufs.
+    if (seite.zaKampf) seite.zaKampf = Object.fromEntries(Object.entries(seite.zaKampf).filter(([nr, k]) => nr >= 1 && nr <= 12 && k).map(([nr, k]) => [nr, kampfPruefen(k)]));
     // TASK-196: Ausrüstung, Lager, Sets und Schmiede gibt es nicht mehr.
     for (const k of ["schmiede", "waffen", "ruestung", "schmuck", "lager", "sets"]) delete seite[k];
     seite.tiere = tierePruefen(seite.tiere);

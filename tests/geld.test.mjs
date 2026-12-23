@@ -36,7 +36,7 @@ const seite = { kampf: { stufe: 90, raten: {}, rate: 0 }, traenke: 0, dungeons: 
 const k = kampfSystem({
   seite: () => seite, seitenName: () => "gut", gegnerDaten: () => d.gegner[d.zeitalter[za - 1].id], schaden: () => stark, maxLeben: () => 1e40, schlagZeit: () => 1,
   einstellungen: () => d.einstellungen, lauf: () => d.einstellungen.kampf.lauf, tempo: () => 0, wellen: () => d.einstellungen.kampf.wellen, ueberspringen: () => d.einstellungen.kampf.ueberspringen || d.einstellungen.ueberspringen, bossRegeln: () => d.einstellungen.kampf.boss, zeitalterNummer: () => za,
-  kampfWerte: () => ({ muni: {}, krit: 0, kritSchaden: 1, magazin: 10, nachladen: 0, block: 0, ausweichen: 0, raub: 0, regeneration: 0, explosiv: 0 }),
+  kampfWerte: () => ({ muni: {}, krit: 0, kritSchaden: 1, magazin: 10, nachladen: 0, ablenkung: 0, raub: 0, regeneration: 0, explosiv: 0 }),
   gutschreiben() {}, xpGeben: (n) => nachher && (xpNachher = Math.max(xpNachher, n)), hinweis() {}, tierAngriff: () => null, trank: () => ({ bossMax: 0 }), ereignis() {},
   faehigkeiten: () => ({ kampfStart() {}, schritt() {}, schadenFaktor: () => 1, schutzFaktor: () => 1, flaeche: () => 0 }),
 });

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=134">
+  <link rel="stylesheet" href="css/style.css?v=135">
 </head>
 <body>
   <div id="spiel">
@@ -90,6 +90,10 @@
           <textarea id="import-text" rows="4" placeholder="Spielstand-Text hier einfügen"></textarea>
           <button id="import-knopf" class="knopf still" type="button">Text laden</button>
         </details>
+      </section>
+      <section class="tafel">
+        <h3>Anzeige</h3>
+        <label class="schalter"><input id="zahlen-schalter" type="checkbox"> Schadenszahlen im Kampf</label>
       </section>
       <section class="tafel">
         <h3>Tägliche Belohnung</h3>
@@ -169,7 +173,6 @@
     <div class="karte">
       <div class="titel-zeile"><h2>Dungeons</h2><span id="schluessel-text" class="zahl-chip"></span></div>
       <div id="dungeon-liste" class="kachel-raster drei"></div>
-      <p id="dungeon-ergebnis" class="ergebnis"></p>
       <button class="knopf still" type="button" data-schliessen="dungeon-fenster">Zurück</button>
     </div>
   </div>
@@ -267,6 +270,11 @@
     </div>
   </div>
 
+  <section id="beute-streifen" aria-label="Dungeon-Beute" role="status" hidden>
+    <span id="beute-text"></span>
+    <button id="beute-nochmal" class="knopf klein" type="button"></button>
+    <button id="beute-zu" class="knopf still klein" type="button">Zum Kampf</button>
+  </section>
   <section id="zurueck" aria-label="Willkommen zurück" hidden>
     <div class="zurueck-kopf"><span class="zurueck-uhr"></span><b>Willkommen zurück</b><span id="zurueck-zeit"></span></div>
     <div id="zurueck-beute"></div>
@@ -275,7 +283,7 @@
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=134"></script>
+  <script type="module" src="js/main.js?v=135"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {

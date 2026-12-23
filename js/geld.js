@@ -49,6 +49,26 @@ export function geldUmstellen(seite, zeitalter) {
   return seite;
 }
 
+// V135 (TASK-016): Block und Ausweichen gibt es nicht mehr. Alles dafür ausgegebene Geld kommt einmal zurück.
+export function abwehrErstatten(seite, waehrungId) {
+  for (const id of ["block", "ausweichen"]) {
+    const n = seite.upgrades[id] || 0;
+    if (n) seite.waehrungen[waehrungId] = (seite.waehrungen[waehrungId] || 0) + (200 * (Math.pow(1.25, n) - 1)) / 0.25;
+    delete seite.upgrades[id];
+  }
+}
+
+// Zeitalter-Auswahl (Q48): in ein Zeitalter dieses Durchlaufs wechseln. Der Kampf-Stand jedes Zeitalters bleibt in zaKampf,
+// Geld behält seinen Betrag. Ein schon besiegtes Zeitalter ohne Stand beginnt auf Level 99, der Boss wartet.
+export function zeitalterWechseln(seite, alt, neu, besiegt) {
+  const merker = (seite.zaKampf = seite.zaKampf || {});
+  merker[alt.nummer] = seite.kampf;
+  if (alt.waehrung.id !== neu.waehrung.id) umtauschen(seite, alt.waehrung.id, neu.waehrung.id, 1);
+  seite.zeitalter = neu.id;
+  seite.kampf = merker[neu.nummer] || { index: 0, rate: 0, raten: {}, stufe: besiegt ? 99 : 1, welle: 1, bossWartet: besiegt };
+  delete merker[neu.nummer];
+}
+
 // Aufstieg: Vorrat, Schulden und der Einsatz in Aktien wechseln zum selben Kurs in die neue Währung. Gibt den getauschten Vorrat zurück.
 export function umtauschen(seite, altId, neuId, kurs) {
   const getauscht = (seite.waehrungen[altId] || 0) * kurs;
@@ -63,5 +83,6 @@ export function umtauschen(seite, altId, neuId, kurs) {
 export function zurueckAufAnfang(seite, altId, start) {
   if (altId !== start.waehrung.id) umtauschen(seite, altId, start.waehrung.id, 1);
   seite.zeitalter = start.id;
+  delete seite.zaKampf;
   seite.kampf = { index: 0, rate: 0, raten: {}, stufe: 1, welle: 1 };
 }

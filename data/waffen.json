@@ -1173,21 +1173,6 @@
   "_hinweis2": "Harry 25.11.2026: 12 Plätze, eine Nahkampf-Waffe (Schwert) und ein eigener Schild-Platz; Fernkampf, Zweihänder, Schmiede und Gut/Böse-Namen entfallen. Items gibt es nur als Beute von Gegnern und Bossen. Neue Namen (Schild, Hose, Ohrringe) und Werte sind Vorschläge.",
   "zusatzWerte": [
     {
-      "id": "block",
-      "name": "Block",
-      "abZeitalter": 3,
-      "plaetze": [
-        "schild",
-        "helm",
-        "ruestung"
-      ],
-      "grund": 0.02,
-      "jeSeltenheit": 0.01,
-      "max": 0.7,
-      "text": "Chance, einen Treffer ganz abzuwehren",
-      "linear": true
-    },
-    {
       "id": "tempo",
       "name": "Angriffstempo",
       "abZeitalter": 5,
@@ -1227,21 +1212,6 @@
       "jeSeltenheit": 0.005,
       "max": 0.2,
       "text": "Ein Teil deines Schadens heilt dich"
-    },
-    {
-      "id": "ausweichen",
-      "name": "Ausweichen",
-      "abZeitalter": 11,
-      "plaetze": [
-        "stiefel",
-        "guertel",
-        "hose"
-      ],
-      "grund": 0.02,
-      "jeSeltenheit": 0.01,
-      "max": 0.4,
-      "text": "Chance, einem Treffer auszuweichen",
-      "linear": true
     }
   ],
   "_hinweisSeltenheit": "Harry 25.11.2026 (Arbeitsanweisung): 12 Qualitätsstufen mit festen Farben, Zeitalter n schaltet Stufe n frei (Genesis erst in Zeitalter 12). faktor (×2 je Stufe) und prozent (flachere Stufung für Set-Teile/Tier-Supporter) sind Vorschläge, Zahlen legt der Balancing-Chat fest.",

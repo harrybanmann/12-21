@@ -203,7 +203,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #karte .mal,#tkarte .mal{width:32px}#karte,#tkarte{gap:4px}#karte .h,#tkarte .h{letter-spacing:.02em}#karte .mu{white-space:nowrap;letter-spacing:-.02em}
 /* TASK-181 */
 .mu12{height:90px;gap:2px;padding:0 3px;text-align:center}.mu12 b{font-size:12px;line-height:13px;letter-spacing:0;color:var(--gold)}.mu12 span+b+span{font-size:11px;line-height:12px;font-weight:500;color:#c5cfdd;letter-spacing:-.01em}.mu12.aus b{color:var(--mu)}.mu12 .kug{scale:1.1;margin-bottom:3px}
-#werte dl{grid-template-columns:1fr 1fr;gap:4px 5px;padding:6px 8px;line-height:36px;font-size:12px}#werte dl div{display:flex;justify-content:space-between;padding:0 9px;background:var(--tafel);border:1px solid var(--ra);border-radius:8px;box-shadow:var(--kante)}#werte dl div:last-child{grid-column:1/3;border-color:#8a6a2c}#werte dt,#werte dd{background:none;border:0!important;padding:0;white-space:nowrap}
+#werte dl{grid-template-columns:1fr 1fr;gap:4px 5px;padding:6px 8px;line-height:36px;font-size:12px}#werte dl div{display:flex;justify-content:space-between;padding:0 9px;background:var(--tafel);border:1px solid var(--ra);border-radius:8px;box-shadow:var(--kante)}#werte dl div:nth-child(5){grid-column:1/3}#werte dl div:last-child{grid-column:1/3;border-color:#8a6a2c}#werte dt,#werte dd{background:none;border:0!important;padding:0;white-space:nowrap}
 /* TASK-182: untere Leiste */
 #leiste{background:var(--tafel);border:0;border-top:2px solid #b9851f;box-shadow:inset 0 1px 0 #ffe09a55,0 -3px 8px #0008;padding:2px 3px;gap:2px}
 .nk{position:relative;border:1px solid #0000;border-radius:8px;padding-bottom:1px}.nk>i{width:26px;height:26px;filter:saturate(.35) brightness(.8) drop-shadow(0 1px 1px #000)}

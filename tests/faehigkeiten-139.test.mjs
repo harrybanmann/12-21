@@ -60,6 +60,17 @@ assert.ok(Math.abs(lauf(6, 1, [{}]).g.schutzFaktor() - 0.6) < 1e-9);
 assert.equal(lauf(6, 5, [{}]).g.schutzFaktor(), 1);
 assert.equal(lauf(10, 1, [{}]).g.schadenFaktor(), 1.25);
 assert.deepEqual(lauf(0, 5, [{}], { auto: () => false }).treffer, [0]);
+{
+  // Auto aus: ein Tipp löst genau einmal aus
+  const g = system(leer(), { auto: () => false });
+  let summe = 0;
+  const kampf = { ziele: () => [{ leben: 1 }], treffen: (m) => (summe += m), heilen() {}, zeigen() {} };
+  g.schritt(9, kampf);
+  g.ausloesen(0);
+  g.schritt(0.5, kampf);
+  g.schritt(9, kampf);
+  assert.equal(summe, 300);
+}
 
 // Alte Fähigkeiten: umgerechnet, alte Sammlung bleibt, Speichern und Laden ändert nichts mehr
 const st = neuerStand("steinzeit"), seite = st.seiten.gut;

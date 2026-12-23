@@ -1414,7 +1414,8 @@ function weltBeute(gegner) {
   const typ = gegner.boss || gegner.zwischen ? "boss" : gegner.typ; // Zwischen-Boss gibt Boss-Beute
   // Je weiter man in den Kampfstufen ist, desto öfter fällt etwas (Harry 17.11.2026).
   const stufenBonus = 1 + ((b.stufenBonus && b.stufenBonus.jeStufe) || 0) * (seite().kampf.stufe - 1);
-  const wurf = (art, plus) => Math.random() < (b[art].chance[typ] || 0) * (1 + plus) * stufenBonus * (art === "fpunkte" ? perma.ertrag() : 1);
+  const mal = gegner.einheiten || 1; // V134: ein Gegner zählt so viel wie früher mehrere, wie bei der Offline-Beute
+  const wurf = (art, plus) => Math.random() < mal * (b[art].chance[typ] || 0) * (1 + plus) * stufenBonus * (art === "fpunkte" ? perma.ertrag() : 1);
   const menge = (art) => (b[art].menge && b[art].menge[typ]) || 1;
   if (frei("faehigkeiten") && wurf("fpunkte", tech.wert("fpunkte") + reittierBonus("fpunkte"))) {
     seite().faehigkeiten.punkte += menge("fpunkte");
@@ -1425,7 +1426,7 @@ function weltBeute(gegner) {
     beuteZeigen(gegner, grafik.symbolBild("schluessel"));
   }
   // Harry 1.12.2026: Zeitmaschinen-Teile (ab Zeitalter 10) und Mining-Zubehör (ab Zeitalter 12) fallen in der Welt.
-  for (const f of teile.drop(typ === "boss" ? "boss" : typ === "elite" ? "elite" : typ === "schwach" ? "schwach" : "normal", zeitalter().nummer, !!seite().endbossBesiegt, teile.bonus("teileDrop"))) {
+  for (const f of teile.drop(typ === "boss" ? "boss" : typ === "elite" ? "elite" : typ === "schwach" ? "schwach" : "normal", zeitalter().nummer, !!seite().endbossBesiegt, mal * (1 + teile.bonus("teileDrop")) - 1)) {
     beuteZeigen(gegner, G(teilBildDatei(f.typ)));
   }
   // Harry 16.11.2026: Reittiere fallen selten auch bei Gegnern.

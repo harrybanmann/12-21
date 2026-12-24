@@ -103,7 +103,7 @@ export async function weltZeigen(szene, nr, nacht) {
   szene.classList.add("mit-welt");
   zeichnen();
   if (!beobachter && window.ResizeObserver) {
-    beobachter = new ResizeObserver(() => zeichnen());
+    beobachter = new ResizeObserver(() => requestAnimationFrame(() => zeichnen()));
     beobachter.observe(szene);
   }
   // Die Arena kann sich nach dem Aufbau noch verschieben: kurz nachzeichnen.

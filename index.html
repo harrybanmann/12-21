@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=157">
+  <link rel="stylesheet" href="css/style.css?v=158">
 </head>
 <body>
   <div id="spiel">
@@ -260,6 +260,8 @@
     <div class="karte">
       <div class="titel-zeile"><h2>Test mit Zeitraffer</h2></div>
             <p class="hinweis">Spielt mit echten Kosten und schneller Uhr, damit du siehst, wie sich das Spiel anfühlt, ohne ewig zu warten. Dein echter Spielstand wird vorher gesichert und kommt beim Beenden zurück.</p>
+      <button id="evo-weiter" class="knopf klein" type="button">Nächste Evo ansehen</button>
+      <button id="evo-aus" class="knopf klein still" type="button" hidden>Wieder mein Mech</button>
       <div id="raffer-aus">
         <label class="hinweis"><input id="raffer-auffuellen" type="checkbox"> Vorräte auffüllen (wie Test-Modus)</label>
         <button id="raffer-start" class="knopf klein" type="button">Echter Test ab jetzigem Stand</button>
@@ -327,7 +329,7 @@
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=157"></script>
+  <script type="module" src="js/main.js?v=158"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {

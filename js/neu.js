@@ -3,7 +3,7 @@
 const SCHLUESSEL = "the-game-neu"; // nur die ausgeschalteten
 export const NEU = [
   ["boss", "Boss-Auswertung", "Nach einem verlorenen Boss steht da, wie knapp es war und was jetzt hilft."],
-  ["ziel", "Nächstes Ziel", "Eine schmale Zeile im Kampf zeigt, was du gerade ausbauen kannst."],
+  ["ziel", "Nächstes Ziel", "Eine schmale Zeile im Kampf zeigt, was du gerade ausbauen kannst. Mit × ausblenden, hier wieder einschalten."],
   ["saetze", "Fähigkeiten-Sätze", "3 Speicherplätze für deine angelegten Raketen, mit einem Tipp wechseln."],
   ["medaillen", "Boss-Medaillen", "Gold, Silber oder Bronze je Zeitalter, je schneller der Boss fällt. Nur Ehre."],
   ["karten", "Story-Karten", "Beim ersten Betreten eines Zeitalters kurze Karten mit Bild. Der Kampf wartet."],
@@ -72,7 +72,18 @@ export function zielZeigen(ort, liste, oeffnen) {
   zeile.classList.add("neu-zeile");
   zeile.innerHTML = schild;
   const k = knopf(z, oeffnen);
-  zeile.append(k);
+  const zu = document.createElement("button");
+  zu.type = "button";
+  zu.className = "knopf klein still zu";
+  zu.textContent = "×";
+  zu.setAttribute("aria-label", "Hinweis ausblenden");
+  zu.onclick = (e) => {
+    e.stopPropagation(); // sonst führt der Tipp auch zum Ausbau
+    neuSchalten("ziel", false); // derselbe Schalter wie im Menü
+    zeile.remove();
+    stand = "";
+  };
+  zeile.append(k, zu);
   zeile.onclick = (e) => e.target !== k && k.click(); // auch das NEW-Schild führt hin
   ort.append(zeile);
 }

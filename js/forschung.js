@@ -1,4 +1,4 @@
-import { reiseExp, reisePunkte } from "./perma.js?v=157";
+import { reiseExp, reisePunkte } from "./perma.js?v=158";
 
 // Tech-Baum aus dem Artefakt (TASK-039, FRAGE-133/134): 12 Zeitalter × 12 Knoten × 12 Stufen, jede Stufe kostet Geld (FRAGE-159).
 // Der alte Baum (tech.js) bleibt im Spielstand; seine Stufen wirken weiter, neue Forschung gibt es nur hier.
@@ -91,7 +91,8 @@ export function forschungSystem(api) {
     // Zahl der Knoten, die jetzt bezahlbar sind
     moeglich: () => f().stufen.reduce((s, _, z) => s + KNOTEN.filter((_, k) => kaufbar(z, k, 1) > 0).length, 0),
     voll: (z, k) => stufe(z, k) >= MAX,
-    summe: (z) => f().stufen[z].reduce((a, b) => a + b, 0),
+    // Wie summeMax: Stufen in verdeckten Knoten zählen nicht (sie wirken weiter).
+    summe: (z) => f().stufen[z].reduce((a, b, k) => a + (gesperrt(k) ? 0 : b), 0),
     wert(id) {
       let summe = 0;
       KNOTEN.forEach((k, i) => {

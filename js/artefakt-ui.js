@@ -1,10 +1,10 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=157";
-import { KNOTEN } from "./forschung.js?v=157";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=157";
-import { DROHNEN } from "./drohne.js?v=157";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=157";
+import { FARBEN } from "./farben.js?v=158";
+import { KNOTEN } from "./forschung.js?v=158";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=158";
+import { DROHNEN } from "./drohne.js?v=158";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=158";
 
 // Jeder Knopf leuchtet beim Antippen kurz auf (FRAGE-184), auch in den Schatten-Bereichen
 document.addEventListener("pointerdown", (e) => {
@@ -20,14 +20,15 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=157"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=158"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
-  new ResizeObserver(() => {
+  // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
+  new ResizeObserver(() => requestAnimationFrame(() => {
     if (!karte.clientWidth) return;
     tafel.style.zoom = karte.clientWidth / 405;
     tafel.style.setProperty("--platz", (karte.clientHeight * 405) / karte.clientWidth + "px"); // sichtbare Höhe in Entwurfs-Punkten
-  }).observe(karte);
+  })).observe(karte);
   return (s) => schatten.querySelector(s);
 }
 const txt = (e, t) => {
@@ -454,26 +455,27 @@ export function mechSeite(fenster, api) {
   const muniZu = () => (mWahl >= bt.evo() ? "Kommt mit Evo " + (mWahl + 1) : "Bauplan: Zeitalter " + mWahl + ", Level 90");
   const fehlt = () => (menge === 2 ? api.bauplaene.mech() < Math.min(MECH_PLAENE, 12 * bt.evo()) : !bt.hatPlan(wahl));
   function malen() {
-    if (fenster.hidden || document.hidden) return void (malt = false);
+    if (fenster.hidden || document.hidden) return q("#mechdreh").pause(), void (malt = false);
     malt = true;
     api.malen(q("#mechbild"));
     requestAnimationFrame(malen);
   }
-  // Test (TASK-216): nur der rostige Evo-1-Mech dreht sich als Video; sonst, bei eigener Farbe oder "weniger Bewegung" bleibt das Standbild
+  // TASK-216: Wartungs-Video, nur bei offener Mech-Seite geladen; ohne Video, bei eigener Farbe oder "weniger Bewegung" bleibt das Standbild
   function dreh(evo) {
-    const v = q("#mechdreh");
-    if (evo !== 1 || api.mechFarbe() || matchMedia("(prefers-reduced-motion: reduce)").matches) return v.pause(), v.classList.remove("an");
-    if (!v.src) {
+    const v = q("#mechdreh"), datei = { 1: "bilder/video/mech-evo1-wartung.mp4", 2: "bilder/video/mech-evo2-wartung.mp4" }[evo];
+    if (fenster.hidden || !datei || api.mechFarbe() || matchMedia("(prefers-reduced-motion: reduce)").matches) return v.pause(), v.classList.remove("an");
+    if (v.dataset.datei !== datei) {
       v.muted = true;
-      v.addEventListener("playing", () => v.classList.add("an"));
-      v.src = "bilder/video/mech-evo1-drehen.mp4";
+      if (!v.dataset.datei) v.addEventListener("playing", () => v.classList.add("an"));
+      v.classList.remove("an");
+      v.src = v.dataset.datei = datei;
     }
     if (v.paused) v.play().catch(() => {});
   }
   function zeichnen() {
     if (!malt) malen();
     const w = api.werte(), e = bt.evo(), l = bt.level(wahl), plan = bt.plan(...auftrag()), name = BAUTEILE[wahl];
-    dreh(e);
+    dreh(api.ansicht());
     txt(q("#dps"), zahl(w.dps));
     txt(q("#kk2"), zahl(w.kraft));
     reiter.forEach((t, i) => t.setAttribute("aria-selected", i === tab));
@@ -600,7 +602,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=157"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=158"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +
@@ -613,14 +615,14 @@ export function kampfAnzeige(szene, api) {
   let lebenVorher = 1, evoVorher = 0;
   const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
   q("link").addEventListener("load", () => (tafel.hidden = false));
-  new ResizeObserver(() => {
+  new ResizeObserver(() => requestAnimationFrame(() => {
     const f = szene.clientWidth / 405;
     if (!f) return;
     const hoch = szene.clientHeight / f + 90;
     tafel.style.zoom = f;
     tafel.style.height = q("#spiel").style.height = hoch + "px";
     q("#spiel").style.setProperty("--mech", hoch - 98 + "px");
-  }).observe(szene);
+  })).observe(szene);
   q("#ziele-knopf").addEventListener("click", api.ziele);
   q("#herausfordern").addEventListener("click", api.boss);
   q("#weiter").addEventListener("click", api.levelWeiter);

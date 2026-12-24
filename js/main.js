@@ -1,35 +1,35 @@
-import { zahl, btc, dauer } from "./format.js?v=157";
-import * as speicher from "./speicher.js?v=157";
-import { kampfSystem } from "./kampf.js?v=157";
-import { tierSystem } from "./tiere.js?v=157";
-import { dungeonSystem } from "./dungeons.js?v=157";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=157";
-import { loginTag } from "./login.js?v=157";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=157";
-import { techSystem } from "./tech.js?v=157";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=157";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=157";
-import { drohnenSystem } from "./drohne.js?v=157";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=157";
-import { tonSystem, tonWerte } from "./ton.js?v=157";
-import { erfolgeSystem } from "./erfolge.js?v=157";
-import { rgb } from "./farben.js?v=157";
-import { mechLevel } from "./statistik.js?v=157";
-import { bauplanSystem } from "./bauplaene.js?v=157";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=157";
-import { teileSystem } from "./teile.js?v=157";
-import * as grafik from "./grafik.js?v=157";
-import { haushaltSystem } from "./haushalt.js?v=157";
-import { bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, ziele, zielZeigen } from "./neu.js?v=157";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=157";
-import { farmSystem } from "./farm.js?v=157";
-import * as Rig from "./rigs.js?v=157";
-import * as Handel from "./handel.js?v=157";
-import { reittierSystem } from "./reittiere.js?v=157";
-import { permaSystem } from "./perma.js?v=157";
-import { G } from "./gemini.js?v=157";
-import { drohneMalen } from "./drohne-bild.js?v=157";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=157";
+import { zahl, btc, dauer } from "./format.js?v=158";
+import * as speicher from "./speicher.js?v=158";
+import { kampfSystem } from "./kampf.js?v=158";
+import { tierSystem } from "./tiere.js?v=158";
+import { dungeonSystem } from "./dungeons.js?v=158";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=158";
+import { loginTag } from "./login.js?v=158";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=158";
+import { techSystem } from "./tech.js?v=158";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=158";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=158";
+import { drohnenSystem } from "./drohne.js?v=158";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=158";
+import { tonSystem, tonWerte } from "./ton.js?v=158";
+import { erfolgeSystem } from "./erfolge.js?v=158";
+import { rgb } from "./farben.js?v=158";
+import { mechLevel } from "./statistik.js?v=158";
+import { bauplanSystem } from "./bauplaene.js?v=158";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=158";
+import { teileSystem } from "./teile.js?v=158";
+import * as grafik from "./grafik.js?v=158";
+import { haushaltSystem } from "./haushalt.js?v=158";
+import { bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, ziele, zielZeigen } from "./neu.js?v=158";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=158";
+import { farmSystem } from "./farm.js?v=158";
+import * as Rig from "./rigs.js?v=158";
+import * as Handel from "./handel.js?v=158";
+import { reittierSystem } from "./reittiere.js?v=158";
+import { permaSystem } from "./perma.js?v=158";
+import { G } from "./gemini.js?v=158";
+import { drohneMalen } from "./drohne-bild.js?v=158";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=158";
 
 const $ = (id) => document.getElementById(id);
 
@@ -629,7 +629,7 @@ function kampfZeichnen() {
   buehneZeigen(z, {
     za: zeitalter().nummer,
     dungeon: kampf.imDungeon(),
-    evo: bauteile.evo(),
+    evo: schauEvo || bauteile.evo(),
     raketen: daten.faehigkeiten.aktiv.map((a) => a.id),
     mitRaketen: frei("faehigkeiten") && faehigkeiten.aktive().length > 0,
     zeitreisen: zeitreisen(),
@@ -1898,6 +1898,25 @@ function fensterSchliessen(id) {
 }
 
 let meldungZeit;
+// Test: nur die Bühne zeigt eine andere Mech-Evo. Nicht gespeichert, nach Neuladen wieder der eigene Mech.
+let schauEvo = 0;
+function evoSchauen(n) {
+  schauEvo = n === bauteile.evo() ? 0 : n;
+  $("evo-aus").hidden = !schauEvo;
+  $("test-fenster").hidden = true;
+  let chip = $("evo-chip");
+  if (!chip) {
+    chip = el("button", "knopf klein");
+    chip.id = "evo-chip";
+    chip.type = "button";
+    chip.addEventListener("click", () => evoSchauen(((schauEvo || bauteile.evo()) % 12) + 1));
+    document.body.append(chip);
+  }
+  chip.hidden = !schauEvo;
+  chip.textContent = "Evo " + schauEvo + " ▶";
+  kurzMeldung(schauEvo ? "Nur Ansicht: Mech Evo " + n + " von 12" : "Wieder dein Mech (Evo " + n + ")");
+}
+
 function kurzMeldung(text) {
   const m = $("kurzmeldung");
   m.textContent = text;
@@ -3257,6 +3276,8 @@ function rafferAnzeige() {
 
 function knoepfeVerbinden() {
   $("boss-knopf").addEventListener("click", bossTippen);
+  $("evo-weiter").addEventListener("click", () => evoSchauen(((schauEvo || bauteile.evo()) % 12) + 1));
+  $("evo-aus").addEventListener("click", () => evoSchauen(bauteile.evo()));
   $("chip-held").addEventListener("click", heldInfo);
   // Zahnrad oben rechts: Menü (Harry 1.12.2026, UI-Redesign)
   $("menue-knopf").addEventListener("click", () => (offeneGruppe === "menue" ? seiteSchliessen() : seiteOeffnen("menue")));
@@ -3584,7 +3605,8 @@ async function start() {
   });
   mechZeichnen = mechSeite($("mech-fenster"), {
     ...seitenApi,
-    malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(bauteile.evo()) && buehneFenster.MECHBILD(c),
+    ansicht: () => schauEvo || bauteile.evo(), // Test-Vorschau „Nächste Evo“
+    malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(schauEvo || bauteile.evo()) && buehneFenster.MECHBILD(c),
     werte: () => {
       const w = kampfWerte(), prosek = (schaden() * (1 + angriffsTempo()) * (1 + w.krit * (1 + w.kritSchaden))) / daten.einstellungen.kampf.sekundenProSchlag;
       return { dps: prosek, kraft: staerke() };

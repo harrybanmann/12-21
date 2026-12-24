@@ -1,35 +1,35 @@
-import { zahl, btc, dauer } from "./format.js?v=155";
-import * as speicher from "./speicher.js?v=155";
-import { kampfSystem } from "./kampf.js?v=155";
-import { tierSystem } from "./tiere.js?v=155";
-import { dungeonSystem } from "./dungeons.js?v=155";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=155";
-import { loginTag } from "./login.js?v=155";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=155";
-import { techSystem } from "./tech.js?v=155";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=155";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=155";
-import { drohnenSystem } from "./drohne.js?v=155";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=155";
-import { tonSystem, tonWerte } from "./ton.js?v=155";
-import { erfolgeSystem } from "./erfolge.js?v=155";
-import { rgb } from "./farben.js?v=155";
-import { mechLevel } from "./statistik.js?v=155";
-import { bauplanSystem } from "./bauplaene.js?v=155";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=155";
-import { teileSystem } from "./teile.js?v=155";
-import * as grafik from "./grafik.js?v=155";
-import { haushaltSystem } from "./haushalt.js?v=155";
-import { bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, ziele, zielZeigen } from "./neu.js?v=155";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=155";
-import { farmSystem } from "./farm.js?v=155";
-import * as Rig from "./rigs.js?v=155";
-import * as Handel from "./handel.js?v=155";
-import { reittierSystem } from "./reittiere.js?v=155";
-import { permaSystem } from "./perma.js?v=155";
-import { G } from "./gemini.js?v=155";
-import { drohneMalen } from "./drohne-bild.js?v=155";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=155";
+import { zahl, btc, dauer } from "./format.js?v=156";
+import * as speicher from "./speicher.js?v=156";
+import { kampfSystem } from "./kampf.js?v=156";
+import { tierSystem } from "./tiere.js?v=156";
+import { dungeonSystem } from "./dungeons.js?v=156";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=156";
+import { loginTag } from "./login.js?v=156";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=156";
+import { techSystem } from "./tech.js?v=156";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=156";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=156";
+import { drohnenSystem } from "./drohne.js?v=156";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=156";
+import { tonSystem, tonWerte } from "./ton.js?v=156";
+import { erfolgeSystem } from "./erfolge.js?v=156";
+import { rgb } from "./farben.js?v=156";
+import { mechLevel } from "./statistik.js?v=156";
+import { bauplanSystem } from "./bauplaene.js?v=156";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=156";
+import { teileSystem } from "./teile.js?v=156";
+import * as grafik from "./grafik.js?v=156";
+import { haushaltSystem } from "./haushalt.js?v=156";
+import { bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, ziele, zielZeigen } from "./neu.js?v=156";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=156";
+import { farmSystem } from "./farm.js?v=156";
+import * as Rig from "./rigs.js?v=156";
+import * as Handel from "./handel.js?v=156";
+import { reittierSystem } from "./reittiere.js?v=156";
+import { permaSystem } from "./perma.js?v=156";
+import { G } from "./gemini.js?v=156";
+import { drohneMalen } from "./drohne-bild.js?v=156";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=156";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1624,6 +1624,7 @@ function kampfEreignis(name, gegner) {
     return;
   }
   messEreignis(name, gegner);
+  if (name === "sieg" || name === "bossSieg") btcBuchen((name === "sieg" ? 1 : 100) * btcJeGegner());
   if (name === "sieg") {
     tagZaehlen("gegner", 1);
     statZaehlen("gegner", 1);
@@ -1908,6 +1909,7 @@ function offlineBeute(sekunden, extra) {
   ergebnis.xp = Math.round((r.xp || 0) * sekunden * anteil);
   if (ergebnis.xp > 0) xpGeben(ergebnis.xp);
   ergebnis.level = seite().level - levelVorher;
+  btcBuchen(typen.reduce((s, t) => s + (r[t] || 0), 0) * Math.min(sekunden, 86400) * btcJeGegner()); // offline 100 %, höchstens 24 Std.
   if (frei("tiere")) {
     const platz = Math.max(0, daten.tiere.eierLagerMax - seite().tiere.eier.length);
     ergebnis.eier = Math.min(platz, ganz(erwartet(daten.tiere.eiChance, tech.wert("eier") + reittierBonus("eier"))));
@@ -2770,6 +2772,8 @@ function rigsZeichnen() {
 // BTC-Handel (Paket 9). Offene Positionen aus dem alten Aktien-Trading werden einmal zum Kurs ausgezahlt.
 const handelWahl = { anteil: 0.5, hebel: 1, stopp: 0.1 };
 const tagesErtrag = () => Rig.btcJeTag(stand.gemeinsam.rigs, tech.wert("rechenleistung"));
+// Bitcoin je besiegtem Gegner: 2,6^(Zeitalter−1) Satoshi, Boss ×100 (Balancing 24.12.). Erst nach dem Boss von Zeitalter 12 (F5, FRAGE-143).
+const btcJeGegner = () => (rigsOffen() ? 1e-8 * 2.6 ** (zeitalter().nummer - 1) : 0);
 const btcBuchen = (menge) => {
   const b = seite().btc;
   b.menge = Math.max(0, b.menge + Math.min(menge, daten.bitcoin.maxBtc - b.menge));
@@ -2873,13 +2877,13 @@ function permaInfo(r, i) {
       rund: true,
       zeilen: [
         zahl + " je Stufe.",
-        marken([["Stufe " + st + "/" + perma.max()], voll ? ["fertig"] : ["👑 1"], ["Du hast 👑 " + perma.punkte()]]),
+        marken([["Stufe " + st + "/" + perma.max()], voll ? ["fertig"] : ["👑 " + perma.preis(r)], ["Du hast 👑 " + perma.punkte()]]),
         offen ? "Bleibt für immer, auch nach jeder Zeitreise." : "Gesperrt: erst alle Knoten im Reiter davor auf 12 bringen.",
       ],
       knoepfe: [
         {
-          text: voll ? "Maximum" : "Kaufen · 👑 1",
-          aus: voll || !offen || perma.punkte() < 1,
+          text: voll ? "Maximum" : "Kaufen · 👑 " + perma.preis(r),
+          aus: voll || !offen || perma.punkte() < perma.preis(r),
           aktion: () => {
             const fehler = perma.kaufen(r, i);
             if (fehler) return kurzMeldung(fehler);
@@ -3401,7 +3405,7 @@ async function start() {
       return g.statistik[id];
     },
   });
-  sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.kosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen });
+  sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.basisKosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen });
   kampf = kampfSystem({
     seite,
     seitenName: () => stand.aktiveSeite,

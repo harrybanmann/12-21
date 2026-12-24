@@ -24,3 +24,18 @@ assert.equal(d.sieg("steinzeit"), null);
   seite.dungeons.stufe[a.zeitalter] = 5;
   if (sys.autoClear(a.zeitalter)?.stufe !== 4) throw new Error("Auto bei alter Stufe geht nicht");
 }
+
+// Langzeit 24.12.: Perma r×r, Evo 12 ×30 (Drohne nicht), Drohne ab Stufe 121 ×20.
+{
+  const { permaSystem, permaBaum } = await import("../js/perma.js");
+  const stand = { punkte: 10, baum: permaBaum() };
+  stand.baum[0].fill(12);
+  const p = permaSystem({ daten: () => ({ max: 12, reiter: 12, knoten: [] }), permaStand: () => stand });
+  if (p.preis(11) !== 144 || p.kaufen(1, 0) || stand.punkte !== 6) throw new Error("Perma-Preis falsch");
+  const { bauteilSystem, neuerMech } = await import("../js/bauteile.js");
+  const b = bauteilSystem({ stand: () => neuerMech(), rabatt: () => 0 });
+  if (Math.abs(b.kosten(1, 12) / b.basisKosten(1, 12) - 30) > 1e-9 || b.kosten(1, 11) !== b.basisKosten(1, 11)) throw new Error("Evo-12-Preis falsch");
+  const { drohnenSystem } = await import("../js/drohne.js");
+  const preis = (stufe) => drohnenSystem({ stand: () => ({ stufe }), daten: () => ({ preisMal: 1 }), kosten: () => 1, plaene: () => 12 }).preis(1);
+  if (preis(119) !== 1 || preis(120) !== 20) throw new Error("Drohnen-Preis falsch");
+}

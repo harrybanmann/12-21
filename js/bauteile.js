@@ -58,7 +58,9 @@ export function bauteilSystem(api) {
   const hatPlan = (i, evo) => api.plaene() > nummer(i, evo);
   const wert = (i, l = m().lv[i]) => (m().evo === 1 && !hatPlan(i) ? 0 : BAUTEILE[i][2] * ((m().evo - 1) * 11 + l));
   // Kosten wachsen je Evo schneller (×26,9) als das Geld je Zeitalter (×9,31, js/geld.js): Jedes Zeitalter dauert länger. Keine feste Sperre (FRAGE-103 B).
-  const kosten = (l, evo = m().evo) => (evo === 11 ? 2 : 1) * GRUND * Math.pow(WUCHS, (((evo - 1) * 12 + l - 1) * 10) / 12) * (1 - Math.min(0.6, api.rabatt()));
+  const basisKosten = (l, evo = m().evo) => (evo === 11 ? 2 : 1) * GRUND * Math.pow(WUCHS, (((evo - 1) * 12 + l - 1) * 10) / 12) * (1 - Math.min(0.6, api.rabatt()));
+  // Balancing 24.12. (Langzeit): Mech und Munition kosten in Evo 12 das 30-Fache, die Drohne nicht.
+  const kosten = (l, evo = m().evo) => (evo === 12 ? 30 : 1) * basisKosten(l, evo);
   // Einzelschritte [Bauteil, Level], billigster zuerst. teil null = alle Bauteile.
   const plan = (teil, menge) => {
     const s = [];
@@ -109,6 +111,7 @@ export function bauteilSystem(api) {
       return gebaut;
     },
     kosten,
+    basisKosten,
     plan,
     preis: (p) => p.reduce((s, x) => s + kosten(x[1]), 0),
     baubar: () => m().lv.filter((l, i) => l < 12 && hatPlan(i) && api.guthaben() >= kosten(l)).length,

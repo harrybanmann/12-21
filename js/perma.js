@@ -1,4 +1,4 @@
-// Perma-Baum (FRAGE-133): 12 Reiter mit denselben 12 Knoten, je 12 Stufen, 1 Punkt je Stufe. Punkte gibt es nur durch eine Zeitreise.
+// Perma-Baum (FRAGE-133): 12 Reiter mit denselben 12 Knoten, je 12 Stufen, eine Stufe in Reiter r kostet r × r Punkte. Punkte gibt es nur durch eine Zeitreise.
 // Gespeichert in gemeinsam.perma.baum[reiter][knoten].
 
 // EXP bis zu einer Marke des Durchlaufs (0 bis 132, js/forschung.js): 10 · ZA^1,5, dazwischen glatt.
@@ -16,6 +16,8 @@ export function permaSystem(api) {
   const voll = (r) => p().baum[r].every((n) => n >= d().max);
   // Der nächste Reiter öffnet erst, wenn alle davor voll sind.
   const offen = (r) => Array.from({ length: r }, (_, i) => i).every(voll);
+
+  const preis = (r) => (r + 1) ** 2;
 
   function wert(wirkung) {
     const k = d().knoten.findIndex((x) => x.wirkung === wirkung);
@@ -38,6 +40,7 @@ export function permaSystem(api) {
     stufe,
     voll,
     offen,
+    preis,
     wert,
     punkte: () => p().punkte,
     neustarts: () => p().neustarts || 0,
@@ -65,8 +68,8 @@ export function permaSystem(api) {
     kaufen(r, k) {
       if (!offen(r)) return "Erst alle Knoten im Reiter davor auf 12 bringen.";
       if (stufe(r, k) >= d().max) return "Schon auf Höchststufe.";
-      if (p().punkte < 1) return "Zu wenig Perma-Punkte. Die gibt es nur durch eine Zeitreise.";
-      p().punkte--;
+      if (p().punkte < preis(r)) return "Zu wenig Perma-Punkte. Die gibt es nur durch eine Zeitreise.";
+      p().punkte -= preis(r);
       p().baum[r][k]++;
       return null;
     },

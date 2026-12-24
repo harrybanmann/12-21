@@ -5,7 +5,7 @@ export const drohnePruefen = (roh) => ({ stufe: Math.min(144, Math.max(1, Math.f
 
 export function drohnenSystem(api) {
   const s = () => api.stand(), d = () => api.daten();
-  const preis = (stufe) => d().preisMal * api.kosten((stufe % 12) + 1, Math.floor(stufe / 12) + 1);
+  const preis = (stufe) => (stufe >= 120 ? 20 : 1) * d().preisMal * api.kosten((stufe % 12) + 1, Math.floor(stufe / 12) + 1); // ab Stufe 121 ×20 (Langzeit 24.12.)
   // Stufen, die jetzt zu kaufen sind: Jede neue Drohne braucht ihren Bauplan.
   const plan = (menge) => Array.from({ length: menge }, (_, k) => s().stufe + k).filter((x) => x < 144 && Math.floor(x / 12) < api.plaene());
   return {

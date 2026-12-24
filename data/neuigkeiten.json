@@ -1,4 +1,5 @@
 [
+  {"version": 160, "punkte": ["NEW: Start-Bildschirm mit HB-Labs-Intro, abschaltbar in den Einstellungen", "NEW: Die Drohnen 1 bis 3 passen jetzt zu ihren Mechs", "Wartungs-Video jetzt für die Mechs 1 bis 6"]},
   {"version": 159, "punkte": ["NEW: Überladung, goldener Gegner, eigener Sound je Waffe, Mech-Album und Boss-Auftritt", "Einstellung Effekte: Voll, Sparsam oder Aus. Sparsam schont Akku und Wärme", "Story-Karten zeigen wieder ihr Bild, neue Bilder für Zeitalter 5 bis 7"]},
   {"version": 158, "punkte": ["Alle 12 Mechs neu gestaltet, jeder mit eigener Waffe und eigenen, animierten Effekten", "Wartungs-Video für Mech 1 und 2 auf der Mech-Seite", "Hinweis im Kampf ist antippbar und lässt sich ausblenden, Energie-Anzeige wieder oben links"]},
   {"version": 157, "punkte": ["Neuer Holo-Look: dunkle Glas-Karten mit türkisem Leuchten, Werkstatt hinter dem Mech, der rostige Mech dreht sich", "Funken in der Werkstatt, Wetter im Kampf, blinkende Lichter im Bunker, bewegte Story-Bilder", "Ein Tipp auf „bezahlbar“ oder NEW führt direkt zum Ausbau"]},

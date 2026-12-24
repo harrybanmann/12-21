@@ -1,4 +1,4 @@
-import "./bunker-bild.js?v=159";
+import "./bunker-bild.js?v=160";
 // Sammel-Drohne gezeichnet wie in der abgenommenen Vorschau (TASK-210, 23.12.2026): ruhige Rotoren, Neigung, Lichtspur.
 const leinwand = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 // Naben je Drohne in Bild-Pixeln: linker Rotor, rechter Rotor, halbe Blattlänge, Linse
@@ -19,6 +19,25 @@ const HOERNER = {
        [[153.7, 21.5], [154.8, 25.2], [154.5, 34.3], [152.3, 42.7], [147.5, 48.5], [144.6, 51], [143.3, 47.7], [146.7, 42.7], [149.2, 36.8], [150.8, 30.2], [152.3, 24.3]]],
 };
 const B = 184, H = 150;
+// Drohne 1 bis 3 neu (24.12.2026): Bild bleibt ganz, der Antrieb bewegt sich darüber. Bild-Pixel.
+const NEU = [
+  { scheiben: [[91, 21, 83, 8]] },                                  // großer Rotor
+  { scheiben: [[34, 64, 17, 5], [153, 46, 16, 4.5]] },              // zwei Mantel-Rotoren
+  { duesen: [[27, 66], [33, 103], [112, 30], [157, 93]] },          // vier Triebwerke
+];
+function antrieb(g, teil, t) {
+  for (const [x, y, rx, ry] of teil.scheiben || []) {
+    g.fillStyle = "rgba(200,220,240,.14)"; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill();
+    g.strokeStyle = "rgba(235,245,255,.55)"; g.lineWidth = 2; g.lineCap = "round";
+    for (const a of [0, Math.PI]) { g.beginPath(); g.ellipse(x, y, rx * .85, ry * .7, 0, t * 11 + a, t * 11 + a + .7); g.stroke(); }
+  }
+  g.globalCompositeOperation = "lighter";
+  (teil.duesen || []).forEach(([x, y], i) => {
+    const r = 13 + 3 * Math.sin(t * 14 + i * 1.7), v = g.createRadialGradient(x, y, 0, x, y, r);
+    v.addColorStop(0, "rgba(255,150,90,.65)"); v.addColorStop(1, "rgba(255,80,60,0)");
+    g.fillStyle = v; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  });
+}
 let drohnen = [], rotoren = [];
 
 function zerlegen(img, n) {
@@ -76,6 +95,11 @@ function drohne(g, n, x, y, m, t, neigung, haltung) {
   g.scale(m, m);
   g.imageSmoothingQuality = "high";
   g.translate(-B / 2, -H / 2);
+  if (NEU[n]) {
+    g.drawImage(roh[n], haltung * B, 0, B, H, 0, 0, B, H);
+    antrieb(g, NEU[n], t);
+    return g.restore();
+  }
   const [l, r, halb, linse] = NABEN[n];
   const rb = rotoren[n], hoch = HOCH[n] || 0;
   g.drawImage(drohnen[n][haltung], 0, 0);
@@ -109,7 +133,7 @@ function laden(n) {
   if (roh[n] !== undefined) return;
   roh[n] = null;
   const i = new Image();
-  i.onload = () => { roh[n] = i; drohnen[n] = zerlegen(i, n); rotoren[n] = blatt(i, n); };
+  i.onload = () => { roh[n] = i; if (!NEU[n]) { drohnen[n] = zerlegen(i, n); rotoren[n] = blatt(i, n); } };
   i.src = `bilder/sammler/${n + 1}.webp`;
 }
 // Leinwand liegt ueber dem Kasten der Drohne (62×50) mit Rand fuer Mast, Schein und Spur

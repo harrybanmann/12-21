@@ -1,91 +1,121 @@
 {
-  "_hinweis": "Jedes Zeitalter hat einen Dungeon. Schlüssel fallen in der freien Welt. Harry 23.12.2026 (FRAGE-140): keine Sets mehr, Dungeons geben nur Baupläne, danach Geld.",
-  "schluesselMax": 30,
-  "stufenFaktor": 1.1,
-  "meilensteinAlle": 10,
-  "gegner": {
-    "lebenFaktor": 2,
-    "schadenFaktor": 1
+ "_hinweis": "Jedes Zeitalter hat einen Dungeon. Schlüssel fallen in der freien Welt. Harry 23.12.2026 (FRAGE-140): keine Sets mehr, Dungeons geben nur Baupläne, danach Geld.",
+ "schluesselMax": 30,
+ "stufenFaktor": 1.1,
+ "meilensteinAlle": 10,
+ "gegner": {
+  "lebenFaktor": 2,
+  "schadenFaktor": 1
+ },
+ "heiltrank": {
+  "max": 0,
+  "bossMax": 0,
+  "schwelle": 0.3,
+  "heilung": 0.3
+ },
+ "sets": [
+  {
+   "zeitalter": "steinzeit",
+   "name": "Knochengrube",
+   "farbe": "#9a6a3c",
+   "rand": "#e8d5a8"
   },
-  "heiltrank": {
-    "max": 0,
-    "bossMax": 0,
-    "schwelle": 0.3,
-    "heilung": 0.3
+  {
+   "zeitalter": "muscheln",
+   "name": "Schmiede-Katakomben",
+   "farbe": "#f2a7a0",
+   "rand": "#4fa7b5"
   },
-  "sets": [
-    {
-      "zeitalter": "steinzeit",
-      "name": "Mammutjäger",
-      "farbe": "#9a6a3c",
-      "rand": "#e8d5a8"
-    },
-    {
-      "zeitalter": "muscheln",
-      "name": "Muscheltaucher",
-      "farbe": "#f2a7a0",
-      "rand": "#4fa7b5"
-    },
-    {
-      "zeitalter": "bronzezeit",
-      "name": "Bronzewächter",
-      "farbe": "#c98a4a",
-      "rand": "#2e7d4f"
-    },
-    {
-      "zeitalter": "muenzen",
-      "name": "Goldener Lyder",
-      "farbe": "#f2c230",
-      "rand": "#b3342e"
-    },
-    {
-      "zeitalter": "rom",
-      "name": "Legionär",
-      "farbe": "#b3342e",
-      "rand": "#f2c230"
-    },
-    {
-      "zeitalter": "mittelalter",
-      "name": "Kreuzritter",
-      "farbe": "#e2e7ec",
-      "rand": "#b3342e"
-    },
-    {
-      "zeitalter": "banken",
-      "name": "Medici",
-      "farbe": "#25355e",
-      "rand": "#f2c230"
-    },
-    {
-      "zeitalter": "entdeckungen",
-      "name": "Freibeuter",
-      "farbe": "#2b2b33",
-      "rand": "#b3342e"
-    },
-    {
-      "zeitalter": "aktien",
-      "name": "Börsenbaron",
-      "farbe": "#2e7d4f",
-      "rand": "#f2c230"
-    },
-    {
-      "zeitalter": "industrie",
-      "name": "Dampfschmied",
-      "farbe": "#6b4033",
-      "rand": "#e8751a"
-    },
-    {
-      "zeitalter": "fiat",
-      "name": "Zentralbanker",
-      "farbe": "#3c4a5e",
-      "rand": "#6fbf73"
-    },
-    {
-      "zeitalter": "digital",
-      "name": "Neon-Hacker",
-      "farbe": "#1b1f4a",
-      "rand": "#1fe3e3"
-    }
+  {
+   "zeitalter": "bronzezeit",
+   "name": "Schatzgewölbe",
+   "farbe": "#c98a4a",
+   "rand": "#2e7d4f"
+  },
+  {
+   "zeitalter": "muenzen",
+   "name": "Schild-Bunker",
+   "farbe": "#f2c230",
+   "rand": "#b3342e"
+  },
+  {
+   "zeitalter": "rom",
+   "name": "Runen-Archiv",
+   "farbe": "#b3342e",
+   "rand": "#f2c230"
+  },
+  {
+   "zeitalter": "mittelalter",
+   "name": "Relikt-Kammer",
+   "farbe": "#e2e7ec",
+   "rand": "#b3342e"
+  },
+  {
+   "zeitalter": "banken",
+   "name": "Berserker-Arena",
+   "farbe": "#25355e",
+   "rand": "#f2c230"
+  },
+  {
+   "zeitalter": "entdeckungen",
+   "name": "Bollwerk-Festung",
+   "farbe": "#2b2b33",
+   "rand": "#b3342e"
+  },
+  {
+   "zeitalter": "aktien",
+   "name": "Geschütz-Werkstatt",
+   "farbe": "#2e7d4f",
+   "rand": "#f2c230"
+  },
+  {
+   "zeitalter": "industrie",
+   "name": "Qualitäts-Schmelze",
+   "farbe": "#6b4033",
+   "rand": "#e8751a"
+  },
+  {
+   "zeitalter": "fiat",
+   "name": "Zeitriss-Labyrinth",
+   "farbe": "#3c4a5e",
+   "rand": "#6fbf73"
+  },
+  {
+   "zeitalter": "digital",
+   "name": "Satoshi-Reaktor",
+   "farbe": "#1b1f4a",
+   "rand": "#1fe3e3"
+  }
+ ],
+ "meilensteinTeile": 1,
+ "kampf": {
+  "lebenMal": [
+   170,
+   1600,
+   2900,
+   31000,
+   21000,
+   93000,
+   79000,
+   180000,
+   130000,
+   29000,
+   60000,
+   84000
   ],
-  "meilensteinTeile": 1
+  "schadenMal": [
+   10,
+   54,
+   240,
+   380,
+   210,
+   2000,
+   1600,
+   2600,
+   1400,
+   780,
+   810,
+   1000
+  ]
+ }
 }

@@ -1,28 +1,26 @@
-// Perma-Baum (Harry 16.11.2026): Punkte gibt es nur durch eine Zeitreise. Jeder Knoten hat Stufen; der nächste Knoten eines Astes
-// öffnet sich, sobald der davor mindestens Stufe 1 hat. Gespeichert in gemeinsam.perma.
-// „aus“ (TASK-196) = Knoten wirkt nur auf Entferntes: unsichtbar, wird übersprungen, Punkte kommen zurück.
+// Perma-Baum (FRAGE-133): 12 Reiter mit denselben 12 Knoten, je 12 Stufen, 1 Punkt je Stufe. Punkte gibt es nur durch eine Zeitreise.
+// Gespeichert in gemeinsam.perma.baum[reiter][knoten].
 
 // EXP bis zu einer Marke des Durchlaufs (0 bis 132, js/forschung.js): 10 · ZA^1,5, dazwischen glatt.
 export const reiseExp = (marke) => Math.round(10 * (marke / 11) ** 1.5);
+// Punkte bis zu einer Marke: 1 je Zeitalter-Boss (jede 11. Marke), der Boss 12 bringt die restlichen 14 (zusammen 26).
+export const reisePunkte = (marke) => Math.floor(marke / 11) + (marke >= 132 ? 14 : 0);
+
+export const permaBaum = (roh) => Array.from({ length: 12 }, (_, r) => Array.from({ length: 12 }, (_, k) => Math.min(12, Math.max(0, Math.floor(Number(roh?.[r]?.[k])) || 0))));
 
 export function permaSystem(api) {
   const d = () => api.daten();
   const p = () => api.permaStand(); // { punkte, stufen: {}, neustarts, exp, durchlaeufe }
 
-  const stufe = (id) => p().stufen[id] || 0;
-  const ast = (id) => d().aeste.find((a) => a.id === id);
-  const kosten = (k) => d().kosten.grund + d().kosten.jeStufe * stufe(k.id);
-
-  // Knoten i eines Astes ist offen, wenn der Knoten davor mindestens Stufe 1 hat.
-  function offen(astId, i) {
-    const vorher = ast(astId).knoten.slice(0, i).filter((k) => !k.aus).pop();
-    return !vorher || stufe(vorher.id) >= 1;
-  }
+  const stufe = (r, k) => p().baum[r][k];
+  const voll = (r) => p().baum[r].every((n) => n >= d().max);
+  // Der nächste Reiter öffnet erst, wenn alle davor voll sind.
+  const offen = (r) => Array.from({ length: r }, (_, i) => i).every(voll);
 
   function wert(wirkung) {
-    let summe = 0;
-    for (const a of d().aeste) for (const k of a.knoten) if (k.wirkung === wirkung && !k.aus) summe += stufe(k.id) * k.wert;
-    return summe;
+    const k = d().knoten.findIndex((x) => x.wirkung === wirkung);
+    if (k < 0) return 0;
+    return (p().baum.reduce((s, zeile) => s + zeile[k], 0) * d().knoten[k].voll) / (d().reiter * d().max);
   }
 
   // Zeitreise-Level (Blatt Balancing, Abschnitt 2): nötig sind 50 · L^1,6, höchstens Level 100.
@@ -34,9 +32,11 @@ export function permaSystem(api) {
   const reiseLevel = () => levelBei(p().exp || 0);
 
   return {
-    aeste: () => d().aeste,
+    knoten: () => d().knoten,
+    reiter: () => d().reiter,
+    max: () => d().max,
     stufe,
-    kosten,
+    voll,
     offen,
     wert,
     punkte: () => p().punkte,
@@ -51,28 +51,23 @@ export function permaSystem(api) {
       if (reise.voll) p().durchlaeufe = (p().durchlaeufe || 0) + 1;
       p().neustarts = (p().neustarts || 0) + 1;
     },
-    // Punkte aus ausgeblendeten Knoten zurückgeben (Stufe n hat grund + jeStufe·(n−1) gekostet).
+    // Alter Baum (Äste mit Stufe n für n Punkte): Stand sichern, alle Punkte zurück. Läuft nur, solange alte Stufen da sind.
     erstatten() {
-      let zurueck = 0;
-      for (const a of d().aeste)
-        for (const k of a.knoten) {
-          if (!k.aus) continue;
-          const n = Math.min(k.max, stufe(k.id));
-          zurueck += n * d().kosten.grund + (d().kosten.jeStufe * n * (n - 1)) / 2;
-          delete p().stufen[k.id];
-        }
+      const alt = Object.values(p().stufen || {}).map((n) => Math.min(59, Math.max(0, Math.floor(Number(n)) || 0)));
+      const zurueck = alt.reduce((s, n) => s + (n * (n + 1)) / 2, 0);
+      if (!zurueck) return 0;
+      p().alt = { punkte: p().punkte, stufen: p().stufen };
+      p().stufen = {};
       p().punkte += zurueck;
       return zurueck;
     },
     // Gibt einen Fehlertext zurück oder null bei Erfolg.
-    kaufen(astId, i) {
-      const k = ast(astId).knoten[i];
-      if (k.aus) return "Diesen Knoten gibt es nicht mehr.";
-      if (!offen(astId, i)) return "Erst den Knoten davor einmal kaufen.";
-      if (stufe(k.id) >= k.max) return "Schon auf Höchststufe.";
-      if (p().punkte < kosten(k)) return "Zu wenig Perma-Punkte. Die gibt es nur durch eine Zeitreise.";
-      p().punkte -= kosten(k);
-      p().stufen[k.id] = stufe(k.id) + 1;
+    kaufen(r, k) {
+      if (!offen(r)) return "Erst alle Knoten im Reiter davor auf 12 bringen.";
+      if (stufe(r, k) >= d().max) return "Schon auf Höchststufe.";
+      if (p().punkte < 1) return "Zu wenig Perma-Punkte. Die gibt es nur durch eine Zeitreise.";
+      p().punkte--;
+      p().baum[r][k]++;
       return null;
     },
   };

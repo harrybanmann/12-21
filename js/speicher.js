@@ -1,14 +1,17 @@
-import { neueForschung, forschungPruefen } from "./forschung.js?v=154";
-import { reiseExp } from "./perma.js?v=154";
-import { loginPruefen } from "./login.js?v=154";
-import { erfolgePruefen } from "./erfolge.js?v=154";
-import { farbePruefen } from "./farben.js?v=154";
-import { raketenPruefen } from "./faehigkeiten.js?v=154";
-import { statistikPruefen } from "./statistik.js?v=154";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=154";
-import { taeglichPruefen } from "./taeglich.js?v=154";
-import { drohnePruefen } from "./drohne.js?v=154";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=154";
+import { rigsPruefen } from "./rigs.js?v=155";
+import { handelPruefen } from "./handel.js?v=155";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=155";
+import { reiseExp, permaBaum } from "./perma.js?v=155";
+import { loginPruefen } from "./login.js?v=155";
+import { erfolgePruefen } from "./erfolge.js?v=155";
+import { farbePruefen } from "./farben.js?v=155";
+import { raketenPruefen } from "./faehigkeiten.js?v=155";
+import { statistikPruefen } from "./statistik.js?v=155";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=155";
+import { taeglichPruefen } from "./taeglich.js?v=155";
+import { drohnePruefen } from "./drohne.js?v=155";
+import { bunkerPruefen } from "./bunker.js?v=155";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=155";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -23,6 +26,7 @@ const SCHLUESSEL_UNLESBAR = "the-game-spielstand-unlesbar-";
 const SCHLUESSEL_VOR_130 = "the-game-spielstand-vor-v130";
 const SCHLUESSEL_VOR_138 = "the-game-spielstand-vor-v138"; // vor den Bauplänen
 const SCHLUESSEL_VOR_139 = "the-game-spielstand-vor-v139"; // vor den Raketen-Fähigkeiten
+const SCHLUESSEL_VOR_BUNKER = "the-game-spielstand-vor-bunker"; // Stände mit Schulden oder Firma
 const SCHLUESSEL_VOR_148 = "the-game-spielstand-vor-v148"; // vor der Umrechnung von ★ und Forschungspunkten in Geld
 export const VERSION = 22;
 
@@ -64,8 +68,11 @@ export function neuerStand(startZeitalter) {
       forschung: neueForschung(),
       mech: neuerMech(),
       drohne: drohnePruefen(),
+      bunker: bunkerPruefen(),
       bauplaene: neueBauplaene(),
-      perma: { punkte: 0, stufen: {}, neustarts: 0, exp: 0, durchlaeufe: 0 },
+      perma: { punkte: 0, stufen: {}, baum: permaBaum(), neustarts: 0, exp: 0, durchlaeufe: 0 },
+      rigs: rigsPruefen(),
+      handel: handelPruefen(),
       energie: { wert: 0, letzter: Date.now(), tempoBis: 0 },
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
       login: loginPruefen(),
@@ -155,7 +162,7 @@ export function pruefen(stand) {
     };
     const hh = seite.haushalt || {};
     seite.haushalt = {
-      schulden: Math.max(0, Number(hh.schulden) || 0),
+      schulden: 0, // TASK-210: der Bunker ersetzt Haushalt und Firma, offene Schulden fallen weg
       firma: Math.max(0, Math.floor(Number(hh.firma)) || 0),
       letzter: Number.isFinite(hh.letzter) ? hh.letzter : 0,
     };
@@ -220,8 +227,10 @@ export function pruefen(stand) {
   stand.gemeinsam.forschung = forschungPruefen(stand.gemeinsam.forschung);
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
   stand.gemeinsam.drohne = drohnePruefen(stand.gemeinsam.drohne);
+  stand.gemeinsam.bunker = bunkerPruefen(stand.gemeinsam.bunker);
   stand.gemeinsam.login = loginPruefen(stand.gemeinsam.login);
   stand.gemeinsam.taeglich = taeglichPruefen(stand.gemeinsam.taeglich);
+  stand.gemeinsam.einstellungen = stand.gemeinsam.einstellungen || {}; // ohne sie blieb das Spiel leer
   const e = stand.gemeinsam.einfuehrung;
   stand.gemeinsam.einfuehrung = [0, 1, 2, 3].includes(e) ? e : 4; // alte Stände brauchen keine Einführung
   stand.gemeinsam.syndikat = { ...neuerStand("").gemeinsam.syndikat, ...stand.gemeinsam.syndikat };
@@ -246,6 +255,8 @@ export function pruefen(stand) {
   const zahlOder0 = (x) => Math.max(0, Math.floor(Number(x)) || 0);
   stand.gemeinsam.perma = {
     punkte: zahlOder0(pe.punkte),
+    baum: permaBaum(pe.baum),
+    ...(pe.alt && { alt: pe.alt }),
     neustarts: zahlOder0(pe.neustarts),
     exp: "exp" in pe ? zahlOder0(pe.exp) : zahlOder0(pe.neustarts) * reiseExp(132), // vor V133: jede Reise zählt voll
     durchlaeufe: zahlOder0(pe.durchlaeufe ?? pe.neustarts),
@@ -256,6 +267,8 @@ export function pruefen(stand) {
   const sb = stand.gemeinsam.sammelbuch || {};
   const fach = (x) => Object.fromEntries(Object.entries(x && typeof x === "object" ? x : {}).filter(([k, v]) => typeof k === "string" && Number.isFinite(v)).map(([k, v]) => [k, zahlOder0(v)]));
   stand.gemeinsam.sammelbuch = { tiere: fach(sb.tiere), reittiere: fach(sb.reittiere), sets: fach(sb.sets) };
+  stand.gemeinsam.rigs = rigsPruefen(stand.gemeinsam.rigs);
+  stand.gemeinsam.handel = handelPruefen(stand.gemeinsam.handel);
   if (stand.version < 22) {
     // Startmaterial für den Mech-Umbau (FRAGE-106, Vorschlag): jedes Bauteil einmal +1. Böse Seite bleibt gespeichert, aber Pause.
     const mech = stand.gemeinsam.mech;
@@ -353,8 +366,10 @@ export function laden() {
     const alt = stand && Number(stand.version) < 22, ohnePlaene = stand && stand.gemeinsam && !stand.gemeinsam.bauplaene;
     const ohneRaketen = stand && Object.values(stand.seiten || {}).some((s) => s && s.faehigkeiten && (s.faehigkeiten.sammlung || []).length && !s.faehigkeiten.raketen);
     const mitPunkten = stand && (((stand.gemeinsam || {}).forschung || {}).punkte > 0 || Object.values(stand.seiten || {}).some((s) => s && s.faehigkeiten && s.faehigkeiten.punkte > 0));
+    const mitHaushalt = Object.values((stand && stand.seiten) || {}).some((s) => s && s.haushalt && (s.haushalt.schulden > 0 || s.haushalt.firma > 0));
     const fehler = pruefen(stand);
     if (fehler) return unlesbarSichern(text, fehler);
+    if (mitHaushalt) vorherSichern(SCHLUESSEL_VOR_BUNKER, text); // vor dem Bunker-Umbau
     if (alt) umbau130 = { gesichert: vorherSichern(SCHLUESSEL_VOR_130, text) };
     else if (ohnePlaene) umbau138 = { version: 138, gesichert: vorherSichern(SCHLUESSEL_VOR_138, text) };
     else if (ohneRaketen) umbau138 = { version: 139, gesichert: vorherSichern(SCHLUESSEL_VOR_139, text) };

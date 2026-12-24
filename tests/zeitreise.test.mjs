@@ -29,7 +29,7 @@ const z1 = { zeitalter: za[0].id, waehrungen: { [w1]: 10 } };
 zurueckAufAnfang(z1, w1, za[0]);
 assert.equal(z1.waehrungen[w1], 10);
 
-const pst = { punkte: 0, stufen: {}, neustarts: 0 }, p = permaSystem({ daten: () => json("perma"), permaStand: () => pst });
+const pst = { punkte: 0, stufen: {}, baum: [], neustarts: 0 }, p = permaSystem({ daten: () => json("perma"), permaStand: () => pst });
 assert.equal(p.ertrag(), 1);
 assert.equal(reiseExp(132), 416);
 assert.equal(p.levelNach(416), 3);

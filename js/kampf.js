@@ -127,7 +127,36 @@ export function kampfSystem(api) {
     }
   }
 
+  // Dungeon-Kampf (TASK-213): 3 Kammern mit derselben Kampf-Rechnung. Leben und Schaden kommen aus der Dungeon-Formel.
+  let dg = null;
+  const KAMMERN = [["normal", 3, 0.25], ["elite", 2, 0.35], ["elite", 1, 0.4]]; // Art, Anzahl, Anteil an Leben und Schaden
+  function kammerStellen() {
+    const [typ, n, anteil] = KAMMERN[dg.kammer - 1], d = api.gegnerDaten(), l = api.lauf();
+    gegner = Array.from({ length: n }, (_, i) => {
+      const g = machGegner(d.typen[typ], typ, 1, 0, false, "nah", startOrt(l, i), l.nahHalt + l.nahAbstand * i);
+      g.leben = g.maxLeben = (dg.leben * anteil) / n;
+      g.schaden = (dg.schaden * anteil) / n;
+      g.beute = g.xp = g.einheiten = 0;
+      g.sorte = i;
+      g.spur = i % spuren(l);
+      g.bild = api.zeitalterNummer ? api.zeitalterNummer() : 1;
+      if (dg.kammer === 3) (g.zwischen = true), (g.name = "Wächter");
+      return g;
+    });
+    angreiferMax = n;
+    spielerUhr = 0;
+    heldX = 0;
+  }
+  function dungeonEnde(sieg) {
+    const fertig = dg.ende;
+    dg = null;
+    api.faehigkeiten().kampfStart();
+    welleStellen("voll");
+    fertig(sieg);
+  }
+
   function welleStellen(heilen) {
+    if (dg) return kammerStellen();
     if (kosmos) {
       kosmosWelle();
       spielerUhr = 0;
@@ -213,6 +242,11 @@ export function kampfSystem(api) {
       welleStellen("voll");
       return;
     }
+    if (dg) {
+      if (dg.kammer === KAMMERN.length) return dungeonEnde(true);
+      dg.kammer += 1;
+      return kammerStellen();
+    }
     if (kosmos) {
       const st = ks();
       if (st.welle > (st.beste || 0)) st.niederlagen = 0; // nur eine neue Bestwelle zählt als „nicht mehr festhängen“
@@ -254,6 +288,7 @@ export function kampfSystem(api) {
     todPause = 1.4;
     api.faehigkeiten().kampfStart();
     heldTod();
+    if (dg) return dungeonEnde(false);
     if (kosmos) {
       // Überforderung: zurück um einige Wellen (Vorschlag 5), Hinweis auf Ausrüstung und Tech-Baum.
       const st = ks();
@@ -351,7 +386,7 @@ export function kampfSystem(api) {
     if (flaeche > 0)
       for (const g of lebende().slice())
         if (!ziele.includes(g)) gemacht += treffen(api.schaden() * faktor * flaeche * (krit ? 2 + (w.kritSchaden || 0) : 1), "mitSchlag", g, "flaeche");
-    if (w.raub > 0 && gemacht > 0) spielerLeben = Math.min(api.maxLeben(), spielerLeben + gemacht * w.raub);
+    if (w.raub > 0 && gemacht > 0) spielerLeben = Math.min(api.maxLeben(), spielerLeben + gemacht * w.raub * bossHeil());
   }
 
   // Boss-Phasen: unter 2/3 und 1/3 Leben wird der Boss wütender (mehr Schaden, schnellere Fähigkeiten, kurz ein Schild).
@@ -379,6 +414,9 @@ export function kampfSystem(api) {
       api.hinweis(f.text);
     }
   }
+
+  // FRAGE-166: Lebensraub und Erholung sind im Zeitalter-Boss gedrosselt, sonst wirkt sein Schaden nicht.
+  const bossHeil = () => (bossKampf ? api.bossRegeln().heilMal?.[api.zeitalterNummer() - 1] ?? 1 : 1);
 
   function spielerTreffen(g, mal) {
     const w = api.kampfWerte();
@@ -467,7 +505,7 @@ export function kampfSystem(api) {
       // Erst das feste Ziel, dann die anderen Gegner von vorne nach hinten; leer, solange keiner in Reichweite ist.
       ziele: () => {
         const z = naechster();
-        return z && z.x <= 1.02 ? [z, ...lebende().filter((g) => g !== z).sort((a, b) => a.x - b.x)] : [];
+        return z && z.x <= (l.mechReichweite ?? 1.02) ? [z, ...lebende().filter((g) => g !== z).sort((a, b) => a.x - b.x)] : [];
       },
       treffen: (m, was, ziel, wie = "zauber") => treffen(m, wie, ziel, was),
       heilen: (anteil, was, id) => {
@@ -481,7 +519,7 @@ export function kampfSystem(api) {
     // Held: Reittier und Ausrüstung machen ihn schneller. Die Uhr läuft immer, zugeschlagen wird nur in Reichweite.
     const abstand = schlag / (1 + api.tempo());
     const ziel = naechster();
-    const inReichweite = !fern ? ziel.x - heldX <= reichweite(ziel) + 0.005 : ziel.x <= 1.02;
+    const inReichweite = !fern ? ziel.x - heldX <= reichweite(ziel) + 0.005 : ziel.x <= (l.mechReichweite ?? 1.02);
     // Munitionskiste (Fehlerliste BAL-011, Harry 3.12.2026): nach dem letzten Schuss wird nachgeladen.
     if (muni === null || muni > w.magazin) muni = w.magazin;
     if (aussetzen > 0) aussetzen -= dt; // betäubt: so viele Sekunden lang kein Schuss
@@ -515,7 +553,7 @@ export function kampfSystem(api) {
       spielerTreffen(g, 1);
     }
     // Erholung (Upgrade): ein kleiner Teil des Lebens kommt jede Sekunde zurück.
-    if (w.regeneration > 0 && spielerLeben > 0) spielerLeben = Math.min(api.maxLeben(), spielerLeben + api.maxLeben() * w.regeneration * dt);
+    if (w.regeneration > 0 && spielerLeben > 0) spielerLeben = Math.min(api.maxLeben(), spielerLeben + api.maxLeben() * w.regeneration * bossHeil() * dt);
     if (spielerLeben <= 0) return niederlage(), true;
     // Heiltrank: nur im Boss-Kampf, automatisch unter der Schwelle.
     const regel = api.trank();
@@ -530,7 +568,7 @@ export function kampfSystem(api) {
 
   function bossStarten() {
     const boss = api.gegnerDaten().boss;
-    if (!boss || bossKampf) return;
+    if (!boss || bossKampf || dg) return;
     kosmos = false; // der Zeitalter-Boss beendet den Kosmos
     takt = 0;
     traenkeDabei = Math.min(api.seite().traenke, api.trank().bossMax);
@@ -588,6 +626,8 @@ export function kampfSystem(api) {
       return true;
     },
     neuStarten() {
+      dg = null; // Zeitreise oder Zeitalter-Wechsel: der Dungeon ist vorbei, der Schlüssel bleibt
+      globalThis.document?.getElementById("dungeon-leiste")?.remove();
       effekte = [];
       aussetzen = 0;
       api.faehigkeiten().kampfStart(); // nicht bei jeder Welle, sonst lädt bei kurzen Wellen keine Fähigkeit auf
@@ -599,11 +639,23 @@ export function kampfSystem(api) {
     // und darf deshalb nur vom Zeichnen aufgerufen werden, sonst fehlen Pfeile und Schläge.
     istBoss: () => bossKampf,
     istKosmos: () => kosmos,
+    imDungeon: () => (dg ? { nummer: dg.nummer, kammer: dg.kammer, waechter: dg.kammer === KAMMERN.length } : null),
+    // werte: { nummer, leben, schaden }, ende(sieg). Die normale Welle beginnt danach auf demselben Level neu.
+    dungeon(werte, ende) {
+      if (dg || bossKampf || kosmos) return false;
+      dg = { ...werte, ende, kammer: 1 };
+      api.faehigkeiten().kampfStart();
+      spielerLeben = api.maxLeben();
+      takt = 0;
+      kammerStellen();
+      return true;
+    },
+    dungeonVerlassen: () => dg && dungeonEnde(null), // null = selbst verlassen
     kosmosStand: () => ({ ...ks(), mult: kosmosMult(ks().welle), naechsteMult: kosmosMult(ks().welle + 1), art: kosmosArt(ks().welle) }),
     // an = true: Kosmos betreten (ab der gespeicherten Welle), false: zurück zum normalen Kampf.
     kosmos(an) {
       an = !!an;
-      if (an === kosmos || (an && bossKampf)) return;
+      if (an === kosmos || (an && (bossKampf || dg))) return;
       kosmos = an;
       api.faehigkeiten().kampfStart();
       takt = 0;

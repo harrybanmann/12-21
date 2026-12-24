@@ -160,6 +160,13 @@ export function faehigkeitenSystem(api) {
       r().an = rest.filter((x) => x % 12 !== weg).concat([n, n + 12].filter((x) => r().stufe[x] >= 0));
       return true;
     },
+    // Für die Fähigkeiten-Sätze (js/neu.js): was angelegt ist, und einen gemerkten Satz wieder anlegen.
+    belegung: () => [...r().an],
+    belegen(liste) {
+      const gut = [...new Set(liste)].filter((i) => r().stufe[i] >= 0);
+      if (gut.length) r().an = gut;
+      return gut.length > 0;
+    },
     ablegen(i) {
       r().an = r().an.filter((x) => x !== i && x !== paar(i));
     },

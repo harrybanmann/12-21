@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=154">
+  <link rel="stylesheet" href="css/style.css?v=155">
 </head>
 <body>
   <div id="spiel">
@@ -144,6 +144,20 @@
   <div id="zeitmaschine-fenster" class="fenster" hidden>
     <div class="karte"></div>
   </div>
+  <div id="handel-fenster" class="fenster" hidden>
+    <div class="karte">
+      <div class="titel-zeile"><h2>BTC-Handel</h2><span id="handel-btc" class="chip"></span></div>
+      <p class="hinweis">Nur mit Bitcoin. Alle 12 Minuten eine neue Kerze. Verluste sind möglich, im Mittel gewinnt man nichts.</p>
+      <div id="handel-inhalt"></div>
+    </div>
+  </div>
+  <div id="rigs-fenster" class="fenster" hidden>
+    <div class="karte">
+      <div class="titel-zeile"><h2>Rig-Shop</h2><span id="rigs-btc" class="chip"></span></div>
+      <p class="hinweis">Öffnet nach dem ersten Sieg über den Boss von Zeitalter 12. Alles kostet Bitcoin.</p>
+      <div id="rigs-inhalt"></div>
+    </div>
+  </div>
   <div id="perma-fenster" class="fenster" hidden>
     <div class="karte">
       <div class="titel-zeile"><h2>Perma-Baum</h2><span id="perma-punkte" class="chip"></span></div>
@@ -215,6 +229,10 @@
   </div>
 
   <div id="tech-fenster" class="fenster" hidden>
+    <div class="karte"></div>
+  </div>
+
+  <div id="bunker-fenster" class="fenster" hidden>
     <div class="karte"></div>
   </div>
 
@@ -309,7 +327,7 @@
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=154"></script>
+  <script type="module" src="js/main.js?v=155"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {

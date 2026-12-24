@@ -1,234 +1,79 @@
 {
-  "_hinweis": "Harry 16.11.2026: Perma-Punkte gibt es nur durch eine Zeitreise. Harry 23.12.2026 (Q40): die Zeitreise setzt nichts zurück. Der Baum verbessert alles im Spiel und soll lange dauern. Punkte, Kosten und Werte sind Vorschläge des Bau-Chats.",
-  "belohnung": {
-    "jeZeitalter": 10,
-    "stufenJePunkt": 5
+ "_hinweis": "FRAGE-133, TASK-201 Paket 10, Balancing 24.12.2026: 12 Reiter x 12 Knoten x 12 Stufen, 1 Punkt je Stufe, 26 Punkte je Durchlauf. Der nächste Reiter öffnet, wenn der davor voll ist. Zahlen sind Vorschläge.",
+ "reiter": 12,
+ "max": 12,
+ "knoten": [
+  {
+   "name": "Schaden",
+   "wirkung": "schaden",
+   "voll": 2,
+   "text": "Schaden"
   },
-  "kosten": {
-    "grund": 1,
-    "jeStufe": 1
+  {
+   "name": "Leben",
+   "wirkung": "leben",
+   "voll": 2,
+   "text": "Leben"
   },
-  "aeste": [
-    {
-      "id": "kampf",
-      "name": "Kampf",
-      "bild": "schwert",
-      "knoten": [
-        {
-          "id": "p-schaden",
-          "name": "Ewige Kraft",
-          "wirkung": "schaden",
-          "wert": 0.05,
-          "max": 20,
-          "text": "+5 % Schaden"
-        },
-        {
-          "id": "p-leben",
-          "name": "Ewiges Leben",
-          "wirkung": "leben",
-          "wert": 0.05,
-          "max": 20,
-          "text": "+5 % Leben"
-        },
-        {
-          "id": "p-xp",
-          "name": "Erfahrung",
-          "wirkung": "xp",
-          "wert": 0.05,
-          "max": 20,
-          "text": "+5 % Erfahrung"
-        },
-        {
-          "id": "p-boss",
-          "name": "Bossjäger",
-          "wirkung": "bossSchaden",
-          "wert": 0.05,
-          "max": 20,
-          "text": "+5 % Schaden gegen Bosse"
-        }
-      ]
-    },
-    {
-      "id": "beute",
-      "name": "Beute",
-      "bild": "schatz",
-      "knoten": [
-        {
-          "id": "p-geld",
-          "name": "Goldader",
-          "wirkung": "beute",
-          "wert": 0.05,
-          "max": 20,
-          "text": "+5 % Geld von Gegnern"
-        },
-        {
-          "id": "p-schluessel",
-          "name": "Schlüsselfinder",
-          "wirkung": "tickets",
-          "wert": 0.05,
-          "max": 20,
-          "text": "+5 % Schlüssel-Chance"
-        },
-        {
-          "id": "p-eier", "aus": true,
-          "name": "Nestsucher",
-          "wirkung": "eier",
-          "wert": 0.05,
-          "max": 20,
-          "text": "+5 % Eier-Chance"
-        },
-        {
-          "id": "p-reittier", "aus": true,
-          "name": "Pferdeflüsterer",
-          "wirkung": "reittierChance",
-          "wert": 0.1,
-          "max": 20,
-          "text": "+10 % Reittier-Chance"
-        },
-        {
-          "id": "p-fpunkte",
-          "aus": true,
-          "name": "Sternensammler",
-          "wirkung": "fpunkte",
-          "wert": 0.05,
-          "max": 20,
-          "text": "+5 % ★-Chance"
-        },
-        {
-          "id": "p-tech",
-          "aus": true,
-          "name": "Forscherglück",
-          "wirkung": "techpunkte",
-          "wert": 0.05,
-          "max": 20,
-          "text": "+5 % Tech-Punkte-Chance"
-        }
-      ]
-    },
-    {
-      "id": "schmiede",
-      "name": "Preise",
-      "bild": "amboss",
-      "knoten": [
-        {
-          "id": "p-selten", "aus": true,
-          "name": "Glückshand",
-          "wirkung": "schmiedeSelten",
-          "wert": 0.02,
-          "max": 20,
-          "text": "Bessere Qualität bei Beute 2 % häufiger"
-        },
-        {
-          "id": "p-auto", "aus": true,
-          "name": "Schneller Hammer",
-          "wirkung": "autoSchmiede",
-          "wert": 0.05,
-          "max": 20,
-          "text": "Ohne Wirkung seit Version 51 (Schmiede entfällt)"
-        },
-        {
-          "id": "p-rabatt",
-          "name": "Händlerkunst",
-          "wirkung": "rabatt",
-          "wert": 0.01,
-          "max": 20,
-          "text": "Upgrades 1 % billiger"
-        }
-      ]
-    },
-    {
-      "id": "zeit",
-      "name": "Zeit",
-      "bild": "uhr",
-      "knoten": [
-        {
-          "id": "p-energie",
-          "name": "Zeitkraft",
-          "wirkung": "energieZeit",
-          "wert": 5,
-          "max": 59,
-          "text": "Doppeltes Kampf-Tempo hält 5 Sekunden länger"
-        },
-        {
-          "id": "p-offline",
-          "name": "Lange Pause",
-          "wirkung": "offline",
-          "wert": 0.5,
-          "max": 16,
-          "text": "+0,5 Std. Offline-Zeit"
-        },
-        {
-          "id": "p-offlinebeute", "aus": true,
-          "name": "Fleißige Helfer",
-          "wirkung": "offlineBeute",
-          "wert": 0.02,
-          "max": 25,
-          "text": "+2 % Offline-Ertrag"
-        },
-        {
-          "id": "p-schluepfen", "aus": true,
-          "name": "Warmes Nest",
-          "wirkung": "schluepfen",
-          "wert": 0.03,
-          "max": 20,
-          "text": "Eier schlüpfen 3 % schneller"
-        }
-      ]
-    },
-    {
-      "id": "begleiter",
-      "name": "Begleiter",
-      "bild": "tiere",
-      "knoten": [
-        {
-          "id": "p-supporter", "aus": true,
-          "name": "Rudelführer",
-          "wirkung": "supporter",
-          "wert": 0.03,
-          "max": 20,
-          "text": "+3 % Supporter-Bonus"
-        },
-        {
-          "id": "p-setstaerke", "aus": true,
-          "name": "Set-Meister",
-          "wirkung": "setStaerke",
-          "wert": 0.03,
-          "max": 20,
-          "text": "+3 % Set-Bonus"
-        },
-        {
-          "id": "p-setselten",
-          "name": "Dungeon-Glück",
-          "wirkung": "setSelten",
-          "wert": 0.02,
-          "max": 20,
-          "text": "2 % Chance auf einen Bauplan mehr je Dungeon"
-        }
-      ]
-    },
-    {
-      "id": "aufstieg",
-      "name": "Aufstieg",
-      "bild": "uhr",
-      "knoten": [
-        {
-          "id": "p-tempo",
-          "name": "Rückenwind",
-          "wirkung": "zeitalterTempo",
-          "wert": 0.1,
-          "max": 50,
-          "text": "+10 % Geld und Erfahrung (im ersten Zeitalter voll, bis zum letzten immer weniger)"
-        },
-        {
-          "id": "p-frueh",
-          "name": "Frühstarter",
-          "wirkung": "fruehStaerke",
-          "wert": 0.05,
-          "max": 30,
-          "text": "+5 % Schaden und Leben (im ersten Zeitalter voll, bis zum letzten immer weniger)"
-        }
-      ]
-    }
-  ],
-  "_hinweisV38": "Version 38 (Harry 17.11.2026): Wer nach einer Zeitreise permanente Upgrades kauft, kommt schneller durch die Zeitalter: Ast „Aufstieg“. Der Bonus wirkt im ersten Zeitalter voll und nimmt bis zum letzten auf 1/12 ab. Zahlen sind Vorschläge."
+  {
+   "name": "Beute",
+   "wirkung": "beute",
+   "voll": 2,
+   "text": "Beute"
+  },
+  {
+   "name": "Produktion",
+   "wirkung": "produktion",
+   "voll": 2,
+   "text": "Güter"
+  },
+  {
+   "name": "Boss-Schaden",
+   "wirkung": "bossSchaden",
+   "voll": 1,
+   "text": "Schaden gegen Bosse"
+  },
+  {
+   "name": "Rabatt",
+   "wirkung": "rabatt",
+   "voll": 0.3,
+   "text": "billigere Upgrades"
+  },
+  {
+   "name": "Startstärke",
+   "wirkung": "fruehStaerke",
+   "voll": 1,
+   "text": "Startstärke"
+  },
+  {
+   "name": "Zeitalter-Tempo",
+   "wirkung": "zeitalterTempo",
+   "voll": 1,
+   "text": "Zeitalter-Tempo"
+  },
+  {
+   "name": "Energie-Zeit",
+   "wirkung": "energieZeit",
+   "voll": 288,
+   "text": "Sekunden Energie-Zeit"
+  },
+  {
+   "name": "Fund-Glück",
+   "wirkung": "teilGlueck",
+   "voll": 1,
+   "text": "Fund-Glück"
+  },
+  {
+   "name": "Mining",
+   "wirkung": "rechenleistung",
+   "voll": 1,
+   "text": "Mining"
+  },
+  {
+   "name": "Trading",
+   "wirkung": "tradingGewinn",
+   "voll": 0.12,
+   "text": "Trading-Gewinn"
+  }
+ ]
 }

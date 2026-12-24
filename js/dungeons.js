@@ -1,5 +1,5 @@
 // Dungeons (Harry 16.11.2026): Jedes Zeitalter hat einen eigenen Dungeon.
-// Ein Schlüssel = ein Sieg. Jeden Tag gibt es 12 gratis (Q64), sie verfallen um 0:00 Uhr und werden zuerst verbraucht.
+// Ein Schlüssel = ein Sieg. Jeden Tag gibt es 3 gratis (FRAGE-175), sie verfallen um 0:00 Uhr und werden zuerst verbraucht.
 // Gefundene Schlüssel bleiben. Eine Niederlage kostet keinen Schlüssel und bringt nichts, geschaffte Stufen gehen per Auto.
 // Belohnung: Zufalls-Baupläne (js/bauplaene.js). Sets gibt es nicht mehr (Harry 23.12.2026, FRAGE-140).
 
@@ -30,8 +30,27 @@ export function dungeonSystem(api) {
   const schluessel = () => gratis().frei + s().schluessel;
   const verbrauchen = () => (gratis().frei > 0 ? (gratis().frei -= 1) : (s().schluessel -= 1));
 
+  // Ein Gegner nach alter Rechnung; der Kampf teilt ihn auf 3 Kammern auf. Die Faktoren stellt Balancing nach.
+  function kampfWerte(zId) {
+    const basis = api.gegnerBasis(zId), f = faktor(stufe(zId)), k = d().kampf || {};
+    const i = d().sets?.findIndex((x) => x.zeitalter === zId), mal = (x) => (Array.isArray(x) ? x[i] : x) || 1; // Zahl oder Liste je Zeitalter
+    return {
+      leben: basis.leben * d().gegner.lebenFaktor * f * mal(k.lebenMal),
+      schaden: basis.schaden * d().gegner.schadenFaktor * f * mal(k.schadenMal),
+    };
+  }
+  function sieg(zId) {
+    if (schluessel() <= 0) return null;
+    const st = stufe(zId);
+    verbrauchen();
+    s().stufe[zId] = st + 1;
+    return { sieg: true, stufe: st, ...belohnen(zId, st) };
+  }
+
   return {
     stufe,
+    kampfWerte,
+    sieg,
     schluessel,
     schluesselPlatz: () => Math.max(0, d().schluesselMax + (api.schluesselPlus ? api.schluesselPlus() : 0) - s().schluessel),
     schluesselGeben(n) {
@@ -39,12 +58,10 @@ export function dungeonSystem(api) {
     },
     // Ergebnis: { text, teile } – teile = Zahl der gewonnenen Baupläne.
     kaempfen(zId) {
-      if (schluessel() <= 0) return { text: "Kein Schlüssel. Um 0:00 Uhr gibt es 12 neue, Gegner lassen manchmal welche fallen." };
+      if (schluessel() <= 0) return { text: "Kein Schlüssel. Um 0:00 Uhr gibt es 3 neue." };
       const st = stufe(zId);
       if (schaffbar(zId, st)) {
-        verbrauchen();
-        s().stufe[zId] = st + 1;
-        return { sieg: true, stufe: st, ...belohnen(zId, st) };
+        return sieg(zId);
       }
       return { text: "Stufe " + st + " war zu stark. Der Schlüssel bleibt dir. " + (st > 1 ? "Stufe " + (st - 1) + " geht mit Auto." : "Rüste erst auf.") };
     },

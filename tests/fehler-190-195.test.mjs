@@ -139,7 +139,6 @@ for (const offen of [false, true]) {
   const st = neueForschung(), fo = forschungSystem({ stand: () => st, hatPlan: () => true, kosten: () => 1, guthaben: () => 3, bezahlen: () => true });
   assert.ok(fo.moeglich());
   st.stufen[0].fill(12);
-  st.stufen[0][8] = 0; // Bunker ist gesperrt
   assert.ok(!fo.moeglich());
   st.za = 2;
   assert.ok(fo.moeglich());

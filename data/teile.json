@@ -6,7 +6,7 @@
     { "id": "zm-pendel", "name": "Pendel", "wirkung": "beute", "text": "Beute" },
     { "id": "zm-spule", "name": "Spule", "wirkung": "produktion", "text": "Produktion" },
     { "id": "zm-linse", "name": "Linse", "wirkung": "kritFaktor", "text": "Krit-Chance", "kurz": "Krit" },
-    { "id": "zm-kompass", "name": "Kompass", "wirkung": "tickets", "text": "Dungeon-Schlüssel", "kurz": "Schlüssel" },
+    { "id": "zm-kompass", "name": "Kompass", "wirkung": "setSelten", "text": "Chance auf 1 Bauplan mehr", "kurz": "Bauplan" },
     { "id": "zm-sanduhr", "aus": true, "name": "Sanduhr", "wirkung": "offlineBeute", "text": "Offline-Beute" },
     { "id": "zm-kristall", "name": "Kristall", "wirkung": "zeitreise", "text": "Zeitreise-Punkte", "kurz": "Zeitreise" },
     { "id": "zm-kondensator", "name": "Kondensator", "wirkung": "energieTempo", "text": "Energie" },

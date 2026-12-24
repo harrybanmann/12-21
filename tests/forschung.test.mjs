@@ -30,13 +30,13 @@ assert.equal(fo.forschen(0, 0, 12), 4);
 assert.ok(Math.abs(fo.wert("schaden") - 0.24) < 1e-9);
 assert.equal(fo.wert("gibtsnicht"), 0);
 
-// FRAGE-160: Baum 2 öffnet erst, wenn alle Knoten von Baum 1 (ohne Bunker) auf 12 stehen; spätere Stufen wirken weiter
+// FRAGE-160: Baum 2 öffnet erst, wenn alle Knoten von Baum 1 auf 12 stehen; spätere Stufen wirken weiter
 alt.gemeinsam.forschung.stufen[2][0] = 5;
 assert.ok(fo.offen(0) && !fo.offen(1) && !fo.offen(2));
 assert.equal(fo.forschen(1, 0, 1), 0);
 assert.ok(Math.abs(fo.wert("schaden") - 0.34) < 1e-9);
 for (let n = 0; n < 12; n++) KNOTEN.forEach((_, k) => fo.forschen(0, k, 12));
-assert.deepEqual([fo.baum(), fo.summe(0), fo.offen(1), fo.offen(2)], [1, 132, true, false]);
+assert.deepEqual([fo.baum(), fo.summe(0), fo.offen(1), fo.offen(2)], [1, 144, true, false]);
 geld = 25;
 assert.equal(fo.forschen(1, 0, 12), 2); // 10 je Stufe
 assert.equal(geld, 5);
@@ -46,26 +46,26 @@ assert.equal(pruefen(geladen), null);
 assert.deepEqual(geladen.gemeinsam.forschung, alt.gemeinsam.forschung);
 assert.deepEqual(forschungPruefen({ punkte: -3, za: 99, stufen: [[50, "x"]] }).stufen[0].slice(0, 2), [12, 0]);
 
-// Gesperrter Bunker: nichts kaufbar, alte Punkte kommen genau einmal zurück.
-const bunker = KNOTEN.findIndex((k) => k.ohne), zeile = Array(12).fill(12);
-const zurueck = forschungPruefen({ punkte: 1, za: 1, stufen: [zeile] });
-assert.deepEqual([zurueck.punkte, zurueck.stufen[0][bunker], forschungPruefen(zurueck).punkte], [13, 0, 13]);
-assert.equal(forschungSystem({ stand: () => zurueck, hatPlan: () => true, ...kasse }).kaufbar(0, bunker, 1), 0);
+// Stand von vor dem Bunker (ohne „frei“): ein fertiger Baum bleibt offen, obwohl der Bunker-Knoten leer ist.
+const ohneBunker = Array(12).fill(12); ohneBunker[8] = 0;
+const altStand = forschungPruefen({ za: 2, stufen: [ohneBunker] });
+assert.equal(altStand.frei, 1);
+assert.equal(forschungSystem({ stand: () => altStand, hatPlan: () => true, ...kasse }).baum(), 1);
 
 // Marken: 10 je Zeitalter und der Boss, jede zählt nur einmal je Durchlauf.
 const lauf = neueForschung(), fl = forschungSystem({ stand: () => lauf, hatPlan: () => true, ...kasse });
 const marke = (...x) => (fl.fortschritt(...x), lauf.marke);
 assert.deepEqual([marke(1, 9), marke(1, 10), marke(1, 42), marke(1, 1), marke(2, 1), marke(12, 100), marke(12, 100, true)], [0, 1, 4, 4, 11, 131, 132]);
 assert.deepEqual(forschungPruefen(JSON.parse(JSON.stringify(lauf))), lauf); // neu laden
-assert.deepEqual(fl.reise(), { punkte: 132, exp: 416, voll: true });
+assert.deepEqual(fl.reise(), { punkte: 26, exp: 416, voll: true });
 fl.neueReise();
 assert.equal(marke(1, 10), 1);
 // FRAGE-149: früh und oft reisen bringt zusammen nie mehr als der Fortschritt selbst.
 let perma = 0;
 for (let i = 0; i < 20; i++) { perma += fl.reise().punkte; fl.neueReise(); assert.equal(marke(1, 10), 1); }
-assert.equal(perma, 1);
+assert.equal(perma, 0); // Punkte gibt es erst je Zeitalter-Boss
 fl.fortschritt(12, 100, true);
-assert.equal(perma + fl.reise().punkte, 132);
+assert.equal(perma + fl.reise().punkte, 26);
 assert.equal(forschungPruefen({ punkte: 7 }).marke, 0); // alter Spielstand
 
 // Jeder Knoten ist von Angriff aus erreichbar.

@@ -1,7 +1,7 @@
 // Baupläne (Harry 23.12.2026, TASK-202, FRAGE-151 bis 153). Mech: 12 Bauteile × 12 Evos in fester Reihenfolge, sicher von Leveln und Bossen.
 // Fähigkeiten: 24 × 12 Qualitäten, Tech-Baum: 1 je Knoten. Beide durch Zufall, von Bossen und aus Belohnungen, Fähigkeiten auch von Leveln.
 // Alle Mengen stehen in data/einstellungen.json unter „bauplaene“.
-import { KNOTEN } from "./forschung.js?v=154";
+import { KNOTEN, verdeckt, vorher } from "./forschung.js?v=155";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 export const MECH_PLAENE = 144;
@@ -10,9 +10,12 @@ export const TECH_PLAENE = 12 * KNOTEN.filter((k) => !k.ohne).length;
 export const neueBauplaene = () => ({ mech: 0, tech: ["0-0"], skill: 0, nachholen: 0, tag: 0, dungeon: 0 });
 
 // Tech-Baupläne, die in Baum z (ab 0) jetzt gefunden werden können: am Anfang oder neben einem gefundenen.
-export function techSuche(tech, z) {
+export function techSuche(tech, z, za = 12) {
   const da = new Set(tech), l = [];
-  KNOTEN.forEach((k, i) => !k.ohne && !da.has(z + "-" + i) && (!k.vor.length || k.vor.some((v) => da.has(z + "-" + v))) && l.push(z + "-" + i));
+  KNOTEN.forEach((k, i) => {
+    const v = vorher(i, za);
+    if (!verdeckt(i, za) && !da.has(z + "-" + i) && (!v.length || v.some((x) => da.has(z + "-" + x)))) l.push(z + "-" + i);
+  });
   return l;
 }
 const einer = (l, zufall) => l[Math.floor(zufall() * l.length)];
@@ -26,10 +29,12 @@ export function bauplaenePruefen(roh, mech, forschung, bosse, zufall = Math.rand
   }
   b.mech = Math.min(MECH_PLAENE, roh ? b.mech : 12 * mech.evo);
   forschung.stufen.forEach((zeile, z) => zeile.forEach((n, k) => n > 0 && !b.tech.includes(z + "-" + k) && b.tech.push(z + "-" + k)));
+  // Bunker-Knoten kam später: für schon geöffnete Bäume gibt es seinen Bauplan dazu.
+  for (let z = 0; z < Math.min(12, forschung.frei || 0); z++) if (!b.tech.includes(z + "-8")) b.tech.push(z + "-8");
   if (!roh) b.nachholen = bosse;
   if (!roh)
     for (let i = 0; i < bosse; i++) {
-      const l = Array.from({ length: forschung.za }, (_, z) => techSuche(b.tech, z)).flat();
+      const l = Array.from({ length: forschung.za }, (_, z) => techSuche(b.tech, z, forschung.za)).flat();
       if (l.length) b.tech.push(einer(l, zufall));
     }
   return b;
@@ -41,7 +46,7 @@ export function bauplanSystem(api) {
   const jeZa = () => d().mechLevel.length + d().mechBoss;
   const leer = () => ({ neu: [], skills: [], teile: [], geld: 0 });
   // Nur der offene Baum, und nur wenn sein Zeitalter erreicht ist (FRAGE-160)
-  const suche = () => (api.baum() < Math.min(12, api.zeitalter()) ? techSuche(b().tech, api.baum()) : []);
+  const suche = () => (api.baum() < Math.min(12, api.zeitalter()) ? techSuche(b().tech, api.baum(), api.zeitalter()) : []);
   // Je zur Hälfte Fähigkeit oder Tech. Ist ein Bereich voll, geht alles an den anderen.
   function neu(r, art) {
     const k = art === "tech" ? [] : api.skills.suche(api.zeitalter()), l = art === "skill" ? [] : suche();

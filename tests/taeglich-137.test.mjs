@@ -18,15 +18,15 @@ assert.ok(!aufgabenWaehlen(d.aufgaben, () => false).some((a) => a.id === "dungeo
 let st = taeglichPruefen(undefined);
 const t = taeglichSystem({ daten: () => d, stand: () => st, geht: () => true });
 assert.equal(t.schritt(um(23, 9)), true);
-assert.equal(st.frei, 12);
-st.frei = 5;
+assert.equal(st.frei, 3);
+st.frei = 2;
 assert.equal(t.schritt(um(23, 23)), false); // selber Tag
 assert.equal(t.schritt(um(20, 9)), false); // Uhr zurückgestellt
-assert.equal(st.frei, 5);
+assert.equal(st.frei, 2);
 t.zaehlen("gegner", 40, um(23, 9));
 st = taeglichPruefen(JSON.parse(JSON.stringify(st))); // speichern und laden
 assert.equal(st.aufgaben.find((a) => a.id === "gegner").n, 40);
-assert.equal(st.frei, 5);
+assert.equal(st.frei, 2);
 // Truhe erst bei 12 von 12, nur einmal
 assert.equal(t.truheBereit(), false);
 for (const a of d.aufgaben) t.zaehlen(a.art, a.ziel, um(23, 9));
@@ -35,7 +35,7 @@ assert.equal(t.truheBereit(), true);
 t.truheHolen();
 assert.equal(t.truheBereit(), false);
 assert.equal(t.schritt(um(24, 0, 1)), true); // nächster Tag: 12 Schlüssel, nicht 17
-assert.equal(st.frei, 12);
+assert.equal(st.frei, 3);
 assert.equal(t.fertig(), 0);
 
 // Blitz-Auftrag: einmal je Halbtag, Zeit läuft ab, Wiederholen erlaubt

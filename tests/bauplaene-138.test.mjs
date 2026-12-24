@@ -20,19 +20,19 @@ assert.equal(s.fundort(18), "Zeitalter 2, Level 10");
 for (let z = 2; z <= 12; z++) assert.ok(mech(z, 61) >= 12 * z, "Evo " + z + " ist nach Level 60 komplett");
 assert.equal(mech(13, 1), 144);
 
-// Tech: nur der offene Baum in erreichten Zeitaltern, nie blockiert, am Ende alle 132, danach nur Geld
+// Tech: nur der offene Baum in erreichten Zeitaltern, nie blockiert, am Ende alle, danach nur Geld
 za = 1;
 for (let i = 0; i < 300; i++) s.belohnung(1);
-assert.equal(s.tech(), 11);
-assert.ok(b.tech.every((x) => x.startsWith("0-") && x !== "0-8"));
+assert.equal(s.tech(), 8);
+assert.ok(b.tech.every((x) => x.startsWith("0-")));
 baum = 1; // Baum 1 fertig, aber Zeitalter 2 noch nicht erreicht
 s.belohnung(50);
-assert.equal(s.tech(), 11);
+assert.equal(s.tech(), 8);
 za = 12;
 for (let i = 0; i < 300; i++) s.belohnung(1);
-assert.equal(s.tech(), 22);
+assert.equal(s.tech(), 20);
 for (baum = 2; baum < 12; baum++) for (let i = 0; i < 300; i++) s.belohnung(1);
-assert.equal(s.tech(), TECH_PLAENE);
+assert.equal(s.tech(), TECH_PLAENE - 4); // die 4 damals verdeckten Knoten in Baum 1 brauchen keinen Plan
 geld = 0;
 assert.deepEqual(s.boss(2), { neu: [], skills: [], teile: [], geld: 20 });
 assert.equal(geld, 20); // je Boss 1 Tech und 1 Fähigkeit
@@ -102,6 +102,6 @@ assert.ok(mitte.tech.includes("0-2") && mitte.tech.includes("4-0"));
 assert.equal(mitte.tech.length, 3 + 4);
 assert.equal(alt(12, 12, 12, [], 3).tech.length, 1 + 12);
 assert.deepEqual(pruefen(neuerStand("steinzeit")), null);
-assert.deepEqual(bauplaenePruefen({ mech: 999, tech: ["0-8", "99-1", "x", "1-0"] }, neuerMech(), neueForschung(), 0), { mech: 144, tech: ["0-0", "1-0"], skill: 0, nachholen: 0, tag: 0, dungeon: 0 });
+assert.deepEqual(bauplaenePruefen({ mech: 999, tech: ["0-8", "99-1", "x", "1-0"] }, neuerMech(), neueForschung(), 0), { mech: 144, tech: ["0-0", "0-8", "1-0"], skill: 0, nachholen: 0, tag: 0, dungeon: 0 });
 assert.ok(techSuche([], 0).length === 1);
 console.log("ok");

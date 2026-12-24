@@ -1,10 +1,18 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=154";
-import { KNOTEN } from "./forschung.js?v=154";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=154";
-import { DROHNEN } from "./drohne.js?v=154";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=154";
+import { FARBEN } from "./farben.js?v=155";
+import { KNOTEN } from "./forschung.js?v=155";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=155";
+import { DROHNEN } from "./drohne.js?v=155";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=155";
+
+// Jeder Knopf leuchtet beim Antippen kurz auf (FRAGE-184), auch in den Schatten-Bereichen
+document.addEventListener("pointerdown", (e) => {
+  const b = e.composedPath().find((n) => n.tagName === "BUTTON");
+  if (!b) return;
+  b.getAnimations().forEach((a) => a.id === "tipp" && a.cancel());
+  b.animate([{ filter: "brightness(2.3) drop-shadow(0 0 9px #00e5ff)", scale: 0.95 }, { filter: "none", scale: 1 }], { duration: 380, easing: "ease-out", id: "tipp" });
+}, true);
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -12,7 +20,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=154"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=155"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -33,59 +41,79 @@ export function techSeite(fenster, api) {
     fenster,
     '<section id="tech-seite"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go" id="tpunkte"></b><small>Baum fertig = nächster öffnet</small></span><span id="tstand"><b></b><small></small></span></div>' +
       '<div id="treiter" role="tablist">' + mal12((i) => `<button class="tr" role="tab" type="button" aria-label="Zeitalter ${i + 1}"><i style="background-position:${-22 * i}px 0"></i><span>${i + 1}</span></button>`) + "</div>" +
-      '<div id="tfeld"><div id="tbaum"><svg id="tlinien" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true">' +
-      KNOTEN.map((k, i) => k.vor.map((v) => `<path data-v="${v}" data-n="${i}" d="M${KNOTEN[v].x} ${KNOTEN[v].y - 10}L${k.x} ${k.y + (KNOTEN[v].x === k.x ? 45 : -10)}"/>`).join("")).join("") +
-      "</svg>" + KNOTEN.map((k, i) => `<button class="kt" type="button" style="left:${k.x}px;top:${(k.y / 482) * 100}%"><i style="background-position:${-66 * i}px 0"></i><span>${k.name}</span><b></b></button>`).join("") + "</div></div>" +
+      '<div id="tfeld"><div id="tbaum">' + mal12(() => '<div class="tp"><div class="tin"><svg class="tlinien" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true">' +
+      KNOTEN.map((k, i) => [...k.vor, ...k.vor.flatMap((v) => KNOTEN[v].vor)].map((v) => `<path data-v="${v}" data-n="${i}" d="M${KNOTEN[v].x} ${KNOTEN[v].y - 10}L${k.x} ${k.y + (KNOTEN[v].x === k.x ? 45 : -10)}"/>`).join("")).join("") +
+      "</svg>" + KNOTEN.map((k, i) => `<button class="kt" type="button" style="left:${k.x}px;top:${(k.y / 482) * 100}%"><i style="background-position:${-66 * i}px 0"></i><span>${k.name}</span><b></b></button>`).join("") + "</div></div>") + "</div></div>" +
       '<div id="tkarte"><div><span class="h" id="tname"></span><br><span class="mu" id="tinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="forschen" type="button">Forschen<small id="tkosten"></small></button></div></section>',
   );
-  let za = null, wahl = 0, menge = 0;
+  let za = null, wahl = 0, menge = 0, wischt = 0;
+  const zu = (z) => !fo.offen(z) && !fo.summe(z);
+  const zuText = (z) => (z < api.zeitalterNummer() ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : "Kommt mit Zeitalter " + (z + 1));
   // Warum der gewählte Knoten noch nicht geht, sonst ""
-  const sperre = () => (!fo.offen(za) ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : !fo.hatPlan(za, wahl) ? "Bauplan wird gesucht" : fo.erreichbar(za, wahl) ? "" : "Erst " + KNOTEN[wahl].vor.map((v) => KNOTEN[v].name).join(" oder ") + " erforschen");
+  const sperre = () => (!fo.offen(za) ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : !fo.hatPlan(za, wahl) ? "Bauplan wird gesucht" : fo.erreichbar(za, wahl) ? "" : "Erst " + fo.vor(wahl).map((v) => KNOTEN[v].name).join(" oder ") + " erforschen");
   const MENGEN = [1, 12, Infinity];
-  const reiter = [...q("#treiter").children], knoten = [...q("#tbaum").querySelectorAll(".kt")], mengen = [...q("#tkarte").querySelectorAll(".mal")];
+  const reiter = [...q("#treiter").children], felder = [...q("#tbaum").children], mengen = [...q("#tkarte").querySelectorAll(".mal")];
   function zeichnen() {
     if (za === null) za = Math.min(fo.baum(), api.zeitalterNummer() - 1);
-    const k = KNOTEN[wahl], st = fo.stufe(za, wahl), n = fo.kaufbar(za, wahl, MENGEN[menge]), frei = !k.ohne && !sperre() && st < 12;
+    const k = KNOTEN[wahl], st = fo.stufe(za, wahl), n = fo.kaufbar(za, wahl, MENGEN[menge]), gz = fo.gesperrt(wahl), frei = !gz && !sperre() && st < 12;
     txt(q("#tpunkte"), api.zahl(api.guthaben()));
-    txt(q("#tstand").firstChild, "Level " + fo.summe(za) + "/" + TECH_PLAENE);
+    txt(q("#tstand").firstChild, "Level " + fo.summe(za) + "/" + fo.summeMax());
     txt(q("#tstand").lastChild, "Baupläne " + api.bauplaene.tech() + "/" + TECH_PLAENE);
     reiter.forEach((b, i) => {
       b.setAttribute("aria-selected", i === za);
       b.classList.toggle("zu", !fo.offen(i));
     });
-    knoten.forEach((b, i) => {
-      const s = fo.stufe(za, i);
-      b.hidden = !fo.sichtbar(za, i);
-      txt(b.lastElementChild, KNOTEN[i].ohne || fo.hatPlan(za, i) ? s + "/12" : "gesucht");
-      b.classList.toggle("leer", !s);
-      b.classList.toggle("bereit", fo.kaufbar(za, i, 1) > 0);
-      b.classList.toggle("wahl", i === wahl);
-      b.setAttribute("aria-pressed", i === wahl);
+    felder.forEach((p, z) => {
+      p.classList.toggle("zu", zu(z));
+      p.dataset.zu = zuText(z);
+      p.querySelectorAll(".kt").forEach((b, i) => {
+        const s = fo.stufe(z, i);
+        b.hidden = !fo.sichtbar(z, i);
+        txt(b.lastElementChild, fo.gesperrt(i) || fo.hatPlan(z, i) ? s + "/12" : "gesucht");
+        b.classList.toggle("leer", !s);
+        b.classList.toggle("bereit", fo.kaufbar(z, i, 1) > 0);
+        b.classList.toggle("wahl", z === za && i === wahl);
+        b.setAttribute("aria-pressed", z === za && i === wahl);
+      });
+      p.querySelectorAll("path").forEach((l) => {
+        const i = +l.dataset.n;
+        l.style.display = fo.vor(i).includes(+l.dataset.v) && fo.sichtbar(z, +l.dataset.v) && fo.sichtbar(z, i) ? "" : "none";
+        l.classList.toggle("an", fo.stufe(z, i) > 0);
+      });
     });
-    for (const l of q("#tlinien").querySelectorAll("path")) {
-      const i = +l.dataset.n;
-      l.style.display = fo.sichtbar(za, +l.dataset.v) && fo.sichtbar(za, i) ? "" : "none";
-      l.classList.toggle("an", fo.stufe(za, i) > 0);
-    }
+    const baum = q("#tbaum"), ziel = felder[za].offsetLeft - felder[0].offsetLeft;
+    if (!wischt && baum.clientWidth && Math.abs(baum.scrollLeft - ziel) > 4) baum.scrollTo({ left: ziel });
     txt(q("#tname"), k.name + " " + st + "/12");
-    txt(q("#tinfo"), k.ohne || (sperre() ? k.text + ". " : "+" + k.prozent * st + " % " + k.text) + sperre());
-    txt(q("#tkosten"), k.ohne ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "Kein Bauplan" : st >= 12 ? "Fertig" : !frei ? "Gesperrt" : api.zahl(Math.max(1, n) * fo.kosten(za)));
+    const platz = wahl === 0 ? api.raketenPlatz() : 0;
+    txt(q("#tinfo"), gz || (sperre() ? k.text + ". " : "+" + +(k.prozent * st).toFixed(1) + " % " + k.text) + sperre() + (platz ? " · Raketen-Platz: Baum " + platz : ""));
+    txt(q("#tkosten"), gz ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "Kein Bauplan" : st >= 12 ? "Fertig" : !frei ? "Gesperrt" : api.zahl(Math.max(1, n) * fo.kosten(za)));
     q("#forschen").classList.toggle("arm", !n);
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
   }
   reiter.forEach((b, i) =>
     b.addEventListener("click", () => {
       // Schon erforschte Stufen späterer Bäume darf man ansehen
-      if (!fo.offen(i) && !fo.summe(i)) return api.meldung(i < api.zeitalterNummer() ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen, alle Knoten auf 12/12" : "Kommt mit Zeitalter " + (i + 1));
+      if (zu(i)) return api.meldung(zuText(i));
       za = i;
       wahl = 0;
       zeichnen();
     }),
   );
-  knoten.forEach((b, i) => b.addEventListener("click", () => ((wahl = i), zeichnen())));
+  felder.forEach((p, z) => p.querySelectorAll(".kt").forEach((b, i) => b.addEventListener("click", () => (zu(z) ? api.meldung(zuText(z)) : ((za = z), (wahl = i), zeichnen())))));
+  q("#tbaum").addEventListener("scroll", () => {
+    clearTimeout(wischt);
+    wischt = setTimeout(() => {
+      const br = felder[1].offsetLeft - felder[0].offsetLeft;
+      if (!br) return (wischt = 0);
+      const z = Math.max(0, Math.min(11, Math.round(q("#tbaum").scrollLeft / br)));
+      if (z !== za) (za = z), (wahl = 0);
+      zeichnen();
+      wischt = 0;
+    }, 160);
+  });
   mengen.forEach((b, i) => b.addEventListener("click", () => ((menge = i), zeichnen())));
   q("#forschen").addEventListener("click", () => {
-    if (KNOTEN[wahl].ohne) return api.meldung(KNOTEN[wahl].ohne);
+    if (fo.gesperrt(wahl)) return api.meldung(fo.gesperrt(wahl));
     if (fo.stufe(za, wahl) >= 12) return api.meldung("Schon auf Stufe 12");
     if (sperre()) return api.meldung(sperre() + (fo.hatPlan(za, wahl) || !fo.offen(za) ? "" : ". Gegner, Bosse und Dungeons lassen Baupläne fallen"));
     const n = fo.forschen(za, wahl, MENGEN[menge]);
@@ -93,7 +121,7 @@ export function techSeite(fenster, api) {
     if (!n) return api.meldung("Zu wenig Geld");
     const k = KNOTEN[wahl];
     zeichnen();
-    blitzen(knoten[wahl]);
+    blitzen(felder[za].querySelectorAll(".kt")[wahl]);
     api.geaendert();
     api.meldung(k.name + " +" + k.prozent * n + " %");
   });
@@ -553,16 +581,17 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=154"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=155"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +
     '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div><div class="bal" id="wutleiste" title="Wut"><i id="wutbalken"></i></div></div>' +
     '<button id="herausfordern" class="h" type="button" hidden>Boss herausfordern</button>' +
     '<button id="weiter" class="h" type="button" hidden>Level bleibt stehen<br><b>Antippen: weiter</b></button>' +
-    '<div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div class="bal"><i></i><u></u></div></div>' +
-    '<div id="muni-anzeige"><span id="muniname"></span><span class="kug" id="munibild"></span></div>' +
+    '<div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div class="bal"><i></i><u></u></div><div id="evoseg">' + "<s></s>".repeat(12) + '</div></div>' +
+    '<div id="muni-anzeige"><span id="muniname"></span><span id="munisym"></span></div>' +
     '<div id="skills"><button id="auto" class="h" type="button">Auto<br><span id="autotext"></span></button></div></div></div>';
+  let lebenVorher = 1, evoVorher = 0;
   const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
   q("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -606,8 +635,18 @@ export function kampfAnzeige(szene, api) {
     txt(q("#lebenzahl"), zahl(Math.ceil(z.spielerLeben)) + " / " + zahl(Math.ceil(z.maxLeben)));
     for (const b of ["i", "u"]) q("#leben .bal " + b).style.width = m * 100 + "%";
     q("#leben").classList.toggle("not", m < 0.25);
-    txt(q("#muniname"), z.nachladen > 0 ? "Lädt …" : bt.munition().name + " " + z.muni);
-    q("#munibild").style.backgroundPositionX = -60 * (evo - 1) + "px";
+    // Heilen: Lichtlauf. Evo-Aufstieg: kurzes Aufleuchten. 12 Abschnitte = Teile auf Level 12.
+    const anstoss = (k) => { const l = q("#leben"); l.classList.remove(k); void l.offsetWidth; l.classList.add(k); };
+    if (m > lebenVorher + 0.04) anstoss("heilt");
+    if (evoVorher && evo > evoVorher) anstoss("auf");
+    lebenVorher = m;
+    evoVorher = evo;
+    const voll = Array.from({ length: 12 }, (_, i) => bt.level(i)).filter((l) => l >= 12).length;
+    q("#evoseg").childNodes.forEach((e, i) => { e.className = evo >= 12 || i < voll ? "voll" : i === voll ? "naechst" : ""; });
+    txt(q("#muniname"), z.nachladen > 0 ? "…" : String(z.muni));
+    const sym = q("#munisym");
+    const n = bt.muniOffen(); // wirkt nur, was Evo erreicht und Bauplan hat
+    if (sym.childElementCount !== n) sym.innerHTML = Array.from({ length: n }, (_, i) => `<i class="mz${i === n - 1 ? " neu" : ""}" style="background-position-x:${-22 * i}px" title="${MUNITION[i].name}"></i>`).join("");
     const skills = api.skills(), auto = api.auto(), k = skills.map((s) => s.key).join();
     q("#auto").hidden = !skills.length;
     q("#auto").setAttribute("aria-pressed", auto);

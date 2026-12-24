@@ -58,7 +58,7 @@ export function bauteilSystem(api) {
   const hatPlan = (i, evo) => api.plaene() > nummer(i, evo);
   const wert = (i, l = m().lv[i]) => (m().evo === 1 && !hatPlan(i) ? 0 : BAUTEILE[i][2] * ((m().evo - 1) * 11 + l));
   // Kosten wachsen je Evo schneller (×26,9) als das Geld je Zeitalter (×9,31, js/geld.js): Jedes Zeitalter dauert länger. Keine feste Sperre (FRAGE-103 B).
-  const kosten = (l, evo = m().evo) => GRUND * Math.pow(WUCHS, (((evo - 1) * 12 + l - 1) * 10) / 12) * (1 - Math.min(0.6, api.rabatt()));
+  const kosten = (l, evo = m().evo) => (evo === 11 ? 2 : 1) * GRUND * Math.pow(WUCHS, (((evo - 1) * 12 + l - 1) * 10) / 12) * (1 - Math.min(0.6, api.rabatt()));
   // Einzelschritte [Bauteil, Level], billigster zuerst. teil null = alle Bauteile.
   const plan = (teil, menge) => {
     const s = [];

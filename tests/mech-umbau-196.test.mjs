@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as speicher from "../js/speicher.js";
 import { bauteilSystem, neuerMech, mechPruefen } from "../js/bauteile.js";
-import { permaSystem } from "../js/perma.js";
+import { permaSystem, permaBaum } from "../js/perma.js";
 import { teileSystem } from "../js/teile.js";
 import { dungeonSystem } from "../js/dungeons.js";
 const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url), "utf8"));
@@ -58,18 +58,18 @@ const alt = () => {
   assert.deepEqual(mechPruefen({ evo: 1, lv: Array(12).fill(12) }), { evo: 2, lv: Array(12).fill(1), muni: Array(12).fill(1), muniAlt: 1 });
 }
 {
-  // Perma: alles aus ausgeblendeten Knoten zurück, Folge-Knoten erreichbar
-  const st = { punkte: 1, stufen: { "p-eier": 3, "p-rabatt": 2 } }, p = permaSystem({ daten: () => json("perma"), permaStand: () => st });
-  assert.equal(p.erstatten(), 6);
+  // Perma: alter Baum wird gesichert, alle Punkte kommen zurück, neuer Baum: 1 Punkt je Stufe
+  const st = { punkte: 1, stufen: { "p-eier": 3, "p-rabatt": 2 }, baum: permaBaum() }, p = permaSystem({ daten: () => json("perma"), permaStand: () => st });
+  assert.equal(p.erstatten(), 9);
   assert.equal(p.erstatten(), 0);
-  assert.deepEqual(st, { punkte: 7, stufen: { "p-rabatt": 2 } });
-  st.stufen["p-schluessel"] = 1;
-  for (const a of p.aeste()) {
-    const sichtbar = a.knoten.filter((k) => !k.aus);
-    for (const k of sichtbar) st.stufen[k.id] = 1;
-    for (const k of sichtbar) assert.ok(p.offen(a.id, a.knoten.indexOf(k)), k.id);
-  }
-  assert.equal(p.offen("begleiter", 2), true);
+  assert.equal(st.punkte, 10);
+  assert.deepEqual(st.alt, { punkte: 1, stufen: { "p-eier": 3, "p-rabatt": 2 } });
+  assert.ok(p.kaufen(1, 0)); // Reiter 2 noch zu
+  assert.equal(p.kaufen(0, 0), null);
+  assert.deepEqual([st.punkte, p.stufe(0, 0), +p.wert("schaden").toFixed(4)], [9, 1, +(2 / 144).toFixed(4)]);
+  st.baum[0] = Array(12).fill(12);
+  assert.equal(p.kaufen(1, 0), null);
+  assert.deepEqual(permaBaum(JSON.parse(JSON.stringify(st.baum))), st.baum);
 }
 {
   const g = { teile: { anzahl: { "zm-antenne": [5, ...Array(11).fill(0)] } } }, t = teileSystem({ daten: () => json("teile"), stand: () => ({ gemeinsam: g }) });

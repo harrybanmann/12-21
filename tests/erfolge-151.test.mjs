@@ -8,7 +8,7 @@ for (const r of d.liste) assert.ok(r.ziele.length === 12 && r.ziele.every((z, i)
 for (const a of ["geld", "schaden", "btc"]) assert.equal(d.liste.filter((r) => r.art === a).length, 4);
 const werte = {}, st = erfolgePruefen(null), e = erfolgeSystem({ stand: () => st, daten: () => d, wert: (id) => werte[id] || 0 });
 assert.equal(e.pruefen().length, 0);
-werte.bosse = 12;
+werte.bosse = 450;
 assert.equal(e.pruefen().length, 5);
 assert.equal(e.pruefen().length, 0); // nichts doppelt
 werte.bosse = 0;

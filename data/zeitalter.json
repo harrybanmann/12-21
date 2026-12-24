@@ -1,7 +1,7 @@
 [
   {
     "id": "steinzeit",
-    "nummer": 1,
+    "nummer": 1, "story": "Alles begann ehrlich: Ware gegen Ware. Doch schon hier tauchen erste Späh-Maschinen der Weltregierung am Horizont auf.",
     "staerke": 1,
     "name": "Steinzeit & Tauschhandel",
     "farben": {
@@ -20,7 +20,7 @@
   },
   {
     "id": "muscheln",
-    "nummer": 2,
+    "nummer": 2, "story": "Metalle machen Handel über weite Wege möglich – und wecken die Gier der ersten Machthaber.",
     "staerke": 3,
     "name": "Antike & Bronzezeit",
     "farben": {
@@ -40,7 +40,7 @@
   },
   {
     "id": "bronzezeit",
-    "nummer": 3,
+    "nummer": 3, "story": "Herrscher prägen ihr eigenes Gesicht auf Münzen – und beginnen heimlich, den Edelmetallgehalt zu strecken.",
     "staerke": 9,
     "name": "Münzprägung & Imperien",
     "farben": {
@@ -60,7 +60,7 @@
   },
   {
     "id": "muenzen",
-    "nummer": 4,
+    "nummer": 4, "story": "Zünfte und Händler bauen erste Handelsnetze auf, während Zölle und Abgaben die Bürger drücken.",
     "staerke": 27,
     "name": "Mittelalter & Gilden",
     "farben": {
@@ -80,7 +80,7 @@
   },
   {
     "id": "rom",
-    "nummer": 5,
+    "nummer": 5, "story": "Papier-Schuldscheine ersetzen schweres Gold. Zum ersten Mal wird mehr versprochen, als im Tresor liegt.",
     "staerke": 81,
     "name": "Renaissance & Wechselbriefe",
     "farben": {
@@ -100,7 +100,7 @@
   },
   {
     "id": "mittelalter",
-    "nummer": 6,
+    "nummer": 6, "story": "Fabriken und Eisenbahnen beschleunigen die Welt – doch Zentralbanken übernehmen still die Kontrolle über den Kredit.",
     "staerke": 243,
     "name": "Industrielle Revolution",
     "farben": {
@@ -120,7 +120,7 @@
   },
   {
     "id": "banken",
-    "nummer": 7,
+    "nummer": 7, "story": "Kriege werden auf Pump finanziert. Schritt für Schritt wird die Bindung an echtes Gold gekappt.",
     "staerke": 729,
     "name": "Goldstandard-Bruch (1914–1971)",
     "farben": {
@@ -140,7 +140,7 @@
   },
   {
     "id": "entdeckungen",
-    "nummer": 8,
+    "nummer": 8, "story": "Geld entsteht per Knopfdruck aus dem Nichts. Die Schere zwischen Arbeit und Vermögen reißt unaufhaltsam auf.",
     "staerke": 2187,
     "name": "Fiat-Ära & Gelddruck",
     "farben": {
@@ -160,7 +160,7 @@
   },
   {
     "id": "aktien",
-    "nummer": 9,
+    "nummer": 9, "story": "Immer größere Rettungspakete halten das System künstlich am Leben – die Zeitlinie beginnt gefährlich zu flackern.",
     "staerke": 6561,
     "name": "Globale Schuldenblase",
     "farben": {
@@ -180,7 +180,7 @@
   },
   {
     "id": "industrie",
-    "nummer": 10,
+    "nummer": 10, "story": "Jede Transaktion wird programmiert, zensiert und abgelaufen. Wer nicht gehorcht, wird per Klick abgeschaltet.",
     "staerke": 19683,
     "name": "Überwachungs-Währung (CBDC)",
     "farben": {
@@ -200,7 +200,7 @@
   },
   {
     "id": "fiat",
-    "nummer": 11,
+    "nummer": 11, "story": "Um 12:21 Uhr zündet die Weltregierung ihre Zeitwaffe, um das Fiat-Monopol ewig einzufrieren. Die Kampfmaschinen überrennen die Städte.",
     "staerke": 59049,
     "name": "Der 12:21-Kollaps",
     "farben": {
@@ -220,7 +220,7 @@
   },
   {
     "id": "digital",
-    "nummer": 12,
+    "nummer": 12, "story": "Du stehst vor dem Wächter der alten Ordnung. Besiege den ZA-12-Boss, aktiviere die Mining-Farm im Unterschlupf und öffne den ersten Zeitsprung!",
     "staerke": 177147,
     "name": "Genesis-Widerstand",
     "farben": {

@@ -1058,16 +1058,16 @@ canvas.held2 { position: absolute; pointer-events: none; }
   background-color: transparent; background-repeat: no-repeat; background-position: center, center; background-size: 58% auto, 100% 100%; }
 .rund.an .rund-symbol { transform: translateY(2px); }
 #kopf { background: linear-gradient(#323848, #1f2330); border-bottom: 3px solid #c9a24a; }
-.chip { border: 0; border-style: solid; border-width: 7px 9px; border-image: url("../bilder/ui/leiste.webp?v=154") 20 26 fill / 7px 9px stretch; background: none; border-radius: 0; }
+.chip { border: 0; border-style: solid; border-width: 7px 9px; border-image: url("../bilder/ui/leiste.webp?v=155") 20 26 fill / 7px 9px stretch; background: none; border-radius: 0; }
 .chip.mitte { border-width: 5px 8px; border-image-width: 5px 8px; background: none; }
-#chip-geld { border-width: 6px 8px 6px 34px; border-image: url("../bilder/ui/geld.webp?v=154") 22 26 22 128 fill / 6px 8px 6px 34px stretch; padding-left: 4px; }
+#chip-geld { border-width: 6px 8px 6px 34px; border-image: url("../bilder/ui/geld.webp?v=155") 22 26 22 128 fill / 6px 8px 6px 34px stretch; padding-left: 4px; }
 #chip-geld .stein.klein { display: none; }
 .chip.btc { border-width: 4px 7px; border-image-width: 4px 7px; }
-.balken, .balken.klein { border: 0; border-radius: 0; background: url("../bilder/ui/leiste.webp?v=154") center / 100% 100% no-repeat; padding: 3px 5px; overflow: hidden; }
+.balken, .balken.klein { border: 0; border-radius: 0; background: url("../bilder/ui/leiste.webp?v=155") center / 100% 100% no-repeat; padding: 3px 5px; overflow: hidden; }
 .balken .fuellung { border-radius: 3px; }
-.xp-balken, .aufstieg-balken { border: 0; border-radius: 0; background: url("../bilder/ui/leiste.webp?v=154") center / 100% 100% no-repeat; padding: 2px 4px; }
+.xp-balken, .aufstieg-balken { border: 0; border-radius: 0; background: url("../bilder/ui/leiste.webp?v=155") center / 100% 100% no-repeat; padding: 2px 4px; }
 .fenster .karte { background: none; border: 0; border-style: solid; border-radius: 0; border-width: 30px 13px 14px;
-  border-image: url("../bilder/ui/fenster.webp?v=154") 110 40 42 40 fill / 30px 13px 14px stretch; }
+  border-image: url("../bilder/ui/fenster.webp?v=155") 110 40 42 40 fill / 30px 13px 14px stretch; }
 .aufstieg-balken { height: 11px; width: 140px; }
 #aufstieg-fuellung { display: block; height: 100%; background: #4fc46a; border-radius: 2px; }
 #chip-xp { top: 2px; bottom: 2px; left: 3px; border-radius: 2px; }
@@ -1080,7 +1080,7 @@ canvas.held2 { position: absolute; pointer-events: none; }
 .gegner.g2-box.weg .balken { visibility: hidden; }
 .gegner.g2-box .figur.g2-figur, .gegner.g2-box.laeuft .figur.g2-figur { animation: none; }
 /* Harry 1.12.2026: vor Zeitalter 12 keine ₿-Münze am Geld-Zähler, sondern die Währung des Zeitalters */
-#chip-geld.ohne-btc { border-width: 7px 9px; border-image: url("../bilder/ui/leiste.webp?v=154") 20 26 fill / 7px 9px stretch; padding-left: 4px; }
+#chip-geld.ohne-btc { border-width: 7px 9px; border-image: url("../bilder/ui/leiste.webp?v=155") 20 26 fill / 7px 9px stretch; padding-left: 4px; }
 #chip-geld.ohne-btc .stein.klein { display: inline-block; }
 #gegner-tote { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 
@@ -1182,8 +1182,8 @@ body.im-kosmos #boss-knopf { display: none; }
 .zeitmaschine-ganz { grid-column: 1 / -1; height: 170px; background: center / contain no-repeat; }
 .wert-logo { width: 30px; height: 30px; flex: none; background: center / contain no-repeat; }
 .knopf.mit-bild::before { content: ""; display: inline-block; width: 1.3em; height: 1.3em; margin-right: 4px; vertical-align: middle; background: var(--knopf-bild) center / contain no-repeat; }
-.trading-tafel { height: 110px; margin-bottom: 6px; background: url("../bilder/gemini/aktien-fenster/tafel.webp?v=154") center / contain no-repeat; }
-.mining-raum { position: relative; width: 100%; aspect-ratio: 1100 / 614; border-radius: 10px; overflow: hidden; margin-bottom: 8px; background: url("../bilder/gemini/mining/raum.webp?v=154") center / cover no-repeat; }
+.trading-tafel { height: 110px; margin-bottom: 6px; background: url("../bilder/gemini/aktien-fenster/tafel.webp?v=155") center / contain no-repeat; }
+.mining-raum { position: relative; width: 100%; aspect-ratio: 1100 / 614; border-radius: 10px; overflow: hidden; margin-bottom: 8px; background: url("../bilder/gemini/mining/raum.webp?v=155") center / cover no-repeat; }
 .mining-pc { position: absolute; width: 12%; height: 10%; transform: translate(-50%, -100%); background: center bottom / contain no-repeat; }
 .mining-strom { position: absolute; right: 2%; bottom: 3%; width: 13%; aspect-ratio: 1; background: center / contain no-repeat; filter: drop-shadow(0 2px 4px #0008); }
 .zeilen-bild { width: 40px; height: 40px; flex: none; order: -1; margin-right: 8px; background: center / contain no-repeat; }
@@ -1229,35 +1229,35 @@ body.im-kosmos #boss-knopf { display: none; }
 
 /* Gemini obere Leiste (Grafik-Chat 3.12.2026, Ordner obere-leiste): leere Felder, Zahlen und Text liegen darüber.
    border-image-width ist größer als der Rand, damit die runden Enden nicht verzerren. */
-body #kopf { border: 0; border-style: solid; border-width: 4px 8px; border-image: url("../bilder/gemini/obere-leiste/leiste.webp?v=154") 30% 8% fill / 16px 18px stretch; background: #1f2330; background-clip: padding-box; }
+body #kopf { border: 0; border-style: solid; border-width: 4px 8px; border-image: url("../bilder/gemini/obere-leiste/leiste.webp?v=155") 30% 8% fill / 16px 18px stretch; background: #1f2330; background-clip: padding-box; }
 body #kopf .chip, body #kopf .chip.mitte, body #kopf #chip-geld, body #kopf #chip-geld.ohne-btc, body #kopf .chip.btc, body #kopf #zaehler-btc.chip.btc { background: none; border-radius: 0; color: #fff; border-style: solid; }
 body #kopf #chip-held { border: 0; padding: 0 2px; }
 body #kopf .chip-bild { position: relative; flex: 0 0 32px; width: 32px; height: 32px; border: 0; border-radius: 50%; background-color: #3a4152; overflow: visible; }
-body #kopf .chip-bild::before { content: ""; position: absolute; inset: -4px; z-index: -1; background: url("../bilder/gemini/obere-leiste/held-rahmen.webp?v=154") center / contain no-repeat; }
-body #kopf .xp-balken { border: 0; border-radius: 0; background: url("../bilder/gemini/obere-leiste/balken-leer.webp?v=154") center / 100% 100% no-repeat; padding: 0; height: 12px; }
-body #kopf #chip-xp { top: 2px; bottom: 2px; left: 2px; border-radius: 4px; background: url("../bilder/gemini/obere-leiste/balken-voll.webp?v=154") left center / 58px 100% no-repeat; }
+body #kopf .chip-bild::before { content: ""; position: absolute; inset: -4px; z-index: -1; background: url("../bilder/gemini/obere-leiste/held-rahmen.webp?v=155") center / contain no-repeat; }
+body #kopf .xp-balken { border: 0; border-radius: 0; background: url("../bilder/gemini/obere-leiste/balken-leer.webp?v=155") center / 100% 100% no-repeat; padding: 0; height: 12px; }
+body #kopf #chip-xp { top: 2px; bottom: 2px; left: 2px; border-radius: 4px; background: url("../bilder/gemini/obere-leiste/balken-voll.webp?v=155") left center / 58px 100% no-repeat; }
 body #kopf #chip-level { color: #fff; text-shadow: 0 1px 1px #000; }
-body #kopf #chip-zeit { white-space: nowrap; font-size: 12px; height: 30px; border-width: 4px 16px; border-image: url("../bilder/gemini/obere-leiste/zeitalter-plakette.webp?v=154") 50% 26% fill / 15px 20px stretch; padding: 0 2px; font-weight: 800; }
-body #kopf #chip-geld, body #kopf #chip-geld.ohne-btc { height: 30px; border-width: 3px 12px; border-image: url("../bilder/gemini/obere-leiste/geld-kapsel.webp?v=154") 50% 22% fill / 15px 15px stretch; padding: 0 2px; }
+body #kopf #chip-zeit { white-space: nowrap; font-size: 12px; height: 30px; border-width: 4px 16px; border-image: url("../bilder/gemini/obere-leiste/zeitalter-plakette.webp?v=155") 50% 26% fill / 15px 20px stretch; padding: 0 2px; font-weight: 800; }
+body #kopf #chip-geld, body #kopf #chip-geld.ohne-btc { height: 30px; border-width: 3px 12px; border-image: url("../bilder/gemini/obere-leiste/geld-kapsel.webp?v=155") 50% 22% fill / 15px 15px stretch; padding: 0 2px; }
 body #kopf #chip-geld .stein.klein { display: inline-block; }
-body #kopf #zaehler-btc.chip.btc { height: 22px; border-width: 3px 10px; border-image: url("../bilder/gemini/obere-leiste/balken-leer.webp?v=154") 50% 10% fill / 11px 11px stretch; padding: 0 2px; color: #f7a531; }
-body #kopf #menue-knopf { width: 36px; height: 36px; flex: 0 0 36px; padding: 0; border: 0; background: url("../bilder/gemini/obere-leiste/einstellungen.webp?v=154") center / contain no-repeat; }
+body #kopf #zaehler-btc.chip.btc { height: 22px; border-width: 3px 10px; border-image: url("../bilder/gemini/obere-leiste/balken-leer.webp?v=155") 50% 10% fill / 11px 11px stretch; padding: 0 2px; color: #f7a531; }
+body #kopf #menue-knopf { width: 36px; height: 36px; flex: 0 0 36px; padding: 0; border: 0; background: url("../bilder/gemini/obere-leiste/einstellungen.webp?v=155") center / contain no-repeat; }
 body #kopf #menue-knopf .ico { display: none; }
-body #energie-chip { height: 28px; min-width: 76px; border: 0; border-style: solid; border-width: 3px 12px 3px 30px; border-image: url("../bilder/gemini/obere-leiste/energie-kapsel.webp?v=154") 50% 22% 50% 30% fill / 14px 14px 14px 30px stretch; background: none; border-radius: 0; color: #fff; padding: 0 2px; justify-content: flex-end; }
-body .aufstieg-balken { border: 0; border-radius: 0; background: url("../bilder/gemini/obere-leiste/balken-leer.webp?v=154") center / 100% 100% no-repeat; padding: 3px 5px; }
+body #energie-chip { height: 28px; min-width: 76px; border: 0; border-style: solid; border-width: 3px 12px 3px 30px; border-image: url("../bilder/gemini/obere-leiste/energie-kapsel.webp?v=155") 50% 22% 50% 30% fill / 14px 14px 14px 30px stretch; background: none; border-radius: 0; color: #fff; padding: 0 2px; justify-content: flex-end; }
+body .aufstieg-balken { border: 0; border-radius: 0; background: url("../bilder/gemini/obere-leiste/balken-leer.webp?v=155") center / 100% 100% no-repeat; padding: 3px 5px; }
 body #ziele-knopf, body #boss-knopf, body #boss-knopf.bereit, body #boss-knopf.an { background: center / contain no-repeat; border: 0; box-shadow: none; border-radius: 50%; }
-body #ziele-knopf { background-image: url("../bilder/gemini/obere-leiste/ziele.webp?v=154"); }
+body #ziele-knopf { background-image: url("../bilder/gemini/obere-leiste/ziele.webp?v=155"); }
 body #ziele-knopf > span[aria-hidden] { visibility: hidden; }
 body #boss-bild { position: absolute; inset: 0; width: auto; height: auto; }
 body #boss-knopf.bereit #boss-bild { filter: drop-shadow(0 0 6px #ffd54a); }
 
 /* Endlos-Turm (früher Kosmos; Harry 3.12.2026, Ordner endlos-turm): eigener Hintergrund, Stockwerk-Abzeichen, Wächter-Krone, Rune am Boden */
-body.im-kosmos #szene, body.im-kosmos #szene.mit-welt { background: url("../bilder/gemini/endlos-turm/hintergrund.webp?v=154") center bottom / cover no-repeat !important; }
+body.im-kosmos #szene, body.im-kosmos #szene.mit-welt { background: url("../bilder/gemini/endlos-turm/hintergrund.webp?v=155") center bottom / cover no-repeat !important; }
 body.im-kosmos #szene #welt { display: none; }
-body.im-kosmos #stufe-text::before { content: ""; display: inline-block; width: 18px; height: 21px; margin-right: 5px; vertical-align: -5px; background: url("../bilder/gemini/endlos-turm/stockwerk-abzeichen.webp?v=154") center / contain no-repeat; }
-body.im-kosmos #stufe-text.turm-waechter::before { width: 26px; background-image: url("../bilder/gemini/endlos-turm/waechter-krone.webp?v=154"); }
-body.im-kosmos #spieler-box::before { content: ""; position: absolute; left: 50%; bottom: -8px; width: 96px; height: 34px; transform: translateX(-50%); background: url("../bilder/gemini/endlos-turm/boden-rune.webp?v=154") center / contain no-repeat; z-index: -1; pointer-events: none; }
-.reiter-knopf[data-reiter="kosmos-buehne"]::before { content: ""; display: inline-block; width: 1.5em; height: 1.5em; margin-right: 4px; vertical-align: middle; background: url("../bilder/gemini/endlos-turm/turm-knopf.webp?v=154") center / contain no-repeat; }
+body.im-kosmos #stufe-text::before { content: ""; display: inline-block; width: 18px; height: 21px; margin-right: 5px; vertical-align: -5px; background: url("../bilder/gemini/endlos-turm/stockwerk-abzeichen.webp?v=155") center / contain no-repeat; }
+body.im-kosmos #stufe-text.turm-waechter::before { width: 26px; background-image: url("../bilder/gemini/endlos-turm/waechter-krone.webp?v=155"); }
+body.im-kosmos #spieler-box::before { content: ""; position: absolute; left: 50%; bottom: -8px; width: 96px; height: 34px; transform: translateX(-50%); background: url("../bilder/gemini/endlos-turm/boden-rune.webp?v=155") center / contain no-repeat; z-index: -1; pointer-events: none; }
+.reiter-knopf[data-reiter="kosmos-buehne"]::before { content: ""; display: inline-block; width: 1.5em; height: 1.5em; margin-right: 4px; vertical-align: middle; background: url("../bilder/gemini/endlos-turm/turm-knopf.webp?v=155") center / contain no-repeat; }
 body #kopf #chip-held { position: relative; z-index: 0; }
 body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: center; font-size: 12px; }
 
@@ -1273,7 +1273,7 @@ body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: ce
 .rund.an .rund-name { color: #ffe08a; }
 .kachel.gemini-kachel { border: 0; }
 .kachel.gemini-kachel .kachel-bild { width: 58%; }
-.muni-kugel, .muni-kugel.leer { width: 9px; height: 7px; border-radius: 0; box-shadow: none; background: url("../bilder/gemini/munition/kugel.webp?v=154") center / contain no-repeat; }
+.muni-kugel, .muni-kugel.leer { width: 9px; height: 7px; border-radius: 0; box-shadow: none; background: url("../bilder/gemini/munition/kugel.webp?v=155") center / contain no-repeat; }
 .muni-kugel.leer { opacity: 0.3; filter: grayscale(1); }
 .effekt.element { --groesse: 56px; bottom: 30%; background-size: 400% 100%; }
 
@@ -1573,3 +1573,100 @@ html body #zeitalter-name small{font-size:10.5px;letter-spacing:-.02em}
 .tipp.welle { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 2px solid #00e5ff; background: radial-gradient(#00e5ff55, #00e5ff00 65%); }
 .tipp.ring { border: 2px solid #ffe09a; box-shadow: 0 0 14px #f5b942, inset 0 0 14px #f5b94288; }
 .tipp.funke { width: 7px; height: 7px; margin: -3px; border-radius: 50%; background: #ffe09a; box-shadow: 0 0 8px 2px #f5b942; }
+
+/* Funde glaenzen beim Fallen und Liegen (FRAGE-182) */
+.ei-beute .glanz { position: absolute; inset: 0; background: linear-gradient(105deg, #0000 38%, #fffc 50%, #0000 62%) 0 0 / 300% 100% no-repeat; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; mix-blend-mode: screen; animation: fund-glanz 1.1s linear infinite; }
+.ei-beute .stern { position: absolute; left: 68%; top: -6%; width: 13px; height: 13px; background: #fff6d0; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: fund-stern .9s ease-in-out infinite; }
+@keyframes fund-glanz { from { background-position-x: 100%; } to { background-position-x: 0; } }
+@keyframes fund-stern { 0%, 100% { scale: 0; } 50% { scale: 1; rotate: 45deg; } }
+
+/* Bunker (TASK-210 Paket C) */
+.bunker-raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bunker-modul { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 6px 4px; font: inherit; color: #fff; text-align: center; background: #1a2233; border: 2px solid #3b4a66; border-radius: 10px; cursor: pointer; }
+.bunker-modul img { width: 100%; max-width: 92px; aspect-ratio: 1; }
+.bunker-modul.leer img { filter: grayscale(0.8) brightness(0.7); }
+.bunker-modul.bereit { border-color: #f5b942; box-shadow: 0 0 8px #f5b94266; }
+.bunker-modul b { font-size: 11.5px; line-height: 1.1; }
+.bunker-modul span, .bunker-modul i { font-size: 10.5px; font-style: normal; color: #9fb0cc; line-height: 1.15; }
+.bunker-modul em { font-style: normal; font-size: 12px; color: #f5b942; margin-top: auto; }
+/* TASK-207: Bunker-Module im selben Sci-Fi-Rahmen wie die anderen Karten */
+html body .bunker-modul{border:1px solid #0000;border-radius:0;background:linear-gradient(#1c2430,#171d27) center/calc(100% - 6px) calc(100% - 6px) no-repeat;box-shadow:none;border-image:url(../bilder/ui/rahmen/karte.webp) 105 fill/10px stretch;padding:9px 6px}
+html body .bunker-modul.bereit{border-image-source:url(../bilder/ui/rahmen/karteg.webp);filter:drop-shadow(0 0 5px #f5b942a0)}
+html body .bunker-funk{padding:8px 10px;border:1px solid #0000;background:linear-gradient(#10151d,#10151d) center/calc(100% - 6px) calc(100% - 6px) no-repeat;border-image:url(../bilder/ui/rahmen/karte.webp) 105 fill/10px stretch}
+/* TASK-207, 24.12.: ein fester Größen-Satz. Sichtbar kleiner, Tippfläche bleibt ab 44 px. */
+html body #kopf{height:calc(42px + var(--rand-oben))}
+html body #kopf .chip-bild{flex-basis:30px;width:30px;height:30px}
+html body #leiste{padding:2px 3px calc(var(--rand-unten) * 0.65 + 2px)}
+html body #leiste .rund{height:46px;min-height:46px;gap:1px}
+html body #leiste .rund .rund-symbol{width:24px;height:24px}
+html body #leiste .rund-name{font-size:11px;line-height:13px}
+html body #ziele-knopf{background-size:34px}
+html body #boss-knopf #boss-bild{width:30px;height:30px}
+html body .bunker-raster{gap:6px}
+html body .bunker-modul{gap:1px;padding:7px 4px}
+html body .bunker-modul img{width:56px;max-width:56px}
+html body .bunker-modul b{font-size:11px}
+html body .bunker-modul em{font-size:13px}
+html body .bunker-funk{font-size:11px;margin:4px 0 6px}
+/* Sammel-Drohne: der Stapel hängt kleiner unter dem Greifer und liegt hinter der Drohne */
+.arena .sammler .ei-beute.getragen{z-index:-1;scale:.66;translate:0 15px}
+.arena .sammler .ei-beute.getragen::before,.arena .sammler .ei-beute.getragen::after{display:none}
+/* TASK-213: Dungeons als Karten (Bild links, Name, Stufe) statt kleiner Kacheln mit „ZA 11“ */
+html body #dungeon-liste.kachel-raster{display:grid;grid-template-columns:1fr;gap:8px}
+html body #dungeon-liste .kachel{display:grid;grid-template:1fr 1fr / 72px 1fr;column-gap:10px;align-items:center;justify-items:start;width:100%;height:84px;aspect-ratio:auto;padding:6px 12px 6px 8px;text-align:left}
+html body #dungeon-liste .kachel-bild{position:static;grid-row:1/3;width:72px;height:72px;inset:auto}
+html body #dungeon-liste .kachel::after{content:attr(title);position:static;grid-area:1/2;align-self:end;font:700 17px Rajdhani,Inter,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#f5b942;background:none;border:0;width:auto;height:auto}
+html body #dungeon-liste .kachel-name{display:none}
+html body #dungeon-liste .kachel-lv{position:static;grid-area:2/2;align-self:start;background:none;font-size:13px;color:#cfd9ea;text-align:left;width:auto;padding:0}
+/* TASK-214: Bunker als Querschnitt (756 x 1344). Raum-Felder in Prozent aus dem Bild gemessen. */
+html body .bunker-raster{display:block;position:relative;aspect-ratio:756/1344;margin:0 -12px;background:url(../bilder/bunker/querschnitt.webp) center/100% 100% no-repeat}
+html body .bunker-raster .bunker-modul{position:absolute;width:29.4%;height:10.4%;padding:0 2px 2px;gap:0;justify-content:flex-end;border:0;border-image:none;border-radius:2px;background:none;box-shadow:none;filter:none;text-shadow:0 1px 3px #000,0 0 4px #000;overflow:hidden;isolation:isolate}
+html body .bunker-raster .bunker-modul:nth-child(odd){left:11.1%}html body .bunker-raster .bunker-modul:nth-child(even){left:59.8%}
+html body .bunker-raster .bunker-modul:nth-child(-n+2){top:23.5%}html body .bunker-raster .bunker-modul:nth-child(n+3):nth-child(-n+4){top:35.5%}
+html body .bunker-raster .bunker-modul:nth-child(n+5):nth-child(-n+6){top:47.3%}html body .bunker-raster .bunker-modul:nth-child(n+7):nth-child(-n+8){top:59.2%}
+html body .bunker-raster .bunker-modul:nth-child(n+9):nth-child(-n+10){top:71.1%}html body .bunker-raster .bunker-modul:nth-child(n+11){top:82.8%}
+html body .bunker-raster .bunker-modul img,html body .bunker-raster .bunker-modul i{display:none}
+html body .bunker-raster .bunker-modul b{font:700 12px/1.1 Rajdhani,Inter,sans-serif;text-transform:uppercase}
+html body .bunker-raster .bunker-modul span{font-size:9.5px;color:#cfd9ea}
+html body .bunker-raster .bunker-modul em{font-size:11px;margin:0;line-height:1.1}
+html body .bunker-raster .bunker-modul.bild::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--raum) center/112% 112% no-repeat;filter:brightness(var(--hell))}
+html body .bunker-raster .bunker-modul.bild::after{content:"";position:absolute;left:30%;top:0;width:40%;height:70%;z-index:-1;mix-blend-mode:screen;background:radial-gradient(closest-side,#ffd27a66,#0000);animation:lampe 3.1s infinite}
+@keyframes lampe{0%,44%,48%,100%{opacity:.8}46%{opacity:.25}47%{opacity:.9}72%{opacity:.55}}
+html body .bunker-raster .bunker-modul.bereit{box-shadow:inset 0 0 9px #f5b942bb}
+html body .bunker-raster .bunker-modul.wahl{outline:2px solid #f5b942;box-shadow:0 0 12px #f5b942,inset 0 0 12px #f5b94288}
+html body .bunker-raster .bunker-modul.bau{animation:bau .9s ease-out}@keyframes bau{0%{filter:brightness(2.4)}30%{filter:brightness(.7)}60%{filter:brightness(1.6)}100%{filter:none}}
+html body .bunker-raster.schild::before{content:"";position:absolute;left:4%;right:4%;top:6%;height:18%;border-radius:50% 50% 0 0/100% 100% 0 0;border-top:2px solid #06b6d4cc;background:radial-gradient(120% 100% at 50% 100%,#0000 55%,#06b6d433);box-shadow:0 -4px 14px #06b6d455;pointer-events:none;animation:schild 3s ease-in-out infinite}
+@keyframes schild{50%{opacity:.45}}
+.bunker-feld{position:fixed;left:6px;right:6px;bottom:calc(var(--unten,96px) + 4px);z-index:6;display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #b9851f;border-radius:9px;background:#10151df2;color:#fff;text-align:left}
+.bunker-feld[hidden]{display:none}
+.bunker-feld>i{flex:none;width:64px;height:40px;border-radius:4px;background:center/cover}
+.bunker-feld>div{flex:1;min-width:0;display:grid}.bunker-feld b{font:700 14px Rajdhani,Inter,sans-serif;color:#f5b942;text-transform:uppercase}.bunker-feld span{font-size:11px;color:#cfd9ea}
+.bunker-feld button{flex:none;min-height:44px;max-width:130px;padding:4px 10px;border:0;border-radius:8px;font:700 14px Rajdhani,Inter,sans-serif;text-transform:uppercase;background:linear-gradient(#e6b957,#cb953d);color:#1a1206}
+.bunker-feld button:disabled{background:#2b364a;color:#94a3b8}
+@media (prefers-reduced-motion:reduce){.bunker-modul,.bunker-modul::after,.bunker-raster::before{animation:none!important}}
+html body .bunker-raster{margin-bottom:68px}
+html body #dungeon-leiste{left:50%!important;right:auto!important;transform:none!important;translate:-50% 0;width:max-content!important;max-width:92vw;white-space:nowrap}
+/* TASK-207: NEW-Funktionen (js/neu.js) im Cockpit-Stil */
+.neu-fenster{position:fixed;left:8px;right:8px;bottom:calc(var(--unten,96px) + 6px);z-index:40;display:flex;flex-direction:column;gap:6px;padding:10px;color:#fff;background:#10151df5;border:1px solid #b9851f;border-radius:10px;box-shadow:0 6px 18px #000a;font-size:13px}
+.neu-zeile{position:fixed;left:50%;top:188px;translate:-50% 0;z-index:8;display:flex;align-items:center;white-space:nowrap;font-size:12px}
+.neu-reihe{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}
+.neu-story{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:24px;color:#fff;background-size:cover;background-position:center}
+.neu-story h2{margin:0;color:#f5b942;font-family:Rajdhani,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.neu-story p{font-size:14px;line-height:1.4}
+.neu-fenster .knopf,.neu-zeile .knopf,.neu-reihe .knopf{min-height:44px}
+html body #dungeon-leiste{min-height:44px}
+/* TASK-207: Tippfläche ab 44 px bei flachen Knöpfen, Aussehen bleibt */
+html body #chip-geld,html body #energie-chip,html body #aufstieg-balken{position:relative}
+html body #chip-geld::after,html body #energie-chip::after{content:"";position:absolute;inset:-12px -8px;background:none}
+html body #aufstieg-balken::after{content:"";position:absolute;inset:-17px 0}
+/* TASK-207: Rig-Shop, BTC-Handel, Perma-Baum im Cockpit-Stil (nur Aussehen) */
+html body :is(#rigs-inhalt,#handel-inhalt,#perma-inhalt){display:flex;flex-direction:column;gap:8px}
+html body :is(#rigs-inhalt,#handel-inhalt,#perma-inhalt) .tech-ast-name{margin:0;padding:8px 10px;font:700 13px/1.35 Rajdhani,Inter,sans-serif;letter-spacing:.04em;color:#e9edf5;text-align:center;border:1px solid #0000;background:linear-gradient(#10151d,#10151d) center/calc(100% - 6px) calc(100% - 6px) no-repeat;border-image:url(../bilder/ui/rahmen/karte.webp) 105 fill/10px stretch}
+html body :is(#rigs-inhalt,#handel-inhalt) .kachel-raster{gap:6px;margin:0}
+html body :is(#rigs-inhalt,#handel-inhalt) .reiter-knopf,html body #perma-inhalt .reiter-knopf{min-height:48px;padding:6px 4px;font:700 13px/1.3 Rajdhani,Inter,sans-serif;text-transform:uppercase;color:#e9edf5;border:1px solid #0000;border-radius:0;box-shadow:none;background:linear-gradient(#1c2430,#171d27) center/calc(100% - 6px) calc(100% - 6px) no-repeat;border-image:url(../bilder/ui/rahmen/karte.webp) 105 fill/10px stretch}
+html body :is(#rigs-inhalt,#handel-inhalt,#perma-inhalt) .reiter-knopf.an{color:#ffd77a;border-image-source:url(../bilder/ui/rahmen/karteg.webp);filter:drop-shadow(0 0 5px #f5b942a0)}
+html body :is(#rigs-inhalt,#handel-inhalt) .reiter-knopf:disabled{color:#7c879b;filter:none;opacity:.75}
+html body #rigs-inhalt .kachel-raster .reiter-knopf{min-height:64px}
+html body #handel-inhalt > .tech-ast-name:nth-child(2){font:22px/1 ui-monospace,Menlo,monospace;letter-spacing:0;color:#06b6d4;text-shadow:0 0 6px #06b6d488;white-space:nowrap;overflow:hidden}
+html body :is(#rigs-inhalt,#handel-inhalt) .knopf{min-height:48px}
+html body #reiter .reiter-knopf{font-size:11px!important;letter-spacing:0!important;padding-inline:2px!important;white-space:nowrap}

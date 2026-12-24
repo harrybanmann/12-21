@@ -58,6 +58,18 @@ export function abwehrErstatten(seite, waehrungId) {
   }
 }
 
+// Stufen über der Wirkungs-Grenze (Balancing 24.12.2026): das Geld dafür kommt einmal zurück, die Stufe fällt auf die Grenze.
+export function ueberErstatten(seite, waehrungId, liste) {
+  for (const u of liste) {
+    const n = seite.upgrades[u.id] || 0;
+    if (!u.grenze || n <= u.grenze) continue;
+    let summe = 0;
+    for (let s = u.grenze; s < n; s++) summe += Math.ceil(u.grundKosten * Math.pow(u.kostenFaktor, s));
+    seite.waehrungen[waehrungId] = (seite.waehrungen[waehrungId] || 0) + summe;
+    seite.upgrades[u.id] = u.grenze;
+  }
+}
+
 // Zeitalter-Auswahl (Q48): in ein Zeitalter dieses Durchlaufs wechseln. Der Kampf-Stand jedes Zeitalters bleibt in zaKampf,
 // Geld behält seinen Betrag. Ein schon besiegtes Zeitalter ohne Stand beginnt auf Level 99, der Boss wartet.
 export function zeitalterWechseln(seite, alt, neu, besiegt) {

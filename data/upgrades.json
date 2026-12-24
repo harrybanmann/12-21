@@ -61,7 +61,7 @@
     "jeZeitalterFaktor": 10
   },
   {
-    "id": "tempo",
+    "id": "tempo", "grenze": 20,
     "name": "Schnellere Schläge",
     "text": "+5 % Angriffstempo",
     "wirkung": "tempo",
@@ -72,7 +72,7 @@
     "abZeitalter": 2
   },
   {
-    "id": "krit",
+    "id": "krit", "grenze": 30,
     "name": "Kritischer Blick",
     "text": "+2 % Chance auf kritischen Treffer",
     "wirkung": "krit",
@@ -85,7 +85,7 @@
   {
     "id": "regeneration",
     "name": "Erholung",
-    "text": "+0,05 % Leben pro Sekunde",
+    "text": "+0,05 % Leben pro Sekunde (nicht bei Bossen ab Zeitalter 5)",
     "wirkung": "regeneration",
     "wertProStufe": 0.0005,
     "grundKosten": 200,
@@ -116,9 +116,9 @@
     "abZeitalter": 4
   },
   {
-    "id": "raub",
+    "id": "raub", "grenze": 40,
     "name": "Lebensraub",
-    "text": "+0,5 % Schaden heilt dich",
+    "text": "+0,5 % Schaden heilt dich (nicht bei Bossen ab Zeitalter 5)",
     "wirkung": "raub",
     "wertProStufe": 0.005,
     "grundKosten": 200,

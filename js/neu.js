@@ -6,6 +6,11 @@ export const NEU = [
   ["ziel", "Nächstes Ziel", "Eine schmale Zeile im Kampf zeigt, was du gerade ausbauen kannst. Mit × ausblenden, hier wieder einschalten."],
   ["saetze", "Fähigkeiten-Sätze", "3 Speicherplätze für deine angelegten Raketen, mit einem Tipp wechseln."],
   ["medaillen", "Boss-Medaillen", "Gold, Silber oder Bronze je Zeitalter, je schneller der Boss fällt. Nur Ehre."],
+  ["ueberladung", "Überladung", "Knopf im Kampf lädt sich in 90 Sekunden auf. Antippen: 6 Sekunden doppelt so schnelle Waffen."],
+  ["gold", "Goldener Gegner", "Selten fliegt ein goldener Gegner durchs Bild. Dreimal antippen, bevor er flieht: viel Geld."],
+  ["sound", "Sound je Waffe", "Jeder Mech-Schuss ist zu hören, ab Evo 2 klingt jede Waffe anders."],
+  ["album", "Mech-Album", "Knopf hier unten: alle 12 Mechs und die schon freigeschalteten Story-Bilder."],
+  ["auftritt", "Boss-Auftritt", "Vor dem Boss wird das Bild dunkel und sein Name erscheint groß. Antippen überspringt."],
   ["karten", "Story-Karten", "Beim ersten Betreten eines Zeitalters kurze Karten mit Bild. Der Kampf wartet."],
 ];
 const aus = () => {
@@ -23,6 +28,78 @@ export function neuSchalten(id, an) {
   } catch {
     /* Speicher voll: Schalter bleibt an */
   }
+}
+
+// Überladung: 90 s laden, 6 s doppelt so schnell. Nicht gespeichert, nach dem Neuladen lädt sie von vorn.
+export const UEBER = { laden: 90000, heiss: 6000 };
+let ladeAb = Date.now(), heissBis = 0;
+export const ueberStand = (jetzt = Date.now()) => ({ heiss: jetzt < heissBis, rest: Math.max(0, (jetzt < heissBis ? heissBis : ladeAb + UEBER.laden) - jetzt) });
+export function ueberZuenden(jetzt = Date.now()) {
+  if (jetzt < heissBis || jetzt < ladeAb + UEBER.laden) return false;
+  heissBis = jetzt + UEBER.heiss;
+  ladeAb = heissBis;
+  return true;
+}
+// Feuertempo-Zuschlag während der Überladung: (1 + t) wird verdoppelt
+export const ueberTempo = (t) => (neuAn("ueberladung") && ueberStand().heiss ? 1 + 2 * t : t);
+export function ueberZeigen(ort, gezuendet) {
+  let k = document.getElementById("neu-ueber");
+  if (!neuAn("ueberladung")) return void k?.remove();
+  if (!k) {
+    k = document.createElement("button");
+    k.type = "button";
+    k.id = "neu-ueber";
+    k.onclick = () => ueberZuenden() && (gezuendet?.(), ueberZeigen(ort, gezuendet));
+    ort.append(k);
+  }
+  const s = ueberStand(), bereit = !s.heiss && !s.rest;
+  k.classList.toggle("bereit", bereit);
+  k.classList.toggle("heiss", s.heiss);
+  k.style.setProperty("--voll", s.heiss ? 100 : Math.round(100 - (100 * s.rest) / UEBER.laden));
+  const text = bereit ? "⚡" : String(Math.ceil(s.rest / 1000));
+  if (k.textContent !== text) k.textContent = text;
+  k.setAttribute("aria-label", "Überladung" + (bereit ? " bereit" : ""));
+}
+
+// Goldener Gegner: der erste frühestens nach 1 Minute, dann höchstens alle 5 Minuten; 7 s im Bild, 3 Treffer
+export const GOLD = { erster: 60000, pause: 300000, dauer: 7000, treffer: 3, lohn: 30 };
+let goldAb = Date.now() + GOLD.erster;
+export const goldFaellig = (jetzt = Date.now()) => jetzt >= goldAb;
+export function goldZeigen(ort, malen, gefangen) {
+  if (!neuAn("gold")) return void document.getElementById("neu-gold")?.remove();
+  if (document.getElementById("neu-gold") || document.hidden || !ort.offsetParent || !goldFaellig() || Math.random() > 0.02) return;
+  const bild = document.createElement("canvas");
+  if (!malen(bild)) return;
+  goldAb = Date.now() + GOLD.pause;
+  const k = document.createElement("button");
+  k.type = "button";
+  k.id = "neu-gold";
+  k.setAttribute("aria-label", "Goldener Gegner");
+  k.append(bild);
+  let treffer = 0;
+  k.onpointerdown = () => {
+    k.classList.remove("getroffen");
+    void k.offsetWidth;
+    k.classList.add("getroffen");
+    if (++treffer >= GOLD.treffer) (k.remove(), gefangen());
+  };
+  ort.append(k);
+  k.animate([{ transform: "translate(105vw, 0)" }, { transform: "translate(62vw, -22px)" }, { transform: "translate(34vw, 16px)" }, { transform: "translate(10vw, -10px)" }, { transform: "translate(-160px, -40px)" }], { duration: GOLD.dauer }).onfinish = () => k.remove();
+}
+
+// Boss-Auftritt: solange er offen ist, rechnet der Kampf nicht (die 30 Sekunden laufen erst danach)
+export const AUFTRITT = 2200;
+export const auftrittOffen = () => !!document.getElementById("neu-auftritt");
+export function auftrittZeigen(name) {
+  if (!neuAn("auftritt") || auftrittOffen()) return;
+  const a = document.createElement("button");
+  a.type = "button";
+  a.id = "neu-auftritt";
+  a.innerHTML = "<span>" + schild + "Boss</span><strong></strong><small>Antippen: weiter</small>";
+  a.querySelector("strong").textContent = name;
+  a.onclick = () => a.remove();
+  document.body.append(a);
+  setTimeout(() => a.remove(), AUFTRITT);
 }
 
 // Was jetzt bezahlbar ist, das Wichtigste zuerst: [{ text, gruppe, fenster }]
@@ -169,7 +246,8 @@ export function kartenZeigen(za, nr = 0) {
   // Bild nach festem Muster bilder/geschichte/z01-1.webp; fehlt es, bleibt der Hintergrund des Zeitalters.
   const z = String(za).padStart(2, "0");
   offen.classList.add("neu-story");
-  offen.style.backgroundImage = "linear-gradient(#0a0d1300 35%,#0a0d13f0 70%),url(bilder/geschichte/z" + z + "-" + (nr + 1) + ".webp) center/cover,url(bilder/welt2/z" + String(Math.min(za, 12)).padStart(2, "0") + "-stufe1.jpg) center/cover";
+  // „center/cover“ geht nur in der Kurzform background, sonst verwirft der Browser alles
+  offen.style.background = "linear-gradient(#0a0d1300 35%,#0a0d13f0 70%),url(bilder/geschichte/z" + z + "-" + (nr + 1) + ".webp) center/cover,url(bilder/welt2/z" + String(Math.min(za, 12)).padStart(2, "0") + "-stufe1.jpg) center/cover #06131f";
   offen.innerHTML = "<div>" + schild + (nr + 1) + " / " + liste.length + "</div><h2 style='margin:0'></h2><p style='margin:0'></p>";
   offen.querySelector("h2").textContent = karte[0];
   offen.querySelector("p").textContent = karte[1];
@@ -193,8 +271,42 @@ export function kartenPruefen(za) {
   if (!erstes && neuAn("karten")) kartenZeigen(za);
 }
 
+// Mech-Album: eigene und frühere Mechs farbig, spätere als Schatten. Story-Bilder bis zum erreichten Zeitalter.
+export function albumZeigen({ evo, za }) {
+  document.getElementById("neu-album")?.remove();
+  const a = document.createElement("div");
+  a.id = "neu-album";
+  a.setAttribute("role", "dialog");
+  a.setAttribute("aria-label", "Mech-Album");
+  a.innerHTML = "<h2>" + schild + "Mech-Album</h2><div></div><h3>Story-Bilder</h3><div></div>";
+  const [mechs, bilder] = a.querySelectorAll("div");
+  const zu = document.createElement("button");
+  zu.type = "button";
+  zu.className = "knopf";
+  zu.textContent = "Schließen ✕";
+  zu.onclick = () => a.remove();
+  a.prepend(zu);
+  for (let n = 1; n <= 12; n++) {
+    const f = document.createElement("figure");
+    f.className = n > evo ? "zu" : "";
+    f.innerHTML = '<img loading="lazy" alt="" src="bilder/album/mech-' + n + '.webp"><figcaption>Evo ' + n + (n > evo ? " 🔒" : n === evo ? " · deiner" : "") + "</figcaption>";
+    mechs.append(f);
+  }
+  for (let z = 1; z <= Math.max(za, gemerkt || 0); z++)
+    info(z).forEach(([titel], i) => {
+      const k = document.createElement("button");
+      k.type = "button";
+      const zz = String(z).padStart(2, "0"), w = String(Math.min(z, 12)).padStart(2, "0");
+      k.style.backgroundImage = "linear-gradient(#0000 40%,#050e17e0),url(bilder/geschichte/z" + zz + "-" + (i + 1) + ".webp),url(bilder/welt2/z" + w + "-stufe1.jpg)";
+      k.textContent = titel;
+      k.onclick = () => kartenZeigen(z, i);
+      bilder.append(k);
+    });
+  document.body.append(a);
+}
+
 // Schalter im Menü
-export function neuListe(karte) {
+export function neuListe(karte, stand) {
   const s = document.createElement("section");
   s.className = "tafel";
   s.innerHTML = "<h3>NEW zum Testen</h3>";
@@ -207,6 +319,17 @@ export function neuListe(karte) {
     c.onchange = () => neuSchalten(id, c.checked);
     s.append(l);
   }
+  const album = document.createElement("button");
+  album.type = "button";
+  album.id = "neu-album-knopf";
+  album.className = "knopf";
+  album.textContent = "Mech-Album öffnen";
+  album.style.minHeight = "44px";
+  album.onclick = () => neuAn("album") && albumZeigen(stand());
+  s.append(album);
+  const albumDa = () => (album.hidden = !neuAn("album"));
+  albumDa();
+  s.addEventListener("change", albumDa);
   const nochmal = document.createElement("button");
   nochmal.type = "button";
   nochmal.className = "knopf still";

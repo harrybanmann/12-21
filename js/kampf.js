@@ -523,15 +523,17 @@ export function kampfSystem(api) {
     // Munitionskiste (Fehlerliste BAL-011, Harry 3.12.2026): nach dem letzten Schuss wird nachgeladen.
     if (muni === null || muni > w.magazin) muni = w.magazin;
     if (aussetzen > 0) aussetzen -= dt; // betäubt: so viele Sekunden lang kein Schuss
+    // Überladung: Waffen-Uhr und Nachladen laufen doppelt so schnell
+    const heiss = api.heiss ? api.heiss() : 1;
     if (nachladen > 0) {
-      nachladen -= dt;
+      nachladen -= dt * heiss;
       spielerUhr = 0;
       if (nachladen <= 0) {
         nachladen = 0;
         muni = w.magazin;
       }
     } else if (aussetzen <= 0) {
-      spielerUhr = Math.min(abstand, spielerUhr + dt);
+      spielerUhr = Math.min(abstand, spielerUhr + dt * heiss);
       if (spielerUhr >= abstand && inReichweite) {
         spielerUhr = 0;
         heldAngriff(heldArtJetzt, fae.schadenFaktor() * schild());

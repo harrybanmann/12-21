@@ -1,6 +1,6 @@
 // Kampf-Bühne (Artefakt „Hintergründe und Mech“, Harry 22.12.2026): buehne/index.html zeichnet Welt, Mech, Gegner und Bosse.
 // Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
-import { zahl } from "./format.js?v=158";
+import { zahl } from "./format.js?v=159";
 
 let rahmen = null, letzte = 0;
 const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
@@ -12,7 +12,7 @@ export function buehneStarten(szene, fertig) {
   rahmen.title = "Kampf";
   rahmen.tabIndex = -1;
   rahmen.setAttribute("aria-hidden", "true");
-  rahmen.src = "buehne/index.html?v=158";
+  rahmen.src = "buehne/index.html?v=159";
   rahmen.addEventListener("load", () => {
     rahmen.contentWindow.ZAHL = zahl;
     fertig(rahmen.contentWindow);
@@ -36,6 +36,7 @@ export function buehneZeigen(z, o) {
   w.NURMENUE = o.verdeckt;
   w.TEMPO = o.spielTempo;
   w.OHNEZAHLEN = o.ohneZahlen;
+  w.EFFEKTE = window.EFFEKTE;
   const krit = new Set(z.effekte.filter((e) => e.was === "krit").map((e) => e.g));
   const tot = z.effekte.some((e) => e.art === "heldTod");
   if (!document.hidden && !o.verdeckt) {

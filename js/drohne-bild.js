@@ -1,4 +1,4 @@
-import "./bunker-bild.js?v=158";
+import "./bunker-bild.js?v=159";
 // Sammel-Drohne gezeichnet wie in der abgenommenen Vorschau (TASK-210, 23.12.2026): ruhige Rotoren, Neigung, Lichtspur.
 const leinwand = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 // Naben je Drohne in Bild-Pixeln: linker Rotor, rechter Rotor, halbe Blattlänge, Linse
@@ -124,7 +124,7 @@ export function drohneMalen(kasten) {
     requestAnimationFrame(bild);
     const n = +kasten.dataset.nr || 0;
     laden(n);
-    if (!roh[n] || !kasten.offsetParent) return;
+    if (!roh[n] || !kasten.offsetParent || jetzt - vorher * 1000 < (window.EFFEKTE === "voll" ? 15 : 30)) return; // Akku: 30 Bilder je Sekunde
     const t = jetzt / 1000, dt = Math.min(0.05, t - vorher) || 0.016;
     vorher = t;
     const m = new DOMMatrix(getComputedStyle(kasten).transform), x = m.m41, y = m.m42;

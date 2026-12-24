@@ -1,35 +1,35 @@
-import { zahl, btc, dauer } from "./format.js?v=158";
-import * as speicher from "./speicher.js?v=158";
-import { kampfSystem } from "./kampf.js?v=158";
-import { tierSystem } from "./tiere.js?v=158";
-import { dungeonSystem } from "./dungeons.js?v=158";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=158";
-import { loginTag } from "./login.js?v=158";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=158";
-import { techSystem } from "./tech.js?v=158";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=158";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=158";
-import { drohnenSystem } from "./drohne.js?v=158";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=158";
-import { tonSystem, tonWerte } from "./ton.js?v=158";
-import { erfolgeSystem } from "./erfolge.js?v=158";
-import { rgb } from "./farben.js?v=158";
-import { mechLevel } from "./statistik.js?v=158";
-import { bauplanSystem } from "./bauplaene.js?v=158";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=158";
-import { teileSystem } from "./teile.js?v=158";
-import * as grafik from "./grafik.js?v=158";
-import { haushaltSystem } from "./haushalt.js?v=158";
-import { bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, ziele, zielZeigen } from "./neu.js?v=158";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=158";
-import { farmSystem } from "./farm.js?v=158";
-import * as Rig from "./rigs.js?v=158";
-import * as Handel from "./handel.js?v=158";
-import { reittierSystem } from "./reittiere.js?v=158";
-import { permaSystem } from "./perma.js?v=158";
-import { G } from "./gemini.js?v=158";
-import { drohneMalen } from "./drohne-bild.js?v=158";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=158";
+import { zahl, btc, dauer } from "./format.js?v=159";
+import * as speicher from "./speicher.js?v=159";
+import { kampfSystem } from "./kampf.js?v=159";
+import { tierSystem } from "./tiere.js?v=159";
+import { dungeonSystem } from "./dungeons.js?v=159";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=159";
+import { loginTag } from "./login.js?v=159";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=159";
+import { techSystem } from "./tech.js?v=159";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=159";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=159";
+import { drohnenSystem } from "./drohne.js?v=159";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=159";
+import { tonSystem, tonWerte } from "./ton.js?v=159";
+import { erfolgeSystem } from "./erfolge.js?v=159";
+import { rgb } from "./farben.js?v=159";
+import { mechLevel } from "./statistik.js?v=159";
+import { bauplanSystem } from "./bauplaene.js?v=159";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=159";
+import { teileSystem } from "./teile.js?v=159";
+import * as grafik from "./grafik.js?v=159";
+import { haushaltSystem } from "./haushalt.js?v=159";
+import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=159";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=159";
+import { farmSystem } from "./farm.js?v=159";
+import * as Rig from "./rigs.js?v=159";
+import * as Handel from "./handel.js?v=159";
+import { reittierSystem } from "./reittiere.js?v=159";
+import { permaSystem } from "./perma.js?v=159";
+import { G } from "./gemini.js?v=159";
+import { drohneMalen } from "./drohne-bild.js?v=159";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=159";
 
 const $ = (id) => document.getElementById(id);
 
@@ -380,7 +380,7 @@ function tick() {
     drohneSchritt(sekunden);
     tempoMerken(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
-    let rest = (kartenOffen() ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
+    let rest = (kartenOffen() || auftrittOffen() ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
     do {
       const d = Math.min(0.3, rest);
       seitSieg += d;
@@ -625,6 +625,19 @@ function kampfZeichnen() {
   $("spieler-balken").style.width = (100 * z.spielerLeben) / z.maxLeben + "%";
   $("spieler-leben").textContent = zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben));
 
+  ueberZeigen($("arena"), () => ton.spielen("fund"));
+  const beute = Math.max(0, ...z.gegner.filter((g) => !g.boss && !g.zwischen).map((g) => g.beute || 0));
+  if (beute) goldZeigen($("arena"), (c) => !!buehneFenster?.GOLDBILD?.(c, zeitalter().nummer), () => {
+    const menge = GOLD.lohn * beute * eventMal() * beuteBonus() * tempoFaktor();
+    gutschreiben(menge);
+    ton.spielen("jackpot");
+    kurzMeldung("Goldener Gegner gefangen: +" + zahl(menge));
+    anzeigeAktualisieren();
+  });
+  // Der Vorschau-Chip „Evo n ▶“ gehört nur in den Kampf.
+  const chip = $("evo-chip");
+  if (chip) chip.hidden = !schauEvo || (!!offenerReiter && offenerReiter !== "arena" && offenerReiter !== "kosmos-buehne") || !!document.querySelector(".fenster:not([hidden])");
+
   // Welt, Mech, Gegner und Bosse zeichnet die Bühne (buehne/index.html, Artefakt-Stand 22.12.2026).
   buehneZeigen(z, {
     za: zeitalter().nummer,
@@ -634,7 +647,7 @@ function kampfZeichnen() {
     mitRaketen: frei("faehigkeiten") && faehigkeiten.aktive().length > 0,
     zeitreisen: zeitreisen(),
     befreit: !!s.endbossBesiegt,
-    tempo: (1 + angriffsTempo()) / daten.einstellungen.kampf.sekundenProSchlag,
+    tempo: (1 + ueberTempo(angriffsTempo())) / daten.einstellungen.kampf.sekundenProSchlag,
     schaden: spielerLebenVorher <= z.maxLeben ? spielerLebenVorher - z.spielerLeben : 0,
     spielTempo: spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1),
     ohneZahlen: stand.gemeinsam.einstellungen.schadenszahlen === false,
@@ -2099,14 +2112,22 @@ function tonZeichnen() {
 let bossVorher = false;
 function kampfToene(z) {
   ton.stillen(!!raffer);
-  if (z.boss && !bossVorher) ton.spielen("boss");
+  if (z.boss && !bossVorher) {
+    ton.spielen("boss");
+    const boss = gegnerDaten().boss;
+    if (!raffer) auftrittZeigen((boss && (boss.name[stand.aktiveSeite] || boss.name.gut)) || "Boss");
+  }
   bossVorher = z.boss;
   if (offeneGruppe && offeneGruppe !== "kampf") return; // Kampf ist nicht zu sehen
   for (const e of z.effekte) {
     if (e.was === "krit") {
       ton.spielen("krit");
       ton.vibrieren(15);
-    } else if (e.art === "schuss") ton.spielen("schuss");
+    } else if (e.art === "schuss" || (e.art === "schlag" && neuAn("sound"))) {
+      // Der Mech schießt auch im Nahbereich („schlag“), dort war er bisher stumm
+      const waffe = schauEvo || bauteile.evo();
+      ton.spielen(waffe > 1 && neuAn("sound") ? "waffe" + waffe : "schuss");
+    }
     else if (e.art === "zauber") ton.spielen("rakete");
     else if (e.art === "nachladen") ton.spielen("nachladen");
     else if (e.art === "heldTod") ton.spielen("tod");
@@ -3274,6 +3295,23 @@ function rafferAnzeige() {
 
 // ---------- Start ----------
 
+// Einstellung „Effekte“, je Gerät (nicht im Spielstand)
+function effekteSetzen(wert) {
+  window.EFFEKTE = ["voll", "aus"].includes(wert) ? wert : "sparsam";
+  document.documentElement.dataset.effekte = window.EFFEKTE;
+  for (const w of document.querySelectorAll(".effekt-wirt")) w.dataset.effekte = window.EFFEKTE;
+  try {
+    localStorage.setItem("the-game-effekte", window.EFFEKTE);
+  } catch {}
+}
+effekteSetzen((() => {
+  try {
+    return localStorage.getItem("the-game-effekte");
+  } catch {
+    return null;
+  }
+})());
+
 function knoepfeVerbinden() {
   $("boss-knopf").addEventListener("click", bossTippen);
   $("evo-weiter").addEventListener("click", () => evoSchauen(((schauEvo || bauteile.evo()) % 12) + 1));
@@ -3316,6 +3354,9 @@ function knoepfeVerbinden() {
     $("beute-streifen").hidden = true;
     seiteSchliessen();
   });
+  const effekteWahl = $("effekte-wahl");
+  effekteWahl.value = window.EFFEKTE;
+  effekteWahl.addEventListener("change", () => effekteSetzen(effekteWahl.value));
   const zahlenSchalter = $("zahlen-schalter");
   zahlenSchalter.checked = stand.gemeinsam.einstellungen.schadenszahlen !== false;
   zahlenSchalter.addEventListener("change", () => {
@@ -3336,7 +3377,7 @@ function knoepfeVerbinden() {
   $("einfuehrung-zu").addEventListener("click", () => einfuehrungSetzen(4));
   $("statistik-knopf").addEventListener("click", statistikZeigen);
   $("erfolge-knopf").addEventListener("click", erfolgeZeigen);
-  neuListe(document.querySelector("#menue .karte"));
+  neuListe(document.querySelector("#menue .karte"), () => ({ evo: bauteile.evo(), za: zeitalter().nummer }));
   // 3 Karten je Zeitalter (Story von Brainstorming), Nummer 13 ist die Schluss-Karte nach dem Boss von Zeitalter 12.
   let karten = {};
   json("data/karten.json").then((k) => (karten = k)).catch(() => {});
@@ -3456,6 +3497,7 @@ async function start() {
     einstellungen: () => daten.einstellungen,
     lauf: () => daten.einstellungen.kampf.lauf,
     tempo: angriffsTempo,
+    heiss: () => (neuAn("ueberladung") && ueberStand().heiss ? 2 : 1),
     kampfWerte,
     wellen: () => daten.einstellungen.kampf.wellen,
     gutschreiben: (m) => gutschreiben(m * eventMal() * beuteBonus() * tempoFaktor()),

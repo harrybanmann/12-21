@@ -12,6 +12,18 @@ export const lautstaerke = (w) => ({ fx: w.aus || w.fxAus ? 0 : w.fx / 100, musi
 // Je Ton: [Mindestabstand in Sekunden, Noten…], Note = [Form, Hz am Anfang, Hz am Ende, Dauer, Stärke, Start]. „rauschen“: Hz = Filter.
 export const TOENE = {
   schuss: [0.12, ["rauschen", 2600, 500, 0.07, 0.22, 0], ["square", 320, 90, 0.06, 0.1, 0]],
+  // NEW Sound je Waffe (Evo 2–12; Evo 1 behält „schuss“): MG, Laser, Schiene, Trommel, Kanone, Flamme, Eis, Gift, Tesla, Magma, Plasma
+  waffe2: [0.12, ["rauschen", 3200, 700, 0.05, 0.22, 0], ["square", 240, 110, 0.04, 0.12, 0], ["rauschen", 3000, 700, 0.04, 0.16, 0.06]],
+  waffe3: [0.15, ["sawtooth", 1800, 420, 0.12, 0.09, 0]],
+  waffe4: [0.3, ["sine", 200, 1600, 0.08, 0.2, 0], ["rauschen", 6000, 300, 0.18, 0.22, 0.08]],
+  waffe5: [0.12, ["square", 210, 80, 0.035, 0.13, 0], ["square", 230, 80, 0.035, 0.13, 0.04], ["square", 250, 80, 0.035, 0.13, 0.08]],
+  waffe6: [0.3, ["sine", 150, 40, 0.22, 0.4, 0], ["rauschen", 1200, 90, 0.2, 0.3, 0]],
+  waffe7: [0.2, ["rauschen", 500, 1500, 0.2, 0.28, 0]],
+  waffe8: [0.2, ["triangle", 2200, 3000, 0.07, 0.12, 0], ["triangle", 1650, 2100, 0.1, 0.1, 0.04]],
+  waffe9: [0.2, ["sine", 420, 130, 0.09, 0.26, 0], ["sine", 300, 640, 0.07, 0.2, 0.07]],
+  waffe10: [0.2, ["sawtooth", 95, 900, 0.05, 0.12, 0], ["sawtooth", 800, 120, 0.05, 0.12, 0.05], ["rauschen", 7000, 2000, 0.08, 0.14, 0.03]],
+  waffe11: [0.25, ["sawtooth", 90, 45, 0.2, 0.2, 0], ["rauschen", 700, 150, 0.22, 0.26, 0]],
+  waffe12: [0.2, ["sine", 500, 1500, 0.1, 0.18, 0], ["triangle", 1500, 350, 0.12, 0.14, 0.05]],
   krit: [0.25, ["square", 880, 1320, 0.09, 0.16, 0], ["rauschen", 4000, 900, 0.08, 0.2, 0]],
   rakete: [0.4, ["rauschen", 500, 2200, 0.35, 0.2, 0], ["rauschen", 700, 80, 0.4, 0.4, 0.35]],
   nachladen: [0.5, ["square", 180, 180, 0.03, 0.14, 0], ["square", 260, 260, 0.03, 0.14, 0.12]],

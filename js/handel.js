@@ -23,6 +23,9 @@ export function handelPruefen(roh) {
 // Gewinn oder Verlust des offenen Trades; mehr als der Einsatz ist nie weg.
 export const gewinn = (s) => (s.trade ? Math.max(-s.trade.einsatz, s.trade.einsatz * (s.kurs / s.trade.einstieg - 1) * s.trade.hebel) : 0);
 
+// Konto plus offener Einsatz: so zählt „Bitcoin insgesamt“ beim Zurückzahlen nur den Gewinn.
+export const besitz = (s, guthaben) => guthaben + (s.trade?.einsatz || 0);
+
 // Schließt den Trade und gibt die ₿ zurück, die aufs Konto gehen.
 export function schliessen(s) {
   if (!s.trade) return 0;

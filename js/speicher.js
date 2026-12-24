@@ -1,17 +1,17 @@
-import { rigsPruefen } from "./rigs.js?v=160";
-import { handelPruefen } from "./handel.js?v=160";
-import { neueForschung, forschungPruefen } from "./forschung.js?v=160";
-import { reiseExp, permaBaum } from "./perma.js?v=160";
-import { loginPruefen } from "./login.js?v=160";
-import { erfolgePruefen } from "./erfolge.js?v=160";
-import { farbePruefen } from "./farben.js?v=160";
-import { raketenPruefen } from "./faehigkeiten.js?v=160";
-import { statistikPruefen } from "./statistik.js?v=160";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=160";
-import { taeglichPruefen } from "./taeglich.js?v=160";
-import { drohnePruefen } from "./drohne.js?v=160";
-import { bunkerPruefen } from "./bunker.js?v=160";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=160";
+import { rigsPruefen } from "./rigs.js?v=161";
+import { handelPruefen } from "./handel.js?v=161";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=161";
+import { reiseExp, permaBaum } from "./perma.js?v=161";
+import { loginPruefen } from "./login.js?v=161";
+import { erfolgePruefen } from "./erfolge.js?v=161";
+import { farbePruefen } from "./farben.js?v=161";
+import { raketenPruefen } from "./faehigkeiten.js?v=161";
+import { statistikPruefen } from "./statistik.js?v=161";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=161";
+import { taeglichPruefen } from "./taeglich.js?v=161";
+import { drohnePruefen } from "./drohne.js?v=161";
+import { bunkerPruefen } from "./bunker.js?v=161";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=161";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -106,7 +106,7 @@ export function pruefen(stand) {
     const kampfPruefen = (k) => ({
       index: Math.max(0, Math.floor(Number(k.index)) || 0),
       rate: Math.max(0, Number(k.rate) || 0),
-      raten: Object.fromEntries(["schwach", "normal", "elite", "xp"].map((a) => [a, Math.max(0, Number(k.raten && k.raten[a]) || 0)])),
+      raten: Object.fromEntries(["schwach", "normal", "elite", "xp", ...(k.raten?.kopf > 0 ? ["kopf"] : [])].map((a) => [a, Math.max(0, Number(k.raten && k.raten[a]) || 0)])),
       stufe: Math.max(1, Math.floor(Number(k.stufe)) || 1),
       welle: 1,
       bossWartet: !!k.bossWartet,
@@ -263,7 +263,7 @@ export function pruefen(stand) {
     stufen: Object.fromEntries(Object.entries(pe.stufen || {}).filter(([k, v]) => typeof k === "string" && Number(v) > 0).map(([k, v]) => [k, zahlOder0(v)])),
   };
   const en = stand.gemeinsam.energie || {};
-  stand.gemeinsam.energie = { wert: Math.min(100, zahlOder0(en.wert)), letzter: Number.isFinite(en.letzter) ? en.letzter : Date.now(), tempoBis: Math.min(Date.now() + 600000, zahlOder0(en.tempoBis)) }; // Tempo höchstens 10 Minuten
+  stand.gemeinsam.energie = { wert: Math.min(100, zahlOder0(en.wert)), letzter: Number.isFinite(en.letzter) ? en.letzter : Date.now(), tempoBis: Math.min(Date.now() + 960000, zahlOder0(en.tempoBis)) }; // höchstens 16 Minuten (voller Perma-Baum + Bunker: 15:41)
   const sb = stand.gemeinsam.sammelbuch || {};
   const fach = (x) => Object.fromEntries(Object.entries(x && typeof x === "object" ? x : {}).filter(([k, v]) => typeof k === "string" && Number.isFinite(v)).map(([k, v]) => [k, zahlOder0(v)]));
   stand.gemeinsam.sammelbuch = { tiere: fach(sb.tiere), reittiere: fach(sb.reittiere), sets: fach(sb.sets) };
@@ -390,18 +390,29 @@ export function speichern(stand) {
   }
 }
 
+// Zwei Plätze im Wechsel: die vorige Sicherung bleibt als „-2“. false = nicht gesichert, dann nichts Zerstörendes tun.
 export function sichern(stand) {
   try {
+    const vorige = localStorage.getItem(SCHLUESSEL_SICHERUNG);
+    try {
+      if (vorige) localStorage.setItem(SCHLUESSEL_SICHERUNG + "-2", vorige);
+    } catch {
+      /* kein Platz für zwei: die neue Sicherung geht vor */
+    }
     localStorage.setItem(SCHLUESSEL_SICHERUNG, JSON.stringify(stand));
+    return true;
   } catch {
-    /* Sicherung ist nur ein Zusatz */
+    return false;
   }
 }
 
 // Die Sicherung (wird vor „Alles löschen“ und vor jeder Zeitreise angelegt) lesen; null, wenn keine da ist.
-export function sicherungLaden() {
+// Endboss in diesem Durchlauf schon besiegt? endbossBesiegt bleibt für immer, endbossRunde merkt den Durchlauf.
+export const endbossSchon = (seite, reisen) => (seite.endbossRunde ?? (seite.endbossBesiegt && !reisen ? 0 : -1)) === reisen;
+
+export function sicherungLaden(nr = 1) {
   try {
-    const text = localStorage.getItem(SCHLUESSEL_SICHERUNG);
+    const text = localStorage.getItem(SCHLUESSEL_SICHERUNG + (nr === 2 ? "-2" : ""));
     if (!text) return null;
     const stand = JSON.parse(text);
     return pruefen(stand) ? null : stand;

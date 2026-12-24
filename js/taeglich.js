@@ -1,8 +1,10 @@
 // Jeden Tag (Harry, TASK-201 Paket 5): 12 Tages-Aufgaben mit Truhe (Q56), Blitz-Auftrag alle 12 Stunden (Q34),
 // 12 Gratis-Schlüssel am Tag (Q64) und das 12:21-Event (F7). Nur Rechnen, Belohnung und Anzeige macht main.js.
-import { tagNummer } from "./forschung.js?v=160";
+import { tagNummer } from "./forschung.js?v=161";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
+// Opus-Prüfung 24.12.: 10 reichen, sonst sperrt eine zu teure Aufgabe die Truhe.
+export const TRUHE_AB = 10;
 export const taeglichPruefen = (roh) => {
   const t = roh || {}, b = t.blitz || {};
   return {
@@ -66,7 +68,7 @@ export function taeglichSystem(api) {
     },
     aufgaben: () => t().aufgaben.map((a) => ({ ...a, ...d().aufgaben.find((x) => x.id === a.id), ziel: a.ziel })),
     fertig,
-    truheBereit: () => t().aufgaben.length > 0 && fertig() === t().aufgaben.length && !t().truhe,
+    truheBereit: () => t().aufgaben.length > 0 && fertig() >= Math.min(TRUHE_AB, t().aufgaben.length) && !t().truhe,
     truheGeholt: () => t().truhe,
     truheHolen: () => (t().truhe = true),
     // Schatz-Drohne (Q35): true = jetzt losfliegen. Ist sie fällig, wartet sie, bis der Kampf zu sehen ist (darf).

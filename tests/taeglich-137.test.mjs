@@ -27,7 +27,7 @@ t.zaehlen("gegner", 40, um(23, 9));
 st = taeglichPruefen(JSON.parse(JSON.stringify(st))); // speichern und laden
 assert.equal(st.aufgaben.find((a) => a.id === "gegner").n, 40);
 assert.equal(st.frei, 2);
-// Truhe erst bei 12 von 12, nur einmal
+// Truhe ab 10 Aufgaben (Opus-Prüfung 24.12.), nur einmal
 assert.equal(t.truheBereit(), false);
 for (const a of d.aufgaben) t.zaehlen(a.art, a.ziel, um(23, 9));
 assert.equal(t.fertig(), 12);

@@ -1,35 +1,35 @@
-import { zahl, btc, dauer } from "./format.js?v=160";
-import * as speicher from "./speicher.js?v=160";
-import { kampfSystem } from "./kampf.js?v=160";
-import { tierSystem } from "./tiere.js?v=160";
-import { dungeonSystem } from "./dungeons.js?v=160";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=160";
-import { loginTag } from "./login.js?v=160";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=160";
-import { techSystem } from "./tech.js?v=160";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=160";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=160";
-import { drohnenSystem } from "./drohne.js?v=160";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=160";
-import { tonSystem, tonWerte } from "./ton.js?v=160";
-import { erfolgeSystem } from "./erfolge.js?v=160";
-import { rgb } from "./farben.js?v=160";
-import { mechLevel } from "./statistik.js?v=160";
-import { bauplanSystem } from "./bauplaene.js?v=160";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=160";
-import { teileSystem } from "./teile.js?v=160";
-import * as grafik from "./grafik.js?v=160";
-import { haushaltSystem } from "./haushalt.js?v=160";
-import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=160";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=160";
-import { farmSystem } from "./farm.js?v=160";
-import * as Rig from "./rigs.js?v=160";
-import * as Handel from "./handel.js?v=160";
-import { reittierSystem } from "./reittiere.js?v=160";
-import { permaSystem } from "./perma.js?v=160";
-import { G } from "./gemini.js?v=160";
-import { drohneMalen } from "./drohne-bild.js?v=160";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=160";
+import { zahl, btc, dauer } from "./format.js?v=161";
+import * as speicher from "./speicher.js?v=161";
+import { kampfSystem } from "./kampf.js?v=161";
+import { tierSystem } from "./tiere.js?v=161";
+import { dungeonSystem } from "./dungeons.js?v=161";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=161";
+import { loginTag } from "./login.js?v=161";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=161";
+import { techSystem } from "./tech.js?v=161";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=161";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=161";
+import { drohnenSystem } from "./drohne.js?v=161";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=161";
+import { tonSystem, tonWerte } from "./ton.js?v=161";
+import { erfolgeSystem } from "./erfolge.js?v=161";
+import { rgb } from "./farben.js?v=161";
+import { mechLevel } from "./statistik.js?v=161";
+import { bauplanSystem } from "./bauplaene.js?v=161";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=161";
+import { teileSystem } from "./teile.js?v=161";
+import * as grafik from "./grafik.js?v=161";
+import { haushaltSystem } from "./haushalt.js?v=161";
+import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=161";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=161";
+import { farmSystem } from "./farm.js?v=161";
+import * as Rig from "./rigs.js?v=161";
+import * as Handel from "./handel.js?v=161";
+import { reittierSystem } from "./reittiere.js?v=161";
+import { permaSystem } from "./perma.js?v=161";
+import { G } from "./gemini.js?v=161";
+import { drohneMalen } from "./drohne-bild.js?v=161";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=161";
 
 const $ = (id) => document.getElementById(id);
 
@@ -390,8 +390,8 @@ function tick() {
     dungeonLeisteZeichnen();
   }
   messTick();
-  statZaehlen("btc", Math.max(0, seite().btc.menge - btcVorher));
-  btcVorher = seite().btc.menge;
+  statZaehlen("btc", Math.max(0, btcBesitz() - btcVorher));
+  btcVorher = btcBesitz();
   einfuehrungSchritt();
 
   const nachrichten = farm.schritt(jetzt);
@@ -423,11 +423,40 @@ function tick() {
   anzeigeAktualisieren();
 }
 
+const KEIN_PLATZ = "Speicher voll: nichts geändert. Bitte im Menü „Als Datei sichern“.";
+const DATEI_ERINNERT = "the-game-datei-erinnert";
+let woanders = false, fehlerGemeldet = 0;
+const dateiGemerkt = () => {
+  try {
+    localStorage.setItem(DATEI_ERINNERT, String(Date.now()));
+  } catch {}
+};
+// Zweites Fenster speichert: hier nichts mehr speichern, sonst ersetzt der ältere Stand den neueren.
+function speicherWache() {
+  window.addEventListener("storage", (e) => {
+    if (woanders || e.key !== "the-game-spielstand") return;
+    woanders = true;
+    const box = el("div");
+    box.id = "woanders";
+    box.setAttribute("role", "alertdialog");
+    box.style.cssText = "position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#06131ff5;color:#d6fbff;text-align:center";
+    const knopf = el("button", "knopf", "Hier weiterspielen (neu laden)");
+    knopf.addEventListener("click", () => location.reload());
+    box.append(el("p", "", "Das Spiel ist in einem anderen Fenster offen."), knopf);
+    document.body.append(box);
+  });
+  // Einmal pro Woche an die Datei-Sicherung erinnern
+  const zuletzt = Number(localStorage.getItem(DATEI_ERINNERT));
+  if (!zuletzt) return dateiGemerkt();
+  if (Date.now() - zuletzt > 7 * 86400000) setTimeout(() => (dateiGemerkt(), kurzMeldung("Tipp: Im Menü „Als Datei sichern“, dann geht nichts verloren.")), 8000);
+}
+
 function sichern() {
-  if (speichernGesperrt) return;
+  if (speichernGesperrt || woanders) return;
   letztesSpeichern = Date.now();
   if (raffer) rafferMerken();
   const ok = speicher.speichern(stand);
+  if (!ok && Date.now() - fehlerGemeldet > 60000) (fehlerGemeldet = Date.now()), kurzMeldung("Speichern nicht möglich! Bitte im Menü „Als Datei sichern“.");
   $("speicher-hinweis").textContent = ok
     ? "Gespeichert " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })
     : "Speichern nicht möglich! Bitte exportieren.";
@@ -1646,6 +1675,9 @@ function weltBeute(gegner) {
   }
 }
 
+// Opus-Prüfung 24.12.: der Endboss gibt Teile-Bauplan, 100-fach ₿ und das große Fenster nur beim ersten Sieg je Durchlauf.
+const endbossNochmal = (gegner) => !!gegner.endboss && speicher.endbossSchon(seite(), zeitreisen());
+
 function kampfEreignis(name, gegner) {
   if (name === "krit") {
     const st = stand.gemeinsam.statistik;
@@ -1653,7 +1685,7 @@ function kampfEreignis(name, gegner) {
     return;
   }
   messEreignis(name, gegner);
-  if (name === "sieg" || name === "bossSieg") btcBuchen((name === "sieg" ? 1 : 100) * btcJeGegner());
+  if (name === "sieg" || name === "bossSieg") btcBuchen((name === "sieg" || endbossNochmal(gegner) ? 1 : 100) * btcJeGegner());
   if (name === "sieg") {
     tagZaehlen("gegner", 1);
     statZaehlen("gegner", 1);
@@ -1701,7 +1733,7 @@ function kampfEreignis(name, gegner) {
     ton.spielen("sieg");
     ton.vibrieren(80);
     // Ein Teile-Bauplan je Boss des höchsten erreichten Zeitalters
-    if (zeitalter().nummer === hoechstes()) teilZeigen(gegner, bauplaene.teilBoss());
+    if (zeitalter().nummer === hoechstes() && !endbossNochmal(gegner)) teilZeigen(gegner, bauplaene.teilBoss());
     aufsteigen(gegner);
   }
 }
@@ -1831,10 +1863,13 @@ async function sammeln() {
 function aufsteigen(boss) {
   protokoll("aufstieg", { von: zeitalter().nummer, boss: boss.name, endboss: !!boss.endboss });
   if (boss.endboss) {
+    const nochmal = endbossNochmal(boss);
     seite().endbossBesiegt = true;
-    fortschritt(true);
+    seite().endbossRunde = zeitreisen();
+    fortschritt(true); // immer, sonst zählt der Durchlauf nach der Zeitreise nicht als voll
     sichern();
     leisteZeichnen(); // sonst bleibt der Zeitreise-Knopf bis zum nächsten Antippen gesperrt
+    if (nochmal) return kurzMeldung(boss.name + " ist wieder besiegt.");
     return hinweis(
       "Geschafft!",
       boss.name + " ist besiegt. Du hast die ganze Geschichte des Geldes durchgespielt – von Feuerstein bis Bitcoin. Die Zeitreise und der Endlos-Turm sind jetzt offen.",
@@ -1951,13 +1986,15 @@ function offlineBeute(sekunden, extra) {
   const typen = ["schwach", "normal", "elite"];
   // Erwartungswert ganzzahlig machen: Ganzes sicher, Rest als Wurf.
   const ganz = (x) => Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0);
+  // Gegner je Sekunde (nicht Einheiten): so zählen Bitcoin und Statistik wie beim Spielen. Alte Stände: geschätzt mit 5 je Level.
+  const koepfe = r.kopf ?? typen.reduce((s, t) => s + (r[t] || 0), 0) / Math.max(1, (daten.einstellungen.kampf.wellen.beuteJeLevel * seite().kampf.stufe) / 5);
   const erwartet = (chance, plus) => typen.reduce((s, t) => s + (r[t] || 0) * (sekunden + extra) * anteil * (chance[t] || 0), 0) * (1 + plus);
-  const ergebnis = { siege: Math.round(typen.reduce((s, t) => s + (r[t] || 0), 0) * sekunden * anteil), xp: 0, eier: 0, schluessel: 0, reittiere: 0 };
+  const ergebnis = { siege: Math.round(koepfe * sekunden * anteil), xp: 0, eier: 0, schluessel: 0, reittiere: 0 };
   const levelVorher = seite().level;
   ergebnis.xp = Math.round((r.xp || 0) * sekunden * anteil);
   if (ergebnis.xp > 0) xpGeben(ergebnis.xp);
   ergebnis.level = seite().level - levelVorher;
-  btcBuchen(typen.reduce((s, t) => s + (r[t] || 0), 0) * Math.min(sekunden, 86400) * btcJeGegner()); // offline 100 %, höchstens 24 Std.
+  btcBuchen(koepfe * Math.min(sekunden, 86400) * btcJeGegner()); // offline 100 %, höchstens 24 Std.
   if (frei("tiere")) {
     const platz = Math.max(0, daten.tiere.eierLagerMax - seite().tiere.eier.length);
     ergebnis.eier = Math.min(platz, ganz(erwartet(daten.tiere.eiChance, tech.wert("eier") + reittierBonus("eier"))));
@@ -2164,9 +2201,10 @@ const HINWEISE = [
 ];
 let hinweisAb = 0;
 let btcVorher = 0; // Zugänge je Tick zählen für „Bitcoin insgesamt“
+const btcBesitz = () => Handel.besitz(stand.gemeinsam.handel, seite().btc.menge);
 // Neuer Stand: Neuigkeiten gelten als gesehen, dann die Geschichte
 function neuBeginnen() {
-  btcVorher = seite().btc.menge;
+  btcVorher = btcBesitz();
   if (!stand.gemeinsam.einfuehrung) {
     stand.gemeinsam.einstellungen.gesehen ??= NEUSTE();
     geschichteZeigen();
@@ -2382,7 +2420,7 @@ function tagZeilen() {
     box.append(z);
   };
   const rest = taeglich.blitzRest(jetzt), bereit = taeglich.blitzBereit(jetzt);
-  zeile("Tages-Truhe · " + taeglich.fertig() + "/12", taeglich.truheGeholt() ? "Heute schon geöffnet. Um 0:00 Uhr gibt es neue Aufgaben." : "Schaffe alle 12 Aufgaben: " + lohn(e.truhe) + ".", taeglich.truheBereit() && !tagGesperrt() && "Truhe öffnen", taeglich.truheGeholt(), () => {
+  zeile("Tages-Truhe · " + taeglich.fertig() + "/12", taeglich.truheGeholt() ? "Heute schon geöffnet. Um 0:00 Uhr gibt es neue Aufgaben." : "Schaffe 10 von 12 Aufgaben: " + lohn(e.truhe) + ".", taeglich.truheBereit() && !tagGesperrt() && "Truhe öffnen", taeglich.truheGeholt(), () => {
     if (!taeglich.truheBereit() || tagGesperrt()) return;
     const o = lohnRechnen(e.truhe, true);
     taeglich.truheHolen();
@@ -2435,6 +2473,7 @@ function exportDatei() {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  dateiGemerkt();
   kurzMeldung("Spielstand als Datei gespeichert.");
 }
 
@@ -2459,7 +2498,7 @@ function importieren(text) {
   rueckfrage("Spielstand laden?", "Der jetzige Spielstand wird durch den geladenen ersetzt. Vorher entsteht eine Sicherung.", "Laden", () => importUebernehmen(ergebnis));
 }
 function importUebernehmen(ergebnis) {
-  speicher.sichern(stand); // alter Stand bleibt als Sicherung im Browser
+  if (!speicher.sichern(stand)) return kurzMeldung(KEIN_PLATZ); // alter Stand bleibt als Sicherung im Browser
   stand = ergebnis.stand;
   speichernGesperrt = false;
   upgradeBaenderUebernehmen();
@@ -2476,8 +2515,8 @@ function importUebernehmen(ergebnis) {
 }
 
 // Sicherung zurückholen: tauscht den jetzigen Stand mit der Sicherung (so lässt sich auch das wieder rückgängig machen).
-function sicherungInfo() {
-  const alt = speicher.sicherungLaden();
+function sicherungInfo(nr = 1) {
+  const alt = speicher.sicherungLaden(nr);
   infoZeigen(() => {
     const vorUmbau = [148, 139, 138, 130, 51].filter((v) => speicher.vorUmbauText(v)).map((v) => ({ text: "Stand vor Version " + v + " als Datei", aktion: () => altStandHerunterladen(v) }));
     if (speicher.unlesbarText()) vorUmbau.push({ text: "Nicht lesbaren Stand als Datei", aktion: unlesbarHerunterladen });
@@ -2498,12 +2537,13 @@ function sicherungInfo() {
           zu: true,
           aktion: () => {
             const jetzt = JSON.parse(JSON.stringify(stand));
-            speicher.sichern(jetzt);
+            if (!speicher.sichern(jetzt)) return kurzMeldung(KEIN_PLATZ);
             stand = alt;
             speicher.speichern(stand);
             location.reload();
           },
         },
+        ...(nr === 1 && speicher.sicherungLaden(2) ? [{ text: "Ältere Sicherung ansehen", zu: true, aktion: () => setTimeout(() => sicherungInfo(2)) }] : []),
         ...vorUmbau,
       ],
     };
@@ -2608,7 +2648,7 @@ function mitStartgeld(neu) {
   return neu;
 }
 function neuAnfangen() {
-  speicher.sichern(stand);
+  if (!speicher.sichern(stand)) return kurzMeldung(KEIN_PLATZ);
   stand = mitStartgeld(speicher.neuerStand(daten.einstellungen.startZeitalter));
   loginGezeigt = 0;
   speichernGesperrt = false;
@@ -2751,7 +2791,7 @@ function zeitreiseInfo() {
 
 function zeitreiseMachen() {
   if (!zeitreiseFrei()) return kurzMeldung("Die Zeitreise öffnet sich nach dem Boss von Zeitalter 12.");
-  speicher.sichern(stand); // Sicherung des alten Stands
+  if (!speicher.sichern(stand)) return kurzMeldung(KEIN_PLATZ); // Sicherung des alten Stands
   sammelbuchPruefen();
   const nr = zeitalter().nummer, f = stand.gemeinsam.forschung;
   f.za = Math.max(f.za, nr);
@@ -2789,7 +2829,7 @@ function rigsZeichnen() {
   if (!rigsOffen()) return box.append(el("div", "tech-ast-name", "Noch gesperrt."));
   const r = stand.gemeinsam.rigs;
   const knopf = (text, preis, was, i) => {
-    const b = el("button", "reiter-knopf", text + "\n" + (preis === null ? "fertig" : "₿ " + btc(preis)));
+    const b = el("button", "reiter-knopf", text + "\n" + (preis === null ? "fertig" : preis === 0 ? "Gratis" : "₿ " + btc(preis)));
     b.style.whiteSpace = "pre-line";
     b.disabled = preis === null || preis > seite().btc.menge;
     b.addEventListener("click", () => {
@@ -2828,9 +2868,10 @@ function rigsZeichnen() {
 // BTC-Handel (Paket 9). Offene Positionen aus dem alten Aktien-Trading werden einmal zum Kurs ausgezahlt.
 const handelWahl = { anteil: 0.5, hebel: 1, stopp: 0.1 };
 const tagesErtrag = () => Rig.btcJeTag(stand.gemeinsam.rigs, tech.wert("rechenleistung"));
-// Bitcoin je besiegtem Gegner: 2,6^(Zeitalter−1) Satoshi, Boss ×100 (Balancing 24.12.). Erst nach dem Boss von Zeitalter 12 (F5, FRAGE-143).
-const btcJeGegner = () => (rigsOffen() ? 1e-8 * 2.6 ** (zeitalter().nummer - 1) : 0);
+// Bitcoin je besiegtem Gegner: 9 × 2,6^(Zeitalter−1) Satoshi, Boss ×100 (Balancing 24.12.; simuliert 21.000 ₿ nach 3 bis 20 Monaten je nach Stärke). Erst nach dem Boss von Zeitalter 12 (F5, FRAGE-143).
+const btcJeGegner = () => (rigsOffen() ? 9e-8 * 2.6 ** (zeitalter().nummer - 1) : 0);
 const btcBuchen = (menge) => {
+  if (!Number.isFinite(menge)) return; // nie „keine Zahl“ ins Guthaben schreiben
   const b = seite().btc;
   b.menge = Math.max(0, b.menge + Math.min(menge, daten.bitcoin.maxBtc - b.menge));
 };
@@ -2877,17 +2918,19 @@ function handelZeichnen() {
     );
   } else {
     const einsatz = () => Math.min(seite().btc.menge, tagesErtrag() * handelWahl.anteil);
+    const ohneRig = !(tagesErtrag() > 0); // Einsatz hängt am Tages-Ertrag der Rigs (Opus Fund 14)
     box.append(
       reihe([0.25, 0.5, 1], handelWahl.anteil, (x) => x * 100 + " % Einsatz", (x) => (handelWahl.anteil = x)),
       reihe(Handel.HEBEL, handelWahl.hebel, (x) => "Hebel " + x + "×", (x) => (handelWahl.hebel = x)),
       reihe(Handel.STOPPS, handelWahl.stopp, (x) => "Stop −" + x * 100 + " %", (x) => (handelWahl.stopp = x)),
-      tun("Kaufen · ₿ " + btc(einsatz()), () => {
+      tun(ohneRig ? "Erst ein Rig kaufen" : "Kaufen · ₿ " + btc(einsatz()), () => {
         const n = einsatz();
         const fehler = Handel.eroeffnen(h, n, handelWahl.hebel, handelWahl.stopp, tagesErtrag(), seite().btc.menge);
         if (!fehler) btcBuchen(-n);
         return fehler;
       }),
     );
+    if (ohneRig) box.lastElementChild.disabled = true;
   }
   if (perma.wert("tradingGewinn") > 0)
     box.append(el("div", "tech-ast-name", "Auto-Bot (einmal am Tag)"), reihe(Object.keys(Handel.BOTS), h.bot, (x) => x, (x) => (h.bot = x)));
@@ -3009,23 +3052,14 @@ try {
   testModus = localStorage.getItem(TEST_AN) === "an";
 } catch {}
 const GROSS = 1e24;
+// Ganzer Spielstand, damit nichts aus dem Test hängen bleibt (Opus-Prüfung 24.12.). false = nicht gesichert.
 function testSicherung() {
-  const sicher = {};
-  for (const [name, s] of Object.entries(stand.seiten)) {
-    if (!s) continue;
-    sicher[name] = { geldV: s.geldV, w: { ...s.waehrungen }, fp: s.faehigkeiten.punkte, raketen: structuredClone(s.faehigkeiten.raketen), btc: s.btc.menge, schluessel: s.dungeons.schluessel, traenke: s.traenke, kauf: structuredClone({ farm: s.farm, trading: s.trading, haushalt: s.haushalt }) };
-  }
-  sicher.forschung = stand.gemeinsam.forschung.punkte;
-  sicher.stufen = structuredClone(stand.gemeinsam.forschung.stufen);
-  sicher.teile = structuredClone(stand.gemeinsam.teile);
-  sicher.drohne = structuredClone(stand.gemeinsam.drohne);
-  sicher.bunker = [...stand.gemeinsam.bunker];
-  sicher.mech = structuredClone(stand.gemeinsam.mech);
-  sicher.taeglich = structuredClone(stand.gemeinsam.taeglich);
-  sicher.bauplaene = structuredClone(stand.gemeinsam.bauplaene);
   try {
-    localStorage.setItem(TEST_SICHERUNG, JSON.stringify(sicher));
-  } catch {}
+    localStorage.setItem(TEST_SICHERUNG, speicher.alsText(stand));
+    return true;
+  } catch {
+    return false;
+  }
 }
 function testAuffuellen() {
   for (const s of Object.values(stand.seiten)) {
@@ -3040,7 +3074,7 @@ function testAuffuellen() {
 function testSchalten(an) {
   if (an === testModus) return;
   if (an) {
-    testSicherung();
+    if (!testSicherung()) return kurzMeldung("Test-Modus geht nicht: kein Platz für die Sicherung.");
     testModus = true;
     try {
       localStorage.setItem(TEST_AN, "an");
@@ -3049,8 +3083,16 @@ function testSchalten(an) {
   } else {
     testModus = false;
     try {
-      const sicher = JSON.parse(localStorage.getItem(TEST_SICHERUNG) || "null");
-      if (sicher) {
+      const text = localStorage.getItem(TEST_SICHERUNG);
+      const ganz = text ? speicher.ausText(text) : null;
+      const sicher = ganz && ganz.fehler ? JSON.parse(text) : null; // alte Teil-Sicherung von vor diesem Umbau
+      if (ganz && !ganz.fehler) {
+        stand = ganz.stand;
+        letzterTick = Date.now();
+        upgradeBaenderUebernehmen();
+        punkteUmrechnen();
+        kampf.neuStarten();
+      } else if (sicher) {
         for (const [name, s] of Object.entries(stand.seiten)) {
           const alt = s && sicher[name];
           if (!alt) continue;
@@ -3411,7 +3453,7 @@ function knoepfeVerbinden() {
     fensterSchliessen("menue");
     fensterZeigen("test-fenster");
   });
-  $("sicherung-knopf").addEventListener("click", sicherungInfo);
+  $("sicherung-knopf").addEventListener("click", () => sicherungInfo());
   $("energie-chip").addEventListener("click", energieInfo);
   $("aufstieg-balken").addEventListener("click", bossTippen);
   for (const knopf of document.querySelectorAll("[data-schliessen]")) {
@@ -3423,6 +3465,7 @@ function knoepfeVerbinden() {
     else tick();
   });
   window.addEventListener("pagehide", sichern);
+  speicherWache();
 }
 
 // Alte Spielstände: Upgrades galten nur im jeweiligen Zeitalter (Stufe 0–100). Jetzt bleiben alle Stufen und jedes Zeitalter

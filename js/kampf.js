@@ -9,7 +9,7 @@ export function kampfSystem(api) {
   let takt = 0;
   let seitWelle = 0;
   let beuteWelle = 0;
-  let siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0 }; // für die Offline-Beute
+  let siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0, kopf: 0 }; // für die Offline-Beute
   let traenkeDabei = 0;
   // Boss-Fähigkeiten (lösen automatisch aus, im Kampf als Hinweis sichtbar) und Tier-Angriff.
   let bossUhren = {};
@@ -166,7 +166,7 @@ export function kampfSystem(api) {
       spielerLeben = heilen === "voll" ? max : Math.min(max, spielerLeben + max * (kc().heilung ?? 0.25));
       seitWelle = 0;
       beuteWelle = 0;
-      siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0 };
+      siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0, kopf: 0 };
       return;
     }
     const d = api.gegnerDaten();
@@ -218,7 +218,7 @@ export function kampfSystem(api) {
     else spielerLeben = Math.min(max, spielerLeben + max * c.heilungZwischen);
     seitWelle = 0;
     beuteWelle = 0;
-    siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0 };
+    siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0, kopf: 0 };
   }
 
   const lebende = () => gegner.filter((g) => g.leben > 0);
@@ -228,7 +228,7 @@ export function kampfSystem(api) {
     api.xpGeben(g.xp);
     beuteWelle += g.beute;
     if (!g.boss && siegeWelle[g.typ] !== undefined) siegeWelle[g.typ] += g.einheiten || 1;
-    if (!g.boss) siegeWelle.xp += g.xp;
+    if (!g.boss) (siegeWelle.xp += g.xp), siegeWelle.kopf++; // kopf: echte Zahl der Gegner, ohne Einheiten
     api.ereignis("sieg", g);
   }
 

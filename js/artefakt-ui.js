@@ -1,10 +1,10 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=156";
-import { KNOTEN } from "./forschung.js?v=156";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=156";
-import { DROHNEN } from "./drohne.js?v=156";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=156";
+import { FARBEN } from "./farben.js?v=157";
+import { KNOTEN } from "./forschung.js?v=157";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=157";
+import { DROHNEN } from "./drohne.js?v=157";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=157";
 
 // Jeder Knopf leuchtet beim Antippen kurz auf (FRAGE-184), auch in den Schatten-Bereichen
 document.addEventListener("pointerdown", (e) => {
@@ -20,7 +20,7 @@ function seiteBauen(fenster, html) {
   const wirt = document.createElement("div");
   karte.replaceChildren(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=156"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=157"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => {
@@ -72,6 +72,7 @@ export function techSeite(fenster, api) {
         txt(b.lastElementChild, fo.gesperrt(i) || fo.hatPlan(z, i) ? s + "/12" : "gesucht");
         b.classList.toggle("leer", !s);
         b.classList.toggle("bereit", fo.kaufbar(z, i, 1) > 0);
+        b.classList.toggle("up", fo.kaufbar(z, i, 1) > 0);
         b.classList.toggle("wahl", z === za && i === wahl);
         b.setAttribute("aria-pressed", z === za && i === wahl);
       });
@@ -399,6 +400,7 @@ export function zeitreiseSeite(fenster, api) {
       txt(b.lastElementChild, t.name);
       txt(b.children[2], "+" + (t.g < 0 ? 0 : t.prozent) + " %");
       b.classList.toggle("leer", t.g < 0);
+      b.classList.toggle("up", !!t.bereit);
       b.style.setProperty("--q", t.g < 0 ? "#3a465c" : api.farbe(t.g));
       b.classList.toggle("wahl", wahl === i);
       b.setAttribute("aria-pressed", wahl === i);
@@ -429,7 +431,7 @@ export function mechSeite(fenster, api) {
   const q = seiteBauen(
     fenster,
     '<section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span></div>' +
-      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas></div>' +
+      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><video id="mechdreh" muted loop playsinline preload="none" aria-hidden="true"></video><span id="funken" aria-hidden="true"><i style="--x:-34px;--y:22px;--t:0s"></i><i style="--x:-22px;--y:-18px;--t:0.04s"></i><i style="--x:-40px;--y:4px;--t:0.08s"></i><i style="--x:14px;--y:-24px;--t:0.02s"></i><i style="--x:26px;--y:10px;--t:0.1s"></i><i style="--x:-8px;--y:30px;--t:0.06s"></i></span></div>' +
       '<div id="tabs" role="tablist">' + ["Bauteile", "Munition", "Drohne", "Farbe", "Werte"].map((n) => `<button class="tab" role="tab" type="button">${n}</button>`).join("") + "</div>" +
       '<div class="seite" id="bauteile"><div id="raster">' + BAUTEILE.map((b, i) => `<button class="pl" type="button"><i style="background-position:${-38 * i}px 0"></i><span>${b[0]}</span><em></em><small>${b[1]}</small><b></b></button>`).join("") + "</div>" +
       '<div id="karte"><div><span class="h" id="kname"></span><br><span class="mu" id="kinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="bauen" type="button">Ausbauen<small id="kosten"></small></button></div>' +
@@ -457,9 +459,21 @@ export function mechSeite(fenster, api) {
     api.malen(q("#mechbild"));
     requestAnimationFrame(malen);
   }
+  // Test (TASK-216): nur der rostige Evo-1-Mech dreht sich als Video; sonst, bei eigener Farbe oder "weniger Bewegung" bleibt das Standbild
+  function dreh(evo) {
+    const v = q("#mechdreh");
+    if (evo !== 1 || api.mechFarbe() || matchMedia("(prefers-reduced-motion: reduce)").matches) return v.pause(), v.classList.remove("an");
+    if (!v.src) {
+      v.muted = true;
+      v.addEventListener("playing", () => v.classList.add("an"));
+      v.src = "bilder/video/mech-evo1-drehen.mp4";
+    }
+    if (v.paused) v.play().catch(() => {});
+  }
   function zeichnen() {
     if (!malt) malen();
     const w = api.werte(), e = bt.evo(), l = bt.level(wahl), plan = bt.plan(...auftrag()), name = BAUTEILE[wahl];
+    dreh(e);
     txt(q("#dps"), zahl(w.dps));
     txt(q("#kk2"), zahl(w.kraft));
     reiter.forEach((t, i) => t.setAttribute("aria-selected", i === tab));
@@ -469,6 +483,8 @@ export function mechSeite(fenster, api) {
       txt(b.children[2], dez(bt.wert(i)));
       b.style.setProperty("--q", api.farbe(bt.level(i) - 1));
       b.classList.toggle("ohne", !bt.hatPlan(i));
+      const bau = bt.plan(i, 1);
+      b.classList.toggle("up", bau.length > 0 && api.guthaben() >= bt.kosten(bau[0][1]));
       b.classList.toggle("wahl", i === wahl && menge !== 2);
       b.setAttribute("aria-pressed", i === wahl);
     });
@@ -485,6 +501,8 @@ export function mechSeite(fenster, api) {
     munis.forEach((m, i) => {
       m.style.setProperty("--q", api.farbe(i));
       m.classList.toggle("aus", i >= offen);
+      const mp = i < offen && bt.muniPreis(i, 1);
+      m.classList.toggle("up", !!mp && api.guthaben() >= mp);
       m.classList.toggle("an", i === offen - 1);
       m.classList.toggle("wahl", i === mWahl);
       m.setAttribute("aria-pressed", i === mWahl);
@@ -501,6 +519,7 @@ export function mechSeite(fenster, api) {
     drohnen.forEach((d, i) => {
       d.style.setProperty("--q", api.farbe(i));
       d.classList.toggle("aus", i > nr);
+      d.classList.toggle("up", i === nr && !!dr.kaufbar(1) && api.guthaben() >= dr.preis(1));
       d.classList.toggle("wahl", i === nr);
       txt(d.children[2], i < nr ? "Lv 12/12" : i === nr ? "Lv " + dr.level() + "/12" : i < dr.plaene() ? "Bauplan da" : "Boss Zeitalter " + i);
     });
@@ -581,7 +600,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=156"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=157"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

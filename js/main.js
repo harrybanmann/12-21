@@ -1,35 +1,35 @@
-import { zahl, btc, dauer } from "./format.js?v=156";
-import * as speicher from "./speicher.js?v=156";
-import { kampfSystem } from "./kampf.js?v=156";
-import { tierSystem } from "./tiere.js?v=156";
-import { dungeonSystem } from "./dungeons.js?v=156";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=156";
-import { loginTag } from "./login.js?v=156";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=156";
-import { techSystem } from "./tech.js?v=156";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=156";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=156";
-import { drohnenSystem } from "./drohne.js?v=156";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=156";
-import { tonSystem, tonWerte } from "./ton.js?v=156";
-import { erfolgeSystem } from "./erfolge.js?v=156";
-import { rgb } from "./farben.js?v=156";
-import { mechLevel } from "./statistik.js?v=156";
-import { bauplanSystem } from "./bauplaene.js?v=156";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=156";
-import { teileSystem } from "./teile.js?v=156";
-import * as grafik from "./grafik.js?v=156";
-import { haushaltSystem } from "./haushalt.js?v=156";
-import { bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, ziele, zielZeigen } from "./neu.js?v=156";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=156";
-import { farmSystem } from "./farm.js?v=156";
-import * as Rig from "./rigs.js?v=156";
-import * as Handel from "./handel.js?v=156";
-import { reittierSystem } from "./reittiere.js?v=156";
-import { permaSystem } from "./perma.js?v=156";
-import { G } from "./gemini.js?v=156";
-import { drohneMalen } from "./drohne-bild.js?v=156";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=156";
+import { zahl, btc, dauer } from "./format.js?v=157";
+import * as speicher from "./speicher.js?v=157";
+import { kampfSystem } from "./kampf.js?v=157";
+import { tierSystem } from "./tiere.js?v=157";
+import { dungeonSystem } from "./dungeons.js?v=157";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=157";
+import { loginTag } from "./login.js?v=157";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=157";
+import { techSystem } from "./tech.js?v=157";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=157";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=157";
+import { drohnenSystem } from "./drohne.js?v=157";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=157";
+import { tonSystem, tonWerte } from "./ton.js?v=157";
+import { erfolgeSystem } from "./erfolge.js?v=157";
+import { rgb } from "./farben.js?v=157";
+import { mechLevel } from "./statistik.js?v=157";
+import { bauplanSystem } from "./bauplaene.js?v=157";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=157";
+import { teileSystem } from "./teile.js?v=157";
+import * as grafik from "./grafik.js?v=157";
+import { haushaltSystem } from "./haushalt.js?v=157";
+import { bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, ziele, zielZeigen } from "./neu.js?v=157";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=157";
+import { farmSystem } from "./farm.js?v=157";
+import * as Rig from "./rigs.js?v=157";
+import * as Handel from "./handel.js?v=157";
+import { reittierSystem } from "./reittiere.js?v=157";
+import { permaSystem } from "./perma.js?v=157";
+import { G } from "./gemini.js?v=157";
+import { drohneMalen } from "./drohne-bild.js?v=157";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=157";
 
 const $ = (id) => document.getElementById(id);
 
@@ -910,6 +910,22 @@ function seiteSchliessen() {
   leisteZeichnen();
 }
 
+// Hinweise („… bezahlbar ›“) landen direkt beim ausbaubaren Teil: Seite öffnen, das erste davon auswählen, Ausbauen ins Bild.
+function zumAusbau(gruppeId, fensterId) {
+  seiteOeffnen(gruppeId, fensterId);
+  const seite = $(fensterId)?.querySelector(".karte")?.firstElementChild?.shadowRoot;
+  if (!seite) return;
+  const mech = fensterId === "mech-fenster";
+  let teil = seite.querySelector(mech ? ".pl.up" : ".kt.up");
+  // Der Mech-Hinweis zählt die Drohne mit: ist nur sie bezahlbar, geht es in ihren Reiter.
+  const drohne = mech && !teil && seite.querySelector(".dr.up");
+  if (mech) seite.querySelectorAll(".tab")[drohne ? 2 : 0]?.click();
+  if (drohne) teil = drohne;
+  if (!teil) return;
+  if (!drohne) teil.click();
+  teil.scrollIntoView({ block: "nearest" });
+  seite.querySelector(drohne ? "#dbauen" : mech ? "#bauen" : "#forschen")?.scrollIntoView({ block: "nearest" });
+}
 function seiteOeffnen(gruppeId, fensterId) {
   const g = GRUPPEN.find((x) => x.id === gruppeId);
   const offene = g ? reiterVon(g) : [];
@@ -989,7 +1005,7 @@ function abzeichenZeichnen() {
     geld: (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
   };
-  zielZeigen($("arena"), ziele(n.held, n.fortschritt), seiteOeffnen);
+  zielZeigen($("arena"), ziele(n.held, n.fortschritt), zumAusbau);
   for (const b of $("leiste").children) {
     const t = n[b.dataset.id] > 99 ? "99+" : String(n[b.dataset.id] || "");
     if (b.dataset.n !== t) b.dataset.n = t;
@@ -1662,7 +1678,7 @@ function kampfEreignis(name, gegner) {
     return;
   }
   if (name === "bossNiederlage") {
-    if (neuAn("boss")) bossZeigen(gegner, ziele(bauteile.baubar(), frei("tech") ? forschung.moeglich() : 0), seiteOeffnen);
+    if (neuAn("boss")) bossZeigen(gegner, ziele(bauteile.baubar(), frei("tech") ? forschung.moeglich() : 0), zumAusbau);
     kurzMeldung((gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.");
   } else if (name === "bossSieg") {
     statZaehlen("bosse", 1);
@@ -2858,6 +2874,7 @@ function permaZeichnen(box) {
     const st = perma.stufe(permaReiter, i);
     const offen = perma.offen(permaReiter);
     const knopf = bildKachel({ farbe: st >= perma.max() ? "#4fc46a" : "#b8862e", bild: grafik.symbolBild(offen ? PERMA_BILD[k.wirkung] || "krone" : "schloss"), marke: k.name, lv: st + "/" + perma.max(), titel: k.name, klick: () => permaInfo(permaReiter, i) });
+    if (offen && st < perma.max() && perma.punkte() >= perma.preis(permaReiter)) knopf.dataset.upgrade = "perma"; // Gold-Leuchten wie bei ausbaubaren Kacheln (CSS)
     gitter.append(knopf);
   });
   box.append(reiter, gitter);

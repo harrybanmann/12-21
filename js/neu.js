@@ -71,7 +71,9 @@ export function zielZeigen(ort, liste, oeffnen) {
   zeile = document.createElement("div");
   zeile.classList.add("neu-zeile");
   zeile.innerHTML = schild;
-  zeile.append(knopf(z, oeffnen));
+  const k = knopf(z, oeffnen);
+  zeile.append(k);
+  zeile.onclick = (e) => e.target !== k && k.click(); // auch das NEW-Schild führt hin
   ort.append(zeile);
 }
 

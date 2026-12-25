@@ -2,7 +2,7 @@
 // Je Level kommen 3 bis 6 Gegner; Level 5, 15, 25 … bringen 1, 2, 3 … Elite-Gegner, jedes 10. Level bringt fünf (Q42).
 // Tod: zurück zum letzten 10er-Level (Q44). Boss: 30 Sekunden Zeit und Wut-Leiste, sonst zurück auf Level 99 (Q43, Q55).
 
-import { zielFolge } from "./zieldrohne.js?v=167";
+import { zielFolge } from "./zieldrohne.js?v=168";
 
 export function kampfSystem(api) {
   let gegner = []; // aktuelle Welle
@@ -26,6 +26,7 @@ export function kampfSystem(api) {
   const staerker = () => (api.gegnerFaktor ? api.gegnerFaktor() : 1); // Zeitreise
   let heldX = 0;
   let heldLaeuft = false;
+  let anfahrt = false; // nach besiegter Welle fährt der Mech, bis die nächsten Gegner in Reichweite sind (Harry 26.12.)
   let effekte = []; // nur für die Anzeige: Schüsse und Schläge seit dem letzten Zeichnen
 
   const k = () => api.seite().kampf;
@@ -160,6 +161,7 @@ export function kampfSystem(api) {
   }
 
   function welleStellen(heilen) {
+    anfahrt = false;
     if (dg || kosmos) (ereignis = null), (meteorIn = 0);
     if (dg) return kammerStellen();
     if (kosmos) {
@@ -227,6 +229,11 @@ export function kampfSystem(api) {
       // Harry 29.11.2026: In Zeitalter n kommen Gegner aus den Zeitaltern 1 bis n (nur das Bild, die Stärke ist die von n).
       g.bild = 1 + Math.floor(Math.random() * zeitalterNr);
       gegner.push(g);
+    }
+    // die neue Welle startet weiter draußen: so lange dauert die Fahrt (nie beim Start mitten im Turm oder Dungeon)
+    if (l.fahrtSekunden) {
+      anfahrt = true;
+      for (const g of gegner) (g.x += l.tempo * l.fahrtSekunden), g.graebt > 0 && (g.graebt += l.fahrtSekunden);
     }
     spielerUhr = 0;
     heldX = 0; // jede Welle beginnt am Startplatz: Held und Gegner laufen neu aufeinander zu
@@ -492,7 +499,6 @@ export function kampfSystem(api) {
     const altX = heldX;
     if (heldX < zielX) heldX = Math.min(zielX, heldX + l.heldTempo * dt);
     else if (heldX > zielX && !sichtbar) heldX = Math.max(zielX, heldX - l.heldZurueck * dt);
-    heldLaeuft = Math.abs(heldX - altX) > 1e-6;
     // Gegner: Nahkämpfer laufen bis vor den Helden, Fernkämpfer bleiben auf Abstand stehen.
     // Nahkämpfer rücken auf: Fällt der vordere, nimmt der nächste seinen Platz ein (sonst käme der Held nie an ihn heran).
     const naheReihe = lebende().filter((g) => g.art !== "fern").sort((a, b) => a.x - b.x);
@@ -510,6 +516,8 @@ export function kampfSystem(api) {
       g.laeuft = (fern || !g.steht) && g.x > halt + 1e-6;
       if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt * (1 - ((w.muni || {}).frost || 0)));
     }
+    if (anfahrt && lebende().some((g) => g.x <= (l.mechReichweite ?? 1.02))) anfahrt = false;
+    heldLaeuft = (anfahrt && !bossKampf) || Math.abs(heldX - altX) > 1e-6;
     if (bossKampf && gegner[0] && gegner[0].leben > 0) {
       const g = gegner[0], r = api.bossRegeln();
       if (kampfZeit >= r.sekunden) {

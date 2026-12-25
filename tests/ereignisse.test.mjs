@@ -28,7 +28,7 @@ assert.ok(graeber.leben <= 0 && schild.leben <= 0);
 
 const m = kampf(21, 0); // Meteorregen trifft auch ohne eigenen Schaden
 const vorher = m.zustand().gegner;
-for (let i = 0; i < 40; i++) m.schritt(0.1);
+for (let i = 0; i < 70; i++) m.schritt(0.1); // der Meteor kommt erst nach der Anfahrt
 assert.ok(vorher.filter((g) => !g.art2).every((g) => Math.abs(g.leben / g.maxLeben - 0.7) < 1e-9));
 assert.equal(kampf(14, 1, true).zustand().ereignis, null); // „Hier bleiben“: kein Farmen mit +50 %
 console.log("ok");

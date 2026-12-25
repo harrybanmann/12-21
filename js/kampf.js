@@ -186,7 +186,7 @@ export function kampfSystem(api) {
     const eliteN = elite(s);
     // Nachtliste 15b: jedes 7. Level ein Ereignis, der Reihe nach (nie auf Anführer-Levels). Zahlen sind Bau-Annahmen.
     ereignis = !k().halten && s % 7 === 0 && s % 5 !== 0 ? { art: EREIGNISSE[(s / 7 - 1) % 3], nr: (ereignis ? ereignis.nr : 0) + 1 } : null;
-    meteorIn = ereignis && ereignis.art === "meteor" ? 2 : 0;
+    meteorIn = ereignis && ereignis.art === "meteor" ? 2 + (api.lauf().fahrtSekunden || 0) : 0;
     const n = anzahl(s) * (ereignis && ereignis.art === "horde" ? 2 : 1); // Horde: doppelt so viele, zusammen gleich stark
     angreiferMax = n;
     if (ereignis) api.hinweis("NEW · " + EREIGNIS_TEXT[ereignis.art]);
@@ -517,7 +517,8 @@ export function kampfSystem(api) {
       if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt * (1 - ((w.muni || {}).frost || 0)));
     }
     if (anfahrt && lebende().some((g) => g.x <= (l.mechReichweite ?? 1.02))) anfahrt = false;
-    heldLaeuft = (anfahrt && !bossKampf) || Math.abs(heldX - altX) > 1e-6;
+    // erst kurz stehen: sonst gehen zwei Fahrten ineinander über, wenn die Welle sofort fällt
+    heldLaeuft = (anfahrt && !bossKampf && seitWelle >= (l.standSekunden || 0)) || Math.abs(heldX - altX) > 1e-6;
     if (bossKampf && gegner[0] && gegner[0].leben > 0) {
       const g = gegner[0], r = api.bossRegeln();
       if (kampfZeit >= r.sekunden) {

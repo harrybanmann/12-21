@@ -191,8 +191,8 @@ export function farmSystem(api) {
         const w = d().trading.werte.find((x) => x.id === p.wert);
         if (p.richtung === "long" && w && w.art === "ruhig") einsatz += p.einsatz;
       }
-      // Höchstens ein Tageseinkommen zählt, wie bei der Bank. Sonst schlägt Sparen alle Preise.
-      const dividende = Math.min(einsatz, api.tagesEinkommen ? api.tagesEinkommen() : Infinity) * d().trading.dividendeProStunde * stundenTr;
+      // Höchstens ein Tageseinkommen zählt, wie bei der Bank, und höchstens 24 Std. am Stück (auch bei vorgestellter Uhr).
+      const dividende = Math.min(einsatz, api.tagesEinkommen ? api.tagesEinkommen() : Infinity) * d().trading.dividendeProStunde * Math.min(24, stundenTr);
       if (dividende > 0) api.gutschreiben(dividende);
       // Farm (höchstens 8 Std. + Tech nachholen)
       const maxStd = d().farm.offlineStunden + api.tech("offlineMining");

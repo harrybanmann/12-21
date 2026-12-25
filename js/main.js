@@ -2917,10 +2917,10 @@ function rigsZeichnen() {
     knopf("Signal " + r.signal + "/12", Rig.preis(r, "signal"), "signal"),
   );
   const heute = tagNummer(Date.now()), preis = Rig.splitterPreis(r);
-  const s = el("button", "reiter-knopf", r.splitterTag === heute ? "Perma-Splitter: morgen wieder" : "1 Perma-Punkt · ₿ " + btc(preis));
-  s.disabled = r.splitterTag === heute || preis > seite().btc.menge;
+  const s = el("button", "reiter-knopf", r.splitterTag >= heute ? "Perma-Splitter: morgen wieder" : "1 Perma-Punkt · ₿ " + btc(preis));
+  s.disabled = r.splitterTag >= heute || preis > seite().btc.menge;
   s.addEventListener("click", () => {
-    if (r.splitterTag === heute || preis > seite().btc.menge) return;
+    if (r.splitterTag >= heute || preis > seite().btc.menge) return;
     seite().btc.menge -= preis;
     r.splitter++;
     r.splitterTag = heute;

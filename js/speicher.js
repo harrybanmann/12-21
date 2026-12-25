@@ -1,17 +1,18 @@
-import { rigsPruefen } from "./rigs.js?v=162";
-import { handelPruefen } from "./handel.js?v=162";
-import { neueForschung, forschungPruefen } from "./forschung.js?v=162";
-import { reiseExp, permaBaum } from "./perma.js?v=162";
-import { loginPruefen } from "./login.js?v=162";
-import { erfolgePruefen } from "./erfolge.js?v=162";
-import { farbePruefen } from "./farben.js?v=162";
-import { raketenPruefen } from "./faehigkeiten.js?v=162";
-import { statistikPruefen } from "./statistik.js?v=162";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=162";
-import { taeglichPruefen } from "./taeglich.js?v=162";
-import { drohnePruefen } from "./drohne.js?v=162";
-import { bunkerPruefen } from "./bunker.js?v=162";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=162";
+import { rigsPruefen } from "./rigs.js?v=163";
+import { handelPruefen } from "./handel.js?v=163";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=163";
+import { reiseExp, permaBaum } from "./perma.js?v=163";
+import { loginPruefen } from "./login.js?v=163";
+import { erfolgePruefen } from "./erfolge.js?v=163";
+import { farbePruefen } from "./farben.js?v=163";
+import { raketenPruefen } from "./faehigkeiten.js?v=163";
+import { statistikPruefen } from "./statistik.js?v=163";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=163";
+import { taeglichPruefen } from "./taeglich.js?v=163";
+import { drohnePruefen } from "./drohne.js?v=163";
+import { zielPruefen } from "./zieldrohne.js?v=163";
+import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=163";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=163";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -69,6 +70,8 @@ export function neuerStand(startZeitalter) {
       mech: neuerMech(),
       drohne: drohnePruefen(),
       bunker: bunkerPruefen(),
+      wehr: wehrPruefen(),
+      zieldrohne: zielPruefen(),
       bauplaene: neueBauplaene(),
       perma: { punkte: 0, stufen: {}, baum: permaBaum(), neustarts: 0, exp: 0, durchlaeufe: 0 },
       rigs: rigsPruefen(),
@@ -228,6 +231,8 @@ export function pruefen(stand) {
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
   stand.gemeinsam.drohne = drohnePruefen(stand.gemeinsam.drohne);
   stand.gemeinsam.bunker = bunkerPruefen(stand.gemeinsam.bunker);
+  stand.gemeinsam.wehr = wehrPruefen(stand.gemeinsam.wehr);
+  stand.gemeinsam.zieldrohne = zielPruefen(stand.gemeinsam.zieldrohne);
   stand.gemeinsam.login = loginPruefen(stand.gemeinsam.login);
   stand.gemeinsam.taeglich = taeglichPruefen(stand.gemeinsam.taeglich);
   stand.gemeinsam.einstellungen = stand.gemeinsam.einstellungen || {}; // ohne sie blieb das Spiel leer
@@ -243,6 +248,8 @@ export function pruefen(stand) {
   stand.gemeinsam.figur = {
     name: typeof fig.name === "string" ? fig.name : "",
     farbe: farbePruefen(fig.farbe),
+    skin: Number.isInteger(fig.skin) && fig.skin >= 1 && fig.skin <= 12 ? fig.skin : 0, // nur Aussehen, 0 = eigene Evo
+    muniBild: Number.isInteger(fig.muniBild) && fig.muniBild >= 1 && fig.muniBild <= 12 ? fig.muniBild : 0, // nur Aussehen, 0 = wie Mech-Evo
     // Harry 29.11.2026: Gesicht wählbar, Start mit dem ersten Gesicht (-1 = kein Gesicht)
     gesicht: Number.isInteger(fig.gesicht) && fig.gesicht >= -1 && fig.gesicht <= 5 ? fig.gesicht : 0,
     aussehen: {

@@ -56,7 +56,7 @@
   },
   "tech": {
     "_hinweis": "FRAGE-159/164, Zahlen vom Balancing-Chat: Geld je Stufe nach Zeitalter 1 bis 12, für alle Knoten eines Baums gleich.",
-    "kosten": [3e3, 7e4, 2e6, 5e7, 1.5e9, 4e10, 1e12, 3e13, 8e14, 5e16, 2.5e19, 3e21]
+    "kosten": [3e3, 7e4, 2e6, 5e7, 1.5e9, 4e10, 1e12, 3e13, 8e14, 5e16, 2.5e19, 3e21], "start": [3000, 700000, 2e7, 5e8, 1.5e10, 4e11, 1e13, 3e14, 8e15, 3e16, 1e17, 3e17]
   },
   "bauplaene": {
     "_hinweis": "TASK-202, Zahlen vom Balancing-Chat (Fassung 3). mechStart = Startpaket, mechLevel = Level mit sicherem Mech-Bauplan je Zeitalter, mechBoss = dazu vom Boss (zusammen 12 je Zeitalter). skillLevel = Level mit sicherem Fähigkeits-Bauplan je Zeitalter. Jeder Boss gibt je Durchlauf 1 Fähigkeit und 1 Tech. jeStunde = Zufalls-Funde je Stunde Spielzeit, halb Fähigkeiten, halb Tech.",

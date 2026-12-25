@@ -1,0 +1,25 @@
+// Raketen-Lager: bei Werkstatt 0 so viele Schüsse wie früher, bei 12 rund 1,56× so viele; Stufe wird gespeichert.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { faehigkeitenSystem, raketenPruefen } from "../js/faehigkeiten.js";
+const daten = JSON.parse(readFileSync(new URL("../data/faehigkeiten.json", import.meta.url)));
+const selten = JSON.parse(readFileSync(new URL("../data/waffen.json", import.meta.url))).seltenheiten;
+const system = (seite) => faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => 1, angriffPlaetze: () => 0, bezahlen: () => true, grundSchaden: () => 1, werkstattKosten: (n) => n, hoechstes: () => 12 });
+const lauf = (werkstatt) => {
+  const seite = { faehigkeiten: { punkte: 0, sammlung: [], ausgeruestet: [] } }, f = system(seite);
+  f.raketen().stufe[0] = 0;
+  f.raketen().an = [0];
+  for (let i = 0; i < werkstatt; i++) assert.ok(f.werkstattKaufen());
+  let n = 0;
+  const kampf = { ziele: () => [{ leben: 1 }], treffen: () => n++, heilen() {}, zeigen() {} };
+  for (let t = 0; t < 3600; t += 0.5) f.schritt(0.5, kampf);
+  return { n, f, seite };
+};
+const a = lauf(0), b = lauf(12), t = daten.aktiv[0].abklingen;
+assert.ok(Math.abs(a.n - 3600 / t) <= 1, "Werkstatt 0: " + a.n);
+assert.ok(Math.abs(b.n - 3600 / (t * 0.64)) <= 6, "Werkstatt 12: " + b.n);
+assert.equal(b.f.werkstatt().plaetze, 5);
+assert.equal(raketenPruefen(JSON.parse(JSON.stringify(b.seite.faehigkeiten.raketen || b.f.raketen()))).werkstatt, 12);
+b.f.lagerFuellen();
+assert.equal(b.f.rest(0).vorrat, 5);
+console.log("ok");

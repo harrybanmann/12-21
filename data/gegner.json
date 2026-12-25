@@ -31,8 +31,8 @@
       },
       "elite": {
         "name": {
-          "gut": "Keulen-Dieb",
-          "boese": "Keulen-Wächter"
+          "gut": "Panzer-Dieb",
+          "boese": "Schock-Wächter"
         },
         "leben": 40,
         "schaden": 4,
@@ -156,7 +156,7 @@
       "elite": {
         "name": {
           "gut": "Bronze-Räuber",
-          "boese": "Speer-Hauptmann"
+          "boese": "Laser-Hauptmann"
         },
         "leben": 2222,
         "schaden": 133,
@@ -383,7 +383,7 @@
           "wert": 0,
           "alle": 10,
           "dauer": 1,
-          "text": "Pfeilhagel: du bist 1 Sekunde betäubt!"
+          "text": "Raketenhagel: du bist 1 Sekunde betäubt!"
         }
       ]
     }

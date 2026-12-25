@@ -19,7 +19,8 @@ function kampf(stufe, schaden, leben = 1e30) {
 for (let s = 1; s <= 99; s++) {
   const g = kampf(s, 0).k.zustand().gegner, el = g.filter((x) => x.typ === "elite").length;
   assert.equal(el, s % 10 === 0 ? 5 : s % 5 === 0 ? Math.ceil(s / 10) : 0, "Elite " + s);
-  assert.ok(g.length >= 3 && g.length <= (el > 6 ? 10 : 6), "Anzahl " + s + ": " + g.length);
+  const horde = s % 7 === 0 && s % 5 !== 0 && (s / 7 - 1) % 3 === 0 ? 2 : 1; // Nachtliste 15b
+  assert.ok(g.length >= 3 && g.length <= (el > 6 ? 10 : 6 * horde), "Anzahl " + s + ": " + g.length);
 }
 // Tod: zurück zum letzten 10er-Level.
 for (const [von, nach] of [[47, 40], [40, 30], [10, 1], [9, 1]]) {

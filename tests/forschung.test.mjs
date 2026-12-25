@@ -20,7 +20,7 @@ fo.schritt(1); // Zeitalter 3 bleibt nach der Zeitreise erreicht
 assert.equal(alt.gemeinsam.forschung.za, 3);
 
 // Geld levelt, nie über 12, kein Knoten ohne Nachbar
-geld = 8.5;
+geld = 255.5; // 8 Stufen: 1+2+…+128
 assert.equal(fo.forschen(0, 1, 1), 0);
 assert.equal(fo.forschen(0, 0, Infinity), 8);
 assert.equal(geld, 0.5);
@@ -37,12 +37,11 @@ assert.equal(fo.forschen(1, 0, 1), 0);
 assert.ok(Math.abs(fo.wert("schaden") - 0.34) < 1e-9);
 for (let n = 0; n < 12; n++) KNOTEN.forEach((_, k) => fo.forschen(0, k, 12));
 assert.deepEqual([fo.baum(), fo.summe(0), fo.offen(1), fo.offen(2)], [1, 144, true, false]);
-// Zeitalter 1: verdeckte Knoten zählen weder beim Stand noch beim Höchstwert
+// Seit Nachtliste 3 sind schon in Zeitalter 1 alle 12 Felder da
 const frueh = forschungSystem({ stand: () => alt.gemeinsam.forschung, hatPlan: () => true, hoechstes: () => 1, ...kasse });
-assert.ok(frueh.summeMax() < 144);
-assert.equal(frueh.summe(0), frueh.summeMax());
-geld = 25;
-assert.equal(fo.forschen(1, 0, 12), 2); // 10 je Stufe
+assert.equal(frueh.summeMax(), 132); // FRAGE-181: ohne Zeitreise-Feld
+geld = 35;
+assert.equal(fo.forschen(1, 0, 12), 2); // 10, dann 20
 assert.equal(geld, 5);
 
 const geladen = JSON.parse(JSON.stringify(alt));

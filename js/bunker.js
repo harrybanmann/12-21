@@ -1,5 +1,10 @@
 // Bunker (TASK-210 Paket C): 12 Module mit je 12 Stufen. Zahlen aus der Balancing-Notiz Abschnitt 4 (Vorschlag, außer Q57–59).
 // Stufe n gibt es ab Zeitalter n, Preis 6 × Tech-Preis. Bleibt bei Zeitreisen.
+import { oberwelt } from "./oberwelt.js?v=163";
+
+// Oberwelt: Geschütz und Mauer, je 12 Stufen (Zahlen Vorschlag Bau-Chat, Balancing offen).
+export const WEHR = [["Geschütz", (n) => "Überfall-Abwehr +" + n + " %"], ["Mauer", (n) => "Überfall nimmt " + 4 * n + " % weniger"]];
+export const wehrPruefen = (roh) => WEHR.map((_, i) => Math.min(12, Math.max(0, Math.floor(Number(Array.isArray(roh) && roh[i])) || 0)));
 const p = (x) => String(+x.toFixed(2)).replace(".", ",");
 export const MODULE = [
   ["01-hauptgebaeude", "Bunker-Quartier", (n) => "Schild " + p(8 + (n - 1) * 16 / 11) + " Std."],
@@ -34,6 +39,12 @@ export function bunkerSystem(api) {
     n,
     preis,
     darf,
+    wehrDarf: (i) => api.wehr()[i] < MAX && api.wehr()[i] < api.hoechstes(),
+    wehrKaufen(i) {
+      if (!this.wehrDarf(i) || !api.bezahlen(preis(api.wehr()[i]))) return false;
+      api.wehr()[i] += 1;
+      return true;
+    },
     kaufen(i) {
       if (!darf(i) || !api.bezahlen(preis(api.stand()[i]))) return false;
       api.stand()[i] += 1;
@@ -48,27 +59,60 @@ export function bunkerSystem(api) {
       if (!n(1)) return 0;
       const sicher = (8 + (n(1) - 1) * 16 / 11 + 1) * 3600;
       if (sekunden <= sicher) return 0;
-      if (n(4) && zufall() < 0.2 + 0.05 * n(4)) return einkommen * 600; // abgewehrt
-      return -menge * ((sekunden - sicher) / sekunden) * (0.12 - 0.005 * n(3));
+      const [geschuetz, mauer] = api.wehr ? api.wehr() : [0, 0];
+      const abwehr = (n(4) ? 0.2 + 0.05 * n(4) : 0) + 0.01 * geschuetz;
+      if (abwehr && zufall() < abwehr) return einkommen * 600; // abgewehrt
+      return -menge * ((sekunden - sicher) / sekunden) * (0.12 - 0.005 * n(3)) * (1 - 0.04 * mauer);
     },
   };
 }
 
 export function bunkerSeite(wurzel, bunker, api) {
   const karte = wurzel.querySelector(".karte");
-  karte.innerHTML = '<h2>Bunker</h2><p class="hinweis bunker-funk"></p><div class="bunker-raster">' + REIHE.map((i) => '<button type="button" class="bunker-modul" data-i="' + i + '"><img src="bilder/bunker/' + MODULE[i][0] + '.webp" alt=""><b>' + MODULE[i][1] + "</b><span></span><i></i><em></em></button>").join("") + "</div>";
-  const knoepfe = [...karte.querySelectorAll(".bunker-modul")];
-  const zeichnen = () => {
-    karte.querySelector(".bunker-funk").textContent = "📻 " + funkspruch(api.stand()[0]);
-    knoepfe.forEach((b) => {
-      const i = +b.dataset.i, s = api.stand()[i];
-      b.querySelector("span").textContent = "Stufe " + s + "/" + MAX;
-      b.querySelector("i").textContent = MODULE[i][2](Math.max(1, s));
-      b.querySelector("em").textContent = s >= MAX ? "Fertig" : bunker.darf(i) ? api.zahl(bunker.preis(s)) : "Ab Zeitalter " + Math.max(s + 1, i === 5 ? 4 : 1);
-      b.classList.toggle("leer", !s);
-      b.classList.toggle("bereit", bunker.darf(i) && api.guthaben() >= bunker.preis(s));
-    });
+  const neu = '<b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> ';
+  karte.innerHTML = '<h2>Bunker</h2><style>.wehr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.ow{width:100%;border-radius:9px;display:block}.raum{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:center/cover}.raum img{position:absolute;bottom:6%;height:22%;animation:lauf 9s linear infinite alternate}.raum img:nth-child(2){animation-duration:13s;animation-delay:-5s;bottom:3%}.raum img:nth-child(3){animation-duration:11s;animation-delay:-8s;bottom:10%;height:17%}@keyframes lauf{from{left:2%;transform:scaleX(1)}49%{transform:scaleX(1)}50%{left:76%;transform:scaleX(-1)}to{left:2%;transform:scaleX(-1)}}@media (prefers-reduced-motion:reduce){.raum img{animation:none}}</style>' +
+    '<p class="hinweis">' + neu + 'Verteidigung</p><canvas class="ow" width="640" height="360" role="img" aria-label="Angriff auf den Bunker"></canvas><div class="wehr">' + WEHR.map((w, i) => '<button type="button" class="bunker-modul" data-w="' + i + '"><b>' + w[0] + "</b><span></span><i></i><em></em></button>").join("") + "</div>" +
+    '<p class="hinweis bunker-funk" style="font-family:monospace;border:3px ridge #3b4a66;border-radius:8px"></p><div class="ansicht" hidden></div><div class="bunker-raster">' + REIHE.map((i) => '<button type="button" class="bunker-modul" data-i="' + i + '"><img src="bilder/bunker/' + MODULE[i][0] + '.webp" alt=""><b>' + MODULE[i][1] + "</b><span></span><i></i><em></em></button>").join("") + "</div>";
+  const knoepfe = [...karte.querySelectorAll(".bunker-modul[data-i]")], wehr = [...karte.querySelectorAll(".bunker-modul[data-w]")];
+  const ansicht = karte.querySelector(".ansicht"), raster = karte.querySelector(".bunker-raster");
+  const starten = oberwelt(karte.querySelector(".ow"), () => ({ za: api.za(), evo: api.evo(), geschuetz: api.wehr()[0], mauer: api.wehr()[1] }));
+  let offen = -1;
+  const text = (b, i) => {
+    const s = api.stand()[i];
+    b.querySelector("span").textContent = "Stufe " + s + "/" + MAX;
+    b.querySelector("i").textContent = MODULE[i][2](Math.max(1, s));
+    b.querySelector("em").textContent = s >= MAX ? "Fertig" : bunker.darf(i) ? api.zahl(bunker.preis(s)) : "Ab Zeitalter " + Math.max(s + 1, i === 5 ? 4 : 1);
+    b.classList.toggle("leer", !s);
+    b.classList.toggle("bereit", bunker.darf(i) && api.guthaben() >= bunker.preis(s));
   };
-  knoepfe.forEach((b) => b.addEventListener("click", () => bunker.kaufen(+b.dataset.i) && (api.gekauft(), zeichnen())));
+  const zeichnen = () => {
+    // Vor Zeitalter 12 gibt es noch keine Satoshis.
+    const funk = funkspruch(api.stand()[0]);
+    karte.querySelector(".bunker-funk").textContent = "🖥 " + (api.za() < 12 ? funk.replace("dank deinen Satoshis", "dank dir") : funk);
+    knoepfe.forEach((b) => text(b, +b.dataset.i));
+    wehr.forEach((b) => {
+      const i = +b.dataset.w, s = api.wehr()[i];
+      b.querySelector("span").textContent = "Stufe " + s + "/" + MAX;
+      b.querySelector("i").textContent = WEHR[i][1](Math.max(1, s));
+      b.querySelector("em").textContent = s >= MAX ? "Fertig" : bunker.wehrDarf(i) ? api.zahl(bunker.preis(s)) : "Ab Zeitalter " + (s + 1);
+      b.classList.toggle("bereit", bunker.wehrDarf(i) && api.guthaben() >= bunker.preis(s));
+    });
+    raster.hidden = offen >= 0;
+    raster.style.display = offen >= 0 ? "none" : "";
+    ansicht.hidden = offen < 0;
+    if (offen >= 0) text(ansicht.querySelector(".bunker-modul"), offen);
+    starten();
+  };
+  // Antippen öffnet den Raum; dort laufen Roboter und dort wird ausgebaut.
+  const raum = (i) => {
+    offen = i;
+    const nr = MODULE[i][0].slice(0, 2);
+    ansicht.innerHTML = '<div class="raum" style="background-image:url(bilder/bunker/raum-' + nr + '.webp)">' + [0, 1, 2].map((k) => '<img alt="" src="bilder/bunker/roboter-0' + (((i + k * 3) % 8) + 1) + '.webp">').join("") + '</div><div class="wehr"><button type="button" class="bunker-modul" data-i="' + i + '"><b>' + MODULE[i][1] + ' ausbauen</b><span></span><i></i><em></em></button><button type="button" class="bunker-modul zurueck"><b>← Alle Räume</b></button></div>';
+    ansicht.querySelector(".bunker-modul").addEventListener("click", () => bunker.kaufen(i) && (api.gekauft(), zeichnen()));
+    ansicht.querySelector(".zurueck").addEventListener("click", () => ((offen = -1), zeichnen()));
+    zeichnen();
+  };
+  knoepfe.forEach((b) => b.addEventListener("click", () => raum(+b.dataset.i)));
+  wehr.forEach((b) => b.addEventListener("click", () => bunker.wehrKaufen(+b.dataset.w) && (api.gekauft(), zeichnen())));
   return zeichnen;
 }

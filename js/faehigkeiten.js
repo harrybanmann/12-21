@@ -11,7 +11,7 @@ export function raketenPruefen(r) {
   if (!r || !Array.isArray(r.stufe)) return null;
   const stufe = Array.from({ length: ANZAHL }, (_, i) => (Number(r.stufe[i]) >= 0 ? Math.min(LETZTE, ganz(r.stufe[i], 0)) : -1));
   stufe[0] = Math.max(0, stufe[0]);
-  return { stufe, an: [...new Set(Array.isArray(r.an) ? r.an : [])].filter((i) => stufe[i] >= 0), plaetze: ganz(r.plaetze, 0), frei: ganz("frei" in r ? r.frei : r.plaetze, 1), bonus: Math.max(1, Number(r.bonus) || 1) };
+  return { stufe, an: [...new Set(Array.isArray(r.an) ? r.an : [])].filter((i) => stufe[i] >= 0), plaetze: ganz(r.plaetze, 0), frei: ganz("frei" in r ? r.frei : r.plaetze, 1), bonus: Math.max(1, Number(r.bonus) || 1), werkstatt: Math.min(12, ganz(r.werkstatt, 0)) };
 }
 
 export function faehigkeitenSystem(api) {
@@ -56,7 +56,7 @@ export function faehigkeitenSystem(api) {
       stufe[l[0]] += 1;
       an = beste(stufe, frei);
     }
-    return { stufe, an: an.concat(an.map((i) => i + 12).filter((i) => stufe[i] >= 0)), plaetze: frei, frei, bonus: 1 };
+    return { stufe, an: an.concat(an.map((i) => i + 12).filter((i) => stufe[i] >= 0)), plaetze: frei, frei, bonus: 1, werkstatt: 0 };
   }
   const r = () => f().raketen || (f().raketen = umrechnen(f()));
   const aktive = () => r().an.filter((i) => i < 12).slice(0, plaetze());
@@ -76,27 +76,52 @@ export function faehigkeitenSystem(api) {
   }
 
   // Laufender Kampf-Zustand (nicht gespeichert).
-  let uhren = {}, bis = {}, staerke = {}, brennt = [], zeit = 0;
+  // Raketen-Lager (Nachtliste 13, Zahlen Balancing 25.12.): jede Art wird laufend gebaut und feuert aus dem Lager.
+  // shortcut: der Vorrat wird nicht gespeichert, beim Start ist das Lager voll (höchstens 210 Sekunden Bauzeit).
+  let vorrat = {}, bau = {}, letzte = {}, bis = {}, staerke = {}, brennt = [], zeit = 0;
+  const PAUSE = 2; // je Art höchstens alle 2 Sekunden
+  const werk = () => r().werkstatt || 0;
+  const plaetzeLager = () => 1 + Math.floor(werk() / 3);
+  // Fusion (Nachtliste 10): sind beide Raketen eines Paares angelegt, baut die Werkstatt statt der zwei die neue. Index = erste des Paares.
+  const fusion = (i) => (d().fusion || []).find((f) => f.paar.includes(i) && f.paar.every((k) => aktive().includes(k))) || null;
+  const feuernd = () => aktive().filter((i) => (fusion(i)?.paar[0] ?? i) === i);
+  const bauzeit = (i) => (fusion(i) || d().aktiv[i]).abklingen * (1 - 0.03 * werk());
+  const lager = (i) => Math.min(plaetzeLager(), vorrat[i] ?? plaetzeLager());
   const gewollt = new Set(); // von Hand ausgelöst
   const takt = (i) => (api.takt ? api.takt(d().aktiv[i].wert ? "schaden" : "") : 1);
   const an = (art) => zeit < (bis[art] || 0);
   const mark = () => (an("mark") ? 1 + staerke.mark : 1);
 
   function starten(i, kampf, ziele) {
-    const a = d().aktiv[i], s = r().stufe[i], z = ziele[0], dauer = api.dauer ? api.dauer() : 1;
-    if (a.wert) {
-      const m = api.grundSchaden() * salve(i) * mark() * (a.gross && (z.boss || z.zwischen || z.typ === "elite") ? 1 + a.gross : 1);
-      if (a.brennt) {
-        brennt.push({ g: z, rest: a.brennt, jeSekunde: m / a.brennt });
-        kampf.treffen(0, a.id, z);
-      } else kampf.treffen(m, a.id, z);
-      if (a.flaeche) for (const g of ziele.slice(1, 1 + (a.hoechstens || Infinity))) kampf.treffen(m * a.flaeche, a.id, g, "mitSchlag");
+    const f = fusion(i), teile = f ? f.paar : [i], a = f ? { ...f, id: d().aktiv[i].id } : d().aktiv[i];
+    const mittel = (wert) => teile.reduce((x, k) => x + wert(k), 0) / teile.length;
+    const s = Math.round(mittel((k) => r().stufe[k])), dauer = api.dauer ? api.dauer() : 1;
+    const liste = a.schwach ? [...ziele].sort((x, y) => x.leben - y.leben) : ziele, z = liste[0];
+    const schlag = (m, ziel, wie) => {
+      if (!a.brennt) return kampf.treffen(m, a.id, ziel, wie);
+      brennt.push({ g: ziel, rest: a.brennt, jeSekunde: m / a.brennt });
+      kampf.treffen(0, a.id, ziel, wie);
+    };
+    for (let n = f ? 2 : 1; n > 0; n--) {
+      if (a.wert) {
+        const staerkeSalve = f ? f.wert * d().wachstum ** s * (1 + mittel(passivAn)) : salve(i);
+        const m = api.grundSchaden() * staerkeSalve * mark() * (a.gross && (z.boss || z.zwischen || z.typ === "elite") ? 1 + a.gross : 1);
+        schlag(m, z);
+        if (a.flaeche) for (const g of liste.slice(1, 1 + (a.hoechstens || Infinity))) schlag(m * a.flaeche, g, "mitSchlag");
+        for (const g of liste.slice(1, 1 + (a.spruenge || 0))) schlag(m / 2, g, "mitSchlag");
+      }
+      for (const k of teile) {
+        const art = d().aktiv[k].art, x = d().aktiv[k];
+        if (art === "heil") kampf.heilen(nebenwert(x, s) * (1 + passivAn(k)), "heilung", x.id);
+        else if (art) {
+          staerke[art] = nebenwert(x, s);
+          // EMP-Kälte: erst lahm, danach langsamer
+          bis[art] = zeit + (art === "stoer" ? staerke.stoer * (z.boss ? 0.5 : 1) : x.dauer * dauer);
+          if (art === "frost" && f) bis.frost += nebenwert(d().aktiv[f.paar[1]], s) * (z.boss ? 0.5 : 1);
+          if (art === "mark") kampf.zeigen("staerke", x.id);
+        }
+      }
     }
-    if (a.art === "heil") return kampf.heilen(nebenwert(a, s) * (1 + passivAn(i)), "heilung", a.id);
-    if (!a.art) return;
-    staerke[a.art] = nebenwert(a, s);
-    bis[a.art] = zeit + (a.art === "stoer" ? staerke.stoer * (z.boss ? 0.5 : 1) : a.dauer * dauer);
-    if (a.art === "mark") kampf.zeigen("staerke", a.id);
   }
 
   return {
@@ -123,16 +148,22 @@ export function faehigkeitenSystem(api) {
     schrittPlaetze: () => void (r().plaetze !== plaetze() && fuellen()),
     werte(i) {
       const s = r().stufe[i], a = d().aktiv[i % 12], q = Math.max(0, Math.floor(s / 12)), prozent = (x) => Math.round(x * 100) + " %";
-      const neben = { frost: () => prozent(nebenwert(a, s)) + " langsamer", nebel: () => prozent(nebenwert(a, s)) + " schwächer", stoer: () => nebenwert(a, s).toFixed(1).replace(".", ",") + " Sek.", heil: () => prozent(nebenwert(a, s) * (1 + passivAn(i))) + " Leben", mark: () => prozent(nebenwert(a, s)) + " mehr Schaden" };
+      const neben = { frost: (s) => prozent(nebenwert(a, s)) + " langsamer", nebel: (s) => prozent(nebenwert(a, s)) + " schwächer", stoer: (s) => nebenwert(a, s).toFixed(1).replace(".", ",") + " Sek.", heil: (s) => prozent(nebenwert(a, s) * (1 + passivAn(i))) + " Leben", mark: (s) => prozent(nebenwert(a, s)) + " mehr Schaden" };
+      const wirkungBei = (s) => (i >= 12 ? "+" + prozent(passivWert(s)) : [a.wert && "Schaden ×" + (a.wert * d().wachstum ** s * (1 + passivAn(i))).toFixed(2).replace(".", ","), a.art && neben[a.art](s)].filter(Boolean).join(", "));
       return {
         nr: i,
+        sorte: i < 12 ? a.sorte || "" : "",
+        fusionNr: i < 12 && fusion(i) ? d().fusion.indexOf(fusion(i)) + 1 : 0, // eigenes Bild, solange fusioniert
+        // Fusions-Partner und was daraus wird
+        fusion: i < 12 ? (d().fusion || []).filter((f) => f.paar.includes(i)).map((f) => ({ name: f.name, text: f.text, mit: d().aktiv[f.paar.find((k) => k !== i)].name, aktiv: !!fusion(i) }))[0] : null,
         id: a.id,
         bild: a.bild,
         passiv: i >= 12,
         name: i < 12 ? a.name : d().passiv[i - 12],
         text: i < 12 ? a.text : a.name + (a.wert ? " macht mehr Schaden." : " repariert mehr.") + " Wirkt nur, wenn sie angelegt ist.",
-        wirkung: s < 0 ? "" : i >= 12 ? "+" + prozent(passivWert(s)) : [a.wert && "Schaden ×" + salve(i).toFixed(1).replace(".", ","), a.art && neben[a.art]()].filter(Boolean).join(", "),
-        abklingen: i < 12 ? a.abklingen : 0,
+        wirkung: s < 0 ? "" : wirkungBei(s),
+        naechste: s < 0 || s >= LETZTE ? "" : wirkungBei(s + 1),
+        abklingen: i < 12 ? Math.round(bauzeit(i) * 10) / 10 : 0,
         abZeitalter: a.abZeitalter || 1,
         gefunden: s >= 0,
         rang: q,
@@ -172,12 +203,12 @@ export function faehigkeitenSystem(api) {
     },
     // ---------- Kampf ----------
     kampfStart() {
-      uhren = {};
+      letzte = {}; // Lager und Bau-Fortschritt bleiben
       bis = {};
       brennt = [];
       zeit = 0;
     },
-    // Lässt die Zeit laufen und startet fällige Raketen. Eine geladene Rakete wartet, bis ein Gegner in Reichweite ist.
+    // Lässt die Zeit laufen, baut nach und feuert aus dem Lager, sobald ein Gegner in Reichweite ist.
     schritt(sekunden, kampf) {
       zeit += sekunden;
       for (const b of brennt) {
@@ -185,20 +216,40 @@ export function faehigkeitenSystem(api) {
         b.rest -= sekunden;
       }
       brennt = brennt.filter((b) => b.rest > 1e-9 && b.g.leben > 0);
-      for (const i of aktive()) {
-        uhren[i] = (uhren[i] || 0) + sekunden * takt(i);
-        if (uhren[i] < d().aktiv[i].abklingen) continue;
-        const ziele = kampf.ziele();
+      for (const i of feuernd()) {
+        let n = lager(i);
+        if (n < plaetzeLager()) {
+          bau[i] = (bau[i] || 0) + sekunden * takt(i);
+          while (n < plaetzeLager() && bau[i] >= bauzeit(i) - 1e-9) (bau[i] -= bauzeit(i)), n++;
+          if (n >= plaetzeLager()) bau[i] = 0;
+        }
+        vorrat[i] = n;
+        if (!n || zeit - (letzte[i] ?? -PAUSE) < PAUSE - 1e-9) continue;
+        const ziele = kampf.ziele(), arten = (fusion(i)?.paar || [i]).map((k) => d().aktiv[k].art).filter(Boolean);
         if (!ziele.length) continue;
+        const laeuft = arten.filter((x) => x !== "heil");
+        // Wirkung läuft noch oder nichts zu reparieren: Rakete aufheben
+        if (laeuft.length ? laeuft.some(an) : arten.length && kampf.voll?.()) continue;
         if (api.auto && !api.auto() && !gewollt.delete(i)) continue; // Auto aus: wartet auf den Tipp
-        uhren[i] = 0;
+        vorrat[i] = n - 1;
+        letzte[i] = zeit;
         starten(i, kampf, ziele);
       }
     },
-    // Kampf-Anzeige: Rest der Abklingzeit in Sekunden und als Anteil.
+    // Kampf-Anzeige: Vorrat; ist er leer, Rest der Bauzeit in Sekunden und als Anteil.
     rest(i) {
-      const a = d().aktiv[i], offen = Math.max(0, a.abklingen - (uhren[i] || 0));
-      return { sekunden: offen / takt(i), anteil: offen / a.abklingen };
+      const n = lager(i), offen = n ? 0 : Math.max(0, bauzeit(i) - (bau[i] || 0));
+      return { sekunden: offen / takt(i), anteil: offen / bauzeit(i), vorrat: n, lager: plaetzeLager() };
+    },
+    feuernd,
+    fusion,
+    lagerFuellen: () => void (vorrat = {}),
+    werkstatt: () => ({ stufe: werk(), max: Math.min(12, api.hoechstes?.() ?? 12), plaetze: plaetzeLager(), kosten: werk() < 12 ? api.werkstattKosten(werk() + 1) : 0 }),
+    werkstattKaufen() {
+      const s = werk();
+      if (s >= Math.min(12, api.hoechstes?.() ?? 12) || !api.bezahlen(api.werkstattKosten(s + 1))) return false;
+      r().werkstatt = s + 1;
+      return true;
     },
     ausloesen: (i) => void gewollt.add(i),
     flaeche: () => 0, // seit V139 trifft nur noch Raketen-Schaden mehrere Gegner

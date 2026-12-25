@@ -34,7 +34,7 @@ assert.equal(d.sieg("steinzeit"), null);
   if (p.preis(11) !== 144 || p.kaufen(1, 0) || stand.punkte !== 6) throw new Error("Perma-Preis falsch");
   const { bauteilSystem, neuerMech } = await import("../js/bauteile.js");
   const b = bauteilSystem({ stand: () => neuerMech(), rabatt: () => 0 });
-  if (Math.abs(b.kosten(1, 12) / b.basisKosten(1, 12) - 30) > 1e-9 || b.kosten(1, 11) !== b.basisKosten(1, 11)) throw new Error("Evo-12-Preis falsch");
+  if (Math.abs(b.kosten(1, 12) / b.basisKosten(1, 12, 1.5) - 30) > 1e-9 || b.kosten(1, 11) !== b.basisKosten(1, 11, 1.5)) throw new Error("Evo-12-Preis falsch");
   const { drohnenSystem } = await import("../js/drohne.js");
   const preis = (stufe) => drohnenSystem({ stand: () => ({ stufe }), daten: () => ({ preisMal: 1 }), kosten: () => 1, plaene: () => 12 }).preis(1);
   if (preis(119) !== 1 || preis(120) !== 20) throw new Error("Drohnen-Preis falsch");

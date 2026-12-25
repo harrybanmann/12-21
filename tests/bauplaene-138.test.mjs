@@ -23,16 +23,16 @@ assert.equal(mech(13, 1), 144);
 // Tech: nur der offene Baum in erreichten Zeitaltern, nie blockiert, am Ende alle, danach nur Geld
 za = 1;
 for (let i = 0; i < 300; i++) s.belohnung(1);
-assert.equal(s.tech(), 8);
+assert.equal(s.tech(), 11);
 assert.ok(b.tech.every((x) => x.startsWith("0-")));
 baum = 1; // Baum 1 fertig, aber Zeitalter 2 noch nicht erreicht
 s.belohnung(50);
-assert.equal(s.tech(), 8);
+assert.equal(s.tech(), 11);
 za = 12;
 for (let i = 0; i < 300; i++) s.belohnung(1);
-assert.equal(s.tech(), 20);
+assert.equal(s.tech(), 23);
 for (baum = 2; baum < 12; baum++) for (let i = 0; i < 300; i++) s.belohnung(1);
-assert.equal(s.tech(), TECH_PLAENE - 4); // die 4 damals verdeckten Knoten in Baum 1 brauchen keinen Plan
+assert.equal(s.tech(), TECH_PLAENE - 1); // Zeitreise-Feld in Baum 1 braucht keinen Plan
 geld = 0;
 assert.deepEqual(s.boss(2), { neu: [], skills: [], teile: [], geld: 20 });
 assert.equal(geld, 20); // je Boss 1 Tech und 1 Fähigkeit
@@ -71,7 +71,7 @@ assert.equal(t.baubar(), 0);
 assert.equal(t.plan(null, 12).length, 0);
 
 // Tech: Bauplan schaltet frei, Geld levelt
-let kasse = 50;
+let kasse = 10000; // 12 Stufen mit Verdopplung: 4095
 const f = neueForschung(), da = new Set(["0-0"]), fo = forschungSystem({ stand: () => f, hatPlan: (z, k) => da.has(z + "-" + k), kosten: () => 1, guthaben: () => kasse, bezahlen: (n) => kasse >= n && ((kasse -= n), true) });
 assert.equal(fo.forschen(0, 0, 12), 12);
 assert.equal(fo.forschen(0, 1, 12), 0);

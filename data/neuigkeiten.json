@@ -1,4 +1,5 @@
 [
+  {"version": 163, "punkte": ["NEW: Neue Gegner in den Zeitaltern 1 bis 6, mit Elite", "NEW: Größerer Kampf, Ziel-Drohne, Bunker-Geschütze und -Mauern, Werkstatt-Videos bis Mech 12", "Tech-Bäume ab Baum 2 teurer, Raketen zeigen ihre Stufe"]},
   {"version": 162, "punkte": ["Neue Grafik: Kampf mit mehr Licht und neuen Lebensbalken, Tech-Baum als Sternkarte", "Bunker bei Nacht, Zeitportal hinter der Zeitmaschine, jeder Dungeon mit eigenem Bild"]},
   {"version": 161, "punkte": ["Bitcoin neu abgestimmt: Mining und Offline-Gewinn geben nicht mehr zu viel", "Spielstand sicherer: zwei Sicherungen und Warnung bei vollem Speicher oder zwei offenen Fenstern", "Fehler behoben und Kampf schöner: Figuren frei sichtbar, glühende Raketen, Druckring bei Explosionen"]},
   {"version": 160, "punkte": ["NEW: Start-Bildschirm mit HB-Labs-Intro, abschaltbar in den Einstellungen", "NEW: Die Drohnen 1 bis 3 passen jetzt zu ihren Mechs", "Wartungs-Video jetzt für die Mechs 1 bis 6"]},

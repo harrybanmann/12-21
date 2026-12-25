@@ -1,11 +1,12 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=162";
-import { KNOTEN } from "./forschung.js?v=162";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=162";
-import { DROHNEN } from "./drohne.js?v=162";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=162";
-import "./intro.js?v=162";
+import { FARBEN } from "./farben.js?v=163";
+import { KNOTEN } from "./forschung.js?v=163";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=163";
+import { DROHNEN } from "./drohne.js?v=163";
+import { ZIEL_UPDATES } from "./zieldrohne.js?v=163";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=163";
+import "./intro.js?v=163";
 
 // Jeder Knopf leuchtet beim Antippen kurz auf (FRAGE-184), auch in den Schatten-Bereichen
 document.addEventListener("pointerdown", (e) => {
@@ -23,7 +24,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=162"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=163"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -54,7 +55,7 @@ export function techSeite(fenster, api) {
   const zu = (z) => !fo.offen(z) && !fo.summe(z);
   const zuText = (z) => (z < api.zeitalterNummer() ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : "Kommt mit Zeitalter " + (z + 1));
   // Warum der gewählte Knoten noch nicht geht, sonst ""
-  const sperre = () => (!fo.offen(za) ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : !fo.hatPlan(za, wahl) ? "Bauplan wird gesucht" : fo.erreichbar(za, wahl) ? "" : "Erst " + fo.vor(wahl).map((v) => KNOTEN[v].name).join(" oder ") + " erforschen");
+  const sperre = () => (!fo.offen(za) ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : fo.erreichbar(za, wahl) ? "" : "Erst " + fo.vor(wahl).map((v) => KNOTEN[v].name).join(" oder ") + " erforschen");
   const MENGEN = [1, 12, Infinity];
   const reiter = [...q("#treiter").children], felder = [...q("#tbaum").children], mengen = [...q("#tkarte").querySelectorAll(".mal")];
   function zeichnen() {
@@ -73,7 +74,7 @@ export function techSeite(fenster, api) {
       p.querySelectorAll(".kt").forEach((b, i) => {
         const s = fo.stufe(z, i);
         b.hidden = !fo.sichtbar(z, i);
-        txt(b.lastElementChild, fo.gesperrt(i) || fo.hatPlan(z, i) ? s + "/12" : "gesucht");
+        txt(b.lastElementChild, fo.gesperrt(i) || fo.hatPlan(z, i) ? s + "/12" : "🔒 Plan");
         b.classList.toggle("leer", !s);
         b.classList.toggle("bereit", fo.kaufbar(z, i, 1) > 0);
         b.classList.toggle("up", fo.kaufbar(z, i, 1) > 0);
@@ -90,8 +91,8 @@ export function techSeite(fenster, api) {
     if (!wischt && baum.clientWidth && Math.abs(baum.scrollLeft - ziel) > 4) baum.scrollTo({ left: ziel });
     txt(q("#tname"), k.name + " " + st + "/12");
     const platz = wahl === 0 ? api.raketenPlatz() : 0;
-    txt(q("#tinfo"), gz || (sperre() ? k.text + ". " : "+" + +(k.prozent * st).toFixed(1) + " % " + k.text) + sperre() + (platz ? " · Raketen-Platz: Baum " + platz : ""));
-    txt(q("#tkosten"), gz ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "Kein Bauplan" : st >= 12 ? "Fertig" : !frei ? "Gesperrt" : api.zahl(Math.max(1, n) * fo.kosten(za)));
+    txt(q("#tinfo"), gz || (sperre() ? k.text + ". " : "+" + +(k.prozent * st).toFixed(1) + " % " + k.text + (k.dazu ? ", " + (k.dazuJe > 0 ? "+" : "−") + +Math.abs(k.dazuJe * st).toFixed(1) + " % " + k.dazu : "")) + sperre() + (platz ? " · Raketen-Platz: Baum " + platz : ""));
+    txt(q("#tkosten"), gz ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : st >= 12 ? "Fertig" : !frei ? "Gesperrt" : api.zahl(fo.kosten(za, wahl, Math.max(1, n))));
     q("#forschen").classList.toggle("arm", !n);
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
   }
@@ -120,7 +121,7 @@ export function techSeite(fenster, api) {
   q("#forschen").addEventListener("click", () => {
     if (fo.gesperrt(wahl)) return api.meldung(fo.gesperrt(wahl));
     if (fo.stufe(za, wahl) >= 12) return api.meldung("Schon auf Stufe 12");
-    if (sperre()) return api.meldung(sperre() + (fo.hatPlan(za, wahl) || !fo.offen(za) ? "" : ". Gegner, Bosse und Dungeons lassen Baupläne fallen"));
+    if (sperre()) return api.meldung(sperre() + (fo.hatPlan(za, wahl) || !fo.offen(za) ? "" : ". Fundort: Gegner, Bosse und Dungeons"));
     const n = fo.forschen(za, wahl, MENGEN[menge]);
     api.zaehlen("forschung", n);
     if (!n) return api.meldung("Zu wenig Geld");
@@ -279,12 +280,12 @@ export function tradingSeite(fenster, api) {
 // Text und Knopf eines Teils (Bauplan schaltet frei, Geld levelt), gleich für Mining und Zeitmaschine.
 function teilZustand({ teile, zahl }, id) {
   const g = teile.besteQ(id), l = teile.level(id);
-  return { g, l, bereit: teile.baubar(id), knopf: g < 0 ? "Gesperrt" : "Ausbauen", klein: teile.fertig(id) ? "Fertig" : teile.fehltPlan(id) ? "Kein Bauplan" : zahl(teile.kosten(id)),
-    prozent: String(Math.round(teile.prozent(id) * 10) / 10).replace(".", ","), name: g < 0 ? "gesucht" : "Lv " + l };
+  return { g, l, bereit: teile.baubar(id), knopf: g < 0 ? "Gesperrt" : "Ausbauen", klein: teile.fertig(id) ? "Fertig" : teile.fehltPlan(id) ? "🔒 Bauplan fehlt" : zahl(teile.kosten(id)),
+    prozent: String(Math.round(teile.prozent(id) * 10) / 10).replace(".", ","), name: g < 0 ? "🔒 Plan" : "Lv " + l };
 }
 function teilAusbauen(api, id, danach) {
   if (api.teile.fertig(id)) return api.meldung("Schon auf höchster Stufe");
-  if (api.teile.fehltPlan(id)) return api.meldung("Bauplan wird gesucht. Gegner und Bosse lassen ihn fallen, Zeitmaschine ab Zeitalter 10, Mining ab Zeitalter 12");
+  if (api.teile.fehltPlan(id)) return api.meldung("🔒 Bauplan fehlt. Fundort: Gegner und Bosse, Zeitmaschine ab Zeitalter 10, Mining ab Zeitalter 12");
   if (!api.teile.ausbauen(id)) return api.meldung("Zu wenig Geld");
   danach();
   api.geaendert();
@@ -435,21 +436,23 @@ export function mechSeite(fenster, api) {
   const q = seiteBauen(
     fenster,
     '<section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span></div>' +
-      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><video id="mechdreh" muted loop playsinline preload="none" aria-hidden="true"></video><span id="funken" aria-hidden="true"><i style="--x:-34px;--y:22px;--t:0s"></i><i style="--x:-22px;--y:-18px;--t:0.04s"></i><i style="--x:-40px;--y:4px;--t:0.08s"></i><i style="--x:14px;--y:-24px;--t:0.02s"></i><i style="--x:26px;--y:10px;--t:0.1s"></i><i style="--x:-8px;--y:30px;--t:0.06s"></i></span></div>' +
-      '<div id="tabs" role="tablist">' + ["Bauteile", "Munition", "Drohne", "Farbe", "Werte"].map((n) => `<button class="tab" role="tab" type="button">${n}</button>`).join("") + "</div>" +
+      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><video id="mechdreh" muted playsinline preload="none" aria-hidden="true"></video><span id="funken" aria-hidden="true"><i style="--x:-34px;--y:22px;--t:0s"></i><i style="--x:-22px;--y:-18px;--t:0.04s"></i><i style="--x:-40px;--y:4px;--t:0.08s"></i><i style="--x:14px;--y:-24px;--t:0.02s"></i><i style="--x:26px;--y:10px;--t:0.1s"></i><i style="--x:-8px;--y:30px;--t:0.06s"></i></span></div>' +
+      '<div id="tabs" role="tablist">' + ["Bauteile", "Munition", "Drohne", "Farbe", "Werte", "Ziel"].map((n) => `<button class="tab" role="tab" type="button">${n}</button>`).join("") + "</div>" +
       '<div class="seite" id="bauteile"><div id="raster">' + BAUTEILE.map((b, i) => `<button class="pl" type="button"><i style="background-position:${-38 * i}px 0"></i><span>${b[0]}</span><em></em><small>${b[1]}</small><b></b></button>`).join("") + "</div>" +
       '<div id="karte"><div><span class="h" id="kname"></span><br><span class="mu" id="kinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="bauen" type="button">Ausbauen<small id="kosten"></small></button></div>' +
       '<div id="evo"><b class="go" id="evotext"></b><div class="bal"><i id="evobalken"></i></div><span id="evozahl"></span></div></div>' +
       '<div class="seite" id="munition"><div id="munis">' + MUNITION.map((m, i) => `<button class="mu12" type="button"><span class="kug" style="background-position:${-60 * i}px 0"></span><b>${m.name}</b><span></span><small></small></button>`).join("") + "</div>" +
-      '<div id="mkarte"><div><span class="h" id="mname"></span><br><span class="mu" id="minfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="mbauen" type="button">Ausbauen<small id="mkosten"></small></button></div></div>' +
+      '<div id="mkarte"><div><span class="h" id="mname"></span><br><span class="mu" id="minfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="mbauen" type="button">Ausbauen<small id="mkosten"></small></button></div><button id="mbild" type="button" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #2b6c8f;background:#0d2236;color:inherit;font:inherit"></button></div>' +
       '<div class="seite" id="drohne"><div id="drohnen">' + Array.from({ length: DROHNEN }, (_, i) => `<div class="mu12 dr"><span class="kug" style="background-image:url(bilder/sammler/${i + 1}.webp)"></span><b>${api.qualitaet(i)}</b><span></span></div>`).join("") + "</div>" +
       '<div id="dkarte"><div><span class="h" id="dname"></span><br><span class="mu" id="dinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="dbauen" type="button">Ausbauen<small id="dkosten"></small></button></div></div>' +
-      '<div class="seite" id="farbe"><div id="farben">' + [["Original", "#74747f", "#3a6f86"], ...FARBEN].map(([n, p, a]) => `<button class="mu12 fa" type="button" style="--p:${p};--a:${a}"><i></i><b>${n}</b></button>`).join("") + "</div>" +
+      '<div class="seite" id="farbe"><div class="h" style="padding:6px 8px 0"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Dein Mech-Aussehen</div><div id="skins" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px">' + Array.from({ length: 12 }, (_, i) => `<button class="mu12 sk" type="button" style="height:64px"><img loading="lazy" alt="" src="bilder/album/mech-${i + 1}.webp" style="max-width:100%;height:40px;object-fit:contain"><b>Evo ${i + 1}</b></button>`).join("") + '</div><div id="farben">' + [["Original", "#74747f", "#3a6f86"], ...FARBEN].map(([n, p, a]) => `<button class="mu12 fa" type="button" style="--p:${p};--a:${a}"><i></i><b>${n}</b></button>`).join("") + "</div>" +
       '<div id="fkarte"><span class="h">Eigene Farbe</span><label>Panzer <input type="color" id="fpanzer"></label><label>Waffen, Visier <input type="color" id="fakzent"></label></div></div>' +
-      '<div class="seite" id="werte"><dl></dl></div></section>',
+      '<div class="seite" id="werte"><dl></dl></div>' +
+      '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an</div>' +
+      ZIEL_UPDATES.map((_, i) => '<button class="zu1" type="button" style="background:#0d2236 url(bilder/ui/ziel/' + String(i + 1).padStart(2, "0") + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid #2a6f8f;border-radius:8px;background:#0d2236;color:#dff6ff;font:inherit"><span></span><b></b></button>').join("") + "</div></section>",
   );
   const alle = (w) => [...q(".uhtml").querySelectorAll(w)];
-  const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), farben = alle(".fa");
+  const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), farben = alle(".fa"), skins = alle(".sk");
   let tab = 0, wahl = 0, menge = 0, malt = false, mWahl = bt.muniOffen() - 1, mMenge = 1, dMenge = 1;
   // ×1 und ×12 bauen das gewählte Teil, MAX alle Teile (billige zuerst)
   const auftrag = () => (menge === 2 ? [null, 12] : [wahl, [1, 12][menge]]);
@@ -459,7 +462,13 @@ export function mechSeite(fenster, api) {
   const fehlt = () => (menge === 2 ? api.bauplaene.mech() < Math.min(MECH_PLAENE, 12 * bt.evo()) : !bt.hatPlan(wahl));
   let gemalt = 0;
   function malen(jetzt = performance.now()) {
-    if (fenster.hidden || document.hidden) return q("#mechdreh").pause(), void (malt = false);
+    if (fenster.hidden || document.hidden) {
+      // Werkstatt-Video läuft einmal je Öffnen (Harry 24.12.): beim Schließen zurückspulen
+      const v = q("#mechdreh");
+      v.pause();
+      if (fenster.hidden && v.currentTime) v.currentTime = 0;
+      return void (malt = false);
+    }
     malt = true;
     requestAnimationFrame(malen);
     const v = q("#mechdreh");
@@ -469,7 +478,7 @@ export function mechSeite(fenster, api) {
   }
   // TASK-216: Wartungs-Video, nur bei offener Mech-Seite geladen; ohne Video, bei eigener Farbe oder "weniger Bewegung" bleibt das Standbild
   function dreh(evo) {
-    const v = q("#mechdreh"), datei = { 1: "bilder/video/mech-evo1-wartung.mp4", 2: "bilder/video/mech-evo2-wartung.mp4", 3: "bilder/video/mech-evo3-wartung.mp4", 4: "bilder/video/mech-evo4-wartung.mp4", 5: "bilder/video/mech-evo5-wartung.mp4", 6: "bilder/video/mech-evo6-wartung.mp4" }[evo];
+    const v = q("#mechdreh"), datei = { 1: "bilder/video/mech-evo1-wartung.mp4", 2: "bilder/video/mech-evo2-wartung.mp4", 3: "bilder/video/mech-evo3-wartung.mp4", 4: "bilder/video/mech-evo4-wartung.mp4", 5: "bilder/video/mech-evo5-wartung.mp4", 6: "bilder/video/mech-evo6-wartung.mp4", 7: "bilder/video/mech-evo7-wartung.mp4", 8: "bilder/video/mech-evo8-wartung.mp4", 9: "bilder/video/mech-evo9-wartung.mp4", 10: "bilder/video/mech-evo10-wartung.mp4", 11: "bilder/video/mech-evo11-wartung.mp4", 12: "bilder/video/mech-evo12-wartung.mp4" }[evo];
     if (fenster.hidden || !datei || window.EFFEKTE === "aus" || api.mechFarbe() || matchMedia("(prefers-reduced-motion: reduce)").matches) return v.pause(), v.classList.remove("an");
     if (v.dataset.datei !== datei) {
       v.muted = true;
@@ -477,7 +486,7 @@ export function mechSeite(fenster, api) {
       v.classList.remove("an");
       v.src = v.dataset.datei = datei;
     }
-    if (v.paused) v.play().catch(() => {});
+    if (v.paused && !v.ended) v.play().catch(() => {});
   }
   function zeichnen() {
     if (!malt) malen();
@@ -488,7 +497,7 @@ export function mechSeite(fenster, api) {
     reiter.forEach((t, i) => t.setAttribute("aria-selected", i === tab));
     seiten.forEach((s, i) => s.classList.toggle("an", i === tab));
     teile.forEach((b, i) => {
-      txt(b.lastElementChild, bt.hatPlan(i) ? "Lv " + bt.level(i) : "?");
+      txt(b.lastElementChild, bt.hatPlan(i) ? "Lv " + bt.level(i) : "🔒");
       txt(b.children[2], dez(bt.wert(i)));
       b.style.setProperty("--q", api.farbe(bt.level(i) - 1));
       b.classList.toggle("ohne", !bt.hatPlan(i));
@@ -500,7 +509,7 @@ export function mechSeite(fenster, api) {
     const jetzt = name[1] + " " + dez(bt.wert(wahl));
     txt(q("#kname"), menge === 2 ? "Alle Bauteile" : name[0] + " " + l + "/12");
     txt(q("#kinfo"), menge === 2 ? "Bis das Geld reicht, billige zuerst" : !bt.hatPlan(wahl) ? gesucht(e) : l >= 12 ? jetzt + (e >= 12 ? ", fertig" : bt.hatPlan(wahl, e + 1) ? ", Bauplan Evo " + (e + 1) + " da" : ". " + gesucht(e + 1)) : jetzt + " auf " + dez(bt.wert(wahl, menge ? 12 : l + 1)));
-    txt(q("#kosten"), plan.length ? zahl(bt.preis(plan)) : fehlt() ? "Kein Bauplan" : "Fertig");
+    txt(q("#kosten"), plan.length ? zahl(bt.preis(plan)) : fehlt() ? "🔒 Bauplan fehlt" : "Fertig");
     q("#bauen").classList.toggle("arm", !plan.length || api.guthaben() < bt.kosten(plan[0][1]));
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
     txt(q("#evotext"), "Evo " + e);
@@ -522,6 +531,8 @@ export function mechSeite(fenster, api) {
     txt(q("#mname"), bt.munition(mWahl).name + (zu ? "" : " " + ml + "/12"));
     txt(q("#minfo"), zu ? muniZu() : ml >= 12 ? bt.munition(mWahl).text + ", fertig" : "Lv " + Math.min(12, ml + mMenge) + ": " + bt.munition(mWahl, Math.min(12, ml + mMenge)).text + ", " + dez(0.5 * Math.min(12 - ml, mMenge)) + " Schaden für immer");
     txt(q("#mkosten"), zu ? "Gesperrt" : ml >= 12 ? "Fertig" : zahl(preis));
+    const bild = api.muniBild() || bt.evo();
+    txt(q("#mbild"), zu ? "Aussehen: erst freischalten" : bild === mWahl + 1 ? "✓ NEW · Schüsse sehen so aus" : "NEW · Dieses Aussehen benutzen");
     q("#mbauen").classList.toggle("arm", !preis || api.guthaben() < bt.muniPreis(mWahl, 1));
     mMengen.forEach((b, i) => b.setAttribute("aria-pressed", mMenge === [1, 12][i]));
     const nr = dr.nr(), kann = dr.kaufbar(dMenge), je = (f) => dez(f() * 100) + (kann ? " auf " + dez(f(kann) * 100) : "");
@@ -534,20 +545,36 @@ export function mechSeite(fenster, api) {
     });
     txt(q("#dname"), api.qualitaet(nr) + " " + dr.level() + "/12");
     txt(q("#dinfo"), "Geld " + je(dr.geld) + ", Baupläne " + je(dr.bauplaene) + (kann ? "" : dr.fertig() ? ", fertig" : ". Nächste: Boss Zeitalter " + (nr + 1)));
-    txt(q("#dkosten"), kann ? zahl(dr.preis(dMenge)) : dr.fertig() ? "Fertig" : "Kein Bauplan");
+    txt(q("#dkosten"), kann ? zahl(dr.preis(dMenge)) : dr.fertig() ? "Fertig" : "🔒 Bauplan fehlt");
     q("#dbauen").classList.toggle("arm", !kann || api.guthaben() < dr.preis(1));
     dMengen.forEach((b, i) => b.setAttribute("aria-pressed", dMenge === [1, 12][i]));
+    const sk = api.skin() || bt.evo();
+    skins.forEach((b, i) => ((b.hidden = i >= bt.evo()), b.classList.toggle("wahl", i + 1 === sk), b.setAttribute("aria-pressed", i + 1 === sk)));
     const fa = api.mechFarbe(), fw = fa ? FARBEN.findIndex((f) => f[1] === fa[0] && f[2] === fa[1]) + 1 || -1 : 0;
     farben.forEach((b, i) => (b.classList.toggle("wahl", i === fw), b.setAttribute("aria-pressed", i === fw)));
     q("#fkarte").classList.toggle("wahl", fw < 0);
     // Nicht überschreiben, während die Farbauswahl offen ist
     [q("#fpanzer"), q("#fakzent")].forEach((f, i) => f === f.getRootNode().activeElement || (f.value = (fa || FARBEN[0].slice(1))[i]));
+    zielKnoepfe.forEach((b, i) => {
+      const zd = api.zielDrohne, s = zd.stufe(i), zu = s >= zd.max();
+      txt(b.firstChild, ZIEL_UPDATES[i][0] + " " + s + "/12 · " + ZIEL_UPDATES[i][1](s || 1) + (s ? "" : " (ab Stufe 1)"));
+      txt(b.lastChild, s >= 12 ? "Fertig" : zu ? "ab Zeitalter " + (s + 1) : zahl(zd.preis(i)));
+      b.style.opacity = !zu && api.guthaben() >= zd.preis(i) ? 1 : 0.55;
+    });
     if (tab !== 4) return;
     const zeilen = [...api.kernwerte(), ["Munition", bt.munition().name + " Lv " + bt.muniLevel(offen - 1) + ": " + bt.munition().text]];
     const html = zeilen.map((z) => `<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join("");
     if (q("#werte dl").dataset.t !== html) q("#werte dl").innerHTML = q("#werte dl").dataset.t = html;
   }
   reiter.forEach((b, i) => b.addEventListener("click", () => ((tab = i), zeichnen())));
+  const zielKnoepfe = alle(".zu1");
+  zielKnoepfe.forEach((b, i) =>
+    b.addEventListener("click", () => {
+      if (!api.zielDrohne.kaufen(i)) return;
+      blitzen(b);
+      api.geaendert();
+    }),
+  );
   teile.forEach((b, i) =>
     b.addEventListener("click", () => {
       wahl = i;
@@ -559,6 +586,7 @@ export function mechSeite(fenster, api) {
   munis.forEach((b, i) => b.addEventListener("click", () => ((mWahl = i), zeichnen())));
   mMengen.forEach((b, i) => b.addEventListener("click", () => ((mMenge = [1, 12][i]), zeichnen())));
   dMengen.forEach((b, i) => b.addEventListener("click", () => ((dMenge = [1, 12][i]), zeichnen())));
+  skins.forEach((b, i) => b.addEventListener("click", () => (api.skinSetzen(i + 1), blitzen(q("#mechbild")), zeichnen())));
   farben.forEach((b, i) => b.addEventListener("click", () => (api.mechFarbeSetzen(i ? FARBEN[i - 1].slice(1) : null), blitzen(q("#mechbild")), zeichnen())));
   for (const f of [q("#fpanzer"), q("#fakzent")]) f.addEventListener("change", () => (api.mechFarbeSetzen([q("#fpanzer").value, q("#fakzent").value]), f.blur(), zeichnen()));
   q("#dbauen").addEventListener("click", () => {
@@ -571,6 +599,12 @@ export function mechSeite(fenster, api) {
     api.meldung(dr.nr() > alt ? "Neue Drohne: " + api.qualitaet(dr.nr()) : "Drohne +" + n + " Level");
     zeichnen();
     api.geaendert();
+  });
+  // Nur Aussehen; die Munition der eigenen Evo heißt 0 und wandert beim nächsten Evo mit
+  q("#mbild").addEventListener("click", () => {
+    if (mWahl >= bt.muniOffen()) return api.meldung(muniZu());
+    api.muniBildSetzen(mWahl + 1 === bt.evo() ? 0 : mWahl + 1);
+    zeichnen();
   });
   q("#mbauen").addEventListener("click", () => {
     if (mWahl >= bt.muniOffen()) return api.meldung(muniZu());
@@ -585,7 +619,7 @@ export function mechSeite(fenster, api) {
   });
   q("#bauen").addEventListener("click", () => {
     const [teil, n] = auftrag();
-    if (!bt.plan(teil, n).length) return api.meldung(fehlt() ? "Bauplan wird gesucht: " + api.bauplaene.fundort(teil === null ? api.bauplaene.mech() : bt.nummer(teil)) : "Schon auf Level 12");
+    if (!bt.plan(teil, n).length) return api.meldung(fehlt() ? "🔒 Bauplan fehlt. Fundort: " + api.bauplaene.fundort(teil === null ? api.bauplaene.mech() : bt.nummer(teil)) : "Schon auf Level 12");
     const altMuni = bt.muniOffen(), { gebaut, evo } = bt.bauen(teil, n), neuMuni = bt.muniOffen() > altMuni;
     api.zaehlen("mech", gebaut);
     if (neuMuni) mWahl = bt.muniOffen() - 1;
@@ -609,7 +643,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=162"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=163"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +
@@ -697,7 +731,7 @@ export function kampfAnzeige(szene, api) {
       const r = skills[i].rest;
       b.classList.toggle("an", !r.passiv && r.anteil === 0);
       b.children[1].style.height = r.anteil * 100 + "%";
-      txt(b.lastChild, r.sekunden > 0 ? String(Math.ceil(r.sekunden)) : "");
+      txt(b.lastChild, r.vorrat + "/" + r.lager);
     });
   };
 }

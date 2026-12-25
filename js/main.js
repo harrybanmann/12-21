@@ -1,35 +1,36 @@
-import { zahl, btc, dauer } from "./format.js?v=162";
-import * as speicher from "./speicher.js?v=162";
-import { kampfSystem } from "./kampf.js?v=162";
-import { tierSystem } from "./tiere.js?v=162";
-import { dungeonSystem } from "./dungeons.js?v=162";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=162";
-import { loginTag } from "./login.js?v=162";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=162";
-import { techSystem } from "./tech.js?v=162";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=162";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=162";
-import { drohnenSystem } from "./drohne.js?v=162";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=162";
-import { tonSystem, tonWerte } from "./ton.js?v=162";
-import { erfolgeSystem } from "./erfolge.js?v=162";
-import { rgb } from "./farben.js?v=162";
-import { mechLevel } from "./statistik.js?v=162";
-import { bauplanSystem } from "./bauplaene.js?v=162";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=162";
-import { teileSystem } from "./teile.js?v=162";
-import * as grafik from "./grafik.js?v=162";
-import { haushaltSystem } from "./haushalt.js?v=162";
-import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=162";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=162";
-import { farmSystem } from "./farm.js?v=162";
-import * as Rig from "./rigs.js?v=162";
-import * as Handel from "./handel.js?v=162";
-import { reittierSystem } from "./reittiere.js?v=162";
-import { permaSystem } from "./perma.js?v=162";
-import { G } from "./gemini.js?v=162";
-import { drohneMalen } from "./drohne-bild.js?v=162";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=162";
+import { zahl, btc, dauer } from "./format.js?v=163";
+import * as speicher from "./speicher.js?v=163";
+import { kampfSystem } from "./kampf.js?v=163";
+import { tierSystem } from "./tiere.js?v=163";
+import { dungeonSystem } from "./dungeons.js?v=163";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=163";
+import { loginTag } from "./login.js?v=163";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=163";
+import { techSystem } from "./tech.js?v=163";
+import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=163";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=163";
+import { drohnenSystem } from "./drohne.js?v=163";
+import { zielSystem } from "./zieldrohne.js?v=163";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=163";
+import { tonSystem, tonWerte } from "./ton.js?v=163";
+import { erfolgeSystem } from "./erfolge.js?v=163";
+import { rgb } from "./farben.js?v=163";
+import { mechLevel } from "./statistik.js?v=163";
+import { bauplanSystem } from "./bauplaene.js?v=163";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=163";
+import { teileSystem } from "./teile.js?v=163";
+import * as grafik from "./grafik.js?v=163";
+import { haushaltSystem } from "./haushalt.js?v=163";
+import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=163";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=163";
+import { farmSystem } from "./farm.js?v=163";
+import * as Rig from "./rigs.js?v=163";
+import * as Handel from "./handel.js?v=163";
+import { reittierSystem } from "./reittiere.js?v=163";
+import { permaSystem } from "./perma.js?v=163";
+import { G } from "./gemini.js?v=163";
+import { drohneMalen } from "./drohne-bild.js?v=163";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=163";
 
 const $ = (id) => document.getElementById(id);
 
@@ -62,6 +63,7 @@ let faehigkeiten; // Fähigkeiten
 let tech; // alter Tech-Baum: Stufen wirken weiter, neue gibt es in forschung
 let forschung; // Tech-Baum 12 × 12 × 12 aus dem Artefakt
 let sammelDrohne, erfolge; // js/drohne.js
+let zielDrohne; // js/zieldrohne.js
 let teile; // Zeitmaschine und Mining-Zubehör (1.12.2026)
 let haushalt; // Haushalt und Firma
 let bunker, bunkerZeichnen;
@@ -299,7 +301,7 @@ function gutschreiben(menge) {
   s.gesamtVerdient += menge;
 }
 
-const beuteBonus = () => 1 + tech.wert("beute") + summe("beute") + sammelDrohne.geld() + erfolge.bonus("geld") + 0.005 * bunkerStufe(11);
+const beuteBonus = () => 1 + tech.wert("beute") + summe("beute") + sammelDrohne.geld() + zielDrohne.geld() + erfolge.bonus("geld") + 0.005 * bunkerStufe(11);
 // Geld je Sekunde für Offline-Zeit, Belohnungen und doppelte Baupläne: bestes gemessenes Kampf-Tempo mit demselben Beute-Bonus wie aktiv (V148).
 const einkommen = () => proSekunde() + Math.max(seite().kampf.rate, seite().bestTempo) * beuteBonus();
 // Über etwa 1 Minute geglättet, damit eine einzelne schnelle Welle nicht zählt.
@@ -503,16 +505,22 @@ function spielerBildSetzen() {
   $("chip-held-bild").style.backgroundImage = mechBild || "";
 }
 
+// Akku: nur schreiben, wenn sich der Text geändert hat (sonst rechnet der Browser die Seite bei jedem Takt neu).
+const schreib = (id, text) => {
+  const e = $(id);
+  if (e.textContent !== text) e.textContent = text;
+};
 function anzeigeAktualisieren() {
+  if (document.hidden) return;
   const s = seite();
-  $("zaehler-zahl").textContent = zahl(guthaben());
+  schreib("zaehler-zahl", zahl(guthaben()));
   const btcDa = frei("bitcoin");
   $("zaehler-btc").hidden = !btcDa;
   // Harry 1.12.2026: Bitcoin gibt es nur in Zeitalter 12. Vorher zeigt der Geld-Zähler die Währung des Zeitalters, nicht die ₿-Münze.
   $("chip-geld").classList.toggle("ohne-btc", !btcDa);
-  if (btcDa) $("zaehler-btc").textContent = "₿ " + btc(s.btc.menge) + (farm.imCrash() ? " 📉" : "");
-  $("chip-staerke").textContent = "⚔ " + zahl(staerke());
-  $("chip-level").textContent = "Lv " + s.level;
+  if (btcDa) schreib("zaehler-btc", "₿ " + btc(s.btc.menge) + (farm.imCrash() ? " 📉" : ""));
+  schreib("chip-staerke", "⚔ " + zahl(staerke()));
+  schreib("chip-level", "Lv " + s.level);
   $("energie-chip").textContent = tempoRest() > 0 ? "×" + daten.einstellungen.energie.tempo.faktor + " " + Math.floor(tempoRest() / 60) + ":" + String(Math.floor(tempoRest() % 60)).padStart(2, "0") : stand.gemeinsam.energie.wert; // Blitz steckt im Gemini-Bild (3.12.2026)
   const f = upgradeFortschritt();
   $("aufstieg-fuellung").style.width = (f.max ? (100 * f.hat) / f.max : 0) + "%";
@@ -656,22 +664,19 @@ function kampfZeichnen() {
 
   ueberZeigen($("arena"), () => ton.spielen("fund"));
   const beute = Math.max(0, ...z.gegner.filter((g) => !g.boss && !g.zwischen).map((g) => g.beute || 0));
-  if (beute) goldZeigen($("arena"), (c) => !!buehneFenster?.GOLDBILD?.(c, zeitalter().nummer), () => {
-    const menge = GOLD.lohn * beute * eventMal() * beuteBonus() * tempoFaktor();
-    gutschreiben(menge);
-    ton.spielen("jackpot");
-    kurzMeldung("Goldener Gegner gefangen: +" + zahl(menge));
-    anzeigeAktualisieren();
-  });
+  if (beute) goldZeigen($("arena"), (c) => !!buehneFenster?.GOLDBILD?.(c, zeitalter().nummer), () => goldLohn(beute));
   // Der Vorschau-Chip „Evo n ▶“ gehört nur in den Kampf.
   const chip = $("evo-chip");
   if (chip) chip.hidden = !schauEvo || (!!offenerReiter && offenerReiter !== "arena" && offenerReiter !== "kosmos-buehne") || !!document.querySelector(".fenster:not([hidden])");
 
   // Welt, Mech, Gegner und Bosse zeichnet die Bühne (buehne/index.html, Artefakt-Stand 22.12.2026).
   buehneZeigen(z, {
+    marken: z.marken, // Ziel-Drohne: diese Gegner bekommen Laser und Fadenkreuz
+    zieldrohne: zielDrohne.aktiv(),
     za: zeitalter().nummer,
     dungeon: kampf.imDungeon(),
-    evo: schauEvo || bauteile.evo(),
+    evo: aussehenEvo(),
+    muniBild: stand.gemeinsam.figur.muniBild,
     raketen: daten.faehigkeiten.aktiv.map((a) => a.id),
     mitRaketen: frei("faehigkeiten") && faehigkeiten.aktive().length > 0,
     zeitreisen: zeitreisen(),
@@ -792,6 +797,7 @@ function bildKachel(o) {
   if (o.lv) k.append(el("span", "kachel-lv", o.lv));
   if (o.anzahl > 1) k.append(el("span", "kachel-anzahl", "×" + o.anzahl));
   if (o.punkt) k.append(el("span", "kachel-punkt"));
+  if (o.stufe) k.dataset.stufe = o.stufe; // Nachtliste 12: Rahmen und „n/12“ (css/style.css)
   if (o.klick) k.addEventListener("click", o.klick);
   else k.disabled = true;
   return k;
@@ -1047,7 +1053,7 @@ function abzeichenZeichnen() {
     geld: (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
   };
-  zielZeigen($("arena"), ziele(n.held, n.fortschritt), zumAusbau);
+  zielZeigen($("arena"), kampf.imDungeon() ? [] : ziele(n.held, n.fortschritt), zumAusbau); // im Dungeon liegt dort „Verlassen“
   for (const b of $("leiste").children) {
     const t = n[b.dataset.id] > 99 ? "99+" : String(n[b.dataset.id] || "");
     if (b.dataset.n !== t) b.dataset.n = t;
@@ -1453,9 +1459,10 @@ function faehigkeitenZeichnen() {
       farbe: w.gefunden ? w.seltenheit.farbe : "",
       glanz: w.gefunden && w.seltenheit.glanz,
       bild: grafik.faehigkeitBild(w),
-      lv: !w.gefunden || w.wartet ? "gesucht" : "Lv. " + w.level + (marke ? " · " + w.seltenheit.name : ""),
+      lv: !w.gefunden || w.wartet ? "🔒 Plan" : "Lv. " + w.level + (marke ? " · " + w.seltenheit.name : ""),
       marke,
       leer: !w.gefunden,
+      stufe: w.gefunden ? w.rang + 1 : 0,
       punkt: w.gefunden && !w.wartet && w.level < 12 && guthaben() >= faehigkeiten.levelKosten(w.nr),
       klick: () => faehigkeitInfo(w.nr),
     });
@@ -1465,6 +1472,7 @@ function faehigkeitenZeichnen() {
     $(id + "-liste").replaceChildren(...alle.filter((w) => w.passiv === passiv).map((w) => kachel(w, w.name, w.angelegt)));
   }
   satzLeiste($("raketen-plaetze"), faehigkeiten, faehigkeitenZeichnen);
+  werkstattZeichnen();
   faehigkeitLeisteZeichnen();
 }
 
@@ -1485,8 +1493,10 @@ function faehigkeitInfo(i) {
       rund: !w.passiv,
       zeilen: [
         w.text,
-        w.gefunden ? marken([[w.seltenheit.name, w.seltenheit.farbe], ["Level " + w.level + "/12"], [w.wirkung], w.abklingen ? ["alle " + w.abklingen + " Sek."] : null].filter(Boolean)) : null,
-        !w.gefunden || w.wartet ? "Bauplan wird gesucht. " + (fehlt || "Gegner, Bosse und Dungeons lassen Baupläne fallen.") : null,
+        w.fusion ? "NEW Fusion mit " + w.fusion.mit + (w.fusion.aktiv ? " (aktiv)" : "") + ": " + w.fusion.name + ", 2 Stück. " + w.fusion.text : null,
+        w.gefunden ? marken([...(w.sorte ? [[w.sorte]] : []), [w.seltenheit.name, w.seltenheit.farbe], ["Level " + w.level + "/12"], [w.wirkung], w.abklingen ? ["Bauzeit " + w.abklingen + " Sek."] : null].filter(Boolean)) : null,
+        w.gefunden && w.naechste ? (w.wartet ? "Nächste Qualitätsstufe (Bauplan nötig): " : "Nächstes Level bringt: ") + w.naechste : null,
+        !w.gefunden || w.wartet ? "🔒 Bauplan fehlt. " + (fehlt || "Fundort: Gegner, Bosse und Dungeons.") : null,
       ].filter(Boolean),
       knoepfe: w.gefunden
         ? [
@@ -1499,10 +1509,38 @@ function faehigkeitInfo(i) {
   });
 }
 
+// Raketen-Werkstatt (Nachtliste 13): ein Ausbau für Lagerplätze und Bautempo
+function werkstattZeichnen() {
+  const vor = $("raketen-plaetze");
+  let b = vor.parentNode.querySelector("#werkstatt");
+  if (!b) {
+    b = el("button", "knopf");
+    b.id = "werkstatt";
+    b.type = "button";
+    b.addEventListener("click", () => {
+      if (!faehigkeiten.werkstattKaufen()) return;
+      ton.spielen("fund");
+      sichern();
+      faehigkeitenZeichnen();
+      anzeigeAktualisieren();
+    });
+    vor.before(b);
+    // Endlos-Video der Produktion (Stahlkiste): läuft nur, solange es zu sehen ist und Effekte an sind
+    const v = el("video", "");
+    Object.assign(v, { id: "kisten-video", src: "bilder/video/raketen-kiste.mp4", loop: true, muted: true, playsInline: true, preload: "metadata" });
+    v.style.width = "100%";
+    b.before(v);
+    new IntersectionObserver(([e]) => (e.isIntersecting && window.EFFEKTE !== "aus" ? v.play().catch(() => {}) : v.pause())).observe(v);
+  }
+  const w = faehigkeiten.werkstatt(), zu = w.stufe >= w.max;
+  b.textContent = "NEW · Raketen-Werkstatt " + w.stufe + "/12: Lager " + w.plaetze + " je Rakete, Bauzeit −" + 3 * w.stufe + " %" + (w.stufe >= 12 ? "" : zu ? " · weiter ab Zeitalter " + (w.stufe + 1) : " · Ausbau " + zahl(w.kosten));
+  b.disabled = zu || guthaben() < w.kosten;
+}
+
 // Die ausgerüsteten Fähigkeiten als kleine runde Bilder unter dem Kampf.
 function faehigkeitLeisteZeichnen() {
   const leiste = $("faehigkeit-leiste");
-  const aktiv = frei("faehigkeiten") ? faehigkeiten.aktive() : [];
+  const aktiv = frei("faehigkeiten") ? faehigkeiten.feuernd() : [];
   const k = aktiv.join(",");
   if (leiste.dataset.k === k) return;
   leiste.dataset.k = k;
@@ -1655,6 +1693,7 @@ function zieleKnopfZeichnen() {
 
 // Beute in der freien Welt (Harry 16.11.2026): Dungeon-Schlüssel, Teile und Baupläne.
 function weltBeute(gegner) {
+  if (gegner.dungeon) return;
   const b = daten.einstellungen.beute;
   const typ = gegner.boss || gegner.zwischen ? "boss" : gegner.typ; // Zwischen-Boss gibt Boss-Beute
   // Je weiter man in den Kampfstufen ist, desto öfter fällt etwas (Harry 17.11.2026).
@@ -1739,8 +1778,26 @@ function kampfEreignis(name, gegner) {
 }
 
 
+// Seltener Gegner (Punkt 17): eine von drei Belohnungen
+let goldDoppeltBis = 0;
+function goldLohn(beute) {
+  const art = goldBeute(Math.random());
+  let text = "2× Geld für 60 Sekunden";
+  if (art === "doppelt") goldDoppeltBis = Date.now() + 60000;
+  else if (art === "lager") (faehigkeiten.lagerFuellen(), (text = "Raketen-Lager voll"));
+  else if (art === "plan") text = planText(planFund(bauplaene.belohnung(1))).join(", ");
+  if (art === "geld" || !text) {
+    const menge = GOLD.lohn * beute * eventMal() * beuteBonus() * tempoFaktor();
+    gutschreiben(menge);
+    text = "+" + zahl(menge);
+  }
+  ton.spielen("jackpot");
+  kurzMeldung("Seltener Gegner erledigt: " + text);
+  anzeigeAktualisieren();
+}
+
 // Baupläne (js/bauplaene.js). „Glück bei Beute“ und die Antenne erhöhen die Zufalls-Funde.
-const bauplanMal = () => (1 + tech.wert("beuteGlueck")) * (1 + teile.bonus("bauplaene")) * (1 + sammelDrohne.bauplaene());
+const bauplanMal = () => (1 + tech.wert("beuteGlueck")) * (1 + teile.bonus("bauplaene")) * (1 + sammelDrohne.bauplaene()) * (1 + zielDrohne.plaene());
 // Bauplan mit dem Bild des Teils darauf
 const teilZeigen = (gegner, fund) => fund.teile.forEach((id) => beuteZeigen(gegner, G(teilBildDatei(id)) + ", " + grafik.bauplanBild("tech"), { backgroundSize: "56%, contain" }, "plan"));
 function planFund(r) {
@@ -1948,6 +2005,12 @@ function fensterSchliessen(id) {
 let meldungZeit;
 // Test: nur die Bühne zeigt eine andere Mech-Evo. Nicht gespeichert, nach Neuladen wieder der eigene Mech.
 let schauEvo = 0;
+// Nachtliste 14: Mech-Aussehen frei aus den erreichten Evo-Stufen; Werte bleiben von der eigenen Evo.
+const mechSkin = () => {
+  const s = stand.gemeinsam.figur.skin;
+  return s && s <= bauteile.evo() ? s : 0;
+};
+const aussehenEvo = () => schauEvo || mechSkin() || bauteile.evo();
 function evoSchauen(n) {
   schauEvo = n === bauteile.evo() ? 0 : n;
   $("evo-aus").hidden = !schauEvo;
@@ -3528,7 +3591,9 @@ async function start() {
     },
   });
   sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.basisKosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen });
+  zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen });
   kampf = kampfSystem({
+    ziel: () => zielDrohne,
     seite,
     seitenName: () => stand.aktiveSeite,
     gegnerDaten,
@@ -3543,10 +3608,10 @@ async function start() {
     heiss: () => (neuAn("ueberladung") && ueberStand().heiss ? 2 : 1),
     kampfWerte,
     wellen: () => daten.einstellungen.kampf.wellen,
-    gutschreiben: (m) => gutschreiben(m * eventMal() * beuteBonus() * tempoFaktor()),
+    gutschreiben: (m) => gutschreiben(m * eventMal() * beuteBonus() * tempoFaktor() * (Date.now() < goldDoppeltBis ? 2 : 1)),
     schutz: () => (1 - bauteile.anteil(3)),
     bossRegeln: () => daten.einstellungen.kampf.boss,
-    bossSchaden: () => (perma ? perma.wert("bossSchaden") : 0) + (bunker ? bunker.bossPlus() : 0),
+    bossSchaden: () => zielDrohne.boss() + (perma ? perma.wert("bossSchaden") : 0) + (bunker ? bunker.bossPlus() : 0) + (forschung ? forschung.wert("bossSchaden") : 0),
     zeitalterNummer: () => zeitalter().nummer,
     xpGeben,
     ereignis: kampfEreignis,
@@ -3583,10 +3648,10 @@ async function start() {
     teile: { suche: (za) => teile.suche(za), bauplan: (id) => teile.bauplan(id), bonus: (w) => teile.bonus(w) },
   });
   bauplaene.mechSchritt(hoechstes(), 1);
-  forschung = forschungSystem({ hoechstes: () => hoechstes(), stand: () => stand.gemeinsam.forschung, hatPlan: bauplaene.hatTech, kosten: (z) => daten.einstellungen.tech.kosten[z], guthaben, bezahlen });
+  forschung = forschungSystem({ hoechstes: () => hoechstes(), stand: () => stand.gemeinsam.forschung, hatPlan: bauplaene.hatTech, kosten: (z) => daten.einstellungen.tech.start[z], guthaben, bezahlen });
   const techWert = tech.wert;
   // Zeitmaschine und Mining-Zubehör wirken auf dieselben Werte wie Tech- und Perma-Baum.
-  bunker = bunkerSystem({ stand: () => stand.gemeinsam.bunker, hoechstes: () => hoechstes(), kosten: (s) => daten.einstellungen.tech.kosten[s], bezahlen });
+  bunker = bunkerSystem({ stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, hoechstes: () => hoechstes(), kosten: (s) => daten.einstellungen.tech.kosten[s], bezahlen });
   teile = teileSystem({ daten: () => daten, stand: () => stand, guthaben, bezahlen });
   // Bunker-Module 8, 9 und 12 wirken auf vorhandene Werte.
   const bunkerWert = { tradingGewinn: () => 0.02 * bunkerStufe(8), rechenleistung: () => 0.02 * bunkerStufe(9), teilGlueck: () => 0.083 * bunkerStufe(12) };
@@ -3677,21 +3742,32 @@ async function start() {
     auto: skillAuto,
     autoSetzen: (an) => (stand.gemeinsam.einstellungen.skillAuto = an),
     skills: () =>
-      (frei("faehigkeiten") ? faehigkeiten.aktive() : []).map((i) => {
+      (frei("faehigkeiten") ? faehigkeiten.feuernd() : []).map((i) => {
         const w = faehigkeiten.werte(i);
-        return { key: i, name: w.name, bild: grafik.faehigkeitBild(w), rest: faehigkeiten.rest(i) };
+        return { key: i, name: faehigkeiten.fusion(i)?.name || w.name, bild: grafik.faehigkeitBild(w), rest: faehigkeiten.rest(i) };
       }),
     skillTippen: (key, name) => {
       const r = faehigkeiten.rest(key);
       if (skillAuto()) return kurzMeldung(name + ": läuft automatisch");
-      if (r.anteil > 0) return kurzMeldung(name + ": noch " + Math.ceil(r.sekunden) + " Sek.");
+      if (r.anteil > 0) return kurzMeldung(name + ": wird gerade gebaut");
       faehigkeiten.ausloesen(key);
     },
   });
   mechZeichnen = mechSeite($("mech-fenster"), {
     ...seitenApi,
-    ansicht: () => schauEvo || bauteile.evo(), // Test-Vorschau „Nächste Evo“
-    malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(schauEvo || bauteile.evo()) && buehneFenster.MECHBILD(c),
+    zielDrohne,
+    ansicht: aussehenEvo,
+    malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(aussehenEvo()) && buehneFenster.MECHBILD(c),
+    skin: mechSkin,
+    muniBild: () => stand.gemeinsam.figur.muniBild,
+    muniBildSetzen: (n) => {
+      stand.gemeinsam.figur.muniBild = n;
+      sichern();
+    },
+    skinSetzen: (n) => {
+      stand.gemeinsam.figur.skin = n === bauteile.evo() ? 0 : n;
+      sichern();
+    },
     werte: () => {
       const w = kampfWerte(), prosek = (schaden() * (1 + angriffsTempo()) * (1 + w.krit * (1 + w.kritSchaden))) / daten.einstellungen.kampf.sekundenProSchlag;
       return { dps: prosek, kraft: staerke() };
@@ -3708,7 +3784,7 @@ async function start() {
   haushaltZeichnen = haushaltSeite($("haushalt-fenster"), seitenApi);
   tradingZeichnen = tradingSeite($("trading-fenster"), seitenApi);
   miningZeichnen = miningSeite($("mining-fenster"), seitenApi);
-  bunkerZeichnen = bunkerSeite($("bunker-fenster"), bunker, { stand: () => stand.gemeinsam.bunker, zahl, guthaben, gekauft: () => sichern() });
+  bunkerZeichnen = bunkerSeite($("bunker-fenster"), bunker, { stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, za: () => zeitalter().nummer, evo: () => bauteile.evo(), zahl, guthaben, gekauft: () => sichern() });
   zeitreiseZeichnen = zeitreiseSeite($("zeitmaschine-fenster"), seitenApi);
   tiere = tierSystem({
     daten: () => daten.tiere,
@@ -3738,6 +3814,8 @@ async function start() {
     haendlerFaktor: () => 1,
   });
   faehigkeiten = faehigkeitenSystem({
+    hoechstes: () => hoechstes(),
+    werkstattKosten: (n) => 6 * daten.einstellungen.tech.kosten[n - 1],
     daten: () => daten.faehigkeiten,
     seltenheiten: () => daten.waffen.seltenheiten,
     seite,

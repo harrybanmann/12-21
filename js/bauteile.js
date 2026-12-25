@@ -5,7 +5,7 @@
 export const BAUTEILE = [
   ["Reaktor-Kern", "Schaden", 3], ["Zielcomputer", "Krit-Chance", 0.3], ["Stahl-Rahmen", "Leben", 4], ["Stoßdämpfer", "Rüstung", 0.3],
   ["Munitions-Lader", "Feuerrate", 0.3], ["Feuerleit-Chip", "Genauigkeit", 0.5], ["Antriebs-Motor", "Reparatur", 0.02], ["Getriebe", "Raketen-Takt", 0.5],
-  ["Energie-Magazin", "Skill-Dauer", 0.4], ["Kühl-System", "Abklingzeit", -0.3], ["Servomotor", "Krit-Schaden", 1], ["Deflektor-Feld", "Ablenkung", 0.25],
+  ["Energie-Magazin", "Skill-Dauer", 0.4], ["Kühl-System", "Bauzeit", -0.3], ["Servomotor", "Krit-Schaden", 1], ["Deflektor-Feld", "Ablenkung", 0.25],
 ];
 // Je Evo eine Munition; „werte“ (Level 1) liest kampf.js über munition(). Zahlen sind Vorschläge des Bau-Chats.
 const p = (x) => String(Math.round(x * 1000) / 10).replace(".", ",") + "\u00a0%";
@@ -39,7 +39,8 @@ export function muniMischen(liste) {
   return r;
 }
 
-const GRUND = 700, WUCHS = 1.395; // FRAGE-164, Zahlen vom Balancing-Chat
+const GRUND = 700, WUCHS = 1.5; // Balancing 25.12. (Nachtliste 8)
+const WUCHS_DROHNE = 1.395; // Sammel-Drohne bleibt, sonst hängt sie jahrelang
 
 export const neuerMech = () => ({ evo: 1, lv: Array(12).fill(1), muni: Array(12).fill(1), muniAlt: 1 });
 // muniAlt = Munition, die ein Stand vor V150 schon hatte: alle bis zu seiner Evo
@@ -58,9 +59,9 @@ export function bauteilSystem(api) {
   const hatPlan = (i, evo) => api.plaene() > nummer(i, evo);
   const wert = (i, l = m().lv[i]) => (m().evo === 1 && !hatPlan(i) ? 0 : BAUTEILE[i][2] * ((m().evo - 1) * 11 + l));
   // Kosten wachsen je Evo schneller (×26,9) als das Geld je Zeitalter (×9,31, js/geld.js): Jedes Zeitalter dauert länger. Keine feste Sperre (FRAGE-103 B).
-  const basisKosten = (l, evo = m().evo) => (evo === 11 ? 2 : 1) * GRUND * Math.pow(WUCHS, (((evo - 1) * 12 + l - 1) * 10) / 12) * (1 - Math.min(0.6, api.rabatt()));
+  const basisKosten = (l, evo = m().evo, wuchs = WUCHS_DROHNE) => (evo === 11 ? 2 : 1) * GRUND * Math.pow(wuchs, (((evo - 1) * 12 + l - 1) * 10) / 12) * (1 - Math.min(0.6, api.rabatt()));
   // Balancing 24.12. (Langzeit): Mech und Munition kosten in Evo 12 das 30-Fache, die Drohne nicht.
-  const kosten = (l, evo = m().evo) => (evo === 12 ? 30 : 1) * basisKosten(l, evo);
+  const kosten = (l, evo = m().evo) => (evo === 12 ? 30 : 1) * basisKosten(l, evo, WUCHS);
   // Einzelschritte [Bauteil, Level], billigster zuerst. teil null = alle Bauteile.
   const plan = (teil, menge) => {
     const s = [];

@@ -7,7 +7,7 @@ export const NEU = [
   ["saetze", "Fähigkeiten-Sätze", "3 Speicherplätze für deine angelegten Raketen, mit einem Tipp wechseln."],
   ["medaillen", "Boss-Medaillen", "Gold, Silber oder Bronze je Zeitalter, je schneller der Boss fällt. Nur Ehre."],
   ["ueberladung", "Überladung", "Knopf im Kampf lädt sich in 90 Sekunden auf. Antippen: 6 Sekunden doppelt so schnelle Waffen."],
-  ["gold", "Goldener Gegner", "Selten fliegt ein goldener Gegner durchs Bild. Dreimal antippen, bevor er flieht: viel Geld."],
+  ["gold", "Seltener Gegner", "NEW: Ab und zu taucht ein goldener Gegner auf. Der Mech schießt ihn selbst ab: Geld, doppeltes Geld oder ein Bauplan."],
   ["sound", "Sound je Waffe", "Jeder Mech-Schuss ist zu hören, ab Evo 2 klingt jede Waffe anders."],
   ["album", "Mech-Album", "Knopf hier unten: alle 12 Mechs und die schon freigeschalteten Story-Bilder."],
   ["auftritt", "Boss-Auftritt", "Vor dem Boss wird das Bild dunkel und sein Name erscheint groß. Antippen überspringt."],
@@ -62,29 +62,44 @@ export function ueberZeigen(ort, gezuendet) {
 }
 
 // Goldener Gegner: der erste frühestens nach 1 Minute, dann höchstens alle 5 Minuten; 7 s im Bild, 3 Treffer
-export const GOLD = { erster: 60000, pause: 300000, dauer: 7000, treffer: 3, lohn: 30 };
+// Punkt 17 (Balancing 25.12.): alle 3 bis 6 Minuten, bleibt 12 Sekunden, der Mech schießt ihn selbst ab (nicht antippen).
+export const GOLD = { erster: 60000, pause: [180000, 360000], dauer: 12000, treffer: 3, lohn: 20 };
+export const goldBeute = (z) => (z < 0.6 ? "geld" : z < 0.8 ? "doppelt" : z < 0.95 ? "plan" : "lager");
 let goldAb = Date.now() + GOLD.erster;
 export const goldFaellig = (jetzt = Date.now()) => jetzt >= goldAb;
 export function goldZeigen(ort, malen, gefangen) {
   if (!neuAn("gold")) return void document.getElementById("neu-gold")?.remove();
-  if (document.getElementById("neu-gold") || document.hidden || !ort.offsetParent || !goldFaellig() || Math.random() > 0.02) return;
+  if (document.getElementById("neu-gold") || document.hidden || !ort.offsetParent || !goldFaellig()) return;
   const bild = document.createElement("canvas");
   if (!malen(bild)) return;
-  goldAb = Date.now() + GOLD.pause;
-  const k = document.createElement("button");
-  k.type = "button";
+  goldAb = Date.now() + GOLD.pause[0] + Math.random() * (GOLD.pause[1] - GOLD.pause[0]);
+  const k = document.createElement("div");
   k.id = "neu-gold";
-  k.setAttribute("aria-label", "Goldener Gegner");
+  k.style.pointerEvents = "none"; // der Mech schießt selbst, nichts anzutippen
+  k.setAttribute("role", "img");
+  k.setAttribute("aria-label", "Seltener goldener Gegner");
   k.append(bild);
-  let treffer = 0;
-  k.onpointerdown = () => {
-    k.classList.remove("getroffen");
-    void k.offsetWidth;
-    k.classList.add("getroffen");
-    if (++treffer >= GOLD.treffer) (k.remove(), gefangen());
-  };
   ort.append(k);
-  k.animate([{ transform: "translate(105vw, 0)" }, { transform: "translate(62vw, -22px)" }, { transform: "translate(34vw, 16px)" }, { transform: "translate(10vw, -10px)" }, { transform: "translate(-160px, -40px)" }], { duration: GOLD.dauer }).onfinish = () => k.remove();
+  k.animate([{ transform: "translate(105vw, 0)" }, { transform: "translate(62vw, -22px)", offset: 0.2 }, { transform: "translate(48vw, 10px)", offset: 0.45 }, { transform: "translate(66vw, -14px)", offset: 0.75 }, { transform: "translate(105vw, -40px)" }], { duration: GOLD.dauer, fill: "forwards" }).onfinish = () => k.remove();
+  // Der Mech schießt von selbst: drei Schüsse, beim dritten fällt der Gegner.
+  for (let n = 1; n <= GOLD.treffer; n++)
+    setTimeout(() => {
+      if (!k.isConnected) return;
+      const o = ort.getBoundingClientRect(), z = k.getBoundingClientRect();
+      const x = o.width * 0.28, y = o.height * 0.55, dx = z.left - o.left + z.width / 2 - x, dy = z.top - o.top + z.height / 2 - y;
+      const s = document.createElement("i");
+      s.style.cssText = "position:absolute;left:" + x + "px;top:" + y + "px;width:18px;height:4px;border-radius:2px;background:#ffd66b;box-shadow:0 0 8px #ffb000;pointer-events:none;z-index:30";
+      ort.append(s);
+      const winkel = " rotate(" + Math.atan2(dy, dx) + "rad)";
+      s.animate([{ transform: "translate(0,0)" + winkel }, { transform: "translate(" + dx + "px," + dy + "px)" + winkel }], { duration: 220 }).onfinish = () => {
+        s.remove();
+        if (!k.isConnected) return;
+        k.classList.remove("getroffen");
+        void k.offsetWidth;
+        k.classList.add("getroffen");
+        if (n === GOLD.treffer) (k.remove(), gefangen());
+      };
+    }, 2600 + n * 900);
 }
 
 // Boss-Auftritt: solange er offen ist, rechnet der Kampf nicht (die 30 Sekunden laufen erst danach)
@@ -247,7 +262,7 @@ export function kartenZeigen(za, nr = 0) {
   const z = String(za).padStart(2, "0");
   offen.classList.add("neu-story");
   // „center/cover“ geht nur in der Kurzform background, sonst verwirft der Browser alles
-  offen.style.background = "linear-gradient(#0a0d1300 35%,#0a0d13f0 70%),url(bilder/geschichte/z" + z + "-" + (nr + 1) + ".webp) center/cover,url(bilder/welt2/z" + String(Math.min(za, 12)).padStart(2, "0") + "-stufe1.jpg) center/cover #06131f";
+  offen.style.background = "linear-gradient(#0a0d1300 35%,#0a0d13f0 70%),url(bilder/geschichte/z" + z + "-" + (nr + 1) + ".webp) center/cover,url(bilder/welt2/z" + String(Math.min(za, 12)).padStart(2, "0") + "-stufe1.jpg) center/cover,url(bilder/welt2/z" + Math.min(za, 12) + ".jpg) center/cover #06131f";
   offen.innerHTML = "<div>" + schild + (nr + 1) + " / " + liste.length + "</div><h2 style='margin:0'></h2><p style='margin:0'></p>";
   offen.querySelector("h2").textContent = karte[0];
   offen.querySelector("p").textContent = karte[1];
@@ -297,7 +312,7 @@ export function albumZeigen({ evo, za }) {
       const k = document.createElement("button");
       k.type = "button";
       const zz = String(z).padStart(2, "0"), w = String(Math.min(z, 12)).padStart(2, "0");
-      k.style.backgroundImage = "linear-gradient(#0000 40%,#050e17e0),url(bilder/geschichte/z" + zz + "-" + (i + 1) + ".webp),url(bilder/welt2/z" + w + "-stufe1.jpg)";
+      k.style.backgroundImage = "linear-gradient(#0000 40%,#050e17e0),url(bilder/geschichte/z" + zz + "-" + (i + 1) + ".webp),url(bilder/welt2/z" + w + "-stufe1.jpg),url(bilder/welt2/z" + Number(w) + ".jpg)";
       k.textContent = titel;
       k.onclick = () => kartenZeigen(z, i);
       bilder.append(k);

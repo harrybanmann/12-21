@@ -100,7 +100,7 @@
       "id": "keule",
       "zeitalter": "steinzeit",
       "art": "nah",
-      "name": "Wurfschleuder",
+      "name": "Impulswerfer",
       "schaden": 2,
       "leben": 15
     },
@@ -108,7 +108,7 @@
       "id": "sichel",
       "zeitalter": "muscheln",
       "art": "nah",
-      "name": "Steinschleuder",
+      "name": "Magnetwerfer",
       "schaden": 2,
       "leben": 15
     },
@@ -180,7 +180,7 @@
       "id": "bronzeschwert",
       "zeitalter": "bronzezeit",
       "art": "nah",
-      "name": "Kurzbogen",
+      "name": "Impulspistole",
       "schaden": 2,
       "leben": 15
     },
@@ -220,7 +220,7 @@
       "id": "xiphos",
       "zeitalter": "muenzen",
       "art": "nah",
-      "name": "Bogen",
+      "name": "Pulsgewehr",
       "schaden": 2,
       "leben": 15
     },
@@ -228,7 +228,7 @@
       "id": "zwille",
       "zeitalter": "muenzen",
       "art": "nah",
-      "name": "Zwille",
+      "name": "Magnetpistole",
       "schaden": 2,
       "leben": 15
     },
@@ -292,7 +292,7 @@
       "id": "steinzeit-schild",
       "zeitalter": "steinzeit",
       "art": "schild",
-      "name": "Steinbeutel",
+      "name": "Akku-Beutel",
       "schaden": 0,
       "leben": 14
     },
@@ -340,7 +340,7 @@
       "id": "muscheln-schild",
       "zeitalter": "muscheln",
       "art": "schild",
-      "name": "Kieselbeutel",
+      "name": "Zellen-Beutel",
       "schaden": 0,
       "leben": 14
     },
@@ -388,7 +388,7 @@
       "id": "bronzezeit-schild",
       "zeitalter": "bronzezeit",
       "art": "schild",
-      "name": "Pfeilköcher",
+      "name": "Energiemagazin",
       "schaden": 0,
       "leben": 14
     },
@@ -436,7 +436,7 @@
       "id": "muenzen-schild",
       "zeitalter": "muenzen",
       "art": "schild",
-      "name": "Lederköcher",
+      "name": "Ladegurt",
       "schaden": 0,
       "leben": 14
     },
@@ -460,7 +460,7 @@
       "id": "rom-w0",
       "zeitalter": "rom",
       "art": "nah",
-      "name": "Hand-Balliste",
+      "name": "Schienengewehr",
       "schaden": 2,
       "leben": 15
     },
@@ -524,7 +524,7 @@
       "id": "rom-schild",
       "zeitalter": "rom",
       "art": "schild",
-      "name": "Bolzenkiste",
+      "name": "Magazinkiste",
       "schaden": 0,
       "leben": 14
     },
@@ -548,7 +548,7 @@
       "id": "mittelalter-w0",
       "zeitalter": "mittelalter",
       "art": "nah",
-      "name": "Armbrust",
+      "name": "Lasergewehr",
       "schaden": 2,
       "leben": 15
     },
@@ -612,7 +612,7 @@
       "id": "mittelalter-schild",
       "zeitalter": "mittelalter",
       "art": "schild",
-      "name": "Bolzenköcher",
+      "name": "Magazingurt",
       "schaden": 0,
       "leben": 14
     },
@@ -636,7 +636,7 @@
       "id": "banken-w0",
       "zeitalter": "banken",
       "art": "nah",
-      "name": "Radschloss-Pistolen",
+      "name": "Zwillings-Blaster",
       "schaden": 2,
       "leben": 15
     },
@@ -644,7 +644,7 @@
       "id": "banken-w1",
       "zeitalter": "banken",
       "art": "nah",
-      "name": "Muskete",
+      "name": "Gaußgewehr",
       "schaden": 2,
       "leben": 15
     },
@@ -708,7 +708,7 @@
       "id": "banken-schild",
       "zeitalter": "banken",
       "art": "schild",
-      "name": "Pulverhorn",
+      "name": "Ladezelle",
       "schaden": 0,
       "leben": 14
     },
@@ -732,7 +732,7 @@
       "id": "entdeckungen-w0",
       "zeitalter": "entdeckungen",
       "art": "nah",
-      "name": "Donnerbüchsen",
+      "name": "Schrot-Blaster",
       "schaden": 2,
       "leben": 15
     },

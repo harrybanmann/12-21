@@ -2,6 +2,8 @@
 // Je Level kommen 3 bis 6 Gegner; Level 5, 15, 25 … bringen 1, 2, 3 … Elite-Gegner, jedes 10. Level bringt fünf (Q42).
 // Tod: zurück zum letzten 10er-Level (Q44). Boss: 30 Sekunden Zeit und Wut-Leiste, sonst zurück auf Level 99 (Q43, Q55).
 
+import { zielFolge } from "./zieldrohne.js?v=163";
+
 export function kampfSystem(api) {
   let gegner = []; // aktuelle Welle
   let bossKampf = false;
@@ -64,6 +66,7 @@ export function kampfSystem(api) {
     };
   }
 
+  let ereignis = null, meteorIn = 0;
   let angreiferMax = 1; // so viele Gegner greifen höchstens zugleich an
 
   const elite = (s) => (s % 10 === 0 ? w().eliteAnzahl : s % 5 === 0 ? Math.ceil(s / 10) : 0);
@@ -137,6 +140,7 @@ export function kampfSystem(api) {
       g.leben = g.maxLeben = (dg.leben * anteil) / n;
       g.schaden = (dg.schaden * anteil) / n;
       g.beute = g.xp = g.einheiten = 0;
+      g.dungeon = true; // gibt keine Welt-Beute, sonst brachte der Wächter mehr Schlüssel als der Eintritt
       g.sorte = i;
       g.spur = i % spuren(l);
       g.bild = api.zeitalterNummer ? api.zeitalterNummer() : 1;
@@ -156,6 +160,7 @@ export function kampfSystem(api) {
   }
 
   function welleStellen(heilen) {
+    if (dg || kosmos) (ereignis = null), (meteorIn = 0);
     if (dg) return kammerStellen();
     if (kosmos) {
       kosmosWelle();
@@ -177,8 +182,12 @@ export function kampfSystem(api) {
     }
     const s = k().stufe;
     const eliteN = elite(s);
-    const n = anzahl(s);
+    // Nachtliste 15b: jedes 7. Level ein Ereignis, der Reihe nach (nie auf Anführer-Levels). Zahlen sind Bau-Annahmen.
+    ereignis = !k().halten && s % 7 === 0 && s % 5 !== 0 ? { art: EREIGNISSE[(s / 7 - 1) % 3], nr: (ereignis ? ereignis.nr : 0) + 1 } : null;
+    meteorIn = ereignis && ereignis.art === "meteor" ? 2 : 0;
+    const n = anzahl(s) * (ereignis && ereignis.art === "horde" ? 2 : 1); // Horde: doppelt so viele, zusammen gleich stark
     angreiferMax = n;
+    if (ereignis) api.hinweis("NEW · " + EREIGNIS_TEXT[ereignis.art]);
     // Ein Gegner zählt bei Beute und Erfahrung so viel wie früher mehrere, damit ein Level gleich viel einbringt.
     const einheiten = (c.beuteJeLevel * s) / n;
     // Leben und Schaden der ganzen Gruppe: 1 Einheit auf Level 1, ab Level 19 immer 10, verteilt auf n Gegner.
@@ -206,6 +215,15 @@ export function kampfSystem(api) {
       g.xp *= g.einheiten;
       g.sorte = i; // welches Gegner-Bild (Version 51: 5 Bilder je Zeitalter)
       g.spur = i % spuren(l);
+      if (ereignis && ereignis.art === "nachschub") g.beute *= 1.5;
+      // Nachtliste 15a: Gräber tauchen erst nach 3 s auf (vorher unverwundbar), Schildträger haben 30 % des Lebens als Schild.
+      if (!el && s >= 6 && i % 3 === 1) (g.art2 = "graeber"), (g.graebt = 3);
+      if (!el && s >= 12 && i % 3 === 2) {
+        g.art2 = "schild";
+        g.schildVoll = g.maxLeben * 0.3;
+        g.schild = 1;
+        g.leben = g.maxLeben -= g.schildVoll;
+      }
       // Harry 29.11.2026: In Zeitalter n kommen Gegner aus den Zeitaltern 1 bis n (nur das Bild, die Stärke ist die von n).
       g.bild = 1 + Math.floor(Math.random() * zeitalterNr);
       gegner.push(g);
@@ -221,6 +239,8 @@ export function kampfSystem(api) {
     siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0, kopf: 0 };
   }
 
+  const EREIGNISSE = ["horde", "nachschub", "meteor"];
+  const EREIGNIS_TEXT = { horde: "Horde!", nachschub: "Nachschub-Abwurf: +50 % Beute", meteor: "Meteorregen!" };
   const lebende = () => gegner.filter((g) => g.leben > 0);
 
   function besiegt(g) {
@@ -318,8 +338,17 @@ export function kampfSystem(api) {
 
   // Harry 23.12.2026: immer ein Gegner nach dem anderen. Das Ziel bleibt, bis es besiegt ist, auch wenn es zurückgestoßen wird.
   let festesZiel = null;
+  // Ziel-Drohne (js/zieldrohne.js): welche Gegner gerade markiert sind, und wie lange das Umschalten noch dauert
+  let marken = new Set(), markenZiel = null, markenUhr = 0;
   const naechster = () => {
-    if (!festesZiel || festesZiel.leben <= 0 || !gegner.includes(festesZiel)) festesZiel = lebende().reduce((a, g) => (!a || g.x < a.x ? g : a), null);
+    if (!festesZiel || festesZiel.leben <= 0 || !gegner.includes(festesZiel)) {
+      const oben = () => lebende().filter((g) => !(g.graebt > 0));
+      const zd = api.ziel && api.ziel(), vorn = oben().reduce((a, g) => (!a || g.x < a.x ? g : a), null);
+      if (!zd || !zd.aktiv()) return (festesZiel = vorn);
+      const weit = api.lauf().mechReichweite ?? 1.02, nah = oben().filter((g) => g.x <= weit);
+      if (!nah.length) return vorn; // noch niemand in Reichweite: nicht festlegen
+      festesZiel = zielFolge(nah, zd.wahl())[0];
+    }
     return festesZiel;
   };
   const merken = (e) => {
@@ -329,7 +358,17 @@ export function kampfSystem(api) {
   // was: optionaler Name für die Anzeige (z. B. die Art der Fähigkeit). ziel: bestimmter Gegner, sonst der nächste.
   function treffen(menge, wie, ziel, was) {
     ziel = ziel || naechster();
-    if (!ziel || ziel.leben <= 0) return 0; // Überschuss kann ein Ziel der laufenden Runde schon besiegt haben
+    if (!ziel || ziel.leben <= 0 || ziel.graebt > 0) return 0; // Überschuss kann ein Ziel der laufenden Runde schon besiegt haben
+    if (marken.has(ziel)) menge *= 1 + api.ziel().marke() + api.ziel().gegenGross(ziel);
+    if (ziel.schild > 0) {
+      const ab = Math.min(menge, ziel.schild * ziel.schildVoll);
+      ziel.schild = Math.max(0, ziel.schild - ab / ziel.schildVoll);
+      menge -= ab;
+      if (menge <= 0) {
+        if (wie) merken({ art: wie, i: gegner.indexOf(ziel), g: ziel, was: "schild" });
+        return ab;
+      }
+    }
     const vorher = Math.max(0, ziel.leben);
     ziel.leben -= menge;
     const m = api.kampfWerte().muni;
@@ -350,7 +389,7 @@ export function kampfSystem(api) {
   function heldAngriff(art, faktor) {
     const w = api.kampfWerte();
     const ziele = art === "nah" && w.hand === "zweihand" ? lebende().filter((g) => g.x - heldX <= w.zweihandReichweite) : [naechster()];
-    const krit = Math.random() < w.krit;
+    const krit = Math.random() < w.krit + (marken.has(ziele[0]) ? api.ziel().krit() : 0);
     if (bossKampf && api.bossSchaden) faktor *= 1 + api.bossSchaden(); // Perma-Baum: Bossjäger
     // Munition der Mech-Evo (js/bauteile.js)
     const m = w.muni || {};
@@ -458,7 +497,9 @@ export function kampfSystem(api) {
     // Nahkämpfer rücken auf: Fällt der vordere, nimmt der nächste seinen Platz ein (sonst käme der Held nie an ihn heran).
     const naheReihe = lebende().filter((g) => g.art !== "fern").sort((a, b) => a.x - b.x);
     const ferneReihe = lebende().filter((g) => g.art === "fern").sort((a, b) => a.x - b.x);
+    if (meteorIn > 0 && (meteorIn -= dt) <= 0) for (const g of lebende()) treffen(g.maxLeben * 0.3, "mitSchlag", g, "meteor");
     for (const g of lebende()) {
+      if (g.graebt > 0) g.graebt -= dt;
       // Gruppe: jede Spur ist eine eigene Reihe; der Platz zählt nur innerhalb der Spur.
       const platz = fern && l.gleichzeitig ? naheReihe.filter((x) => (x.spur || 0) === (g.spur || 0)).indexOf(g) : naheReihe.indexOf(g);
       const versatz = fern && l.gleichzeitig ? (g.spur || 0) * (l.spurVersatz || 0) : 0;
@@ -500,6 +541,18 @@ export function kampfSystem(api) {
         treffen(tier.schaden * schild(), "tier");
       }
     }
+    const zd = api.ziel && api.ziel();
+    marken.clear();
+    const erstes = zd && zd.aktiv() ? naechster() : null;
+    if (erstes && erstes.x <= (l.mechReichweite ?? 1.02)) {
+      if (erstes !== markenZiel) (markenZiel = erstes), (markenUhr = zd.umschalten());
+      markenUhr -= dt;
+      if (markenUhr <= 0) {
+        marken = new Set([erstes, ...zielFolge(lebende().filter((g) => g !== erstes), zd.wahl()).slice(0, zd.mehr())]);
+        for (const g of marken) if (!g.gescannt) (g.gescannt = true), (g.beute *= 1 + zd.beute());
+        if (zd.laser()) treffen(api.schaden() * zd.laser() * dt, "", erstes, "laser");
+      }
+    }
     const fae = api.faehigkeiten();
     fae.schritt(dt, {
       // Erst das feste Ziel, dann die anderen Gegner von vorne nach hinten; leer, solange keiner in Reichweite ist.
@@ -507,19 +560,20 @@ export function kampfSystem(api) {
         const z = naechster();
         return z && z.x <= (l.mechReichweite ?? 1.02) ? [z, ...lebende().filter((g) => g !== z).sort((a, b) => a.x - b.x)] : [];
       },
-      treffen: (m, was, ziel, wie = "zauber") => treffen(m, wie, ziel, was),
+      treffen: (m, was, ziel, wie = "zauber") => treffen(m * (1 + (api.ziel ? api.ziel().rakete() : 0)), wie, ziel, was),
       heilen: (anteil, was, id) => {
         const max = api.maxLeben();
         spielerLeben = Math.min(max, spielerLeben + max * anteil);
         merken({ art: "heldZauber", was, id });
       },
       zeigen: (was, id) => merken({ art: "heldZauber", was, id }),
+      voll: () => spielerLeben >= api.maxLeben(),
     });
     if (!lebende().length) return welleGeschafft(), true;
     // Held: Reittier und Ausrüstung machen ihn schneller. Die Uhr läuft immer, zugeschlagen wird nur in Reichweite.
-    const abstand = schlag / (1 + api.tempo());
+    const abstand = schlag / (1 + api.tempo() + (api.ziel ? api.ziel().feuerrate() : 0));
     const ziel = naechster();
-    const inReichweite = !fern ? ziel.x - heldX <= reichweite(ziel) + 0.005 : ziel.x <= (l.mechReichweite ?? 1.02);
+    const inReichweite = !!ziel && (!fern ? ziel.x - heldX <= reichweite(ziel) + 0.005 : ziel.x <= (l.mechReichweite ?? 1.02));
     // Munitionskiste (Fehlerliste BAL-011, Harry 3.12.2026): nach dem letzten Schuss wird nachgeladen.
     if (muni === null || muni > w.magazin) muni = w.magazin;
     if (aussetzen > 0) aussetzen -= dt; // betäubt: so viele Sekunden lang kein Schuss
@@ -572,6 +626,8 @@ export function kampfSystem(api) {
     const boss = api.gegnerDaten().boss;
     if (!boss || bossKampf || dg) return;
     kosmos = false; // der Zeitalter-Boss beendet den Kosmos
+    ereignis = null;
+    meteorIn = 0;
     takt = 0;
     traenkeDabei = Math.min(api.seite().traenke, api.trank().bossMax);
     // Harry 16.11.2026: Der Zeitalter-Boss auf Stufe 100 ist sehr stark (so stark wie Stufe 100, mal lebenFaktor).
@@ -670,6 +726,8 @@ export function kampfSystem(api) {
       const max = api.maxLeben();
       return {
         gegner,
+        ereignis,
+        marken: gegner.flatMap((g, i) => (marken.has(g) && g.leben > 0 ? [i] : [])),
         ziel: naechster(),
         effekte: nurLesen ? [] : effekte.splice(0),
         boss: bossKampf,

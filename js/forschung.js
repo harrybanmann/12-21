@@ -1,4 +1,4 @@
-import { reiseExp, reisePunkte } from "./perma.js?v=162";
+import { reiseExp, reisePunkte } from "./perma.js?v=163";
 
 // Tech-Baum aus dem Artefakt (TASK-039, FRAGE-133/134): 12 Zeitalter × 12 Knoten × 12 Stufen, jede Stufe kostet Geld (FRAGE-159).
 // Der alte Baum (tech.js) bleibt im Spielstand; seine Stufen wirken weiter, neue Forschung gibt es nur hier.
@@ -13,13 +13,13 @@ export const KNOTEN = [
   { name: "Feuerrate", prozent: 1, text: "Feuerrate", x: 287, y: 338, vor: [0], wirkt: { feuerrate: 0.01 } },
   { name: "Geld", prozent: 2, text: "Geld", x: 66, y: 241, vor: [1], wirkt: { beute: 0.02, produktion: 0.02 } },
   { name: "Beute", prozent: 1, text: "Glück bei Beute", x: 66, y: 144, vor: [3], wirkt: { beuteGlueck: 0.01 } },
-  { name: "Dungeons", prozent: 1, text: "Chance auf 1 Bauplan mehr", x: 202, y: 144, vor: [6], wirkt: { setSelten: 0.01 }, ab: 3 },
+  { name: "Dungeons", prozent: 1, text: "Chance auf 1 Bauplan mehr", x: 202, y: 144, vor: [6], wirkt: { setSelten: 0.01, leben: 0.005 }, dazu: "Leben", dazuJe: 0.5, neu: true },
   { name: "Krit", prozent: 1, text: "kritische Treffer", x: 202, y: 241, vor: [1, 2], wirkt: { kritFaktor: 0.01 } },
   { name: "Offline", prozent: 0.2, text: "Offline-Ertrag", x: 66, y: 48, vor: [4], wirkt: { offlineBeute: 0.002 } },
   { name: "Bunker", prozent: 0.7, text: "Bunker-Ertrag", x: 339, y: 144, vor: [10], wirkt: { bunkerErtrag: 0.007 } },
-  { name: "Zeitreise", prozent: 1, text: "Zeitreise-Punkte", x: 202, y: 48, vor: [5], wirkt: { zeitreise: 0.01 }, ab: 12 }, // FRAGE-181: erst ab Zeitalter 12
-  { name: "Energie", prozent: 2, text: "weniger Stromkosten", x: 339, y: 241, vor: [2], wirkt: { stromSparen: 0.02 }, ab: 12 },
-  { name: "Mining", prozent: 2, text: "Mining", x: 339, y: 48, vor: [10], wirkt: { rechenleistung: 0.02 }, ab: 12 },
+  { name: "Zeitreise", prozent: 1, text: "Zeitreise-Punkte", x: 202, y: 48, vor: [5], wirkt: { zeitreise: 0.01, bossSchaden: 0.005 }, dazu: "Boss-Schaden", dazuJe: 0.5, neu: true, ab: 12 }, // FRAGE-181: erst ab Zeitalter 12
+  { name: "Energie", prozent: 2, text: "weniger Stromkosten", x: 339, y: 241, vor: [2], wirkt: { stromSparen: 0.02, nachladen: 0.003 }, dazu: "Nachladezeit", dazuJe: -0.3, neu: true },
+  { name: "Mining", prozent: 2, text: "Mining", x: 339, y: 48, vor: [10], wirkt: { rechenleistung: 0.02, schaden: 0.005 }, dazu: "Schaden", dazuJe: 0.5, neu: true },
 ];
 
 // Harry 24.12.2026: Ein Knoten ist erst zu sehen, wenn es sein System gibt („ab“ = Zeitalter). Verdeckte Vorgänger werden übersprungen.
@@ -44,7 +44,7 @@ export function forschungPruefen(roh) {
   f.stufen = f.stufen.map((zeile, z) => zeile.map((_, k) => ganz(((roh.stufen || [])[z] || [])[k], MAX)));
   // Stände ohne „frei“ (vor dem Bunker): offene Bäume nach der alten Regel merken, damit nichts wieder zugeht.
   if (!("frei" in roh)) {
-    const z = f.stufen.findIndex((zeile) => zeile.some((n, k) => n < MAX && k !== 8 && !KNOTEN[k].ab));
+    const z = f.stufen.findIndex((zeile) => zeile.some((n, k) => n < MAX && k !== 8 && !KNOTEN[k].ab && !KNOTEN[k].neu));
     f.frei = z < 0 ? ANZAHL : z;
   }
   // Punkte in gesperrten Knoten kommen zurück.
@@ -73,9 +73,11 @@ export function forschungSystem(api) {
   // Der Bauplan schaltet frei, Geld levelt. Gezeigt wird auch, was als Nächstes gesucht wird.
   const erreichbar = (z, k) => stufe(z, k) > 0 || !vor(k).length || vor(k).some((v) => stufe(z, v) > 0);
   // Später aufgetauchte Knoten in schon fertigen Bäumen brauchen keinen Bauplan mehr
-  const hatPlan = (z, k) => api.hatPlan(z, k) || (!!KNOTEN[k].ab && !gesperrt(k) && z < f().frei);
+  const hatPlan = (z, k) => api.hatPlan(z, k) || ((!!KNOTEN[k].ab || !!KNOTEN[k].neu) && !gesperrt(k) && z < f().frei);
   const sichtbar = (z, k) => !gesperrt(k) && (erreichbar(z, k) || hatPlan(z, k) || vor(k).some((v) => hatPlan(z, v)));
-  const kaufbar = (z, k, wunsch) => (offen(z) && !gesperrt(k) && hatPlan(z, k) && erreichbar(z, k) ? Math.min(wunsch, MAX - stufe(z, k), Math.floor(api.guthaben() / api.kosten(z))) : 0);
+  // n Stufen ab der jetzigen: Start × 2^s × (2^n − 1)
+  const preis = (z, k, n = 1) => api.kosten(z) * 2 ** stufe(z, k) * (2 ** n - 1);
+  const kaufbar = (z, k, wunsch) => (offen(z) && !gesperrt(k) && hatPlan(z, k) && erreichbar(z, k) ? Math.min(wunsch, MAX - stufe(z, k), Math.floor(Math.log2(api.guthaben() / preis(z, k) + 1))) : 0);
   return {
     stufe,
     sichtbar,
@@ -87,7 +89,7 @@ export function forschungSystem(api) {
     gesperrt,
     vor,
     summeMax: () => MAX * KNOTEN.filter((_, k) => !gesperrt(k)).length,
-    kosten: (z) => api.kosten(z),
+    kosten: preis,
     // Zahl der Knoten, die jetzt bezahlbar sind
     moeglich: () => f().stufen.reduce((s, _, z) => s + KNOTEN.filter((_, k) => kaufbar(z, k, 1) > 0).length, 0),
     voll: (z, k) => stufe(z, k) >= MAX,
@@ -102,7 +104,7 @@ export function forschungSystem(api) {
     },
     forschen(z, k, wunsch) {
       const n = kaufbar(z, k, wunsch);
-      if (!n || !api.bezahlen(n * api.kosten(z))) return 0;
+      if (!n || !api.bezahlen(preis(z, k, n))) return 0;
       f().stufen[z][k] += n;
       return n;
     },

@@ -1,0 +1,20 @@
+// Nachtliste 22: Geschütz/Mauer senken den Überfall, Wellen wachsen mit der Evo, Stand überlebt das Speichern.
+import assert from "node:assert/strict";
+import { bunkerSystem } from "../js/bunker.js";
+import { wellenGroesse, wehrBild } from "../js/oberwelt.js";
+import { alsText, ausText, neuerStand } from "../js/speicher.js";
+const stand = Array(12).fill(0); stand[0] = 1;
+const sys = (wehr) => bunkerSystem({ stand: () => stand, wehr: () => wehr });
+const lange = 40 * 3600;
+const ohne = sys([0, 0]).ueberfall(1000, lange, 1, () => 0.99), mit = sys([0, 12]).ueberfall(1000, lange, 1, () => 0.99);
+assert.ok(mit < 0 && mit > ohne);
+assert.ok(sys([12, 0]).ueberfall(1000, lange, 1, () => 0.1) > 0, "Geschütz wehrt ab");
+assert.ok(wellenGroesse(12) > wellenGroesse(1));
+const s = neuerStand("steinzeit");
+s.gemeinsam.wehr = [3, 99];
+assert.deepEqual(ausText(alsText(s)).stand.gemeinsam.wehr, [3, 12]);
+delete s.gemeinsam.wehr;
+assert.deepEqual(ausText(alsText(s)).stand.gemeinsam.wehr, [0, 0], "alter Stand");
+assert.equal(wehrBild(0), 1);
+assert.equal(wehrBild(12), 12);
+console.log("ok");

@@ -2,12 +2,6 @@
   {
     "id": "faustkeil",
     "name": "Besseres Werkzeug",
-    "namen": {
-      "steinzeit": "Besserer Faustkeil",
-      "muscheln": "Besseres Netz",
-      "bronzezeit": "Bessere Gussform",
-      "muenzen": "Bessere Prägung"
-    },
     "text": "+10 {w} (Tippen gibt es nicht mehr)",
     "wirkung": "klick",
     "wertProStufe": 10,
@@ -29,12 +23,6 @@
   {
     "id": "keule",
     "name": "Stärkere Waffe",
-    "namen": {
-      "steinzeit": "Stärkere Schleuder",
-      "muscheln": "Straffere Schleuder",
-      "bronzezeit": "Schärfere Pfeile",
-      "muenzen": "Bessere Sehne"
-    },
     "text": "+10 Schaden im Kampf",
     "wirkung": "schaden",
     "wertProStufe": 10,
@@ -46,12 +34,6 @@
   {
     "id": "fell",
     "name": "Mehr Ausdauer",
-    "namen": {
-      "steinzeit": "Dickeres Fell",
-      "muscheln": "Lederweste",
-      "bronzezeit": "Bronzeschild",
-      "muenzen": "Rundschild"
-    },
     "text": "+50 Leben im Kampf",
     "wirkung": "leben",
     "wertProStufe": 50,

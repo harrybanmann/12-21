@@ -34,6 +34,7 @@ export function zielSystem(api) {
       return true;
     },
     aktiv: () => api.stand().some((n) => n > 0),
+    ausbau: () => Math.max(0, ...api.stand()), // Aussehen 1-12 = höchstes Update, 0 = aus
     wahl: () => w(0),
     marke: () => 0.01 * w(1) + 0.005 * w(0),
     feuerrate: () => 0.003 * w(2),

@@ -1,0 +1,11 @@
+import assert from "node:assert";
+import { zustand, treffen, altern } from "../js/mauer.js";
+const m = zustand();
+assert.equal(treffen(m, 0.5), false, "erst aufbauen");
+altern(m, 2);
+assert.equal(m.bau, 1);
+for (let i = 0; i < 4; i++) treffen(m, 0.25);
+assert.ok(m.weg > 0, "stuerzt ein");
+assert.equal(treffen(m, 0.25), false);
+altern(m, 3);
+assert.deepEqual([m.weg, m.schaden, m.bau], [0, 0, 0], "baut neu auf");

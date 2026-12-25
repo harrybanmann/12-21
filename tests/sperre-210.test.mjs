@@ -14,7 +14,7 @@ console.log("ok");
 {
   const { techSuche } = await import("../js/bauplaene.js");
   const alle = []; for (let i = 0; i < 20; i++) alle.push(...techSuche(alle, 0, 1));
-  assert.equal(alle.length, 11); // FRAGE-181: Zeitreise erst ab Zeitalter 12
+  assert.equal(alle.length, 12); // alle 12 Felder ab Zeitalter 1
   const s = neueForschung(), g = forschungSystem({ stand: () => s, hoechstes: () => 2, hatPlan: () => false, kosten: () => 1, guthaben: () => 99, bezahlen: () => true });
   s.stufen[0] = KNOTEN.map((k) => (k.neu ? 0 : 12)); s.za = 2; s.frei = 1;
   assert.ok([5, 9, 10, 11].some((k) => g.kaufbar(0, k, 1) === 1));

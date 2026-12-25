@@ -9,7 +9,7 @@ function malen() {
   karte.querySelectorAll(".bunker-raster .bunker-modul").forEach((k) => {
     const s = stufe(k), i = +k.dataset.i, hell = String(Math.min(1.25, 0.85 + s * 0.035));
     k.classList.toggle("bild", !!BILD[i] && s > 0);
-    if (BILD[i] && s > 0) k.style.setProperty("--raum", `url("${BILD[i]}")`);
+    if (BILD[i] && s > 0) k.style.setProperty("--raum", `url("../${BILD[i]}")`);
     k.style.setProperty("--hell", hell);
   });
   const q = karte.querySelector('.bunker-modul[data-i="0"]');

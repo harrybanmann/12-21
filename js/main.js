@@ -1,36 +1,36 @@
-import { zahl, btc, dauer } from "./format.js?v=164";
-import * as speicher from "./speicher.js?v=164";
-import { kampfSystem } from "./kampf.js?v=164";
-import { tierSystem } from "./tiere.js?v=164";
-import { dungeonSystem } from "./dungeons.js?v=164";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=164";
-import { loginTag } from "./login.js?v=164";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=164";
-import { techSystem } from "./tech.js?v=164";
-import { forschungSystem, KNOTEN, tagNummer } from "./forschung.js?v=164";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=164";
-import { drohnenSystem } from "./drohne.js?v=164";
-import { zielSystem } from "./zieldrohne.js?v=164";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=164";
-import { tonSystem, tonWerte } from "./ton.js?v=164";
-import { erfolgeSystem } from "./erfolge.js?v=164";
-import { rgb } from "./farben.js?v=164";
-import { mechLevel } from "./statistik.js?v=164";
-import { bauplanSystem } from "./bauplaene.js?v=164";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=164";
-import { teileSystem } from "./teile.js?v=164";
-import * as grafik from "./grafik.js?v=164";
-import { haushaltSystem } from "./haushalt.js?v=164";
-import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=164";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=164";
-import { farmSystem } from "./farm.js?v=164";
-import * as Rig from "./rigs.js?v=164";
-import * as Handel from "./handel.js?v=164";
-import { reittierSystem } from "./reittiere.js?v=164";
-import { permaSystem } from "./perma.js?v=164";
-import { G } from "./gemini.js?v=164";
-import { drohneMalen } from "./drohne-bild.js?v=164";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=164";
+import { zahl, btc, dauer } from "./format.js?v=165";
+import * as speicher from "./speicher.js?v=165";
+import { kampfSystem } from "./kampf.js?v=165";
+import { tierSystem } from "./tiere.js?v=165";
+import { dungeonSystem } from "./dungeons.js?v=165";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=165";
+import { loginTag } from "./login.js?v=165";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=165";
+import { techSystem } from "./tech.js?v=165";
+import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=165";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=165";
+import { drohnenSystem } from "./drohne.js?v=165";
+import { zielSystem } from "./zieldrohne.js?v=165";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=165";
+import { tonSystem, tonWerte } from "./ton.js?v=165";
+import { erfolgeSystem } from "./erfolge.js?v=165";
+import { rgb } from "./farben.js?v=165";
+import { mechLevel } from "./statistik.js?v=165";
+import { bauplanSystem } from "./bauplaene.js?v=165";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=165";
+import { teileSystem } from "./teile.js?v=165";
+import * as grafik from "./grafik.js?v=165";
+import { haushaltSystem } from "./haushalt.js?v=165";
+import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=165";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=165";
+import { farmSystem } from "./farm.js?v=165";
+import * as Rig from "./rigs.js?v=165";
+import * as Handel from "./handel.js?v=165";
+import { reittierSystem } from "./reittiere.js?v=165";
+import { permaSystem } from "./perma.js?v=165";
+import { G } from "./gemini.js?v=165";
+import { drohneMalen } from "./drohne-bild.js?v=165";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=165";
 
 const $ = (id) => document.getElementById(id);
 
@@ -672,7 +672,7 @@ function kampfZeichnen() {
   // Welt, Mech, Gegner und Bosse zeichnet die Bühne (buehne/index.html, Artefakt-Stand 22.12.2026).
   buehneZeigen(z, {
     marken: z.marken, // Ziel-Drohne: diese Gegner bekommen Laser und Fadenkreuz
-    zieldrohne: zielDrohne.aktiv(),
+    zieldrohne: zielDrohne.ausbau(),
     za: zeitalter().nummer,
     dungeon: kampf.imDungeon(),
     evo: aussehenEvo(),
@@ -741,6 +741,7 @@ function bossTippen() {
   const fehlt = aufstiegFehlt();
   const boss = gegnerDaten().boss;
   if (fehlt !== null && !fehlt.length) {
+    document.getElementById("neu-boss")?.remove(); // alte „Boss hatte noch“-Karte (Fund 24)
     kampf.bossStarten();
     return kampfZeichnen();
   }
@@ -1063,7 +1064,7 @@ function abzeichenZeichnen() {
 function allesZeichnen() {
   farbenSetzen();
   $("zeitalter-name").classList.toggle("lang", zeitalter().name.length > 20);
-  $("zeitalter-name").replaceChildren("Zeitalter " + zeitalter().nummer, el("small", "", zeitalter().name));
+  $("zeitalter-name").replaceChildren("Zeitalter " + zeitalter().nummer, el("small", "", zeitalter().name.replace("–", "\u2060–\u2060"))); // Jahreszahlen nicht trennen
   upgradesZeichnen();
   freiVorher = freiListe().join(","); // Seitenwechsel oder Aufstieg: still übernehmen
   leisteZeichnen();
@@ -1757,8 +1758,8 @@ function kampfEreignis(name, gegner) {
   }
   if (name === "kosmosNiederlage") {
     // Klare Rückmeldung bei Überforderung (Harry 1.12.2026)
-    const rat = gegner.mal >= 3 ? " Du hängst hier fest: Mech ausbauen, Upgrades kaufen oder den Tech-Baum ausbauen." : " Rüste auf: Mech, Upgrades oder Tech-Baum.";
-    kurzMeldung("Zu schwach für Stockwerk " + gegner.welle + ". Zurück zu Stockwerk " + gegner.zurueck + "." + rat);
+    const rat = gegner.mal >= 3 ? " Du hängst fest: rüste Mech oder Upgrades auf." : " Rüste Mech oder Upgrades auf.";
+    kurzMeldung("Zu schwach für Stockwerk " + gegner.welle + "." + (gegner.zurueck < gegner.welle ? " Zurück zu Stockwerk " + gegner.zurueck + "." : "") + rat);
     return;
   }
   if (name === "bossNiederlage") {
@@ -1805,7 +1806,7 @@ function planFund(r) {
   if (r.skills.length && !$("upgrades-fenster").hidden) faehigkeitenZeichnen();
   return r;
 }
-const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + KNOTEN[k].name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.geld ? "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
+const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + anzeige(k, hoechstes()).name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.geld ? "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
 function mechPlaeneHolen() {
   const nr = hoechstes(), z = seite().endbossBesiegt || perma.durchlaeufe() ? 13 : nr;
   const weit = zeitalter().nummer === z ? kampf.weit() : 1;
@@ -2190,6 +2191,8 @@ function loginHolen() {
 // ---------- Ton, Einführung, Statistik, Neuigkeiten (TASK-201 Paket 6) ----------
 const tonEinst = () => tonWerte(stand && stand.gemeinsam.einstellungen.ton);
 const ton = tonSystem(tonEinst);
+addEventListener("fusion", () => ton.spielen("jackpot"));
+addEventListener("anim-ton", (e) => ton.spielen(e.detail));
 function tonAendern(neu) {
   stand.gemeinsam.einstellungen.ton = { ...tonEinst(), ...neu };
   tonZeichnen();
@@ -3617,7 +3620,7 @@ async function start() {
     ereignis: kampfEreignis,
     trank: () => daten.dungeons.heiltrank,
     faehigkeiten: () => faehigkeiten,
-    hinweis: (text) => kurzMeldung(text),
+    hinweis: (text) => $("bunker-fenster").hidden && kurzMeldung(text), // Grafik 25.12.: Kampf-Hinweise nicht über dem Bunker
     tierAngriff: () => {
       const k = frei("tiere") && tiere.werte(tiere.finde(seite().tiere.kaempfer));
       if (!k) return null;

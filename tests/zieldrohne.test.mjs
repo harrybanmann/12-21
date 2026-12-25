@@ -5,7 +5,7 @@ assert.deepEqual(st.slice(0, 4), [3, 12, 0, 0]);
 assert.equal(st.length, 12);
 let geld = 10, za = 2;
 const leer = zielPruefen(), z = zielSystem({ stand: () => leer, hoechstes: () => za, kosten: (n) => n, bezahlen: (p) => p <= geld && ((geld -= p), true) });
-assert.ok(!z.aktiv() && z.marke() === 0 && z.umschalten() === 0.5);
+assert.ok(!z.aktiv() && z.ausbau() === 0 && z.marke() === 0 && z.umschalten() === 0.5);
 assert.ok(z.kaufen(1) && z.kaufen(1) && !z.kaufen(1), "höchstens erreichtes Zeitalter");
 assert.equal(geld, 7);
 assert.equal(z.marke(), 0.02);

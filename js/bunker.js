@@ -1,6 +1,7 @@
 // Bunker (TASK-210 Paket C): 12 Module mit je 12 Stufen. Zahlen aus der Balancing-Notiz Abschnitt 4 (Vorschlag, außer Q57–59).
 // Stufe n gibt es ab Zeitalter n, Preis 6 × Tech-Preis. Bleibt bei Zeitreisen.
-import { oberwelt } from "./oberwelt.js?v=164";
+import { oberwelt } from "./oberwelt.js?v=165";
+import { roboterStarten } from "./roboter.js?v=165";
 
 // Oberwelt: Geschütz und Mauer, je 12 Stufen (Zahlen Vorschlag Bau-Chat, Balancing offen).
 export const WEHR = [["Geschütz", (n) => "Überfall-Abwehr +" + n + " %"], ["Mauer", (n) => "Überfall nimmt " + 4 * n + " % weniger"]];
@@ -23,6 +24,8 @@ export const MODULE = [
 // Reihenfolge im Bild wie in der Notiz. n(nr) zählt dagegen nach der Liste oben (2 Energie, 3 Lager, 4 Geschütz).
 const REIHE = [0, 2, 3, 1, 4, 5, 6, 7, 8, 9, 10, 11];
 export const MAX = 12;
+// Zeitalter, ab dem ein Raum ausgebaut werden kann: Depot 4; Handels-Terminal und Mining-Rack erst mit Bitcoin (einstellungen.freischalten.bitcoin).
+export const AB = { 5: 4, 7: 12, 8: 12 };
 // Funksprüche von Frau und Tochter (Blatt „Spieltexte & Story“, F2): einer je Stufe des Bunker-Quartiers
 const FUNK = ["Hallo mein Schatz... die Notbeleuchtung summt wieder, dank deinen Satoshis. Pass da draußen auf dich auf!", "Papa! Ich habe ein Bild von dir mit der dicken Minigun gemalt. Es hängt jetzt direkt über meinem Bett!", "Die Frischluftfilter laufen wieder ruhig. Das Knacken der Zeitstrahlung draußen macht mir weniger Angst, wenn ich deine Stimme höre.", "Papa, wann kommst du wieder runter? Mama hat gesagt, wenn du alle Kampfmaschinen besiegt hast, backen wir Pfannkuchen!", "Die hydroponischen Beete schlagen erste grüne Triebe. Echte Vitamine für die Kleine – du vollbringst da oben Wunder.", "Ich habe heute durchs Periskop geschaut! Der Himmel hat für eine Sekunde ganz blau geleuchtet, genau wie in meinem Märchenbuch!", "Unser Trinkwasser-Recycler ist jetzt voll isoliert. Die Kleine schläft endlich wieder durch, ohne Husten. Danke, mein Held.", "Papa! Schau mal, ich habe einen kleinen Roboter aus Draht gebaut! Er passt auf die Funkstation auf, solange du kämpfst.", "Die seismischen Sensoren melden ruhigere Messwerte. Dein Vorstoß drängt den Zeitsturm spürbar zurück.", "Mama sagt, du bist der mutigste Zeitspringer der ganzen Welt! Ich flechte dir ein Glücks-Armband für deinen nächsten Run!", "Die Strahlungsmesser vor der Bunkertür fallen zum ersten Mal ins Grüne. Wir spüren, dass die Befreiung kurz bevorsteht.", "Papa! Wir hören den Zeitriss leiser werden! Du hast das 21M-Netzwerk stabilisiert – komm bald nach Hause, wir lieben dich!"];
 export const funkspruch = (n) => (n > 0 ? (n === MAX ? "Frau & Tochter" : n % 2 ? "Ehefrau" : "Tochter") + ": „" + FUNK[n - 1] + "“" : "Funk still. Bau das Bunker-Quartier aus.");
@@ -31,7 +34,7 @@ export const bunkerPruefen = (roh) => Array.from({ length: MAX }, (_, i) => Math
 export function bunkerSystem(api) {
   const n = (nr) => api.stand()[nr - 1]; // nr = Modul in der Liste MODULE, 1 bis 12
   const preis = (stufe) => 6 * api.kosten(stufe);
-  const darf = (i) => api.stand()[i] < MAX && api.stand()[i] < api.hoechstes() && (i !== 5 || api.hoechstes() >= 4);
+  const darf = (i) => api.stand()[i] < MAX && api.stand()[i] < api.hoechstes() && api.hoechstes() >= (AB[i] || 1);
   return {
     // Zusatz ohne Überfall (Balancing 24.12.2026, Vorschlag): je Stufe +0,5 %.
     offlinePlus: () => 0.005 * (n(3) || 0),
@@ -70,18 +73,18 @@ export function bunkerSystem(api) {
 export function bunkerSeite(wurzel, bunker, api) {
   const karte = wurzel.querySelector(".karte");
   const neu = '<b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> ';
-  karte.innerHTML = '<h2>Bunker</h2><style>.wehr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.ow{width:100%;border-radius:9px;display:block}.raum{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:center/cover}.raum img{position:absolute;bottom:6%;height:22%;animation:lauf 9s linear infinite alternate}.raum img:nth-child(2){animation-duration:13s;animation-delay:-5s;bottom:3%}.raum img:nth-child(3){animation-duration:11s;animation-delay:-8s;bottom:10%;height:17%}@keyframes lauf{from{left:2%;transform:scaleX(1)}49%{transform:scaleX(1)}50%{left:76%;transform:scaleX(-1)}to{left:2%;transform:scaleX(-1)}}@media (prefers-reduced-motion:reduce){.raum img{animation:none}}</style>' +
+  karte.innerHTML = '<h2>Bunker</h2><style>.wehr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.ow{width:100%;border-radius:9px;display:block}.raum{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:center/cover}</style>' +
     '<p class="hinweis">' + neu + 'Verteidigung</p><canvas class="ow" width="640" height="360" role="img" aria-label="Angriff auf den Bunker"></canvas><div class="wehr">' + WEHR.map((w, i) => '<button type="button" class="bunker-modul" data-w="' + i + '"><b>' + w[0] + "</b><span></span><i></i><em></em></button>").join("") + "</div>" +
     '<p class="hinweis bunker-funk" style="font-family:monospace;border:3px ridge #3b4a66;border-radius:8px"></p><div class="ansicht" hidden></div><div class="bunker-raster">' + REIHE.map((i) => '<button type="button" class="bunker-modul" data-i="' + i + '"><img src="bilder/bunker/' + MODULE[i][0] + '.webp" alt=""><b>' + MODULE[i][1] + "</b><span></span><i></i><em></em></button>").join("") + "</div>";
   const knoepfe = [...karte.querySelectorAll(".bunker-modul[data-i]")], wehr = [...karte.querySelectorAll(".bunker-modul[data-w]")];
   const ansicht = karte.querySelector(".ansicht"), raster = karte.querySelector(".bunker-raster");
-  const starten = oberwelt(karte.querySelector(".ow"), () => ({ za: api.za(), evo: api.evo(), geschuetz: api.wehr()[0], mauer: api.wehr()[1] }));
+  const starten = oberwelt(karte.querySelector(".ow"), () => ({ za: api.za(), evo: api.evo(), geschuetz: api.wehr()[0], mauer: api.wehr()[1], mauerStufe: Math.min(1, api.wehr()[1]) })); // Mauer: erst Stufe 1 gezeichnet und abgenommen
   let offen = -1;
   const text = (b, i) => {
     const s = api.stand()[i];
     b.querySelector("span").textContent = "Stufe " + s + "/" + MAX;
     b.querySelector("i").textContent = MODULE[i][2](Math.max(1, s));
-    b.querySelector("em").textContent = s >= MAX ? "Fertig" : bunker.darf(i) ? api.zahl(bunker.preis(s)) : "Ab Zeitalter " + Math.max(s + 1, i === 5 ? 4 : 1);
+    b.querySelector("em").textContent = s >= MAX ? "Fertig" : bunker.darf(i) ? api.zahl(bunker.preis(s)) : "Ab Zeitalter " + Math.max(s + 1, AB[i] || 1);
     b.classList.toggle("leer", !s);
     b.classList.toggle("bereit", bunker.darf(i) && api.guthaben() >= bunker.preis(s));
   };
@@ -107,8 +110,9 @@ export function bunkerSeite(wurzel, bunker, api) {
   const raum = (i) => {
     offen = i;
     const nr = MODULE[i][0].slice(0, 2);
-    ansicht.innerHTML = '<div class="raum" style="background-image:url(bilder/bunker/raum-' + nr + '.webp)">' + [0, 1, 2].map((k) => '<img alt="" src="bilder/bunker/roboter-0' + (((i + k * 3) % 8) + 1) + '.webp">').join("") + '</div><div class="wehr"><button type="button" class="bunker-modul" data-i="' + i + '"><b>' + MODULE[i][1] + ' ausbauen</b><span></span><i></i><em></em></button><button type="button" class="bunker-modul zurueck"><b>← Alle Räume</b></button></div>';
+    ansicht.innerHTML = '<div class="raum" style="background-image:url(bilder/bunker/raum-' + nr + '.webp)"></div><div class="wehr"><button type="button" class="bunker-modul" data-i="' + i + '"><b>' + MODULE[i][1] + ' ausbauen</b><span></span><i></i><em></em></button><button type="button" class="bunker-modul zurueck"><b>← Alle Räume</b></button></div>';
     ansicht.querySelector(".bunker-modul").addEventListener("click", () => bunker.kaufen(i) && (api.gekauft(), zeichnen()));
+    roboterStarten(ansicht.querySelector(".raum"), i); // Raum lebt, jeder Roboter hat eine Aufgabe
     ansicht.querySelector(".zurueck").addEventListener("click", () => ((offen = -1), zeichnen()));
     zeichnen();
   };

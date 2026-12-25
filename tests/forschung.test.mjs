@@ -39,7 +39,7 @@ for (let n = 0; n < 12; n++) KNOTEN.forEach((_, k) => fo.forschen(0, k, 12));
 assert.deepEqual([fo.baum(), fo.summe(0), fo.offen(1), fo.offen(2)], [1, 144, true, false]);
 // Seit Nachtliste 3 sind schon in Zeitalter 1 alle 12 Felder da
 const frueh = forschungSystem({ stand: () => alt.gemeinsam.forschung, hatPlan: () => true, hoechstes: () => 1, ...kasse });
-assert.equal(frueh.summeMax(), 132); // FRAGE-181: ohne Zeitreise-Feld
+assert.equal(frueh.summeMax(), 144); // alle 12 Felder, vor der Freischaltung unter anderem Namen
 geld = 35;
 assert.equal(fo.forschen(1, 0, 12), 2); // 10, dann 20
 assert.equal(geld, 5);

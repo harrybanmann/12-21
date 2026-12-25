@@ -262,7 +262,7 @@ export function kartenZeigen(za, nr = 0) {
   const z = String(za).padStart(2, "0");
   offen.classList.add("neu-story");
   // „center/cover“ geht nur in der Kurzform background, sonst verwirft der Browser alles
-  offen.style.background = "linear-gradient(#0a0d1300 35%,#0a0d13f0 70%),url(bilder/geschichte/z" + z + "-" + (nr + 1) + ".webp) center/cover,url(bilder/welt2/z" + String(Math.min(za, 12)).padStart(2, "0") + "-stufe1.jpg) center/cover,url(bilder/welt2/z" + Math.min(za, 12) + ".jpg) center/cover #06131f";
+  offen.style.background = "linear-gradient(#0a0d1300 35%,#0a0d13f0 70%)," + (za > 12 ? "" : "url(bilder/geschichte/z" + z + "-" + (nr + 1) + ".webp) center/cover,") + (za > 1 ? "" : "url(bilder/welt2/z01-stufe1.jpg) center/cover,") + "url(bilder/welt2/z" + Math.min(za, 12) + ".jpg) center/cover #06131f";
   offen.innerHTML = "<div>" + schild + (nr + 1) + " / " + liste.length + "</div><h2 style='margin:0'></h2><p style='margin:0'></p>";
   offen.querySelector("h2").textContent = karte[0];
   offen.querySelector("p").textContent = karte[1];
@@ -312,7 +312,7 @@ export function albumZeigen({ evo, za }) {
       const k = document.createElement("button");
       k.type = "button";
       const zz = String(z).padStart(2, "0"), w = String(Math.min(z, 12)).padStart(2, "0");
-      k.style.backgroundImage = "linear-gradient(#0000 40%,#050e17e0),url(bilder/geschichte/z" + zz + "-" + (i + 1) + ".webp),url(bilder/welt2/z" + w + "-stufe1.jpg),url(bilder/welt2/z" + Number(w) + ".jpg)";
+      k.style.backgroundImage = "linear-gradient(#0000 40%,#050e17e0)," + (z > 12 ? "" : "url(bilder/geschichte/z" + zz + "-" + (i + 1) + ".webp),") + (z > 1 ? "" : "url(bilder/welt2/z01-stufe1.jpg),") + "url(bilder/welt2/z" + Number(w) + ".jpg)";
       k.textContent = titel;
       k.onclick = () => kartenZeigen(z, i);
       bilder.append(k);

@@ -1,12 +1,12 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=164";
-import { KNOTEN } from "./forschung.js?v=164";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=164";
-import { DROHNEN } from "./drohne.js?v=164";
-import { ZIEL_UPDATES } from "./zieldrohne.js?v=164";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=164";
-import "./intro.js?v=164";
+import { FARBEN } from "./farben.js?v=165";
+import { KNOTEN } from "./forschung.js?v=165";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=165";
+import { DROHNEN } from "./drohne.js?v=165";
+import { ZIEL_UPDATES } from "./zieldrohne.js?v=165";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=165";
+import "./intro.js?v=165";
 
 // Jeder Knopf leuchtet beim Antippen kurz auf (FRAGE-184), auch in den Schatten-Bereichen
 document.addEventListener("pointerdown", (e) => {
@@ -24,7 +24,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=164"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=165"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -55,12 +55,12 @@ export function techSeite(fenster, api) {
   const zu = (z) => !fo.offen(z) && !fo.summe(z);
   const zuText = (z) => (z < api.zeitalterNummer() ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : "Kommt mit Zeitalter " + (z + 1));
   // Warum der gewählte Knoten noch nicht geht, sonst ""
-  const sperre = () => (!fo.offen(za) ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : fo.erreichbar(za, wahl) ? "" : "Erst " + fo.vor(wahl).map((v) => KNOTEN[v].name).join(" oder ") + " erforschen");
+  const sperre = () => (!fo.offen(za) ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : fo.erreichbar(za, wahl) ? "" : "Erst " + fo.vor(wahl).map((v) => fo.knoten(v).name).join(" oder ") + " erforschen");
   const MENGEN = [1, 12, Infinity];
   const reiter = [...q("#treiter").children], felder = [...q("#tbaum").children], mengen = [...q("#tkarte").querySelectorAll(".mal")];
   function zeichnen() {
     if (za === null) za = Math.min(fo.baum(), api.zeitalterNummer() - 1);
-    const k = KNOTEN[wahl], st = fo.stufe(za, wahl), n = fo.kaufbar(za, wahl, MENGEN[menge]), gz = fo.gesperrt(wahl), frei = !gz && !sperre() && st < 12;
+    const k = fo.knoten(wahl), st = fo.stufe(za, wahl), n = fo.kaufbar(za, wahl, MENGEN[menge]), gz = fo.gesperrt(wahl), frei = !gz && !sperre() && st < 12;
     txt(q("#tpunkte"), api.zahl(api.guthaben()));
     txt(q("#tstand").firstChild, "Level " + fo.summe(za) + "/" + fo.summeMax());
     txt(q("#tstand").lastChild, "Baupläne " + api.bauplaene.tech() + "/" + TECH_PLAENE);
@@ -74,6 +74,9 @@ export function techSeite(fenster, api) {
       p.querySelectorAll(".kt").forEach((b, i) => {
         const s = fo.stufe(z, i);
         b.hidden = !fo.sichtbar(z, i);
+        const a = fo.knoten(i);
+        txt(b.children[1], a.name);
+        b.firstElementChild.style.backgroundPosition = -66 * a.bild + "px 0";
         txt(b.lastElementChild, fo.gesperrt(i) || fo.hatPlan(z, i) ? s + "/12" : "🔒 Plan");
         b.classList.toggle("leer", !s);
         b.classList.toggle("bereit", fo.kaufbar(z, i, 1) > 0);
@@ -91,7 +94,7 @@ export function techSeite(fenster, api) {
     if (!wischt && baum.clientWidth && Math.abs(baum.scrollLeft - ziel) > 4) baum.scrollTo({ left: ziel });
     txt(q("#tname"), k.name + " " + st + "/12");
     const platz = wahl === 0 ? api.raketenPlatz() : 0;
-    txt(q("#tinfo"), gz || (sperre() ? k.text + ". " : "+" + +(k.prozent * st).toFixed(1) + " % " + k.text + (k.dazu ? ", " + (k.dazuJe > 0 ? "+" : "−") + +Math.abs(k.dazuJe * st).toFixed(1) + " % " + k.dazu : "")) + sperre() + (platz ? " · Raketen-Platz: Baum " + platz : ""));
+    txt(q("#tinfo"), gz || (sperre() ? k.text + ". " : "+" + +(k.prozent * st).toFixed(1) + " % " + k.text + (k.dazu ? ", " + (k.dazuJe > 0 ? "+" : "−") + +Math.abs(k.dazuJe * st).toFixed(1) + " % " + k.dazu : "")) + sperre() + (k.spaeter ? " · ab Zeitalter " + k.spaeter + ": " + k.wird : "") + (platz ? " · Raketen-Platz: Baum " + platz : ""));
     txt(q("#tkosten"), gz ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : st >= 12 ? "Fertig" : !frei ? "Gesperrt" : api.zahl(fo.kosten(za, wahl, Math.max(1, n))));
     q("#forschen").classList.toggle("arm", !n);
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
@@ -125,7 +128,7 @@ export function techSeite(fenster, api) {
     const n = fo.forschen(za, wahl, MENGEN[menge]);
     api.zaehlen("forschung", n);
     if (!n) return api.meldung("Zu wenig Geld");
-    const k = KNOTEN[wahl];
+    const k = fo.knoten(wahl);
     zeichnen();
     blitzen(felder[za].querySelectorAll(".kt")[wahl]);
     api.geaendert();
@@ -449,7 +452,7 @@ export function mechSeite(fenster, api) {
       '<div id="fkarte"><span class="h">Eigene Farbe</span><label>Panzer <input type="color" id="fpanzer"></label><label>Waffen, Visier <input type="color" id="fakzent"></label></div></div>' +
       '<div class="seite" id="werte"><dl></dl></div>' +
       '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an</div>' +
-      ZIEL_UPDATES.map((_, i) => '<button class="zu1" type="button" style="background:#0d2236 url(bilder/ui/ziel/' + String(i + 1).padStart(2, "0") + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid #2a6f8f;border-radius:8px;background:#0d2236;color:#dff6ff;font:inherit"><span></span><b></b></button>').join("") + "</div></section>",
+      ZIEL_UPDATES.map((_, i) => '<button class="zu1" type="button" style="background:#0d2236 url(bilder/drohne/ziel-' + String(i + 1).padStart(2, "0") + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid #2a6f8f;border-radius:8px;background:#0d2236;color:#dff6ff;font:inherit"><span></span><b></b></button>').join("") + "</div></section>",
   );
   const alle = (w) => [...q(".uhtml").querySelectorAll(w)];
   const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), farben = alle(".fa"), skins = alle(".sk");
@@ -643,7 +646,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=164"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=165"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

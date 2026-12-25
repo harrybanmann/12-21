@@ -11,11 +11,11 @@ let geld = 1000;
 const m = neuerMech(), b = bauteilSystem({ stand: () => m, guthaben: () => geld, bezahlen: (n) => (geld >= n ? ((geld -= n), true) : false), rabatt: () => 0, plaene: () => 144, muniPlaene: () => 12 });
 assert.deepEqual(b.bauen(0, 12), { gebaut: 1, evo: 0 });
 assert.equal(b.level(0), 2);
-geld = 1e6;
+geld = 3e6; // WUCHS 1.6 (25.12.): mehr Startgeld, sonst keine Evo
 const vorher = b.wert(0, 12);
 assert.deepEqual(b.bauen(null, 12), { gebaut: 131, evo: 2 });
 assert.equal(b.wert(0), vorher); // Level 12 = Level 1 der nächsten Evo
-geld = 1e30;
+geld = 1e33;
 for (let i = 0; i < 20; i++) b.bauen(null, 12);
 assert.equal(b.evo(), 12);
 assert.equal(b.plan(null, 12).length, 0);

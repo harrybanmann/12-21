@@ -1,4 +1,4 @@
-import "./bunker-bild.js?v=164";
+import "./bunker-bild.js?v=165";
 // Sammel-Drohne gezeichnet wie in der abgenommenen Vorschau (TASK-210, 23.12.2026): ruhige Rotoren, Neigung, Lichtspur.
 const leinwand = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 // Naben je Drohne in Bild-Pixeln: linker Rotor, rechter Rotor, halbe Blattlänge, Linse
@@ -128,6 +128,26 @@ function drohne(g, n, x, y, m, t, neigung, haltung) {
   g.restore();
 }
 
+// Arbeit sichtbar (Animations-Chat): beim Greifen zieht ein Strahl die Beute hoch, im Stand sucht sie ab und zu den Boden ab
+function strahl(g, x, y, unten, t, greift) {
+  const zyklus = (t % 5) / 5;
+  if (!greift && zyklus > 0.25) return;
+  const hell = greift ? 1 : 0.55 * Math.sin((zyklus / 0.25) * Math.PI);
+  const mitte = x + (greift ? 0 : Math.sin((zyklus / 0.25) * Math.PI * 2) * 12), weit = greift ? 15 : 10;
+  const v = g.createLinearGradient(0, y, 0, unten);
+  v.addColorStop(0, `rgba(110,225,255,${0.6 * hell})`);
+  v.addColorStop(1, "rgba(110,225,255,0)");
+  g.fillStyle = v;
+  g.beginPath();
+  g.moveTo(x - 3, y); g.lineTo(x + 3, y); g.lineTo(mitte + weit, unten); g.lineTo(mitte - weit, unten);
+  g.fill();
+  if (!greift) return;
+  g.fillStyle = "rgba(255,240,180,.95)";
+  for (let i = 0; i < 6; i++) {
+    const u = (t * 1.6 + i / 6) % 1; // von unten nach oben, zur Mitte hin
+    g.fillRect(x + Math.sin(i * 2.4) * weit * (1 - u) - 1, unten - (unten - y) * u - 1, 2.5, 2.5);
+  }
+}
 const roh = [];
 function laden(n) {
   if (roh[n] !== undefined) return;
@@ -167,7 +187,9 @@ export function drohneMalen(kasten) {
       g.beginPath(); g.moveTo(mx + a.x - x, my + a.y - y); g.lineTo(mx + b.x - x, my + b.y - y); g.stroke();
     }
     g.globalCompositeOperation = "source-over";
-    drohne(g, n, mx, my, 62 / B, t, neigung, kasten.dataset.haltung === "1" ? 1 : 0);
+    const greift = kasten.dataset.haltung === "1";
+    if (window.EFFEKTE !== "aus" && (greift || Math.hypot(vx, vy) < 30)) strahl(g, mx, my + 12, Hh, t, greift);
+    drohne(g, n, mx, my, 62 / B, t, neigung, greift ? 1 : 0);
   };
   requestAnimationFrame(bild);
 }

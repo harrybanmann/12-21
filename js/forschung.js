@@ -1,4 +1,4 @@
-import { reiseExp, reisePunkte } from "./perma.js?v=164";
+import { reiseExp, reisePunkte } from "./perma.js?v=165";
 
 // Tech-Baum aus dem Artefakt (TASK-039, FRAGE-133/134): 12 Zeitalter × 12 Knoten × 12 Stufen, jede Stufe kostet Geld (FRAGE-159).
 // Der alte Baum (tech.js) bleibt im Spielstand; seine Stufen wirken weiter, neue Forschung gibt es nur hier.
@@ -13,14 +13,21 @@ export const KNOTEN = [
   { name: "Feuerrate", prozent: 1, text: "Feuerrate", x: 287, y: 338, vor: [0], wirkt: { feuerrate: 0.01 } },
   { name: "Geld", prozent: 2, text: "Geld", x: 66, y: 241, vor: [1], wirkt: { beute: 0.02, produktion: 0.02 } },
   { name: "Beute", prozent: 1, text: "Glück bei Beute", x: 66, y: 144, vor: [3], wirkt: { beuteGlueck: 0.01 } },
-  { name: "Dungeons", prozent: 1, text: "Chance auf 1 Bauplan mehr", x: 202, y: 144, vor: [6], wirkt: { setSelten: 0.01, leben: 0.005 }, dazu: "Leben", dazuJe: 0.5, neu: true },
+  { name: "Dungeons", prozent: 1, text: "Chance auf 1 Bauplan mehr", x: 202, y: 144, vor: [6], wirkt: { setSelten: 0.01, leben: 0.005 }, dazu: "Leben", dazuJe: 0.5, neu: true, vorab: { bis: 3, name: "Baupläne", text: "Chance auf 1 Bauplan mehr", bild: 4 } },
   { name: "Krit", prozent: 1, text: "kritische Treffer", x: 202, y: 241, vor: [1, 2], wirkt: { kritFaktor: 0.01 } },
   { name: "Offline", prozent: 0.2, text: "Offline-Ertrag", x: 66, y: 48, vor: [4], wirkt: { offlineBeute: 0.002 } },
   { name: "Bunker", prozent: 0.7, text: "Bunker-Ertrag", x: 339, y: 144, vor: [10], wirkt: { bunkerErtrag: 0.007 } },
-  { name: "Zeitreise", prozent: 1, text: "Zeitreise-Punkte", x: 202, y: 48, vor: [5], wirkt: { zeitreise: 0.01, bossSchaden: 0.005 }, dazu: "Boss-Schaden", dazuJe: 0.5, neu: true, ab: 12 }, // FRAGE-181: erst ab Zeitalter 12
-  { name: "Energie", prozent: 2, text: "weniger Stromkosten", x: 339, y: 241, vor: [2], wirkt: { stromSparen: 0.02, nachladen: 0.003 }, dazu: "Nachladezeit", dazuJe: -0.3, neu: true },
-  { name: "Mining", prozent: 2, text: "Mining", x: 339, y: 48, vor: [10], wirkt: { rechenleistung: 0.02, schaden: 0.005 }, dazu: "Schaden", dazuJe: 0.5, neu: true },
+  { name: "Zeitreise", prozent: 1, text: "Zeitreise-Punkte", x: 202, y: 48, vor: [5], wirkt: { zeitreise: 0.01, bossSchaden: 0.005 }, dazu: "Boss-Schaden", dazuJe: 0.5, neu: true, vorab: { bis: 12, name: "Boss-Jäger", text: "Boss-Schaden", prozent: 0.5, bild: 6 } },
+  { name: "Energie", prozent: 2, text: "weniger Stromkosten", x: 339, y: 241, vor: [2], wirkt: { stromSparen: 0.02, nachladen: 0.003 }, dazu: "Nachladezeit", dazuJe: -0.3, neu: true, vorab: { bis: 12, name: "Nachladen", text: "kürzere Nachladezeit", prozent: 0.3 } },
+  { name: "Mining", prozent: 2, text: "Mining", x: 339, y: 48, vor: [10], wirkt: { rechenleistung: 0.02, schaden: 0.005 }, dazu: "Schaden", dazuJe: 0.5, neu: true, vorab: { bis: 12, name: "Feuerkraft", text: "Schaden", prozent: 0.5, bild: 0 } },
 ];
+
+// Harry 25.12.2026: Kein Feld zeigt ein System vor seiner Freischaltung (Mining). Bis dahin heißt und zeigt es nur das,
+// was jetzt schon wirkt (Nachtliste 3: alle 12 Felder sinnvoll). „spaeter“ = Zeitalter, ab dem es zum eigentlichen Feld wird.
+export function anzeige(k, za = ANZAHL) {
+  const n = KNOTEN[k], v = n.vorab;
+  return v && za < v.bis ? { ...n, dazu: null, ...v, bild: v.bild ?? k, spaeter: v.bis, wird: n.name } : { ...n, bild: k };
+}
 
 // Harry 24.12.2026: Ein Knoten ist erst zu sehen, wenn es sein System gibt („ab“ = Zeitalter). Verdeckte Vorgänger werden übersprungen.
 export const verdeckt = (k, za = ANZAHL) => !!KNOTEN[k].ohne || (KNOTEN[k].ab || 1) > za;
@@ -86,6 +93,7 @@ export function forschungSystem(api) {
     kaufbar,
     baum,
     offen,
+    knoten: (k) => anzeige(k, za()),
     gesperrt,
     vor,
     summeMax: () => MAX * KNOTEN.filter((_, k) => !gesperrt(k)).length,

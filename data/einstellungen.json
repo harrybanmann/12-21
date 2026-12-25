@@ -80,6 +80,7 @@
     "_hinweisUeberschuss": "Balancing-Bericht Testlauf 2 (3.12.2026, Auftrag über die Schaltzentrale): Schaden, der beim Töten übrig bleibt, geht auf den nächsten Gegner über (gegen die Horde-Wand bei Stufe 71). Nicht bei Bossen. Seit V136 aus: immer ein Gegner nach dem anderen (Harry 23.12.2026), gemessene Dauer bleibt gleich.",
     "gegnerLebenFaktor": 1,
     "gegnerSchadenFaktor": 1,
+    "beuteMal": 0.19,
     "gegnerJeZeitalter": {
       "leben": [1.1, 6.72, 12.9, 50.4, 187, 340, 292, 488, 792, 634, 968, 1460],
       "schaden": [1.15, 2.7, 2.72, 3.55, 2.33, 3.55, 5.45, 7.92, 11.9, 17.2, 24.8, 37.4],

@@ -39,7 +39,7 @@ export function muniMischen(liste) {
   return r;
 }
 
-const GRUND = 700, WUCHS = 1.5; // Balancing 25.12. (Nachtliste 8)
+const GRUND = 700, WUCHS = 1.6; // Balancing 25.12.: letzter Boss frühestens Tag 90
 const WUCHS_DROHNE = 1.395; // Sammel-Drohne bleibt, sonst hängt sie jahrelang
 
 export const neuerMech = () => ({ evo: 1, lv: Array(12).fill(1), muni: Array(12).fill(1), muniAlt: 1 });

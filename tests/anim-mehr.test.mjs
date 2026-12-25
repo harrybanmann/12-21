@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+globalThis.window = {};
+const { stelle } = await import("../js/anim-dungeon.js");
+const { levelWert } = await import("../js/anim-belohnung.js");
+const { richtung } = await import("../js/anim-seiten.js");
+assert.equal(stelle("Höhle · Kammer 2 · Verlassen ✕"), "2");
+assert.equal(stelle("Höhle · Wächter · Verlassen ✕"), "w");
+assert.equal(stelle(undefined), "");
+assert.equal(levelWert("⚔ 31,1 Lv 12"), 12);
+assert.equal(levelWert(""), 0);
+assert.equal(richtung("Kampf", "Tech"), 1);
+assert.equal(richtung("Geld", "Mech"), -1);
+assert.equal(richtung("Mech", "Mech"), 0);
+console.log("anim-mehr ok");

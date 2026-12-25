@@ -188,7 +188,10 @@ export function faehigkeitenSystem(api) {
       const n = i % 12, rest = r().an.filter((x) => x % 12 !== n);
       const raketen = rest.filter((x) => x < 12);
       const weg = raketen.length >= plaetze() ? raketen[0] : -1;
+      const vorher = fusion(n);
       r().an = rest.filter((x) => x % 12 !== weg).concat([n, n + 12].filter((x) => r().stufe[x] >= 0));
+      const f = fusion(n);
+      if (f && !vorher) globalThis.dispatchEvent?.(new CustomEvent("fusion", { detail: { nr: d().fusion.indexOf(f) + 1, paar: f.paar, name: f.name } }));
       return true;
     },
     // Für die Fähigkeiten-Sätze (js/neu.js): was angelegt ist, und einen gemerkten Satz wieder anlegen.

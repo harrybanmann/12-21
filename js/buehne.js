@@ -1,6 +1,6 @@
 // Kampf-Bühne (Artefakt „Hintergründe und Mech“, Harry 22.12.2026): buehne/index.html zeichnet Welt, Mech, Gegner und Bosse.
 // Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
-import { zahl } from "./format.js?v=164";
+import { zahl } from "./format.js?v=165";
 
 let rahmen = null, letzte = 0;
 const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
@@ -12,7 +12,7 @@ export function buehneStarten(szene, fertig) {
   rahmen.title = "Kampf";
   rahmen.tabIndex = -1;
   rahmen.setAttribute("aria-hidden", "true");
-  rahmen.src = "buehne/index.html?v=164";
+  rahmen.src = "buehne/index.html?v=165";
   rahmen.addEventListener("load", () => {
     rahmen.contentWindow.ZAHL = zahl;
     fertig(rahmen.contentWindow);
@@ -69,7 +69,7 @@ export function buehneZeigen(z, o) {
     laden: z.nachladen > 0,
     faehrt: z.heldLaeuft,
     marken: o.marken || [], // Ziel-Drohne: Nummern in z.gegner
-    zieldrohne: !!o.zieldrohne,
+    zieldrohne: o.zieldrohne || 0, // Ausbau 1-12, 0 = aus
     raketen: o.mitRaketen, // sonst schießt der Rucksack von selbst
     dungeon: o.dungeon, // TASK-213: {nummer, kammer, waechter} oder leer
   });

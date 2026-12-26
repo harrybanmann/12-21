@@ -615,7 +615,7 @@ function ganzTeile(f){const t=teileFuer(f.za,f.s);return t&&t.every(x=>ok(x.im))
 function zerlegen(f){const o=GD[f.za][f.s],cx0=o.w/2,cy0=o.h/2;f.aus=0;const ganz=ganzTeile(f);
  f.tr=(ganz?ganz.map(t=>({...t,hh:t.im.height/2})):stuecke(f)).map((t,i)=>{const kopf=t.im?t.kopf:f.s!==1&&f.s!==2&&i===0;return{p:t.p,im:t.im,mx:t.mx,my:t.my,hh:t.hh,x:f.x+o.ox+t.mx,y:f.y+o.oy+t.my,vx:(t.mx-cx0)*.085+rnd(-2,5),vy:(t.my-cy0)*.05-rnd(8,13)-(kopf?5:0),r:0,vr:rnd(-.2,.2)*(kopf?2:1),n:0,ende:t.im?rnd(28,46):rnd(20,40)}});
  const my=f.y-o.h*.45*KG;AIR=1;boom(f.x,my,2.6);boom(f.x-o.w*.3,my+40,1.2);boom(f.x+o.w*.3,my-60,1.2);AIR=0;for(let i=0;i<30;i++){const x=f.x+rnd(-40,40),y=my+rnd(-60,60);SP.push({x,y,px:x,py:y,vx:rnd(-20,20),vy:rnd(-22,4),life:rnd(9,20),max:20,g:.7,tr:1})}
- for(const t of f.tr){const x=f.x+(t.x-f.x)*KG,y=f.y+(t.y-f.y)*KG,T=rnd(34,58),tx=rnd(20,CW-20),ty=GYb+rnd(-170,110);
+ for(const t of f.tr){const x=f.x+(t.x-f.x)*KG,y=f.y+(t.y-f.y)*KG,T=rnd(34,58),tx=rnd(20,CW-20),ty=GYb-BAHN+rnd(-170,110); // am Boden, nicht an der Kurve des Mechs
   TRUEMMER.push({im:t.im,x,y,tx,ty,T,a:0,vx:(tx-x)/T,vy:(ty-y)/T-.475*T,r:0,vr:rnd(-.3,.3)})}
  f.tr=[];if(TRUEMMER.length>150)TRUEMMER.splice(0,TRUEMMER.length-150)}
 // Liegende Teile: keine weiteren Effekte; sie bleiben, bis die Fahrt sie aus dem Bild schiebt

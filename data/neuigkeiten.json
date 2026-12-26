@@ -1,4 +1,5 @@
 [
+  {"version": 169, "punkte": ["Fehler behoben: Spielstand laden und sichern, Perma-Splitter, Bunker- und Turm-Anzeige"]},
   {"version": 168, "punkte": ["Der Mech fährt zwischen den Gegnerwellen und steht im Kampf"]},
   {"version": 167, "punkte": ["Fehler behoben: Der Mech fährt jetzt wirklich durch die breiten Welten"]},
   {"version": 166, "punkte": ["NEW: Breite Welten, der Mech fährt durch die Landschaft", "NEW: Mechs leuchten (Evo 2 bis 12)"]},

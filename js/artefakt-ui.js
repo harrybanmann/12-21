@@ -488,7 +488,7 @@ export function mechSeite(fenster, api) {
       if (!v.dataset.datei) {
         v.addEventListener("playing", () => v.classList.add("an"));
         // Stromsparmodus sperrt Autoplay: dann startet der nächste Fingertipp das Video
-        document.addEventListener("pointerup", () => { if (!fenster.hidden && v.paused && !v.ended) v.play().catch(() => {}); });
+        document.addEventListener("pointerup", () => { if (!fenster.hidden) dreh(api.ansicht()); });
       }
       v.classList.remove("an");
       v.src = v.dataset.datei = datei;

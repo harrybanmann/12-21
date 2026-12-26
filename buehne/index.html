@@ -168,7 +168,7 @@ const BKX={"evo4":165.1,"evo5":165.8,"evo6":164.6,"evo7":164.6,"evo8":156.9,"evo
 // Alle 12 Stufen gleich groß (Harry 26.12.): Wurzel aus Breite × Höhe der Figur je Stufe, gemessen an evo*/b0.webp
 // (nur die Höhe anzugleichen machte Evo 1 sichtbar breiter als die anderen)
 const MECHHOCH=[732,747,748,747,749,737,737,746,746,748,749,755];
-function mass(){const m=PL>=PMID-.5;MK=.9*745/(EVO?MECHHOCH[+EVO.slice(3)-1]:745);S=560/482*MK;PMID=CW/2-241*S;PT=GYb-426*S;PL=m?PMID:Math.min(PL,PMID)}
+function mass(){const m=PL>=PMID-.5;MK=.63*745/(EVO?MECHHOCH[+EVO.slice(3)-1]:745);S=560/482*MK;PMID=CW/2-241*S;PT=GYb-426*S;PL=m?PMID:Math.min(PL,PMID)}
 function setMech(e){todEnde();EVO=e==='alt'?0:e;mass();
  // Laser nur beim schwarzen Mech; Evo 1 bis 3 haben hinten ein Geschuetz
  on.laser=!EVO;if(EVO&&ph&&ph.n==='laser')ph=null;const m=MECH[e];Object.assign(MU,m.MU);Object.assign(PORT,m.PORT);Object.assign(GUN,m.GUN);LAS.splice(0,2,...m.LAS);OPEN.splice(0,2,...m.OPEN);FACE=m.FACE;HINGE=m.HINGE;}
@@ -577,7 +577,8 @@ function beinH(h,b){const[hx,hy,kx,ky,ax,ay]=b.p,D=h.D,ph=((h.p/(2*PI)+b.f)%1+1)
  return{H,K,A:[tx,ty],p:b.p,a:[Math.cos(a),S1(a)],c:[Math.cos(c),S1(c)],r:[Math.cos(r),S1(r)],n:[nx/n,ny/n],m:h.D===28?[(ax-kx)/l2,(ay-ky)/l2]:[0,1],e:h.s===3?12:8}}
 function beinW(q,x,y){const p=q.p,dreh=(P,c,ox,oy)=>[P[0]+(x-ox)*c[0]-(y-oy)*c[1],P[1]+(x-ox)*c[1]+(y-oy)*c[0]],w=ss(-q.e,q.e,(x-p[2])*q.n[0]+(y-p[3])*q.n[1]),v=ss(-q.e,q.e*.6,(x-p[4])*q.m[0]+(y-p[5])*q.m[1]);
  let P=w<1?dreh(q.H,q.a,p[0],p[1]):[0,0];if(w>0){const Q=dreh(q.K,q.c,p[2],p[3]);P=[P[0]*(1-w)+Q[0]*w,P[1]*(1-w)+Q[1]*w]}if(v>0){const Q=dreh(q.A,q.r,p[4],p[5]);P=[P[0]*(1-v)+Q[0]*v,P[1]*(1-v)+Q[1]*v]}return P}
-function foeP(f,x,y){const q=foeW(haltung(f),x,y);return[f.x+q[0],f.y+q[1]]}
+const KG=.75; // Gegner kleiner, passend zum Mech (Harry 26.12.); Bosse bleiben gross
+function foeP(f,x,y){const q=foeW(haltung(f),x,y);return[f.x+q[0]*KG,f.y+q[1]*KG]}
 // Zerplatzen: das Bild bricht in unregelmaessige Stuecke
 // Zerlegen in wenige große Teile mit Schwung, Aufprall, Funken und Rauch
 // Harry 26.12.: „Gegner sollen in Einzelteile zerfallen Arme Beine Kopf Torso und davon explodieren“. Teile je Bauart, in Anteilen der Figur.
@@ -681,7 +682,7 @@ function durchsPortal(){if(!window.RANDRISS)return drawFoes();for(const[fl,a,y,h
  cx.save();cx.beginPath();cx.moveTo(-500,-2000);cx.lineTo(x,-2000);cx.ellipse(x,y,h*.14,h*.4,0,-PI/2,PI/2);cx.lineTo(x,4000);cx.lineTo(-500,4000);cx.clip();drawFoes(f=>fliegt(f)===fl&&drin(f));cx.restore();
  if(a){cx.save();cx.globalCompositeOperation='lighter';cx.translate(x+h*.04,y);cx.scale(.16,1);radial(0,0,h*.42,'rgba(255,110,60,1)','rgba(150,0,0,0)',a*.42);cx.restore()}
  drawFoes(f=>fliegt(f)===fl&&!drin(f))}}
-function drawFoes(nur){if(window.NEUTOD)soldatTeile();for(const f of FOES){if(nur&&!nur(f))continue;if(f.boss){drawBoss(f);continue}if(f.dy!==undefined&&!f.dead)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
+function drawFoes(nur){let blitz_=null;if(window.NEUTOD)soldatTeile();for(const f of FOES){if(nur&&!nur(f))continue;if(f.boss){drawBoss(f);continue}if(f.dy!==undefined&&!f.dead)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;cx.save();cx.translate(f.x,f.y);cx.scale(KG,KG);cx.translate(-f.x,-f.y);try{if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
  const A=f.auf<1&&!f.dead;if(A){f.auf=Math.min(1,f.auf+.05);huegel(f);cx.save();cx.beginPath();cx.rect(0,0,CW,f.y+24);cx.clip();cx.translate(0,(1-f.auf)**2*o.h)} // auftauchen
  if(f.dead&&f.neu){const im=zelle(f);
   const blitz=Math.max(0,1-f.aus/3);for(const t of f.tr||[]){if(t.weg)continue;cx.save();cx.translate(t.x,t.y);cx.rotate(t.r);if(t.im){const w=t.im.width,h=t.im.height;cx.drawImage(t.im,-w/2,-h/2);if(blitz){cx.globalAlpha=blitz;cx.drawImage(weiss(t.im),-w/2,-h/2)}cx.restore();continue}cx.beginPath();t.p.forEach((q,i)=>i?cx.lineTo(q[0]-t.mx,q[1]-t.my):cx.moveTo(q[0]-t.mx,q[1]-t.my));cx.clip();cx.drawImage(im,-t.mx,-t.my);if(blitz){cx.globalAlpha=blitz;cx.drawImage(weiss(im),-t.mx,-t.my)}cx.restore()}continue}
@@ -691,10 +692,10 @@ function drawFoes(nur){if(window.NEUTOD)soldatTeile();for(const f of FOES){if(nu
  cx.save();cx.translate(f.x+(st===3?rnd(-4,4):0),f.y);foeMesh(f,h);
  cx.globalCompositeOperation='lighter';const q=foeW(h,e[0],e[1]),r=(f.s===3?32:22)*(1+h.l*.3);radial(q[0],q[1],r,'rgba(255,70,40,1)','rgba(255,20,0,0)',.28+.1*S(f.t*.9)+.25*h.l); // Auge glimmt, vor dem Schuss heller
  if(h.l)for(const m of o.q.m){const p=foeW(h,m[0],m[1]);radial(p[0],p[1],(f.s===3?46:30)*h.l,'rgba('+c+',1)','rgba('+c+',0)',h.l*.8);radial(p[0],p[1],12*h.l,'rgba(255,255,240,1)','rgba('+c+',0)',h.l)}
- cx.restore();mFlash(f);cx.globalCompositeOperation='source-over';if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);
- const E=IE.some(e=>e.f===f)?0:st===7?IM.e7:st===10?IM.e10:0;if(ok(E)){const w2=(st===7?150:120)*Math.max(1,o.b/90),h2=w2*E.naturalHeight/E.naturalWidth*(st===10?1+.15*S(f.x+performance.now()/70):1);cx.globalAlpha=Math.min(.9,f.stt/6);cx.drawImage(E,f.x-w2/2,f.y+8-h2-(st===10?50:0),w2,h2);cx.globalAlpha=1}if(A)cx.restore()}}
+ cx.restore();blitz_=f;cx.globalCompositeOperation='source-over';if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);
+ const E=IE.some(e=>e.f===f)?0:st===7?IM.e7:st===10?IM.e10:0;if(ok(E)){const w2=(st===7?150:120)*Math.max(1,o.b/90),h2=w2*E.naturalHeight/E.naturalWidth*(st===10?1+.15*S(f.x+performance.now()/70):1);cx.globalAlpha=Math.min(.9,f.stt/6);cx.drawImage(E,f.x-w2/2,f.y+8-h2-(st===10?50:0),w2,h2);cx.globalAlpha=1}if(A)cx.restore()}finally{cx.restore();if(blitz_){mFlash(blitz_);blitz_=null}}}}
 function drawLeben(){for(const f of FOES){if(drin(f)||f.boss||f.hp<=0||f.dead||unter(f)||!ok(FIM[f.za]))continue;
- const o=GD[f.za][f.s],e=f.elite,w=e?190:140,h=e?20:16,u=Math.min(1,f.hp/f.mx),l=Math.min(CW-w-12,f.x-w/2),t=f.y+o.oy-h-14-(f.s===2?0:(f.pl||0)*30); // hintereinander stehende Gegner: Balken gestaffelt
+ const o=GD[f.za][f.s],e=f.elite,w=e?190:140,h=e?20:16,u=Math.min(1,f.hp/f.mx),l=Math.min(CW-w-12,f.x-w/2),t=f.y+o.oy*KG-h-14-(f.s===2?0:(f.pl||0)*30); // hintereinander stehende Gegner: Balken gestaffelt
  f.lag=Math.max(u,(f.lag??1)-.03);const k=h*.7,bar=(x,y,w,h,c)=>{if(w<=0)return;cx.fillStyle=c;cx.beginPath();cx.moveTo(x+k,y);cx.lineTo(x+w+k,y);cx.lineTo(x+w,y+h);cx.lineTo(x,y+h);cx.fill()};
  bar(l-7,t-5,w+12,h+10,e?'#ffc24a':'#ff6a5a');bar(l-4,t-3,w+7,h+6,'#0a0f17');bar(l,t,w*f.lag,h,'#ffe2b0');bar(l,t,w*u,h,e?'#ff9a2e':'#ff3d38');bar(l+k*.6,t,w*u,h*.4,e?'#ffd98a':'#ff9a8c');
  cx.strokeStyle='#0a0f17';cx.lineWidth=4;cx.beginPath();for(let i=1;i<5;i++){cx.moveTo(l+w*i/5+k,t);cx.lineTo(l+w*i/5,t+h)}cx.stroke()}}
@@ -1293,11 +1294,11 @@ function draw(){
  for(const b of BM){const f=(b.age<8?1:1-(b.age-8)/8)*(b.air?Math.max(.22,.7-LAST*.045)/Math.max(1,BM.length/2):1);cx.globalCompositeOperation='lighter';const g=cx.createLinearGradient(b.x-40,0,b.x+40,0);g.addColorStop(0,'rgba(120,220,255,0)');g.addColorStop(.5,'rgba(235,252,255,1)');g.addColorStop(1,'rgba(120,220,255,0)');cx.globalAlpha=f;cx.fillStyle=g;cx.fillRect(b.x-40*(1+Math.min(b.age,8)*.15),0,80*(1+Math.min(b.age,8)*.15),b.y+10);cx.globalAlpha=1;radial(b.x,b.y,160*f+40,'rgba(200,245,255,1)','rgba(80,180,255,0)',f*.7);cx.globalCompositeOperation='source-over'}
  for(const r of RK){const u=r.age/r.dur;if(r.k==='s'){if(!ok(IM.rakete))continue;cx.save();cx.translate(r.x,r.y);cx.rotate(r.ang);cx.globalCompositeOperation='lighter';radial(-24,0,14,'rgba(255,190,90,.9)','rgba(255,90,0,0)',.8);cx.globalCompositeOperation='source-over';cx.drawImage(IM.rakete,-26,-9,52,17);cx.restore();continue}
   if(r.n===9||r.n===11){cx.globalCompositeOperation='lighter';radial(r.x,r.y,70,r.n===9?'rgba(80,255,130,1)':'rgba(170,90,255,1)','rgba(0,0,0,0)',.6);cx.globalCompositeOperation='source-over'}
-  if(r.k&&r.n!==11){const im=IM['p'+r.k];if(!ok(im))continue;cx.save();cx.translate(r.x,r.y);cx.scale(.8,.8);if(!G_NOROT.includes(r.k))cx.rotate(r.ang);else if(r.k===8)cx.rotate(Math.sin(r.age*.4)*.15);
+  if(r.k&&r.n!==11){const im=IM['p'+r.k];if(!ok(im))continue;cx.save();cx.translate(r.x,r.y);cx.scale(.56,.56);if(!G_NOROT.includes(r.k))cx.rotate(r.ang);else if(r.k===8)cx.rotate(Math.sin(r.age*.4)*.15);
   if(G_FLAME.includes(r.k)&&u>.07){cx.globalCompositeOperation='lighter';const f=(r.k===10?44:26)+Math.random()*24,fc={5:'140,255,60',7:'120,215,255',11:'255,120,110'}[r.k]||'255,160,40',g=cx.createLinearGradient(-50-f,0,-44,0);g.addColorStop(0,'rgba('+fc+',0)');g.addColorStop(.55,'rgba('+fc+',.85)');g.addColorStop(1,'rgba(255,255,230,1)');cx.fillStyle=g;cx.beginPath();cx.moveTo(-44,-8);cx.lineTo(-50-f,0);cx.lineTo(-44,8);cx.fill();cx.globalCompositeOperation='source-over'}
   if(G_GLOW.includes(r.k)){cx.globalCompositeOperation='lighter';radial(0,0,60,G_COL[r.k],'rgba(0,0,0,0)',.35+.15*Math.sin(r.age*1.3));cx.globalCompositeOperation='source-over'}
   const w=r.k===8||r.k===9?84:104,h=w*im.naturalHeight/im.naturalWidth;cx.drawImage(im,-w/2,-h/2,w,h);cx.restore();continue}
-  if(!ok(IM.rakete))continue;cx.save();cx.translate(r.x,r.y);cx.rotate(r.ang);cx.scale(1.35,1.35);
+  if(!ok(IM.rakete))continue;cx.save();cx.translate(r.x,r.y);cx.rotate(r.ang);cx.scale(.95,.95);
   if(u>.07){cx.globalCompositeOperation='lighter';const f=22+Math.random()*16,g=cx.createLinearGradient(-30-f,0,-26,0);g.addColorStop(0,'rgba(255,90,10,0)');g.addColorStop(.55,'rgba(255,170,40,.85)');g.addColorStop(1,'rgba(255,255,230,1)');cx.fillStyle=g;cx.beginPath();cx.moveTo(-26,-5);cx.lineTo(-30-f,0);cx.lineTo(-26,5);cx.fill();radial(-28,0,22,'rgba(255,190,90,.9)','rgba(255,90,0,0)',.7);cx.globalCompositeOperation='source-over'}
   const w=128*.42*S,h=43*.42*S;cx.drawImage(IM.rakete,-w/2,-h/2,w,h);cx.restore()}
  exPass(false);fxPass(false);koerperEbene();

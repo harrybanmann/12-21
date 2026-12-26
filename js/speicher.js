@@ -1,18 +1,18 @@
-import { rigsPruefen } from "./rigs.js?v=171";
-import { handelPruefen } from "./handel.js?v=171";
-import { neueForschung, forschungPruefen } from "./forschung.js?v=171";
-import { reiseExp, permaBaum } from "./perma.js?v=171";
-import { loginPruefen } from "./login.js?v=171";
-import { erfolgePruefen } from "./erfolge.js?v=171";
-import { farbePruefen } from "./farben.js?v=171";
-import { raketenPruefen } from "./faehigkeiten.js?v=171";
-import { statistikPruefen } from "./statistik.js?v=171";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=171";
-import { taeglichPruefen } from "./taeglich.js?v=171";
-import { drohnePruefen } from "./drohne.js?v=171";
-import { zielPruefen } from "./zieldrohne.js?v=171";
-import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=171";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=171";
+import { rigsPruefen } from "./rigs.js?v=172";
+import { handelPruefen } from "./handel.js?v=172";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=172";
+import { reiseExp, permaBaum } from "./perma.js?v=172";
+import { loginPruefen } from "./login.js?v=172";
+import { erfolgePruefen } from "./erfolge.js?v=172";
+import { farbePruefen } from "./farben.js?v=172";
+import { raketenPruefen } from "./faehigkeiten.js?v=172";
+import { statistikPruefen } from "./statistik.js?v=172";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=172";
+import { taeglichPruefen } from "./taeglich.js?v=172";
+import { drohnePruefen } from "./drohne.js?v=172";
+import { zielPruefen } from "./zieldrohne.js?v=172";
+import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=172";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=172";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 

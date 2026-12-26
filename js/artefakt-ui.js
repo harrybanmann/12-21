@@ -485,7 +485,11 @@ export function mechSeite(fenster, api) {
     if (fenster.hidden || !datei || window.EFFEKTE === "aus" || api.mechFarbe() || matchMedia("(prefers-reduced-motion: reduce)").matches) return v.pause(), v.classList.remove("an");
     if (v.dataset.datei !== datei) {
       v.muted = true;
-      if (!v.dataset.datei) v.addEventListener("playing", () => v.classList.add("an"));
+      if (!v.dataset.datei) {
+        v.addEventListener("playing", () => v.classList.add("an"));
+        // Stromsparmodus sperrt Autoplay: dann startet der nächste Fingertipp das Video
+        document.addEventListener("pointerup", () => { if (!fenster.hidden && v.paused && !v.ended) v.play().catch(() => {}); });
+      }
       v.classList.remove("an");
       v.src = v.dataset.datei = datei;
     }

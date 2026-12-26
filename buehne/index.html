@@ -142,7 +142,8 @@ const STRASSE={1:[[0,1585],[320,1628],[640,1652],[960,1662],[1280,1662],[1600,16
 const weg=x=>{const p=window.WEIT&&!window.ENDLOS&&STRASSE[window.ZA];if(!p)return;const X=Math.max(0,Math.min(2560,(window.KAMX??740)+x/1.2407)),i=Math.max(1,p.findIndex(q=>q[0]>=X)),[a,b]=p[i-1],[c,d]=p[i];return(b+(d-b)*(X-a)/(c-a))*1.2407}
 let BODEN0=GYb // Grundlinie laut Layout (setBoden), ohne Strasse
 // Schlangenlinie (Harry 26.12.: „benutzt mehr die Strecke“): Versatz nach hinten haengt am gefahrenen Weg, der Mech faehrt dabei immer nach rechts
-let BW=0,BAHN=0;const bahnHoehe=w=>-(90*(1-Math.cos(w/520))+15*(1-Math.cos(w/190))),bahnNeigung=()=>Math.min(1,VD/3)*Math.atan(-(90/520*Math.sin(BW/520)+15/190*Math.sin(BW/190))); // steht er, steht er gerade
+// Kurve: meist nach vorn/unten (+80), kaum nach oben (-43) (Harry 26.12.); Neigung nur waehrend der Fahrt
+let BW=0,BAHN=0;const bahnHoehe=w=>58*Math.sin(w/480)+18*(1-Math.cos(w/480)),bahnNeigung=()=>Math.min(1,VD/3)*Math.atan(58/480*Math.cos(BW/480)+18/480*Math.sin(BW/480));
 function bahn(d){if(!window.ENDLOS||!window.NEUFAHRT){BAHN=BW=0;return}BW+=d;BAHN=bahnHoehe(BW)}
 function bodenAuf(){if(!window.ENDLOS)BAHN=BW=0;const d=(weg(bx(240))??BODEN0-6)+6+BAHN-GYb;if(!d)return;PT+=d;GYb+=d;GY+=d} // wie setBoden, ohne die Effekte zu leeren; liegende Huelsen bleiben
 window.huelsenSchieben=d=>{for(const t of TRUEMMER){t.x-=d;t.tx-=d}TRUEMMER=TRUEMMER.filter(t=>t.x>-150||t.a<t.T);for(const c of CS){const a=weg(c.x);c.x-=d;const h=a===undefined?0:weg(c.x)-a;c.y+=h;c.gy+=h}}
@@ -615,7 +616,7 @@ function ganzTeile(f){const t=teileFuer(f.za,f.s);return t&&t.every(x=>ok(x.im))
 function zerlegen(f){const o=GD[f.za][f.s],cx0=o.w/2,cy0=o.h/2;f.aus=0;const ganz=ganzTeile(f);
  f.tr=(ganz?ganz.map(t=>({...t,hh:t.im.height/2})):stuecke(f)).map((t,i)=>{const kopf=t.im?t.kopf:f.s!==1&&f.s!==2&&i===0;return{p:t.p,im:t.im,mx:t.mx,my:t.my,hh:t.hh,x:f.x+o.ox+t.mx,y:f.y+o.oy+t.my,vx:(t.mx-cx0)*.085+rnd(-2,5),vy:(t.my-cy0)*.05-rnd(8,13)-(kopf?5:0),r:0,vr:rnd(-.2,.2)*(kopf?2:1),n:0,ende:t.im?rnd(28,46):rnd(20,40)}});
  const my=f.y-o.h*.45*KG;AIR=1;boom(f.x,my,2.6);boom(f.x-o.w*.3,my+40,1.2);boom(f.x+o.w*.3,my-60,1.2);AIR=0;for(let i=0;i<30;i++){const x=f.x+rnd(-40,40),y=my+rnd(-60,60);SP.push({x,y,px:x,py:y,vx:rnd(-20,20),vy:rnd(-22,4),life:rnd(9,20),max:20,g:.7,tr:1})}
- for(const t of f.tr){const x=f.x+(t.x-f.x)*KG,y=f.y+(t.y-f.y)*KG,T=rnd(34,58),tx=rnd(20,CW-20),ty=GYb-BAHN+rnd(-170,110); // am Boden, nicht an der Kurve des Mechs
+ for(const t of f.tr){const x=f.x+(t.x-f.x)*KG,y=f.y+(t.y-f.y)*KG,T=rnd(34,58),tx=rnd(20,CW-20),ty=GYb-BAHN+rnd(-110,120); // am Boden, nicht an der Kurve des Mechs
   TRUEMMER.push({im:t.im,x,y,tx,ty,T,a:0,vx:(tx-x)/T,vy:(ty-y)/T-.475*T,r:0,vr:rnd(-.3,.3)})}
  f.tr=[];if(TRUEMMER.length>150)TRUEMMER.splice(0,TRUEMMER.length-150)}
 // Liegende Teile: keine weiteren Effekte; sie bleiben, bis die Fahrt sie aus dem Bild schiebt

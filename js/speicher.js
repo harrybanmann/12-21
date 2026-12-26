@@ -235,7 +235,8 @@ export function pruefen(stand) {
   stand.gemeinsam.zieldrohne = zielPruefen(stand.gemeinsam.zieldrohne);
   stand.gemeinsam.login = loginPruefen(stand.gemeinsam.login);
   stand.gemeinsam.taeglich = taeglichPruefen(stand.gemeinsam.taeglich);
-  stand.gemeinsam.einstellungen = stand.gemeinsam.einstellungen || {}; // ohne sie blieb das Spiel leer
+  const est = stand.gemeinsam.einstellungen;
+  stand.gemeinsam.einstellungen = est && typeof est === "object" && !Array.isArray(est) ? est : {}; // ohne sie blieb das Spiel leer
   const e = stand.gemeinsam.einfuehrung;
   stand.gemeinsam.einfuehrung = [0, 1, 2, 3].includes(e) ? e : 4; // alte Stände brauchen keine Einführung
   stand.gemeinsam.syndikat = { ...neuerStand("").gemeinsam.syndikat, ...stand.gemeinsam.syndikat };
@@ -450,8 +451,12 @@ export function ausText(text) {
   } catch {
     return { fehler: "Der Text ist kein gültiges JSON." };
   }
-  const fehler = pruefen(stand);
-  return fehler ? { fehler } : { stand };
+  try {
+    const fehler = pruefen(stand);
+    return fehler ? { fehler } : { stand };
+  } catch {
+    return { fehler: "Der Spielstand ist beschädigt." };
+  }
 }
 
 export function loeschen() {

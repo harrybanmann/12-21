@@ -2,3 +2,5 @@ stil-probe.jpg
 galerie.html
 vorschau-*.jpg
 vorschau-*.png
+.DS_Store
+*.sb-*

@@ -535,6 +535,7 @@ function anzeigeAktualisieren() {
   sammlerBildSetzen();
   if (!$("mech-fenster").hidden) mechZeichnen();
   if (!$("tech-fenster").hidden) techZeichnen();
+  if (!$("bunker-fenster").hidden) bunkerZeichnen();
   zieleKnopfZeichnen();
   if (!$("tiere-fenster").hidden) brutZeichnen();
 }
@@ -1757,6 +1758,7 @@ function kampfEreignis(name, gegner) {
     return;
   }
   if (name === "kosmosNiederlage") {
+    if (document.querySelector(".fenster:not([hidden])")) return; // Menüs nicht alle paar Sekunden verdecken
     // Klare Rückmeldung bei Überforderung (Harry 1.12.2026)
     const rat = gegner.mal >= 3 ? " Du hängst fest: rüste Mech oder Upgrades auf." : " Rüste Mech oder Upgrades auf.";
     kurzMeldung("Zu schwach für Stockwerk " + gegner.welle + "." + (gegner.zurueck < gegner.welle ? " Zurück zu Stockwerk " + gegner.zurueck + "." : "") + rat);
@@ -2031,7 +2033,7 @@ function evoSchauen(n) {
 
 function kurzMeldung(text) {
   const m = $("kurzmeldung");
-  m.textContent = text;
+  m.textContent = String(text).replaceAll(" %", "\u00a0%"); // Zahl und % nicht trennen
   m.hidden = false;
   clearTimeout(meldungZeit);
   meldungZeit = setTimeout(() => (m.hidden = true), 2500);
@@ -2564,6 +2566,7 @@ function importieren(text) {
   rueckfrage("Spielstand laden?", "Der jetzige Spielstand wird durch den geladenen ersetzt. Vorher entsteht eine Sicherung.", "Laden", () => importUebernehmen(ergebnis));
 }
 function importUebernehmen(ergebnis) {
+  if (testModus) testSchalten(false); // sonst ersetzt die Test-Sicherung später den geladenen Stand
   if (!speicher.sichern(stand)) return kurzMeldung(KEIN_PLATZ); // alter Stand bleibt als Sicherung im Browser
   stand = ergebnis.stand;
   speichernGesperrt = false;
@@ -2602,6 +2605,7 @@ function sicherungInfo(nr = 1) {
           text: "Zurückholen",
           zu: true,
           aktion: () => {
+            if (testModus) testSchalten(false);
             const jetzt = JSON.parse(JSON.stringify(stand));
             if (!speicher.sichern(jetzt)) return kurzMeldung(KEIN_PLATZ);
             stand = alt;
@@ -2714,6 +2718,7 @@ function mitStartgeld(neu) {
   return neu;
 }
 function neuAnfangen() {
+  if (testModus) testSchalten(false);
   if (!speicher.sichern(stand)) return kurzMeldung(KEIN_PLATZ);
   stand = mitStartgeld(speicher.neuerStand(daten.einstellungen.startZeitalter));
   loginGezeigt = 0;

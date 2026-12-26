@@ -90,9 +90,10 @@ export function techSystem(api) {
       const fertig = [];
       for (const [astId, l] of Object.entries(t().laeuft)) {
         if (!l || jetzt < l.bis) continue;
-        t().stufen[l.knoten] = stufe(l.knoten) + 1;
         delete t().laeuft[astId];
         const [, eb, nr] = l.knoten.split("-").map(Number).map((x, i) => (i === 0 ? 0 : x));
+        if (!ast(astId) || !(eb > 0 && nr > 0)) continue; // unbekannter Knoten im Stand: sonst stürzt jeder Takt ab
+        t().stufen[l.knoten] = stufe(l.knoten) + 1;
         fertig.push(knoten(astId, eb, nr).effekt.name);
       }
       return fertig;

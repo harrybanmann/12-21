@@ -1870,3 +1870,4 @@ html body .kachel[data-stufe]::before{content:attr(data-stufe)"/12";position:abs
 .kachel[data-stufe="12"]{--st:#F7931A;--stg:9px}
 
 #kisten-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin:0 0 6px}
+#speicher-hinweis{padding:4px 8px}

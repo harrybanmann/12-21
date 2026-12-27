@@ -1,12 +1,12 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=172";
-import { KNOTEN } from "./forschung.js?v=172";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=172";
-import { DROHNEN } from "./drohne.js?v=172";
-import { ZIEL_UPDATES } from "./zieldrohne.js?v=172";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=172";
-import "./intro.js?v=172";
+import { FARBEN } from "./farben.js?v=173";
+import { KNOTEN } from "./forschung.js?v=173";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=173";
+import { DROHNEN } from "./drohne.js?v=173";
+import { ZIEL_UPDATES } from "./zieldrohne.js?v=173";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=173";
+import "./intro.js?v=173";
 
 // Jeder Knopf leuchtet beim Antippen kurz auf (FRAGE-184), auch in den Schatten-Bereichen
 document.addEventListener("pointerdown", (e) => {
@@ -24,7 +24,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=172"><link rel="stylesheet" href="css/holo-b.css?v=172"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=173"><link rel="stylesheet" href="css/holo-b.css?v=173"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -650,7 +650,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=172"><link rel="stylesheet" href="css/holo-b.css?v=172"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=173"><link rel="stylesheet" href="css/holo-b.css?v=173"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

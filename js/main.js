@@ -172,6 +172,11 @@ function frei(name) {
   if (!f) return true;
   return seite().level >= (f.level || 1) && hoechstes() >= (f.zeitalter || 1);
 }
+// Fundorte im Text kommen aus den Schaltern in einstellungen.bauplaene.quellen
+const freiText = (n) => {
+  const text = daten.einstellungen.freischalten[n].text.replace("{quellen}", bauplaene.quellenText("skill"));
+  return n === "dungeons" && !bauplaene.quelle("dungeon") ? text.replace("Baupläne", "Geld") : text;
+};
 const freiListe = () => Object.keys(daten.einstellungen.freischalten).filter((n) => n[0] !== "_" && frei(n));
 let freiVorher = null;
 
@@ -187,7 +192,7 @@ function freiPruefen() {
   const neu = jetzt.filter((n) => !alt.includes(n));
   if (!neu.length) return;
   const f = daten.einstellungen.freischalten;
-  hinweis("Neu: " + neu.map((n) => f[n].name).join(", "), neu.map((n) => f[n].text).join(" "), "");
+  hinweis("Neu: " + neu.map((n) => f[n].name).join(", "), neu.map((n) => freiText(n)).join(" "), "");
 }
 
 
@@ -1510,7 +1515,7 @@ function dungeonInfo(s) {
       titel: s.name,
       bild: G("dungeon-eingaenge/ausruestung"), // Gemini-Eingang (3.12.2026)
       zeilen: [
-        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt einen Zufalls-Bauplan (höchstens " + daten.einstellungen.bauplaene.dungeonJeTag + " am Tag, danach Geld).",
+        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt " + (bauplaene.quelle("dungeon") ? "einen Zufalls-Bauplan, doppelte werden zu Geld (höchstens " + daten.einstellungen.bauplaene.dungeonJeTag + " am Tag, danach nur Geld)." : "Geld."),
         marken([["Stufe " + st], ["🗝 " + k]]),
       ],
       knoepfe: [
@@ -1579,7 +1584,7 @@ function faehigkeitInfo(i) {
         w.fusion ? "NEW Fusion mit " + w.fusion.mit + (w.fusion.aktiv ? " (aktiv)" : "") + ": " + w.fusion.name + ", 2 Stück. " + w.fusion.text : null,
         w.gefunden ? marken([...(w.sorte ? [[w.sorte]] : []), [w.seltenheit.name, w.seltenheit.farbe], ["Level " + w.level + "/12"], [w.wirkung], w.abklingen ? ["Bauzeit " + w.abklingen + " Sek."] : null].filter(Boolean)) : null,
         w.gefunden && w.naechste ? (w.wartet ? "Nächste Qualitätsstufe (Bauplan nötig): " : "Nächstes Level bringt: ") + w.naechste : null,
-        !w.gefunden || w.wartet ? "🔒 Bauplan fehlt. " + (fehlt || "Fundort: Gegner, Bosse und Dungeons.") : null,
+        !w.gefunden || w.wartet ? "🔒 Bauplan fehlt. " + (fehlt || "Fundort: " + bauplaene.quellenText("skill") + ".") : null,
       ].filter(Boolean),
       knoepfe: w.gefunden
         ? [
@@ -1750,7 +1755,7 @@ function aufgaben() {
     const d = offeneDungeons().find((x) => x.zeitalter === zeitalter().id);
     if (d) {
       const st = dungeons.stufe(d.zeitalter);
-      liste.push(st > 1 ? { kopf: "Dungeon", text: d.name + " geschafft (jetzt Stufe " + st + "). Weiter Baupläne holen.", fertig: true } : { kopf: "Dungeon", text: "Den Dungeon-Wächter von " + d.name + " noch besiegen (Dungeons, 1 Schlüssel)." });
+      liste.push(st > 1 ? { kopf: "Dungeon", text: d.name + " geschafft (jetzt Stufe " + st + "). Weiter " + (bauplaene.quelle("dungeon") ? "Baupläne" : "Geld") + " holen.", fertig: true } : { kopf: "Dungeon", text: "Den Dungeon-Wächter von " + d.name + " noch besiegen (Dungeons, 1 Schlüssel)." });
     }
   }
   // 3. Mech
@@ -1883,7 +1888,8 @@ function kampfEreignis(name, gegner) {
 // Seltener Gegner (Punkt 17): eine von drei Belohnungen
 let goldDoppeltBis = 0;
 function goldLohn(beute) {
-  const art = goldBeute(Math.random());
+  let art = goldBeute(Math.random());
+  if (art === "plan" && !bauplaene.quelle("gegner")) art = "geld";
   let text = "2× Geld für 60 Sekunden";
   if (art === "doppelt") goldDoppeltBis = Date.now() + 60000;
   else if (art === "lager") (faehigkeiten.lagerFuellen(), (text = "Raketen-Lager voll"));
@@ -1906,7 +1912,7 @@ function planFund(r) {
   if (r.skills.length && !$("upgrades-fenster").hidden) faehigkeitenZeichnen();
   return r;
 }
-const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + anzeige(k, hoechstes()).name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.geld ? "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
+const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + anzeige(k, hoechstes()).name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.teile.map((id) => "Bauplan " + teile.alle().find((t) => t.id === id).name), r.geld ? "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
 function mechPlaeneHolen() {
   const nr = hoechstes(), z = seite().endbossBesiegt || perma.durchlaeufe() ? 13 : nr;
   const weit = zeitalter().nummer === z ? kampf.weit() : 1;
@@ -2055,7 +2061,7 @@ function aufsteigen(boss) {
   hinweis(
     "Aufstieg!",
     boss.name + " ist besiegt. Willkommen in Zeitalter " + neu.nummer + ": " + neu.name + ". " + neu.story + " Dein Vorrat wurde umgetauscht." +
-      dazu.map((n) => " Neu: " + f[n].name + ". " + f[n].text).join(""),
+      dazu.map((n) => " Neu: " + f[n].name + ". " + freiText(n)).join(""),
     zahl(menge) + " " + alt.name + " → " + zahl(getauscht) + " " + neu.waehrung.name
   );
 }
@@ -2263,11 +2269,12 @@ function loginAnbieten(jetzt) {
 }
 // Was ein Tag bringt. Was noch gesperrt ist, wird Geld; am Tag des Abholens auch, was nicht mehr ins Lager passt.
 const loginLohn = (nr, abholen) => lohnRechnen(daten.einstellungen.login.tage[nr - 1], abholen);
-// Gemeinsame Belohnung für Login-Serie, Tages-Truhe und Blitz-Auftrag.
-function lohnRechnen(t, abholen) {
+// Gemeinsame Belohnung für Login-Serie, Tages-Truhe und Blitz-Auftrag. Ist die Bauplan-Quelle aus, gibt es Geld dafür.
+function lohnRechnen(t, abholen, quelle = "belohnung") {
   const l = daten.einstellungen.login;
   const o = { geld: t.geld || 0, plaene: t.plaene || 0, schluessel: t.schluessel || 0, btc: 0 };
   if (o.schluessel && (!frei("dungeons") || (abholen && dungeons.schluesselPlatz() < o.schluessel))) (o.schluessel = 0), (o.geld += l.ersatzGeld);
+  if (o.plaene && !bauplaene.quelle(quelle)) (o.geld += o.plaene * l.ersatzGeld), (o.plaene = 0);
   if (t.btcStunden && frei("bitcoin")) o.btc = Math.min(Math.max(l.btcMin, farm.btcProStunde() * t.btcStunden), Math.max(0, daten.bitcoin.maxBtc - seite().btc.menge));
   // Nie mehr als 10 % von allem bisher Verdienten, sonst ist der Anfang geschenkt (Balancing 27.12.)
   if (o.geld) o.geld = Math.max(l.geldMin, Math.min(einkommen() * o.geld * 60, 0.1 * seite().gesamtVerdient)) * (1 + 0.03 * bunkerStufe(10));
@@ -2597,7 +2604,7 @@ function drohneTreffen() {
   setTimeout(() => knopf.classList.add("offen"), 500);
   setTimeout(() => knopf.remove(), 2600);
   ton.spielen("jackpot");
-  const o = lohnRechnen(taeglich.drohneLohn(), true), ort = { x: Math.min(1, Math.max(0, (r.left / innerWidth) * 1.4 - 0.2)) };
+  const o = lohnRechnen(taeglich.drohneLohn(), true, "gegner"), ort = { x: Math.min(1, Math.max(0, (r.left / innerWidth) * 1.4 - 0.2)) };
   gutschreiben(o.geld);
   for (const versatz of [0, 0.12, 0.24]) beuteZeigen({ x: ort.x + versatz }, grafik.waehrungBild(zeitalter()), {}, "geld");
   if (o.schluessel) {
@@ -2825,7 +2832,7 @@ function bauplanHinweis({ version, gesichert }, geld) {
         ? ["Fähigkeiten und Tech-Baum levelst du jetzt mit Geld. Sterne und Forschungspunkte gibt es nicht mehr.", "Der nächste Tech-Baum öffnet sich, wenn alle Knoten des vorigen auf 12/12 stehen. Was du schon erforscht hast, wirkt weiter."]
         : [
       "Jedes Bauteil braucht für jede Evo einen Bauplan. Mech-Baupläne gibt es sicher alle 10 Level und von neuen Zeitalter-Bossen.",
-      "Im Tech-Baum schaltet ein Bauplan den Knoten frei, Geld levelt ihn. Tech-Baupläne lassen Gegner und Bosse fallen.",
+      "Im Tech-Baum schaltet ein Bauplan den Knoten frei, Geld levelt ihn. Fundort der Tech-Baupläne: " + bauplaene.quellenText("tech") + ".",
       "Fähigkeiten sind jetzt 12 Raketen und 12 Verbesserungen. Deine alten sind umgerechnet. Ziehen und Mergen gibt es nicht mehr, Geld levelt sie.",
       ]),
       geld ? "Für deine gesparten Punkte bekommst du " + zahl(geld) + " " + waehrung().name + "." : "",
@@ -4056,7 +4063,8 @@ async function start() {
       const typen = (daten.gegner[zId] || gegnerDaten()).typen;
       return { leben: typen.elite.leben, schaden: typen.elite.schaden };
     },
-    teilGlueck: () => tech.wert("setSelten") + tech.wert("teilGlueck"),
+    // Ohne Funde in der offenen Welt zählen deren Bauplan-Boni hier, sonst wären gekaufte Boni wertlos
+    teilGlueck: () => tech.wert("setSelten") + tech.wert("teilGlueck") + (bauplaene.welt() ? 0 : bauplanMal() - 1),
     schluesselPlus: () => tech.wert("schluesselPlatz"),
     gratis: () => stand.gemeinsam.taeglich,
   });

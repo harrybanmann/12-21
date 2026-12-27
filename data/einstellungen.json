@@ -59,6 +59,8 @@
     "kosten": [3e3, 7e4, 2e6, 5e7, 1.5e9, 4e10, 1e12, 3e13, 8e14, 5e16, 2.5e19, 3e21], "start": [3000, 700000, 2e7, 5e8, 1.5e10, 4e11, 1e13, 3e14, 8e15, 3e16, 1e17, 3e17]
   },
   "bauplaene": {
+    "_hinweisQuellen": "Harry 27.12.2026: Woher Fähigkeits-, Tech- und Teile-Baupläne kommen, true = an. gegner = offene Welt (Gegner, goldener Gegner, Schatz-Drohne), level = sichere Fähigkeits-Baupläne, belohnung = Login, Tages-Truhe, Blitz-Auftrag. Mech, Munition und Drohnen kommen immer sicher aus Leveln und von Bossen. Sind gegner und offline aus, geben Dungeons auch Teile-Baupläne und nutzen die Bauplan-Boni.",
+    "quellen": { "gegner": true, "offline": true, "level": true, "boss": true, "belohnung": true, "dungeon": true },
     "_hinweis": "TASK-202, Zahlen vom Balancing-Chat (Fassung 3). mechStart = Startpaket, mechLevel = Level mit sicherem Mech-Bauplan je Zeitalter, mechBoss = dazu vom Boss (zusammen 12 je Zeitalter). skillLevel = Level mit sicherem Fähigkeits-Bauplan je Zeitalter. Jeder Boss gibt je Durchlauf 1 Fähigkeit und 1 Tech. jeStunde = Zufalls-Funde je Stunde Spielzeit, halb Fähigkeiten, halb Tech.",
     "mechStart": 6,
     "mechLevel": [10, 20, 30, 40, 50, 60, 70, 80, 90],
@@ -200,7 +202,7 @@
     "faehigkeiten": {
       "level": 1,
       "name": "Fähigkeiten",
-      "text": "Raketen aus dem Rucksack. Baupläne schalten sie frei, Geld levelt sie. Gegner lassen Baupläne fallen."
+      "text": "Raketen aus dem Rucksack. Baupläne schalten sie frei, Geld levelt sie. Baupläne findest du hier: {quellen}."
     },
     "tiere": {
       "zeitalter": 1,

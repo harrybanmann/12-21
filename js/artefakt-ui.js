@@ -125,7 +125,7 @@ export function techSeite(fenster, api) {
   q("#forschen").addEventListener("click", () => {
     if (fo.gesperrt(wahl)) return api.meldung(fo.gesperrt(wahl));
     if (fo.stufe(za, wahl) >= 12) return api.meldung("Schon auf Stufe 12");
-    if (sperre()) return api.meldung(sperre() + (fo.hatPlan(za, wahl) || !fo.offen(za) ? "" : ". Fundort: Gegner, Bosse und Dungeons"));
+    if (sperre()) return api.meldung(sperre() + (fo.hatPlan(za, wahl) || !fo.offen(za) ? "" : ". Fundort: " + api.bauplaene.quellenText("tech")));
     const n = fo.forschen(za, wahl, MENGEN[menge]);
     api.zaehlen("forschung", n);
     if (!n) return api.meldung("Zu wenig Geld");
@@ -289,7 +289,7 @@ function teilZustand({ teile, zahl }, id) {
 }
 function teilAusbauen(api, id, danach) {
   if (api.teile.fertig(id)) return api.meldung("Schon auf höchster Stufe");
-  if (api.teile.fehltPlan(id)) return api.meldung("🔒 Bauplan fehlt. Fundort: Gegner und Bosse, Zeitmaschine ab Zeitalter 10, Mining ab Zeitalter 12");
+  if (api.teile.fehltPlan(id)) return api.meldung("🔒 Bauplan fehlt. Fundort: " + api.bauplaene.quellenText("teil") + ". Zeitmaschine ab Zeitalter 10, Mining ab Zeitalter 12");
   if (!api.teile.ausbauen(id)) return api.meldung("Zu wenig Geld");
   danach();
   api.geaendert();

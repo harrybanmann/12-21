@@ -44,6 +44,9 @@ export function bauplanSystem(api) {
   const zufall = api.zufall || Math.random;
   const b = () => api.stand(), d = () => api.daten();
   const jeZa = () => d().mechLevel.length + d().mechBoss;
+  // Schalter je Quelle (einstellungen.json), fehlt einer, ist die Quelle an
+  const an = (quelle) => d().quellen?.[quelle] !== false;
+  const welt = () => an("gegner") || an("offline");
   const leer = () => ({ neu: [], skills: [], teile: [], geld: 0 });
   // Nur der offene Baum, und nur wenn sein Zeitalter erreicht ist (FRAGE-160)
   const suche = () => (api.baum() < Math.min(12, api.zeitalter()) ? techSuche(b().tech, api.baum(), api.zeitalter()) : []);
@@ -85,6 +88,7 @@ export function bauplanSystem(api) {
     for (let i = 0; i < n; i++) was(r);
     return r;
   };
+  const weltWurf = (quelle, sekunden, mal) => mehrere(an(quelle) ? wurf((d().jeStunde * mal * sekunden) / 3600) : 0, weltFund);
   const wurf = (x) => Math.floor(x) + (zufall() < x % 1 ? 1 : 0);
   return {
     mech: () => b().mech,
@@ -100,32 +104,48 @@ export function bauplanSystem(api) {
     // Fähigkeits-Baupläne: 5 Level je Zeitalter, nur beim ersten Mal; dazu die nachgeholten von Bossen
     skillSchritt(za, weit) {
       const soll = Math.min(12, za - 1) * d().skillLevel.length + (za > 12 ? 0 : d().skillLevel.filter((l) => weit > l).length);
-      const n = Math.max(0, soll - b().skill) + b().nachholen;
-      b().skill = Math.max(b().skill, soll);
+      // Quelle aus: nicht mitzählen, dann kommen die Baupläne nach, wenn sie wieder an ist. Nachgeholte gehören dem Spieler schon.
+      const n = (an("level") ? Math.max(0, soll - b().skill) : 0) + b().nachholen;
+      if (an("level")) b().skill = Math.max(b().skill, soll);
       b().nachholen = 0;
       return mehrere(n, (r) => neu(r, "skill") || doppelt(r));
     },
     // Sicher, kein Zufall: Munition n+1 nach Level 90 von Zeitalter n, Drohne n+1 nach seinem Boss. Beides steht im Mech-Fortschritt.
     munition: () => Math.min(12, Math.max(1, Math.floor((b().mech - d().mechStart + d().mechBoss) / jeZa()) + 1)),
     drohnen: () => Math.min(12, Math.max(1, Math.floor((b().mech - d().mechStart) / jeZa()) + 1)),
-    teilBoss: () => mehrere(1, teil),
+    teilBoss: () => mehrere(an("boss") ? 1 : 0, teil),
+    quelle: an,
+    welt,
+    // Fundorte als Text, art = "tech", "skill" oder "teil"
+    quellenText(art) {
+      const l = [
+        an("gegner") && "Gegner",
+        an("offline") && !an("gegner") && "Offline-Zeit",
+        an("level") && art === "skill" && "neue Level",
+        an("boss") && "Bosse",
+        an("dungeon") && (art !== "teil" || !welt()) && "Dungeons",
+        an("belohnung") && art !== "teil" && "Tages-Belohnungen",
+      ].filter(Boolean);
+      return l.length > 1 ? l.slice(0, -1).join(", ") + " und " + l.at(-1) : l[0] || "zurzeit keiner";
+    },
     // Wo der Mech-Bauplan mit dieser Nummer liegt
     fundort(nr) {
       const n = nr - d().mechStart, za = Math.floor(n / jeZa()) + 1, level = d().mechLevel[n % jeZa()];
       return level ? "Zeitalter " + za + ", Level " + level : "Boss von Zeitalter " + za;
     },
     // Nach Spielzeit statt nach Gegnern: schnelle Spieler finden nicht mehr als langsame.
-    sieg: (sekunden, mal) => mehrere(wurf((d().jeStunde * mal * Math.min(d().hoechstSekunden, sekunden)) / 3600), weltFund),
-    offline: (sekunden, mal) => mehrere(wurf((d().jeStunde * mal * sekunden) / 3600), weltFund),
+    sieg: (sekunden, mal) => weltWurf("gegner", Math.min(d().hoechstSekunden, sekunden), mal),
+    offline: (sekunden, mal) => weltWurf("offline", sekunden, mal),
     belohnung: (n) => mehrere(n, fund),
-    boss: (n) => mehrere(n, (r) => ["tech", "skill"].forEach((art) => neu(r, art) || doppelt(r))),
+    boss: (n) => mehrere(an("boss") ? n : 0, (r) => ["tech", "skill"].forEach((art) => neu(r, art) || doppelt(r))),
     // Dungeons geben nur einige Baupläne am Tag, danach einige Male Geld, danach nichts mehr
     dungeonVoll: (heute) => heute <= b().tag && b().dungeon >= d().dungeonJeTag + d().dungeonGeldJeTag,
     // Der nächste Sieg gibt sicher nur Geld: heute schon genug Baupläne oder gerade keiner mehr zu finden
-    dungeonNurGeld: (heute) => (heute <= b().tag && b().dungeon >= d().dungeonJeTag) || (!suche().length && !api.skills.suche(api.zeitalter()).length),
+    dungeonNurGeld: (heute) => !an("dungeon") || (heute <= b().tag && b().dungeon >= d().dungeonJeTag) || (!suche().length && !api.skills.suche(api.zeitalter()).length && (welt() || !api.teile?.suche(api.zeitalter()).length)),
     dungeon(n, heute) {
       if (heute > b().tag) Object.assign(b(), { tag: heute, dungeon: 0 });
-      return mehrere(n, (r) => (b().dungeon++ < d().dungeonJeTag ? fund(r) : b().dungeon <= d().dungeonJeTag + d().dungeonGeldJeTag && doppelt(r)));
+      const beute = !an("dungeon") ? doppelt : welt() ? fund : weltFund; // ohne offene Welt kämen Teile sonst fast nirgends her
+      return mehrere(n, (r) => (b().dungeon++ < d().dungeonJeTag ? beute(r) : b().dungeon <= d().dungeonJeTag + d().dungeonGeldJeTag && doppelt(r)));
     },
   };
 }

@@ -1,0 +1,85 @@
+// Aufruf: node tests/bauplan-quellen.test.mjs — Quellen der Baupläne sind schaltbar, Texte folgen den Schaltern (Harry 27.12.2026).
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { bauplanSystem, neueBauplaene } from "../js/bauplaene.js";
+const lies = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
+const echt = JSON.parse(lies("data/einstellungen.json"));
+const NAMEN = ["gegner", "offline", "level", "boss", "belohnung", "dungeon"];
+
+// Start: alles an wie bisher, damit nichts ohne Harrys Entscheidung umgeschaltet ist
+assert.deepEqual(echt.bauplaene.quellen, Object.fromEntries(NAMEN.map((n) => [n, true])));
+
+// Es gibt immer etwas zu finden, der Zufall ist fest
+function spiel(quellen, wert = 0) {
+  const b = neueBauplaene(), geld = [], skills = [], teile = [];
+  const s = bauplanSystem({
+    daten: () => ({ ...echt.bauplaene, quellen }), stand: () => b, zeitalter: () => 12, baum: () => 0, zufall: () => wert,
+    geldJeMinute: () => 5, geldGeben: (n) => geld.push(n),
+    skills: { suche: () => [3], bauplan: (i) => skills.push(i) },
+    teile: { suche: () => ["zm-pendel"], bauplan: (id) => teile.push(id), bonus: () => 0 },
+  });
+  return { s, b, geld, skills, teile };
+}
+const plaene = (r) => r.neu.length + r.skills.length + r.teile.length;
+const aus = (...n) => Object.fromEntries(NAMEN.map((x) => [x, !n.includes(x)]));
+const nur = (...n) => Object.fromEntries(NAMEN.map((x) => [x, n.includes(x)]));
+
+// Jeder Schalter trifft nur seine Quelle. Fehlen die Schalter, ist alles an.
+const funde = (q) => {
+  const { s } = spiel(q);
+  return { gegner: plaene(s.sieg(60, 60)), offline: plaene(s.offline(3600, 1)), level: plaene(s.skillSchritt(1, 100)), boss: plaene(s.boss(1)) + plaene(s.teilBoss()), dungeon: plaene(s.dungeon(1, 5)) };
+};
+const alle = funde(undefined);
+assert.deepEqual(alle, { gegner: 6, offline: 6, level: 5, boss: 3, dungeon: 1 });
+assert.deepEqual(funde(echt.bauplaene.quellen), alle);
+for (const n of Object.keys(alle)) assert.deepEqual(funde(aus(n)), { ...alle, [n]: 0 }, n + " aus");
+
+// Mech, Munition und Drohnen bleiben sicher, auch wenn alles aus ist
+let t = spiel(nur());
+t.s.mechSchritt(13, 1);
+assert.deepEqual([t.b.mech, t.s.munition(), t.s.drohnen()], [144, 12, 12]);
+
+// Umschalten nimmt nichts weg, und ausgelassene Level-Baupläne kommen nach, wenn die Quelle wieder an ist
+const q = aus();
+t = spiel(q);
+t.s.sieg(60, 60);
+t.s.skillSchritt(1, 40);
+const vorher = [structuredClone(t.b.tech), t.skills.length, t.b.skill];
+Object.assign(q, nur("dungeon"));
+t.b.nachholen = 1; // schon verdient, kommt trotzdem
+assert.equal(plaene(t.s.skillSchritt(1, 100)), 1);
+assert.deepEqual([t.b.tech, t.skills.length - 1, t.b.skill], vorher);
+q.level = true;
+assert.equal(plaene(t.s.skillSchritt(1, 100)), 3);
+
+// Dungeon: ohne offene Welt auch Teile (nicht mehr als 12 Baupläne am Tag), sonst nie; Quelle aus = nur Geld
+assert.deepEqual(spiel(nur("dungeon")).s.dungeon(1, 5).teile, ["zm-pendel"]);
+assert.deepEqual(spiel(aus()).s.dungeon(1, 5).teile, []);
+assert.equal(plaene(spiel(nur("dungeon")).s.dungeon(20, 5)), echt.bauplaene.dungeonJeTag);
+t = spiel(aus("dungeon"));
+assert.equal(t.s.dungeonNurGeld(5), true);
+assert.equal(t.s.dungeon(2, 5).geld, 10);
+assert.equal(spiel(aus()).s.dungeonNurGeld(5), false);
+
+// Texte nennen genau die Quellen, die an sind
+const text = (quellen, art) => spiel(quellen).s.quellenText(art);
+assert.equal(text(aus(), "tech"), "Gegner, Bosse, Dungeons und Tages-Belohnungen");
+assert.equal(text(aus(), "skill"), "Gegner, neue Level, Bosse, Dungeons und Tages-Belohnungen");
+assert.equal(text(aus(), "teil"), "Gegner und Bosse");
+assert.equal(text(aus("gegner", "offline"), "teil"), "Bosse und Dungeons");
+assert.equal(text(aus("gegner"), "teil"), "Offline-Zeit und Bosse");
+for (const art of ["tech", "skill", "teil"]) assert.equal(text(nur("dungeon"), art), "Dungeons");
+assert.equal(text(nur(), "tech"), "zurzeit keiner");
+
+// Kein fester Fundort mehr im Code, und jede Belohnung fragt den Schalter
+const main = lies("js/main.js");
+for (const f of ["js/main.js", "js/artefakt-ui.js"]) assert.doesNotMatch(lies(f), /Fundort: Gegner|lassen (Gegner|Baupläne)|Gegner und Bosse fallen/);
+assert.match(echt.freischalten.faehigkeiten.text, /\{quellen\}/);
+assert.doesNotMatch(main, /f\[\w+\]\.text/); // Freischalt-Texte immer über freiText
+const lohn = Function("einkommen", "seite", "frei", "bunkerStufe", "bauplaene", "daten", "return " + main.match(/function lohnRechnen[\s\S]*?\n}/)[0]);
+const rechnen = (quellen) => lohn(() => 1e6, () => ({ gesamtVerdient: 1e12 }), () => false, () => 0, spiel(quellen).s, { einstellungen: echt });
+assert.equal(rechnen(aus())({ plaene: 2 }).plaene, 2);
+assert.deepEqual(rechnen(aus("belohnung"))({ plaene: 2 }), { geld: 1e6 * 60 * 2 * echt.login.ersatzGeld, plaene: 0, schluessel: 0, btc: 0 }); // nie ein leerer Tag
+assert.equal(rechnen(aus("gegner"))({ plaene: 1 }, true, "gegner").plaene, 0); // Schatz-Drohne gehört zur offenen Welt
+assert.equal(rechnen(aus("gegner"))({ plaene: 1 }).plaene, 1);
+console.log("bauplan-quellen ok");

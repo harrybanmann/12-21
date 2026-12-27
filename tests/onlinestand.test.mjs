@@ -20,7 +20,7 @@ function server() {
   const s = { zeilen: [], rufe: [], netz: true, verlieren: false, antwort: null };
   const info = (z) => {
     const j = JSON.parse(z.stand), x = j.seiten[j.aktiveSeite];
-    return { nr: z.nr, gespeichert: z.gespeichert, version: String(j.version), zeitalter: x.zeitalter, stufe: String(x.kampf.stufe), level: String(x.level) };
+    return { nr: z.nr, gespeichert: z.gespeichert, version: String(j.version), zeitalter: x.zeitalter, stufe: String(x.kampf.stufe), level: String(x.level), verdient: String(x.gesamtVerdient) };
   };
   const von = (k) => s.zeilen.filter((z) => z.k === k).sort((a, b) => b.nr - a.nr);
   const tun = {
@@ -197,6 +197,43 @@ function geraet(srv, level, extra = {}) {
   assert.equal(await g.d.sichern(), "ok");
 }
 
+// ---------- Älterer Stand mit gleichem Spieler-Level geladen (Spiel-Tester 27.12.): erst fragen ----------
+for (const [was, tun] of Object.entries({
+  geld: (s) => (s.seiten.gut.gesamtVerdient = 899), zeitalter: (s) => (s.gemeinsam.forschung.za = 1), reise: (s) => (s.gemeinsam.perma.neustarts = 0),
+})) {
+  const srv = server(), g = geraet(srv, 42), gut = g.stand;
+  gut.seiten.gut.gesamtVerdient = 900;
+  gut.gemeinsam.forschung = { ...gut.gemeinsam.forschung, za: 3 };
+  gut.gemeinsam.perma = { ...gut.gemeinsam.perma, neustarts: 1 };
+  await g.d.einschalten();
+  g.stand = structuredClone(gut);
+  tun(g.stand);
+  assert.equal(await g.d.sichern(), "frage", was);
+  assert.deepEqual(JSON.parse(srv.zeilen[0].stand).seiten.gut.gesamtVerdient, 900);
+  assert.equal(srv.zeilen[0].nr, 1); // nichts gesendet
+  assert.equal(await g.d.sichern(true), "ok");
+  assert.equal(srv.zeilen.length, 2); // der weitere Stand bleibt als ältere Fassung
+  g.stand.seiten.gut.zeitalter = "rom"; // Zeitalter wechseln und Zeitreise fragen nicht
+  assert.equal(await g.d.sichern(), "ok");
+}
+{ // Anderer Stand geladen, der überall weiter ist: keine Frage, aber der alte bleibt online. Auch wenn gerade eine Sicherung läuft.
+  const srv = server(), g = geraet(srv, 5);
+  g.d.ersetzt(); // ausgeschaltet: merkt nichts
+  assert.equal(g.platz.m.size, 0);
+  await g.d.einschalten();
+  g.platz.voll = true;
+  assert.doesNotThrow(g.d.ersetzt);
+  g.platz.voll = false;
+  const laeuft = g.d.sichern();
+  g.stand = spiel(50);
+  g.d.ersetzt();
+  await laeuft;
+  assert.equal(await g.d.sichern(), "ok");
+  assert.deepEqual(srv.zeilen.map((z) => JSON.parse(z.stand).seiten.gut.level), [5, 50]);
+  await g.d.sichern();
+  assert.equal(srv.zeilen.length, 2);
+}
+
 // ---------- Ein Platz je Tag, höchstens 5 Stände ----------
 {
   const srv = server(), g = geraet(srv, 5);
@@ -272,9 +309,10 @@ function geraet(srv, level, extra = {}) {
     text() { return this.alle().map((k) => k.textContent).join("\n"); }
   }
   const srv = server(), a = geraet(srv, 20), b = geraet(srv, 3), gemeldet = [];
+  a.stand.seiten.gut.gesamtVerdient = 700;
   const seite = (g) => {
     const box = new E("div");
-    const s = onlineSeite({ box, dienst: g.d, el: (...x) => new E(...x), stand: () => g.stand, zu: () => g.zu, nummer: (id) => (id === "steinzeit" ? 1 : 0), melden: (t) => gemeldet.push(t) });
+    const s = onlineSeite({ box, dienst: g.d, el: (...x) => new E(...x), stand: () => g.stand, zu: () => g.zu, nummer: (id) => (id === "steinzeit" ? 1 : 0), melden: (t) => gemeldet.push(t), zahl: String });
     s.zeigen();
     const tippen = async (t) => {
       const k = box.alle().find((x) => x.tag === "button" && x.textContent.startsWith(t));
@@ -291,7 +329,7 @@ function geraet(srv, level, extra = {}) {
   assert.equal(srv.rufe.length, 0);
   pa.box.alle().find((x) => x.type === "checkbox").checked = true;
   await pa.tippen("Einschalten");
-  assert.match(pa.box.text(), /Zuletzt online: Zeitalter 1 · Level 5 · Lv 20/);
+  assert.match(pa.box.text(), /Zuletzt online: Zeitalter 1 · Level 5 · Spieler-Level 20 · 700 verdient/);
   assert.match(pa.box.text(), /geheim/);
   assert.ok(!pa.box.text().includes(codeZeigen(a.d.daten().code))); // erst auf Tippen sichtbar
   await pa.tippen("Code anzeigen");
@@ -299,7 +337,7 @@ function geraet(srv, level, extra = {}) {
 
   pb.box.alle().find((x) => x.tag === "input" && x.type === "text").value = codeZeigen(a.d.daten().code);
   await pb.tippen("Mit Code laden");
-  assert.match(pb.box.text(), /Dieses Gerät: Zeitalter 1 · Level 5 · Lv 3 .*\nOnline: Zeitalter 1 · Level 5 · Lv 20/);
+  assert.match(pb.box.text(), /Dieses Gerät: Zeitalter 1 · Level 5 · Spieler-Level 3 · \d.*\nOnline: Zeitalter 1 · Level 5 · Spieler-Level 20 · 700 verdient/);
   assert.equal(b.stand.seiten.gut.level, 3);
   await pb.tippen("Online-Stand laden");
   assert.equal(b.stand.seiten.gut.level, 20);
@@ -326,5 +364,7 @@ function geraet(srv, level, extra = {}) {
 // ---------- Eingehängt: nach dem Test-Schutz der Rangliste, und nie mit geheimem Schlüssel ----------
 const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
 assert.match(main, /onlineStarten\(\);/);
+assert.match(main, /function importUebernehmen[\s\S]{0,400}onlineErsetzt\(\);\n  stand = ergebnis\.stand;/);
+assert.match(main, /onlineErsetzt\(\);\n +stand = alt;/); // „Sicherung holen“
 assert.doesNotMatch(readFileSync(new URL("../js/onlinestand.js", import.meta.url), "utf8"), /innerHTML|sb_secret|service_role/);
 console.log("onlinestand ok");

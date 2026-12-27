@@ -2723,6 +2723,7 @@ function importieren(text) {
 function importUebernehmen(ergebnis) {
   if (testModus) testSchalten(false); // sonst ersetzt die Test-Sicherung später den geladenen Stand
   if (!speicher.sichern(stand)) return kurzMeldung(KEIN_PLATZ); // alter Stand bleibt als Sicherung im Browser
+  onlineErsetzt();
   stand = ergebnis.stand;
   speichernGesperrt = false;
   upgradeBaenderUebernehmen();
@@ -2764,6 +2765,7 @@ function sicherungInfo(nr = 1) {
             if (testModus) testSchalten(false);
             const jetzt = JSON.parse(JSON.stringify(stand));
             if (!speicher.sichern(jetzt)) return kurzMeldung(KEIN_PLATZ);
+            onlineErsetzt();
             stand = alt;
             speicher.speichern(stand);
             location.reload();
@@ -3750,13 +3752,15 @@ function upgradeBaenderUebernehmen() {
 const istProbe = () => testModus || !!raffer || !!stand.gemeinsam.probe || speichernGesperrt || localStorage.getItem(TEST_AN) === "an";
 
 // Online-Sicherung: ohne Freigabe (js/onlinestand.js) bleibt sie unsichtbar und sendet nichts.
+let onlineErsetzt = () => {};
 function onlineStarten() {
   const zu = () => istProbe() || woanders;
   const dienst = onlineDienst({ stand: () => stand, zu, uebernehmen: (neu) => importUebernehmen({ stand: neu }) === true });
   if (!dienst.aktiv) return;
+  onlineErsetzt = dienst.ersetzt;
   const box = el("div");
   $("import-klappe").after(box);
-  const { zeigen, vonSelbst } = onlineSeite({ box, dienst, el, stand: () => stand, zu, nummer: (id) => (daten.zeitalter.find((z) => z.id === id) || {}).nummer, melden: kurzMeldung });
+  const { zeigen, vonSelbst } = onlineSeite({ box, dienst, el, stand: () => stand, zu, nummer: (id) => (daten.zeitalter.find((z) => z.id === id) || {}).nummer, melden: kurzMeldung, zahl });
   $("menue-knopf").addEventListener("click", () => zeigen());
   setTimeout(vonSelbst, 8000);
   setInterval(() => document.hidden || vonSelbst(), 10 * 60 * 1000);

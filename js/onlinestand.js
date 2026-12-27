@@ -26,7 +26,11 @@ export function codeLesen(roh) {
 const hex = (puffer) => [...new Uint8Array(puffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 const seiteVon = (stand) => stand.seiten[stand.aktiveSeite];
-const levelVon = (stand) => Math.floor(Number(seiteVon(stand).level)) || 1;
+// Diese Werte sinken beim Spielen nie, auch nicht bei einer Zeitreise. Ist einer kleiner als zuletzt online, ist es ein älterer Stand.
+const weitVon = ({ gemeinsam: g, ...stand }) => {
+  const s = seiteVon(stand);
+  return [s.level, s.gesamtVerdient, g.forschung?.za, g.perma?.neustarts].map((n) => Number(n) || 0);
+};
 
 // Name, Geschlecht und Titel bleiben auf dem Gerät (so steht es im Profil).
 export function fuerOnline(stand) {
@@ -108,9 +112,9 @@ export function onlineDienst({ zugang = ZUGANG, frei = FREI, platz = globalThis.
       if (!aktiv || !d.code || zu()) return "aus";
       if (d.frage && !ja) return "frage";
       if (d.frage && Number(d.frage.version) > VERSION) return "frage"; // nie mit altem Spiel über einen neueren Stand
-      const jetzt = stand(), level = levelVon(jetzt);
-      // Weniger Level als beim letzten Mal (neu angefangen, alte Datei geladen): auch auf demselben Gerät erst fragen.
-      if (!ja && d.info && level < d.level) {
+      const jetzt = stand(), weit = weitVon(jetzt);
+      // Weniger weit als beim letzten Mal (neu angefangen, alte Datei geladen): auch auf demselben Gerät erst fragen.
+      if (!ja && d.info && d.weit?.some((n, i) => weit[i] < n)) {
         merken({ ...d, frage: d.info });
         return "frage";
       }
@@ -130,7 +134,7 @@ export function onlineDienst({ zugang = ZUGANG, frei = FREI, platz = globalThis.
         merken({ ...nun, frage: r.konflikt });
         return "frage";
       }
-      merken({ code: d.code, geraet: d.geraet, nr: r.nr, info: r, level });
+      merken({ code: d.code, geraet: d.geraet, nr: r.nr, info: r, weit, ...(nun.neu && !d.neu && { neu: true }) }); // neu: während der Sicherung wurde ein Stand geladen
       return "ok";
     })().finally(() => (laeuft = null)));
 
@@ -162,8 +166,15 @@ export function onlineDienst({ zugang = ZUGANG, frei = FREI, platz = globalThis.
       if (zu() || !uebernehmen(geholt.stand)) return false;
       const d = lesen();
       // neu: Die nächste Sicherung bekommt einen eigenen Platz, damit der geladene Stand online erhalten bleibt.
-      merken({ code: geholt.code, geraet: d.code === geholt.code ? d.geraet : neuesGeraet(), nr: geholt.versionen[0].nr, info: geholt.versionen[0], level: levelVon(geholt.stand), neu: true });
+      merken({ code: geholt.code, geraet: d.code === geholt.code ? d.geraet : neuesGeraet(), nr: geholt.versionen[0].nr, info: geholt.versionen[0], weit: weitVon(stand()), neu: true });
       return true;
+    },
+    // Auf dem Gerät wurde ein anderer Spielstand geladen: Der Stand online bleibt als eigene Fassung erhalten.
+    ersetzt() {
+      const d = lesen();
+      try {
+        if (d.code) merken({ ...d, neu: true });
+      } catch {} // Speicher voll: Das Laden geht weiter, sichern() vergleicht trotzdem
     },
     async loeschen() {
       const d = lesen();
@@ -177,7 +188,7 @@ export function onlineDienst({ zugang = ZUGANG, frei = FREI, platz = globalThis.
 }
 
 // Bereich im Menü. el kommt aus main.js; alles vom Server wird nur als Text eingesetzt.
-export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden }) {
+export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }) {
   const knopf = (text, klasse, tun) => {
     const k = Object.assign(el("button", "knopf " + klasse, text), { type: "button" });
     k.addEventListener("click", () => tun(k));
@@ -189,10 +200,10 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden }) {
     return isNaN(d) ? "unbekannt" : d.toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
   };
   const ganz = (x) => Math.max(1, Math.floor(Number(x)) || 1);
-  const satz = (i) => "Zeitalter " + (nummer(i.zeitalter) || "?") + " · Level " + ganz(i.stufe) + " · Lv " + ganz(i.level) + " · " + wann(i.gespeichert);
+  const satz = (i) => "Zeitalter " + (nummer(i.zeitalter) || "?") + " · Level " + ganz(i.stufe) + " · Spieler-Level " + ganz(i.level) + (Number(i.verdient) > 0 ? " · " + zahl(Number(i.verdient)) + " verdient" : "") + " · " + wann(i.gespeichert);
   const satzStand = (s, zeit) => {
     const x = seiteVon(s);
-    return satz({ zeitalter: x.zeitalter, stufe: x.kampf && x.kampf.stufe, level: x.level, gespeichert: zeit });
+    return satz({ zeitalter: x.zeitalter, stufe: x.kampf && x.kampf.stufe, level: x.level, verdient: x.gesamtVerdient, gespeichert: zeit });
   };
   const hierSatz = () => "Dieses Gerät: " + satzStand(stand(), Date.now());
   // Fehler vom Server sind schon ganze Sätze; alles andere ist fehlendes Netz.

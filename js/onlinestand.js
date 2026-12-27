@@ -200,7 +200,7 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }
     return isNaN(d) ? "unbekannt" : d.toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
   };
   const ganz = (x) => Math.max(1, Math.floor(Number(x)) || 1);
-  const satz = (i) => "Zeitalter " + (nummer(i.zeitalter) || "?") + " · Level " + ganz(i.stufe) + " · Spieler-Level " + ganz(i.level) + (Number(i.verdient) > 0 ? " · " + zahl(Number(i.verdient)) + " verdient" : "") + " · " + wann(i.gespeichert);
+  const satz = (i) => "Zeitalter " + (nummer(i.zeitalter) || "?") + " · Level " + ganz(i.stufe) + " · Spieler-Level " + ganz(i.level) + (i.verdient != null && Number(i.verdient) >= 0 ? " · " + zahl(Number(i.verdient)) + " verdient" : "") + " · " + wann(i.gespeichert);
   const satzStand = (s, zeit) => {
     const x = seiteVon(s);
     return satz({ zeitalter: x.zeitalter, stufe: x.kampf && x.kampf.stufe, level: x.level, verdient: x.gesamtVerdient, gespeichert: zeit });

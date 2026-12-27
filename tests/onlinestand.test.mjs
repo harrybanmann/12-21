@@ -337,7 +337,7 @@ for (const [was, tun] of Object.entries({
 
   pb.box.alle().find((x) => x.tag === "input" && x.type === "text").value = codeZeigen(a.d.daten().code);
   await pb.tippen("Mit Code laden");
-  assert.match(pb.box.text(), /Dieses Gerät: Zeitalter 1 · Level 5 · Spieler-Level 3 · \d.*\nOnline: Zeitalter 1 · Level 5 · Spieler-Level 20 · 700 verdient/);
+  assert.match(pb.box.text(), /Dieses Gerät: Zeitalter 1 · Level 5 · Spieler-Level 3 · 0 verdient · \d.*\nOnline: Zeitalter 1 · Level 5 · Spieler-Level 20 · 700 verdient/);
   assert.equal(b.stand.seiten.gut.level, 3);
   await pb.tippen("Online-Stand laden");
   assert.equal(b.stand.seiten.gut.level, 20);

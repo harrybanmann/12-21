@@ -1,38 +1,38 @@
-import { zahl, btc, dauer } from "./format.js?v=177";
-import * as speicher from "./speicher.js?v=177";
-import { fensterWache } from "./fenster.js?v=177";
-import { kampfSystem } from "./kampf.js?v=177";
-import { tierSystem } from "./tiere.js?v=177";
-import { dungeonSystem } from "./dungeons.js?v=177";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=177";
-import { loginTag } from "./login.js?v=177";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=177";
-import { techSystem } from "./tech.js?v=177";
-import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=177";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=177";
-import { drohnenSystem } from "./drohne.js?v=177";
-import { zielSystem } from "./zieldrohne.js?v=177";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=177";
-import { tonSystem, tonWerte } from "./ton.js?v=177";
-import { erfolgeSystem } from "./erfolge.js?v=177";
-import { rgb } from "./farben.js?v=177";
-import { mechLevel } from "./statistik.js?v=177";
-import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=177";
-import { bauplanSystem } from "./bauplaene.js?v=177";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=177";
-import { teileSystem } from "./teile.js?v=177";
-import * as grafik from "./grafik.js?v=177";
-import { haushaltSystem } from "./haushalt.js?v=177";
-import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=177";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=177";
-import { farmSystem } from "./farm.js?v=177";
-import * as Rig from "./rigs.js?v=177";
-import * as Handel from "./handel.js?v=177";
-import { reittierSystem } from "./reittiere.js?v=177";
-import { permaSystem } from "./perma.js?v=177";
-import { G } from "./gemini.js?v=177";
-import { drohneMalen } from "./drohne-bild.js?v=177";
-import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden } from "./buehne.js?v=177";
+import { zahl, btc, dauer } from "./format.js?v=178";
+import * as speicher from "./speicher.js?v=178";
+import { fensterWache } from "./fenster.js?v=178";
+import { kampfSystem } from "./kampf.js?v=178";
+import { tierSystem } from "./tiere.js?v=178";
+import { dungeonSystem } from "./dungeons.js?v=178";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=178";
+import { loginTag } from "./login.js?v=178";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=178";
+import { techSystem } from "./tech.js?v=178";
+import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=178";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=178";
+import { drohnenSystem } from "./drohne.js?v=178";
+import { zielSystem } from "./zieldrohne.js?v=178";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=178";
+import { tonSystem, tonWerte } from "./ton.js?v=178";
+import { erfolgeSystem } from "./erfolge.js?v=178";
+import { rgb } from "./farben.js?v=178";
+import { mechLevel } from "./statistik.js?v=178";
+import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=178";
+import { bauplanSystem } from "./bauplaene.js?v=178";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=178";
+import { teileSystem } from "./teile.js?v=178";
+import * as grafik from "./grafik.js?v=178";
+import { haushaltSystem } from "./haushalt.js?v=178";
+import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=178";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=178";
+import { farmSystem } from "./farm.js?v=178";
+import * as Rig from "./rigs.js?v=178";
+import * as Handel from "./handel.js?v=178";
+import { reittierSystem } from "./reittiere.js?v=178";
+import { permaSystem } from "./perma.js?v=178";
+import { G } from "./gemini.js?v=178";
+import { drohneMalen } from "./drohne-bild.js?v=178";
+import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden } from "./buehne.js?v=178";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1106,7 +1106,7 @@ function allesZeichnen() {
 }
 
 // Spieler-Profil (Harry 27.12.) hinter dem Mech oben links. Name und Geschlecht bleiben auf dem Gerät; die Rangliste fragt selbst nach Zustimmung.
-let ranglisteImProfil = null;
+let ranglisteImProfil = null, ranglisteDabei = () => false, ranglisteAendern = null;
 let profilWahl = 0;
 const mechAlbum = (n) => "bilder/album/mech-" + n + ".webp";
 const TITEL = { gegner: "Gegner-Schreck", tech: "Kopf der Forschung", plaene: "Hüter der Baupläne", drohne: "Ass der Drohnen", bosse: "Boss-Schreck", bauteile: "Hand am Mech", raketen: "Ass der Raketen", munition: "Meister der Munition", btc: "Bitcoin-Legende", zeitreisen: "Kind der Zeit", dungeons: "Schrecken der Dungeons", truhen: "Glückspilz" };
@@ -1146,12 +1146,15 @@ function heldInfo() {
 function profilSpeichern() {
   const fig = stand.gemeinsam.figur, name = nameSauber($("profil-name").value), fehler = name ? nameFehler(name) : "";
   if (fehler) return ($("profil-meldung").textContent = fehler);
+  if (!name && ranglisteDabei()) return ($("profil-meldung").textContent = "Du stehst in der Rangliste, dafür brauchst du einen Namen.");
   fig.name = name;
   fig.geschlecht = $("profil-geschlecht").value;
   fig.titel = $("profil-titel").value;
   fig.avatar = profilWahl;
   $("profil-meldung").textContent = "Gespeichert.";
   sichern();
+  if (ranglisteDabei()) ranglisteAendern();
+  else ranglisteImProfil?.(); // mit Namen kann man jetzt mitmachen
 }
 
 
@@ -1465,6 +1468,7 @@ const offeneDungeons = () => daten.dungeons.sets.filter((x) => zeitalterVon(x.ze
 // Sichere Belohnung des nächsten Siegs; „Glück“ kann noch einen Bauplan dazugeben.
 const dungeonLohn = (zId) => {
   if (bauplaene.dungeonVoll(tagNummer(Date.now()))) return "morgen wieder";
+  if (bauplaene.dungeonNurGeld(tagNummer(Date.now()))) return waehrung().name;
   const n = dungeons.lohn(dungeons.stufe(zId));
   return n + (n === 1 ? " Bauplan" : " Baupläne");
 };
@@ -3730,12 +3734,18 @@ function upgradeBaenderUebernehmen() {
 // Rangliste: ohne Zugangsdaten bleibt der Knopf versteckt und es passiert nichts.
 function ranglisteStarten() {
   const spieler = () => {
-    return { power: staerke(), probe: testModus || !!raffer || !!stand.gemeinsam.probe || speichernGesperrt || localStorage.getItem(TEST_AN) === "an" };
+    return { power: staerke(), avatar: stand.gemeinsam.figur.avatar || bauteile.evo(), probe: testModus || !!raffer || !!stand.gemeinsam.probe || speichernGesperrt || localStorage.getItem(TEST_AN) === "an" };
   };
   const dienst = ranglisteDienst({ spieler });
   if (!dienst.aktiv) return;
-  const zeigen = ranglisteSeite({ box: $("rangliste-inhalt"), dienst, el, zahl, spieler, evo: () => bauteile.evo() });
-  ranglisteImProfil = ranglisteSeite({ box: $("profil-rangliste"), dienst, el, zahl, spieler, evo: () => bauteile.evo(), name: () => stand.gemeinsam.figur.name, avatar: () => stand.gemeinsam.figur.avatar });
+  // Wer schon vor dem Profil in der Rangliste war, behält Name und Avatar.
+  const fig = () => stand.gemeinsam.figur, alt = dienst.daten(); // stand wechselt beim Laden eines Spielstands
+  if (alt.ja && !fig().name) (fig().name = alt.name), (fig().avatar = Math.min(alt.avatar || 0, bauteile.evo()));
+  const teile = { dienst, el, zahl, spieler, evo: () => bauteile.evo(), name: () => fig().name, avatar: () => fig().avatar };
+  const zeigen = ranglisteSeite({ ...teile, box: $("rangliste-inhalt"), profil: () => (fensterSchliessen("rangliste-fenster"), heldInfo()) });
+  ranglisteImProfil = ranglisteSeite({ ...teile, box: $("profil-rangliste") });
+  ranglisteDabei = () => dienst.daten().ja;
+  ranglisteAendern = () => dienst.beitreten(fig().name, fig().avatar || bauteile.evo()).catch(() => {}); // ohne Netz sendet der nächste Takt
   $("profil-rangliste-titel").hidden = false;
   $("rangliste-knopf").hidden = false;
   $("rangliste-knopf").addEventListener("click", () => (fensterZeigen("rangliste-fenster"), zeigen()));

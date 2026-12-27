@@ -1,7 +1,7 @@
 // Baupläne (Harry 23.12.2026, TASK-202, FRAGE-151 bis 153). Mech: 12 Bauteile × 12 Evos in fester Reihenfolge, sicher von Leveln und Bossen.
 // Fähigkeiten: 24 × 12 Qualitäten, Tech-Baum: 1 je Knoten. Beide durch Zufall, von Bossen und aus Belohnungen, Fähigkeiten auch von Leveln.
 // Alle Mengen stehen in data/einstellungen.json unter „bauplaene“.
-import { KNOTEN, verdeckt, vorher } from "./forschung.js?v=177";
+import { KNOTEN, verdeckt, vorher } from "./forschung.js?v=178";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 export const MECH_PLAENE = 144;
@@ -121,6 +121,8 @@ export function bauplanSystem(api) {
     boss: (n) => mehrere(n, (r) => ["tech", "skill"].forEach((art) => neu(r, art) || doppelt(r))),
     // Dungeons geben nur einige Baupläne am Tag, danach einige Male Geld, danach nichts mehr
     dungeonVoll: (heute) => heute <= b().tag && b().dungeon >= d().dungeonJeTag + d().dungeonGeldJeTag,
+    // Der nächste Sieg gibt sicher nur Geld: heute schon genug Baupläne oder gerade keiner mehr zu finden
+    dungeonNurGeld: (heute) => (heute <= b().tag && b().dungeon >= d().dungeonJeTag) || (!suche().length && !api.skills.suche(api.zeitalter()).length),
     dungeon(n, heute) {
       if (heute > b().tag) Object.assign(b(), { tag: heute, dungeon: 0 });
       return mehrere(n, (r) => (b().dungeon++ < d().dungeonJeTag ? fund(r) : b().dungeon <= d().dungeonJeTag + d().dungeonGeldJeTag && doppelt(r)));

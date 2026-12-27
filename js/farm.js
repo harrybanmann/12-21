@@ -63,6 +63,7 @@ export function farmSystem(api) {
   const stromProStunde = () => leistung().watt * d().farm.energie[energieStufe()].preisJeWattStunde / (1 + api.tech("stromSparen"));
   // Die Farm schürft nur aus dem noch nicht verteilten Vorrat (21 Mio.): je weniger übrig, desto weniger.
   // Kein Faktor je Zeitalter (Opus-Prüfung 24.12.: ×10 je Zeitalter gab in Zeitalter 12 fast alle 21 Mio. ₿ sofort).
+  const allesVerteilt = () => api.btcVerteilt() >= api.maxBtc();
   const btcProStunde = () =>
     (api.ertrag ? api.ertrag() : 1) * leistung().hash * d().farm.btcJeHashProStunde * Math.max(0, 1 - api.btcVerteilt() / api.maxBtc());
   const teilKosten = (id) => Math.ceil(d().farm.teilKosten.grund * Math.pow(d().farm.teilKosten.faktor, teilStufe(id)));
@@ -148,6 +149,7 @@ export function farmSystem(api) {
     energieName: () => d().farm.energie[energieStufe()].name,
     stromProStunde,
     btcProStunde,
+    allesVerteilt,
     teilStufe,
     teilKosten,
     rechnerPreis,
@@ -199,7 +201,7 @@ export function farmSystem(api) {
       const stundenFa = Math.min(maxStd, Math.max(0, (jetzt - (fa().letzter || jetzt)) / 3600000));
       const alt = fa().letzter || jetzt;
       fa().letzter = jetzt;
-      if (stundenFa > 0 && anzahlRechner() > 0 && api.btcOffen()) {
+      if (stundenFa > 0 && anzahlRechner() > 0 && api.btcOffen() && btcProStunde() > 0) { // ohne Ertrag (alle 21 Mio. verteilt) auch kein Strom
         const strom = stromProStunde() * stundenFa;
         // Reicht das Geld nicht für den ganzen Strom, läuft die Farm nur den bezahlten Teil der Zeit (Balancing Q37).
         const bezahlt = Math.min(strom, api.guthaben());

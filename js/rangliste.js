@@ -19,7 +19,7 @@ export function nameFehler(roh) {
 }
 export const avatarZahl = (a) => Math.min(12, Math.max(1, Math.floor(Number(a)) || 1));
 
-// spieler(): { power, probe }
+// spieler(): { power, probe, avatar }
 export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStorage, holen = (...a) => fetch(...a), spieler }) {
   const aktiv = !!(zugang.url && zugang.key) && zugang.frei !== false;
   const lesen = () => {
@@ -75,7 +75,7 @@ export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStora
     await anfrage("/rest/v1/rangliste?on_conflict=id", {
       token: a.access,
       kopf: { Prefer: "resolution=merge-duplicates,return=minimal" },
-      body: { id: a.id, name: d.name, power: Math.min(POWER_MAX, s.power), avatar: avatarZahl(d.avatar) },
+      body: { id: a.id, name: d.name, power: Math.min(POWER_MAX, s.power), avatar: avatarZahl(s.avatar || d.avatar) },
     });
     return true;
   }
@@ -108,7 +108,7 @@ export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStora
 }
 
 // Seite. el und zahl kommen aus main.js; Namen anderer Spieler werden nur als Text eingesetzt.
-export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name: vorschlag = () => "", avatar: gewaehlt = () => 0 }) {
+export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avatar, profil }) {
   const bild = (n) => Object.assign(el("img", "rang-bild"), { src: "bilder/album/mech-" + avatarZahl(n) + ".webp", alt: "" });
   const knopf = (text, klasse, tun) => {
     const k = Object.assign(el("button", "knopf " + klasse, text), { type: "button" });
@@ -117,36 +117,25 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name: vors
   };
   const hinweis = (t) => el("p", "hinweis", t);
 
-  function formular(fehler) {
-    const d = dienst.daten();
-    const name = Object.assign(el("input", "feld"), { type: "text", maxLength: 16, placeholder: "Dein Spielername", value: d.name || vorschlag(), autocomplete: "off" });
-    let avatar = avatarZahl(d.avatar || gewaehlt() || evo());
-    const wahl = el("div", "rang-wahl");
-    for (let n = 1; n <= avatarZahl(evo()); n++) {
-      const k = knopf("", "still klein" + (n === avatar ? " gewaehlt" : ""), () => {
-        avatar = n;
-        for (const x of wahl.children) x.classList.toggle("gewaehlt", x === k);
-      });
-      k.setAttribute("aria-label", "Avatar " + n);
-      k.append(bild(n));
-      wahl.append(k);
-    }
-    const ja = Object.assign(el("input"), { type: "checkbox", checked: !!d.ja });
+  // Name und Avatar kommen immer aus dem Profil, damit es sie nur einmal gibt.
+  function formular() {
+    const fehler = nameFehler(name());
+    if (fehler) return box.replaceChildren(hinweis(profil ? "Gib dir zuerst im Profil einen Namen." : "Gib dir oben einen Namen und tippe auf „Speichern“. Dann kannst du hier mitmachen."), ...(profil ? [knopf("Profil öffnen", "", profil)] : []));
+    const zeile = el("div", "rang-ich");
+    zeile.append(bild(avatar() || evo()), el("b", "rang-name", nameSauber(name())));
+    const ja = Object.assign(el("input"), { type: "checkbox" });
     const schalter = el("label", "schalter");
     schalter.append(ja, " Ja, ich will in die Rangliste.");
-    schalter.hidden = !!d.ja; // Zurückziehen nur über „Eintrag löschen“
-    const meldung = hinweis(fehler || "");
+    const meldung = hinweis("");
     box.replaceChildren(
-      name,
-      wahl,
+      zeile,
       hinweis("Datenschutz: Erst wenn du mitmachst, werden Spielername, Power, Avatar-Nummer und eine zufällige Kennung an unseren Speicher bei Supabase (EU) gesendet. Dabei wird technisch auch deine IP-Adresse verarbeitet. Name, Power und Avatar sehen alle Mitspieler. Nimm nicht deinen echten Namen. Du kannst deinen Eintrag hier jederzeit löschen. Fragen zum Datenschutz: HB Labs, 1221game.hblabs@gmail.com"),
       schalter,
-      knopf(d.ja ? "Speichern" : "Mitmachen", "", async () => {
-        const f = nameFehler(name.value) || (ja.checked ? "" : "Ohne dein Ja wird nichts gesendet.");
-        if (f) return (meldung.textContent = f);
+      knopf("Mitmachen", "", async () => {
+        if (!ja.checked) return (meldung.textContent = "Ohne dein Ja wird nichts gesendet.");
         meldung.textContent = "Sende …";
         try {
-          await dienst.beitreten(name.value, avatar);
+          await dienst.beitreten(name(), avatar() || evo());
           zeigen();
         } catch {
           meldung.textContent = "Keine Verbindung. Bitte später nochmal.";
@@ -183,7 +172,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name: vors
       box.replaceChildren(
         hinweis("Spieler in der Rangliste: " + r.anzahl + (r.platz ? " · Dein Platz: " + r.platz : "")),
         liste,
-        knopf("Name oder Avatar ändern", "still", () => formular()),
+        ...(profil ? [knopf("Name oder Avatar ändern", "still", profil)] : []),
         loeschen(),
       );
     } catch {

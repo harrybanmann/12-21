@@ -1,12 +1,12 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=177";
-import { KNOTEN } from "./forschung.js?v=177";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=177";
-import { DROHNEN } from "./drohne.js?v=177";
-import { ZIEL_UPDATES } from "./zieldrohne.js?v=177";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=177";
-import "./intro.js?v=177";
+import { FARBEN } from "./farben.js?v=178";
+import { KNOTEN } from "./forschung.js?v=178";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=178";
+import { DROHNEN } from "./drohne.js?v=178";
+import { ZIEL_UPDATES } from "./zieldrohne.js?v=178";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=178";
+import "./intro.js?v=178";
 
 // Jeder Knopf leuchtet beim Antippen kurz auf (FRAGE-184), auch in den Schatten-Bereichen
 document.addEventListener("pointerdown", (e) => {
@@ -24,7 +24,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=177"><link rel="stylesheet" href="css/holo-b.css?v=177"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=178"><link rel="stylesheet" href="css/holo-b.css?v=178"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -311,8 +311,8 @@ export function miningSeite(fenster, api) {
     // Strompreise liegen oft unter 1, zahl() würde sie auf 0 runden.
     const preisText = (x) => (x >= 100 ? zahl(x) : x.toLocaleString("de-DE", { maximumSignificantDigits: 3 }));
     const re = farm.rechnerListe(), strom = farm.energieListe(), z = kinder(q("#mzeile")).map((e) => e.lastElementChild);
-    txt(z[0], api.btc(farm.btcProStunde()) + " ₿ / Std.");
-    txt(z[1], farm.stromFehlt() ? "Geld fehlt" : "−" + zahl(farm.stromProStunde()) + " / Std.");
+    txt(z[0], farm.allesVerteilt() ? "alle 21 Mio. ₿ voll" : api.btc(farm.btcProStunde()) + " ₿ / Std.");
+    txt(z[1], farm.allesVerteilt() ? "aus" : farm.stromFehlt() ? "Geld fehlt" : "−" + zahl(farm.stromProStunde()) + " / Std.");
     txt(z[2], farm.anzahlRechner() + " / " + farm.plaetze());
     const jetzt = re.map((r) => r.anzahl).join();
     if (jetzt !== raum) {
@@ -654,7 +654,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=177"><link rel="stylesheet" href="css/holo-b.css?v=177"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=178"><link rel="stylesheet" href="css/holo-b.css?v=178"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

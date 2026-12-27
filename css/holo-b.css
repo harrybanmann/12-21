@@ -138,3 +138,4 @@ html body .zurueck-teil :is(.wert-bild, .bild-teil) { flex: none; width: 40px; h
   html body #kopf #chip-xp { max-width: 52px; }
   html body #kopf #chip-zeit { width: 100%; max-width: 138px; justify-self: center; }
 }
+.rang-ich { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }

@@ -21,7 +21,8 @@ import { onlineDienst, onlineSeite } from "./onlinestand.js?v=179";
 import { allesLoeschen } from "./loeschen.js?v=179";
 import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=179";
 import { bauplanSystem } from "./bauplaene.js?v=179";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=179";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=179";
+import { blitzen, zaehlen } from "./tipp.js?v=179";
 import { teileSystem } from "./teile.js?v=179";
 import * as grafik from "./grafik.js?v=179";
 import { haushaltSystem } from "./haushalt.js?v=179";
@@ -537,13 +538,13 @@ const schreib = (id, text) => {
 function anzeigeAktualisieren() {
   if (document.hidden) return;
   const s = seite();
-  schreib("zaehler-zahl", zahl(guthaben()));
+  zaehlen($("zaehler-zahl"), guthaben(), zahl);
   const btcDa = frei("bitcoin");
   $("zaehler-btc").hidden = !btcDa;
   // Harry 1.12.2026: Bitcoin gibt es nur in Zeitalter 12. Vorher zeigt der Geld-Zähler die Währung des Zeitalters, nicht die ₿-Münze.
   $("chip-geld").classList.toggle("ohne-btc", !btcDa);
   if (btcDa) schreib("zaehler-btc", "₿ " + btc(s.btc.menge) + (farm.imCrash() ? " 📉" : ""));
-  schreib("chip-staerke", "⚔ " + zahl(staerke()));
+  zaehlen($("chip-staerke"), staerke(), (n) => "⚔ " + zahl(n));
   schreib("chip-level", "Lv " + s.level);
   $("energie-chip").textContent = tempoRest() > 0 ? "×" + daten.einstellungen.energie.tempo.faktor + " " + Math.floor(tempoRest() / 60) + ":" + String(Math.floor(tempoRest() % 60)).padStart(2, "0") : stand.gemeinsam.energie.wert; // Blitz steckt im Gemini-Bild (3.12.2026)
   const f = upgradeFortschritt();
@@ -2081,22 +2082,6 @@ function aufsteigen(boss) {
   );
 }
 
-// Jeder Knopf federt beim Tippen, auch in den Schatten-Seiten (Harry 23.12.2026).
-const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
-document.addEventListener("click", (e) => {
-  const k = e.composedPath().find((x) => x.tagName === "BUTTON");
-  if (!k || k.disabled || ruhig.matches || k.classList.contains("drohne")) return;
-  // Lichtwelle unter dem Finger (Tastatur-Klicks haben keinen Ort)
-  if (e.clientX || e.clientY) {
-    const w = el("i", "tipp welle");
-    w.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`;
-    document.body.append(w);
-    w.animate([{ scale: 0.2, opacity: 0.9 }, { scale: 1.6, opacity: 0 }], { duration: 380, easing: "ease-out" }).onfinish = () => w.remove();
-  }
-  // Die Leiste wird beim Tippen neu gezeichnet: dann federt der Knopf am selben Platz
-  const eltern = k.parentNode, platz = [...eltern.children].indexOf(k);
-  setTimeout(() => (k.isConnected ? k : eltern.children[platz])?.animate([{ scale: 0.9 }, { scale: 1.06, offset: 0.55 }, { scale: 1 }], { duration: 240, easing: "ease-out" }));
-}, true);
 // Bucht eine Stufe, ohne zu zeichnen
 function stufeBuchen(u) {
   const preis = kosten(u);

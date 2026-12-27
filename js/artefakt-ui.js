@@ -6,15 +6,8 @@ import { BAUTEILE, MUNITION } from "./bauteile.js?v=179";
 import { DROHNEN } from "./drohne.js?v=179";
 import { ZIEL_UPDATES } from "./zieldrohne.js?v=179";
 import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=179";
+import { blitzen, zaehlen } from "./tipp.js?v=179";
 import "./intro.js?v=179";
-
-// Jeder Knopf leuchtet beim Antippen kurz auf (FRAGE-184), auch in den Schatten-Bereichen
-document.addEventListener("pointerdown", (e) => {
-  const b = e.composedPath().find((n) => n.tagName === "BUTTON");
-  if (!b) return;
-  b.getAnimations().forEach((a) => a.id === "tipp" && a.cancel());
-  b.animate([{ filter: "brightness(2.3) drop-shadow(0 0 9px #00e5ff)", scale: 0.95 }, { filter: "none", scale: 1 }], { duration: 380, easing: "ease-out", id: "tipp" });
-}, true);
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -61,7 +54,7 @@ export function techSeite(fenster, api) {
   function zeichnen() {
     if (za === null) za = Math.min(fo.baum(), api.zeitalterNummer() - 1);
     const k = fo.knoten(wahl), st = fo.stufe(za, wahl), n = fo.kaufbar(za, wahl, MENGEN[menge]), gz = fo.gesperrt(wahl), frei = !gz && !sperre() && st < 12;
-    txt(q("#tpunkte"), api.zahl(api.guthaben()));
+    zaehlen(q("#tpunkte"), api.guthaben(), api.zahl);
     txt(q("#tstand").firstChild, "Level " + fo.summe(za) + "/" + fo.summeMax());
     txt(q("#tstand").lastChild, "Baupläne " + api.bauplaene.tech() + "/" + TECH_PLAENE);
     reiter.forEach((b, i) => {
@@ -141,22 +134,6 @@ export function techSeite(fenster, api) {
 // ---------- Geld ----------
 
 const G44 = (x, y, art = "") => `<i class="g ${art}" style="--x:${x};--y:${y}"></i>`;
-// Ausgebautes leuchtet kurz auf
-export function blitzen(b) {
-  if (!b || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  b.animate([{ filter: "brightness(2.2)", scale: 1.1 }, { filter: "none", scale: 1 }], { duration: 600, easing: "ease-out" });
-  // Goldener Rahmen und Funken liegen auf der ganzen Seite, damit kein Fenster sie abschneidet
-  const r = b.getBoundingClientRect(), teile = [["ring", 0, 0]];
-  if (!r.width) return;
-  for (let i = 0; i < 10; i++) teile.push(["funke", Math.cos(i * 0.63) * (r.width / 2 + 22), Math.sin(i * 0.63) * (r.height / 2 + 22)]);
-  for (const [art, x, y] of teile) {
-    const f = document.createElement("i"), ring = art === "ring";
-    f.className = "tipp " + art;
-    f.style.cssText = ring ? `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` : `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
-    document.body.append(f);
-    f.animate(ring ? [{ scale: 0.9, opacity: 1 }, { scale: 1.25, opacity: 0 }] : [{ translate: "0 0", opacity: 1 }, { translate: `${x}px ${y}px`, scale: 0.2, opacity: 0 }], { duration: ring ? 500 : 650, easing: "ease-out" }).onfinish = () => f.remove();
-  }
-}
 const kachel = (x, y, name) => `<button class="kl" type="button">${G44(x, y)}<span>${name}</span><b></b></button>`;
 const kinder = (e) => [...e.children];
 const vorzeichen = (e, v) => {
@@ -501,8 +478,8 @@ export function mechSeite(fenster, api) {
     if (!malt) malen();
     const w = api.werte(), e = bt.evo(), l = bt.level(wahl), plan = bt.plan(...auftrag()), name = BAUTEILE[wahl];
     dreh(api.ansicht());
-    txt(q("#dps"), zahl(w.dps));
-    txt(q("#kk2"), zahl(w.kraft));
+    zaehlen(q("#dps"), w.dps, zahl);
+    zaehlen(q("#kk2"), w.kraft, zahl);
     reiter.forEach((t, i) => t.setAttribute("aria-selected", i === tab));
     seiten.forEach((s, i) => s.classList.toggle("an", i === tab));
     teile.forEach((b, i) => {

@@ -4,7 +4,7 @@
 import { nachStart } from "./buehne.js?v=179";
 import "./anim-dungeon.js?v=179";
 import "./anim-belohnung.js?v=179";
-import "./anim-seiten.js?v=179";
+import { blitzen, geradeGekauft } from "./tipp.js?v=179";
 export const aus = () => window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Harry 25.12.: nur gezeichnete Formen sehen billig aus. Diese Effekte bleiben aus, bis gemalte Bilder da sind.
 export const OHNE_BILD = false;
@@ -254,6 +254,7 @@ const ton = (name) => dispatchEvent(new CustomEvent("anim-ton", { detail: name }
 
 // ---------- Anschluesse ----------
 export const zahlWert = (el) => {
+  if (el?.dataset?.wert) return +el.dataset.wert; // Zahlen laufen weich, der echte Wert steht daneben (js/tipp.js)
   // Einheiten wie js/format.js: K M B T, danach aa, ab, ... (je x1000)
   const m = (el?.textContent || "").match(/([\d.]*\d(?:,\d+)?)\s*([KMBT]|[a-z]{2})?(?![a-z])/);
   if (!m) return 0;
@@ -273,17 +274,17 @@ function anschliessen() {
       ton("jackpot");
       return zeitreise();
     }
-    const chip = document.getElementById("chip-geld"), vorher = zahlWert(chip), [bx, by] = mitte(b), x = ev.clientX || bx, y = ev.clientY || by;
+    const chip = document.getElementById("chip-geld"), geld = document.getElementById("zaehler-zahl"), vorher = zahlWert(geld), [bx, by] = mitte(b), x = ev.clientX || bx, y = ev.clientY || by;
     const lager = b.id === "werkstatt" ? text : null;
     setTimeout(() => {
-      const nachher = zahlWert(chip);
+      const nachher = zahlWert(geld);
       if (lager !== null) return b.textContent.trim() !== lager && kisten(b);
       const einsammeln = /einsammeln|abholen|verkaufen/i.test(text);
       if (einsammeln && sichtbar(chip)) geldFlug(x, y, chip);
       // spaet im Spiel aendert ein Kauf die gerundete Geld-Anzeige nicht: beim Forschen zaehlt der neue Preis
-      else if (nachher < vorher * 0.999 || (b.id === "forschen" && b.textContent.trim() !== text)) {
+      else if (nachher < vorher || (b.id === "forschen" && b.textContent.trim() !== text)) {
         if (!b.closest("[data-upgrade]")) ton("kauf");
-        kauf(x, y);
+        if (!geradeGekauft()) blitzen(b); // sonst zeigt schon das gekaufte Teil den Effekt
         for (const baum of b.getRootNode().querySelectorAll("#tbaum .tp")) if (imBild(baum)) energie(baum);
       }
     }, 60);

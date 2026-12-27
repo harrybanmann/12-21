@@ -33,7 +33,7 @@ export const tagesZeit = (stufe, boss) => (boss ? 4 : stufe < 25 ? 0 : stufe < 5
 // Kulisse (und Gegner) vorher laden, sonst sieht man bei langsamem Netz nur Himmel
 export function kulisseLaden(za, heil, gegner) {
   const n = String(za).padStart(2, "0");
-  const q = [`img/z${n}-s${heil}-loop.jpg`, `tz/m${n}-${heil}-loop.webp`];
+  const q = [`img/z${n}-s${heil}-loop.webp`, `tz/m${n}-${heil}-loop.webp`];
   if (gegner) q.push(`img/gegner3-z${n}.webp`, ...["a", "b", "e", "f", "g"].map((x) => `img/gegner3-z${za}${x}.webp`));
   for (const x of q) new Image().src = "buehne/" + x;
 }
@@ -95,6 +95,6 @@ export function buehneZeigen(z, o) {
   // Dasselbe Bild wie die Bühne, im selben Dokument: wird nicht doppelt geladen
   const heil = heilStufe(o.zeitreisen, o.befreit), welt = new w.Image();
   welt.onload = welt.onerror = startFertig;
-  welt.src = `img/z${String(o.za).padStart(2, "0")}-s${heil}-loop.jpg`;
+  welt.src = `img/z${String(o.za).padStart(2, "0")}-s${heil}-loop.webp`;
   nachStart.then(() => kulisseLaden(o.za, heil, true));
 }

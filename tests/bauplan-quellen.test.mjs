@@ -72,13 +72,19 @@ assert.equal(text(aus("gegner", "offline"), "teil"), "Bosse und Dungeons");
 assert.equal(text(aus("gegner"), "teil"), "Offline-Zeit und Bosse");
 for (const art of ["tech", "skill", "teil"]) assert.equal(text(nur("dungeon"), art), "Dungeons");
 assert.equal(text(nur(), "tech"), "zurzeit keiner");
+// Zeitalter 1 und 2: Dungeons sind noch zu, das steht dabei
+const zu = (quellen, art) => spiel(quellen, 0, {}, false).s.quellenText(art);
+assert.equal(zu(aus(), "skill"), "Gegner, neue Level, Bosse, Dungeons ab Zeitalter 3 und Tages-Belohnungen");
+assert.equal(zu(aus("gegner", "offline"), "teil"), "Bosse und Dungeons ab Zeitalter 3");
+assert.equal(zu(aus("dungeon"), "tech"), "Gegner, Bosse und Tages-Belohnungen");
+assert.match(lies("js/main.js"), /if \(name === "dungeons"\) return hoechstes\(\) >= 3;/); // die 3 im Text
 
 // „Ab Zeitalter 3“: offene Welt gibt Baupläne nur, bis die Dungeons offen sind
 const bis = (offen, quellen = aus()) => spiel(quellen, 0, { weltNurBisDungeons: true }, offen).s;
 assert.deepEqual([plaene(bis(false).sieg(60, 60)), plaene(bis(false).offline(3600, 1)), bis(false).welt()], [6, 6, true]);
 assert.deepEqual([plaene(bis(true).sieg(60, 60)), plaene(bis(true).offline(3600, 1)), bis(true).welt()], [0, 0, false]);
 assert.deepEqual([plaene(bis(true).boss(1)), plaene(bis(true).skillSchritt(1, 100)), bis(true).dungeon(1, 5).teile.length], [2, 5, 1]);
-assert.equal(bis(false).quellenText("tech"), "Gegner, Bosse und Tages-Belohnungen"); // Dungeons noch zu, also auch nicht genannt
+assert.equal(bis(false).quellenText("tech"), "Gegner, Bosse, Dungeons ab Zeitalter 3 und Tages-Belohnungen");
 assert.equal(bis(true).quellenText("tech"), "Bosse, Dungeons und Tages-Belohnungen");
 assert.equal(bis(true).quellenText("teil"), "Bosse und Dungeons");
 assert.equal(plaene(bis(false, aus("gegner")).sieg(60, 60)), 0); // ein ausgeschalteter Schalter bleibt aus

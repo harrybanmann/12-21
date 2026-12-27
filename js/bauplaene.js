@@ -125,7 +125,7 @@ export function bauplanSystem(api) {
         an("offline") && !an("gegner") && "Offline-Zeit",
         an("level") && art === "skill" && "neue Level",
         an("boss") && "Bosse",
-        an("dungeon") && api.dungeonsOffen?.() !== false && (art !== "teil" || !welt()) && "Dungeons",
+        an("dungeon") && (art !== "teil" || !welt()) && (api.dungeonsOffen?.() === false ? "Dungeons ab Zeitalter 3" : "Dungeons"),
         an("belohnung") && art !== "teil" && "Tages-Belohnungen",
       ].filter(Boolean);
       return l.length > 1 ? l.slice(0, -1).join(", ") + " und " + l.at(-1) : l[0] || "zurzeit keiner";

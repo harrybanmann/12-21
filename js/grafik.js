@@ -873,8 +873,8 @@ const UPGRADE_BILD = {
   tempo: "uhr", krit: "blitz", kritSchaden: "ziel", block: "schild", ausweichen: "feder", raub: "tropfen", regeneration: "plus", beute: "muenze",
 };
 // Gemini-Upgrade-Symbole (Grafik-Chat 4.12.2026): eins je Upgrade, Dateiname = Upgrade-Kennung.
-const UPGRADE_GEMINI = { klick: "faustkeil", proSekunde: "sammler", schaden: "keule", leben: "fell", tempo: "tempo", krit: "krit", block: "block", regeneration: "regeneration", kritSchaden: "kritSchaden", beute: "beute", ausweichen: "ausweichen", raub: "raub" };
-export const upgradeBild = (wirkung) => (UPGRADE_GEMINI[wirkung] ? G("upgrade-symbole/" + UPGRADE_GEMINI[wirkung]) : symbolBild(UPGRADE_BILD[wirkung] || "upgrades"));
+const UPGRADE_GEMINI = { klick: "faustkeil", proSekunde: "sammler", schaden: "keule", leben: "fell", tempo: "tempo", krit: "krit", block: "block", regeneration: "regeneration", kritSchaden: "kritSchaden", beute: "beute", ausweichen: "ausweichen", raub: "raub", rakete: "tech-fernkampf/explosiv", panzer: "block", bossjaeger: "kleine-symbole/krone" };
+export const upgradeBild = (wirkung) => (UPGRADE_GEMINI[wirkung] ? G(UPGRADE_GEMINI[wirkung].includes("/") ? UPGRADE_GEMINI[wirkung] : "upgrade-symbole/" + UPGRADE_GEMINI[wirkung]) : symbolBild(UPGRADE_BILD[wirkung] || "upgrades"));
 const DUNGEON_BILD = { eier: "ei", ausruestung: "amboss", schatz: "schatz" };
 export const dungeonBild = (art) => symbolBild(DUNGEON_BILD[art] || "dungeons");
 

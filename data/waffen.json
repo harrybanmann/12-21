@@ -1181,7 +1181,7 @@
       ],
       "grund": 0.03,
       "jeSeltenheit": 0.015,
-      "max": 1,
+      "max": 1.25,
       "text": "Du greifst schneller an"
     },
     {
@@ -1196,7 +1196,7 @@
       ],
       "grund": 0.02,
       "jeSeltenheit": 0.01,
-      "max": 0.6,
+      "max": 0.69,
       "text": "Chance auf doppelten Schaden",
       "linear": true
     },
@@ -1210,7 +1210,7 @@
       ],
       "grund": 0.01,
       "jeSeltenheit": 0.005,
-      "max": 0.2,
+      "max": 0.24,
       "text": "Ein Teil deines Schadens heilt dich"
     }
   ],

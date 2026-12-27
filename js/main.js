@@ -9,7 +9,7 @@ import { loginTag } from "./login.js?v=179";
 import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=179";
 import { techSystem } from "./tech.js?v=179";
 import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=179";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=179";
+import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=179";
 import { drohnenSystem } from "./drohne.js?v=179";
 import { zielSystem } from "./zieldrohne.js?v=179";
 import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=179";
@@ -149,12 +149,12 @@ const upgradeName = (u) => (u.namen && u.namen[zeitalter().id]) || u.name;
 const upgradeText = (u) =>
   u.jeZeitalterFaktor && zeitalter().nummer > 1
     ? u.text.replace(/^\+[\d,]+/, "+" + zahl(upgradeWert(u))).replace("{w}", waehrung().name)
-    : u.text.replace("{w}", waehrung().name);
+    : (stufe(u) >= u.knick ? u.textDanach : u.text).replace("{w}", waehrung().name);
 const stufe = (u) => seite().upgrades[u.id] || 0;
 // Harry 17.11.2026: Jedes Zeitalter erweitert die Upgrades um 100 Stufen (1. bis 100, 2. bis 200 …), die alten Stufen bleiben.
 // Jede Stufe zählt mit dem Wert ihres Zeitalters.
 // Harry 4.12.2026: alle Upgrades gehen bis 10 × Zeitalter, auch später dazugekommene.
-const capOf = (u) => Math.min(u.grenze || Infinity, u.zeitalter ? u.maxStufe : u.maxStufe * hoechstes()); // grenze: darüber wirkt es nicht
+const capOf = (u) => (u.zeitalter ? u.maxStufe : u.maxStufe * hoechstes());
 const bandVon = (u, st) => (u.zeitalter ? 0 : Math.floor(st / u.maxStufe));
 // Harry 4.12.2026: jede Stufe kostet ×1,25 der vorigen, ohne Rückfall beim Zeitalter-Wechsel. Die Beute wächst mit (js/geld.js).
 const kosten = (u) =>
@@ -204,6 +204,7 @@ function upgradeSumme(u) {
   const f = u.jeZeitalterFaktor || 1;
   const b0 = (u.zeitalter ? zeitalter().nummer : u.abZeitalter || 1) - 1;
   if (u.zeitalter) return u.wertProStufe * f ** b0 * stufe(u);
+  if (u.knick) return u.wertProStufe * Math.min(u.knick, stufe(u)) + u.danach * Math.max(0, stufe(u) - u.knick); // ab dem Knick kleinere Schritte
   let rest = stufe(u);
   let summe = 0;
   for (let b = 0; rest > 0; b++) {
@@ -1639,7 +1640,7 @@ function werkstattZeichnen() {
     document.addEventListener("pointerup", () => { if (imBild && window.EFFEKTE !== "aus" && v.paused) v.play().catch(() => {}); });
   }
   const w = faehigkeiten.werkstatt(), zu = w.stufe >= w.max;
-  b.textContent = "NEW · Raketen-Werkstatt " + w.stufe + "/12: Lager " + w.plaetze + " je Rakete, Bauzeit −" + 3 * w.stufe + " %" + (w.stufe >= 12 ? "" : zu ? " · weiter ab Zeitalter " + (w.stufe + 1) : " · Ausbau " + zahl(w.kosten));
+  b.textContent = "NEW · Raketen-Werkstatt " + w.stufe + "/12: Lager " + w.plaetze + " je Rakete, Bauzeit −" + 3 * w.stufe + " % (unter 12 Sek. stattdessen mehr Schaden)" + (w.stufe >= 12 ? "" : zu ? " · weiter ab Zeitalter " + (w.stufe + 1) : " · Ausbau " + zahl(w.kosten));
   b.disabled = zu || guthaben() < w.kosten;
 }
 
@@ -1874,7 +1875,7 @@ function kampfEreignis(name, gegner) {
   }
   if (name === "bossNiederlage") {
     const liste = ziele(bauteile.baubar(), frei("tech") ? forschung.moeglich() : 0);
-    if (neuAn("boss")) bossZeigen(gegner, liste.length ? liste : [{ text: "Zum Mech", gruppe: "held", fenster: "mech-fenster" }], zumAusbau);
+    if (neuAn("boss")) bossZeigen({ ...gegner, best: seite().kampf.bossBest }, liste.length ? liste : [{ text: "Zum Mech", gruppe: "held", fenster: "mech-fenster" }], zumAusbau);
     kurzMeldung((gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.");
   } else if (name === "bossSieg") {
     statZaehlen("bosse", 1);
@@ -3739,7 +3740,6 @@ function upgradeBaenderUebernehmen() {
     if (!daten.zeitalter.some((z) => z.id === seiteStand.zeitalter)) seiteStand.zeitalter = daten.zeitalter[stand.gemeinsam.forschung.za - 1].id; // unbekannt oder kaputt
     geldUmstellen(seiteStand, daten.zeitalter);
     abwehrErstatten(seiteStand, (daten.zeitalter.find((z) => z.id === seiteStand.zeitalter) || daten.zeitalter[0]).waehrung.id);
-    ueberErstatten(seiteStand, (daten.zeitalter.find((z) => z.id === seiteStand.zeitalter) || daten.zeitalter[0]).waehrung.id, daten.upgrades);
     if (seiteStand.upgrades._baender === 2) continue;
     const alt = seiteStand.upgrades._baender === 1; // schon auf „100 Stufen je Zeitalter“ umgestellt
     const nr = (daten.zeitalter.find((z) => z.id === seiteStand.zeitalter) || daten.zeitalter[0]).nummer;
@@ -3853,9 +3853,9 @@ async function start() {
     kampfWerte,
     wellen: () => daten.einstellungen.kampf.wellen,
     gutschreiben: (m) => gutschreiben(m * eventMal() * beuteBonus() * tempoFaktor() * (Date.now() < goldDoppeltBis ? 2 : 1)),
-    schutz: () => (1 - bauteile.anteil(3)),
+    schutz: () => (1 - bauteile.anteil(3)) * (1 - summe("panzer")),
     bossRegeln: () => daten.einstellungen.kampf.boss,
-    bossSchaden: () => zielDrohne.boss() + (perma ? perma.wert("bossSchaden") : 0) + (bunker ? bunker.bossPlus() : 0) + (forschung ? forschung.wert("bossSchaden") : 0),
+    bossSchaden: () => summe("bossjaeger") + zielDrohne.boss() + (perma ? perma.wert("bossSchaden") : 0) + (bunker ? bunker.bossPlus() : 0) + (forschung ? forschung.wert("bossSchaden") : 0),
     zeitalterNummer: () => zeitalter().nummer,
     xpGeben,
     ereignis: kampfEreignis,
@@ -3957,6 +3957,7 @@ async function start() {
     permaPunkte: () => perma.punkte(),
     neuePunkte: zeitreisePunkte,
     gegnerFaktor: naechsterFaktor,
+    zeitreisen,
     zeitreise: zeitreiseInfo,
     reise: () => ({ level: perma.reiseLevel(), ertrag: perma.ertrag() }),
     meldung: (t) => kurzMeldung(t),
@@ -4068,7 +4069,7 @@ async function start() {
     level: () => seite().level,
     angriffPlaetze: () => daten.faehigkeiten.plaetzeAngriff.filter((z) => forschung.voll(z - 1, 0)).length,
     bezahlen,
-    grundSchaden: schaden,
+    grundSchaden: () => schaden() * (1 + summe("rakete")),
     // Mech: Kühl-System kürzt die Abklingzeit, Getriebe gibt Schadens-Fähigkeiten (Raketen) mehr Takt, Energie-Magazin verlängert die Wirkung.
     auto: skillAuto,
     takt: (art) => (1 + (art === "schaden" ? bauteile.anteil(7) : 0)) / (1 + bauteile.anteil(9)),
@@ -4138,7 +4139,7 @@ function allesFrei() {
   g.rigs = { ...g.rigs, stufen: voll(24), strom: 999, familie: 999, signal: 999 };
   g.teile = { ...g.teile, stufe: Object.fromEntries([...daten.zeitmaschine, ...daten.mining].map((t) => [t.id, 143])) };
   gut.level = Math.max(gut.level, 300);
-  for (const u of daten.upgrades) gut.upgrades[u.id] = Math.min(u.grenze || Infinity, u.zeitalter ? u.maxStufe : u.maxStufe * 12);
+  for (const u of daten.upgrades) gut.upgrades[u.id] = u.zeitalter ? u.maxStufe : u.maxStufe * 12;
   const fd = daten.farm.farm;
   gut.farm = { ...gut.farm, strom: fd.energie.length - 1, teile: Object.fromEntries(fd.teile.map((t) => [t.id, fd.teilKosten.maxStufe])), rechner: { [fd.rechner.at(-1).id]: fd.startPlaetze + fd.teilKosten.maxStufe } };
   gut.faehigkeiten.raketen = { ...(gut.faehigkeiten.raketen || { an: [0] }), stufe: voll(24, 143), plaetze: 12, frei: 12, werkstatt: 12 };

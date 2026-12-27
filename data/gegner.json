@@ -236,16 +236,7 @@
       "beute": 40,
       "xp": 400,
       "naechstesZeitalter": "rom",
-      "faehigkeiten": [
-        {
-          "id": "gold",
-          "art": "heilen",
-          "wert": 0.1,
-          "alle": 7,
-          "dauer": 0,
-          "text": "Der Münz-Tyrann heilt sich mit Gold!"
-        }
-      ]
+      "faehigkeiten": []
     }
   },
   "rom": {

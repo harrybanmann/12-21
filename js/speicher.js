@@ -144,6 +144,8 @@ export function pruefen(stand) {
       bossWartet: !!k.bossWartet,
       weit: Math.min(99, Math.max(1, Math.floor(Number(k.weit)) || 1, Math.floor(Number(k.stufe)) || 1)),
       halten: !!k.halten,
+      ...(k.bossSeit > 0 && { bossSeit: Number(k.bossSeit) }),
+      ...(k.bossBest >= 0 && k.bossBest <= 1 && { bossBest: Number(k.bossBest) }),
     });
     seite.kampf = kampfPruefen(seite.kampf || {});
     // Zeitalter-Auswahl (V135): Kampf-Stand der anderen Zeitalter dieses Durchlaufs.

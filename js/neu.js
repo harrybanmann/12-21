@@ -124,8 +124,8 @@ export const ziele = (mech, tech) =>
     tech > 0 && { text: tech + (tech === 1 ? " Tech-Knoten bezahlbar" : " Tech-Knoten bezahlbar"), gruppe: "fortschritt", fenster: "tech-fenster" },
   ].filter(Boolean);
 
-export const bossBericht = ({ leben, maxLeben, zeitUm }) =>
-  "Der Boss hatte noch " + Math.max(1, Math.round((100 * leben) / maxLeben)) + " % Leben. " + (zeitUm ? "Dir fehlte Schaden: die Zeit war um." : "Dir fehlte Leben: der Mech ist gefallen.");
+export const bossBericht = ({ leben, maxLeben, zeitUm, best }) =>
+  "Der Boss hatte noch " + Math.max(1, Math.round((100 * leben) / maxLeben)) + " % Leben" + (best >= 0 ? " (Bestwert " + Math.max(1, Math.round(100 * best)) + " %)" : "") + ". " + (zeitUm ? "Dir fehlte Schaden: die Zeit war um." : "Dir fehlte Leben: der Mech ist gefallen.");
 
 const schild = '<b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px;margin-right:6px">NEW</b>';
 function knopf(ziel, oeffnen, danach) {

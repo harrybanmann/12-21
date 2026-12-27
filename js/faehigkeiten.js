@@ -80,12 +80,17 @@ export function faehigkeitenSystem(api) {
   // shortcut: der Vorrat wird nicht gespeichert, beim Start ist das Lager voll (höchstens 210 Sekunden Bauzeit).
   let vorrat = {}, bau = {}, letzte = {}, bis = {}, staerke = {}, brennt = [], zeit = 0;
   const PAUSE = 2; // je Art höchstens alle 2 Sekunden
+  const ABSTAND = 1.5; // zwischen zwei Raketen, gleich welcher Art (Balancing 27.12.)
+  const BAU_MIN = 12; // schneller wird keine Rakete fertig, der Überschuss wird Schaden
+  let letzteRakete = -ABSTAND;
   const werk = () => r().werkstatt || 0;
-  const plaetzeLager = () => 1 + Math.floor(werk() / 3);
+  const plaetzeLager = () => 1 + Math.floor(werk() / 6);
   // Fusion (Nachtliste 10): sind beide Raketen eines Paares angelegt, baut die Werkstatt statt der zwei die neue. Index = erste des Paares.
   const fusion = (i) => (d().fusion || []).find((f) => f.paar.includes(i) && f.paar.every((k) => aktive().includes(k))) || null;
   const feuernd = () => aktive().filter((i) => (fusion(i)?.paar[0] ?? i) === i);
-  const bauzeit = (i) => (fusion(i) || d().aktiv[i]).abklingen * (1 - 0.03 * werk());
+  const bauRoh = (i) => (fusion(i) || d().aktiv[i]).abklingen * (1 - 0.03 * werk());
+  const bauzeit = (i) => Math.max(bauRoh(i), BAU_MIN * takt(i));
+  const schub = (i) => bauzeit(i) / bauRoh(i);
   const lager = (i) => Math.min(plaetzeLager(), vorrat[i] ?? plaetzeLager());
   const gewollt = new Set(); // von Hand ausgelöst
   const takt = (i) => (api.takt ? api.takt(d().aktiv[i].wert ? "schaden" : "") : 1);
@@ -105,7 +110,7 @@ export function faehigkeitenSystem(api) {
     for (let n = f ? 2 : 1; n > 0; n--) {
       if (a.wert) {
         const staerkeSalve = f ? f.wert * d().wachstum ** s * (1 + mittel(passivAn)) : salve(i);
-        const m = api.grundSchaden() * staerkeSalve * mark() * (a.gross && (z.boss || z.zwischen || z.typ === "elite") ? 1 + a.gross : 1);
+        const m = api.grundSchaden() * staerkeSalve * schub(i) * mark() * (a.gross && (z.boss || z.zwischen || z.typ === "elite") ? 1 + a.gross : 1);
         schlag(m, z);
         if (a.flaeche) for (const g of liste.slice(1, 1 + (a.hoechstens || Infinity))) schlag(m * a.flaeche, g, "mitSchlag");
         for (const g of liste.slice(1, 1 + (a.spruenge || 0))) schlag(m / 2, g, "mitSchlag");
@@ -149,7 +154,7 @@ export function faehigkeitenSystem(api) {
     werte(i) {
       const s = r().stufe[i], a = d().aktiv[i % 12], q = Math.max(0, Math.floor(s / 12)), prozent = (x) => Math.round(x * 100) + " %";
       const neben = { frost: (s) => prozent(nebenwert(a, s)) + " langsamer", nebel: (s) => prozent(nebenwert(a, s)) + " schwächer", stoer: (s) => nebenwert(a, s).toFixed(1).replace(".", ",") + " Sek.", heil: (s) => prozent(nebenwert(a, s) * (1 + passivAn(i))) + " Leben", mark: (s) => prozent(nebenwert(a, s)) + " mehr Schaden" };
-      const wirkungBei = (s) => (i >= 12 ? "+" + prozent(passivWert(s)) : [a.wert && "Schaden ×" + (a.wert * d().wachstum ** s * (1 + passivAn(i))).toFixed(2).replace(".", ","), a.art && neben[a.art](s)].filter(Boolean).join(", "));
+      const wirkungBei = (s) => (i >= 12 ? "+" + prozent(passivWert(s)) : [a.wert && "Schaden ×" + (a.wert * d().wachstum ** s * (1 + passivAn(i)) * schub(i)).toFixed(2).replace(".", ","), a.art && neben[a.art](s)].filter(Boolean).join(", "));
       return {
         nr: i,
         sorte: i < 12 ? a.sorte || "" : "",
@@ -163,7 +168,7 @@ export function faehigkeitenSystem(api) {
         text: i < 12 ? a.text : a.name + (a.wert ? " macht mehr Schaden." : " repariert mehr.") + " Wirkt nur, wenn sie angelegt ist.",
         wirkung: s < 0 ? "" : wirkungBei(s),
         naechste: s < 0 || s >= LETZTE ? "" : wirkungBei(s + 1),
-        abklingen: i < 12 ? Math.round(bauzeit(i) * 10) / 10 : 0,
+        abklingen: i < 12 ? Math.round((bauzeit(i) / takt(i)) * 10) / 10 : 0,
         abZeitalter: a.abZeitalter || 1,
         gefunden: s >= 0,
         rang: q,
@@ -210,6 +215,7 @@ export function faehigkeitenSystem(api) {
       bis = {};
       brennt = [];
       zeit = 0;
+      letzteRakete = -ABSTAND;
     },
     // Lässt die Zeit laufen, baut nach und feuert aus dem Lager, sobald ein Gegner in Reichweite ist.
     schritt(sekunden, kampf) {
@@ -227,7 +233,7 @@ export function faehigkeitenSystem(api) {
           if (n >= plaetzeLager()) bau[i] = 0;
         }
         vorrat[i] = n;
-        if (!n || zeit - (letzte[i] ?? -PAUSE) < PAUSE - 1e-9) continue;
+        if (!n || zeit - (letzte[i] ?? -PAUSE) < PAUSE - 1e-9 || zeit - letzteRakete < ABSTAND - 1e-9) continue;
         const ziele = kampf.ziele(), arten = (fusion(i)?.paar || [i]).map((k) => d().aktiv[k].art).filter(Boolean);
         if (!ziele.length) continue;
         const laeuft = arten.filter((x) => x !== "heil");
@@ -235,7 +241,7 @@ export function faehigkeitenSystem(api) {
         if (laeuft.length ? laeuft.some(an) : arten.length && kampf.voll?.()) continue;
         if (api.auto && !api.auto() && !gewollt.delete(i)) continue; // Auto aus: wartet auf den Tipp
         vorrat[i] = n - 1;
-        letzte[i] = zeit;
+        letzte[i] = letzteRakete = zeit;
         starten(i, kampf, ziele);
       }
     },

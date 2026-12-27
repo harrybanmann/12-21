@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as speicher from "../js/speicher.js";
-import { abwehrErstatten, geldFaktor, geldUmstellen, ueberErstatten } from "../js/geld.js";
+import { abwehrErstatten, geldFaktor, geldUmstellen } from "../js/geld.js";
 import { tonWerte } from "../js/ton.js";
 const lies = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const json = (f) => JSON.parse(lies(f));
@@ -53,7 +53,7 @@ assert.equal(speicher.vorUmbauText(130), lies("tests/staende/v120.json"));
 const zeitalter = json("data/zeitalter.json").zeitalter || json("data/zeitalter.json"), upgrades = json("data/upgrades.json").upgrades || json("data/upgrades.json");
 const start = (stand) => {
   const quelle = lies("js/main.js").match(/function upgradeBaenderUebernehmen[\s\S]*?\n}/)[0];
-  Function("stand", "daten", "geldUmstellen", "abwehrErstatten", "ueberErstatten", quelle + "; upgradeBaenderUebernehmen()")(stand, { zeitalter, upgrades }, geldUmstellen, abwehrErstatten, ueberErstatten);
+  Function("stand", "daten", "geldUmstellen", "abwehrErstatten", quelle + "; upgradeBaenderUebernehmen()")(stand, { zeitalter, upgrades }, geldUmstellen, abwehrErstatten);
   return stand.seiten.gut;
 };
 for (const v of VERSIONEN) {

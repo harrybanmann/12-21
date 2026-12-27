@@ -1,4 +1,4 @@
-// Raketen-Lager: bei Werkstatt 0 so viele Schüsse wie früher, bei 12 rund 1,56× so viele; Stufe wird gespeichert.
+// Raketen-Lager: bei Werkstatt 0 so viele Schüsse wie früher, bei 12 höchstens alle 12 Sekunden (Rest wird Schaden); Stufe wird gespeichert.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { faehigkeitenSystem, raketenPruefen } from "../js/faehigkeiten.js";
@@ -17,9 +17,9 @@ const lauf = (werkstatt) => {
 };
 const a = lauf(0), b = lauf(12), t = daten.aktiv[0].abklingen;
 assert.ok(Math.abs(a.n - 3600 / t) <= 1, "Werkstatt 0: " + a.n);
-assert.ok(Math.abs(b.n - 3600 / (t * 0.64)) <= 6, "Werkstatt 12: " + b.n);
-assert.equal(b.f.werkstatt().plaetze, 5);
+assert.ok(Math.abs(b.n - 3600 / Math.max(12, t * 0.64)) <= 3, "Werkstatt 12: " + b.n);
+assert.equal(b.f.werkstatt().plaetze, 3);
 assert.equal(raketenPruefen(JSON.parse(JSON.stringify(b.seite.faehigkeiten.raketen || b.f.raketen()))).werkstatt, 12);
 b.f.lagerFuellen();
-assert.equal(b.f.rest(0).vorrat, 5);
+assert.equal(b.f.rest(0).vorrat, 3);
 console.log("ok");

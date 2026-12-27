@@ -89,8 +89,8 @@
       "leben": [1.1, 6.72, 12.9, 50.4, 187, 340, 292, 488, 792, 634, 968, 1460],
       "schaden": [1.15, 2.7, 2.72, 3.55, 2.33, 3.55, 5.45, 7.92, 11.9, 17.2, 24.8, 37.4],
       "_hinweisAbwehr": "V135 (TASK-016): Block und Ausweichen sind raus. Dafür trifft jeder Gegner so viel schwächer, wie beide Upgrades auf Höchststufe des Zeitalters abgewehrt haben (vorher 1.15, 2.7, 4.94, 8.88, 14.3, 22.4, 35.5, 53.3, 82.8, 125, 189, 301).",
-      "bossLeben": [1.1, 5, 9.2, 175, 80, 130, 600, 261, 221, 950, 2400, 500],
-      "bossSchadenMal": [1.5, 2.6, 3, 4.3, 14.6, 7.53, 10, 15, 6, 6.5, 2.25, 0.55],
+      "bossLeben": [1.1, 7, 14, 190, 270, 650, 1250, 1500, 2200, 3200, 6800, 2300],
+      "bossSchadenMal": [1.5, 2.6, 3, 2, 14.6, 7.53, 10, 15, 6, 6.5, 2.25, 0.55],
       "_hinweisBossSchaden": "Harry 23.12.2026: Zeitalter-Boss trifft um diesen Faktor stärker als nach schaden, gemessen: ein ausgebauter Held gewinnt mit etwa 30 bis 60 % Restleben. Gilt nicht für andere Gegner.",
       "_hinweisMech": "Testlauf 5 (22.12.2026, Harrys Ja): Leben und Schaden um die Stärke des Mechs angehoben (Evo = Zeitalter am Anfang des Zeitalters). Boss-Leben danach je Zeitalter auf 20 bis 30 Sekunden Kampf eingestellt (gemessen).", "_hinweisBoss": "Balancing-Bericht V116 Testlauf 4 (4.12.2026, Harrys Ja über die Schaltzentrale): Zeitalter-Boss eigenes Leben je Zeitalter (Z2 4,2 -> 2,1, Z3 5,6 -> 4,0), sonst wie leben.",
       "_hinweis": "Balancing-Bericht Testlauf 1 (3.12.2026, Harrys Ja über die Schaltzentrale): statt global Leben x6 / Schaden x2,5 eine Staffel je Zeitalter aus der Balancing-Tabelle vom 25.11. (Abschnitt 2). Zeitalter 1 auf den gemessenen Zielwert (Boss etwa 3.300 Leben / 21 Schaden, Kampf 20-30 s). Gilt für alle Gegner, Bosse und den Endlos-Turm. Vorschläge, Testlauf 2 prüft."
@@ -158,6 +158,9 @@
       "wutSekunden": 12,
       "wutSchaden": 2,
       "_hinweisWut": "Q55: 30 Sekunden Zeit. Die Wut-Leiste füllt sich in wutSekunden, dann trifft der Boss einmal wutSchaden-fach.",
+      "trefferHoechstens": 0.04,
+      "muede": [{ "abTagen": 25, "jeTag": 0.05, "hoechstens": 0.5 }, { "abTagen": 2, "jeTag": 0.1, "hoechstens": 0.8 }],
+      "_hinweisMuede": "Balancing 27.12.2026: ein Treffer nimmt höchstens 4 % des vollen Helden-Lebens (Wut 8 %). Wartet derselbe Boss länger als abTagen, verliert er je weiterem Tag jeTag Leben. Erster Eintrag vor, zweiter nach der ersten Zeitreise.",
       "schildSekunden": 2,
       "phasen": [
         {

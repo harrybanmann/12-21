@@ -3,6 +3,7 @@
 // Tod: zurück zum letzten 10er-Level (Q44). Boss: 30 Sekunden Zeit und Wut-Leiste, sonst zurück auf Level 99 (Q43, Q55).
 
 import { zielFolge } from "./zieldrohne.js?v=179";
+import { tagNummer } from "./forschung.js?v=179";
 
 export function kampfSystem(api) {
   let gegner = []; // aktuelle Welle
@@ -274,6 +275,8 @@ export function kampfSystem(api) {
       boss.dauer = kampfZeit;
       bossKampf = false;
       bossZurueck();
+      delete k().bossSeit; // besiegt: Müdigkeit und Bestwert beginnen neu
+      delete k().bossBest;
       api.ereignis("bossSieg", boss);
       welleStellen("voll");
       return;
@@ -313,6 +316,7 @@ export function kampfSystem(api) {
 
   // Nach dem Boss-Kampf wird auf Level 99 gefarmt, bis man den Boss per Knopf herausfordert (Q43).
   function bossZurueck() {
+    k().bossBest = Math.min(k().bossBest ?? 1, Math.max(0, gegner[0].leben / gegner[0].maxLeben));
     k().stufe = w().maxStufe;
     k().bossWartet = true;
     k().halten = false;
@@ -481,7 +485,8 @@ export function kampfSystem(api) {
     merken({ art: g.art === "fern" ? "gegnerSchuss" : "gegnerSchlag", i: gegner.indexOf(g) });
     // Das Deflektor-Feld lenkt den Treffer ganz ab.
     if (Math.random() < w.ablenkung) return;
-    spielerLeben -= mal * g.schaden * api.faehigkeiten().schutzFaktor() * (api.schutz ? api.schutz() : 1) * (g.boss ? wut * phaseRegel().schaden : 1);
+    const schaden = mal * g.schaden * api.faehigkeiten().schutzFaktor() * (api.schutz ? api.schutz() : 1) * (g.boss ? wut * phaseRegel().schaden : 1);
+    spielerLeben -= bossKampf ? Math.min(schaden, (api.bossRegeln().trefferHoechstens ?? Infinity) * mal * api.maxLeben()) : schaden;
   }
 
   // Ein kleiner Zeitschritt. Gibt true zurück, wenn die Welle gewechselt hat.
@@ -657,8 +662,12 @@ export function kampfSystem(api) {
     const faktor = Math.pow(c.staerkeFaktor, bs - 1);
     const lb = api.lauf();
     const g = machGegner(boss, "boss", faktor, Math.pow(c.beuteFaktor, bs - 1), true, "nah", Number.isFinite(lb.stehenAb) ? lb.stehenAb + (lb.bossExtra || 0) : 1, lb.bossHalt);
-    g.leben *= r.lebenFaktor;
-    g.maxLeben *= r.lebenFaktor;
+    // Sicherung gegen Steckenbleiben: nach vielen Tagen am selben Boss wird er schwächer, nach einer Zeitreise früher
+    k().bossSeit ||= tagNummer(Date.now());
+    const m = r.muede?.[api.zeitreisen?.() ? 1 : 0];
+    const wach = m ? 1 - Math.min(m.hoechstens, m.jeTag * Math.max(0, tagNummer(Date.now()) - k().bossSeit - m.abTagen)) : 1;
+    g.leben *= r.lebenFaktor * wach;
+    g.maxLeben *= r.lebenFaktor * wach;
     g.schaden *= r.schadenFaktor;
     g.steht = Number.isFinite(lb.stehenAb);
     gegner = [g];

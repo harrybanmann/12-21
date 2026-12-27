@@ -43,7 +43,7 @@
     "jeZeitalterFaktor": 10
   },
   {
-    "id": "tempo", "grenze": 20,
+    "id": "tempo", "knick": 20, "danach": 0.0025, "textDanach": "+0,25 % Angriffstempo",
     "name": "Schnellere Schläge",
     "text": "+5 % Angriffstempo",
     "wirkung": "tempo",
@@ -54,7 +54,7 @@
     "abZeitalter": 2
   },
   {
-    "id": "krit", "grenze": 30,
+    "id": "krit", "knick": 30, "danach": 0.001, "textDanach": "+0,1 % Chance auf kritischen Treffer",
     "name": "Kritischer Blick",
     "text": "+2 % Chance auf kritischen Treffer",
     "wirkung": "krit",
@@ -98,7 +98,7 @@
     "abZeitalter": 4
   },
   {
-    "id": "raub", "grenze": 40,
+    "id": "raub", "knick": 40, "danach": 0.0005, "textDanach": "+0,05 % Schaden heilt dich (nicht bei Bossen ab Zeitalter 5)",
     "name": "Lebensraub",
     "text": "+0,5 % Schaden heilt dich (nicht bei Bossen ab Zeitalter 5)",
     "wirkung": "raub",
@@ -107,5 +107,8 @@
     "kostenFaktor": 1.395,
     "maxStufe": 10,
     "abZeitalter": 6
-  }
+  },
+  {"id": "rakete", "name": "Sprengkraft", "text": "+1 % Raketen-Schaden", "wirkung": "rakete", "wertProStufe": 0.01, "grundKosten": 200, "kostenFaktor": 1.395, "maxStufe": 10, "abZeitalter": 3},
+  {"id": "panzer", "name": "Panzerplatten", "text": "−0,25 % erlittener Schaden", "wirkung": "panzer", "wertProStufe": 0.0025, "grundKosten": 200, "kostenFaktor": 1.395, "maxStufe": 10, "abZeitalter": 5},
+  {"id": "bossjaeger", "name": "Bossjäger", "text": "+0,5 % Schaden gegen Bosse", "wirkung": "bossjaeger", "wertProStufe": 0.005, "grundKosten": 200, "kostenFaktor": 1.395, "maxStufe": 10, "abZeitalter": 7}
 ]

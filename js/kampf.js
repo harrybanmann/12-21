@@ -490,7 +490,8 @@ export function kampfSystem(api) {
     // Das Deflektor-Feld lenkt den Treffer ganz ab.
     if (Math.random() < w.ablenkung) return;
     const schaden = mal * g.schaden * api.faehigkeiten().schutzFaktor() * (api.schutz ? api.schutz() : 1) * (g.boss ? wut * phaseRegel().schaden : 1);
-    spielerLeben -= bossKampf ? Math.min(schaden, (api.bossRegeln().trefferHoechstens ?? Infinity) * mal * api.maxLeben()) : schaden;
+    // Panzerplatten senken auch die Grenze, sonst wirken sie beim Boss nicht (Balancing 28.12.)
+    spielerLeben -= bossKampf ? Math.min(schaden, (api.bossRegeln().trefferHoechstens ?? Infinity) * (1 - (api.panzer ? api.panzer() : 0)) * mal * api.maxLeben()) : schaden;
   }
 
   // Ein kleiner Zeitschritt. Gibt true zurück, wenn die Welle gewechselt hat.

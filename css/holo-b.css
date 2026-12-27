@@ -128,5 +128,5 @@ html body .zurueck-teil :is(.wert-bild, .bild-teil) { flex: none; width: 40px; h
 #profil-avatare { grid-template-columns: repeat(6, 1fr); }
 #profil-avatare .rang-bild { height: 40px; }
 /* unter dem Überladungs-Ring, nicht darauf */
-#einfuehrung:not(.oben) { top: calc(194px + env(safe-area-inset-top, 0px)); }
+@media (orientation: portrait) { #einfuehrung:not(.oben) { top: calc(194px + env(safe-area-inset-top, 0px)); } }
 #profil-avatare .gewaehlt { border: 2px solid #5ee6f5 !important; background: #163a4a !important; }

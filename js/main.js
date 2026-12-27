@@ -81,7 +81,8 @@ let letztesSpeichern = Date.now();
 // ---------- Daten laden (alle Inhalte kommen aus JSON) ----------
 
 async function json(pfad) {
-  const antwort = await fetch(pfad, { cache: "no-cache" });
+  const holen = () => fetch(pfad, { cache: "no-cache" });
+  const antwort = await holen().catch(holen); // ein Aussetzer im Netz soll nicht den ganzen Start verhindern
   if (!antwort.ok) throw new Error(pfad + " konnte nicht geladen werden");
   return antwort.json();
 }
@@ -1495,7 +1496,6 @@ function dungeonInfo(s) {
     return {
       titel: s.name,
       bild: G("dungeon-eingaenge/ausruestung"), // Gemini-Eingang (3.12.2026)
-      farbe: s.farbe,
       zeilen: [
         "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt einen Zufalls-Bauplan (höchstens " + daten.einstellungen.bauplaene.dungeonJeTag + " am Tag, danach Geld).",
         marken([["Stufe " + st], ["🗝 " + k]]),

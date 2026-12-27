@@ -1457,7 +1457,7 @@ html body .fenster.seite .karte:not(.artefakt) { padding: 12px 12px 14px; }
 html body #dungeon-liste .kachel { background: var(--a-tafel) !important; border-color: var(--a-rand); box-shadow: var(--a-kante); }
 #energie-chip, #test-knopf { margin-left: 8px; }
 
-.arena .ei-beute.geld { width: 34px; height: 34px; margin-left: -17px; }
+.arena .ei-beute.geld { width: 18px; height: 18px; margin-left: -9px; }
 /* Gefallenes Geld und Schlüssel leuchten, damit sie auffallen (Harry 23.12.2026) */
 .arena .ei-beute:is(.geld, .schluessel) { filter: drop-shadow(0 0 3px #ffe27a) drop-shadow(0 0 9px #ffb000); }
 

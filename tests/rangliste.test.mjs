@@ -70,9 +70,53 @@ tokenFehler = "refresh_token_not_found";
 await d.senden();
 assert.equal(rufe.filter((r) => r.url.includes("signup")).length, 2);
 tokenFehler = null;
-await d.loeschen();
+// Der erste Eintrag blieb dabei zurück: Gelöscht wird der neue, „gelöscht“ gemeldet wird aber nie, auch nicht beim zweiten Versuch
+const weg = (e) => e.art === "verloren" && /Feedback/.test(e.message);
+await assert.rejects(d.loeschen(), weg);
 assert.ok(rufe.at(-1).url.endsWith("/rpc/rangliste_loeschen"));
-assert.equal(platz.getItem("the-game-rangliste"), null);
+assert.deepEqual(d.daten(), { alt: true });
+await assert.rejects(d.loeschen(), weg);
+
+// Normaler Fall: genau das eigene Konto, danach ist nichts mehr da
+{
+  const platz = speicher(), e = neu({ platz });
+  await e.beitreten("Spieler", 1);
+  await e.loeschen();
+  assert.equal(platz.getItem("the-game-rangliste"), null);
+
+  // Anmeldung beim Löschen verbraucht: kein neues Konto, nichts wird gelöscht, keine falsche Meldung
+  await e.beitreten("Spieler", 1);
+  const ablaufen = () => platz.setItem("the-game-rangliste", JSON.stringify({ ...e.daten(), bis: 0 }));
+  ablaufen();
+  tokenFehler = "refresh_token_already_used";
+  const n = rufe.length;
+  await assert.rejects(e.loeschen(), weg);
+  assert.deepEqual(rufe.slice(n).map((r) => /signup|loeschen/.test(r.url)), [false]);
+
+  // Kein Netz: Eintrag bleibt gemerkt, später nochmal
+  tokenFehler = null;
+  await e.beitreten("Spieler", 1);
+  ablaufen();
+  tokenFehler = "netz";
+  await assert.rejects(e.loeschen(), (x) => x.art !== "verloren");
+  assert.equal(e.daten().ja, true);
+
+  // Ein anderes Fenster hat die Anmeldung gerade erneuert: dessen Anmeldung nehmen, kein neuer Spieler
+  tokenFehler = "refresh_token_already_used";
+  const f = ranglisteDienst({
+    zugang, platz, spieler: () => ich,
+    holen: async (url, o) => {
+      if (url.includes("refresh_token")) platz.setItem("the-game-rangliste", JSON.stringify({ ...e.daten(), access: "b", refresh: "r2", bis: Date.now() + 9e5 }));
+      return holen(url, o);
+    },
+  });
+  const anmeldungen = rufe.filter((r) => r.url.includes("signup")).length;
+  await f.senden();
+  assert.equal(rufe.filter((r) => r.url.includes("signup")).length, anmeldungen);
+  assert.equal(rufe.at(-1).kopf.Authorization, "Bearer b");
+  tokenFehler = null;
+}
+
 // Die Test-Marke überlebt Export und Import.
 const mitProbe = neuerStand("steinzeit");
 mitProbe.gemeinsam.probe = true;

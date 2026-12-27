@@ -80,6 +80,17 @@ for (const [knopf, folge] of [["Nur auf diesem Gerät löschen", ["Gerät"]], ["
   assert.deepEqual(s.folge, folge);
 }
 
+// Anmeldung zum Eintrag verloren: „nochmal“ hilft nicht, das steht da und der Knopf fehlt
+s = spiel();
+s.haken("Ranglisten-Eintrag");
+s.kaputt.add("Ranglisten-Eintrag");
+s.fehler = Object.assign(new Error("Schreib uns."), { art: "verloren" });
+await s.tippen(JA);
+assert.match(s.text(), /Nicht gelöscht: Ranglisten-Eintrag \(Schreib uns\)/);
+assert.ok(!/später noch/.test(s.text()) && !s.bauen().knoepfe.some((k) => k && k.text === "Nochmal versuchen"));
+await s.tippen("Nur auf diesem Gerät löschen");
+assert.deepEqual(s.folge, ["Gerät"]);
+
 // Während es läuft: keine Knöpfe. Fenster geschlossen: das Gerät wird nicht mehr gelöscht
 s = spiel();
 s.haken("Online-Stand");

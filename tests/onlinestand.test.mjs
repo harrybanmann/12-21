@@ -245,14 +245,32 @@ for (const [was, tun] of Object.entries({
   uhr.tag = 1;
 }
 
+// ---------- Beim Sichern gilt dieselbe Prüfung wie beim Laden ----------
+{
+  const srv = server(), g = geraet(srv, 5);
+  await g.d.einschalten();
+  const n = srv.rufe.length;
+  for (const [text, art] of [["a<b", "ungueltig"], ["x".repeat(201), "ungueltig"], [Array(400).fill("ü".repeat(90)), "zu_gross"]]) {
+    g.stand.gemeinsam.fremd = text;
+    await assert.rejects(g.d.sichern(), (e) => e.art === art);
+  }
+  assert.equal(srv.rufe.length, n); // nichts gesendet, der gute Stand online bleibt
+  delete g.stand.gemeinsam.fremd;
+  assert.equal(await g.d.sichern(), "ok");
+  // Ohne Figur im Stand: laden geht, statt „Keine Verbindung“
+  const ohne = JSON.parse(srv.zeilen[0].stand);
+  delete ohne.gemeinsam.figur;
+  assert.equal(geladenPruefen(JSON.stringify(ohne), { gemeinsam: { figur: { name: "Max" } } }).stand.gemeinsam.figur.name, "Max");
+}
+
 // ---------- Neuere Version ----------
 {
   const srv = server(), a = geraet(srv, 5), b = geraet(srv, 5);
   await a.d.einschalten();
   const g = await b.d.holen(a.d.daten().code);
   b.d.annehmen(g);
-  a.stand.version = VERSION + 1;
   await a.d.sichern();
+  srv.zeilen[0].stand = srv.zeilen[0].stand.replace(`"version":${VERSION}`, `"version":${VERSION + 1}`);
   assert.equal(await b.d.sichern(), "frage");
   assert.equal(await b.d.sichern(true), "frage"); // altes Spiel überschreibt keinen neueren Stand
   await assert.rejects(b.d.holen(), /neueren Version/);

@@ -3,12 +3,13 @@
 // fern: [{ name, da(), loeschen() }], zeigen/offen/schliessen: Info-Fenster aus main.js, neu(): löscht auf dem Gerät und beginnt neu
 export function allesLoeschen({ fern, rangliste, el, zeigen, offen, schliessen, neu, melden, mail, mailen }) {
   const liste = fern.filter((f) => f.da()).map((f) => ({ ...f, an: false, fertig: false }));
-  let laeuft = false, fehler = [];
+  let laeuft = false, fehler = [], nochmal = false;
   const weg = () => liste.filter((f) => f.fertig).map((f) => f.name).join(" und ");
 
   async function los(nurHier) {
     if (laeuft) return;
     fehler = [];
+    nochmal = false;
     const dran = nurHier ? [] : liste.filter((f) => f.an && !f.fertig);
     laeuft = dran.length > 0;
     for (const f of dran)
@@ -16,6 +17,7 @@ export function allesLoeschen({ fern, rangliste, el, zeigen, offen, schliessen, 
         await f.loeschen();
         f.fertig = true;
       } catch (e) {
+        if (!e || e.art !== "verloren") nochmal = true; // verloren = geht von diesem Gerät aus nie mehr
         fehler.push(f.name + " (" + (e && e.art ? e.message.replace(/\.$/, "") : "keine Verbindung") + ")");
       }
     laeuft = false;
@@ -42,9 +44,9 @@ export function allesLoeschen({ fern, rangliste, el, zeigen, offen, schliessen, 
         zeilen: [
           "Nicht gelöscht: " + fehler.join(", ") + ".",
           weg() && "Schon gelöscht: " + weg() + ".",
-          "Dein Spielstand auf diesem Gerät ist noch da. Du kannst es nochmal versuchen oder nur auf diesem Gerät löschen. Der Rest lässt sich auch später noch löschen.",
+          "Dein Spielstand auf diesem Gerät ist noch da. " + (nochmal ? "Du kannst es nochmal versuchen oder nur auf diesem Gerät löschen. Der Rest lässt sich auch später noch löschen." : "Du kannst es hier trotzdem löschen."),
         ],
-        knoepfe: [{ text: "Nochmal versuchen", rot: true, halten: true, aktion: () => los() }, { text: "Nur auf diesem Gerät löschen", rot: true, halten: true, aktion: () => los(true) }, abbrechen],
+        knoepfe: [nochmal && { text: "Nochmal versuchen", rot: true, halten: true, aktion: () => los() }, { text: "Nur auf diesem Gerät löschen", rot: true, halten: true, aktion: () => los(true) }, abbrechen],
       };
     return {
       titel: "Alles löschen?",

@@ -20,6 +20,10 @@ export function nameFehler(roh) {
 }
 export const avatarZahl = (a) => Math.min(12, Math.max(1, Math.floor(Number(a)) || 1));
 
+// Die Anmeldung zum alten Eintrag ist weg: Von diesem Gerät aus lässt er sich nicht mehr löschen, das wird nie als „gelöscht“ gemeldet.
+export const VERLOREN = "Ein älterer Eintrag von dir steht vielleicht noch in der Rangliste und lässt sich von hier nicht mehr löschen. Schreib uns dafür deinen Spielnamen über „Feedback“ im Menü.";
+const verloren = () => Object.assign(new Error(VERLOREN), { art: "verloren" });
+
 // spieler(): { power, probe, avatar }
 export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStorage, holen = (...a) => fetch(...a), spieler }) {
   const aktiv = !!(zugang.url && zugang.key) && zugang.frei !== false;
@@ -49,7 +53,8 @@ export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStora
   }
 
   let laeuft = null; // nur eine Anmeldung zur Zeit, sonst entstehen doppelte Spieler
-  const anmelden = () =>
+  // neuErlaubt = false: nur das bisherige Konto, sonst würde beim Löschen ein neues, leeres gelöscht
+  const anmelden = (neuErlaubt = true) =>
     (laeuft ||= (async () => {
       const d = lesen();
       if (d.access && Date.now() < d.bis) return d;
@@ -61,10 +66,14 @@ export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStora
           // Nur wenn der Server die Anmeldung wirklich nicht mehr kennt, gibt es eine neue; nie bei Netzfehlern.
           const code = e.daten && (e.daten.error_code || e.daten.code);
           if (!["refresh_token_not_found", "refresh_token_already_used", "session_not_found"].includes(code)) throw e;
+          const n = lesen();
+          if (n.refresh && n.refresh !== d.refresh && Date.now() < n.bis) return n; // ein anderes Fenster war schneller
         }
       }
+      if (!s && !neuErlaubt) throw verloren();
+      const alt = d.alt || (!s && !!d.id); // neues Konto, obwohl es schon eins gab: der alte Eintrag bleibt zurück
       s ||= await anfrage("/auth/v1/signup", { body: { data: {} } });
-      const neu = { ...lesen(), access: s.access_token, refresh: s.refresh_token, id: s.user.id, bis: Date.now() + (s.expires_in - 60) * 1000 };
+      const neu = { ...lesen(), ...(alt && { alt }), access: s.access_token, refresh: s.refresh_token, id: s.user.id, bis: Date.now() + (s.expires_in - 60) * 1000 };
       merken(neu);
       return neu;
     })().finally(() => (laeuft = null)));
@@ -100,10 +109,22 @@ export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStora
     },
     // Löscht Eintrag und anonymes Konto auf dem Server, dann alles auf dem Gerät.
     async loeschen() {
-      if (!aktiv || !lesen().ja) return;
-      const a = await anmelden();
-      await anfrage("/rest/v1/rpc/rangliste_loeschen", { token: a.access });
-      platz.removeItem(MERKER);
+      if (!aktiv) return;
+      const d = lesen();
+      let alt = !!d.alt;
+      if (d.ja) {
+        if (laeuft) await laeuft.catch(() => {});
+        try {
+          const a = await anmelden(false);
+          await anfrage("/rest/v1/rpc/rangliste_loeschen", { token: a.access });
+        } catch (e) {
+          if (e.art !== "verloren") throw e;
+          alt = !!lesen().id || alt; // nie angemeldet = es gab nie einen Eintrag
+        }
+      }
+      if (!alt) return platz.removeItem(MERKER);
+      merken({ alt }); // bleibt gemerkt, damit auch ein zweiter Versuch nicht „gelöscht“ sagt
+      throw verloren();
     },
   };
 }
@@ -127,7 +148,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
     const ja = Object.assign(el("input"), { type: "checkbox" });
     const schalter = el("label", "schalter");
     schalter.append(ja, " Ja, ich will in die Rangliste.");
-    const meldung = hinweis("");
+    const meldung = hinweis(dienst.daten().alt ? VERLOREN : "");
     box.replaceChildren(
       zeile,
       hinweis("Datenschutz: Erst wenn du mitmachst, werden Spielername, Power, Avatar-Nummer und eine zufällige Kennung an unseren Speicher bei Supabase (EU) gesendet. Dabei wird technisch auch deine IP-Adresse verarbeitet. Name, Power und Avatar sehen alle Mitspieler. Nimm nicht deinen echten Namen. Du kannst deinen Eintrag hier jederzeit löschen. Fragen zum Datenschutz: HB Labs, 1221game.hblabs@gmail.com"),
@@ -138,8 +159,8 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
         try {
           await dienst.beitreten(name(), avatar() || evo());
           zeigen();
-        } catch {
-          meldung.textContent = "Keine Verbindung. Bitte später nochmal.";
+        } catch (e) {
+          meldung.textContent = e.status === 429 ? "Gerade zu viele neue Einträge. Bitte später nochmal." : "Keine Verbindung. Bitte später nochmal.";
         }
       }),
       meldung,
@@ -153,7 +174,8 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
         try {
           await dienst.loeschen();
           zeigen();
-        } catch {
+        } catch (e) {
+          if (e.art === "verloren") return box.replaceChildren(hinweis(e.message), knopf("Weiter", "still", zeigen));
           k.replaceWith(loeschen("Keine Verbindung. Nochmal löschen"));
         }
       });

@@ -9,7 +9,7 @@ import { ausText, kappen, VERSION } from "./speicher.js?v=179";
 export const FREI = false;
 
 const MERKER = "the-game-online"; // eigener Schlüssel: der Code gehört nicht in den Spielstand und nicht in den Export
-export const MAX_BYTES = 200000; // wie in der SQL-Datei
+export const MAX_BYTES = 60000; // wie in der SQL-Datei; echte Stände haben rund 4 bis 10 KB
 const ZEICHEN = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // ohne I, L, O, U: beim Abtippen nicht zu verwechseln
 
 const pruefzeichen = (s) => ZEICHEN[[...s].reduce((a, z, i) => a + (i + 1) * ZEICHEN.indexOf(z), 0) % 31];
@@ -43,7 +43,7 @@ export function fuerOnline(stand) {
 
 // Geladenes ist fremder Text, auch mit richtigem Code. { stand } oder { fehler }
 export function geladenPruefen(text, jetzt) {
-  if (typeof text !== "string" || new TextEncoder().encode(text).length > MAX_BYTES) return { fehler: "Der Online-Stand ist beschädigt." };
+  if (typeof text !== "string" || groesse(text) > MAX_BYTES) return { fehler: "Der Online-Stand ist beschädigt." };
   let roh;
   try {
     roh = JSON.parse(text, (k, v) => {
@@ -60,17 +60,18 @@ export function geladenPruefen(text, jetzt) {
   const e = ausText(JSON.stringify(roh));
   if (e.fehler) return e;
   const hier = (jetzt && jetzt.gemeinsam.figur) || {};
-  Object.assign(e.stand.gemeinsam.figur, { name: hier.name || "", geschlecht: hier.geschlecht || "", titel: hier.titel || "" });
+  e.stand.gemeinsam.figur = Object.assign(e.stand.gemeinsam.figur || {}, { name: hier.name || "", geschlecht: hier.geschlecht || "", titel: hier.titel || "" });
   return e;
 }
 
+const groesse = (text) => new TextEncoder().encode(text).length;
 const FEHLER = {
   bremse: "Gerade zu viele Anfragen. Bitte später nochmal.",
   zu_gross: "Der Spielstand ist zu groß für die Online-Sicherung.",
   voll: "Der Online-Speicher ist gerade voll. Bitte später nochmal.",
   unbekannt: "Zu diesem Code gibt es keinen Online-Stand.",
   weg: "Dein Online-Stand wurde gelöscht. Auf diesem Gerät ist alles noch da.",
-  ungueltig: "Der Spielstand konnte nicht online gesichert werden.",
+  ungueltig: "Dieser Spielstand lässt sich nicht online sichern. Auf diesem Gerät ist er sicher.",
 };
 
 // stand(): der laufende Stand. zu(): true = jetzt nichts senden und nichts laden (Test-Modus, Test-Stand, Speichern gesperrt).
@@ -95,7 +96,7 @@ export function onlineDienst({ zugang = ZUGANG, frei = FREI, platz = globalThis.
       method: "POST",
       headers: { apikey: zugang.key, "Content-Type": "application/json" },
       body: text,
-      keepalive: text.length < 60000, // beim Verlassen der Seite zu Ende senden; der Browser erlaubt dafür höchstens 64 KB
+      keepalive: groesse(text) < 60000, // beim Verlassen der Seite zu Ende senden; der Browser erlaubt dafür höchstens 64 KB
       signal: AbortSignal.timeout(10000),
     });
     if (!antwort.ok) throw new Error("Online " + antwort.status);
@@ -119,11 +120,14 @@ export function onlineDienst({ zugang = ZUGANG, frei = FREI, platz = globalThis.
         merken({ ...d, frage: d.info });
         return "frage";
       }
+      // Dieselbe Prüfung wie beim Laden, sonst läge online ein Stand, der sich nie mehr laden lässt
+      const text = fuerOnline(jetzt), art = groesse(text) > MAX_BYTES ? "zu_gross" : geladenPruefen(text).fehler && "ungueltig";
+      if (art) throw Object.assign(new Error(FEHLER[art]), { art });
       const r = await anfrage("online_speichern", {
         p_schluessel: await schluessel(d.code),
         p_geraet: d.geraet,
         p_basis: d.frage ? d.frage.nr : d.nr || 0,
-        p_stand: fuerOnline(jetzt),
+        p_stand: text,
         p_neu: ja || !!d.neu,
       }).catch((e) => {
         if (e.art === "weg" && lesen().code === d.code) platz.removeItem(MERKER);

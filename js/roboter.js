@@ -237,7 +237,7 @@ function glanz(g, x, y, rad, farbe) {
 
 // Der Raum selbst: Lampe, Luefter, Anzeigen, Bildschirme, Radar, Band, Staub, Dampf
 function raumLeben(g, raum, t, dt, teile) {
-  const flackern = Math.sin(t * 13) > 0.985 || Math.sin(t * 7.3 + 1) > 0.992;
+  const flackern = t % 24 > 23.9; // Harry 26.12.: Flackern nervt, nur noch alle 24 Sekunden kurz
   const lx = (raum.lampe[0] + Math.sin(t * 0.9) * 0.5) * P, ly = raum.lampe[1] * P;
   if (flackern) {
     g.fillStyle = "rgba(10,8,4,.3)";

@@ -20,10 +20,11 @@ export function dungeonSystem(api) {
   }
 
   // Belohnung: Baupläne (Zahl in „teile“). Meilensteine geben mehr, Tech und Perma-Baum die Chance auf eines dazu.
+  const lohn = (st) => 1 + (st % d().meilensteinAlle === 0 ? d().meilensteinTeile : 0);
   function belohnen(zId, st) {
     const x = api.teilGlueck();
     const plus = Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);
-    return { teile: 1 + (st % d().meilensteinAlle === 0 ? d().meilensteinTeile : 0) + plus };
+    return { teile: lohn(st) + plus };
   }
 
   const gratis = () => api.gratis();
@@ -49,6 +50,7 @@ export function dungeonSystem(api) {
 
   return {
     stufe,
+    lohn,
     kampfWerte,
     sieg,
     schluessel,

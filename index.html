@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=174">
-  <link rel="stylesheet" href="css/holo-b.css?v=174">
+  <link rel="stylesheet" href="css/style.css?v=175">
+  <link rel="stylesheet" href="css/holo-b.css?v=175">
 </head>
 <body>
   <div id="spiel">
@@ -179,6 +179,20 @@
     </div>
   </div>
 
+  <div id="profil-fenster" class="fenster" hidden>
+    <div class="karte mitte">
+      <h2>Dein Profil</h2>
+      <div id="profil-bild" aria-hidden="true"></div>
+      <label class="profil-feld">Name <input id="profil-name" class="feld" type="text" maxlength="16" placeholder="Dein Spielername" autocomplete="off"></label>
+      <label class="profil-feld">Geschlecht <select id="profil-geschlecht" class="feld"><option value="">keine Angabe</option><option value="w">weiblich</option><option value="m">männlich</option><option value="d">divers</option></select></label>
+      <button id="profil-speichern" class="knopf" type="button">Speichern</button>
+      <p id="profil-meldung" class="hinweis" role="status"></p>
+      <div id="profil-werte"></div>
+      <h3 id="profil-rangliste-titel" hidden>Rangliste</h3>
+      <div id="profil-rangliste"></div>
+      <button class="knopf still" type="button" data-schliessen="profil-fenster">Zurück</button>
+    </div>
+  </div>
   <div id="rangliste-fenster" class="fenster" hidden>
     <div class="karte">
       <h2>Rangliste</h2>
@@ -232,6 +246,7 @@
         <div id="raketen-plaetze" class="kachel-raster sechs"></div>
         <div id="passive-plaetze" class="kachel-raster sechs"></div>
         <h3>Alle Raketen</h3>
+        <p id="combo-zeile" class="hinweis"></p>
         <div id="raketen-liste" class="kachel-raster vier namen"></div>
         <h3>Alle Verbesserungen</h3>
         <div id="passive-liste" class="kachel-raster vier namen"></div>
@@ -341,9 +356,9 @@
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=174"></script>
-  <script type="module" src="js/anim.js?v=174"></script>
-  <script type="module" src="js/anim-fusion.js?v=174"></script>
+  <script type="module" src="js/main.js?v=175"></script>
+  <script type="module" src="js/anim.js?v=175"></script>
+  <script type="module" src="js/anim-fusion.js?v=175"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {

@@ -1,18 +1,18 @@
-import { rigsPruefen } from "./rigs.js?v=174";
-import { handelPruefen } from "./handel.js?v=174";
-import { neueForschung, forschungPruefen } from "./forschung.js?v=174";
-import { reiseExp, permaBaum } from "./perma.js?v=174";
-import { loginPruefen } from "./login.js?v=174";
-import { erfolgePruefen } from "./erfolge.js?v=174";
-import { farbePruefen } from "./farben.js?v=174";
-import { raketenPruefen } from "./faehigkeiten.js?v=174";
-import { statistikPruefen } from "./statistik.js?v=174";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=174";
-import { taeglichPruefen } from "./taeglich.js?v=174";
-import { drohnePruefen } from "./drohne.js?v=174";
-import { zielPruefen } from "./zieldrohne.js?v=174";
-import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=174";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=174";
+import { rigsPruefen } from "./rigs.js?v=175";
+import { handelPruefen } from "./handel.js?v=175";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=175";
+import { reiseExp, permaBaum } from "./perma.js?v=175";
+import { loginPruefen } from "./login.js?v=175";
+import { erfolgePruefen } from "./erfolge.js?v=175";
+import { farbePruefen } from "./farben.js?v=175";
+import { raketenPruefen } from "./faehigkeiten.js?v=175";
+import { statistikPruefen } from "./statistik.js?v=175";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=175";
+import { taeglichPruefen } from "./taeglich.js?v=175";
+import { drohnePruefen } from "./drohne.js?v=175";
+import { zielPruefen } from "./zieldrohne.js?v=175";
+import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=175";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=175";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -247,7 +247,8 @@ export function pruefen(stand) {
   const fig = stand.gemeinsam.figur || {};
   const au = fig.aussehen || {};
   stand.gemeinsam.figur = {
-    name: typeof fig.name === "string" ? fig.name : "",
+    name: typeof fig.name === "string" ? fig.name.slice(0, 16) : "",
+    geschlecht: ["w", "m", "d"].includes(fig.geschlecht) ? fig.geschlecht : "", // bleibt auf dem Gerät
     farbe: farbePruefen(fig.farbe),
     skin: Number.isInteger(fig.skin) && fig.skin >= 1 && fig.skin <= 12 ? fig.skin : 0, // nur Aussehen, 0 = eigene Evo
     muniBild: Number.isInteger(fig.muniBild) && fig.muniBild >= 1 && fig.muniBild <= 12 ? fig.muniBild : 0, // nur Aussehen, 0 = wie Mech-Evo

@@ -1,4 +1,4 @@
-import { reiseExp, reisePunkte } from "./perma.js?v=174";
+import { reiseExp, reisePunkte } from "./perma.js?v=175";
 
 // Tech-Baum aus dem Artefakt (TASK-039, FRAGE-133/134): 12 Zeitalter × 12 Knoten × 12 Stufen, jede Stufe kostet Geld (FRAGE-159).
 // Der alte Baum (tech.js) bleibt im Spielstand; seine Stufen wirken weiter, neue Forschung gibt es nur hier.
@@ -85,6 +85,7 @@ export function forschungSystem(api) {
   // n Stufen ab der jetzigen: Start × 2^s × (2^n − 1)
   const preis = (z, k, n = 1) => api.kosten(z) * 2 ** stufe(z, k) * (2 ** n - 1);
   const kaufbar = (z, k, wunsch) => (offen(z) && !gesperrt(k) && hatPlan(z, k) && erreichbar(z, k) ? Math.min(wunsch, MAX - stufe(z, k), Math.floor(Math.log2(api.guthaben() / preis(z, k) + 1))) : 0);
+  const moeglichIn = (z) => KNOTEN.filter((_, k) => kaufbar(z, k, 1) > 0).length;
   return {
     stufe,
     sichtbar,
@@ -99,7 +100,8 @@ export function forschungSystem(api) {
     summeMax: () => MAX * KNOTEN.filter((_, k) => !gesperrt(k)).length,
     kosten: preis,
     // Zahl der Knoten, die jetzt bezahlbar sind
-    moeglich: () => f().stufen.reduce((s, _, z) => s + KNOTEN.filter((_, k) => kaufbar(z, k, 1) > 0).length, 0),
+    moeglichIn,
+    moeglich: () => f().stufen.reduce((s, _, z) => s + moeglichIn(z), 0),
     voll: (z, k) => stufe(z, k) >= MAX,
     // Wie summeMax: Stufen in verdeckten Knoten zählen nicht (sie wirken weiter).
     summe: (z) => f().stufen[z].reduce((a, b, k) => a + (gesperrt(k) ? 0 : b), 0),

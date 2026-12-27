@@ -1,12 +1,12 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=174";
-import { KNOTEN } from "./forschung.js?v=174";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=174";
-import { DROHNEN } from "./drohne.js?v=174";
-import { ZIEL_UPDATES } from "./zieldrohne.js?v=174";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=174";
-import "./intro.js?v=174";
+import { FARBEN } from "./farben.js?v=175";
+import { KNOTEN } from "./forschung.js?v=175";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=175";
+import { DROHNEN } from "./drohne.js?v=175";
+import { ZIEL_UPDATES } from "./zieldrohne.js?v=175";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=175";
+import "./intro.js?v=175";
 
 // Jeder Knopf leuchtet beim Antippen kurz auf (FRAGE-184), auch in den Schatten-Bereichen
 document.addEventListener("pointerdown", (e) => {
@@ -24,7 +24,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=174"><link rel="stylesheet" href="css/holo-b.css?v=174"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=175"><link rel="stylesheet" href="css/holo-b.css?v=175"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -67,6 +67,7 @@ export function techSeite(fenster, api) {
     reiter.forEach((b, i) => {
       b.setAttribute("aria-selected", i === za);
       b.classList.toggle("zu", !fo.offen(i));
+      b.classList.toggle("neu", fo.moeglichIn(i) > 0);
     });
     felder.forEach((p, z) => {
       p.classList.toggle("zu", zu(z));
@@ -340,7 +341,8 @@ export function miningSeite(fenster, api) {
     });
     kinder(q("#mteile")).forEach((b, i) => {
       const t = teilZustand(api, TEIL_ID[i]);
-      txt(b.lastElementChild, t.name);
+      // Ausbau (bis 20) steht vorn, sonst zeigt „Lv 12“ das Bauteil und die Plätze bleiben rätselhaft (Harry 26.12.)
+      txt(b.lastElementChild, AUSBAU[i] ? "St. " + farm.teilStufe(AUSBAU[i]) + "/" + farm.teilMax() : t.name);
       b.style.setProperty("--q", t.g < 0 ? "#3a465c" : api.farbe(t.g));
     });
     const [name, info, knopf, klein, arm] = karte();
@@ -479,10 +481,10 @@ export function mechSeite(fenster, api) {
     gemalt = jetzt;
     api.malen(q("#mechbild"));
   }
-  // TASK-216: Wartungs-Video, nur bei offener Mech-Seite geladen; ohne Video, bei eigener Farbe oder "weniger Bewegung" bleibt das Standbild
+  // TASK-216: Wartungs-Video, nur bei offener Mech-Seite geladen; ohne Video oder bei "weniger Bewegung" bleibt das Standbild
   function dreh(evo) {
     const v = q("#mechdreh"), datei = { 1: "bilder/video/mech-evo1-wartung.mp4", 2: "bilder/video/mech-evo2-wartung.mp4", 3: "bilder/video/mech-evo3-wartung.mp4", 4: "bilder/video/mech-evo4-wartung.mp4", 5: "bilder/video/mech-evo5-wartung.mp4", 6: "bilder/video/mech-evo6-wartung.mp4", 7: "bilder/video/mech-evo7-wartung.mp4", 8: "bilder/video/mech-evo8-wartung.mp4", 9: "bilder/video/mech-evo9-wartung.mp4", 10: "bilder/video/mech-evo10-wartung.mp4", 11: "bilder/video/mech-evo11-wartung.mp4", 12: "bilder/video/mech-evo12-wartung.mp4" }[evo];
-    if (fenster.hidden || !datei || window.EFFEKTE === "aus" || api.mechFarbe() || matchMedia("(prefers-reduced-motion: reduce)").matches) return v.pause(), v.classList.remove("an");
+    if (fenster.hidden || !datei || window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-motion: reduce)").matches) return v.pause(), v.classList.remove("an");
     if (v.dataset.datei !== datei) {
       v.muted = true;
       if (!v.dataset.datei) {
@@ -568,6 +570,8 @@ export function mechSeite(fenster, api) {
       txt(b.lastChild, s >= 12 ? "Fertig" : zu ? "ab Zeitalter " + (s + 1) : zahl(zd.preis(i)));
       b.style.opacity = !zu && api.guthaben() >= zd.preis(i) ? 1 : 0.55;
     });
+    // Punkt am Reiter: hier geht gerade ein Ausbau (dieselben Regeln wie die rote Zahl unten)
+    reiter.forEach((t, i) => t.classList.toggle("neu", (i === 0 && teile.some((b) => b.classList.contains("up"))) || (i === 2 && drohnen.some((b) => b.classList.contains("up")))));
     if (tab !== 4) return;
     const zeilen = [...api.kernwerte(), ["Munition", bt.munition().name + " Lv " + bt.muniLevel(offen - 1) + ": " + bt.munition().text]];
     const html = zeilen.map((z) => `<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join("");
@@ -650,7 +654,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=174"><link rel="stylesheet" href="css/holo-b.css?v=174"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=175"><link rel="stylesheet" href="css/holo-b.css?v=175"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +
@@ -690,7 +694,7 @@ export function kampfAnzeige(szene, api) {
     q("#wellenbalken").style.width = (z.boss ? (100 * z.bossRest) / 30 : Math.min(100, ko ? ((ko.welle - 1) % 10) * 10 + 10 : z.stufe)) + "%";
     const g = z.gegner.find((x) => (x.boss || x.zwischen) && x.leben > 0);
     q("#boss-knopf").hidden = !g;
-    q("#herausfordern").hidden = !z.bossWartet;
+    q("#herausfordern").hidden = !z.bossWartet || !!document.getElementById("dungeon-leiste"); // sonst liegt der Knopf über dem Wächter
     q("#weiter").hidden = !z.haelt || z.bossWartet;
     if (g) {
       const p = Math.ceil((100 * g.leben) / g.maxLeben);

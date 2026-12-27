@@ -69,3 +69,52 @@ html body :is(.kachel, .bunker-modul) { animation: none !important; }
 .uhtml :is(#leben, #muni-anzeige) { background: #0e1824cc !important; }
 .uhtml #lebenevo { background: #dbe6ee !important; }
 html body :is(#energie-chip, #ton-knopf, #wellen-punkte) { filter: none !important; }
+
+/* V175 (Harry 27.12.) */
+/* Markierung: hier geht gerade ein Ausbau */
+.uhtml :is(.tr, .tab) { position: relative; }
+.uhtml :is(.tr, .tab).neu::before { content: ""; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 1px solid #fff; z-index: 2; }
+.uhtml .tr.neu { color: #ffd24a; }
+/* Kopfleiste: Farbe statt Weiß */
+html body #kopf #chip-level, .uhtml #zielwort, .uhtml #zielrechts { color: #7fe3f2 !important; }
+html body #kopf :is(#zaehler-zahl, #chip-staerke), .uhtml #zielzahl, .uhtml #tempo { color: #ffcf5a !important; }
+html body #kopf #zeitalter-name { color: #9fe9f5 !important; }
+.uhtml #stufe-text { color: #ffb347 !important; }
+html body .rund.an .rund-name { color: #ffcf5a !important; }
+/* Lebensbalken: grün gefüllt mit Glanz, Evo als goldenes Schild */
+.uhtml #leben { border-color: #2f7d62 !important; padding: 5px 8px 7px; }
+.uhtml #lebenevo { background: linear-gradient(#ffe29a, #d99a2b) !important; color: #2a1a02 !important; box-shadow: none !important; }
+.uhtml #lebenzahl { color: #d9ffe9; }
+.uhtml #leben .bal { height: 13px; border-radius: 7px; background: #06120e; box-shadow: inset 0 0 0 1px #1d4a3b; overflow: hidden; }
+.uhtml #leben .bal i { background: linear-gradient(#ffffff73, #fff0 48%), linear-gradient(90deg, #12a36b, #6bf0a6) !important; }
+.uhtml #leben .bal::after { opacity: .3; }
+.uhtml #leben.not .bal i { background: linear-gradient(#ffffff73, #fff0 48%), linear-gradient(90deg, #b91c1c, #ff7a5e) !important; }
+.uhtml #evoseg s.voll { background: linear-gradient(#ffe29a, #d99a2b); box-shadow: none; }
+/* Raketen: Combo-Nummer */
+.kachel-combo { position: absolute; left: 2px; top: 18px; z-index: 3; padding: 0 4px; border-radius: 6px; font: 700 9px/13px Rajdhani, sans-serif; background: #03101af0; color: var(--co, #7fe3f2); border: 1px solid var(--co, #7fe3f2); }
+.kachel-combo.beste { --co: #ffcf5a; }
+/* Dungeon-Liste */
+html body #dungeon-liste .kachel { animation: dg-rein .35s both ease-out; }
+html body #dungeon-liste .kachel:nth-child(n+2) { animation-delay: .06s; }
+html body #dungeon-liste .kachel:nth-child(n+4) { animation-delay: .14s; }
+html body #dungeon-liste .kachel-bild { animation: dg-tor 2.6s ease-in-out infinite; }
+@keyframes dg-rein { from { opacity: 0; translate: -14px 0; } }
+@keyframes dg-tor { 50% { filter: drop-shadow(0 0 7px #ff9a3c); } }
+/* Willkommen zurück */
+html body #zurueck { top: 50%; translate: 0 -50%; padding: 18px 16px 16px; border-color: #ffcf5a !important; animation: zr-rein .3s ease-out; box-shadow: 0 0 0 100vmax #02060ab3, 0 10px 40px #000 !important; }
+html body #zurueck[hidden] { display: none; }
+html body .zurueck-kopf { flex-direction: column; text-align: center; gap: 4px; }
+html body .zurueck-kopf b { font-size: 22px; color: #ffcf5a !important; }
+html body .zurueck-uhr { width: 46px; height: 46px; }
+html body #zurueck-zeit { margin: 0; white-space: normal; }
+html body #zurueck-beute { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 14px 0; }
+html body .zurueck-teil { flex-direction: column; gap: 2px; padding: 10px 6px; border: 1px solid #2b3d50; border-radius: 9px; background: #0e1824; text-align: center; }
+html body .zurueck-teil > b { font: 700 19px Rajdhani, Inter, sans-serif; color: #fff; }
+html body .zurueck-teil :is(.wert-bild, .bild-teil) { flex: none; width: 40px; height: 40px; }
+@keyframes zr-rein { from { opacity: 0; scale: .94; } }
+/* Profil */
+#profil-bild { width: 96px; height: 84px; margin: 0 auto 8px; background: center / contain no-repeat; }
+.profil-feld { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; }
+.profil-feld .feld { flex: 0 1 200px; color: #eaf6ff; min-width: 0; min-height: 44px; margin: 0; }
+#profil-werte { margin: 8px 0; }
+@media (prefers-reduced-motion: reduce) { html body :is(#zurueck, #dungeon-liste .kachel, #dungeon-liste .kachel-bild) { animation: none; } }

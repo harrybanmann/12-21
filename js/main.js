@@ -1,37 +1,37 @@
-import { zahl, btc, dauer } from "./format.js?v=174";
-import * as speicher from "./speicher.js?v=174";
-import { kampfSystem } from "./kampf.js?v=174";
-import { tierSystem } from "./tiere.js?v=174";
-import { dungeonSystem } from "./dungeons.js?v=174";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=174";
-import { loginTag } from "./login.js?v=174";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=174";
-import { techSystem } from "./tech.js?v=174";
-import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=174";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=174";
-import { drohnenSystem } from "./drohne.js?v=174";
-import { zielSystem } from "./zieldrohne.js?v=174";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=174";
-import { tonSystem, tonWerte } from "./ton.js?v=174";
-import { erfolgeSystem } from "./erfolge.js?v=174";
-import { rgb } from "./farben.js?v=174";
-import { mechLevel } from "./statistik.js?v=174";
-import { ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=174";
-import { bauplanSystem } from "./bauplaene.js?v=174";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=174";
-import { teileSystem } from "./teile.js?v=174";
-import * as grafik from "./grafik.js?v=174";
-import { haushaltSystem } from "./haushalt.js?v=174";
-import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=174";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=174";
-import { farmSystem } from "./farm.js?v=174";
-import * as Rig from "./rigs.js?v=174";
-import * as Handel from "./handel.js?v=174";
-import { reittierSystem } from "./reittiere.js?v=174";
-import { permaSystem } from "./perma.js?v=174";
-import { G } from "./gemini.js?v=174";
-import { drohneMalen } from "./drohne-bild.js?v=174";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=174";
+import { zahl, btc, dauer } from "./format.js?v=175";
+import * as speicher from "./speicher.js?v=175";
+import { kampfSystem } from "./kampf.js?v=175";
+import { tierSystem } from "./tiere.js?v=175";
+import { dungeonSystem } from "./dungeons.js?v=175";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=175";
+import { loginTag } from "./login.js?v=175";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=175";
+import { techSystem } from "./tech.js?v=175";
+import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=175";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=175";
+import { drohnenSystem } from "./drohne.js?v=175";
+import { zielSystem } from "./zieldrohne.js?v=175";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=175";
+import { tonSystem, tonWerte } from "./ton.js?v=175";
+import { erfolgeSystem } from "./erfolge.js?v=175";
+import { rgb } from "./farben.js?v=175";
+import { mechLevel } from "./statistik.js?v=175";
+import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=175";
+import { bauplanSystem } from "./bauplaene.js?v=175";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=175";
+import { teileSystem } from "./teile.js?v=175";
+import * as grafik from "./grafik.js?v=175";
+import { haushaltSystem } from "./haushalt.js?v=175";
+import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=175";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=175";
+import { farmSystem } from "./farm.js?v=175";
+import * as Rig from "./rigs.js?v=175";
+import * as Handel from "./handel.js?v=175";
+import { reittierSystem } from "./reittiere.js?v=175";
+import { permaSystem } from "./perma.js?v=175";
+import { G } from "./gemini.js?v=175";
+import { drohneMalen } from "./drohne-bild.js?v=175";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=175";
 
 const $ = (id) => document.getElementById(id);
 
@@ -801,6 +801,7 @@ function bildKachel(o) {
   if (o.lv) k.append(el("span", "kachel-lv", o.lv));
   if (o.anzahl > 1) k.append(el("span", "kachel-anzahl", "×" + o.anzahl));
   if (o.punkt) k.append(el("span", "kachel-punkt"));
+  if (o.combo) (k.dataset.combo = o.combo.nr), k.append(el("span", "kachel-combo" + (o.combo.beste ? " beste" : ""), (o.combo.beste ? "★ " : "") + "Combo " + o.combo.nr));
   if (o.stufe) k.dataset.stufe = o.stufe; // Nachtliste 12: Rahmen und „n/12“ (css/style.css)
   if (o.klick) k.addEventListener("click", o.klick);
   else k.disabled = true;
@@ -1083,19 +1084,29 @@ function allesZeichnen() {
   faehigkeitLeisteZeichnen();
 }
 
-// Infos hinter den drei Feldern der Kopfzeile.
+// Spieler-Profil (Harry 27.12.) hinter dem Mech oben links. Name und Geschlecht bleiben auf dem Gerät; die Rangliste fragt selbst nach Zustimmung.
+let ranglisteImProfil = null;
 function heldInfo() {
-  infoZeigen(() => {
-    const s = seite();
-    return {
-      titel: "Mech · Evo " + bauteile.evo(),
-      bild: $("chip-held-bild").style.backgroundImage,
-      zeilen: [
-        marken([["Level " + s.level + " · " + Math.floor((100 * s.xp) / xpBedarf(s.level)) + " %"], ["Stärke " + zahl(staerke())]]),
-        marken(kernwerte().map(([name, wert]) => [name + " " + wert])),
-      ],
-    };
-  });
+  const s = seite(), fig = stand.gemeinsam.figur;
+  $("beute-streifen").hidden = true;
+  $("profil-bild").style.backgroundImage = $("chip-held-bild").style.backgroundImage;
+  $("profil-name").value = fig.name;
+  $("profil-geschlecht").value = fig.geschlecht;
+  $("profil-meldung").textContent = "";
+  $("profil-werte").replaceChildren(
+    marken([["Evo " + bauteile.evo()], ["Level " + s.level + " · " + Math.floor((100 * s.xp) / xpBedarf(s.level)) + " %"], ["Stärke " + zahl(staerke())]]),
+    marken(kernwerte().map(([name, wert]) => [name + " " + wert])),
+  );
+  fensterZeigen("profil-fenster");
+  ranglisteImProfil?.();
+}
+function profilSpeichern() {
+  const fig = stand.gemeinsam.figur, name = nameSauber($("profil-name").value), fehler = name ? nameFehler(name) : "";
+  if (fehler) return ($("profil-meldung").textContent = fehler);
+  fig.name = name;
+  fig.geschlecht = $("profil-geschlecht").value;
+  $("profil-meldung").textContent = "Gespeichert.";
+  sichern();
 }
 
 
@@ -1372,6 +1383,7 @@ function dungeonLauf(art, zId) {
   });
   if (!start) return kurzMeldung("Erst den Boss-Kampf beenden.");
   document.querySelectorAll(".fenster:not([hidden])").forEach((f) => (f.hidden = true));
+  seiteSchliessen(); // sonst gilt der Dungeon-Reiter weiter als offenes Menü und die Bühne steht still (Harry 26.12.: „keine Gegner im Dungeon“)
   const leiste = el("button", "knopf klein still", "");
   leiste.id = "dungeon-leiste";
   leiste.type = "button";
@@ -1382,7 +1394,7 @@ function dungeonLauf(art, zId) {
 }
 function dungeonLeisteZeichnen() {
   const leiste = document.getElementById("dungeon-leiste"), d = kampf.imDungeon();
-  if (leiste && d) leiste.textContent = daten.dungeons.sets[d.nummer - 1].name + " · " + (d.waechter ? "Wächter" : "Kammer " + d.kammer) + " · Verlassen ✕";
+  if (leiste && d) leiste.textContent = daten.dungeons.sets[d.nummer - 1].name + " · " + (d.waechter ? "Wächter" : "Kammer " + d.kammer + " von 3") + " · Verlassen ✕";
 }
 function dungeonErgebnis(r, nochmal) {
   if (r) {
@@ -1405,6 +1417,12 @@ function dungeonErgebnis(r, nochmal) {
 
 const offeneDungeons = () => daten.dungeons.sets.filter((x) => zeitalterVon(x.zeitalter).nummer <= hoechstes() && daten.zeitalter.some((z) => z.id === x.zeitalter));
 
+// Sichere Belohnung des nächsten Siegs; „Glück“ kann noch einen Bauplan dazugeben.
+const dungeonLohn = (zId) => {
+  if (bauplaene.dungeonVoll(tagNummer(Date.now()))) return "morgen wieder";
+  const n = dungeons.lohn(dungeons.stufe(zId));
+  return n + (n === 1 ? " Bauplan" : " Baupläne");
+};
 // Ein Dungeon je Zeitalter (bis zum aktuellen).
 function dungeonsZeichnen() {
   $("schluessel-text").textContent = "🗝 " + dungeons.schluessel();
@@ -1417,7 +1435,7 @@ function dungeonsZeichnen() {
         titel: s.name,
         farbe: s.farbe,
         bild: G("dungeon-eingaenge/ausruestung"), // Gemini-Eingang (3.12.2026)
-        lv: "Stufe " + dungeons.stufe(s.zeitalter) + " · Zeitalter " + z.nummer,
+        lv: "Stufe " + dungeons.stufe(s.zeitalter) + " · Zeitalter " + z.nummer + " · Sieg: " + dungeonLohn(s.zeitalter),
         klick: () => dungeonInfo(s),
       })
     );
@@ -1463,8 +1481,11 @@ function faehigkeitGeaendert() {
 
 function faehigkeitenZeichnen() {
   const alle = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i)), ab = [0, ...faehigkeiten.plaetzeAngriff()];
+  const combos = faehigkeiten.combos(), beste = combos.find((c) => c.beste);
+  $("combo-zeile").textContent = beste ? "★ Beste Combo: " + beste.paar.map((i) => alle[i].name).join(" + ") + " = " + beste.name + ". Dazu passen die Verbesserungen mit derselben Nummer." : "";
   const kachel = (w, marke, gewaehlt) =>
     bildKachel({
+      combo: marke && w.gefunden ? combos.find((c) => c.paar.includes(w.nr % 12)) : null,
       rund: !w.passiv && !marke, // in der Liste eckig, sonst schneidet der Kreis den Namen ab
       gewaehlt,
       titel: w.name,
@@ -1808,7 +1829,6 @@ function goldLohn(beute) {
     text = "+" + zahl(menge);
   }
   ton.spielen("jackpot");
-  kurzMeldung("Seltener Gegner erledigt: " + text);
   anzeigeAktualisieren();
 }
 
@@ -3459,6 +3479,7 @@ function knoepfeVerbinden() {
   $("evo-weiter").addEventListener("click", () => evoSchauen(((schauEvo || bauteile.evo()) % 12) + 1));
   $("evo-aus").addEventListener("click", () => evoSchauen(bauteile.evo()));
   $("chip-held").addEventListener("click", heldInfo);
+  $("profil-speichern").addEventListener("click", profilSpeichern);
   // Zahnrad oben rechts: Menü (Harry 1.12.2026, UI-Redesign)
   $("menue-knopf").addEventListener("click", () => (offeneGruppe === "menue" ? seiteSchliessen() : seiteOeffnen("menue")));
   $("chip-geld").addEventListener("click", geldInfo);
@@ -3603,6 +3624,8 @@ function ranglisteStarten() {
   const dienst = ranglisteDienst({ spieler });
   if (!dienst.aktiv) return;
   const zeigen = ranglisteSeite({ box: $("rangliste-inhalt"), dienst, el, zahl, spieler, evo: () => bauteile.evo() });
+  ranglisteImProfil = ranglisteSeite({ box: $("profil-rangliste"), dienst, el, zahl, spieler, evo: () => bauteile.evo(), name: () => stand.gemeinsam.figur.name });
+  $("profil-rangliste-titel").hidden = false;
   $("rangliste-knopf").hidden = false;
   $("rangliste-knopf").addEventListener("click", () => (fensterZeigen("rangliste-fenster"), zeigen()));
   const senden = () => document.hidden || dienst.senden().catch(() => {});
@@ -3949,6 +3972,8 @@ function allesFrei() {
   g.teile = { ...g.teile, stufe: Object.fromEntries([...daten.zeitmaschine, ...daten.mining].map((t) => [t.id, 143])) };
   gut.level = Math.max(gut.level, 300);
   for (const u of daten.upgrades) gut.upgrades[u.id] = Math.min(u.grenze || Infinity, u.zeitalter ? u.maxStufe : u.maxStufe * 12);
+  const fd = daten.farm.farm;
+  gut.farm = { ...gut.farm, strom: fd.energie.length - 1, teile: Object.fromEntries(fd.teile.map((t) => [t.id, fd.teilKosten.maxStufe])), rechner: { [fd.rechner.at(-1).id]: fd.startPlaetze + fd.teilKosten.maxStufe } };
   gut.faehigkeiten.raketen = { ...(gut.faehigkeiten.raketen || { an: [0] }), stufe: voll(24, 143), plaetze: 12, frei: 12, werkstatt: 12 };
   const neu = speicher.ausText(speicher.alsText(stand)); // die Pruefungen beim Laden kappen auf die echten Hoechstwerte
   if (neu.fehler) return kurzMeldung("Freischalten ging nicht: " + neu.fehler);

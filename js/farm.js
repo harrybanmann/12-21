@@ -64,6 +64,7 @@ export function farmSystem(api) {
   // Die Farm schürft nur aus dem noch nicht verteilten Vorrat (21 Mio.): je weniger übrig, desto weniger.
   // Kein Faktor je Zeitalter (Opus-Prüfung 24.12.: ×10 je Zeitalter gab in Zeitalter 12 fast alle 21 Mio. ₿ sofort).
   const allesVerteilt = () => api.btcVerteilt() >= api.maxBtc();
+  const VOLL = "Du hast alle 21 Mio. ₿. Mehr bringt gerade nichts."; // Kauf wäre verlorenes Geld
   const btcProStunde = () =>
     (api.ertrag ? api.ertrag() : 1) * leistung().hash * d().farm.btcJeHashProStunde * Math.max(0, 1 - api.btcVerteilt() / api.maxBtc());
   const teilKosten = (id) => Math.ceil(d().farm.teilKosten.grund * Math.pow(d().farm.teilKosten.faktor, teilStufe(id)));
@@ -138,6 +139,7 @@ export function farmSystem(api) {
     energieListe: () => d().farm.energie,
     energieKaufen(i) {
       if (i <= energieStufe()) return "Schon gekauft.";
+      if (allesVerteilt()) return VOLL;
       if (!api.bezahlen(d().farm.energie[i].kauf)) return "Zu wenig Geld.";
       fa().strom = i;
       return null;
@@ -159,6 +161,7 @@ export function farmSystem(api) {
     hatFarm: () => anzahlRechner() > 0,
     rechnerKaufen(r) {
       if (api.zeitalterNummer() < r.ab) return "Noch gesperrt.";
+      if (allesVerteilt()) return VOLL;
       if (anzahlRechner() >= plaetze()) return "Kein Platz mehr. Baue Regale aus.";
       if (!api.bezahlen(rechnerPreis(r))) return "Zu wenig Geld.";
       fa().rechner[r.id] = (fa().rechner[r.id] || 0) + 1;

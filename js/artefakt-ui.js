@@ -356,11 +356,11 @@ export function miningSeite(fenster, api) {
     const geld = api.guthaben();
     if (wahl < 6) {
       const r = farm.rechnerListe()[wahl], p = farm.rechnerPreis(r);
-      return [r.name, "Leistung " + zahl(r.hash) + ", braucht " + r.watt + " W", "Kaufen", r.offen ? zahl(p) : "ab Zeitalter " + r.ab, !r.offen || geld < p];
+      return [r.name, "Leistung " + zahl(r.hash) + ", braucht " + r.watt + " W", "Kaufen", r.offen ? zahl(p) : "ab Zeitalter " + r.ab, !r.offen || geld < p || farm.allesVerteilt()];
     }
     if (wahl < 10) {
       const i = wahl - 6, s = farm.energieListe()[i], da = i <= farm.energieStufe();
-      return [s.name, "Strom kostet " + String(s.preisJeWattStunde).replace(".", ",") + " je Wattstunde", da ? "Gekauft" : "Kaufen", da ? "Fertig" : zahl(s.kauf), da || geld < s.kauf];
+      return [s.name, "Strom kostet " + String(s.preisJeWattStunde).replace(".", ",") + " je Wattstunde", da ? "Gekauft" : "Kaufen", da ? "Fertig" : zahl(s.kauf), da || geld < s.kauf || farm.allesVerteilt()];
     }
     const i = wahl - 10, t = teilZustand(api, TEIL_ID[i]), aus = AUSBAU[i], name = teile.alle().find((x) => x.id === TEIL_ID[i]).name;
     const bonus = t.g < 0 ? "Bauplan fehlt" : "Qualität " + (t.g + 1) + ", Level " + t.l + "/12, +" + t.prozent + " % Leistung";

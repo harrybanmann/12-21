@@ -26,6 +26,10 @@ const vorher = geld;
 f.schritt(3601000);
 assert.equal(f.allesVerteilt(), true);
 assert.equal(geld, vorher);
+const erster = f.rechnerListe()[0];
+assert.match(f.rechnerKaufen(erster), /21 Mio/); // Kauf brächte nichts und kostet darum nichts
+assert.match(f.energieKaufen(1), /21 Mio/);
+assert.equal(geld, vorher);
 btc = 0;
 f.schritt(7201000);
 assert.ok(geld < vorher);

@@ -28,16 +28,23 @@ export const heilStufe = (zeitreisen, befreit) => {
 // Tageszeit nach Kampfstufe: Morgen bis 24, Tag bis 49, Abend bis 74, dann Nacht; Boss hat eigenen Himmel.
 export const tagesZeit = (stufe, boss) => (boss ? 4 : stufe < 25 ? 0 : stufe < 50 ? 1 : stufe < 75 ? 2 : 3);
 
+// Kulisse (und Gegner) vorher laden, sonst sieht man bei langsamem Netz nur Himmel
+export function kulisseLaden(za, heil, gegner) {
+  const n = String(za).padStart(2, "0");
+  const q = [`img/z${n}-s${heil}-loop.jpg`, `tz/m${n}-${heil}-loop.webp`];
+  if (gegner) q.push(`img/gegner3-z${n}.webp`, ...["a", "b", "e", "f", "g"].map((x) => `img/gegner3-z${za}${x}.webp`));
+  for (const x of q) new Image().src = "buehne/" + x;
+}
+
 // z = kampf.zustand(); o: za, evo, zeitreisen, befreit, tempo (Schläge je Sekunde), schaden (am Helden), verdeckt, spielTempo (1–3), ohneZahlen, raketen (Kennungen), mitRaketen
 export function buehneZeigen(z, o) {
   const b = B();
   if (!b) return;
   const w = rahmen.contentWindow;
-  // Kulisse des nächsten Zeitalters vorher laden, sonst sieht man bei langsamem Netz nur Himmel
+  // Vor dem Aufstieg schon die Welt des nächsten Zeitalters
   if (z.stufe >= 90 && !z.kosmos && voraus !== o.za) {
     voraus = o.za;
-    const za = String((o.za % 12) + 1).padStart(2, "0"), s = heilStufe(o.zeitreisen + (o.za === 12 ? 1 : 0), false);
-    for (const q of [`img/z${za}-s${s}-loop.jpg`, `tz/m${za}-${s}-loop.webp`]) new Image().src = "buehne/" + q;
+    kulisseLaden((o.za % 12) + 1, heilStufe(o.zeitreisen + (o.za === 12 ? 1 : 0), false));
   }
   w.NURMENUE = o.verdeckt;
   w.TEMPO = o.spielTempo;
@@ -61,7 +68,7 @@ export function buehneZeigen(z, o) {
     for (const n of new Set(z.effekte.filter((e) => e.art === "zauber" || e.art === "heldZauber").map((e) => o.raketen.indexOf(e.id || e.was)))) if (n >= 0) b.salve(n);
   }
   b.stand({
-    za: o.za,
+    za: o.dungeon ? o.dungeon.nummer : o.za, // jeder Dungeon in seiner eigenen Welt (FRAGE-208)
     evo: o.evo,
     heil: heilStufe(o.zeitreisen, o.befreit),
     zeit: tagesZeit(z.stufe, z.boss),

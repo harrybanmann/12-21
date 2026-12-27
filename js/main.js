@@ -31,7 +31,7 @@ import { reittierSystem } from "./reittiere.js?v=177";
 import { permaSystem } from "./perma.js?v=177";
 import { G } from "./gemini.js?v=177";
 import { drohneMalen } from "./drohne-bild.js?v=177";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=177";
+import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden } from "./buehne.js?v=177";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1490,6 +1490,7 @@ function dungeonsZeichnen() {
 
 
 function dungeonInfo(s) {
+  kulisseLaden(zeitalterVon(s.zeitalter).nummer, heilStufe(zeitreisen(), !!seite().endbossBesiegt), true);
   infoZeigen(() => {
     const st = dungeons.stufe(s.zeitalter);
     const k = dungeons.schluessel();

@@ -151,11 +151,11 @@
     },
     "waehrung": {
       "id": "entdeckungen-geld",
-      "name": "Spanischer Dollar",
+      "name": "US-Dollar",
       "btcProStueck": 0.1
     },
     "umtauschVonVorher": 0.2,
-    "verdienKnopf": "Spanische Dollar verdienen",
+    "verdienKnopf": "US-Dollar verdienen",
     "klickGrundwert": 1
   },
   {
@@ -191,11 +191,11 @@
     },
     "waehrung": {
       "id": "industrie-geld",
-      "name": "Goldmünzen",
+      "name": "Kontroll-Credits",
       "btcProStueck": 10.0
     },
     "umtauschVonVorher": 0.2,
-    "verdienKnopf": "Goldmünzen verdienen",
+    "verdienKnopf": "Kontroll-Credits verdienen",
     "klickGrundwert": 1
   },
   {
@@ -211,11 +211,11 @@
     },
     "waehrung": {
       "id": "fiat-geld",
-      "name": "US-Dollar",
+      "name": "Riss-Fragmente",
       "btcProStueck": 100.0
     },
     "umtauschVonVorher": 0.2,
-    "verdienKnopf": "US-Dollar verdienen",
+    "verdienKnopf": "Riss-Fragmente verdienen",
     "klickGrundwert": 1
   },
   {

@@ -1,6 +1,6 @@
 // V177 (27.12.2026): Funde aus Tester-Lauf 2
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import * as speicher from "../js/speicher.js";
 const lies = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8");
 
@@ -28,3 +28,22 @@ for (let i = 0; i < 3000 && !meldungen.some((m) => m[0] === "niederlage"); i++) 
 assert.deepEqual(meldungen.find((m) => m[0] === "niederlage"), ["niederlage", { zurueck: 50 }]);
 assert.equal(seite.kampf.stufe, 50);
 console.log("ok");
+
+// FRAGE-208: Der Dungeon spielt in der Welt seines Zeitalters, danach wieder in der aktuellen.
+{
+  const { buehneStarten, buehneZeigen, kulisseLaden } = await import("../js/buehne.js");
+  const geladen = [], staende = [];
+  globalThis.Image = class { set src(x) { geladen.push(x); } };
+  const fenster = { BUEHNE: { stand: (o) => staende.push(o.za) } };
+  globalThis.window = {};
+  globalThis.document = { hidden: true, createElement: () => ({ setAttribute() {}, addEventListener() {}, contentWindow: fenster }) };
+  buehneStarten({ prepend() {} }, () => {});
+  const z = { stufe: 5, effekte: [], gegner: [], spielerLeben: 1, maxLeben: 1 }, o = { za: 1, zeitreisen: 0, raketen: [] };
+  buehneZeigen(z, { ...o, dungeon: { nummer: 3, kammer: 1 } });
+  buehneZeigen(z, { ...o, dungeon: null });
+  assert.deepEqual(staende, [3, 1]);
+  // Jedes vorab geladene Bild muss es wirklich geben, sonst lädt es umsonst
+  for (let za = 1; za <= 12; za++) for (let heil = 1; heil <= 5; heil++) kulisseLaden(za, heil, true);
+  assert.equal(geladen.length, 12 * 5 * 8);
+  for (const q of new Set(geladen)) assert.ok(existsSync(new URL("../" + q, import.meta.url)), q + " fehlt");
+}

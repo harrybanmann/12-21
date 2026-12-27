@@ -18,6 +18,7 @@ import { erfolgeSystem } from "./erfolge.js?v=179";
 import { rgb } from "./farben.js?v=179";
 import { mechLevel } from "./statistik.js?v=179";
 import { onlineDienst, onlineSeite } from "./onlinestand.js?v=179";
+import { allesLoeschen } from "./loeschen.js?v=179";
 import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=179";
 import { bauplanSystem } from "./bauplaene.js?v=179";
 import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=179";
@@ -2868,7 +2869,12 @@ function umbauHinweis() {
   }));
 }
 
-const neuFragen = () => rueckfrage("Alles löschen?", "Dein Fortschritt wird gelöscht und das Spiel beginnt neu. Vorher entsteht eine Sicherung. Du bekommst sie mit „Sicherung holen“ zurück.", "Ja, alles löschen", neuAnfangen);
+const fern = []; // was auf Servern liegt: { name, da(), loeschen() }, gefüllt von onlineStarten und ranglisteStarten
+const neuFragen = () =>
+  allesLoeschen({
+    fern, rangliste: !!ranglisteImProfil, el, zeigen: infoZeigen, offen: (b) => infoBauen === b && !$("info").hidden, schliessen: infoZu, neu: neuAnfangen, melden: kurzMeldung, mail: FEEDBACK_MAIL,
+    mailen: () => (location.href = "mailto:" + FEEDBACK_MAIL + "?subject=" + encodeURIComponent("12:21 Ranglisten-Eintrag löschen") + "&body=" + encodeURIComponent("Bitte löscht meinen Eintrag in der Rangliste.\n\nMein Spielname: " + (stand.gemeinsam.figur.name || "") + "\nMeine Kampfkraft ungefähr: ")),
+  });
 // 300 Startgeld bei neuem Spiel (Balancing 24.12.2026): sonst ist minutenlang nichts kaufbar.
 function mitStartgeld(neu) {
   const z = daten.zeitalter.find((x) => x.id === neu.seiten.gut.zeitalter);
@@ -3758,6 +3764,7 @@ function onlineStarten() {
   const dienst = onlineDienst({ stand: () => stand, zu, uebernehmen: (neu) => importUebernehmen({ stand: neu }) === true });
   if (!dienst.aktiv) return;
   onlineErsetzt = dienst.ersetzt;
+  fern.push({ name: "Online-Stand", da: () => !!dienst.daten().code, loeschen: dienst.loeschen });
   const box = el("div");
   $("import-klappe").after(box);
   const { zeigen, vonSelbst } = onlineSeite({ box, dienst, el, stand: () => stand, zu, nummer: (id) => (daten.zeitalter.find((z) => z.id === id) || {}).nummer, melden: kurzMeldung, zahl });
@@ -3779,6 +3786,7 @@ function ranglisteStarten() {
   const zeigen = ranglisteSeite({ ...teile, box: $("rangliste-inhalt"), profil: () => (fensterSchliessen("rangliste-fenster"), heldInfo()) });
   ranglisteImProfil = ranglisteSeite({ ...teile, box: $("profil-rangliste") });
   ranglisteDabei = () => dienst.daten().ja;
+  fern.push({ name: "Ranglisten-Eintrag", da: () => !!dienst.daten().ja, loeschen: dienst.loeschen });
   ranglisteAendern = () => dienst.beitreten(fig().name, fig().avatar || bauteile.evo()).catch(() => {}); // ohne Netz sendet der nächste Takt
   $("profil-rangliste-titel").hidden = false;
   $("rangliste-knopf").hidden = false;

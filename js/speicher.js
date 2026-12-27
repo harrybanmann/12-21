@@ -1,18 +1,18 @@
-import { rigsPruefen } from "./rigs.js?v=176";
-import { handelPruefen } from "./handel.js?v=176";
-import { neueForschung, forschungPruefen } from "./forschung.js?v=176";
-import { reiseExp, permaBaum } from "./perma.js?v=176";
-import { loginPruefen } from "./login.js?v=176";
-import { erfolgePruefen } from "./erfolge.js?v=176";
-import { farbePruefen } from "./farben.js?v=176";
-import { raketenPruefen } from "./faehigkeiten.js?v=176";
-import { statistikPruefen } from "./statistik.js?v=176";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=176";
-import { taeglichPruefen } from "./taeglich.js?v=176";
-import { drohnePruefen } from "./drohne.js?v=176";
-import { zielPruefen } from "./zieldrohne.js?v=176";
-import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=176";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=176";
+import { rigsPruefen } from "./rigs.js?v=177";
+import { handelPruefen } from "./handel.js?v=177";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=177";
+import { reiseExp, permaBaum } from "./perma.js?v=177";
+import { loginPruefen } from "./login.js?v=177";
+import { erfolgePruefen } from "./erfolge.js?v=177";
+import { farbePruefen } from "./farben.js?v=177";
+import { raketenPruefen } from "./faehigkeiten.js?v=177";
+import { statistikPruefen } from "./statistik.js?v=177";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=177";
+import { taeglichPruefen } from "./taeglich.js?v=177";
+import { drohnePruefen } from "./drohne.js?v=177";
+import { zielPruefen } from "./zieldrohne.js?v=177";
+import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=177";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=177";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -452,7 +452,7 @@ export function ausText(text) {
   try {
     stand = JSON.parse(text);
   } catch {
-    return { fehler: "Der Text ist kein gültiges JSON." };
+    return { fehler: "Das ist kein gültiger Spielstand. Bitte den ganzen Text einfügen." };
   }
   try {
     const fehler = pruefen(stand);

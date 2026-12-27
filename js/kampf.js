@@ -2,7 +2,7 @@
 // Je Level kommen 3 bis 6 Gegner; Level 5, 15, 25 … bringen 1, 2, 3 … Elite-Gegner, jedes 10. Level bringt fünf (Q42).
 // Tod: zurück zum letzten 10er-Level (Q44). Boss: 30 Sekunden Zeit und Wut-Leiste, sonst zurück auf Level 99 (Q43, Q55).
 
-import { zielFolge } from "./zieldrohne.js?v=176";
+import { zielFolge } from "./zieldrohne.js?v=177";
 
 export function kampfSystem(api) {
   let gegner = []; // aktuelle Welle
@@ -341,6 +341,7 @@ export function kampfSystem(api) {
       const s = k().stufe, fest = s % 10 === 0 && lebende().length === gegner.length;
       k().weit = Math.max(k().weit || 1, s);
       k().stufe = Math.max(1, Math.floor(s / 10) * 10 - (fest ? 10 : 0));
+      api.ereignis("niederlage", { zurueck: k().stufe });
     }
     welleStellen("voll");
     heldTod();
@@ -700,6 +701,7 @@ export function kampfSystem(api) {
       return true;
     },
     neuStarten() {
+      kosmos = false; // auch der Endlos-Turm ist vorbei, sonst steht ein geladener Spielstand darin fest
       dg = null; // Zeitreise oder Zeitalter-Wechsel: der Dungeon ist vorbei, der Schlüssel bleibt
       globalThis.document?.getElementById("dungeon-leiste")?.remove();
       effekte = [];

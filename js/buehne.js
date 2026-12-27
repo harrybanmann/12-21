@@ -1,8 +1,8 @@
 // Kampf-Bühne (Artefakt „Hintergründe und Mech“, Harry 22.12.2026): buehne/index.html zeichnet Welt, Mech, Gegner und Bosse.
 // Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
-import { zahl } from "./format.js?v=176";
+import { zahl } from "./format.js?v=177";
 
-let rahmen = null, letzte = 0;
+let rahmen = null, letzte = 0, voraus = 0;
 const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
 const B = () => rahmen && rahmen.contentWindow && rahmen.contentWindow.BUEHNE;
 
@@ -12,7 +12,7 @@ export function buehneStarten(szene, fertig) {
   rahmen.title = "Kampf";
   rahmen.tabIndex = -1;
   rahmen.setAttribute("aria-hidden", "true");
-  rahmen.src = "buehne/index.html?v=176";
+  rahmen.src = "buehne/index.html?v=177";
   rahmen.addEventListener("load", () => {
     rahmen.contentWindow.ZAHL = zahl;
     fertig(rahmen.contentWindow);
@@ -33,6 +33,12 @@ export function buehneZeigen(z, o) {
   const b = B();
   if (!b) return;
   const w = rahmen.contentWindow;
+  // Kulisse des nächsten Zeitalters vorher laden, sonst sieht man bei langsamem Netz nur Himmel
+  if (z.stufe >= 90 && !z.kosmos && voraus !== o.za) {
+    voraus = o.za;
+    const za = String((o.za % 12) + 1).padStart(2, "0"), s = heilStufe(o.zeitreisen + (o.za === 12 ? 1 : 0), false);
+    for (const q of [`img/z${za}-s${s}-loop.jpg`, `tz/m${za}-${s}-loop.webp`]) new Image().src = "buehne/" + q;
+  }
   w.NURMENUE = o.verdeckt;
   w.TEMPO = o.spielTempo;
   w.OHNEZAHLEN = o.ohneZahlen;

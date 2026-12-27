@@ -28,7 +28,12 @@ if (faellig) {
   s.innerHTML = '<span>Tippen zum Starten</span>';
   document.body.append(s);
   let laeuft = false;
-  const ende = () => s.remove();
+  // weich ins Spiel, kein harter Schnitt
+  const ende = () => {
+    s.style.pointerEvents = "none";
+    s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" });
+    setTimeout(() => s.remove(), 400);
+  };
   // ohne Video (oder wenn es nicht spielt): Logo fliegt ins Bild
   const logo = () => {
     const i = new Image();

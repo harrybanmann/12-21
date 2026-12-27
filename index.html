@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=176">
-  <link rel="stylesheet" href="css/holo-b.css?v=176">
+  <link rel="stylesheet" href="css/style.css?v=177">
+  <link rel="stylesheet" href="css/holo-b.css?v=177">
 </head>
 <body>
   <div id="spiel">
@@ -360,15 +360,15 @@
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=176"></script>
-  <script type="module" src="js/anim.js?v=176"></script>
-  <script type="module" src="js/anim-fusion.js?v=176"></script>
+  <script type="module" src="js/main.js?v=177"></script>
+  <script type="module" src="js/anim.js?v=177"></script>
+  <script type="module" src="js/anim-fusion.js?v=177"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {
       if (document.querySelector("#leiste .rund")) return;
       var f = document.getElementById("lade-fehler");
-      f.innerHTML = 'Das Spiel ist nicht vollständig geladen.<br><button class="knopf" onclick="location.reload()">Neu laden</button>';
+      f.innerHTML = 'Das Laden dauert länger als sonst. Einen Moment noch, sonst neu laden.<button class="knopf" onclick="location.reload()">Neu laden</button>';
       f.hidden = false;
     }, 8000);
   </script>

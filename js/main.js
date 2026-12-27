@@ -1,37 +1,37 @@
-import { zahl, btc, dauer } from "./format.js?v=176";
-import * as speicher from "./speicher.js?v=176";
-import { kampfSystem } from "./kampf.js?v=176";
-import { tierSystem } from "./tiere.js?v=176";
-import { dungeonSystem } from "./dungeons.js?v=176";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=176";
-import { loginTag } from "./login.js?v=176";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=176";
-import { techSystem } from "./tech.js?v=176";
-import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=176";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=176";
-import { drohnenSystem } from "./drohne.js?v=176";
-import { zielSystem } from "./zieldrohne.js?v=176";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=176";
-import { tonSystem, tonWerte } from "./ton.js?v=176";
-import { erfolgeSystem } from "./erfolge.js?v=176";
-import { rgb } from "./farben.js?v=176";
-import { mechLevel } from "./statistik.js?v=176";
-import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=176";
-import { bauplanSystem } from "./bauplaene.js?v=176";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=176";
-import { teileSystem } from "./teile.js?v=176";
-import * as grafik from "./grafik.js?v=176";
-import { haushaltSystem } from "./haushalt.js?v=176";
-import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=176";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=176";
-import { farmSystem } from "./farm.js?v=176";
-import * as Rig from "./rigs.js?v=176";
-import * as Handel from "./handel.js?v=176";
-import { reittierSystem } from "./reittiere.js?v=176";
-import { permaSystem } from "./perma.js?v=176";
-import { G } from "./gemini.js?v=176";
-import { drohneMalen } from "./drohne-bild.js?v=176";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=176";
+import { zahl, btc, dauer } from "./format.js?v=177";
+import * as speicher from "./speicher.js?v=177";
+import { kampfSystem } from "./kampf.js?v=177";
+import { tierSystem } from "./tiere.js?v=177";
+import { dungeonSystem } from "./dungeons.js?v=177";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=177";
+import { loginTag } from "./login.js?v=177";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=177";
+import { techSystem } from "./tech.js?v=177";
+import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=177";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=177";
+import { drohnenSystem } from "./drohne.js?v=177";
+import { zielSystem } from "./zieldrohne.js?v=177";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=177";
+import { tonSystem, tonWerte } from "./ton.js?v=177";
+import { erfolgeSystem } from "./erfolge.js?v=177";
+import { rgb } from "./farben.js?v=177";
+import { mechLevel } from "./statistik.js?v=177";
+import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=177";
+import { bauplanSystem } from "./bauplaene.js?v=177";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=177";
+import { teileSystem } from "./teile.js?v=177";
+import * as grafik from "./grafik.js?v=177";
+import { haushaltSystem } from "./haushalt.js?v=177";
+import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=177";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=177";
+import { farmSystem } from "./farm.js?v=177";
+import * as Rig from "./rigs.js?v=177";
+import * as Handel from "./handel.js?v=177";
+import { reittierSystem } from "./reittiere.js?v=177";
+import { permaSystem } from "./perma.js?v=177";
+import { G } from "./gemini.js?v=177";
+import { drohneMalen } from "./drohne-bild.js?v=177";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=177";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1845,8 +1845,13 @@ function kampfEreignis(name, gegner) {
     kurzMeldung("Zu schwach für Stockwerk " + gegner.welle + "." + (gegner.zurueck < gegner.welle ? " Zurück zu Stockwerk " + gegner.zurueck + "." : "") + rat);
     return;
   }
+  if (name === "niederlage") {
+    if (!document.querySelector(".fenster:not([hidden])")) kurzMeldung("Mech zerstört, zurück auf Level " + gegner.zurueck + ".");
+    return;
+  }
   if (name === "bossNiederlage") {
-    if (neuAn("boss")) bossZeigen(gegner, ziele(bauteile.baubar(), frei("tech") ? forschung.moeglich() : 0), zumAusbau);
+    const liste = ziele(bauteile.baubar(), frei("tech") ? forschung.moeglich() : 0);
+    if (neuAn("boss")) bossZeigen(gegner, liste.length ? liste : [{ text: "Zum Mech", gruppe: "held", fenster: "mech-fenster" }], zumAusbau);
     kurzMeldung((gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.");
   } else if (name === "bossSieg") {
     statZaehlen("bosse", 1);
@@ -4035,6 +4040,7 @@ async function start() {
   allesZeichnen();
   tick();
   setInterval(tick, 150);
+  $("lade-fehler").hidden = true; // bei langsamem Netz lag die Meldung sonst für immer über dem fertigen Spiel
   if (altErsetzt) {
     sichern();
     umbauHinweis();
@@ -4089,3 +4095,5 @@ allesKnopf.className = $("test-schalter").className.replace("rot", "");
 allesKnopf.textContent = "Alles freischalten (nur zum Testen)";
 allesKnopf.addEventListener("click", allesFrei);
 $("test-schalter").after(allesKnopf);
+// Upgrade-Bilder kurz nach dem Start laden, sonst sind die Kacheln beim ersten Öffnen leer
+setTimeout(() => { for (let i = 0; i < 24; i++) new Image().src = "bilder/faehigkeiten/" + i + ".webp"; }, 4000);

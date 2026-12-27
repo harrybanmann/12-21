@@ -51,12 +51,12 @@ for (const [vorher, nachher] of [[5, 5], [4, 4], [undefined, 4]]) {
   schaden = 1e20;
   boss();
   assert.equal(seite.kampf.bossKraft, undefined);
-  // Die Schätzung stimmt ungefähr: mit 40 % Reserve ist der Boss besiegt, egal wie wenig Leben der Mech hat
+  // Die Schätzung stimmt ungefähr: mit reichlich Reserve ist der Boss besiegt, egal wie wenig Leben der Mech hat
   schaden = 30;
   leben = 20;
   boss();
   assert.ok(k.zustand(true).bossSchwach);
-  schaden = seite.kampf.bossKraft * 1.4;
+  schaden = seite.kampf.bossKraft * 1.65;
   assert.equal(k.zustand(true).bossSchwach, false);
   boss();
   assert.equal(seite.kampf.bossKraft, undefined, "stark genug und trotzdem verloren");

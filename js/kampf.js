@@ -320,7 +320,7 @@ export function kampfSystem(api) {
     const rest = Math.max(0, gegner[0].leben / gegner[0].maxLeben), mal = 1 / Math.max(0.05, 1 - rest);
     k().bossBest = Math.min(k().bossBest ?? 1, rest);
     // Geschätzt: so viel Schaden je Sekunde fehlt noch. Leben zählt nicht, weil ein Treffer höchstens einen festen Anteil davon nimmt (trefferHoechstens).
-    if (api.bossKraft) k().bossKraft = api.bossKraft() * mal;
+    if (api.bossKraft) k().bossKraft = api.bossKraft() * mal * 0.85; // 0,85: ab da ist ein Sieg mit Glück drin (Balancing 28.12., simuliert)
     k().stufe = w().maxStufe;
     k().bossWartet = true;
     k().halten = false;

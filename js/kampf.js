@@ -277,6 +277,7 @@ export function kampfSystem(api) {
       bossZurueck();
       delete k().bossSeit; // besiegt: Müdigkeit und Bestwert beginnen neu
       delete k().bossBest;
+      delete k().bossKraft;
       api.ereignis("bossSieg", boss);
       welleStellen("voll");
       return;
@@ -316,7 +317,10 @@ export function kampfSystem(api) {
 
   // Nach dem Boss-Kampf wird auf Level 99 gefarmt, bis man den Boss per Knopf herausfordert (Q43).
   function bossZurueck() {
-    k().bossBest = Math.min(k().bossBest ?? 1, Math.max(0, gegner[0].leben / gegner[0].maxLeben));
+    const rest = Math.max(0, gegner[0].leben / gegner[0].maxLeben), mal = 1 / Math.max(0.05, 1 - rest);
+    k().bossBest = Math.min(k().bossBest ?? 1, rest);
+    // Geschätzt: So stark muss der Mech sein. Zeit um: nur Schaden fehlt. Zerstört: Schaden und Leben fehlen je zur Hälfte.
+    if (api.staerke) k().bossKraft = api.staerke() * (kampfZeit >= api.bossRegeln().sekunden ? mal : Math.sqrt(mal));
     k().stufe = w().maxStufe;
     k().bossWartet = true;
     k().halten = false;
@@ -766,6 +770,7 @@ export function kampfSystem(api) {
         bossRest: bossKampf ? Math.max(0, api.bossRegeln().sekunden - kampfZeit) : 0,
         bossWut,
         elite: !bossKampf && elite(k().stufe) > 0,
+        bossSchwach: !!api.staerke && api.staerke() < (k().bossKraft || 0),
         bossWartet: !bossKampf && !kosmos && !!k().bossWartet && k().stufe >= w().maxStufe,
         stufe: k().stufe,
         haelt: !bossKampf && !kosmos && !!k().halten, // „Hier bleiben“ ist an

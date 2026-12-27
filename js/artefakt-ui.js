@@ -695,6 +695,7 @@ export function kampfAnzeige(szene, api) {
     const g = z.gegner.find((x) => (x.boss || x.zwischen) && x.leben > 0);
     q("#boss-knopf").hidden = !g;
     q("#herausfordern").hidden = !z.bossWartet || !!document.getElementById("dungeon-leiste"); // sonst liegt der Knopf über dem Wächter
+    txt(q("#herausfordern"), "Boss herausfordern" + (z.bossSchwach ? "\nnoch zu schwach" : ""));
     q("#weiter").hidden = !z.haelt || z.bossWartet;
     if (g) {
       const p = Math.min(100, Math.ceil((100 * g.leben) / g.maxLeben - 1e-9)); // Rundungsreste zeigten 101 %

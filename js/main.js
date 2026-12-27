@@ -3849,6 +3849,7 @@ async function start() {
     gegnerDaten,
     schaden,
     maxLeben,
+    staerke,
     schlagZeit: () => daten.einstellungen.kampf.sekundenProSchlag,
     gegnerFaktor,
     ertrag: () => perma.ertrag(),

@@ -102,6 +102,8 @@ export function zeitreise() {
   const x = r.x + (welt?.x || 0) + wb * 0.5, y = r.y + (welt?.y || 0) + wh * 0.23;
   const mx = r.x + r.width * 0.2, my = r.y + r.height * 0.72;
   const funken = Array.from({ length: viel(80) }, () => ({ a: zufall(0, 6.28), r: zufall(0.2, 1), v: zufall(1, 2.4) }));
+  // Das Ergebnis-Fenster liegt sofort darunter: erst zeigen, wenn der Riss zugeht
+  if (!aus()) document.getElementById("hinweis")?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.82 }, { opacity: 1 }], 2800);
   effekt(2.8, (g, u, w, h) => {
     const auf = Math.min(1, u / 0.35), zu = Math.max(0, (u - 0.82) / 0.18), an = auf * (1 - zu);
     g.fillStyle = `rgba(3,8,20,${0.93 * an})`;

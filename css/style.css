@@ -1769,12 +1769,21 @@ html body .neu-zeile .knopf{background:var(--eck) no-repeat,var(--glas-an)!impor
 @keyframes kamera{from{transform:none}to{transform:scale(1.07) translate(-1.2%,.8%)}}
 @keyframes flackern{0%,100%{opacity:.85}22%{opacity:.6}37%{opacity:.95}61%{opacity:.7}78%{opacity:1}}
 @keyframes rauch{0%{transform:translateY(5vh) scale(.9);opacity:0}30%{opacity:.9}100%{transform:translateY(-14vh) scale(1.25);opacity:0}}
-:is(#geschichte,.neu-story):is([data-bild*="geschichte/2.webp"],[style*="geschichte/2.webp"],[data-bild*="geschichte/z01-3.webp"],[style*="geschichte/z01-3.webp"],[data-bild*="geschichte/z02-3.webp"],[style*="geschichte/z02-3.webp"],[data-bild*="geschichte/z03-3.webp"],[style*="geschichte/z03-3.webp"],[data-bild*="geschichte/z04-3.webp"],[style*="geschichte/z04-3.webp"])::after{background:radial-gradient(26vw 14vh at 50% 25%,#ffc46a66,#0000 100%);mix-blend-mode:screen;animation:flackern 5s ease-in-out infinite}
-:is(#geschichte,.neu-story):is([data-bild*="geschichte/1.webp"],[style*="geschichte/1.webp"],[data-bild*="geschichte/3.webp"],[style*="geschichte/3.webp"])::after{background:radial-gradient(55vw 18vh at 42% 13%,#3fe8ff55,#0000 100%);mix-blend-mode:screen;animation:flackern 3.2s ease-in-out infinite}
+:is(#geschichte,.neu-story):is([data-bild*="geschichte/2.webp"],[style*="geschichte/2.webp"],[data-bild*="geschichte/z01-3.webp"],[style*="geschichte/z01-3.webp"],[data-bild*="geschichte/z02-3.webp"],[style*="geschichte/z02-3.webp"],[data-bild*="geschichte/z03-3.webp"],[style*="geschichte/z03-3.webp"],[data-bild*="geschichte/z04-3.webp"],[style*="geschichte/z04-3.webp"],[style*="geschichte/z06-3.webp"],[style*="geschichte/z07-3.webp"],[style*="geschichte/z08-3.webp"],[style*="geschichte/z09-3.webp"],[style*="geschichte/z10-3.webp"])::after{background:radial-gradient(26vw 14vh at var(--lx,50%) var(--ly,24%),#ffc46a66,#0000 100%);mix-blend-mode:screen;animation:flackern 5s ease-in-out infinite}
+:is(#geschichte,.neu-story):is([data-bild*="geschichte/1.webp"],[style*="geschichte/1.webp"],[data-bild*="geschichte/3.webp"],[style*="geschichte/3.webp"])::after{background:radial-gradient(55vw 18vh at 50% 25%,#3fe8ff55,#0000 100%);mix-blend-mode:screen;animation:flackern 3.2s ease-in-out infinite}
 :is(#geschichte,.neu-story):is([data-bild*="geschichte/z01-1.webp"],[style*="geschichte/z01-1.webp"],[data-bild*="geschichte/z03-1.webp"],[style*="geschichte/z03-1.webp"])::after{background:radial-gradient(22vw 11vh at 50% 46%,#ff8a2a66,#0000 100%);mix-blend-mode:screen;animation:flackern 1.7s ease-in-out infinite}
 :is(#geschichte,.neu-story):is([data-bild*="geschichte/z02-1.webp"],[style*="geschichte/z02-1.webp"],[data-bild*="geschichte/z04-1.webp"],[style*="geschichte/z04-1.webp"])::after{background:radial-gradient(90vw 30vh at 75% 8%,#ffe9b044,#0000 100%);mix-blend-mode:screen;animation:flackern 11s ease-in-out infinite}
-:is(#geschichte,.neu-story):is([data-bild*="geschichte/z01-2.webp"],[style*="geschichte/z01-2.webp"],[data-bild*="geschichte/z02-2.webp"],[style*="geschichte/z02-2.webp"],[data-bild*="geschichte/z03-2.webp"],[style*="geschichte/z03-2.webp"],[data-bild*="geschichte/z04-2.webp"],[style*="geschichte/z04-2.webp"])::after{background:radial-gradient(16vw 9vh at 20% 46%,#b9b4ae66,#0000),radial-gradient(20vw 11vh at 82% 36%,#8d8a8a66,#0000),radial-gradient(12vw 7vh at 58% 52%,#cfc8bd55,#0000);animation:rauch 9s linear infinite}
+:is(#geschichte,.neu-story):is([data-bild*="geschichte/z01-2.webp"],[style*="geschichte/z01-2.webp"],[data-bild*="geschichte/z02-2.webp"],[style*="geschichte/z02-2.webp"],[data-bild*="geschichte/z03-2.webp"],[style*="geschichte/z03-2.webp"],[data-bild*="geschichte/z04-2.webp"],[style*="geschichte/z04-2.webp"],[style*="geschichte/z05-2.webp"],[style*="geschichte/z06-2.webp"],[style*="geschichte/z07-2.webp"],[style*="geschichte/z08-2.webp"],[style*="geschichte/z09-2.webp"],[style*="geschichte/z10-2.webp"],[style*="geschichte/z11-2.webp"],[style*="geschichte/z12-2.webp"])::after{background:radial-gradient(16vw 9vh at 20% 46%,#b9b4ae66,#0000),radial-gradient(20vw 11vh at 82% 36%,#8d8a8a66,#0000),radial-gradient(12vw 7vh at 58% 52%,#cfc8bd55,#0000);animation:rauch 9s linear infinite}
 }
+
+/* Wo im Bild die Lampe oder Kerze hängt */
+:is(#geschichte,.neu-story)[style*="geschichte/2.webp"]{--lx:47%;--ly:39%}
+:is(#geschichte,.neu-story)[style*="geschichte/z02-3.webp"]{--lx:43%;--ly:19%}
+:is(#geschichte,.neu-story)[style*="geschichte/z06-3.webp"]{--lx:67%;--ly:16%}
+:is(#geschichte,.neu-story)[style*="geschichte/z07-3.webp"]{--lx:74%;--ly:16%}
+:is(#geschichte,.neu-story)[style*="geschichte/z08-3.webp"]{--lx:24%;--ly:53%}
+:is(#geschichte,.neu-story)[style*="geschichte/z09-3.webp"]{--lx:74%;--ly:17%}
+:is(#geschichte,.neu-story)[style*="geschichte/z10-3.webp"]{--lx:73%;--ly:17%}
 
 /* Perma-Kacheln: js/main.js setzt Gold als Inline-Farbe */
 html body .kachel[style*="rgb(184, 134, 46)"]{background:#1d7f92!important}
@@ -1883,5 +1892,6 @@ html body .kachel[data-stufe]::before{content:attr(data-stufe)"/12";position:abs
 .kachel[data-stufe="11"]{--st:#7C3AED;--stg:8px}
 .kachel[data-stufe="12"]{--st:#F7931A;--stg:9px}
 
+#kisten-naht{display:block;width:100%;aspect-ratio:16/9;margin:calc(-56.25% - 6px) 0 6px;opacity:0;position:relative;border-radius:10px;pointer-events:none}
 #kisten-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin:0 0 6px}
 #speicher-hinweis{padding:4px 8px}

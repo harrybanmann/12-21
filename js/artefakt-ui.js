@@ -553,7 +553,7 @@ export function mechSeite(fenster, api) {
       txt(d.children[2], i < nr ? "Lv 12/12" : i === nr ? "Lv " + dr.level() + "/12" : i < dr.plaene() ? "Bauplan da" : "Boss Zeitalter " + i);
     });
     txt(q("#dname"), api.qualitaet(nr) + " " + dr.level() + "/12");
-    txt(q("#dinfo"), ("Geld " + je(dr.geld) + ", Baupläne " + je(dr.bauplaene) + (kann ? "" : dr.fertig() ? ", fertig" : ". Nächste: Boss Zeitalter " + (nr + 1))).replaceAll(" %", "\u00a0%")); // Zahl und % nicht trennen
+    txt(q("#dinfo"), ("Geld " + je(dr.geld) + (api.bauplaene.welt() ? ", Baupläne " : ", Baupläne aus Dungeons ") + je(dr.bauplaene) + (kann ? "" : dr.fertig() ? ", fertig" : ". Nächste: Boss Zeitalter " + (nr + 1))).replaceAll(" %", "\u00a0%")); // Zahl und % nicht trennen
     txt(q("#dkosten"), kann ? zahl(dr.preis(dMenge)) : dr.fertig() ? "Fertig" : "🔒 Bauplan fehlt");
     q("#dbauen").classList.toggle("arm", !kann || api.guthaben() < dr.preis(1));
     dMengen.forEach((b, i) => b.setAttribute("aria-pressed", dMenge === [1, 12][i]));
@@ -566,7 +566,7 @@ export function mechSeite(fenster, api) {
     [q("#fpanzer"), q("#fakzent")].forEach((f, i) => f === f.getRootNode().activeElement || (f.value = (fa || FARBEN[0].slice(1))[i]));
     zielKnoepfe.forEach((b, i) => {
       const zd = api.zielDrohne, s = zd.stufe(i), zu = s >= zd.max();
-      txt(b.firstChild, ZIEL_UPDATES[i][0] + " " + s + "/12 · " + ZIEL_UPDATES[i][1](s || 1) + (s ? "" : " (ab Stufe 1)"));
+      txt(b.firstChild, ZIEL_UPDATES[i][0] + " " + s + "/12 · " + ZIEL_UPDATES[i][1](s || 1, api.bauplaene.welt()) + (s ? "" : " (ab Stufe 1)"));
       txt(b.lastChild, s >= 12 ? "Fertig" : zu ? "ab Zeitalter " + (s + 1) : zahl(zd.preis(i)));
       b.style.opacity = !zu && api.guthaben() >= zd.preis(i) ? 1 : 0.55;
     });

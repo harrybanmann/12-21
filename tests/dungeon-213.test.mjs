@@ -6,7 +6,10 @@ const seite = { dungeons: { stufe: {}, schluessel: 0 } }, gratis = { frei: 1 };
 const d = dungeonSystem({ daten: () => daten, seite: () => seite, gratis: () => gratis, gegnerBasis: () => ({ leben: 40, schaden: 4 }), teilGlueck: () => 0, spieler: () => ({ schaden: 10, leben: 100 }) });
 assert.deepEqual(d.kampfWerte("steinzeit"), { leben: 80, schaden: 4 });
 assert.equal(d.schluessel(), 1); // ansehen und verlieren kostet nichts
-assert.equal(d.sieg("steinzeit").stufe, 1);
+{
+  const s = d.sieg("steinzeit");
+  assert.deepEqual([s.stufe, s.teile, d.lohn(10)], [1, 3, 5]); // 3 Baupläne je Sieg, alle 10 Stufen mehr (Harry 27.12.2026)
+}
 assert.equal(d.schluessel(), 0);
 assert.equal(d.stufe("steinzeit"), 2);
 assert.equal(d.sieg("steinzeit"), null);

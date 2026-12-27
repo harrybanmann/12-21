@@ -7,7 +7,7 @@ export const NEU = [
   ["saetze", "Fähigkeiten-Sätze", "3 Speicherplätze für deine angelegten Raketen, mit einem Tipp wechseln."],
   ["medaillen", "Boss-Medaillen", "Gold, Silber oder Bronze je Zeitalter, je schneller der Boss fällt. Nur Ehre."],
   ["ueberladung", "Überladung", "Knopf im Kampf lädt sich in 90 Sekunden auf. Antippen: 6 Sekunden doppelt so schnelle Waffen."],
-  ["gold", "Seltener Gegner", "NEW: Ab und zu taucht ein goldener Gegner auf. Der Mech schießt ihn selbst ab: Geld, doppeltes Geld oder ein Bauplan."],
+  ["gold", "Seltener Gegner", "NEW: Ab und zu taucht ein goldener Gegner auf. Der Mech schießt ihn selbst ab: Geld, doppeltes Geld oder volle Raketen, bis zu den ersten Dungeons auch ein Bauplan."],
   ["sound", "Sound je Waffe", "Jeder Mech-Schuss ist zu hören, ab Evo 2 klingt jede Waffe anders."],
   ["album", "Mech-Album", "Knopf hier unten: alle 12 Mechs und die schon freigeschalteten Story-Bilder."],
   ["auftritt", "Boss-Auftritt", "Vor dem Boss wird das Bild dunkel und sein Name erscheint groß. Antippen überspringt."],

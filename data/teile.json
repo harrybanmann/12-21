@@ -10,7 +10,7 @@
     { "id": "zm-sanduhr", "aus": true, "name": "Sanduhr", "wirkung": "offlineBeute", "text": "Offline-Beute" },
     { "id": "zm-kristall", "name": "Kristall", "wirkung": "zeitreise", "text": "Zeitreise-Punkte", "kurz": "Zeitreise" },
     { "id": "zm-kondensator", "name": "Kondensator", "wirkung": "energieTempo", "text": "Energie" },
-    { "id": "zm-antenne", "name": "Antenne", "wirkung": "bauplaene", "text": "Baupläne" },
+    { "id": "zm-antenne", "name": "Antenne", "wirkung": "bauplaene", "text": "Baupläne aus Dungeons", "kurz": "Baupläne" },
     { "id": "zm-reaktor", "name": "Reaktor", "wirkung": "teileDrop", "text": "Teile-Baupläne", "kurz": "Teile" },
     { "id": "zm-steuerpult", "name": "Steuerpult", "wirkung": "rabatt", "text": "Rabatt auf Upgrades", "kurz": "Rabatt" }
   ],

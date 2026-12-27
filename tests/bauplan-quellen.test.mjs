@@ -6,16 +6,16 @@ const lies = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const echt = JSON.parse(lies("data/einstellungen.json"));
 const NAMEN = ["gegner", "offline", "level", "boss", "belohnung", "dungeon"];
 
-// Start: alles an wie bisher, damit nichts ohne Harrys Entscheidung umgeschaltet ist
+// Alle Quellen an, die offene Welt aber nur bis Zeitalter 3 (Harry 27.12.2026)
 assert.deepEqual(echt.bauplaene.quellen, Object.fromEntries(NAMEN.map((n) => [n, true])));
 
-assert.equal(echt.bauplaene.weltNurBisDungeons, false);
+assert.equal(echt.bauplaene.weltNurBisDungeons, true);
 
 // Es gibt immer etwas zu finden, der Zufall ist fest
 function spiel(quellen, wert = 0, mehr = {}, offen = true) {
   const b = neueBauplaene(), geld = [], skills = [], teile = [];
   const s = bauplanSystem({
-    daten: () => ({ ...echt.bauplaene, quellen, ...mehr }), dungeonsOffen: () => offen, stand: () => b, zeitalter: () => 12, baum: () => 0, zufall: () => wert,
+    daten: () => ({ ...echt.bauplaene, weltNurBisDungeons: false, quellen, ...mehr }), dungeonsOffen: () => offen, stand: () => b, zeitalter: () => 12, baum: () => 0, zufall: () => wert,
     geldJeMinute: () => 5, geldGeben: (n) => geld.push(n),
     skills: { suche: () => [3], bauplan: (i) => skills.push(i) },
     teile: { suche: () => ["zm-pendel"], bauplan: (id) => teile.push(id), bonus: () => 0 },
@@ -101,4 +101,17 @@ assert.equal(rechnen(aus())({ plaene: 2 }).plaene, 2);
 assert.deepEqual(rechnen(aus("belohnung"))({ plaene: 2 }), { geld: 1e6 * 60 * 2 * echt.login.ersatzGeld, plaene: 0, schluessel: 0, btc: 0 }); // nie ein leerer Tag
 assert.equal(rechnen(aus("gegner"))({ plaene: 1 }, true, "gegner").plaene, 0); // Schatz-Drohne gehört zur offenen Welt
 assert.equal(rechnen(aus("gegner"))({ plaene: 1 }).plaene, 1);
+
+// Tagesgrenze: 4 Siege zu 3 Bauplänen, danach Geld mit Grund; beim Rest nur der Rest
+t = spiel(aus(), 0, { weltNurBisDungeons: true });
+assert.equal(t.s.dungeonRest(5), 12);
+for (let i = 0; i < 3; i++) assert.equal(plaene(t.s.dungeon(3, 5)), 3);
+assert.equal(t.s.dungeonRest(5), 3);
+const letzter = t.s.dungeon(5, 5);
+assert.deepEqual([plaene(letzter), letzter.voll, letzter.doppelt, letzter.geld, t.s.dungeonRest(5), t.s.dungeonNurGeld(5)], [3, true, undefined, 10, 0, true]);
+assert.equal(t.s.dungeonRest(6), 12); // neuer Tag
+const grund = Function("daten", main.match(/const geldGrund = [\s\S]*?\n};/)[0] + "return geldGrund")({ einstellungen: echt });
+assert.equal(grund({ voll: true }), "Tagesgrenze von 12 Bauplänen erreicht, dafür ");
+assert.equal(grund({ doppelt: true, voll: true }), "Bauplan doppelt und Tagesgrenze von 12 Bauplänen erreicht, dafür ");
+assert.equal(grund({}), "");
 console.log("bauplan-quellen ok");

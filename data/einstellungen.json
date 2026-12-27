@@ -61,8 +61,8 @@
   "bauplaene": {
     "_hinweisQuellen": "Harry 27.12.2026: Woher Fähigkeits-, Tech- und Teile-Baupläne kommen, true = an. gegner = offene Welt (Gegner, goldener Gegner, Schatz-Drohne), level = sichere Fähigkeits-Baupläne, belohnung = Login, Tages-Truhe, Blitz-Auftrag. Mech, Munition und Drohnen kommen immer sicher aus Leveln und von Bossen. Sind gegner und offline aus, geben Dungeons auch Teile-Baupläne und nutzen die Bauplan-Boni.",
     "quellen": { "gegner": true, "offline": true, "level": true, "boss": true, "belohnung": true, "dungeon": true },
-    "_hinweisWeltNurBisDungeons": "true = die offene Welt (gegner, offline) gibt nur Baupläne, bis die Dungeons offen sind (Zeitalter 3). Wartet auf Harrys Entscheidung.",
-    "weltNurBisDungeons": false,
+    "_hinweisWeltNurBisDungeons": "true = die offene Welt (gegner, offline) gibt nur Baupläne, bis die Dungeons offen sind (Zeitalter 3). Harry 27.12.2026: ja, dafür 3 Baupläne je Dungeon-Sieg.",
+    "weltNurBisDungeons": true,
     "_hinweis": "TASK-202, Zahlen vom Balancing-Chat (Fassung 3). mechStart = Startpaket, mechLevel = Level mit sicherem Mech-Bauplan je Zeitalter, mechBoss = dazu vom Boss (zusammen 12 je Zeitalter). skillLevel = Level mit sicherem Fähigkeits-Bauplan je Zeitalter. Jeder Boss gibt je Durchlauf 1 Fähigkeit und 1 Tech. jeStunde = Zufalls-Funde je Stunde Spielzeit, halb Fähigkeiten, halb Tech.",
     "mechStart": 6,
     "mechLevel": [10, 20, 30, 40, 50, 60, 70, 80, 90],

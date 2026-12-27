@@ -19,8 +19,8 @@ export function dungeonSystem(api) {
     return (runden - 1) * schaden < spieler.leben;
   }
 
-  // Belohnung: Baupläne (Zahl in „teile“). Meilensteine geben mehr, Tech und Perma-Baum die Chance auf eines dazu.
-  const lohn = (st) => 1 + (st % d().meilensteinAlle === 0 ? d().meilensteinTeile : 0);
+  // Belohnung: 3 Baupläne (Harry 27.12.2026, Zahl in „teile“). Meilensteine geben mehr, Tech und Perma-Baum die Chance auf einen dazu.
+  const lohn = (st) => 3 + (st % d().meilensteinAlle === 0 ? d().meilensteinTeile : 0);
   function belohnen(zId, st) {
     const x = api.teilGlueck();
     const plus = Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);

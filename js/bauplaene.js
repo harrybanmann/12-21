@@ -49,6 +49,9 @@ export function bauplanSystem(api) {
   const weltZu = () => d().weltNurBisDungeons === true && !!api.dungeonsOffen?.();
   const an = (quelle) => d().quellen?.[quelle] !== false && !((quelle === "gegner" || quelle === "offline") && weltZu());
   const welt = () => an("gegner") || an("offline");
+  // Tagesgrenze für Baupläne aus Dungeons wächst mit den Boni, gerundet (Harry 28.12.2026)
+  const grenze = () => Math.round(d().dungeonJeTag * mal());
+  const mal = () => (welt() ? 1 : api.bauplanMal?.() ?? 1); // in der offenen Welt zählen die Boni dort
   const leer = () => ({ neu: [], skills: [], teile: [], geld: 0 });
   // Nur der offene Baum, und nur wenn sein Zeitalter erreicht ist (FRAGE-160)
   const suche = () => (api.baum() < Math.min(12, api.zeitalter()) ? techSuche(b().tech, api.baum(), api.zeitalter()) : []);
@@ -142,14 +145,16 @@ export function bauplanSystem(api) {
     belohnung: (n) => mehrere(n, fund),
     boss: (n) => mehrere(an("boss") ? n : 0, (r) => ["tech", "skill"].forEach((art) => neu(r, art) || doppelt(r))),
     // Dungeons geben nur einige Baupläne am Tag, danach einige Male Geld, danach nichts mehr
-    dungeonVoll: (heute) => heute <= b().tag && b().dungeon >= d().dungeonJeTag + d().dungeonGeldJeTag,
+    dungeonVoll: (heute) => heute <= b().tag && b().dungeon >= grenze() + d().dungeonGeldJeTag,
     // Der nächste Sieg gibt sicher nur Geld: heute schon genug Baupläne oder gerade keiner mehr zu finden
-    dungeonNurGeld: (heute) => !an("dungeon") || (heute <= b().tag && b().dungeon >= d().dungeonJeTag) || (!suche().length && !api.skills.suche(api.zeitalter()).length && (welt() || !api.teile?.suche(api.zeitalter()).length)),
-    dungeonRest: (heute) => Math.max(0, d().dungeonJeTag - (heute > b().tag ? 0 : b().dungeon)),
+    dungeonNurGeld: (heute) => !an("dungeon") || (heute <= b().tag && b().dungeon >= grenze()) || (!suche().length && !api.skills.suche(api.zeitalter()).length && (welt() || !api.teile?.suche(api.zeitalter()).length)),
+    dungeonMal: mal,
+    dungeonGrenze: grenze,
+    dungeonRest: (heute) => Math.max(0, grenze() - (heute > b().tag ? 0 : b().dungeon)),
     dungeon(n, heute) {
       if (heute > b().tag) Object.assign(b(), { tag: heute, dungeon: 0 });
       const beute = !an("dungeon") ? nurGeld : welt() ? fund : weltFund; // ohne offene Welt kämen Teile sonst fast nirgends her
-      return mehrere(n, (r) => (b().dungeon++ < d().dungeonJeTag ? beute(r) : b().dungeon <= d().dungeonJeTag + d().dungeonGeldJeTag && ((r.voll = an("dungeon")), nurGeld(r))));
+      return mehrere(n, (r) => (b().dungeon++ < grenze() ? beute(r) : b().dungeon <= grenze() + d().dungeonGeldJeTag && ((r.voll = an("dungeon")), nurGeld(r))));
     },
   };
 }

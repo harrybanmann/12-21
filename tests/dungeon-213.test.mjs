@@ -14,6 +14,24 @@ assert.equal(d.schluessel(), 0);
 assert.equal(d.stufe("steinzeit"), 2);
 assert.equal(d.sieg("steinzeit"), null);
 
+// Boni auf Baupläne: Menge mal Bonus, der Rest ist die Chance auf einen mehr (Harry 28.12.2026)
+{
+  const mit = (mal, plus, wurf) => {
+    const s = { dungeons: { stufe: {}, schluessel: 1 } }, echt = Math.random;
+    const x = dungeonSystem({ daten: () => daten, seite: () => s, gratis: () => ({ frei: 0 }), teilGlueck: () => plus, bauplanMal: () => mal });
+    Math.random = () => wurf;
+    try {
+      return [x.lohn(1), x.sieg("steinzeit").teile, x.lohn(10)];
+    } finally {
+      Math.random = echt;
+    }
+  };
+  assert.deepEqual(mit(2, 0, 0), [6, 6, 10]); // +100 %: 6 statt 3, nie einer zu viel
+  assert.deepEqual(mit(1.1, 0, 0.29), [3, 4, 5]); // 3,3: 30 % Chance auf den vierten
+  assert.deepEqual(mit(1.1, 0, 0.31), [3, 3, 5]);
+  assert.deepEqual(mit(1.5, 0.5, 0.99), [5, 5, 8]); // „Chance auf 1 Bauplan mehr“ kommt danach dazu
+}
+
 // Balancing 24.12.: Faktoren je Zeitalter; „Auto“ geht ohne Kampf weiter.
 {
   const fs = await import("node:fs");

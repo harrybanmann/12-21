@@ -12,10 +12,10 @@ assert.deepEqual(echt.bauplaene.quellen, Object.fromEntries(NAMEN.map((n) => [n,
 assert.equal(echt.bauplaene.weltNurBisDungeons, true);
 
 // Es gibt immer etwas zu finden, der Zufall ist fest
-function spiel(quellen, wert = 0, mehr = {}, offen = true) {
+function spiel(quellen, wert = 0, mehr = {}, offen = true, mal = 1) {
   const b = neueBauplaene(), geld = [], skills = [], teile = [];
   const s = bauplanSystem({
-    daten: () => ({ ...echt.bauplaene, weltNurBisDungeons: false, quellen, ...mehr }), dungeonsOffen: () => offen, stand: () => b, zeitalter: () => 12, baum: () => 0, zufall: () => wert,
+    daten: () => ({ ...echt.bauplaene, weltNurBisDungeons: false, quellen, ...mehr }), dungeonsOffen: () => offen, bauplanMal: () => mal, stand: () => b, zeitalter: () => 12, baum: () => 0, zufall: () => wert,
     geldJeMinute: () => 5, geldGeben: (n) => geld.push(n),
     skills: { suche: () => [3], bauplan: (i) => skills.push(i) },
     teile: { suche: () => ["zm-pendel"], bauplan: (id) => teile.push(id), bonus: () => 0 },
@@ -110,8 +110,16 @@ assert.equal(t.s.dungeonRest(5), 3);
 const letzter = t.s.dungeon(5, 5);
 assert.deepEqual([plaene(letzter), letzter.voll, letzter.doppelt, letzter.geld, t.s.dungeonRest(5), t.s.dungeonNurGeld(5)], [3, true, undefined, 10, 0, true]);
 assert.equal(t.s.dungeonRest(6), 12); // neuer Tag
-const grund = Function("daten", main.match(/const geldGrund = [\s\S]*?\n};/)[0] + "return geldGrund")({ einstellungen: echt });
+const grund = Function("bauplaene", main.match(/const geldGrund = [\s\S]*?\n};/)[0] + "return geldGrund")(t.s);
 assert.equal(grund({ voll: true }), "Tagesgrenze von 12 Bauplänen erreicht, dafür ");
 assert.equal(grund({ doppelt: true, voll: true }), "Bauplan doppelt und Tagesgrenze von 12 Bauplänen erreicht, dafür ");
 assert.equal(grund({}), "");
+
+// Boni zählen voll und heben die Tagesgrenze mit an, gerundet (Harry 28.12.2026); in Zeitalter 1 und 2 zählen sie in der offenen Welt
+const bonus = (mal, offen = true) => spiel(aus(), 0, { weltNurBisDungeons: true }, offen, mal).s;
+assert.deepEqual([1, 1.04, 1.05, 1.5, 2].map((m) => bonus(m).dungeonGrenze()), [12, 12, 13, 18, 24]);
+assert.deepEqual([bonus(2, false).dungeonMal(), bonus(2, false).dungeonGrenze()], [1, 12]);
+const doppelt = bonus(2);
+for (let i = 0; i < 4; i++) assert.equal(plaene(doppelt.dungeon(6, 5)), 6);
+assert.deepEqual([doppelt.dungeonRest(5), doppelt.dungeonNurGeld(5), plaene(doppelt.dungeon(6, 5))], [0, true, 0]);
 console.log("bauplan-quellen ok");

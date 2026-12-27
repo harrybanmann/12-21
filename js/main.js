@@ -1522,7 +1522,7 @@ function dungeonInfo(s) {
       titel: s.name,
       bild: G("dungeon-eingaenge/ausruestung"), // Gemini-Eingang (3.12.2026)
       zeilen: [
-        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt " + (bauplaene.quelle("dungeon") ? "mindestens " + dungeons.lohn(1) + " Zufalls-Baupläne. Hast du einen schon, bekommst du dafür Geld. Nach " + daten.einstellungen.bauplaene.dungeonJeTag + " Bauplänen am Tag gibt es nur noch Geld." : "Geld."),
+        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt " + (bauplaene.quelle("dungeon") ? "mindestens " + dungeons.lohn(1) + " Zufalls-Baupläne. Hast du einen schon, bekommst du dafür Geld. Nach " + bauplaene.dungeonGrenze() + " Bauplänen am Tag gibt es nur noch Geld." : "Geld."),
         marken([["Stufe " + st], ["🗝 " + k]]),
       ],
       knoepfe: [
@@ -1922,7 +1922,7 @@ function planFund(r) {
 }
 // Warum es statt eines Bauplans Geld gibt
 const geldGrund = (r) => {
-  const l = [r.doppelt && "Bauplan doppelt", r.voll && "Tagesgrenze von " + daten.einstellungen.bauplaene.dungeonJeTag + " Bauplänen erreicht"].filter(Boolean);
+  const l = [r.doppelt && "Bauplan doppelt", r.voll && "Tagesgrenze von " + bauplaene.dungeonGrenze() + " Bauplänen erreicht"].filter(Boolean);
   return l.length ? l.join(" und ") + ", dafür " : "";
 };
 const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + anzeige(k, hoechstes()).name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.teile.map((id) => "Bauplan " + teile.alle().find((t) => t.id === id).name), r.geld ? geldGrund(r) + "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
@@ -3898,6 +3898,7 @@ async function start() {
     stand: () => stand.gemeinsam.bauplaene,
     zeitalter: hoechstes,
     dungeonsOffen: () => frei("dungeons"),
+    bauplanMal,
     baum: () => forschung.baum(),
     geldJeMinute: () => 60 * einkommen(),
     geldGeben: (n) => gutschreiben(n),
@@ -4096,7 +4097,8 @@ async function start() {
       return { leben: typen.elite.leben, schaden: typen.elite.schaden };
     },
     // Ohne Funde in der offenen Welt zählen deren Bauplan-Boni hier, sonst wären gekaufte Boni wertlos
-    teilGlueck: () => tech.wert("setSelten") + tech.wert("teilGlueck") + (bauplaene.welt() ? 0 : bauplanMal() - 1),
+    teilGlueck: () => tech.wert("setSelten") + tech.wert("teilGlueck"),
+    bauplanMal: bauplaene.dungeonMal,
     schluesselPlus: () => tech.wert("schluesselPlatz"),
     gratis: () => stand.gemeinsam.taeglich,
   });

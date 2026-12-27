@@ -20,11 +20,13 @@ export function dungeonSystem(api) {
   }
 
   // Belohnung: 3 Baupläne (Harry 27.12.2026, Zahl in „teile“). Meilensteine geben mehr, Tech und Perma-Baum die Chance auf einen dazu.
-  const lohn = (st) => 3 + (st % d().meilensteinAlle === 0 ? d().meilensteinTeile : 0);
+  // Boni auf Baupläne nehmen die Menge mal (Harry 28.12.2026), der Rest hinter dem Komma ist die Chance auf einen mehr.
+  const menge = (st) => (3 + (st % d().meilensteinAlle === 0 ? d().meilensteinTeile : 0)) * (api.bauplanMal?.() ?? 1) + api.teilGlueck();
+  const sicher = (x) => Math.floor(x + 1e-9); // 3 × 1,1 × … darf nicht knapp unter der ganzen Zahl landen
+  const lohn = (st) => sicher(menge(st)); // so viele gibt es sicher
   function belohnen(zId, st) {
-    const x = api.teilGlueck();
-    const plus = Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);
-    return { teile: lohn(st) + plus };
+    const x = menge(st), n = sicher(x);
+    return { teile: n + (Math.random() < x - n ? 1 : 0) };
   }
 
   const gratis = () => api.gratis();

@@ -9,11 +9,13 @@ const NAMEN = ["gegner", "offline", "level", "boss", "belohnung", "dungeon"];
 // Start: alles an wie bisher, damit nichts ohne Harrys Entscheidung umgeschaltet ist
 assert.deepEqual(echt.bauplaene.quellen, Object.fromEntries(NAMEN.map((n) => [n, true])));
 
+assert.equal(echt.bauplaene.weltNurBisDungeons, false);
+
 // Es gibt immer etwas zu finden, der Zufall ist fest
-function spiel(quellen, wert = 0) {
+function spiel(quellen, wert = 0, mehr = {}, offen = true) {
   const b = neueBauplaene(), geld = [], skills = [], teile = [];
   const s = bauplanSystem({
-    daten: () => ({ ...echt.bauplaene, quellen }), stand: () => b, zeitalter: () => 12, baum: () => 0, zufall: () => wert,
+    daten: () => ({ ...echt.bauplaene, quellen, ...mehr }), dungeonsOffen: () => offen, stand: () => b, zeitalter: () => 12, baum: () => 0, zufall: () => wert,
     geldJeMinute: () => 5, geldGeben: (n) => geld.push(n),
     skills: { suche: () => [3], bauplan: (i) => skills.push(i) },
     teile: { suche: () => ["zm-pendel"], bauplan: (id) => teile.push(id), bonus: () => 0 },
@@ -70,6 +72,17 @@ assert.equal(text(aus("gegner", "offline"), "teil"), "Bosse und Dungeons");
 assert.equal(text(aus("gegner"), "teil"), "Offline-Zeit und Bosse");
 for (const art of ["tech", "skill", "teil"]) assert.equal(text(nur("dungeon"), art), "Dungeons");
 assert.equal(text(nur(), "tech"), "zurzeit keiner");
+
+// „Ab Zeitalter 3“: offene Welt gibt Baupläne nur, bis die Dungeons offen sind
+const bis = (offen, quellen = aus()) => spiel(quellen, 0, { weltNurBisDungeons: true }, offen).s;
+assert.deepEqual([plaene(bis(false).sieg(60, 60)), plaene(bis(false).offline(3600, 1)), bis(false).welt()], [6, 6, true]);
+assert.deepEqual([plaene(bis(true).sieg(60, 60)), plaene(bis(true).offline(3600, 1)), bis(true).welt()], [0, 0, false]);
+assert.deepEqual([plaene(bis(true).boss(1)), plaene(bis(true).skillSchritt(1, 100)), bis(true).dungeon(1, 5).teile.length], [2, 5, 1]);
+assert.equal(bis(false).quellenText("tech"), "Gegner, Bosse, Dungeons und Tages-Belohnungen");
+assert.equal(bis(true).quellenText("tech"), "Bosse, Dungeons und Tages-Belohnungen");
+assert.equal(bis(true).quellenText("teil"), "Bosse und Dungeons");
+assert.equal(plaene(bis(false, aus("gegner")).sieg(60, 60)), 0); // ein ausgeschalteter Schalter bleibt aus
+assert.match(lies("js/main.js"), /dungeonsOffen: \(\) => frei\("dungeons"\)/);
 
 // Kein fester Fundort mehr im Code, und jede Belohnung fragt den Schalter
 const main = lies("js/main.js");

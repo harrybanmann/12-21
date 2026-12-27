@@ -3867,6 +3867,7 @@ async function start() {
     daten: () => daten.einstellungen.bauplaene,
     stand: () => stand.gemeinsam.bauplaene,
     zeitalter: hoechstes,
+    dungeonsOffen: () => frei("dungeons"),
     baum: () => forschung.baum(),
     geldJeMinute: () => 60 * einkommen(),
     geldGeben: (n) => gutschreiben(n),

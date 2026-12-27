@@ -45,7 +45,8 @@ export function bauplanSystem(api) {
   const b = () => api.stand(), d = () => api.daten();
   const jeZa = () => d().mechLevel.length + d().mechBoss;
   // Schalter je Quelle (einstellungen.json), fehlt einer, ist die Quelle an
-  const an = (quelle) => d().quellen?.[quelle] !== false;
+  const weltZu = () => d().weltNurBisDungeons === true && !!api.dungeonsOffen?.();
+  const an = (quelle) => d().quellen?.[quelle] !== false && !((quelle === "gegner" || quelle === "offline") && weltZu());
   const welt = () => an("gegner") || an("offline");
   const leer = () => ({ neu: [], skills: [], teile: [], geld: 0 });
   // Nur der offene Baum, und nur wenn sein Zeitalter erreicht ist (FRAGE-160)

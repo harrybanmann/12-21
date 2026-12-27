@@ -15,7 +15,7 @@ for (const schaden of [1, 1e12]) {
   });
   const fahrten = [], stopps = [];
   let war = false, n = 0;
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0; i < 900; i++) {
     k.schritt(0.05);
     const z = k.zustand(true);
     assert.ok(!(z.heldLaeuft && z.gegner.some((g) => g.leben > 0 && g.x <= l.mechReichweite)), "fährt, obwohl ein Gegner in Reichweite ist");
@@ -23,7 +23,7 @@ for (const schaden of [1, 1e12]) {
     n++;
   }
   assert.ok(fahrten.length >= (schaden > 1 ? 4 : 1), "Fahrten: " + fahrten.length);
-  for (const f of fahrten) assert.ok(f > 1.9 && f < 2.6, "Fahrt " + f.toFixed(2) + " s");
+  for (const f of fahrten) assert.ok(f > 4.9 && f < 5.6, "Fahrt " + f.toFixed(2) + " s");
   for (const s of stopps.slice(1)) assert.ok(s >= 0.9, "Stopp nur " + s.toFixed(2) + " s");
 }
 console.log("ok");

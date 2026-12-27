@@ -3027,9 +3027,8 @@ function zeitreiseMachen() {
 
 let permaReiter = 0;
 const PERMA_BILD = {
-  produktion: "beutel", teilGlueck: "schatz", rechenleistung: "tech", tradingGewinn: "muenze", schaden: "schwert", leben: "herz", xp: "stern", zeitalterTempo: "uhr", fruehStaerke: "herz", bossSchaden: "krone", beute: "muenze", tickets: "schluessel", eier: "ei",
-  reittierChance: "tiere", fpunkte: "stern", techpunkte: "tech", schmiedeSelten: "amboss", autoSchmiede: "uhr", rabatt: "upgrades",
-  energieZeit: "blitz", offline: "uhr", offlineBeute: "beutel", schluepfen: "nest", supporter: "tiere", setStaerke: "schild", setSelten: "schatz",
+  schaden: "tech-symbole/schaden", leben: "tech-symbole/leben", beute: "tech-symbole/beute", produktion: "tech-symbole/produktion", bossSchaden: "kleine-symbole/krone", rabatt: "tech-symbole/rabatt",
+  fruehStaerke: "upgrade-symbole/kritSchaden", zeitalterTempo: "upgrade-symbole/tempo", energieZeit: "kleine-symbole/blitz", teilGlueck: "tech-symbole/setSelten", rechenleistung: "tech-symbole/rechenleistung", tradingGewinn: "tech-symbole/tradingGewinn",
 };
 // Rig-Shop (Paket 9): eigene Seite neben der alten Mining-Farm.
 const rigsOffen = () => !!seite().endbossBesiegt || perma.durchlaeufe() > 0;
@@ -3175,7 +3174,7 @@ function permaZeichnen(box) {
   perma.knoten().forEach((k, i) => {
     const st = perma.stufe(permaReiter, i);
     const offen = perma.offen(permaReiter);
-    const knopf = bildKachel({ farbe: st >= perma.max() ? "#4fc46a" : "#b8862e", bild: grafik.symbolBild(offen ? PERMA_BILD[k.wirkung] || "krone" : "schloss"), marke: k.name, lv: st + "/" + perma.max(), titel: k.name, klick: () => permaInfo(permaReiter, i) });
+    const knopf = bildKachel({ farbe: st >= perma.max() ? "#4fc46a" : "#b8862e", bild: G(offen ? PERMA_BILD[k.wirkung] : "kleine-symbole/schloss"), marke: k.name, lv: st + "/" + perma.max(), titel: k.name, klick: () => permaInfo(permaReiter, i) });
     if (offen && st < perma.max() && perma.punkte() >= perma.preis(permaReiter)) knopf.dataset.upgrade = "perma"; // Gold-Leuchten wie bei ausbaubaren Kacheln (CSS)
     gitter.append(knopf);
   });
@@ -3191,7 +3190,7 @@ function permaInfo(r, i) {
     const zahl = (k.wirkung === "energieZeit" ? "+" + jeStufe + " " : (k.wirkung === "rabatt" ? "" : "+") + (jeStufe * 100).toFixed(2).replace(".", ",") + " % ") + k.text;
     return {
       titel: k.name + " · Reiter " + (r + 1),
-      bild: grafik.symbolBild(PERMA_BILD[k.wirkung] || "krone"),
+      bild: G(PERMA_BILD[k.wirkung]),
       farbe: voll ? "#4fc46a" : "#b8862e",
       rund: true,
       zeilen: [

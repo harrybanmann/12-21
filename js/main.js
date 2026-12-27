@@ -3649,6 +3649,7 @@ async function start() {
   sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.basisKosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen });
   zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen });
   kampf = kampfSystem({
+    unsterblich: () => testModus,
     ziel: () => zielDrohne,
     seite,
     seitenName: () => stand.aktiveSeite,
@@ -3930,3 +3931,39 @@ async function start() {
 }
 
 start();
+
+// ---------- ZUM TESTEN (Harry 27.12.), VOR RELEASE 1.1. WIEDER ENTFERNEN: alles gemaxt, baut auf dem Test-Modus auf (der sichert den Stand) ----------
+function allesFrei() {
+  testSchalten(true);
+  if (!testModus) return;
+  const g = stand.gemeinsam, gut = stand.seiten.gut, voll = (n, w = 999) => Array(n).fill(w);
+  Object.assign(g.forschung, { za: 12, frei: 12, marke: 121, stufen: Array.from({ length: 12 }, () => voll(12)) });
+  g.mech = { evo: 12, lv: voll(12, 12), muni: voll(12, 12), muniAlt: 12 };
+  g.drohne = { stufe: 999 };
+  g.bunker = voll(12);
+  g.wehr = voll(12);
+  g.zieldrohne = voll(12);
+  g.bauplaene = { mech: 999, skill: 999, nachholen: 0, tag: 0, dungeon: 0, tech: Array.from({ length: 144 }, (_, i) => Math.floor(i / 12) + "-" + (i % 12)) };
+  g.perma.baum = Array.from({ length: 12 }, () => voll(12));
+  g.rigs = { ...g.rigs, stufen: voll(24), strom: 999, familie: 999, signal: 999 };
+  g.teile = { ...g.teile, stufe: Object.fromEntries([...daten.zeitmaschine, ...daten.mining].map((t) => [t.id, 143])) };
+  gut.level = Math.max(gut.level, 300);
+  for (const u of daten.upgrades) gut.upgrades[u.id] = Math.min(u.grenze || Infinity, u.zeitalter ? u.maxStufe : u.maxStufe * 12);
+  gut.faehigkeiten.raketen = { ...(gut.faehigkeiten.raketen || { an: [0] }), stufe: voll(24, 143), plaetze: 12, frei: 12, werkstatt: 12 };
+  const neu = speicher.ausText(speicher.alsText(stand)); // die Pruefungen beim Laden kappen auf die echten Hoechstwerte
+  if (neu.fehler) return kurzMeldung("Freischalten ging nicht: " + neu.fehler);
+  stand = neu.stand;
+  letzterTick = Date.now();
+  testAuffuellen();
+  kampf.neuStarten();
+  allesZeichnen();
+  sichern();
+  kurzMeldung("Alles freigeschaltet. Zurueck: Test-Modus ausschalten.");
+}
+const allesKnopf = document.createElement("button");
+allesKnopf.type = "button";
+allesKnopf.id = "alles-frei";
+allesKnopf.className = $("test-schalter").className.replace("rot", "");
+allesKnopf.textContent = "Alles freischalten (nur zum Testen)";
+allesKnopf.addEventListener("click", allesFrei);
+$("test-schalter").after(allesKnopf);

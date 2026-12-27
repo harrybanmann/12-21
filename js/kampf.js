@@ -319,8 +319,8 @@ export function kampfSystem(api) {
   function bossZurueck() {
     const rest = Math.max(0, gegner[0].leben / gegner[0].maxLeben), mal = 1 / Math.max(0.05, 1 - rest);
     k().bossBest = Math.min(k().bossBest ?? 1, rest);
-    // Geschätzt: So stark muss der Mech sein. Zeit um: nur Schaden fehlt. Zerstört: Schaden und Leben fehlen je zur Hälfte.
-    if (api.staerke) k().bossKraft = api.staerke() * (kampfZeit >= api.bossRegeln().sekunden ? mal : Math.sqrt(mal));
+    // Geschätzt: so viel Schaden je Sekunde fehlt noch. Leben zählt nicht, weil ein Treffer höchstens einen festen Anteil davon nimmt (trefferHoechstens).
+    if (api.bossKraft) k().bossKraft = api.bossKraft() * mal;
     k().stufe = w().maxStufe;
     k().bossWartet = true;
     k().halten = false;
@@ -770,7 +770,7 @@ export function kampfSystem(api) {
         bossRest: bossKampf ? Math.max(0, api.bossRegeln().sekunden - kampfZeit) : 0,
         bossWut,
         elite: !bossKampf && elite(k().stufe) > 0,
-        bossSchwach: !!api.staerke && api.staerke() < (k().bossKraft || 0),
+        bossSchwach: !!api.bossKraft && api.bossKraft() < (k().bossKraft || 0),
         bossWartet: !bossKampf && !kosmos && !!k().bossWartet && k().stufe >= w().maxStufe,
         stufe: k().stufe,
         haelt: !bossKampf && !kosmos && !!k().halten, // „Hier bleiben“ ist an

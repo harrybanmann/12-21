@@ -291,7 +291,7 @@ function kernwerte() {
   return [
     ["Schaden", zahl(schaden())],
     ["Feuerrate", "×" + zahl2(1 + angriffsTempo())],
-    ["Krit-Chance", prozent(w.krit) + (w.kritMehr ? " (+" + prozent(w.kritMehr) + " Krit-Schaden)" : "")],
+    ["Krit-Chance", prozent(w.krit) + (w.kritMehr ? " (max.)" : "")],
     ["Krit-Schaden", "×" + zahl2(2 + w.kritSchaden)],
     ["Leben / Rüstung", zahl(maxLeben()) + " / " + prozent(bauteile.anteil(3))],
     ["Beute-Bonus", "+" + prozent(beuteBonus() * perma.ertrag() - 1)],
@@ -862,7 +862,7 @@ function upgradesZeichnen() {
     k.firstChild.after(el("span", "kachel-titel", upgradeName(u)));
     liste.append(k);
   }
-  $("max-kaufen").disabled = !kaufListe().some((x) => x.preis() <= guthaben());
+  $("max-kaufen").disabled = !(naechsterKauf(kaufListe())?.jetzt <= guthaben());
   upgradeKategorienZeichnen();
   anzeigeAktualisieren();
 }
@@ -2112,18 +2112,23 @@ const kaufListe = () => [
   ...upgradesHier().filter((u) => stufe(u) < capOf(u)).map((u) => ({ art: 0, preis: () => (stufe(u) < capOf(u) ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
   ...(frei("faehigkeiten") ? Array.from({ length: SKILL_ANZAHL }, (_, i) => i) : [])
     .filter((i) => skillSteigbar(i))
-    .map((i) => ({ art: 1, preis: () => (skillSteigbar(i) ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
-];
+    .map((i) => ({ art: 1, spaet: !faehigkeiten.werte(i).angelegt, preis: () => (skillSteigbar(i) ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
+].map((x) => ({ ...x, jetzt: x.preis() }));
 const skillSteigbar = (i) => {
   const w = faehigkeiten.werte(i);
   return w.gefunden && !w.wartet && w.level < 12;
 };
-// „Max kaufen“ (FRAGE-202): billigstes zuerst, bis das Geld nicht mehr reicht, danach eine einzige Meldung
+// „Max kaufen“ (FRAGE-202): billigstes zuerst, bis das Geld nicht mehr reicht, danach eine einzige Meldung.
+// Nicht ausgerüstete Raketen kommen erst dran, wenn alles andere voll ausgebaut ist (Tester-Lauf 8).
+const naechsterKauf = (liste) => liste.length && liste.reduce((a, b) => {
+  const spaet = (x) => (x.jetzt === Infinity ? 2 : x.spaet ? 1 : 0);
+  return (spaet(b) - spaet(a) || b.jetzt - a.jetzt) < 0 ? b : a;
+});
 function maxKaufen() {
   const n = [0, 0];
-  const liste = kaufListe().map((x) => ({ ...x, jetzt: x.preis() }));
+  const liste = kaufListe();
   while (liste.length) {
-    const x = liste.reduce((a, b) => (b.jetzt < a.jetzt ? b : a));
+    const x = naechsterKauf(liste);
     if (!(x.jetzt <= guthaben()) || !x.buchen()) break;
     n[x.art]++;
     x.jetzt = x.preis();
@@ -3856,7 +3861,7 @@ async function start() {
     gegnerDaten,
     schaden,
     maxLeben,
-    staerke,
+    bossKraft: () => schaden() * (1 + angriffsTempo()) * (1 + kampfWerte().krit * (1 + kampfWerte().kritSchaden)),
     schlagZeit: () => daten.einstellungen.kampf.sekundenProSchlag,
     gegnerFaktor,
     ertrag: () => perma.ertrag(),

@@ -27,10 +27,10 @@ for (const [vorher, nachher] of [[5, 5], [4, 4], [undefined, 4]]) {
 {
   const lies = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url), "utf8"));
   const einst = lies("einstellungen"), gegner = lies("gegner").steinzeit;
-  let schaden = 1e-6;
+  let schaden = 1e-6, leben = 1e30;
   const seite = { kampf: { stufe: 99, welle: 1, raten: {}, rate: 0 }, traenke: 0, dungeons: {} };
   const k = kampfSystem({
-    seite: () => seite, seitenName: () => "gut", gegnerDaten: () => gegner, schaden: () => schaden, maxLeben: () => 1e30, staerke: () => schaden, schlagZeit: () => 1,
+    seite: () => seite, seitenName: () => "gut", gegnerDaten: () => gegner, schaden: () => schaden, maxLeben: () => leben, bossKraft: () => schaden, schlagZeit: () => 1,
     einstellungen: () => einst, lauf: () => einst.kampf.lauf, tempo: () => 0, wellen: () => einst.kampf.wellen, bossRegeln: () => einst.kampf.boss, zeitalterNummer: () => 1,
     kampfWerte: () => ({ muni: {}, krit: 0, kritSchaden: 1, magazin: 1e9, nachladen: 0, ablenkung: 0, raub: 0, regeneration: 0, explosiv: 0 }),
     gutschreiben() {}, xpGeben() {}, hinweis() {}, tierAngriff: () => null, trank: () => ({ bossMax: 0 }), ereignis() {},
@@ -44,10 +44,21 @@ for (const [vorher, nachher] of [[5, 5], [4, 4], [undefined, 4]]) {
   Object.assign(stand.seiten?.gut?.kampf ?? stand.gut.kampf, seite.kampf);
   const danach = pruefen(stand) || stand;
   assert.equal((danach.seiten?.gut ?? danach.gut).kampf.bossKraft, seite.kampf.bossKraft);
+  leben = 1e40; // Zeit um: mehr Leben allein hilft nicht
+  assert.equal(k.zustand(true).bossSchwach, true);
   schaden = seite.kampf.bossKraft;
   assert.equal(k.zustand(true).bossSchwach, false);
   schaden = 1e20;
   boss();
   assert.equal(seite.kampf.bossKraft, undefined);
+  // Die Schätzung stimmt ungefähr: mit 40 % Reserve ist der Boss besiegt, egal wie wenig Leben der Mech hat
+  schaden = 30;
+  leben = 20;
+  boss();
+  assert.ok(k.zustand(true).bossSchwach);
+  schaden = seite.kampf.bossKraft * 1.4;
+  assert.equal(k.zustand(true).bossSchwach, false);
+  boss();
+  assert.equal(seite.kampf.bossKraft, undefined, "stark genug und trotzdem verloren");
 }
 console.log("tester-lauf-8 ok");

@@ -80,7 +80,7 @@ export function neuerStand(startZeitalter) {
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
       login: loginPruefen(),
       taeglich: taeglichPruefen(),
-      einfuehrung: 0, // 0 = Geschichte, 1 bis 3 = Hinweise, 4 = fertig
+      einfuehrung: 0, // 0 = Geschichte, 1 bis 3 und 5 = Hinweise, 4 = fertig
       statistik: { gegner: 0, bosse: 0, bossZeit: 0, krit: 0, dungeons: 0, truhen: 0, btc: 0, abgewehrt: 0 },
       syndikat: { clanId: null, clanRole: "NONE", clanContribution: 0, weeklyRaidScore: 0, lastSyncTimestamp: null }, // für später (F8)
     },
@@ -269,7 +269,7 @@ export function pruefen(stand) {
   const est = stand.gemeinsam.einstellungen;
   stand.gemeinsam.einstellungen = est && typeof est === "object" && !Array.isArray(est) ? est : {}; // ohne sie blieb das Spiel leer
   const e = stand.gemeinsam.einfuehrung;
-  stand.gemeinsam.einfuehrung = [0, 1, 2, 3].includes(e) ? e : 4; // alte Stände brauchen keine Einführung
+  stand.gemeinsam.einfuehrung = [0, 1, 2, 3, 5].includes(e) ? e : 4; // alte Stände brauchen keine Einführung
   stand.gemeinsam.syndikat = { ...neuerStand("").gemeinsam.syndikat, ...stand.gemeinsam.syndikat };
   stand.gemeinsam.statistik = statistikPruefen(stand.gemeinsam.statistik, stand);
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) if (seite) delete seite.tech;

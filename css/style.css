@@ -830,6 +830,9 @@ h3 { font-size: 15px; margin-top: 2px; }
 .kachel-raster.namen .kachel-bild { margin-bottom: 10px; }
 .kachel-raster.namen .gewaehlt { outline: 2px solid var(--gold, #3fe8ff); }
 .kachel-raster.vier { grid-template-columns: repeat(4, 1fr); }
+/* Name unter dem Bild, der Preis steht ganz unten */
+#upgrades .kachel { aspect-ratio: 3 / 4; padding: 12px 2px 16px; }
+.kachel-titel { min-height: 22px; font: 600 10px/11px Inter, system-ui, sans-serif; text-align: center; color: #d6fbff; }
 .kachel-raster.drei { grid-template-columns: repeat(3, 1fr); padding: 0 24px; gap: 10px; }
 #dungeon-liste, #haendler-liste, #upgrades { display: grid; }
 .kachel-name { bottom: 3px; font-size: 10px; }

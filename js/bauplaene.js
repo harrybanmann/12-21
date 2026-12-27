@@ -79,7 +79,8 @@ export function bauplanSystem(api) {
   // Ein Drittel der Funde im Kampf und offline geht an die Teile, solange welche zu finden sind.
   const weltFund = (r) => (zufall() < d().teileAnteil * (1 + (api.teile ? api.teile.bonus("teileDrop") : 0)) && teil(r)) || fund(r);
   // Doppelter Bauplan: Geld wie einige Minuten Offline-Einkommen
-  function doppelt(r) {
+  const doppelt = (r) => ((r.doppelt = true), nurGeld(r));
+  function nurGeld(r) {
     const n = Math.max(1, api.geldJeMinute() * d().doppeltMinuten);
     api.geldGeben(n);
     r.geld += n;
@@ -146,8 +147,8 @@ export function bauplanSystem(api) {
     dungeonNurGeld: (heute) => !an("dungeon") || (heute <= b().tag && b().dungeon >= d().dungeonJeTag) || (!suche().length && !api.skills.suche(api.zeitalter()).length && (welt() || !api.teile?.suche(api.zeitalter()).length)),
     dungeon(n, heute) {
       if (heute > b().tag) Object.assign(b(), { tag: heute, dungeon: 0 });
-      const beute = !an("dungeon") ? doppelt : welt() ? fund : weltFund; // ohne offene Welt kämen Teile sonst fast nirgends her
-      return mehrere(n, (r) => (b().dungeon++ < d().dungeonJeTag ? beute(r) : b().dungeon <= d().dungeonJeTag + d().dungeonGeldJeTag && doppelt(r)));
+      const beute = !an("dungeon") ? nurGeld : welt() ? fund : weltFund; // ohne offene Welt kämen Teile sonst fast nirgends her
+      return mehrere(n, (r) => (b().dungeon++ < d().dungeonJeTag ? beute(r) : b().dungeon <= d().dungeonJeTag + d().dungeonGeldJeTag && nurGeld(r)));
     },
   };
 }

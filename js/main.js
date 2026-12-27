@@ -858,6 +858,7 @@ function upgradesZeichnen() {
       klick: () => upgradeInfo(u),
     });
     k.dataset.upgrade = u.id;
+    k.firstChild.after(el("span", "kachel-titel", upgradeName(u)));
     liste.append(k);
   }
   $("max-kaufen").disabled = !kaufListe().some((x) => x.preis() <= guthaben());
@@ -1524,7 +1525,7 @@ function dungeonInfo(s) {
         marken([["Stufe " + st], ["🗝 " + k]]),
       ],
       knoepfe: [
-        { text: "Stufe " + st + " kämpfen · 🗝 1", aus: k <= 0, zu: true, aktion: () => dungeonLauf("kaempfen", s.zeitalter) },
+        { text: k > 0 ? "Stufe " + st + " kämpfen · 🗝 1" : "Kein Schlüssel. Um 0:00 Uhr gibt es 3 neue.", aus: k <= 0, zu: true, aktion: () => dungeonLauf("kaempfen", s.zeitalter) },
         st > 1 ? { text: "Auto: Stufe " + (st - 1) + " · 🗝 1", aus: k <= 0, zu: true, aktion: () => dungeonLauf("autoClear", s.zeitalter) } : null,
       ],
     };
@@ -1778,7 +1779,7 @@ function aufgaben() {
 }
 
 function aufgabenZeigen() {
-  if (stand.gemeinsam.einfuehrung === 3) einfuehrungSetzen(4);
+  if (stand.gemeinsam.einfuehrung === 3) einfuehrungSetzen(5);
   infoZeigen(() => {
     const box = el("div", "ziel-liste");
     for (const a of aufgaben()) {
@@ -1918,7 +1919,7 @@ function planFund(r) {
   if (r.skills.length && !$("upgrades-fenster").hidden) faehigkeitenZeichnen();
   return r;
 }
-const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + anzeige(k, hoechstes()).name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.teile.map((id) => "Bauplan " + teile.alle().find((t) => t.id === id).name), r.geld ? "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
+const planText = (r) => r.neu.map(([z, k]) => "Bauplan " + anzeige(k, hoechstes()).name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.teile.map((id) => "Bauplan " + teile.alle().find((t) => t.id === id).name), r.geld ? (r.doppelt ? "Doppelter Bauplan: +" : "+") + zahl(r.geld) + " " + waehrung().name : []).join(", ");
 function mechPlaeneHolen() {
   const nr = hoechstes(), z = seite().endbossBesiegt || perma.durchlaeufe() ? 13 : nr;
   const weit = zeitalter().nummer === z ? kampf.weit() : 1;
@@ -2412,12 +2413,14 @@ function geschichteZeigen(nr = 0) {
   $("geschichte-weiter").onclick = () => geschichteZeigen(nr + 1);
   $("geschichte-weiter").focus();
 }
-// Drei Hinweise, jeder verschwindet, sobald er erledigt ist
+// Hinweise, jeder verschwindet, sobald er erledigt ist. Schritt 4 heißt in alten Spielständen „fertig“, darum kommt die Energie als 5 davor
 const HINWEISE = [
   null,
   { gruppe: "held", text: "Tippe auf „Mech“, dann auf „Upgrades“ und kaufe dein erstes Upgrade.", bereit: () => upgradesHier().some((u) => guthaben() >= kosten(u)), fertig: () => daten.upgrades.some((u) => stufe(u) > 0) },
   { gruppe: "held", text: "Tippe auf „Mech“, wähle ein Bauteil und tippe unten auf „Ausbauen“.", bereit: () => bauteile.baubar() > 0, fertig: () => mechLevel(stand.gemeinsam.mech) > 0 },
   { gruppe: "kampf", text: "Tippe im Kampf oben rechts auf „Ziele“. Dort stehen deine Aufgaben für heute.", fertig: () => false },
+  null,
+  { gruppe: "kampf", text: "Tippe oben links auf den Blitz. Mit Energie läuft der Kampf ein paar Minuten doppelt so schnell.", bereit: () => stand.gemeinsam.energie.wert >= daten.einstellungen.energie.tempo.kosten, fertig: () => tempoRest() > 0, danach: 4 },
 ];
 let hinweisAb = 0;
 let btcVorher = 0; // Zugänge je Tick zählen für „Bitcoin insgesamt“
@@ -2441,9 +2444,9 @@ function einfuehrungSetzen(n) {
 }
 function einfuehrungSchritt() {
   const n = stand.gemeinsam.einfuehrung, h = HINWEISE[n];
-  if (h && h.fertig()) return einfuehrungSetzen(n + 1);
+  if (h && h.fertig()) return einfuehrungSetzen(h.danach || n + 1);
   const an = !!h && Date.now() >= hinweisAb && (!h.bereit || h.bereit()) && // erst, wenn das Geld reicht
-    !document.querySelector(".fenster:not(.seite):not([hidden])") &&
+    !document.querySelector(n === 5 ? ".fenster:not([hidden])" : ".fenster:not(.seite):not([hidden])") && // der Blitz ist nur im Kampf zu sehen
     !(n === 1 && offenerReiter === "upgrades-fenster") && // dort läge er auf den Kacheln, die man antippen soll
     $("zurueck").hidden && $("kurzmeldung").hidden;
   $("einfuehrung").hidden = !an;

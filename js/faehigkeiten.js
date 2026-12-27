@@ -246,9 +246,9 @@ export function faehigkeitenSystem(api) {
     },
     feuernd,
     fusion,
-    // Eigene Fusions-Paare; beste = höchster Schaden je Sekunde bei 3 Gegnern. shortcut: Nebenwirkungen (Heilen, Lähmen) zählen nicht, bis Balancing sie bewertet
+    // Eigene Fusions-Paare; beste = höchste Schaden-Wertung (gerechnet, Balancing 27.12.), abwehr = Schutzschirm
     combos() {
-      const l = (d().fusion || []).map((f, i) => ({ nr: i + 1, name: f.name, paar: f.paar, wert: (f.wert * (1 + 2 * (f.flaeche || 0)) * d().wachstum ** Math.max(0, r().stufe[f.paar[0]]) * (1 + passivWert(Math.max(0, r().stufe[f.paar[0] + 12])) * (r().stufe[f.paar[0] + 12] >= 0))) / f.abklingen })).filter((f) => f.paar.every((k) => r().stufe[k] >= 0));
+      const l = (d().fusion || []).map((f, i) => ({ nr: i + 1, name: f.name, paar: f.paar, wert: f.wertung * d().wachstum ** Math.max(0, r().stufe[f.paar[0]]) * (1 + passivWert(Math.max(0, r().stufe[f.paar[0] + 12])) * (r().stufe[f.paar[0] + 12] >= 0)), abwehr: !!f.abwehr })).filter((f) => f.paar.every((k) => r().stufe[k] >= 0));
       const top = Math.max(...l.map((f) => f.wert));
       return l.map((f) => ({ ...f, beste: f.wert === top }));
     },

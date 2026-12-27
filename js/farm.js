@@ -60,13 +60,14 @@ export function farmSystem(api) {
     watt *= Math.max(0.2, 1 - 0.05 * teilStufe("netzteil"));
     return { hash, watt };
   }
-  const stromProStunde = () => leistung().watt * d().farm.energie[energieStufe()].preisJeWattStunde / (1 + api.tech("stromSparen"));
+  const rest = () => Math.max(0, 1 - api.btcVerteilt() / api.maxBtc()); // Ertrag und Strom sinken gemeinsam
+  const stromProStunde = () => rest() * leistung().watt * d().farm.energie[energieStufe()].preisJeWattStunde / (1 + api.tech("stromSparen"));
   // Die Farm schürft nur aus dem noch nicht verteilten Vorrat (21 Mio.): je weniger übrig, desto weniger.
   // Kein Faktor je Zeitalter (Opus-Prüfung 24.12.: ×10 je Zeitalter gab in Zeitalter 12 fast alle 21 Mio. ₿ sofort).
   const allesVerteilt = () => api.btcVerteilt() >= api.maxBtc();
-  const VOLL = "Du hast alle 21 Mio. ₿. Mehr bringt gerade nichts."; // Kauf wäre verlorenes Geld
+  const VOLL = "Alle 21 Mio. ₿ geschürft, Rechner ruhen."; // Kauf wäre verlorenes Geld
   const btcProStunde = () =>
-    (api.ertrag ? api.ertrag() : 1) * leistung().hash * d().farm.btcJeHashProStunde * Math.max(0, 1 - api.btcVerteilt() / api.maxBtc());
+    (api.ertrag ? api.ertrag() : 1) * leistung().hash * d().farm.btcJeHashProStunde * rest();
   const teilKosten = (id) => Math.ceil(d().farm.teilKosten.grund * Math.pow(d().farm.teilKosten.faktor, teilStufe(id)));
   const rechnerPreis = (r) => Math.ceil(r.preis * (1 - Math.min(0.6, api.tech("farmRabatt"))));
 

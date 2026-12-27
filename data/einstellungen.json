@@ -117,7 +117,7 @@
       "staerkeFaktor": 1.01116,
       "beuteFaktor": 1.02353,
       "heilungZwischen": 0.25,
-      "zwischenBoss": { "leben": 6, "schaden": 1.5, "beute": 10 }
+      "zwischenBoss": { "leben": 6, "schaden": 1.5, "beute": 2 }
     },
     "lauf": {
       "_hinweis": "Abstand 1 = rechter Rand, 0 = Startplatz des Helden. tempo = Strecke pro Sekunde. Vorschlag.",

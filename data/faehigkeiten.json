@@ -6,12 +6,12 @@
   "passivStart": 0.1,
   "passivJeLevel": 0.003,
   "fusion": [
-    {"paar": [0, 2], "name": "Napalm-Rakete", "text": "Feuerwalze: alle getroffenen Gegner brennen 4 Sekunden.", "wert": 4, "abklingen": 18, "flaeche": 0.5, "brennt": 4},
-    {"paar": [1, 11], "name": "Bunkerknacker", "text": "Härtester Einzeltreffer, +50 % gegen Elite und Boss.", "wert": 8.6, "abklingen": 33, "gross": 0.5},
-    {"paar": [3, 5], "name": "Gewitter-Rakete", "text": "Trifft alle Gegner und springt noch 2× mit halbem Schaden.", "wert": 2.6, "abklingen": 17, "flaeche": 1, "spruenge": 2},
-    {"paar": [6, 7], "name": "EMP-Kälte-Rakete", "text": "Alle Gegner kurz lahm (Boss halb so lang), danach 3 Sekunden langsamer.", "wert": 2.1, "abklingen": 24},
-    {"paar": [8, 9], "name": "Schutzschirm-Rakete", "text": "Gegner treffen schwächer und der Mech wird repariert.", "wert": 0.5, "abklingen": 22},
-    {"paar": [4, 10], "name": "Zielsucher-Rakete", "text": "Fliegt oft und markiert: der Mech macht 4 Sekunden mehr Schaden.", "wert": 2.1, "abklingen": 16, "schwach": true}
+    {"paar": [0, 2], "name": "Napalm-Rakete", "wertung": 0.9, "text": "Feuerwalze: alle getroffenen Gegner brennen 4 Sekunden.", "wert": 4, "abklingen": 18, "flaeche": 0.5, "brennt": 4},
+    {"paar": [1, 11], "name": "Bunkerknacker", "wertung": 0.5, "text": "Härtester Einzeltreffer, +50 % gegen Elite und Boss.", "wert": 8.6, "abklingen": 33, "gross": 0.5},
+    {"paar": [3, 5], "name": "Gewitter-Rakete", "wertung": 1.2, "text": "Trifft alle Gegner und springt noch 2× mit halbem Schaden.", "wert": 2.6, "abklingen": 17, "flaeche": 1, "spruenge": 2},
+    {"paar": [6, 7], "name": "EMP-Kälte-Rakete", "wertung": 0.2, "text": "Alle Gegner kurz lahm (Boss halb so lang), danach 3 Sekunden langsamer.", "wert": 2.1, "abklingen": 24},
+    {"paar": [8, 9], "name": "Schutzschirm-Rakete", "wertung": 0.05, "abwehr": true, "text": "Gegner treffen schwächer und der Mech wird repariert.", "wert": 0.5, "abklingen": 22},
+    {"paar": [4, 10], "name": "Zielsucher-Rakete", "wertung": 3.1, "text": "Fliegt oft und markiert: der Mech macht 4 Sekunden mehr Schaden.", "wert": 2.1, "abklingen": 16, "schwach": true}
   ],
   "aktiv": [
     {"id": "spreng", "sorte": "Explosion", "name": "Spreng-Rakete", "text": "Explodiert, Gegner daneben bekommen die Hälfte.", "bild": "p2", "wert": 3, "abklingen": 16, "flaeche": 0.5},

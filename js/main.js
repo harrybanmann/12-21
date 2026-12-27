@@ -257,10 +257,13 @@ function kampfWerte() {
   const deckel = (id) => ((daten.waffen.zusatzWerte || []).find((x) => x.id === id) || { max: 1 }).max;
   const wert = (id) => Math.min(deckel(id), summe(id));
   const kritAlt = (wert("krit") + tech.wert("fernKrit")) * (1 + tech.wert("kritFaktor")); // ohne Mech; der Deckel 75 % nimmt davon nichts weg
+  const kritRoh = Math.max(kritAlt, Math.min(0.75, kritAlt + (bauteile.anteil(1) + (bauteile.muniWirkung().krit || 0)) * (1 + tech.wert("kritFaktor"))));
+  const kritMehr = Math.max(0, kritRoh - 1); // über 100 % wird die Chance zu Krit-Schaden (Balancing 27.12.)
   return {
     art: "nah",
     muni: bauteile.muniWirkung(),
-    krit: Math.max(kritAlt, Math.min(0.75, kritAlt + (bauteile.anteil(1) + (bauteile.muniWirkung().krit || 0)) * (1 + tech.wert("kritFaktor")))),
+    krit: Math.min(1, kritRoh),
+    kritMehr,
     raub: wert("raub"),
     ablenkung: bauteile.anteil(11),
     tempo: wert("tempo") + tech.wert("feuerrate") + bauteile.anteil(4),
@@ -272,7 +275,7 @@ function kampfWerte() {
     abpraller: Math.min(1, tech.wert("abpraller")),
     explosiv: tech.wert("explosiv"),
     kaelte: Math.min(0.4, tech.wert("kaelte")),
-    kritSchaden: summe("kritSchaden") + bauteile.anteil(10),
+    kritSchaden: summe("kritSchaden") + bauteile.anteil(10) + kritMehr,
     regeneration: summe("regeneration") + reittierBonus("heilung") + bauteile.anteil(6),
     zweihandReichweite: daten.waffen.zweihandReichweite,
     zweihandNebenschaden: daten.waffen.zweihandNebenschaden,
@@ -285,7 +288,7 @@ function kernwerte() {
   return [
     ["Schaden", zahl(schaden())],
     ["Feuerrate", "×" + zahl2(1 + angriffsTempo())],
-    ["Krit-Chance", prozent(w.krit)],
+    ["Krit-Chance", prozent(w.krit) + (w.kritMehr ? " (+" + prozent(w.kritMehr) + " Krit-Schaden)" : "")],
     ["Krit-Schaden", "×" + zahl2(2 + w.kritSchaden)],
     ["Leben / Rüstung", zahl(maxLeben()) + " / " + prozent(bauteile.anteil(3))],
     ["Beute-Bonus", "+" + prozent(beuteBonus() * perma.ertrag() - 1)],
@@ -1081,7 +1084,7 @@ function leisteZeichnen() {
     knopf.addEventListener("click", () => (an ? seiteSchliessen() : seiteOeffnen(g.id, g.id === "kampf" ? (kampf.istKosmos() ? "kosmos-buehne" : "arena") : undefined)));
     leiste.append(knopf);
   }
-  if (!offeneGruppe) kampfReiterZeichnen();
+  if (imKampf()) kampfReiterZeichnen(); // auch wenn der Turm von selbst endet
   abzeichenZeichnen();
 }
 // Rote Zahlen wie im Artefakt: was man gerade ausbauen, erforschen kann.
@@ -1536,8 +1539,9 @@ function faehigkeitGeaendert() {
 
 function faehigkeitenZeichnen() {
   const alle = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i)), ab = [0, ...faehigkeiten.plaetzeAngriff()];
-  const combos = faehigkeiten.combos(), beste = combos.find((c) => c.beste);
-  $("combo-zeile").textContent = beste ? "★ Beste Combo: " + beste.paar.map((i) => alle[i].name).join(" + ") + " = " + beste.name + ". Dazu passen die Verbesserungen mit derselben Nummer." : "";
+  const combos = faehigkeiten.combos();
+  const combo = (art, c) => c && "★ Beste " + art + "-Combo: " + c.paar.map((i) => alle[i].name).join(" + ") + " = " + c.name + ".";
+  $("combo-zeile").textContent = combos.length ? [combo("Schaden", combos.find((c) => c.beste)), combo("Abwehr", combos.find((c) => c.abwehr)), "Dazu passen die Verbesserungen mit derselben Nummer."].filter(Boolean).join(" ") : "";
   const kachel = (w, marke, gewaehlt) =>
     bildKachel({
       combo: marke && w.gefunden ? combos.find((c) => c.paar.includes(w.nr % 12)) : null,

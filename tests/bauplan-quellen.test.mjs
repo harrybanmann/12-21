@@ -78,7 +78,7 @@ const bis = (offen, quellen = aus()) => spiel(quellen, 0, { weltNurBisDungeons: 
 assert.deepEqual([plaene(bis(false).sieg(60, 60)), plaene(bis(false).offline(3600, 1)), bis(false).welt()], [6, 6, true]);
 assert.deepEqual([plaene(bis(true).sieg(60, 60)), plaene(bis(true).offline(3600, 1)), bis(true).welt()], [0, 0, false]);
 assert.deepEqual([plaene(bis(true).boss(1)), plaene(bis(true).skillSchritt(1, 100)), bis(true).dungeon(1, 5).teile.length], [2, 5, 1]);
-assert.equal(bis(false).quellenText("tech"), "Gegner, Bosse, Dungeons und Tages-Belohnungen");
+assert.equal(bis(false).quellenText("tech"), "Gegner, Bosse und Tages-Belohnungen"); // Dungeons noch zu, also auch nicht genannt
 assert.equal(bis(true).quellenText("tech"), "Bosse, Dungeons und Tages-Belohnungen");
 assert.equal(bis(true).quellenText("teil"), "Bosse und Dungeons");
 assert.equal(plaene(bis(false, aus("gegner")).sieg(60, 60)), 0); // ein ausgeschalteter Schalter bleibt aus

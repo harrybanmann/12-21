@@ -101,6 +101,7 @@ export function kampfSystem(api) {
     const faktor = Math.pow(c.staerkeFaktor, basis - 1) * Math.pow(K.staerkeJeWelle || 1.05, wl - 1);
     const beuteFaktor = Math.pow(c.beuteFaktor, basis - 1) * kosmosMult(wl);
     const zeitalterNr = api.zeitalterNummer ? api.zeitalterNummer() : 1;
+    const einheiten = (c.beuteJeLevel * basis) / n; // Beute-Menge wie in einem normalen Level, sonst zahlt der Turm nur 8 bis 9 %
     const l = api.lauf();
     gegner = [];
     let nahe = 0;
@@ -112,13 +113,15 @@ export function kampfSystem(api) {
       g.spur = i % spuren(l);
       g.bild = 1 + Math.floor(Math.random() * zeitalterNr);
       g.kosmos = true;
+      g.beute *= einheiten;
+      g.xp *= einheiten;
       if (anteil < 1) {
         g.leben *= anteil;
         g.maxLeben *= anteil;
         g.schaden *= anteil; // Fehlerliste BAL-004 (3.12.2026): alle greifen zugleich an, dafür teilt sich auch der Schaden
       }
       if (art0 === "zwischen") {
-        const z = c.zwischenBoss || { leben: 6, schaden: 1.5, beute: 10 };
+        const z = c.zwischenBoss || { leben: 6, schaden: 1.5, beute: 2 };
         g.zwischen = true;
         g.name = "Turm-Wächter";
         g.leben *= z.leben;

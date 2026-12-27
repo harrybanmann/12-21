@@ -7,11 +7,12 @@ import { querschnittLeben } from "./bunker-leben.js?v=179";
 // Oberwelt: Geschütz und Mauer, je 12 Stufen (Zahlen Vorschlag Bau-Chat, Balancing offen).
 export const WEHR = [["Geschütz", (n) => "Überfall-Abwehr +" + n + " %"], ["Mauer", (n) => "Überfall nimmt " + 4 * n + " % weniger"]];
 export const wehrPruefen = (roh) => WEHR.map((_, i) => Math.min(12, Math.max(0, Math.floor(Number(Array.isArray(roh) && roh[i])) || 0)));
+const schildStd = (n) => 8 + ((n - 1) * 8) / 11;
 const p = (x) => String(+x.toFixed(2)).replace(".", ",");
 export const MODULE = [
-  ["01-hauptgebaeude", "Bunker-Quartier", (n) => "Schild " + p(8 + (n - 1) * 16 / 11) + " Std."],
+  ["01-hauptgebaeude", "Bunker-Quartier", (n) => "Schild " + p(schildStd(n)) + " Std., Offline-Geld +" + p(0.5 * n) + " %"],
   ["02-energie", "Energie", (n) => "Energie-Tempo +" + 5 * n + " % länger", 4],
-  ["03-lager", "Vorratslager", (n) => "Überfall nimmt höchstens " + p(12 - 0.5 * n) + " %, Offline-Geld +" + p(0.5 * n) + " %", 2],
+  ["03-lager", "Vorratslager", (n) => "Überfall nimmt höchstens " + p(6 - 0.25 * n) + " %, Offline-Geld +" + p(0.5 * n) + " %", 2],
   ["04-sicherheit", "Auto-Geschütz", (n) => "Abwehr " + (20 + 5 * n) + " %, Boss-Schaden +" + p(0.5 * n) + " %", 3],
   ["05-arbeitsplatz", "Epochen-Schürfer", (n) => "+" + p(0.25 * n) + " % Tageseinkommen am Tag", 5],
   ["06-firma", "Widerstands-Depot", (n) => "+" + p(0.25 * n) + " % Tageseinkommen am Tag", 6],
@@ -37,8 +38,8 @@ export function bunkerSystem(api) {
   const preis = (stufe) => 6 * api.kosten(stufe);
   const darf = (i) => api.stand()[i] < MAX && api.stand()[i] < api.hoechstes() && api.hoechstes() >= (AB[i] || 1);
   return {
-    // Zusatz ohne Überfall (Balancing 24.12.2026, Vorschlag): je Stufe +0,5 %.
-    offlinePlus: () => 0.005 * (n(3) || 0),
+    // Lager und Quartier: je Stufe +0,5 % (Balancing 24. und 27.12.2026).
+    offlinePlus: () => 0.005 * ((n(3) || 0) + (n(1) || 0)),
     bossPlus: () => 0.005 * (n(4) || 0),
     n,
     preis,
@@ -58,15 +59,15 @@ export function bunkerSystem(api) {
     proSekunde(einkommen, guthaben, bonus) {
       return (einkommen * 0.0025 * (n(5) + n(6)) + (Math.min(guthaben, 86400 * einkommen) * 0.0025 * n(7)) / 86400) * (1 + bonus);
     },
-    // Überfall: nur auf Offline-Geld nach Schild-Ende + 1 Stunde. Gibt die Änderung am Offline-Geld zurück.
+    // Überfall: nur auf Offline-Geld nach Schild-Ende + 1 Stunde, erst mit Quartier und Auto-Geschütz. Gibt die Änderung am Offline-Geld zurück.
     ueberfall(menge, sekunden, einkommen, zufall = Math.random) {
-      if (!n(1)) return 0;
-      const sicher = (8 + (n(1) - 1) * 16 / 11 + 1) * 3600;
+      if (!n(1) || !n(4)) return 0;
+      const sicher = (schildStd(n(1)) + 1) * 3600;
       if (sekunden <= sicher) return 0;
       const [geschuetz, mauer] = api.wehr ? api.wehr() : [0, 0];
-      const abwehr = (n(4) ? 0.2 + 0.05 * n(4) : 0) + 0.01 * geschuetz;
-      if (abwehr && zufall() < abwehr) return einkommen * 600; // abgewehrt
-      return -menge * ((sekunden - sicher) / sekunden) * (0.12 - 0.005 * n(3)) * (1 - 0.04 * mauer);
+      const abwehr = 0.2 + 0.05 * n(4) + 0.01 * geschuetz;
+      if (zufall() < abwehr) return einkommen * 1800; // abgewehrt
+      return -menge * ((sekunden - sicher) / sekunden) * (0.06 - 0.0025 * n(3)) * (1 - 0.04 * mauer);
     },
   };
 }

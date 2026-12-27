@@ -32,3 +32,8 @@ assert.equal(await lauf('src="js/main.js?v=6"'), true);
 assert.equal(await lauf('src="js/main.js?v=6"'), false); // Cache bleibt alt: keine Endlosschleife
 assert.equal(await versionPruefen({ holen: async () => { throw new Error("offline"); }, merk, neuLaden: () => geladen++, seite: "/", meine: "5" }), false);
 assert.equal(geladen, 1);
+
+// Datenschutz: kein fremder Server außer Supabase (Rangliste, Sicherung), Schriften liegen im Spiel
+for (const n of ["index.html", "buehne/index.html", ...["js", "css", "buehne"].flatMap((o) => readdirSync(new URL("../" + o, import.meta.url)).filter((f) => /\.(js|css)$/.test(f)).map((f) => o + "/" + f))])
+  for (const [a] of lies(n).matchAll(/(?:https?|wss?):\/\/[\w.-]+/g)) assert.match(a, /\/\/(www\.w3\.org|\w+\.supabase\.co)$/, n + " ruft " + a);
+for (const [, f] of lies("css/schriften.css").matchAll(/url\(\.\.\/([^)]+)\)/g)) assert.ok(existsSync(new URL("../" + f, import.meta.url)), f);

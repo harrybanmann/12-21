@@ -1,0 +1,34 @@
+// Ladeweg: vollständige Vorab-Liste, eine Versionsnummer überall, höchstens ein Neuladen nach einem Update
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { versionPruefen } from "../js/version.js";
+const lies = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8"), html = lies("index.html");
+const V = /js\/main\.js\?v=(\w+)/.exec(html)[1];
+
+const module = new Set();
+const sammeln = (n) => {
+  if (module.has(n)) return;
+  module.add(n);
+  for (const [, m] of lies("js/" + n).matchAll(/(?:from|import)\s+"\.\/([\w-]+\.js)\?v=\w+"/g)) sammeln(m);
+};
+for (const [, n] of html.matchAll(/<script type="module" src="js\/([\w-]+\.js)/g)) sammeln(n);
+assert.deepEqual([...html.matchAll(/modulepreload" href="js\/([\w-]+\.js)/g)].map((m) => m[1]).sort(), [...module].sort(), "Vorab-Liste der Module in index.html stimmt nicht");
+const daten = [...lies("js/main.js").matchAll(/json\("(data\/[\w-]+\.json)"\)/g)].map((m) => m[1]);
+assert.ok(daten.length > 10);
+assert.deepEqual([...html.matchAll(/as="fetch" crossorigin href="(data\/[\w-]+\.json)/g)].map((m) => m[1]).sort(), daten.sort(), "Vorab-Liste der Daten in index.html stimmt nicht");
+for (const n of daten) assert.ok(existsSync(new URL("../" + n, import.meta.url)), n);
+
+// Eine andere Nummer lädt dieselbe Datei doppelt (Module laufen dann sogar zweimal)
+for (const n of ["index.html", "buehne/index.html", ...readdirSync(new URL("../js", import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => "js/" + f)])
+  for (const [t, v] of lies(n).matchAll(/[\w-]+\.(?:js|css|json|html)"? ?\+? ?"?\?v=(\w+)/g)) assert.equal(v, V, n + ": " + t);
+assert.match(lies("js/main.js"), new RegExp('fetch\\(pfad \\+ "\\?v=' + V + '"\\)'));
+
+let geladen = 0;
+const speicher = {}, merk = { getItem: (k) => speicher[k], setItem: (k, v) => (speicher[k] = v) };
+const lauf = (text) => versionPruefen({ holen: async () => ({ text: async () => text }), merk, neuLaden: () => geladen++, seite: "/", meine: "5" });
+assert.equal(await lauf('src="js/main.js?v=5"'), false);
+assert.equal(await lauf("Fehlerseite"), false);
+assert.equal(await lauf('src="js/main.js?v=6"'), true);
+assert.equal(await lauf('src="js/main.js?v=6"'), false); // Cache bleibt alt: keine Endlosschleife
+assert.equal(await versionPruefen({ holen: async () => { throw new Error("offline"); }, merk, neuLaden: () => geladen++, seite: "/", meine: "5" }), false);
+assert.equal(geladen, 1);

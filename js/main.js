@@ -34,7 +34,8 @@ import { reittierSystem } from "./reittiere.js?v=179";
 import { permaSystem } from "./perma.js?v=179";
 import { G } from "./gemini.js?v=179";
 import { drohneMalen } from "./drohne-bild.js?v=179";
-import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden } from "./buehne.js?v=179";
+import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachStart } from "./buehne.js?v=179";
+import { versionPruefen } from "./version.js?v=179";
 
 const $ = (id) => document.getElementById(id);
 
@@ -84,7 +85,7 @@ let letztesSpeichern = Date.now();
 // ---------- Daten laden (alle Inhalte kommen aus JSON) ----------
 
 async function json(pfad) {
-  const holen = () => fetch(pfad, { cache: "no-cache" });
+  const holen = () => fetch(pfad + "?v=179"); // gleiche Nummer wie der Code, sonst träfen neue Daten auf alten Code
   const antwort = await holen().catch(holen); // ein Aussetzer im Netz soll nicht den ganzen Start verhindern
   if (!antwort.ok) throw new Error(pfad + " konnte nicht geladen werden");
   return antwort.json();
@@ -3800,6 +3801,8 @@ function ranglisteStarten() {
 }
 
 async function start() {
+  versionPruefen();
+  const buehneDa = new Promise((ok) => buehneStarten($("szene"), ok)); // lädt neben den Daten
   try {
     daten = geldDaten(await datenLaden());
   } catch (fehler) {
@@ -3807,7 +3810,7 @@ async function start() {
     $("lade-fehler").hidden = false;
     return;
   }
-  buehneStarten($("szene"), (b) => {
+  buehneDa.then((b) => {
     buehneFenster = b;
     mechFaerben();
   });
@@ -4163,5 +4166,5 @@ allesKnopf.className = $("test-schalter").className.replace("rot", "");
 allesKnopf.textContent = "Alles freischalten (nur zum Testen)";
 allesKnopf.addEventListener("click", allesFrei);
 $("test-schalter").after(allesKnopf);
-// Upgrade-Bilder kurz nach dem Start laden, sonst sind die Kacheln beim ersten Öffnen leer
-setTimeout(() => { for (let i = 0; i < 24; i++) new Image().src = "bilder/faehigkeiten/" + i + ".webp"; }, 4000);
+// Upgrade-Bilder nach dem Start laden, sonst sind die Kacheln beim ersten Öffnen leer
+nachStart.then(() => { for (let i = 0; i < 24; i++) new Image().src = "bilder/faehigkeiten/" + i + ".webp"; });

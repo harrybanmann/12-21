@@ -2,7 +2,9 @@
 // Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
 import { zahl } from "./format.js?v=179";
 
-let rahmen = null, letzte = 0, voraus = 0;
+let rahmen = null, letzte = 0, voraus = 0, begonnen = false, startFertig;
+// Erst wenn die Welt im Kampf zu sehen ist, darf der Rest laden (Effekte, Upgrade-Bilder, Gegner)
+export const nachStart = new Promise((ok) => (startFertig = ok));
 const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
 const B = () => rahmen && rahmen.contentWindow && rahmen.contentWindow.BUEHNE;
 
@@ -44,7 +46,7 @@ export function buehneZeigen(z, o) {
   // Vor dem Aufstieg schon die Welt des nächsten Zeitalters
   if (z.stufe >= 90 && !z.kosmos && voraus !== o.za) {
     voraus = o.za;
-    kulisseLaden((o.za % 12) + 1, heilStufe(o.zeitreisen + (o.za === 12 ? 1 : 0), false));
+    kulisseLaden((o.za % 12) + 1, heilStufe(o.zeitreisen + (o.za === 12 ? 1 : 0), false), true);
   }
   w.NURMENUE = o.verdeckt;
   w.TEMPO = o.spielTempo;
@@ -88,4 +90,11 @@ export function buehneZeigen(z, o) {
     raketen: o.mitRaketen, // sonst schießt der Rucksack von selbst
     dungeon: o.dungeon, // TASK-213: {nummer, kammer, waechter} oder leer
   });
+  if (begonnen || !w.Image) return;
+  begonnen = true;
+  // Dasselbe Bild wie die Bühne, im selben Dokument: wird nicht doppelt geladen
+  const heil = heilStufe(o.zeitreisen, o.befreit), welt = new w.Image();
+  welt.onload = welt.onerror = startFertig;
+  welt.src = `img/z${String(o.za).padStart(2, "0")}-s${heil}-loop.jpg`;
+  nachStart.then(() => kulisseLaden(o.za, heil, true));
 }

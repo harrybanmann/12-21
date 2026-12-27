@@ -7,7 +7,7 @@ export const ZUGANG = { url: "https://ghjbatbqycnvhstvsgpe.supabase.co", key: "s
 
 const MERKER = "the-game-rangliste"; // eigener Schlüssel: Name, Zustimmung und Anmeldung gehören nicht in den Spielstand
 const SPERRE = /hitler|nazi|siegheil|nigg|fuck|shit|hure|fotze|wichs|arschloch|schlampe|penis|vagina|porn|admin|moderator|hblabs/;
-export const POWER_MAX = 1e21; // wie in der SQL-Datei; gemessen 1,7e14 mit allen Upgrades in Zeitalter 12
+export const POWER_MAX = 1e18; // wie in supabase-rangliste-schutz.sql; höchstens möglich sind rund 1,9e17 (Balancing 28.12.2026). Mit Zeitalter 13 oder höheren Upgrade-Stufen mitwachsen lassen, beide Stellen
 
 export const nameSauber = (roh) => String(roh || "").replace(/\s+/g, " ").trim();
 export function nameFehler(roh) {

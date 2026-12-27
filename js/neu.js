@@ -124,8 +124,22 @@ export const ziele = (mech, tech) =>
     tech > 0 && { text: tech + (tech === 1 ? " Tech-Knoten bezahlbar" : " Tech-Knoten bezahlbar"), gruppe: "fortschritt", fenster: "tech-fenster" },
   ].filter(Boolean);
 
-export const bossBericht = ({ leben, maxLeben, zeitUm, best }) =>
-  "Der Boss hatte noch " + Math.max(1, Math.round((100 * leben) / maxLeben)) + " % Leben" + (best >= 0 ? " (Bestwert " + Math.max(1, Math.round(100 * best)) + " %)" : "") + ". " + (zeitUm ? "Dir fehlte Schaden: die Zeit war um." : "Dir fehlte Leben: der Mech ist gefallen.");
+// Woran lag es? Hätte die Zeit auch mit mehr Leben nicht gereicht, fehlte Schaden, obwohl der Mech gefallen ist.
+// Ebenso, wenn die Treffer-Grenze griff.
+// mal = so viel mehr Leben oder Schaden hätte bei gleichem Verlauf mindestens gereicht.
+export function bossUrsache({ leben, maxLeben, zeitUm, begrenzt, dauer = 0 }, sekunden = 30) {
+  const weg = Math.max(0.001, 1 - leben / maxLeben);
+  return { was: zeitUm || begrenzt || dauer / weg > sekunden ? "schaden" : "leben", mal: Math.ceil(10 / weg - 1e-9) / 10 };
+}
+export const bossBericht = (g, sekunden) => {
+  const { was, mal } = bossUrsache(g, sekunden);
+  return (
+    "Der Boss hatte noch " + Math.max(1, Math.round((100 * g.leben) / g.maxLeben)) + " % Leben" + (g.best >= 0 ? " (Bestwert " + Math.max(1, Math.round(100 * g.best)) + " %)" : "") + ". " +
+    (g.zeitUm ? "Die Zeit war um. " : "Dein Mech ist gefallen. ") +
+    "Dir fehlte " + (was === "leben" ? "Leben" : "Schaden") + ": " +
+    (mal > 3 ? "Du brauchst noch viel mehr davon." : "Du brauchst mindestens " + Math.max(1.1, mal).toFixed(1).replace(".", ",") + "-mal so viel.")
+  );
+};
 
 const schild = '<b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px;margin-right:6px">NEW</b>';
 function knopf(ziel, oeffnen, danach) {
@@ -137,12 +151,18 @@ function knopf(ziel, oeffnen, danach) {
   return k;
 }
 
-export function bossZeigen(gegner, liste, oeffnen) {
+export function bossZeigen(gegner, liste, oeffnen, sekunden) {
   document.getElementById("neu-boss")?.remove();
   const box = document.createElement("div");
   box.id = "neu-boss";
   box.classList.add("neu-fenster");
-  box.innerHTML = "<p style='margin:0'>" + schild + bossBericht(gegner) + "</p>";
+  const { was } = bossUrsache(gegner, sekunden), rest = Math.max(1, Math.round((100 * gegner.leben) / gegner.maxLeben));
+  const balken = (name, p, text, farbe) => `<div class="boss-zeile"><span>${name}</span><div><i style="width:${p}%;background:${farbe}"></i></div><b>${text}</b></div>`;
+  box.innerHTML =
+    "<h3 style='margin:0;color:#fff;font-size:15px'>Boss nicht geschafft: zu wenig " + (was === "leben" ? "Leben" : "Schaden") + "</h3>" +
+    balken("Boss", rest, rest + " %", "#e0403a") +
+    (gegner.zeitUm ? balken("Zeit", 0, "0 Sek.", "#ffc94a") : balken("Dein Mech", 0, "0 %", "#5ee6a8")) +
+    "<p style='margin:0'>" + bossBericht(gegner, sekunden) + " Weiter geht es auf Level 99.</p>";
   for (const z of liste.slice(0, 2)) box.append(knopf(z, oeffnen, () => box.remove()));
   const zu = document.createElement("button");
   zu.type = "button";

@@ -327,7 +327,7 @@ export function kampfSystem(api) {
   }
 
   // Fehlerliste SPR-008 (Harry 3.12.2026): Der Held stirbt sichtbar. Kurze Pause, dann geht es weiter.
-  let todPause = 0;
+  let todPause = 0, trefferBegrenzt = false;
   function niederlage() {
     todPause = 1.4;
     api.faehigkeiten().kampfStart();
@@ -346,7 +346,7 @@ export function kampfSystem(api) {
     }
     if (bossKampf) {
       bossZurueck();
-      api.ereignis("bossNiederlage", gegner[0]);
+      api.ereignis("bossNiederlage", { ...gegner[0], dauer: kampfZeit, begrenzt: trefferBegrenzt });
     } else {
       // Q44: zurück zum letzten 10er-Level. Fiel dort kein einziger Gegner, noch 10 tiefer, sonst gäbe es nie wieder Geld.
       const s = k().stufe, fest = s % 10 === 0 && lebende().length === gegner.length;
@@ -489,9 +489,14 @@ export function kampfSystem(api) {
     merken({ art: g.art === "fern" ? "gegnerSchuss" : "gegnerSchlag", i: gegner.indexOf(g) });
     // Das Deflektor-Feld lenkt den Treffer ganz ab.
     if (Math.random() < w.ablenkung) return;
-    const schaden = mal * g.schaden * api.faehigkeiten().schutzFaktor() * (api.schutz ? api.schutz() : 1) * (g.boss ? wut * phaseRegel().schaden : 1);
+    let schaden = mal * g.schaden * api.faehigkeiten().schutzFaktor() * (api.schutz ? api.schutz() : 1) * (g.boss ? wut * phaseRegel().schaden : 1);
     // Panzerplatten senken auch die Grenze, sonst wirken sie beim Boss nicht (Balancing 28.12.)
-    spielerLeben -= bossKampf ? Math.min(schaden, (api.bossRegeln().trefferHoechstens ?? Infinity) * (1 - (api.panzer ? api.panzer() : 0)) * mal * api.maxLeben()) : schaden;
+    if (bossKampf) {
+      const grenze = (api.bossRegeln().trefferHoechstens ?? Infinity) * (1 - (api.panzer ? api.panzer() : 0)) * mal * api.maxLeben();
+      trefferBegrenzt = schaden > grenze; // dann kostet jeder Treffer gleich viel Prozent: mehr Leben hilft kaum
+      schaden = Math.min(schaden, grenze);
+    }
+    spielerLeben -= schaden;
   }
 
   // Ein kleiner Zeitschritt. Gibt true zurück, wenn die Welle gewechselt hat.
@@ -543,7 +548,7 @@ export function kampfSystem(api) {
       const g = gegner[0], r = api.bossRegeln();
       if (kampfZeit >= r.sekunden) {
         bossZurueck();
-        api.ereignis("bossNiederlage", { ...g, zeitUm: true });
+        api.ereignis("bossNiederlage", { ...g, zeitUm: true, dauer: kampfZeit });
         api.faehigkeiten().kampfStart();
         return welleStellen("voll"), true;
       }
@@ -781,7 +786,7 @@ export function kampfSystem(api) {
         heldLaeuft,
         heldArt: heldArtJetzt || api.kampfWerte().art,
         ladung: Math.min(1, spielerUhr / (api.schlagZeit() / (1 + api.tempo()))),
-        spielerLeben: Math.min(max, Math.max(0, spielerLeben)),
+        spielerLeben: todPause > 0 ? 0 : Math.min(max, Math.max(0, spielerLeben)), // während der Mech fällt, ist der Balken leer
         maxLeben: max,
         traenkeDabei: bossKampf ? traenkeDabei : null,
         muni: muni === null ? api.kampfWerte().magazin : muni,

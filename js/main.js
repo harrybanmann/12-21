@@ -28,7 +28,7 @@ import { bauplanMoment } from "./bauplan-moment.js?v=179";
 import { teileSystem } from "./teile.js?v=179";
 import * as grafik from "./grafik.js?v=179";
 import { haushaltSystem } from "./haushalt.js?v=179";
-import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=179";
+import { auftrittOffen, auftrittZeigen, bossUrsache, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=179";
 import { bunkerSystem, bunkerSeite } from "./bunker.js?v=179";
 import { farmSystem } from "./farm.js?v=179";
 import * as Rig from "./rigs.js?v=179";
@@ -1020,12 +1020,12 @@ function kampfReiterZeichnen() {
 }
 
 // Hinweise („… bezahlbar ›“) landen direkt beim ausbaubaren Teil: Seite öffnen, das erste davon auswählen, Ausbauen ins Bild.
-function zumAusbau(gruppeId, fensterId) {
+function zumAusbau(gruppeId, fensterId, nummer) {
   seiteOeffnen(gruppeId, fensterId);
   const seite = $(fensterId)?.querySelector(".karte")?.firstElementChild?.shadowRoot;
   if (!seite) return;
   const mech = fensterId === "mech-fenster";
-  let teil = seite.querySelector(mech ? ".pl.up" : ".kt.up");
+  let teil = mech && nummer !== undefined ? seite.querySelectorAll(".pl")[nummer] : seite.querySelector(mech ? ".pl.up" : ".kt.up");
   // Der Mech-Hinweis zählt die Drohne mit: ist nur sie bezahlbar, geht es in ihren Reiter.
   const drohne = mech && !teil && seite.querySelector(".dr.up");
   if (mech) seite.querySelectorAll(".tab")[drohne ? 2 : 0]?.click();
@@ -1888,8 +1888,11 @@ function kampfEreignis(name, gegner) {
   }
   if (name === "bossNiederlage") {
     const liste = ziele(bauteile.baubar(), frei("tech") ? forschung.moeglich() : 0);
-    if (neuAn("boss")) bossZeigen({ ...gegner, best: seite().kampf.bossBest }, liste.length ? liste : [{ text: "Zum Mech", gruppe: "held", fenster: "mech-fenster" }], zumAusbau);
-    kurzMeldung((gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.");
+    const best = seite().kampf.bossBest, sek = daten.einstellungen.kampf.boss.sekunden, teil = bossUrsache(gegner, sek).was === "leben" ? 2 : 0;
+    const rat = { text: BAUTEILE[teil][0] + " ausbauen (mehr " + (teil ? "Leben" : "Schaden") + ")", gruppe: "held", fenster: "mech-fenster", teil };
+    // Erst den Mech fallen sehen, dann die Karte
+    if (neuAn("boss")) setTimeout(() => !kampf.istBoss() && bossZeigen({ ...gegner, best }, [rat, ...liste.filter((z) => z.fenster !== rat.fenster)], (g, f) => zumAusbau(g, f, f === rat.fenster ? teil : undefined), sek), gegner.zeitUm ? 0 : 1500);
+    else kurzMeldung((gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.");
   } else if (name === "bossSieg") {
     statZaehlen("bosse", 1);
     const st = stand.gemeinsam.statistik;

@@ -650,13 +650,13 @@ export function kampfAnzeige(szene, api) {
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +
-    '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div><div class="bal" id="wutleiste" title="Wut"><i id="wutbalken"></i></div></div>' +
+    '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div><div class="bal" id="wutleiste"><i id="wutbalken"></i></div><div id="wuttext"></div></div>' +
     '<button id="herausfordern" class="h" type="button" hidden>Boss herausfordern</button>' +
     '<button id="weiter" class="h" type="button" hidden>Level bleibt stehen<br><b>Antippen: weiter</b></button>' +
-    '<div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div class="bal"><i></i><u></u></div><div id="evoseg">' + "<s></s>".repeat(12) + '</div></div>' +
+    '<div id="verlust" aria-hidden="true"></div><div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div class="bal"><i></i><u></u></div><div id="evoseg">' + "<s></s>".repeat(12) + '</div></div>' +
     '<div id="muni-anzeige"><span id="muniname"></span><span id="munisym"></span></div>' +
     '<div id="skills"><button id="auto" class="h" type="button">Auto<br><span id="autotext"></span></button></div></div></div>';
-  let lebenVorher = 1, evoVorher = 0;
+  let lebenVorher = 1, evoVorher = 0, verlust = 0, verlustBis = 0;
   const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
   q("link").addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => requestAnimationFrame(() => {
@@ -696,6 +696,10 @@ export function kampfAnzeige(szene, api) {
       q("#bossbalken").style.width = p + "%";
       q("#wutleiste").hidden = !g.boss;
       q("#wutbalken").style.width = z.bossWut * 100 + "%";
+      const naht = g.boss && z.bossWut > 0.75;
+      q("#wuttext").hidden = !g.boss;
+      txt(q("#wuttext"), naht ? "Schwerer Treffer kommt!" : "Wut: bei voll schlägt er doppelt zu");
+      q("#boss-knopf").classList.toggle("naht", naht);
     }
     txt(q("#lebenevo"), "Evo " + evo);
     txt(q("#lebenzahl"), zahl(Math.ceil(z.spielerLeben)) + " / " + zahl(Math.ceil(z.maxLeben)));
@@ -704,6 +708,12 @@ export function kampfAnzeige(szene, api) {
     // Heilen: Lichtlauf. Evo-Aufstieg: kurzes Aufleuchten. 12 Abschnitte = Teile auf Level 12.
     const anstoss = (k) => { const l = q("#leben"); l.classList.remove(k); void l.offsetWidth; l.classList.add(k); };
     if (m > lebenVorher + 0.04) anstoss("heilt");
+    // Boss-Kampf: verlorenes Leben als Zahl über dem Balken; Treffer kurz hintereinander zählen zusammen
+    const jetzt = performance.now(), weg = z.boss ? lebenVorher - m : 0;
+    if (jetzt > verlustBis || !z.boss) verlust = 0;
+    if (weg > 0) (verlust += weg), (verlustBis = jetzt + 700);
+    txt(q("#verlust"), verlust >= 0.01 ? "−" + Math.round(verlust * 100) + " % Leben" : "");
+    q("#verlust").classList.toggle("schwer", verlust >= 0.15);
     if (evoVorher && evo > evoVorher) anstoss("auf");
     lebenVorher = m;
     evoVorher = evo;

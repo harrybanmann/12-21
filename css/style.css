@@ -1954,3 +1954,5 @@ html body .kachel[data-stufe]::before{content:attr(data-stufe)"/12";position:abs
 .bp-moment.kurz{background:none;pointer-events:none;justify-content:flex-end;padding-bottom:calc(var(--unten,76px) + 130px)}
 .bp-moment.kurz .bp-karten{--b:76px;max-width:none;flex-wrap:nowrap;gap:6px}
 .bp-moment.kurz :is(.bp-text,.bp-licht,.bp-mehr){display:none}
+/* Karte nach verlorenem Boss-Kampf */
+.boss-zeile{display:grid;grid-template-columns:74px 1fr 52px;align-items:center;gap:8px}.boss-zeile div{height:10px;border:1px solid #2b8ea3;border-radius:5px;background:#020509;overflow:hidden}.boss-zeile i{display:block;height:100%}.boss-zeile b{text-align:right}

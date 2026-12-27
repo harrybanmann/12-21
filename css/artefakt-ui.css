@@ -468,3 +468,10 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 @keyframes kt-atmen{0%,100%{scale:1}50%{scale:1.2}}
 @media (prefers-reduced-motion:reduce){.uhtml .kt.naechster::before{animation:none;scale:1.12}}
 :host([data-effekte=aus]) .kt.naechster::before{animation:none!important;scale:1.12}
+/* Boss-Kampf: Wut mit Text, verlorenes Leben als Zahl */
+.kampf #wutleiste{height:8px}.kampf #wutleiste i{background:linear-gradient(#ffd27a,#ff7a1a)}
+.kampf #boss-knopf #wuttext{display:block;margin:2px 0 0;font-size:11px;line-height:14px;color:#ffd9a0}.kampf #wuttext[hidden]{display:none!important}
+.kampf #boss-knopf.naht{filter:drop-shadow(0 0 7px #ff5a2a)}.kampf #boss-knopf.naht #wuttext{color:#fff;font-weight:700}
+#verlust{position:absolute;left:10px;top:calc(var(--mech,0px) - 24px);font:700 15px/20px Inter,sans-serif;color:#ffb0a0;text-shadow:0 1px 3px #000,0 0 3px #000;pointer-events:none}
+#verlust.schwer{font-size:18px;color:#ff6a50}
+.uhtml:not(.kampf) #verlust{display:none}

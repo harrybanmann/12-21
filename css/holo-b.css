@@ -105,7 +105,7 @@ html body #zurueck { top: 50%; translate: 0 -50%; padding: 18px 16px 16px; borde
 html body #zurueck[hidden] { display: none; }
 html body .zurueck-kopf { flex-direction: column; text-align: center; gap: 4px; }
 html body .zurueck-kopf b { font-size: 22px; color: #ffcf5a !important; }
-html body .zurueck-uhr { width: 46px; height: 46px; }
+.zurueck-bild { display: block; width: 100%; height: auto; max-height: 26vh; object-fit: cover; border-radius: 9px; margin-bottom: 10px; }
 html body #zurueck-zeit { margin: 0; white-space: normal; }
 html body #zurueck-beute { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 14px 0; }
 html body .zurueck-teil { flex-direction: column; gap: 2px; padding: 10px 6px; border: 1px solid #2b3d50; border-radius: 9px; background: #0e1824; text-align: center; }

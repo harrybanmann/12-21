@@ -1,4 +1,6 @@
 // Start-Bildschirm "Tippen zum Starten" und HB-Labs-Intro (Harry 24.12.2026).
+import { nachStart } from "./buehne.js?v=179";
+
 // Eigene Speicher-Schlüssel, damit der Spielstand unberührt bleibt.
 const PAUSE = 30 * 60 * 1000; // bei kurzem Neuöffnen kein Intro
 const lies = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -27,7 +29,11 @@ if (faellig) {
   s.style.cssText = "position:fixed;inset:0;z-index:100000;background:#0b1220;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;cursor:pointer;color:#7ff3ff;font:600 18px system-ui;letter-spacing:.08em";
   s.innerHTML = '<span>Tippen zum Starten</span>';
   document.body.append(s);
-  let laeuft = false;
+  let laeuft = false, film = "";
+  const bild = new Image();
+  bild.src = "bilder/ui/hb-labs.webp";
+  // Erst das Spiel, dann das Video, ganz im Speicher: So wartet nach dem Tippen niemand aufs Netz
+  nachStart.then(() => fetch("bilder/video/intro-hb-labs.mp4")).then((a) => a.ok && a.blob()).then((b) => b && (film = URL.createObjectURL(b))).catch(() => {});
   // weich ins Spiel, kein harter Schnitt
   const ende = () => {
     s.style.pointerEvents = "none";
@@ -36,8 +42,8 @@ if (faellig) {
   };
   // ohne Video (oder wenn es nicht spielt): Logo fliegt ins Bild
   const logo = () => {
-    const i = new Image();
-    i.src = "bilder/ui/hb-labs.webp";
+    if (!bild.naturalWidth) return ende(); // auch das Logo fehlt noch: gleich ins Spiel
+    const i = bild;
     i.alt = "HB Labs";
     i.style.cssText = "width:min(78vw,360px);border-radius:18px";
     s.replaceChildren(i);
@@ -47,6 +53,7 @@ if (faellig) {
   const tipp = () => {
     if (laeuft) return ende(); // zweites Antippen überspringt
     laeuft = true;
+    if (!film) return logo();
     const v = document.createElement("video");
     v.playsInline = true;
     v.muted = !!document.getElementById("ton-aus")?.checked;
@@ -55,7 +62,7 @@ if (faellig) {
     let weg = false;
     const ersatz = () => { if (!weg && s.isConnected) { weg = true; logo(); } };
     v.onerror = ersatz;
-    v.src = "bilder/video/intro-hb-labs.mp4";
+    v.src = film;
     s.replaceChildren(v);
     v.play().catch(ersatz);
   };

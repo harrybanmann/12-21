@@ -24,3 +24,6 @@ assert.deepEqual(geladen, ["a", "a"]); // einmal geholt, dann Ruhe
 new window.Image().src = "404";
 for (let i = 0; i < 100; i++) takt();
 assert.ok(geladen.length < 40); // fehlt die Datei wirklich, hört es auf
+const bisher = geladen.length;
+hoerer.online();
+assert.equal(geladen.length, bisher); // und das Bild ist losgelassen

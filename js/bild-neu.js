@@ -16,7 +16,10 @@
   const holen = () => {
     if (navigator.onLine === false) return;
     for (const [i, n] of kaputt) {
-      if (n > 30) continue; // die Datei gibt es wohl nicht
+      if (n > 30) { // die Datei gibt es wohl nicht: loslassen, sonst bleibt das Bild im Speicher
+        kaputt.delete(i);
+        continue;
+      }
       kaputt.set(i, n + 1);
       i.src = i.src;
     }

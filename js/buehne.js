@@ -95,6 +95,7 @@ export function buehneZeigen(z, o) {
   // Dasselbe Bild wie die Bühne, im selben Dokument: wird nicht doppelt geladen
   const heil = heilStufe(o.zeitreisen, o.befreit), welt = new w.Image();
   welt.onload = welt.onerror = startFertig;
+  setTimeout(startFertig, 60000); // hängt das Bild ohne Netz, kommt weder load noch error
   welt.src = `img/z${String(o.za).padStart(2, "0")}-s${heil}-loop.webp`;
   nachStart.then(() => kulisseLaden(o.za, heil, true));
 }

@@ -17,6 +17,7 @@ import { tonSystem, tonWerte } from "./ton.js?v=178";
 import { erfolgeSystem } from "./erfolge.js?v=178";
 import { rgb } from "./farben.js?v=178";
 import { mechLevel } from "./statistik.js?v=178";
+import { onlineDienst, onlineSeite } from "./onlinestand.js?v=178";
 import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=178";
 import { bauplanSystem } from "./bauplaene.js?v=178";
 import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=178";
@@ -2724,6 +2725,7 @@ function importUebernehmen(ergebnis) {
   fensterSchliessen("menue");
   neuBeginnen();
   kurzMeldung("Spielstand importiert.");
+  return true;
 }
 
 // Sicherung zurückholen: tauscht den jetzigen Stand mit der Sicherung (so lässt sich auch das wieder rückgängig machen).
@@ -3658,6 +3660,7 @@ function knoepfeVerbinden() {
   $("profil-statistik").addEventListener("click", statistikZeigen);
   $("statistik-knopf").addEventListener("click", statistikZeigen);
   ranglisteStarten();
+  onlineStarten();
   $("erfolge-knopf").addEventListener("click", erfolgeZeigen);
   neuListe(document.querySelector("#menue .karte"), () => ({ evo: bauteile.evo(), za: zeitalter().nummer }));
   // 3 Karten je Zeitalter (Story von Brainstorming), Nummer 13 ist die Schluss-Karte nach dem Boss von Zeitalter 12.
@@ -3731,11 +3734,26 @@ function upgradeBaenderUebernehmen() {
   }
 }
 
+// Test-Stände gehen nie an einen Server (Rangliste, Online-Sicherung).
+const istProbe = () => testModus || !!raffer || !!stand.gemeinsam.probe || speichernGesperrt || localStorage.getItem(TEST_AN) === "an";
+
+// Online-Sicherung: ohne Freigabe (js/onlinestand.js) bleibt sie unsichtbar und sendet nichts.
+function onlineStarten() {
+  const zu = () => istProbe() || woanders;
+  const dienst = onlineDienst({ stand: () => stand, zu, uebernehmen: (neu) => importUebernehmen({ stand: neu }) === true });
+  if (!dienst.aktiv) return;
+  const box = el("div");
+  $("import-klappe").after(box);
+  const { zeigen, vonSelbst } = onlineSeite({ box, dienst, el, stand: () => stand, zu, nummer: (id) => (daten.zeitalter.find((z) => z.id === id) || {}).nummer, melden: kurzMeldung });
+  $("menue-knopf").addEventListener("click", () => zeigen());
+  setTimeout(vonSelbst, 8000);
+  setInterval(() => document.hidden || vonSelbst(), 10 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => document.hidden && vonSelbst());
+}
+
 // Rangliste: ohne Zugangsdaten bleibt der Knopf versteckt und es passiert nichts.
 function ranglisteStarten() {
-  const spieler = () => {
-    return { power: staerke(), avatar: stand.gemeinsam.figur.avatar || bauteile.evo(), probe: testModus || !!raffer || !!stand.gemeinsam.probe || speichernGesperrt || localStorage.getItem(TEST_AN) === "an" };
-  };
+  const spieler = () => ({ power: staerke(), avatar: stand.gemeinsam.figur.avatar || bauteile.evo(), probe: istProbe() });
   const dienst = ranglisteDienst({ spieler });
   if (!dienst.aktiv) return;
   // Wer schon vor dem Profil in der Rangliste war, behält Name und Avatar.

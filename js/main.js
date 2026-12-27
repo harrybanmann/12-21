@@ -1,5 +1,6 @@
 import { zahl, btc, dauer } from "./format.js?v=177";
 import * as speicher from "./speicher.js?v=177";
+import { fensterWache } from "./fenster.js?v=177";
 import { kampfSystem } from "./kampf.js?v=177";
 import { tierSystem } from "./tiere.js?v=177";
 import { dungeonSystem } from "./dungeons.js?v=177";
@@ -427,22 +428,23 @@ function tick() {
   freiPruefen();
   loginAnbieten(jetzt);
   eventBandZeichnen(jetzt);
-  if (jetzt - letztesSpeichern >= daten.einstellungen.speichern.alleSekunden * 1000) sichern();
+  if (Math.abs(jetzt - letztesSpeichern) >= daten.einstellungen.speichern.alleSekunden * 1000) sichern();
   anzeigeAktualisieren();
 }
 
 const KEIN_PLATZ = "Speicher voll: nichts geändert. Bitte im Menü „Als Datei sichern“.";
 const DATEI_ERINNERT = "the-game-datei-erinnert";
-let woanders = false, fehlerGemeldet = 0;
+let woanders = false, fensterSperren = null, fehlerGemeldet = 0;
 const dateiGemerkt = () => {
   try {
     localStorage.setItem(DATEI_ERINNERT, String(Date.now()));
   } catch {}
 };
-// Zweites Fenster speichert: hier nichts mehr speichern, sonst ersetzt der ältere Stand den neueren.
+// Das zuletzt geöffnete Fenster gewinnt (js/fenster.js). Das ältere speichert nicht mehr, sonst ersetzt sein Stand den neueren.
+const fenster = fensterWache(localStorage);
 function speicherWache() {
-  window.addEventListener("storage", (e) => {
-    if (woanders || e.key !== "the-game-spielstand") return;
+  const sperren = () => {
+    if (woanders) return;
     woanders = true;
     const box = el("div");
     box.id = "woanders";
@@ -452,7 +454,10 @@ function speicherWache() {
     knopf.addEventListener("click", () => location.reload());
     box.append(el("p", "", "Das Spiel ist in einem anderen Fenster offen."), knopf);
     document.body.append(box);
-  });
+  };
+  fensterSperren = sperren;
+  window.addEventListener("storage", () => fenster.meins() || sperren());
+  if (!fenster.meins()) sperren(); // kam beim Laden schon ein neueres dazu
   // Einmal pro Woche an die Datei-Sicherung erinnern
   const zuletzt = Number(localStorage.getItem(DATEI_ERINNERT));
   if (!zuletzt) return dateiGemerkt();
@@ -461,6 +466,7 @@ function speicherWache() {
 
 function sichern() {
   if (speichernGesperrt || woanders) return;
+  if (!fenster.meins()) return fensterSperren?.();
   letztesSpeichern = Date.now();
   if (raffer) rafferMerken();
   const ok = speicher.speichern(stand);
@@ -3750,6 +3756,7 @@ async function start() {
     buehneFenster = b;
     mechFaerben();
   });
+  fenster.nehmen(); // vor dem Laden: ab hier schreibt kein älteres Fenster mehr
   stand = speicher.laden() || mitStartgeld(speicher.neuerStand(daten.einstellungen.startZeitalter));
   const altErsetzt = speicher.altWurdeGesichert();
   const unlesbar = speicher.unlesbarerStand();

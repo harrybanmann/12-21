@@ -130,3 +130,11 @@ html body .zurueck-teil :is(.wert-bild, .bild-teil) { flex: none; width: 40px; h
 /* unter dem Überladungs-Ring, nicht darauf */
 @media (orientation: portrait) { #einfuehrung:not(.oben) { top: calc(194px + env(safe-area-inset-top, 0px)); } }
 #profil-avatare .gewaehlt { border: 2px solid #5ee6f5 !important; background: #163a4a !important; }
+/* schmale Handys (360 px): Stärke und Geld bekommen zuerst Platz, das Zeitalter-Schild nimmt den Rest */
+@media (max-width: 389px) {
+  html body #kopf { grid-template-columns: auto minmax(0, 1fr) auto 40px; gap: 3px; }
+  html body #kopf .chip-bild { flex-basis: 28px; width: 28px; height: 28px; }
+  html body #kopf .xp-balken { width: 54px; }
+  html body #kopf #chip-xp { max-width: 52px; }
+  html body #kopf #chip-zeit { width: 100%; max-width: 138px; justify-self: center; }
+}

@@ -1929,3 +1929,28 @@ html body .kachel[data-stufe]::before{content:attr(data-stufe)"/12";position:abs
 #kisten-naht{display:block;width:100%;aspect-ratio:16/9;margin:calc(-56.25% - 6px) 0 6px;opacity:0;position:relative;border-radius:10px;pointer-events:none}
 #kisten-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin:0 0 6px}
 #speicher-hinweis{padding:4px 8px}
+/* Bauplan-Moment nach dem Dungeon-Sieg: js/bauplan-moment.js */
+.bp-moment{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;background:radial-gradient(circle at 50% 46%,#04101ae0,#02070df2);cursor:pointer;user-select:none;-webkit-user-select:none}
+.bp-moment.fliegt{background:none;transition:none;pointer-events:none}
+.bp-karten{--b:210px;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 12px;max-width:400px}
+.bp-moment:is([data-zahl="2"],[data-zahl="4"]) .bp-karten{--b:150px;max-width:350px}
+.bp-moment:is([data-zahl="3"],[data-zahl="5"]) .bp-karten{--b:108px;max-width:380px}
+.bp-karte{position:relative;width:var(--b);display:grid;justify-items:center;gap:8px}
+.bp-blatt{position:relative;z-index:1;width:var(--b);height:var(--b)}
+.bp-blatt>*{position:absolute;inset:0;background:center/contain no-repeat}
+.bp-hinten{background-image:url(../bilder/bauplan/mech.webp)}
+.bp-vorn{display:grid;place-items:center}
+.bp-teil{width:54%;aspect-ratio:1;background-repeat:no-repeat}
+.bp-geld{inset:18%!important}
+.ist-geld .bp-vorn{opacity:0}
+.bp-licht{position:absolute;left:50%;top:calc(var(--b)/2);width:calc(var(--b)*1.7);height:calc(var(--b)*1.7);margin:calc(var(--b)*-.85);border-radius:50%;opacity:.55;will-change:transform;background:repeating-conic-gradient(color-mix(in srgb,var(--f) 60%,#fff) 0 7deg,transparent 13deg 30deg);-webkit-mask:radial-gradient(#000 25%,transparent 68%);mask:radial-gradient(#000 25%,transparent 68%)}
+.bp-text{position:relative;z-index:1;text-align:center;text-shadow:0 1px 3px #000}
+.bp-name{font:700 20px/22px Rajdhani,Inter,sans-serif;color:#fff}
+.bp-zeile{font:600 14px/18px Inter,sans-serif;color:color-mix(in srgb,var(--f) 45%,#fff)}
+.bp-moment:not([data-zahl="1"]) .bp-name{font-size:16px;line-height:18px}
+.bp-moment:not([data-zahl="1"]) .bp-zeile{font-size:12px;line-height:15px}
+.bp-mehr{font:700 16px/20px Inter,sans-serif;color:#fff}
+.bp-moment.fliegt :is(.bp-text,.bp-licht,.bp-mehr){visibility:hidden}
+.bp-moment.kurz{background:none;pointer-events:none;justify-content:flex-end;padding-bottom:calc(var(--unten,76px) + 130px)}
+.bp-moment.kurz .bp-karten{--b:76px;max-width:none;flex-wrap:nowrap;gap:6px}
+.bp-moment.kurz :is(.bp-text,.bp-licht,.bp-mehr){display:none}

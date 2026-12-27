@@ -24,6 +24,7 @@ import { bauplanSystem } from "./bauplaene.js?v=179";
 import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=179";
 import { blitzen, zaehlen } from "./tipp.js?v=179";
 import { gleiten, halten } from "./bedienung.js?v=179";
+import { bauplanMoment } from "./bauplan-moment.js?v=179";
 import { teileSystem } from "./teile.js?v=179";
 import * as grafik from "./grafik.js?v=179";
 import { haushaltSystem } from "./haushalt.js?v=179";
@@ -1470,11 +1471,13 @@ function dungeonErgebnis(r, nochmal) {
       tagZaehlen("dungeon", 1);
       statZaehlen("dungeons", 1);
       ton.spielen("fund");
-      const namen = planText(planFund(bauplaene.dungeon(r.teile, tagNummer(Date.now()))));
-      dungeonStreifen(
-        (r.auto ? "Auto Stufe " : "Sieg in Stufe ") + r.stufe + ": " + namen,
-        nochmal,
-      );
+      const nurGeld = bauplaene.dungeonNurGeld(tagNummer(Date.now()));
+      const fund = planFund(bauplaene.dungeon(r.teile, tagNummer(Date.now())));
+      const streifen = () => dungeonStreifen((r.auto ? "Auto Stufe " : "Sieg in Stufe ") + r.stufe + ": " + planText(fund), nochmal);
+      // Nach einem Kampf kommt der Streifen erst nach dem Bauplan-Moment, sonst verrät er den Fund
+      if (r.auto) streifen();
+      else $("beute-streifen").hidden = true;
+      bauplanMoment(nurGeld ? [] : planKarten(fund), !!r.auto, r.auto ? undefined : streifen);
     }
   }
   dungeonsZeichnen();
@@ -1936,6 +1939,23 @@ const geldGrund = (r) => {
 // Mit Bonus bringt ein Sieg bis zu 20 Baupläne, alle Namen passen nicht in den Streifen
 const kurzeListe = (l) => (l.length > 4 ? [...l.slice(0, 3), l.length - 3 + " weitere Baupläne"] : l);
 const planText = (r) => kurzeListe(r.neu.map(([z, k]) => "Bauplan " + anzeige(k, hoechstes()).name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.teile.map((id) => "Bauplan " + teile.alle().find((t) => t.id === id).name))).concat(r.geld ? geldGrund(r) + "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
+// Karten für den Bauplan-Moment. Tech-Baupläne haben keine Qualität, dort steht der Baum.
+function planKarten(r) {
+  const knopf = (id) => () => $("leiste").querySelector(`[data-id="${id}"]`);
+  const karte = (q) => ({ plan: grafik.bauplanBild("q" + q), farbe: daten.waffen.seltenheiten[q].farbe, zeile: daten.waffen.seltenheiten[q].name });
+  const l = r.neu.map(([z, k]) => {
+    const n = anzeige(k, hoechstes());
+    return { plan: grafik.bauplanBild("tech"), bild: 'url("bilder/ui/tech-12.webp")', groesse: "1200% 100%", stelle: (n.bild / 11) * 100 + "% 0", farbe: "#3fe8ff", name: n.name, zeile: "Tech, Zeitalter " + (z + 1), ziel: knopf("fortschritt") };
+  });
+  for (const i of r.skills) l.push({ ...karte(faehigkeiten.werte(i).rang), bild: grafik.faehigkeitBild(faehigkeiten.werte(i)), name: faehigkeiten.werte(i).name, ziel: knopf("held") });
+  for (const id of r.teile) {
+    const t = teile.alle().find((x) => x.id === id), q = teile.besteQ(id) + (teile.level(id) === 12 ? 1 : 0); // Level 12: der Fund ist die nächste Qualität
+    l.push({ ...karte(q), bild: G(teilBildDatei(id)), name: t.name, ziel: knopf(t.gruppe === "zeit" ? "zeitreise" : "geld") });
+  }
+  // Doppelte zuletzt, zusammen auf einer Karte; sie muss auch bei vielen Funden zu sehen sein
+  if (r.doppelt) l.splice(4, 0, { plan: grafik.bauplanBild("q0"), farbe: "#ffd24a", name: "Doppelt", zeile: "Hast du schon", geld: { bild: grafik.waehrungBild(zeitalter()), text: "+" + zahl(r.geld) + " " + waehrung().name }, ziel: () => $("chip-geld") });
+  return l;
+}
 function mechPlaeneHolen() {
   const nr = hoechstes(), z = seite().endbossBesiegt || perma.durchlaeufe() ? 13 : nr;
   const weit = zeitalter().nummer === z ? kampf.weit() : 1;

@@ -196,7 +196,7 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden }) {
   };
   const hierSatz = () => "Dieses Gerät: " + satzStand(stand(), Date.now());
   // Fehler vom Server sind schon ganze Sätze; alles andere ist fehlendes Netz.
-  const grund = (e) => (e && (e.art || /^(Der|Im) /.test(e.message)) ? e.message : "Keine Verbindung. Dein Spielstand auf dem Gerät ist sicher.");
+  const grund = (e) => (e && (e.art || /^(Das|Der|Im) /.test(e.message)) ? e.message : "Keine Verbindung. Dein Spielstand auf dem Gerät ist sicher.");
   const zweimal = (text, frage, tun) =>
     knopf(text, "rot", (k) => {
       if (k.dataset.sicher !== "1") return (k.dataset.sicher = "1"), (k.textContent = frage);

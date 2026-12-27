@@ -4,7 +4,6 @@ import { neueForschung, forschungPruefen } from "./forschung.js?v=179";
 import { reiseExp, permaBaum } from "./perma.js?v=179";
 import { loginPruefen } from "./login.js?v=179";
 import { erfolgePruefen } from "./erfolge.js?v=179";
-import { farbePruefen } from "./farben.js?v=179";
 import { raketenPruefen } from "./faehigkeiten.js?v=179";
 import { statistikPruefen } from "./statistik.js?v=179";
 import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=179";
@@ -283,7 +282,6 @@ export function pruefen(stand) {
     geschlecht: ["w", "m", "d"].includes(fig.geschlecht) ? fig.geschlecht : "", // bleibt auf dem Gerät
     avatar: Number.isInteger(fig.avatar) && fig.avatar >= 1 && fig.avatar <= 12 ? fig.avatar : 0, // 0 = eigener Mech
     titel: typeof fig.titel === "string" ? fig.titel.slice(0, 20) : "", // Kennung einer Erfolgs-Reihe, bleibt auf dem Gerät
-    farbe: farbePruefen(fig.farbe),
     skin: Number.isInteger(fig.skin) && fig.skin >= 1 && fig.skin <= 12 ? fig.skin : 0, // nur Aussehen, 0 = eigene Evo
     muniBild: Number.isInteger(fig.muniBild) && fig.muniBild >= 1 && fig.muniBild <= 12 ? fig.muniBild : 0, // nur Aussehen, 0 = wie Mech-Evo
     // Harry 29.11.2026: Gesicht wählbar, Start mit dem ersten Gesicht (-1 = kein Gesicht)

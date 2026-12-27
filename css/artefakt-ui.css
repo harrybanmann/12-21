@@ -304,13 +304,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .mu12.dr .kug{width:58px;height:47px;background-size:300% 100%;scale:1;margin:0}.mu12.dr{height:92px}.mu12.dr span+b+span{min-height:12px;white-space:nowrap;letter-spacing:-.03em}.mu12.dr b{font-size:11px}
 #dkarte{margin:6px 8px 0;height:48px;display:flex;align-items:center;gap:4px;padding:0 5px 0 10px;flex:none;position:sticky;bottom:6px;z-index:2;border:1px solid var(--kk);background:var(--glas);}
 #dkarte>div{flex:1;min-width:0;font-size:11px;line-height:12px}#dkarte .h{font-size:14px;white-space:nowrap}#dkarte .mal{width:32px}
-/* Mech-Farbe */
-#farben{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px}
-.mu12.sk{width:auto}.mu12.fa{height:62px;--q:var(--a)}.mu12.fa i{width:34px;height:26px;margin-bottom:2px;border:1px solid #0008;border-radius:6px;background:linear-gradient(115deg,var(--p) 62%,var(--a) 63%)}
-#fkarte{margin:0 8px;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;font-size:12px;border:1px solid var(--kk);background:var(--glas);}
-#fkarte.wahl{border-color:var(--tk);box-shadow:var(--glow-an);}#fkarte label{display:flex;align-items:center;gap:5px}#fkarte input{width:44px;height:36px;padding:0;border:0;background:none}
+.mu12.sk{width:auto}
 #tabs .tab{letter-spacing:0;font-size:12px}
-.mu12.fa:first-child{grid-column:1/-1;height:40px;flex-direction:row;justify-content:center;align-items:center;gap:8px;padding:0}.mu12.fa:first-child i{margin:0;height:20px}
 /* Hinweis, dass „Hier bleiben“ an ist */
 .kampf #weiter{position:absolute;left:50%;top:75px;transform:translateX(-50%);min-height:44px;padding:3px 16px;background:linear-gradient(#57d5e6,#3dbacb);color:#032029;border:1px solid #14616b;border-radius:9px;box-shadow:var(--kante);font-size:12px;line-height:16px;white-space:nowrap}.kampf #weiter b{font-size:15px}.kampf #weiter[hidden]{display:none}
 /* Große Zahlen wie „438,89T / 438,89T“ bleiben im Kasten */
@@ -356,7 +351,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 @media (max-height:700px){.uhtml #buehne{height:232px}.uhtml #mechbild{height:232px;width:auto}.uhtml #buehne::before{background-size:343px 232px}.uhtml .pl{height:64px}}
 .uhtml #dkarte .mal{width:40px}
 @media (max-height:700px){.uhtml #buehne{height:222px}.uhtml #mechbild{height:222px}.uhtml #buehne::before{background-size:328px 222px}}
-.uhtml .mu12.fa:first-child{height:48px}.uhtml .kr.vier .kl{height:48px}
+.uhtml .kr.vier .kl{height:48px}
 .uhtml #tempo::after{inset:-8px}
 .uhtml #karte .mal{flex:0 0 38px}.uhtml #karte .kn{min-width:78px}
 .uhtml #ziele-knopf::after{content:"";position:absolute;inset:-10px 0}
@@ -403,7 +398,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 @keyframes i-da{50%{box-shadow:inset 0 0 16px #3fe8ff66,0 0 12px #3fe8ffaa}}
 @keyframes i-up{0%,100%{box-shadow:inset 0 0 10px #ffd24a66,0 0 6px #ffc21a99}30%{box-shadow:inset 0 0 20px #ffe27acc,0 0 16px #ffc21a}45%{box-shadow:inset 0 0 12px #ffd24a80,0 0 9px #ffc21abb}65%{box-shadow:inset 0 0 22px #fff0a0dd,0 0 18px #ffd54a}}
 @keyframes i-halo{0%,100%{opacity:.35}30%{opacity:1}45%{opacity:.55}65%{opacity:.95}}
-.uhtml :is(.pl:not(.ohne),.mu12:not(.aus,.fa),.kl:not(.leer)){animation:i-da 2.8s ease-in-out infinite}
+.uhtml :is(.pl:not(.ohne),.mu12:not(.aus),.kl:not(.leer)){animation:i-da 2.8s ease-in-out infinite}
 .uhtml :is(.pl,.mu12,.kl).up{animation:i-up 1.3s ease-in-out infinite;border-color:#ffd24a}
 .uhtml .kt.up::after{content:"";position:absolute;left:50%;top:-4px;width:62px;height:62px;translate:-50% 0;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#0000 55%,#ffd24acc 75%,#0000);animation:i-halo 1.3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.uhtml :is(.pl,.mu12,.kl),.uhtml .kt.up::after{animation:none!important}.uhtml :is(.pl,.mu12,.kl).up{box-shadow:0 0 10px #ffc21a}}

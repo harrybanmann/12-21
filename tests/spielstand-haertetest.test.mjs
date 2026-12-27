@@ -30,11 +30,19 @@ const NIE = /^$/;
 const VERSIONEN = ["v120", "v138", "v150", "v165", "v174"];
 const WEG = /^(version|zuletztGespeichert)$|\.(schmiede|waffen|ruestung|schmuck|lager|sets)\.|\.btc\.|^gemeinsam\.mech\.lv/; // Ausrüstung gibt es nicht mehr (V130)
 const einmal = {};
+{
+  const s = JSON.parse(lies("tests/staende/v174.json"));
+  s.gemeinsam.figur.farbe = ["#9e2b2b", "#ff3b36"];
+  const g = laden(JSON.stringify(s));
+  assert.equal(g.gemeinsam.figur.farbe, undefined); // eigene Farbe fällt weg, der Rest bleibt
+  assert.equal(g.seiten.gut.level, s.seiten.gut.level);
+}
 for (const v of VERSIONEN) {
   const text = lies("tests/staende/" + v + ".json").trim(), s = laden(text);
   assert.ok(s, v + " lädt");
   assert.equal(speicher.unlesbarerStand(), null, v);
-  gleich(JSON.parse(text), s, v === "v120" ? WEG : /^(version|zuletztGespeichert)$/, v);
+  gleich(JSON.parse(text), s, v === "v120" ? WEG : /^(version|zuletztGespeichert)$|^gemeinsam\.figur\.farbe/, v); // Mech-Farben gibt es nicht mehr (28.12.2026)
+  assert.equal("farbe" in s.gemeinsam.figur, false, v);
   assert.equal(s.seiten.gut.btc.menge, v === "v120" ? 2 : 1.5); // Händler-Kasse kommt dazu
   // Speichern und wieder laden ändert nichts mehr
   assert.ok(speicher.speichern(s));

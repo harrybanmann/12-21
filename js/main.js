@@ -15,7 +15,6 @@ import { zielSystem } from "./zieldrohne.js?v=179";
 import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=179";
 import { tonSystem, tonWerte } from "./ton.js?v=179";
 import { erfolgeSystem } from "./erfolge.js?v=179";
-import { rgb } from "./farben.js?v=179";
 import { mechLevel } from "./statistik.js?v=179";
 import { onlineDienst, onlineSeite } from "./onlinestand.js?v=179";
 import { allesLoeschen } from "./loeschen.js?v=179";
@@ -2509,12 +2508,6 @@ function erfolgeZeigen() {
     return { titel: "Erfolge " + erfolge.anzahl() + "/144", zeilen: [box, "Jede Stufe bringt sofort 1 %, für immer. Auch eine Zeitreise nimmt nichts weg."] };
   });
 }
-function mechFaerben() {
-  const f = stand && stand.gemeinsam.figur.farbe;
-  if (!buehneFenster || !buehneFenster.BUEHNE) return;
-  buehneFenster.BUEHNE.farbe(...(f ? f.map(rgb) : []));
-  mechBildFuer = 0; // kleines Bild in der Leiste neu malen
-}
 function statistikZeigen() {
   infoZeigen(() => {
     const st = stand.gemeinsam.statistik, liste = el("dl", "statistik");
@@ -3839,7 +3832,7 @@ async function start() {
   }
   buehneDa.then((b) => {
     buehneFenster = b;
-    mechFaerben();
+    mechBildFuer = 0; // kleines Bild in der Leiste neu malen
   });
   fenster.nehmen(); // vor dem Laden: ab hier schreibt kein älteres Fenster mehr
   stand = speicher.laden() || mitStartgeld(speicher.neuerStand(daten.einstellungen.startZeitalter));
@@ -4055,12 +4048,6 @@ async function start() {
       return { dps: prosek, kraft: staerke() };
     },
     kernwerte,
-    mechFarbe: () => stand.gemeinsam.figur.farbe,
-    mechFarbeSetzen: (f) => {
-      stand.gemeinsam.figur.farbe = f;
-      mechFaerben();
-      sichern();
-    },
   });
   techZeichnen = techSeite($("tech-fenster"), seitenApi);
   haushaltZeichnen = haushaltSeite($("haushalt-fenster"), seitenApi);

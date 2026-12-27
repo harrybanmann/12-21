@@ -1,6 +1,5 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { FARBEN } from "./farben.js?v=179";
 import { KNOTEN } from "./forschung.js?v=179";
 import { BAUTEILE, MUNITION } from "./bauteile.js?v=179";
 import { DROHNEN } from "./drohne.js?v=179";
@@ -434,7 +433,7 @@ export function mechSeite(fenster, api) {
     fenster,
     '<section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span></div>' +
       '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><video id="mechdreh" muted playsinline preload="none" aria-hidden="true"></video><span id="funken" aria-hidden="true"><i style="--x:-34px;--y:22px;--t:0s"></i><i style="--x:-22px;--y:-18px;--t:0.04s"></i><i style="--x:-40px;--y:4px;--t:0.08s"></i><i style="--x:14px;--y:-24px;--t:0.02s"></i><i style="--x:26px;--y:10px;--t:0.1s"></i><i style="--x:-8px;--y:30px;--t:0.06s"></i></span></div>' +
-      '<div id="tabs" role="tablist">' + ["Bauteile", "Munition", "Drohne", "Farbe", "Werte", "Ziel"].map((n) => `<button class="tab" role="tab" type="button">${n}</button>`).join("") + "</div>" +
+      '<div id="tabs" role="tablist">' + ["Bauteile", "Munition", "Drohne", "Aussehen", "Werte", "Ziel"].map((n) => `<button class="tab" role="tab" type="button">${n}</button>`).join("") + "</div>" +
       '<div class="seite" id="bauteile"><div id="raster">' + BAUTEILE.map((b, i) => `<button class="pl" type="button"><i style="background-position:${-38 * i}px 0"></i><span>${b[0]}</span><em></em><small>${b[1]}</small><b></b></button>`).join("") + "</div>" +
       '<div id="karte"><div><span class="h" id="kname"></span><br><span class="mu" id="kinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="bauen" type="button">Ausbauen<small id="kosten"></small></button></div>' +
       '<div id="evo"><b class="go" id="evotext"></b><div class="bal"><i id="evobalken"></i></div><span id="evozahl"></span></div></div>' +
@@ -442,14 +441,13 @@ export function mechSeite(fenster, api) {
       '<div id="mkarte"><div><span class="h" id="mname"></span><br><span class="mu" id="minfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="mbauen" type="button">Ausbauen<small id="mkosten"></small></button></div><button id="mbild" type="button" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #2b6c8f;background:#0d2236;color:inherit;font:inherit"></button></div>' +
       '<div class="seite" id="drohne"><div id="drohnen">' + Array.from({ length: DROHNEN }, (_, i) => `<div class="mu12 dr"><span class="kug" style="background-image:url(bilder/sammler/${i + 1}.webp)"></span><b>${api.qualitaet(i)}</b><span></span></div>`).join("") + "</div>" +
       '<div id="dkarte"><div><span class="h" id="dname"></span><br><span class="mu" id="dinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="dbauen" type="button">Ausbauen<small id="dkosten"></small></button></div></div>' +
-      '<div class="seite" id="farbe"><div class="h" style="padding:6px 8px 0"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Dein Mech-Aussehen</div><div id="skins" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px">' + Array.from({ length: 12 }, (_, i) => `<button class="mu12 sk" type="button" style="height:64px"><img loading="lazy" alt="" src="bilder/album/mech-${i + 1}.webp" style="max-width:100%;height:40px;object-fit:contain"><b>Evo ${i + 1}</b></button>`).join("") + '</div><div id="farben">' + [["Original", "#74747f", "#3a6f86"], ...FARBEN].map(([n, p, a]) => `<button class="mu12 fa" type="button" style="--p:${p};--a:${a}"><i></i><b>${n}</b></button>`).join("") + "</div>" +
-      '<div id="fkarte"><span class="h">Eigene Farbe</span><label>Panzer <input type="color" id="fpanzer"></label><label>Waffen, Visier <input type="color" id="fakzent"></label></div></div>' +
+      '<div class="seite" id="aussehen"><div class="h" style="padding:6px 8px 0"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Dein Mech-Aussehen</div><div id="skins" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px">' + Array.from({ length: 12 }, (_, i) => `<button class="mu12 sk" type="button" style="height:64px"><img loading="lazy" alt="" src="bilder/album/mech-${i + 1}.webp" style="max-width:100%;height:40px;object-fit:contain"><b>Evo ${i + 1}</b></button>`).join("") + '</div></div>' +
       '<div class="seite" id="werte"><dl></dl></div>' +
       '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an</div>' +
       ZIEL_UPDATES.map((_, i) => '<button class="zu1" type="button" style="background:#0d2236 url(bilder/drohne/ziel-' + String(i + 1).padStart(2, "0") + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid #2a6f8f;border-radius:8px;background:#0d2236;color:#dff6ff;font:inherit"><span></span><b></b></button>').join("") + "</div></section>",
   );
   const alle = (w) => [...q(".uhtml").querySelectorAll(w)];
-  const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), farben = alle(".fa"), skins = alle(".sk");
+  const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), skins = alle(".sk");
   let tab = 0, wahl = 0, menge = 0, malt = false, mWahl = bt.muniOffen() - 1, mMenge = 1, dMenge = 1;
   // ×1 und ×12 bauen das gewählte Teil, MAX alle Teile (billige zuerst)
   const auftrag = () => (menge === 2 ? [null, 12] : [wahl, [1, 12][menge]]);
@@ -551,11 +549,6 @@ export function mechSeite(fenster, api) {
     dMengen.forEach((b, i) => b.setAttribute("aria-pressed", dMenge === [1, 12][i]));
     const sk = api.skin() || bt.evo();
     skins.forEach((b, i) => ((b.hidden = i >= bt.evo()), b.classList.toggle("wahl", i + 1 === sk), b.setAttribute("aria-pressed", i + 1 === sk)));
-    const fa = api.mechFarbe(), fw = fa ? FARBEN.findIndex((f) => f[1] === fa[0] && f[2] === fa[1]) + 1 || -1 : 0;
-    farben.forEach((b, i) => (b.classList.toggle("wahl", i === fw), b.setAttribute("aria-pressed", i === fw)));
-    q("#fkarte").classList.toggle("wahl", fw < 0);
-    // Nicht überschreiben, während die Farbauswahl offen ist
-    [q("#fpanzer"), q("#fakzent")].forEach((f, i) => f === f.getRootNode().activeElement || (f.value = (fa || FARBEN[0].slice(1))[i]));
     zielKnoepfe.forEach((b, i) => {
       const zd = api.zielDrohne, s = zd.stufe(i), zu = s >= zd.max();
       txt(b.firstChild, ZIEL_UPDATES[i][0] + " " + s + "/12 · " + ZIEL_UPDATES[i][1](s || 1, api.bauplaene.welt()) + (s ? "" : " (ab Stufe 1)"));
@@ -590,8 +583,6 @@ export function mechSeite(fenster, api) {
   mMengen.forEach((b, i) => b.addEventListener("click", () => ((mMenge = [1, 12][i]), zeichnen())));
   dMengen.forEach((b, i) => b.addEventListener("click", () => ((dMenge = [1, 12][i]), zeichnen())));
   skins.forEach((b, i) => b.addEventListener("click", () => (api.skinSetzen(i + 1), blitzen(q("#mechbild")), zeichnen())));
-  farben.forEach((b, i) => b.addEventListener("click", () => (api.mechFarbeSetzen(i ? FARBEN[i - 1].slice(1) : null), blitzen(q("#mechbild")), zeichnen())));
-  for (const f of [q("#fpanzer"), q("#fakzent")]) f.addEventListener("change", () => (api.mechFarbeSetzen([q("#fpanzer").value, q("#fakzent").value]), f.blur(), zeichnen()));
   q("#dbauen").addEventListener("click", () => {
     if (dr.fertig()) return api.meldung("Schon auf höchster Stufe");
     if (!dr.kaufbar(1)) return api.meldung("Der Bauplan der nächsten Drohne kommt vom Boss von Zeitalter " + (dr.nr() + 1));

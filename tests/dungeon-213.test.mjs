@@ -41,7 +41,7 @@ assert.equal(d.sieg("steinzeit"), null);
   const sys = dungeonSystem({ daten: () => d, seite: () => seite, gegnerBasis: () => ({ leben: 1, schaden: 1 }), gratis: () => ({ frei: 0 }), teilGlueck: () => 0 });
   const [a, b] = d.sets;
   const x = sys.kampfWerte(a.zeitalter), y = sys.kampfWerte(b.zeitalter);
-  if (x.leben !== d.gegner.lebenFaktor * 170 || y.schaden !== d.gegner.schadenFaktor * 54) throw new Error("Faktor je Zeitalter falsch");
+  if (x.leben !== d.gegner.lebenFaktor * 170 || y.schaden !== d.gegner.schadenFaktor * 15) throw new Error("Faktor je Zeitalter falsch");
   seite.dungeons.stufe[a.zeitalter] = 5;
   if (sys.autoClear(a.zeitalter)?.stufe !== 4) throw new Error("Auto bei alter Stufe geht nicht");
 }

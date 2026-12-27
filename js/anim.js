@@ -213,7 +213,7 @@ export function kisten(el, n = 4) {
   const r = el.getBoundingClientRect(), gr = 96, dauer = 1.9;
   const imMenue = () => document.body.classList.contains("im-menue");
   const vomKampf = !!el.closest(".sk"); // Raketen-Lager im Kampf; die Werkstatt liegt selbst im Menü
-  if (vomKampf && imMenue()) return;
+  if (vomKampf) return; // Harry 27.12.: keine fallenden Kisten im Kampf
   effekt(dauer, (g, u) => {
     if ((vomKampf && imMenue()) || !da(KISTE) || !da(DECKEL)) return;
     for (let i = 0; i < n; i++) {

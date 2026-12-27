@@ -1280,7 +1280,7 @@ function schild(f,o){const a=Math.min(1,f.quelle.schild),x=f.x+o.ox+12,y=f.y+o.o
 let EV=[],EVNR='';
 function ereignis(e){const k=e?e.art+e.nr:'';if(!e||k===EVNR){return}EVNR=k;if(window.EFFEKTE==='aus')return;
  if(e.art==='meteor')for(let i=0;i<9;i++)EV.push({a:'m',t:-i*3.2,d:16,x:rnd(bx(520),CW-120),y:GYb+rnd(-20,40)});
- else if(e.art==='nachschub')EV.push({a:'n',t:0,d:34,x:rnd(CW*.45,CW*.75),y:GYb+20});else EV.push({a:'h',t:0,d:30})}
+ else if(e.art==='nachschub');/* keine Nachschub-Kiste (Harry 27.12.), die Beute rechnet js/kampf.js */else EV.push({a:'h',t:0,d:30})}
 function evSchritt(dt){for(const e of EV){e.t+=dt;if(e.a==='m'&&!e.b&&e.t>=e.d){e.b=1;STILL=1;boom(e.x,e.y,.5);STILL=0;wackle(3);dirt(e.x,e.y,8)}}EV=EV.filter(e=>e.t<(e.a==='n'?100:e.a==='m'?e.d:e.d))}
 function evMal(){for(const e of EV){if(e.t<0)continue;const u=Math.min(1,e.t/e.d);
  if(e.a==='m'){const x=e.x+(1-u)*520,y=e.y-(1-u)*1500,g=cx.createLinearGradient(x,y,x+110,y-320);g.addColorStop(0,'rgba(255,200,90,.95)');g.addColorStop(1,'rgba(255,60,0,0)');cx.strokeStyle=g;cx.lineWidth=26;cx.lineCap='round';cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+110,y-320);cx.stroke();

@@ -112,13 +112,6 @@ function anschliessen() {
       [...el.querySelectorAll(".zurueck-teil")].forEach((t, i) => t.animate([{ opacity: 0, translate: "-18px 0" }, { opacity: 1, translate: "4px 0", offset: 0.7 }, { opacity: 1, translate: "0 0" }], { duration: 420, delay: 180 + i * 130, fill: "backwards" }));
     zurueckDa = !el.hidden;
   });
-  bei("beute-text", (el) => {
-    if (!/Bauplan/.test(el.textContent)) return;
-    setTimeout(() => {
-      const r = $("beute-streifen")?.getBoundingClientRect();
-      if (r?.width) truhe(r.x + r.width / 2, r.y - 50);
-    }, 30);
-  });
 }
 if (typeof document !== "undefined") {
   anschliessen();

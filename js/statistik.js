@@ -7,6 +7,6 @@ export function statistikPruefen(roh, stand) {
     btc: (s.btc || {}).menge,
     dungeons: Object.values((s.dungeons || {}).stufe || {}).reduce((a, n) => a + Math.max(0, zahl(n) - 1), 0),
   };
-  return Object.fromEntries(["gegner", "bosse", "bossZeit", "krit", "dungeons", "truhen", "btc"].map((k) => [k, zahl(alt[k])]));
+  return Object.fromEntries(["gegner", "bosse", "bossZeit", "krit", "dungeons", "truhen", "btc", "abgewehrt"].map((k) => [k, zahl(alt[k])]));
 }
 export const mechLevel = (m) => (m.evo - 1) * 132 + m.lv.reduce((a, l) => a + l - 1, 0);

@@ -1,37 +1,37 @@
-import { zahl, btc, dauer } from "./format.js?v=175";
-import * as speicher from "./speicher.js?v=175";
-import { kampfSystem } from "./kampf.js?v=175";
-import { tierSystem } from "./tiere.js?v=175";
-import { dungeonSystem } from "./dungeons.js?v=175";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=175";
-import { loginTag } from "./login.js?v=175";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=175";
-import { techSystem } from "./tech.js?v=175";
-import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=175";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=175";
-import { drohnenSystem } from "./drohne.js?v=175";
-import { zielSystem } from "./zieldrohne.js?v=175";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=175";
-import { tonSystem, tonWerte } from "./ton.js?v=175";
-import { erfolgeSystem } from "./erfolge.js?v=175";
-import { rgb } from "./farben.js?v=175";
-import { mechLevel } from "./statistik.js?v=175";
-import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=175";
-import { bauplanSystem } from "./bauplaene.js?v=175";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=175";
-import { teileSystem } from "./teile.js?v=175";
-import * as grafik from "./grafik.js?v=175";
-import { haushaltSystem } from "./haushalt.js?v=175";
-import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=175";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=175";
-import { farmSystem } from "./farm.js?v=175";
-import * as Rig from "./rigs.js?v=175";
-import * as Handel from "./handel.js?v=175";
-import { reittierSystem } from "./reittiere.js?v=175";
-import { permaSystem } from "./perma.js?v=175";
-import { G } from "./gemini.js?v=175";
-import { drohneMalen } from "./drohne-bild.js?v=175";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=175";
+import { zahl, btc, dauer } from "./format.js?v=176";
+import * as speicher from "./speicher.js?v=176";
+import { kampfSystem } from "./kampf.js?v=176";
+import { tierSystem } from "./tiere.js?v=176";
+import { dungeonSystem } from "./dungeons.js?v=176";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=176";
+import { loginTag } from "./login.js?v=176";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=176";
+import { techSystem } from "./tech.js?v=176";
+import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=176";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=176";
+import { drohnenSystem } from "./drohne.js?v=176";
+import { zielSystem } from "./zieldrohne.js?v=176";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=176";
+import { tonSystem, tonWerte } from "./ton.js?v=176";
+import { erfolgeSystem } from "./erfolge.js?v=176";
+import { rgb } from "./farben.js?v=176";
+import { mechLevel } from "./statistik.js?v=176";
+import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=176";
+import { bauplanSystem } from "./bauplaene.js?v=176";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=176";
+import { teileSystem } from "./teile.js?v=176";
+import * as grafik from "./grafik.js?v=176";
+import { haushaltSystem } from "./haushalt.js?v=176";
+import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=176";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=176";
+import { farmSystem } from "./farm.js?v=176";
+import * as Rig from "./rigs.js?v=176";
+import * as Handel from "./handel.js?v=176";
+import { reittierSystem } from "./reittiere.js?v=176";
+import { permaSystem } from "./perma.js?v=176";
+import { G } from "./gemini.js?v=176";
+import { drohneMalen } from "./drohne-bild.js?v=176";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=176";
 
 const $ = (id) => document.getElementById(id);
 
@@ -364,18 +364,20 @@ function tick() {
     const extra = eventSekunden(vorher, vorher + gezaehlt * 1000); // 12:21-Event zählt auch in der Pause doppelt
     const menge = einkommen() * (gezaehlt + extra) * offlineAnteil();
     gutschreiben(menge);
-    let ueberfall = 0;
+    let ueberfall = 0, bunkerGeld = 0;
     if (!testModus) {
-      gutschreiben(bunker.proSekunde(einkommen(), guthaben(), tech.wert("bunkerErtrag")) * gezaehlt);
+      bunkerGeld = bunker.proSekunde(einkommen(), guthaben(), tech.wert("bunkerErtrag")) * gezaehlt;
+      gutschreiben(bunkerGeld);
       // Überfall auf Offline-Geld, das nach dem Schild entstanden ist; abgewehrt gibt Geld
       const d = (ueberfall = bunker.ueberfall(menge, gezaehlt, einkommen()));
-      if (d > 0) gutschreiben(d);
+      if (d > 0) gutschreiben(d), statZaehlen("abgewehrt", 1);
       else if (d < 0) bezahlen(Math.min(-d, guthaben()));
     }
     const beute = offlineBeute(gezaehlt, extra);
     statZaehlen("gegner", beute.siege);
     beute.energie = stand.gemeinsam.energie.wert - energieVorher;
     beute.ueberfall = ueberfall;
+    beute.bunker = bunkerGeld;
     if (sekunden >= off.meldungAbSekunden) offlineMeldung(sekunden, gezaehlt, menge, beute);
     sichern();
   } else {
@@ -751,7 +753,7 @@ function bossTippen() {
   infoZeigen(() => ({
     titel: boss ? boss.name[stand.aktiveSeite] || boss.name.gut : "Boss",
     bild: grafik.symbolBild("schloss"),
-    zeilen: fehlt === null ? ["Das nächste Zeitalter kommt später."] : ["Der Boss öffnet das nächste Zeitalter. Dafür brauchst du noch:", marken(fehlt.map((f) => [f]))],
+    zeilen: fehlt === null ? ["Das nächste Zeitalter kommt später."] : [(boss && boss.endboss ? "Der letzte Boss öffnet die Zeitreise und den Endlos-Turm." : "Der Boss öffnet das nächste Zeitalter.") + " Dafür brauchst du noch:", marken(fehlt.map((f) => [f]))],
   }));
 }
 
@@ -765,7 +767,7 @@ function aufstiegFehlt() {
   const s = seite();
   const fehlt = [];
   if (a.levelJeZeitalter && s.level < a.levelJeZeitalter * nr) fehlt.push("Level " + a.levelJeZeitalter * nr + " (du: " + s.level + ")");
-  if (a.stufe && s.kampf.stufe < a.stufe) fehlt.push("Level " + a.stufe + " (du: " + s.kampf.stufe + ")");
+  if (a.stufe && s.kampf.stufe < a.stufe) fehlt.push("Level " + a.stufe + " schaffen (du: " + s.kampf.stufe + ")");
   if (a.alleUpgradesMax) {
     const f = upgradeFortschritt();
     if (f.voll < f.anzahl) fehlt.push("Alle Upgrades auf Höchststufe (fertig: " + f.voll + " von " + f.anzahl + ")");
@@ -832,12 +834,14 @@ function upgradesZeichnen() {
       farbe: "var(--a-tafel)",
       bild: grafik.upgradeBild(u.wirkung),
       lv: "Lv. " + stufe(u),
+      punkt: !voll && guthaben() >= kosten(u),
       marke: voll ? "Max" : zahl(kosten(u)),
       klick: () => upgradeInfo(u),
     });
     k.dataset.upgrade = u.id;
     liste.append(k);
   }
+  $("max-kaufen").disabled = !kaufListe().some((x) => x.preis() <= guthaben());
   upgradeKategorienZeichnen();
   anzeigeAktualisieren();
 }
@@ -966,8 +970,25 @@ function seiteSchliessen() {
   offeneGruppe = null;
   offenerReiter = null;
   seiteGewechselt();
-  $("reiter").hidden = true;
   leisteZeichnen();
+}
+// Im Kampf stehen „Kampf / Dungeons“ immer über der unteren Leiste, auch gleich nach dem Start (Tester 27.12.)
+function reiterZeichnen(g, aktiv) {
+  const offene = reiterVon(g), leiste = $("reiter");
+  leiste.replaceChildren();
+  leiste.hidden = offene.length < 2;
+  for (const rr of offene) {
+    const k = el("button", "reiter-knopf" + (rr[0] === aktiv ? " an" : ""), rr[1]);
+    k.type = "button";
+    k.dataset.reiter = rr[0];
+    k.addEventListener("click", () => seiteOeffnen(g.id, rr[0]));
+    leiste.append(k);
+  }
+}
+const untenMessen = () => document.documentElement.style.setProperty("--unten", $("leiste").offsetHeight + ($("reiter").hidden ? 0 : $("reiter").offsetHeight) + "px");
+function kampfReiterZeichnen() {
+  reiterZeichnen(GRUPPEN[0], kampf.istKosmos() ? "kosmos-buehne" : "arena");
+  untenMessen();
 }
 
 // Hinweise („… bezahlbar ›“) landen direkt beim ausbaubaren Teil: Seite öffnen, das erste davon auswählen, Ausbauen ins Bild.
@@ -997,29 +1018,20 @@ function seiteOeffnen(gruppeId, fensterId) {
   offenerReiter = r[0];
   seiteGewechselt();
   letzterReiter[g.id] = r[0];
-  const leiste = $("reiter");
-  leiste.replaceChildren();
-  leiste.hidden = offene.length < 2;
-  for (const rr of offene) {
-    const k = el("button", "reiter-knopf" + (rr[0] === r[0] ? " an" : ""), rr[1]);
-    k.type = "button";
-    k.dataset.reiter = rr[0];
-    k.addEventListener("click", () => seiteOeffnen(g.id, rr[0]));
-    leiste.append(k);
-  }
+  reiterZeichnen(g, r[0]);
   r[2]();
   const f = r[0] === "arena" ? null : $(r[0]);
   if (!f) {
     // Reiter „Kampf“: kein Fenster, nur die Reiter-Leiste über dem Kampf
     leisteZeichnen();
-    document.documentElement.style.setProperty("--unten", $("leiste").offsetHeight + (leiste.hidden ? 0 : leiste.offsetHeight) + "px");
+    untenMessen();
     return;
   }
   f.classList.add("seite");
   f.hidden = false;
   f.querySelector(".karte").scrollTop = 0;
   leisteZeichnen();
-  document.documentElement.style.setProperty("--unten", $("leiste").offsetHeight + (leiste.hidden ? 0 : leiste.offsetHeight) + "px");
+  untenMessen();
 }
 
 // Gemini-Bilder (3.12.2026): je Teil ein Bild, die Zeitmaschine ganz (aus, halb, an).
@@ -1055,6 +1067,7 @@ function leisteZeichnen() {
     knopf.addEventListener("click", () => (an ? seiteSchliessen() : seiteOeffnen(g.id, g.id === "kampf" ? (kampf.istKosmos() ? "kosmos-buehne" : "arena") : undefined)));
     leiste.append(knopf);
   }
+  if (!offeneGruppe) kampfReiterZeichnen();
   abzeichenZeichnen();
 }
 // Rote Zahlen wie im Artefakt: was man gerade ausbauen, erforschen kann.
@@ -1086,10 +1099,32 @@ function allesZeichnen() {
 
 // Spieler-Profil (Harry 27.12.) hinter dem Mech oben links. Name und Geschlecht bleiben auf dem Gerät; die Rangliste fragt selbst nach Zustimmung.
 let ranglisteImProfil = null;
+let profilWahl = 0;
+const mechAlbum = (n) => "bilder/album/mech-" + n + ".webp";
+const TITEL = { gegner: "Gegner-Schreck", tech: "Kopf der Forschung", plaene: "Hüter der Baupläne", drohne: "Ass der Drohnen", bosse: "Boss-Schreck", bauteile: "Hand am Mech", raketen: "Ass der Raketen", munition: "Meister der Munition", btc: "Bitcoin-Legende", zeitreisen: "Kind der Zeit", dungeons: "Schrecken der Dungeons", truhen: "Glückspilz" };
 function heldInfo() {
   const s = seite(), fig = stand.gemeinsam.figur;
   $("beute-streifen").hidden = true;
-  $("profil-bild").style.backgroundImage = $("chip-held-bild").style.backgroundImage;
+  // Avatar: 0 = immer der eigene Mech, sonst ein schon erreichter. Titel kommen aus den Erfolgen.
+  profilWahl = Math.min(fig.avatar, bauteile.evo());
+  const bilder = Array.from({ length: bauteile.evo() }, (_, i) => {
+    const k = el("button", "knopf still klein");
+    k.type = "button";
+    k.setAttribute("aria-label", "Avatar " + (i + 1));
+    k.append(Object.assign(el("img", "rang-bild"), { src: mechAlbum(i + 1), alt: "" }));
+    k.addEventListener("click", () => ((profilWahl = i + 1), malen()));
+    return k;
+  });
+  const malen = () => {
+    const n = profilWahl || bauteile.evo();
+    $("profil-bild").style.backgroundImage = `url(${mechAlbum(n)})`;
+    bilder.forEach((k, i) => (k.classList.toggle("gewaehlt", i + 1 === n), k.setAttribute("aria-pressed", i + 1 === n)));
+  };
+  $("profil-avatare").replaceChildren(...bilder);
+  malen();
+  const da = erfolge.reihen().filter((r) => r.stufe > 0 && TITEL[r.id]);
+  $("profil-titel").replaceChildren(...[["", da.length ? "kein Titel" : "Titel kommen mit Erfolgen"], ...da.map((r) => [r.id, TITEL[r.id]])].map(([id, name]) => Object.assign(el("option", "", name), { value: id })));
+  $("profil-titel").value = da.some((r) => r.id === fig.titel) ? fig.titel : "";
   $("profil-name").value = fig.name;
   $("profil-geschlecht").value = fig.geschlecht;
   $("profil-meldung").textContent = "";
@@ -1105,6 +1140,8 @@ function profilSpeichern() {
   if (fehler) return ($("profil-meldung").textContent = fehler);
   fig.name = name;
   fig.geschlecht = $("profil-geschlecht").value;
+  fig.titel = $("profil-titel").value;
+  fig.avatar = profilWahl;
   $("profil-meldung").textContent = "Gespeichert.";
   sichern();
 }
@@ -1804,7 +1841,7 @@ function kampfEreignis(name, gegner) {
   } else if (name === "bossSieg") {
     statZaehlen("bosse", 1);
     const st = stand.gemeinsam.statistik;
-    medailleMerken(zeitalter().nummer, gegner.dauer, daten.einstellungen.kampf.boss.sekunden);
+    if (!tagGesperrt()) medailleMerken(zeitalter().nummer, gegner.dauer, daten.einstellungen.kampf.boss.sekunden);
     if (!tagGesperrt() && gegner.dauer > 0) st.bossZeit = Math.min(st.bossZeit || Infinity, gegner.dauer);
     ton.spielen("sieg");
     ton.vibrieren(80);
@@ -2011,13 +2048,46 @@ document.addEventListener("click", (e) => {
   const eltern = k.parentNode, platz = [...eltern.children].indexOf(k);
   setTimeout(() => (k.isConnected ? k : eltern.children[platz])?.animate([{ scale: 0.9 }, { scale: 1.06, offset: 0.55 }, { scale: 1 }], { duration: 240, easing: "ease-out" }));
 }, true);
-function kaufen(u) {
+// Bucht eine Stufe, ohne zu zeichnen
+function stufeBuchen(u) {
   const preis = kosten(u);
-  if (stufe(u) >= capOf(u) || guthaben() < preis) return;
+  if (stufe(u) >= capOf(u) || guthaben() < preis) return false;
   protokoll("upgrade", { id: u.id, name: upgradeName(u), stufe: stufe(u) + 1, preis, waehrung: waehrung().id });
   seite().waehrungen[waehrung().id] = guthaben() - preis;
   seite().upgrades[u.id] = stufe(u) + 1;
   tagZaehlen("upgrades", 1);
+  return true;
+}
+// Alles auf der Upgrades-Seite, was noch steigen kann: [Preis, buchen]
+const kaufListe = () => [
+  ...upgradesHier().filter((u) => stufe(u) < capOf(u)).map((u) => ({ art: 0, preis: () => (stufe(u) < capOf(u) ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
+  ...(frei("faehigkeiten") ? Array.from({ length: SKILL_ANZAHL }, (_, i) => i) : [])
+    .filter((i) => skillSteigbar(i))
+    .map((i) => ({ art: 1, preis: () => (skillSteigbar(i) ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
+];
+const skillSteigbar = (i) => {
+  const w = faehigkeiten.werte(i);
+  return w.gefunden && !w.wartet && w.level < 12;
+};
+// „Max kaufen“ (FRAGE-202): billigstes zuerst, bis das Geld nicht mehr reicht, danach eine einzige Meldung
+function maxKaufen() {
+  const n = [0, 0];
+  const liste = kaufListe().map((x) => ({ ...x, jetzt: x.preis() }));
+  while (liste.length) {
+    const x = liste.reduce((a, b) => (b.jetzt < a.jetzt ? b : a));
+    if (!(x.jetzt <= guthaben()) || !x.buchen()) break;
+    n[x.art]++;
+    x.jetzt = x.preis();
+  }
+  if (!n[0] && !n[1]) return kurzMeldung("Dafür reicht das Geld noch nicht.");
+  ton.spielen("kauf");
+  if (n[1]) faehigkeitGeaendert();
+  upgradesZeichnen();
+  sichern();
+  kurzMeldung("Gekauft: " + [n[0] && n[0] + (n[0] === 1 ? " Wert-Stufe" : " Wert-Stufen"), n[1] && n[1] + " Raketen-Level"].filter(Boolean).join(", "));
+}
+function kaufen(u) {
+  if (!stufeBuchen(u)) return;
   ton.spielen("kauf");
   upgradesZeichnen();
   blitzen(document.querySelector(`#upgrades [data-upgrade="${u.id}"]`));
@@ -2064,9 +2134,13 @@ function evoSchauen(n) {
   kurzMeldung(schauEvo ? "Nur Ansicht: Mech Evo " + n + " von 12" : "Wieder dein Mech (Evo " + n + ")");
 }
 
+let meldungen = [];
 function kurzMeldung(text) {
   const m = $("kurzmeldung");
-  m.textContent = String(text).replaceAll(" %", "\u00a0%"); // Zahl und % nicht trennen
+  // Kommt etwas Neues, während noch eine Meldung steht: zusammen in ein Feld statt sich zu verdrängen (höchstens 3 Zeilen)
+  if (m.hidden) meldungen = [];
+  meldungen = [...meldungen.filter((x) => x !== text), text].slice(-3);
+  m.textContent = meldungen.join("\n").replaceAll(" %", "\u00a0%"); // Zahl und % nicht trennen
   m.hidden = false;
   clearTimeout(meldungZeit);
   meldungZeit = setTimeout(() => (m.hidden = true), 2500);
@@ -2129,12 +2203,15 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
     zaehler.push([n, wert]);
   };
   eintrag(grafik.waehrungBild(zeitalter()), menge, waehrung().name);
+  eintrag(grafik.waehrungBild(zeitalter()), beute.bunker, "aus dem Bunker");
   eintrag(grafik.symbolBild("stern"), beute.xp, beute.level > 0 ? "Erfahrung, +" + beute.level + " Level" : "Erfahrung");
   eintrag(grafik.bauplanBild("mech"), beute.plaene, beute.plaene === 1 ? "Bauplan" : "Baupläne");
   eintrag(grafik.symbolBild("ei"), beute.eier, beute.eier === 1 ? "Ei" : "Eier");
   eintrag(grafik.symbolBild("schluessel"), beute.schluessel, "Schlüssel");
   eintrag(grafik.symbolBild("tiere"), beute.reittiere, beute.reittiere === 1 ? "Reittier" : "Reittiere");
   eintrag(grafik.symbolBild("blitz"), beute.energie, "Energie");
+  if (!zaehler.length && !beute.ueberfall) return; // nichts dazugekommen, also auch kein leeres Fenster
+  if (!$("login").hidden) ($("login").hidden = true), (loginGezeigt = 0); // nacheinander, die Tagesbelohnung kommt danach wieder
   $("zurueck-zeit").textContent = dauer(gezaehlt).replace(/ \d+ Sek\.$/, "").replace(" 00 Min.", "") + (wegSekunden > gezaehlt + 60 ? " (Höchstzeit)" : "") +
     (beute.ueberfall < 0 ? " · Überfall: −" + zahl(-beute.ueberfall) : beute.ueberfall > 0 ? " · Überfall abgewehrt: +" + zahl(beute.ueberfall) : "");
   $("zurueck").hidden = false;
@@ -2152,7 +2229,7 @@ let loginGezeigt = 0; // Kalendertag, an dem das Fenster schon von selbst aufgin
 function loginAnbieten(jetzt) {
   const heute = tagNummer(jetzt);
   if (testModus || raffer || speichernGesperrt || stand.gemeinsam.einfuehrung < 2 || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
-  if (offeneGruppe || kampf.zustand().boss || document.querySelector(".fenster:not([hidden])")) return; // nichts unterbrechen
+  if (!imKampf() || !$("zurueck").hidden || kampf.zustand().boss || document.querySelector(".fenster:not([hidden])")) return; // nichts unterbrechen
   loginGezeigt = heute;
   loginZeigen();
 }
@@ -2324,7 +2401,9 @@ function einfuehrungSchritt() {
   const n = stand.gemeinsam.einfuehrung, h = HINWEISE[n];
   if (h && h.fertig()) return einfuehrungSetzen(n + 1);
   const an = !!h && Date.now() >= hinweisAb && (!h.bereit || h.bereit()) && // erst, wenn das Geld reicht
-    !document.querySelector(".fenster:not(.seite):not([hidden])");
+    !document.querySelector(".fenster:not(.seite):not([hidden])") &&
+    !(n === 1 && offenerReiter === "upgrades-fenster") && // dort läge er auf den Kacheln, die man antippen soll
+    $("zurueck").hidden && $("kurzmeldung").hidden;
   $("einfuehrung").hidden = !an;
   $("einfuehrung").classList.toggle("oben", n === 2); // unten läge er auf „Ausbauen“
   if (an) $("einfuehrung-text").textContent = h.text;
@@ -2375,7 +2454,7 @@ function statistikZeigen() {
       ["Zeitreisen", zahl(reisen)],
       ["Bitcoin insgesamt", btc(st.btc)],
       ["Höchstes Zeitalter", reisen || seite().endbossBesiegt ? "12, Boss besiegt" : hoechstes() + (zeitalter().nummer === hoechstes() ? ", Level " + kampf.weit() : "")],
-      ["Abgewehrte Überfälle", "kommt mit dem Unterschlupf"],
+      ["Abgewehrte Überfälle", zahl(st.abgewehrt)],
       ["Dungeon-Siege", zahl(st.dungeons)],
       ["Bauteil-Level gebaut", zahl(mechLevel(stand.gemeinsam.mech))],
       ["Tages-Truhen geöffnet", zahl(st.truhen)],
@@ -2414,12 +2493,15 @@ function syndikatZeigen() {
 // Nur Spielwerte, nichts Persönliches
 const statusText = () =>
   "[12:21] Version " + $("version").textContent + " | Zeitalter " + zeitalter().nummer + " | Level " + seite().kampf.stufe + " | Spieler-Level " + seite().level + " | Mech Evo " + bauteile.evo() + " | Zeitreisen " + zeitreisen() + " | Sprache de";
+const FEEDBACK_MAIL = "1221game.hblabs@gmail.com";
 function feedbackZeigen() {
   const text = statusText();
   infoZeigen(() => ({
     titel: "Feedback / Bug melden",
-    zeilen: ["Das hilft uns beim Suchen. Es stehen nur Spielwerte darin:", text, "Kopiere den Text und schreib dazu, was passiert ist."],
+    zeilen: ["Schreib uns, was passiert ist, an:", el("b", "", FEEDBACK_MAIL), "Dieser Text hilft uns beim Suchen. Es stehen nur Spielwerte darin:", text],
     knoepfe: [
+      { text: "E-Mail schreiben", aktion: () => (location.href = "mailto:" + FEEDBACK_MAIL + "?subject=" + encodeURIComponent("12:21 Feedback") + "&body=" + encodeURIComponent("Was ist passiert?\n\n\n" + text)) },
+      { text: "Adresse kopieren", still: true, aktion: () => navigator.clipboard.writeText(FEEDBACK_MAIL).then(() => kurzMeldung("Kopiert."), () => kurzMeldung(FEEDBACK_MAIL)) },
       { text: "Text kopieren", aktion: () => navigator.clipboard.writeText(text).then(() => kurzMeldung("Kopiert."), () => kurzMeldung("Kopieren geht hier nicht. Mach bitte ein Bildschirmfoto.")) },
       navigator.share && { text: "Teilen", still: true, aktion: () => navigator.share({ text }).catch(() => {}) },
     ],
@@ -2883,7 +2965,7 @@ function zeitreiseInfo() {
       bild: grafik.symbolBild("krone"),
       zeilen: [
         marken([["+" + p + " Perma-Punkte"], [naechsterFaktor() > 1 ? "Gegner ×" + naechsterFaktor().toFixed(2).replace(".", ",") : "Gegner gleich stark"], ["Zeitreise-Level " + perma.levelNach(forschung.reise().exp)]]),
-        "Alles bleibt: Level, Geld, Upgrades, Fähigkeiten, Mech, Firma, Mining, Aktien, Bitcoin, Dungeons und alle Bäume.",
+        "Alles bleibt: Level, Geld, Upgrades, Fähigkeiten, Mech, Bunker, Mining, BTC-Handel, Bitcoin, Dungeons und alle Bäume.",
         "Deine Reise beginnt wieder in Zeitalter 1." + (zeitreisen() ? "" : " Die Dungeons öffnen sich."),
         forschung.reise().voll ? "Du hast den Boss von Zeitalter 12 besiegt: volle Belohnung, und beim nächsten Mal gibt es sie noch einmal." : "Es lohnt sich am meisten nach dem Boss von Zeitalter 12. Erst danach zählt der ganze Weg noch einmal.",
         "Jedes Zeitreise-Level bringt 12 % mehr Geld und Bitcoin.",
@@ -2900,6 +2982,7 @@ function zeitreiseMachen() {
   const nr = zeitalter().nummer, f = stand.gemeinsam.forschung;
   f.za = Math.max(f.za, nr);
   fortschrittZaehlen();
+  kampf.kosmos(false); // aus dem Endlos-Turm geht es sichtbar in die Steinzeit
   const p = zeitreisePunkte();
   perma.gutschreiben(p, forschung.reise());
   forschung.neueReise();
@@ -2950,6 +3033,7 @@ function rigsZeichnen() {
   box.append(
     el("div", "tech-ast-name", "₿ " + btc(Rig.btcJeTag(r, tech.wert("rechenleistung"))) + " je Tag · Strom " + Math.round(Rig.stromAnteil(r) * 100) + " %"),
     gitter,
+    el("div", "hinweis", "R1 bis R12 sind deine Rechner: Jeder bringt Bitcoin je Tag, jede Stufe 5 % mehr. Strom: Reicht er nicht für alle Rechner, bringen sie weniger. Familie: je Stufe 3 % mehr Bitcoin und 5 % mehr Zeitreise-Ertrag. Signal: je Stufe 1 % mehr Krit-Chance und 2 % mehr Feuerrate für den Mech."),
     knopf("Strom " + r.strom + "/" + Rig.MAX_STROM, Rig.preis(r, "strom"), "strom"),
     knopf("Familie " + r.familie + "/12", Rig.preis(r, "familie"), "familie"),
     knopf("Signal " + r.signal + "/12", Rig.preis(r, "signal"), "signal"),
@@ -3022,6 +3106,7 @@ function handelZeichnen() {
     );
   } else {
     const einsatz = () => Math.min(seite().btc.menge, tagesErtrag() * handelWahl.anteil);
+    box.append(el("div", "hinweis", "Einsatz: Anteil von dem, was deine Rigs an einem Tag verdienen (₿ " + btc(tagesErtrag()) + "), nicht von deinem ganzen Guthaben."));
     const ohneRig = !(tagesErtrag() > 0); // Einsatz hängt am Tages-Ertrag der Rigs (Opus Fund 14)
     box.append(
       reihe([0.25, 0.5, 1], handelWahl.anteil, (x) => x * 100 + " % Einsatz", (x) => (handelWahl.anteil = x)),
@@ -3541,6 +3626,8 @@ function knoepfeVerbinden() {
   tonZeichnen();
   $("geschichte-zu").addEventListener("click", () => geschichteZeigen(GESCHICHTE.length));
   $("einfuehrung-zu").addEventListener("click", () => einfuehrungSetzen(4));
+  $("max-kaufen").addEventListener("click", maxKaufen);
+  $("profil-statistik").addEventListener("click", statistikZeigen);
   $("statistik-knopf").addEventListener("click", statistikZeigen);
   ranglisteStarten();
   $("erfolge-knopf").addEventListener("click", erfolgeZeigen);
@@ -3624,7 +3711,7 @@ function ranglisteStarten() {
   const dienst = ranglisteDienst({ spieler });
   if (!dienst.aktiv) return;
   const zeigen = ranglisteSeite({ box: $("rangliste-inhalt"), dienst, el, zahl, spieler, evo: () => bauteile.evo() });
-  ranglisteImProfil = ranglisteSeite({ box: $("profil-rangliste"), dienst, el, zahl, spieler, evo: () => bauteile.evo(), name: () => stand.gemeinsam.figur.name });
+  ranglisteImProfil = ranglisteSeite({ box: $("profil-rangliste"), dienst, el, zahl, spieler, evo: () => bauteile.evo(), name: () => stand.gemeinsam.figur.name, avatar: () => stand.gemeinsam.figur.avatar });
   $("profil-rangliste-titel").hidden = false;
   $("rangliste-knopf").hidden = false;
   $("rangliste-knopf").addEventListener("click", () => (fensterZeigen("rangliste-fenster"), zeigen()));

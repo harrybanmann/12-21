@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=175">
-  <link rel="stylesheet" href="css/holo-b.css?v=175">
+  <link rel="stylesheet" href="css/style.css?v=176">
+  <link rel="stylesheet" href="css/holo-b.css?v=176">
 </head>
 <body>
   <div id="spiel">
@@ -185,9 +185,12 @@
       <div id="profil-bild" aria-hidden="true"></div>
       <label class="profil-feld">Name <input id="profil-name" class="feld" type="text" maxlength="16" placeholder="Dein Spielername" autocomplete="off"></label>
       <label class="profil-feld">Geschlecht <select id="profil-geschlecht" class="feld"><option value="">keine Angabe</option><option value="w">weiblich</option><option value="m">männlich</option><option value="d">divers</option></select></label>
+      <label class="profil-feld">Titel <select id="profil-titel" class="feld"></select></label>
+      <div id="profil-avatare" class="rang-wahl" role="group" aria-label="Avatar wählen"></div>
       <button id="profil-speichern" class="knopf" type="button">Speichern</button>
       <p id="profil-meldung" class="hinweis" role="status"></p>
       <div id="profil-werte"></div>
+      <button id="profil-statistik" class="knopf still" type="button">Meine Statistik</button>
       <h3 id="profil-rangliste-titel" hidden>Rangliste</h3>
       <div id="profil-rangliste"></div>
       <button class="knopf still" type="button" data-schliessen="profil-fenster">Zurück</button>
@@ -239,6 +242,7 @@
   <div id="upgrades-fenster" class="fenster" hidden>
     <div class="karte">
       <h2>Upgrades</h2>
+      <button id="max-kaufen" class="knopf" type="button">Max kaufen</button>
       <h3>Werte</h3>
       <section id="upgrades" class="kachel-raster vier" aria-label="Verbesserungen"></section>
       <div id="faehigkeiten-box" hidden>
@@ -356,9 +360,9 @@
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=175"></script>
-  <script type="module" src="js/anim.js?v=175"></script>
-  <script type="module" src="js/anim-fusion.js?v=175"></script>
+  <script type="module" src="js/main.js?v=176"></script>
+  <script type="module" src="js/anim.js?v=176"></script>
+  <script type="module" src="js/anim-fusion.js?v=176"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {

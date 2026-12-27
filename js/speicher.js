@@ -1,18 +1,18 @@
-import { rigsPruefen } from "./rigs.js?v=175";
-import { handelPruefen } from "./handel.js?v=175";
-import { neueForschung, forschungPruefen } from "./forschung.js?v=175";
-import { reiseExp, permaBaum } from "./perma.js?v=175";
-import { loginPruefen } from "./login.js?v=175";
-import { erfolgePruefen } from "./erfolge.js?v=175";
-import { farbePruefen } from "./farben.js?v=175";
-import { raketenPruefen } from "./faehigkeiten.js?v=175";
-import { statistikPruefen } from "./statistik.js?v=175";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=175";
-import { taeglichPruefen } from "./taeglich.js?v=175";
-import { drohnePruefen } from "./drohne.js?v=175";
-import { zielPruefen } from "./zieldrohne.js?v=175";
-import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=175";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=175";
+import { rigsPruefen } from "./rigs.js?v=176";
+import { handelPruefen } from "./handel.js?v=176";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=176";
+import { reiseExp, permaBaum } from "./perma.js?v=176";
+import { loginPruefen } from "./login.js?v=176";
+import { erfolgePruefen } from "./erfolge.js?v=176";
+import { farbePruefen } from "./farben.js?v=176";
+import { raketenPruefen } from "./faehigkeiten.js?v=176";
+import { statistikPruefen } from "./statistik.js?v=176";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=176";
+import { taeglichPruefen } from "./taeglich.js?v=176";
+import { drohnePruefen } from "./drohne.js?v=176";
+import { zielPruefen } from "./zieldrohne.js?v=176";
+import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=176";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=176";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -63,7 +63,7 @@ export function neuerStand(startZeitalter) {
     aktiveSeite: "gut",
     gemeinsam: {
       einstellungen: {},
-      figur: { name: "", gesicht: 0, aussehen: {} },
+      figur: { name: "", avatar: 0, titel: "", gesicht: 0, aussehen: {} },
       erfolge: {},
       tech: { punkte: 0, stufen: {}, laeuft: {} },
       forschung: neueForschung(),
@@ -81,7 +81,7 @@ export function neuerStand(startZeitalter) {
       login: loginPruefen(),
       taeglich: taeglichPruefen(),
       einfuehrung: 0, // 0 = Geschichte, 1 bis 3 = Hinweise, 4 = fertig
-      statistik: { gegner: 0, bosse: 0, bossZeit: 0, krit: 0, dungeons: 0, truhen: 0, btc: 0 },
+      statistik: { gegner: 0, bosse: 0, bossZeit: 0, krit: 0, dungeons: 0, truhen: 0, btc: 0, abgewehrt: 0 },
       syndikat: { clanId: null, clanRole: "NONE", clanContribution: 0, weeklyRaidScore: 0, lastSyncTimestamp: null }, // für später (F8)
     },
     seiten: {
@@ -249,6 +249,8 @@ export function pruefen(stand) {
   stand.gemeinsam.figur = {
     name: typeof fig.name === "string" ? fig.name.slice(0, 16) : "",
     geschlecht: ["w", "m", "d"].includes(fig.geschlecht) ? fig.geschlecht : "", // bleibt auf dem Gerät
+    avatar: Number.isInteger(fig.avatar) && fig.avatar >= 1 && fig.avatar <= 12 ? fig.avatar : 0, // 0 = eigener Mech
+    titel: typeof fig.titel === "string" ? fig.titel.slice(0, 20) : "", // Kennung einer Erfolgs-Reihe, bleibt auf dem Gerät
     farbe: farbePruefen(fig.farbe),
     skin: Number.isInteger(fig.skin) && fig.skin >= 1 && fig.skin <= 12 ? fig.skin : 0, // nur Aussehen, 0 = eigene Evo
     muniBild: Number.isInteger(fig.muniBild) && fig.muniBild >= 1 && fig.muniBild <= 12 ? fig.muniBild : 0, // nur Aussehen, 0 = wie Mech-Evo

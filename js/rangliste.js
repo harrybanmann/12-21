@@ -108,7 +108,7 @@ export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStora
 }
 
 // Seite. el und zahl kommen aus main.js; Namen anderer Spieler werden nur als Text eingesetzt.
-export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name: vorschlag = () => "" }) {
+export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name: vorschlag = () => "", avatar: gewaehlt = () => 0 }) {
   const bild = (n) => Object.assign(el("img", "rang-bild"), { src: "bilder/album/mech-" + avatarZahl(n) + ".webp", alt: "" });
   const knopf = (text, klasse, tun) => {
     const k = Object.assign(el("button", "knopf " + klasse, text), { type: "button" });
@@ -120,7 +120,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name: vors
   function formular(fehler) {
     const d = dienst.daten();
     const name = Object.assign(el("input", "feld"), { type: "text", maxLength: 16, placeholder: "Dein Spielername", value: d.name || vorschlag(), autocomplete: "off" });
-    let avatar = avatarZahl(d.avatar || evo());
+    let avatar = avatarZahl(d.avatar || gewaehlt() || evo());
     const wahl = el("div", "rang-wahl");
     for (let n = 1; n <= avatarZahl(evo()); n++) {
       const k = knopf("", "still klein" + (n === avatar ? " gewaehlt" : ""), () => {

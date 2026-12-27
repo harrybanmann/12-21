@@ -3,7 +3,6 @@
 // Mauer als geschlossenes Viereck um den Bunker (Harry 25.12.), ganz ruhig. Bilder je Stufe: mauer-ring-NN-hinten/-vorne.webp (1280x720),
 // dazu bunker-vorn-zNN.webp, weil der Bunker ins Hintergrundbild gemalt ist. Zeichnen: hinten(), dann Turm, dann malen().
 export const RING = 210; // aeussere Ecke, Abstand von der Bildmitte (640x360)
-export const HALT = 244; // hier bleiben die Gegner stehen und schlagen zu
 const HOCH = 105; // Wandhoehe, fuer Funken
 const R = Math.random;
 
@@ -32,9 +31,9 @@ export function mauern(c, bild, boden) {
       });
     }
   }
-  function treffer(seite, hoehe) {
+  function treffer(seite, hoehe, x = 320 + seite * RING) {
     treffen(m);
-    const x = 320 + seite * RING, y = boden - (hoehe ?? 20 + R() * 60);
+    const y = boden - (hoehe ?? 20 + R() * 60);
     splitter(x, y, energie() ? 14 : 10, seite, false);
     splitter(x, y, 2, seite, true);
     teile.push({ x, y, t: 0, ende: 0.16, ring: true, r: 30, farbe: energie() ? "#5ff0ff" : "#ffd27a" });

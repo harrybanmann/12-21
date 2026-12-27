@@ -2,6 +2,7 @@
 // Stufe n gibt es ab Zeitalter n, Preis 6 × Tech-Preis. Bleibt bei Zeitreisen.
 import { oberwelt } from "./oberwelt.js?v=177";
 import { roboterStarten } from "./roboter.js?v=177";
+import { querschnittLeben } from "./bunker-leben.js?v=177";
 
 // Oberwelt: Geschütz und Mauer, je 12 Stufen (Zahlen Vorschlag Bau-Chat, Balancing offen).
 export const WEHR = [["Geschütz", (n) => "Überfall-Abwehr +" + n + " %"], ["Mauer", (n) => "Überfall nimmt " + 4 * n + " % weniger"]];
@@ -73,13 +74,15 @@ export function bunkerSystem(api) {
 export function bunkerSeite(wurzel, bunker, api) {
   const karte = wurzel.querySelector(".karte");
   const neu = '<b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> ';
-  karte.innerHTML = '<h2>Bunker</h2><style>.wehr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.ow{width:100%;border-radius:9px;display:block}.raum{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:center/cover}</style>' +
-    '<p class="hinweis">' + neu + 'Verteidigung</p><canvas class="ow" width="640" height="360" role="img" aria-label="Angriff auf den Bunker"></canvas><div class="wehr">' + WEHR.map((w, i) => '<button type="button" class="bunker-modul" data-w="' + i + '"><b>' + w[0] + "</b><span></span><i></i><em></em></button>").join("") + "</div>" +
+  karte.innerHTML = '<h2>Bunker</h2><style>.wehr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.ow-raub{width:100%;min-height:44px;margin-top:6px;border:1px solid #ff8a6a;border-radius:8px;background:#2a100acc;color:#ffd9cc;font:700 14px Rajdhani,Inter,sans-serif}.ow-raub[hidden]{display:none}.ow{width:100%;border-radius:9px;display:block}.raum{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:center/cover}</style>' +
+    '<p class="hinweis">' + neu + 'Verteidigung</p><canvas class="ow" width="640" height="360" role="img" aria-label="Angriff auf den Bunker"></canvas><button type="button" class="ow-raub" hidden></button><div class="wehr">' + WEHR.map((w, i) => '<button type="button" class="bunker-modul" data-w="' + i + '"><b>' + w[0] + "</b><span></span><i></i><em></em></button>").join("") + "</div>" +
     '<p class="hinweis bunker-funk" style="font-family:monospace;border:3px ridge #3b4a66;border-radius:8px"></p><div class="ansicht" hidden></div><div class="bunker-raster">' + REIHE.map((i) => '<button type="button" class="bunker-modul" data-i="' + i + '"><img src="bilder/bunker/' + MODULE[i][0] + '.webp" alt=""><b>' + MODULE[i][1] + "</b><span></span><i></i><em></em></button>").join("") + "</div>";
   const knoepfe = [...karte.querySelectorAll(".bunker-modul[data-i]")], wehr = [...karte.querySelectorAll(".bunker-modul[data-w]")];
   const ansicht = karte.querySelector(".ansicht"), raster = karte.querySelector(".bunker-raster");
-  const starten = oberwelt(karte.querySelector(".ow"), () => ({ za: api.za(), evo: api.evo(), geschuetz: api.wehr()[0], mauer: api.wehr()[1], mauerStufe: api.wehr()[1] })); // Mauer: Stufen 1-12 abgenommen (26.12.)
-  let offen = -1;
+  const starten = oberwelt(karte.querySelector(".ow"), () => ({ za: api.za(), evo: api.evo(), geschuetz: api.wehr()[0], mauer: api.wehr()[1], mauerStufe: api.wehr()[1], drohne: api.drohne?.() })); // Mauer: Stufen 1-12 abgenommen (26.12.)
+  querschnittLeben(raster, () => REIHE.flatMap((i, platz) => (api.stand()[i] > 0 ? [platz] : [])));
+  const raubKnopf = karte.querySelector(".ow-raub");
+  let offen = -1, gezeigt = 0;
   const text = (b, i) => {
     const s = api.stand()[i];
     b.querySelector("span").textContent = "Stufe " + s + "/" + MAX;
@@ -104,7 +107,12 @@ export function bunkerSeite(wurzel, bunker, api) {
     raster.style.display = offen >= 0 ? "none" : "";
     ansicht.hidden = offen < 0;
     if (offen >= 0) text(ansicht.querySelector(".bunker-modul"), offen);
-    starten();
+    const u = api.ueberfall?.() || 0, raub = { betrag: u, text: u < 0 ? "−" + api.zahl(-u) + " gestohlen" : "Abgewehrt: +" + api.zahl(u) };
+    raubKnopf.hidden = !u;
+    raubKnopf.textContent = "▶ Überfall: " + raub.text;
+    raubKnopf.onclick = () => starten(raub);
+    starten(u && u !== gezeigt ? raub : null);
+    gezeigt = u;
   };
   // Antippen öffnet den Raum; dort laufen Roboter und dort wird ausgebaut.
   const raum = (i) => {

@@ -1,0 +1,10 @@
+import assert from "node:assert";
+import { LEBEN, rauchOrt, streckenPunkt } from "../js/hintergrund.js";
+for (let za = 1; za <= 12; za++) assert.ok(Object.keys(LEBEN[za]).length >= 3, "Zeitalter " + za + " lebt");
+assert.deepEqual(rauchOrt([100, 90, 40], 0), [100, 90], "Rauch beginnt genau am Schornstein");
+assert.ok(rauchOrt([100, 90, 40], 1)[1] < 90 && rauchOrt([100, 90, 40], 1)[0] > 100, "steigt und zieht nach rechts");
+const weg = [[0, 0], [10, 0], [10, 30]];
+assert.deepEqual(streckenPunkt(weg, 0), [0, 0]);
+assert.deepEqual(streckenPunkt(weg, 0.5), [10, 10]);
+assert.deepEqual(streckenPunkt(weg, 1), [10, 30]);
+console.log("ok");

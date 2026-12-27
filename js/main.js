@@ -67,7 +67,7 @@ let sammelDrohne, erfolge; // js/drohne.js
 let zielDrohne; // js/zieldrohne.js
 let teile; // Zeitmaschine und Mining-Zubehör (1.12.2026)
 let haushalt; // Haushalt und Firma
-let bunker, bunkerZeichnen;
+let bunker, bunkerZeichnen, letzterUeberfall = 0; // nur für die Anzeige im Bunker, nicht im Spielstand
 const bunkerStufe = (nr) => (bunker ? bunker.n(nr) : 0);
 let farm; // Trading, Mining Farm, BTC-Markt
 let reittiere; // Reittiere (Angriffstempo)
@@ -379,6 +379,7 @@ function tick() {
     beute.energie = stand.gemeinsam.energie.wert - energieVorher;
     beute.ueberfall = ueberfall;
     beute.bunker = bunkerGeld;
+    if (ueberfall) letzterUeberfall = ueberfall;
     if (sekunden >= off.meldungAbSekunden) offlineMeldung(sekunden, gezaehlt, menge, beute);
     sichern();
   } else {
@@ -2257,7 +2258,8 @@ function lohnRechnen(t, abholen) {
   const o = { geld: t.geld || 0, plaene: t.plaene || 0, schluessel: t.schluessel || 0, btc: 0 };
   if (o.schluessel && (!frei("dungeons") || (abholen && dungeons.schluesselPlatz() < o.schluessel))) (o.schluessel = 0), (o.geld += l.ersatzGeld);
   if (t.btcStunden && frei("bitcoin")) o.btc = Math.min(Math.max(l.btcMin, farm.btcProStunde() * t.btcStunden), Math.max(0, daten.bitcoin.maxBtc - seite().btc.menge));
-  if (o.geld) o.geld = Math.max(l.geldMin, einkommen() * o.geld * 60) * (1 + 0.03 * bunkerStufe(10));
+  // Nie mehr als 10 % von allem bisher Verdienten, sonst ist der Anfang geschenkt (Balancing 27.12.)
+  if (o.geld) o.geld = Math.max(l.geldMin, Math.min(einkommen() * o.geld * 60, 0.1 * seite().gesamtVerdient)) * (1 + 0.03 * bunkerStufe(10));
   return o;
 }
 // Schreibt die Belohnung gut und meldet sie.
@@ -3967,7 +3969,7 @@ async function start() {
   haushaltZeichnen = haushaltSeite($("haushalt-fenster"), seitenApi);
   tradingZeichnen = tradingSeite($("trading-fenster"), seitenApi);
   miningZeichnen = miningSeite($("mining-fenster"), seitenApi);
-  bunkerZeichnen = bunkerSeite($("bunker-fenster"), bunker, { stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, za: () => zeitalter().nummer, evo: () => bauteile.evo(), zahl, guthaben, gekauft: () => sichern() });
+  bunkerZeichnen = bunkerSeite($("bunker-fenster"), bunker, { ueberfall: () => letzterUeberfall, drohne: () => sammelDrohne.nr(), stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, za: () => zeitalter().nummer, evo: () => bauteile.evo(), zahl, guthaben, gekauft: () => sichern() });
   zeitreiseZeichnen = zeitreiseSeite($("zeitmaschine-fenster"), seitenApi);
   tiere = tierSystem({
     daten: () => daten.tiere,

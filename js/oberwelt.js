@@ -2,10 +2,21 @@
 // der Geschützturm in der Mitte dreht sich zum Ziel und schießt (Harry 25.12.).
 // Ausschnitte [x, Breite, Höhe] aus buehne/img/gegner3-zNN.webp: Fahrzeug und Flieger (die stehen dort in einem Stück), wie GD in buehne/index.html.
 const G = [[[294,392,297],[690,262,241]],[[278,385,302],[667,313,220]],[[306,383,296],[693,320,191]],[[240,381,295],[625,256,217]],[[289,384,288],[677,304,239]],[[329,396,319],[729,318,201]],[[299,391,305],[694,307,177]],[[366,385,266],[755,318,201]],[[334,399,194],[737,291,233]],[[311,367,365],[682,329,348]],[[278,398,231],[680,306,220]],[[302,396,286],[702,306,225]]];
+// Rohrspitze im Ausschnitt [quer, hoch] als Anteil: Fahrzeug, Flieger
+const ROHR = [[[.21,.14],[.02,.79]],[[.02,.17],[.16,.9]],[[.16,.13],[.08,.81]],[[.01,.2],[.02,.89]],[[.02,.08],[.18,.91]],[[.08,.15],[.02,.89]],[[.23,.12],[.12,.75]],[[.09,.06],[.27,.92]],[[.13,.2],[.01,.86]],[[.45,.32],[.26,.79]],[[.04,.23],[.02,.8]],[[.04,.21],[.02,.93]]];
 const zwei = (n) => String(n).padStart(2, "0");
 // Mehr Gegner je Welle, je höher die Mech-Evo ist.
-import { mauern, HALT } from "./mauer.js?v=177";
-export const wellenGroesse = (evo) => 3 + Math.min(12, Math.max(1, evo));
+import { mauern } from "./mauer.js?v=177";
+import { hintergrund } from "./hintergrund.js?v=177";
+import { goldBeute } from "./bunker-beute.js?v=177";
+export const wellenGroesse = (evo) => 5 + Math.min(12, Math.max(1, evo));
+// Harry 27.12.: schneller schießen, mehr Action. Sekunden bis zur nächsten Salve
+// Jede 2. Welle, ab der ersten, ist ein Raubzug (Harry 27.12., FRAGE-206): ein Dieb will ans Gold, der Turm holt ihn herunter. Nur Anzeige, kostet nichts.
+export const istRaubzug = (welle) => welle % 2 === 1;
+// Harry 27.12.: Gegner greifen aus der Ferne an, jeder dritte Angriff ist eine Rakete; auch der Turm feuert Raketen
+export const angriffsArt = (nr, flieger) => (nr % 3 === 0 ? "rakete" : flieger ? "kugel" : "kanone");
+export const raketenPause = (geschuetz) => 2.2 - 0.08 * geschuetz;
+export const feuerPause = (geschuetz, schnell) => (0.36 - 0.015 * geschuetz) * schnell;
 
 // Harry 25.12.: nur modern. Bilder 1-3 zeigen Holz und Armbrust, darum Stufe 1-12 auf Bild 4-12.
 // Mitte je Zeitalter.
@@ -27,7 +38,7 @@ export const ROHRE = {
 };
 // Jede Waffe hat ihre eigene Strahlfarbe, alle Rohre einer Waffe dieselbe (Harry 25.12.)
 export const STRAHLFARBE = { 8: "#cfe9ff", 9: "#4ce6ff", 10: "#5dff7a", 11: "#b46bff", 12: "#ffd23f" };
-export const VERSATZ = 0.09; // Sekunden zwischen zwei Rohren einer Salve
+export const VERSATZ = 0.06; // Sekunden zwischen zwei Rohren einer Salve
 // Minigun-Laeufe drehen (Harry 25.12.): Drehbilder lauf-WWW-p0/p1/p2.webp, je 20 Grad weiter
 export const DREHBILDER = [3, 6];
 export const schussArt = (stufe) => ART[Math.min(12, Math.max(1, stufe)) - 1];
@@ -36,7 +47,7 @@ const TURM = [[150,72,53,43,149,22,1,53],[160,78,64,46,159,20,1,64],[155,81,54,4
 // Seite (-1 links, 1 rechts) und Neigung (positiv = nach unten) vom Drehpunkt zum Ziel; der Kragen begrenzt die Neigung
 export const zielWinkel = (dx, dy) => ({ seite: dx < 0 ? -1 : 1, neigung: Math.max(-0.6, Math.min(0.6, Math.atan2(dy, Math.abs(dx) || 1))) });
 const STRAHL = 0.26; // Sekunden: schiesst heraus, steht, laeuft zum Ziel hin aus
-const LADEN = 0.14; // Glut an der Muendung, bevor der Strahl kommt
+const LADEN = 0.09; // Glut an der Muendung, bevor der Strahl kommt
 const typ0 = (art) => art.replace("+r", "");
 const DREHKRANZ = 141; // Unterkante des Turms in der 640x360-Fläche, Kragenmitte auf x = 320
 
@@ -75,7 +86,7 @@ const sanft = (ist, soll, dt, tempo) => ist + (soll - ist) * Math.min(1, dt * te
 
 export function oberwelt(canvas, werte) {
   const c = canvas.getContext("2d"), BODEN = 300;
-  let gegner = [], schuesse = [], salve = [], blitze = [], funken = [], offen = 0, pause = 0, takt = 0, feuer = 0, alt = 0, laeuft = false, nr = 0;
+  let gegner = [], schuesse = [], salve = [], blitze = [], funken = [], rauch = [], raketeIn = 1, offen = 0, pause = 0, takt = 0, feuer = 0, alt = 0, laeuft = false, nr = 0;
   const turm = { seite: 1, neigung: 0, ruck: 0, ziel: null, gier: 0, gv: 0, dreh: 0, tempo: 0, rohr: 0 };
   const stufe = (w) => Math.min(12, wehrBild(w.geschuetz));
   const einzeln = (w) => !!TEILE[stufe(w)]; // Harry 25.12.: alle 12 Stufen abgenommen
@@ -84,7 +95,10 @@ export function oberwelt(canvas, werte) {
     const [, h, px, py, , , mal, mitteX] = TURM[stufe(w) - 1];
     return [320 + (px - mitteX) * mal * turm.seite, DREHKRANZ - (h - py) * mal];
   };
+  const umgebung = hintergrund();
   let wall = null; // Mauer nur in der Probe (werte().mauerStufe)
+  let raub = null, wellen = 0; // sichtbarer Überfall: { betrag, text, titel, t, dieb }
+  const beute = goldBeute(c, bild, BODEN);
   const muendung = (w, [quer, laengs] = [0, 0]) => {
     if (einzeln(w)) {
       const [x, y] = drehpunkt(w), l = (TEILE[stufe(w)]["000"][0] - DREH[0] + laengs) / 4 - turm.ruck, n = turm.neigung;
@@ -94,29 +108,77 @@ export function oberwelt(canvas, werte) {
     const dx = (mx - px - turm.ruck) * mal, dy = (my - py) * mal;
     return [x + (dx * Math.cos(n) - dy * Math.sin(n)) * turm.seite, y + dx * Math.sin(n) + dy * Math.cos(n)];
   };
-  const mitte = (g) => [g.x, BODEN - (g.art ? 108 : 32)];
+  const mitte = (g) => [g.x, g.dieb ? g.y - 25 : BODEN - (g.art ? 108 : 32)];
+  const mass = (g, za) => {
+    const [x, b, h] = G[za - 1][g.art], hoch = g.art ? 50 : 62;
+    return { x, b, h, hoch, breit: (hoch * b) / h };
+  };
+  // Ein Schuss auf die Mauerfront oder, ohne Mauer, auf den Bunker; Flieger kommen von oben
+  function angriff(g, w) {
+    const typ = g.rest > 0 ? "kugel" : angriffsArt(++g.nr, g.art), { hoch, breit } = mass(g, w.za), [quer, hoehe] = ROHR[w.za - 1][g.art];
+    if (typ === "kugel") g.rest = g.rest > 0 ? g.rest - 1 : 2; // Feuerstoß aus drei Schüssen
+    g.lad = typ === "kugel" && g.rest > 0 ? 0.1 : 1.3 + Math.random() * 1.2;
+    const oben = BODEN - (g.art ? 95 : 0) - hoch, dach = typ === "rakete" && !g.art; // Fahrzeuge starten Raketen vom Dach
+    const x = dach ? g.x : g.x + g.seite * (quer - 0.5) * breit, y = oben + (dach ? 0 : hoehe * hoch);
+    if (typ !== "kugel" || g.rest === 2) g.zu = [320 + g.seite * (50 + Math.random() * 140), w.mauerStufe ? 254 + Math.random() * 28 : 200 + Math.random() * 60];
+    g.stoss = typ === "kugel" ? 1.5 : 5;
+    blitze.push({ x, y, t: 0, r: typ === "kugel" ? 7 : 13, farbe: "#ff7a3c" });
+    schuesse.push({ typ, feind: true, seite: g.seite, zu: g.zu, x, y, v: typ === "rakete" ? 50 : typ === "kanone" ? 330 : 420, rx: -g.seite * 40, ry: dach ? -170 : 0 });
+  }
+  // Überfall, der wirklich passiert ist (Offline-Rechnung): Flieger holt Gold aus dem Bunker oder wird abgeschossen
+  function raubSchritt(dt, w) {
+    raub.t += dt;
+    if (raub.t > 1.6 && !raub.dieb) gegner.push((raub.dieb = { art: 1, dieb: true, seite: 1, x: 700, y: 90, halt: 0, leben: 5, tot: 0, hieb: 0, sicher: raub.betrag < 0 }));
+    const g = raub.dieb;
+    if (g && !g.tot) {
+      const holt = !g.beute, abwehr = raub.betrag > 0, zx = abwehr ? 520 : holt ? 372 : -90, zy = abwehr ? 110 : holt ? 205 : 70, dx = zx - g.x, dy = zy - g.y, d = Math.hypot(dx, dy), k = Math.min(d, Math.max(30, Math.min(holt ? 170 : 210, d * 2)) * dt);
+      if (d > 3) (g.x += (dx / d) * k), (g.y += (dy / d) * k);
+      else if (holt && !abwehr && (g.greift = (g.greift || 0) + dt) > 0.7) (g.beute = true), spritzen(g.x, g.y, "#ffd23f", 14);
+      else if (!holt) g.tot = 1;
+      if (abwehr && raub.t > 2.6) (turm.ziel = g), (g.leben = Math.min(g.leben, 1.5)); // der Turm holt den Dieb herunter
+    }
+    if (raub.t > 9) (raub = null), (pause = 0.9);
+  }
+  function raubMalen() {
+    const g = raub.dieb, u = raub.t;
+    if (g && g.beute && !g.tot) for (const [x, y] of [[-9, 6], [0, 9], [9, 6], [-4, 1], [5, 1]]) beute.muenze(g.x + x, g.y + y, 9, u + x);
+    c.save();
+    c.textAlign = "center";
+    c.lineJoin = "round";
+    const schreiben = (text, y, gross, farbe, deck) => {
+      (c.globalAlpha = Math.max(0, Math.min(1, deck))), (c.font = "700 " + gross + "px Rajdhani, Inter, sans-serif");
+      (c.lineWidth = 6), (c.strokeStyle = "#1a0b06"), c.strokeText(text, 320, y), (c.fillStyle = farbe), c.fillText(text, 320, y);
+    };
+    if (u < 2.4) schreiben(raub.titel || "ÜBERFALL!", 52, 40, "#ff6a4d", Math.min(u * 5, (2.4 - u) * 3));
+    if (u > 5) schreiben(raub.text, 52, 28, raub.betrag < 0 ? "#ff8a6a" : "#ffe27a", Math.min((u - 5) * 4, (9 - u) * 2));
+    c.restore();
+  }
   function schritt(dt, w) {
-    if (!offen && !gegner.length && (pause -= dt) <= 0) (offen = wellenGroesse(w.evo)), (pause = 2);
+    if (!raub && !offen && !gegner.length && (pause -= dt) <= 0) {
+      (offen = wellenGroesse(w.evo)), (pause = 0.9);
+      if (istRaubzug(++wellen)) raub = { betrag: 1, text: "Raubzug abgewehrt!", titel: "RAUBZUG!", t: 0, dieb: null };
+    }
+    if (raub) raubSchritt(dt, w);
+    beute.schritt(dt, w.drohne || 0);
     if (offen && (takt -= dt) <= 0) {
       const seite = nr++ % 2 ? -1 : 1, art = Math.random() < 0.3 ? 1 : 0;
-      offen--, (takt = 0.55);
-      // ganz von außen; Halt mit Abstand zum Bunker (der reicht von 185 bis 455)
-      gegner.push({ art, seite, x: 320 + seite * 390, halt: 320 + seite * (w.mauerStufe ? HALT + Math.random() * 12 : 190 + Math.random() * 90), leben: (2 + Math.random() * 2) * (w.mauerStufe ? 5 : 1), tot: 0, hieb: Math.random() });
+      offen--, (takt = 0.32);
+      // ganz von außen; bleibt am Rand stehen und schießt von dort (die Mauer reicht 210 weit)
+      gegner.push({ art, seite, x: 320 + seite * 390, halt: 320 + seite * (art ? 236 + Math.random() * 50 : 266 + Math.random() * 24), leben: (2 + Math.random() * 2) * (w.mauerStufe ? 5 : 1), tot: 0, nr: Math.floor(Math.random() * 3), rest: 0, lad: Math.random() * 0.8, stoss: 0 });
     }
     if (w.mauerStufe) {
       wall ??= mauern(c, bild, BODEN);
       wall.schritt(dt, w.mauerStufe);
     }
     for (const g of gegner) {
-      if (w.mauerStufe && !g.tot && Math.abs(g.x - g.halt) < 6) {
-        // am Ziel: ausholen und zuschlagen; Flieger rammen weiter oben
-        if ((g.hieb += dt) >= 1) (g.hieb = Math.random() * 0.2), wall.treffer(g.seite, g.art ? 75 + Math.random() * 20 : 14 + Math.random() * 30);
-      }
+      if (g.dieb && !g.tot) continue; // fliegt eigene Bahn, siehe raubSchritt
+      g.stoss = sanft(g.stoss || 0, 0, dt, 8);
+      if (!g.tot && !g.dieb && Math.abs(g.x - g.halt) < 6 && (g.lad -= dt) <= 0) angriff(g, w);
       if (g.tot) g.tot += dt;
       else g.x += Math.sign(g.halt - g.x) * Math.min(Math.abs(g.halt - g.x), Math.max(12, Math.min(75 + 25 * g.art, Math.abs(g.halt - g.x) * 1.6)) * dt); // bremst weich ab
     }
     // Ziel halten, bis es stirbt: so schwenkt der Turm nicht dauernd hin und her
-    if (!turm.ziel || turm.ziel.tot || !gegner.includes(turm.ziel)) turm.ziel = gegner.filter((g) => !g.tot && Math.abs(g.x - 320) < 300).sort((a, b) => Math.abs(a.x - 320) - Math.abs(b.x - 320))[0] || null;
+    if (!turm.ziel || turm.ziel.tot || !gegner.includes(turm.ziel)) turm.ziel = gegner.filter((g) => !g.tot && !g.sicher && Math.abs(g.x - 320) < 300).sort((a, b) => Math.abs(a.x - 320) - Math.abs(b.x - 320))[0] || null;
     const art = schussArt(stufe(w)), z = turm.ziel;
     turm.ruck = sanft(turm.ruck, 0, dt, 9);
     turm.tempo = sanft(turm.tempo, z ? 420 : 0, dt, z ? 8 : 2.5); // Walze laeuft an und trudelt aus
@@ -134,17 +196,28 @@ export function oberwelt(canvas, werte) {
       turm.neigung = sanft(turm.neigung, dreht ? 0 : soll.neigung, dt, 7); // beim Drehen liegt das Rohr waagerecht
       if ((feuer -= dt) <= 0 && !dreht && Math.abs(turm.seite - soll.seite) < 0.12 && Math.abs(turm.neigung - soll.neigung) < 0.12) {
         const schnell = art.startsWith("gatling") ? 0.45 : art.startsWith("kanone") || art.startsWith("plasma") ? 1.35 : 1;
-        feuer = (0.6 - 0.03 * w.geschuetz) * schnell;
+        feuer = feuerPause(w.geschuetz, schnell);
         const rohre = (einzeln(w) && ROHRE[stufe(w)]) || [[0, 0]];
         const laser = /laser|schiene/.test(art);
-        const kraft = (1 + w.geschuetz * 0.15) * schnell;
-        feuer = Math.max(feuer, rohre.length * VERSATZ + (laser ? LADEN + 0.3 : 0.2)); // Pause nach der Salve
+        const kraft = (0.8 + w.geschuetz * 0.12) * schnell; // öfter, dafür je Schuss etwas schwächer
+        feuer = Math.max(feuer, rohre.length * VERSATZ + (laser ? LADEN + 0.16 : 0.08)); // Pause nach der Salve
         rohre.forEach((rohr, i) => salve.push({ rohr, i, n: rohre.length, warte: i * VERSATZ + (laser ? LADEN : 0), ziel: z, kraft: kraft / rohre.length, typ: art.replace("+r", ""), laser }));
-        if (art.endsWith("+r") && Math.random() < 0.4) schuesse.push({ typ: "rakete", x: px, y: py - 14, ziel: z, kraft, v: 60, rx: turm.seite * 40, ry: -200 });
       }
     } else turm.neigung = sanft(turm.neigung, 0, dt, 3);
+    // Raketen des Turms: steigen aus dem Dach, jede sucht sich einen Gegner
+    const ziele = gegner.filter((g) => !g.tot && !g.dieb && Math.abs(g.x - 320) < 320);
+    if ((raketeIn -= dt) <= 0 && ziele.length) {
+      raketeIn = raketenPause(w.geschuetz);
+      for (let i = art.endsWith("+r") ? 3 : 2; i--; ) salve.push({ typ: "rakete", warte: i * 0.14, dx: i * 12 - 8, ziel: ziele[Math.floor(Math.random() * ziele.length)], kraft: 1.2 + w.geschuetz * 0.12 });
+    }
     for (const a of salve) {
       if ((a.warte -= dt) > 0) continue;
+      if (a.typ === "rakete") {
+        const [px, py] = drehpunkt(w), x = px + a.dx, y = py - 16;
+        blitze.push({ x, y, t: 0, r: 13 });
+        schuesse.push({ typ: "rakete", x, y, ziel: a.ziel, kraft: a.kraft, v: 60, rx: Math.sign(a.ziel.x - 320) * 50 + a.dx * 3, ry: -190 });
+        continue;
+      }
       const [x, y] = muendung(w, a.rohr), farbe = STRAHLFARBE[stufe(w)] || "#4ce6ff", dick = a.rohr[2] || 6;
       turm.ruck = a.typ === "gatling" ? 5 : a.typ === "kanone" ? 16 : 11; // jeder Schuss der Salve stoesst einzeln zurueck
       if (a.laser) {
@@ -164,21 +237,25 @@ export function oberwelt(canvas, werte) {
         s.weg = (s.t += dt) > STRAHL;
         continue;
       }
-      const [zx, zy] = mitte(s.ziel), dx = zx - s.x, dy = zy - s.y, d = Math.hypot(dx, dy) || 1;
+      const [zx, zy] = s.feind ? s.zu : mitte(s.ziel), dx = zx - s.x, dy = zy - s.y, d = Math.hypot(dx, dy) || 1;
       if (s.typ === "rakete") {
         // steigt erst, kippt dann ins Ziel und wird schneller
         s.v = Math.min(520, s.v + 520 * dt);
         s.rx = sanft(s.rx, (dx / d) * s.v, dt, 5);
         s.ry = sanft(s.ry, (dy / d) * s.v, dt, 5);
+        if (rauch.length < 120) rauch.push({ x: s.x + Math.random() * 4 - 2, y: s.y + Math.random() * 4 - 2, t: Math.random() * 0.12 });
       } else (s.rx = (dx / d) * s.v), (s.ry = (dy / d) * s.v);
       if (d <= Math.max(14, Math.hypot(s.rx, s.ry) * dt)) {
         s.weg = true;
         blitze.push({ x: zx, y: zy, t: 0, r: s.typ === "kanone" || s.typ === "rakete" ? 24 : 9, blau: s.typ === "plasma" });
         spritzen(zx, zy, s.typ === "plasma" ? "#5adcff" : "#ffb84a", s.typ === "kanone" || s.typ === "rakete" ? 16 : 7);
-        treffer(s.ziel, s.kraft);
+        if (!s.feind) treffer(s.ziel, s.kraft);
+        else if (s.typ !== "kugel" && w.mauerStufe) wall.treffer(s.seite, BODEN - zy, zx);
       } else (s.x += s.rx * dt), (s.y += s.ry * dt);
     }
     schuesse = schuesse.filter((s) => !s.weg);
+    for (const r of rauch) (r.t += dt), (r.y -= 10 * dt);
+    rauch = rauch.filter((r) => r.t < 0.55);
     for (const b of blitze) b.t += dt;
     blitze = blitze.filter((b) => b.t < 0.18);
     for (const p of funken) (p.t += dt), (p.vy += 420 * dt), (p.x += p.vx * dt), (p.y += p.vy * dt);
@@ -201,6 +278,17 @@ export function oberwelt(canvas, werte) {
     g.addColorStop(1, farbe + "00");
     (c.globalAlpha = Math.min(1, deck)), (c.fillStyle = g);
     c.beginPath(), c.arc(x, y, radius, 0, 6.29), c.fill();
+  }
+  function raketeMalen(s, t) {
+    c.save();
+    c.translate(s.x, s.y);
+    c.rotate(Math.atan2(s.ry, s.rx));
+    const flamme = 10 + Math.sin(t / 18 + s.x) * 3;
+    for (const [farbe, l, b] of [["#ff8a2a", flamme, 3], ["#fff0b0", flamme * 0.5, 1.6]]) (c.fillStyle = farbe), c.beginPath(), c.moveTo(-7, -b), c.lineTo(-7 - l, 0), c.lineTo(-7, b), c.fill();
+    (c.fillStyle = s.feind ? "#5a4a48" : "#dfe6ea"), c.fillRect(-7, -2.5, 12, 5);
+    (c.fillStyle = s.feind ? "#e0402c" : "#2f9fd6"), c.beginPath(), c.moveTo(5, -2.5), c.lineTo(10, 0), c.lineTo(5, 2.5), c.fill();
+    c.beginPath(), c.moveTo(-7, -2.5), c.lineTo(-10, -5.5), c.lineTo(-3, -2.5), c.moveTo(-7, 2.5), c.lineTo(-10, 5.5), c.lineTo(-3, 2.5), c.fill();
+    c.restore();
   }
   function strahlMalen(s) {
     const u = s.t / STRAHL, kopf = Math.min(1, u / 0.18), schwanz = Math.max(0, (u - 0.5) / 0.5), voll = 1 - schwanz * schwanz;
@@ -228,7 +316,9 @@ export function oberwelt(canvas, werte) {
   }
   function treffer(g, kraft) {
     g.blitz = 0.12;
-    if (!g.tot && (g.leben -= kraft) <= 0) g.tot = 0.001;
+    if (g.tot || g.sicher || (g.leben -= kraft) > 0) return;
+    g.tot = 0.001;
+    beute.fallen(...mitte(g), g.dieb ? 9 : 2 + Math.floor(Math.random() * 2));
   }
   function teileMalen(n) {
     const v = ansicht(turm.gier), teil = (name) => bild("bilder/bunker/turm-" + zwei(n) + "-teile/" + name + ".webp");
@@ -276,28 +366,31 @@ export function oberwelt(canvas, werte) {
   function malen(w, t) {
     const grund = bild(mitteBild(w.za));
     c.clearRect(0, 0, 640, 360);
-    if (grund.complete && grund.naturalWidth) c.drawImage(grund, 0, 0, 640, 360);
+    if (grund.complete && grund.naturalWidth) c.drawImage(window.EFFEKTE === "aus" ? grund : umgebung(grund, Math.min(MITTE_BIS, w.za), t / 1000), 0, 0, 640, 360);
     if (w.mauerStufe && wall) wall.hinten();
     turmMalen(w);
     if (w.mauerStufe && wall) wall.malen();
     const blatt = bild("buehne/img/gegner3-z" + zwei(w.za) + ".webp");
     for (const g of gegner) {
-      const [x, b, h] = G[w.za - 1][g.art], hoch = g.art ? 50 : 62, breit = (hoch * b) / h, faehrt = Math.abs(g.halt - g.x) > 1;
+      const { x, b, h, hoch, breit } = mass(g, w.za), faehrt = g.dieb || Math.abs(g.halt - g.x) > 1;
       // Flieger schweben deutlich höher, Fahrzeuge rumpeln nur beim Fahren
-      const huepf = g.tot ? -g.tot * 60 : g.art ? 95 + Math.sin(t / 260 + g.halt) * 7 : faehrt ? Math.abs(Math.sin(t / 90 + g.x / 12)) * 2 : 0;
+      const huepf = g.dieb ? BODEN - g.y + (g.tot ? -g.tot * 90 : Math.sin(t / 200) * 3) : g.tot ? -g.tot * 60 : g.art ? 95 + Math.sin(t / 260 + g.halt) * 7 : faehrt ? Math.abs(Math.sin(t / 90 + g.x / 12)) * 2 : 0;
       g.blitz = Math.max(0, (g.blitz || 0) - 0.05);
       c.save();
       c.globalAlpha = g.tot ? Math.max(0, 1 - g.tot / 0.35) : 1;
-      // Hieb: kurz zurueck, dann nach vorn gegen die Mauer
-      const hb = w.mauerStufe && !faehrt && !g.tot ? g.hieb : 0, stoss = hb > 0.85 ? -(hb - 0.85) * 130 : hb > 0.6 ? (hb - 0.6) * 40 : hb < 0.12 ? -(0.12 - hb) * 160 : 0;
-      c.translate(g.x + g.seite * (g.blitz * 30 + stoss), BODEN - huepf);
-      if (g.seite < 0) c.scale(-1, 1); // Bild schaut nach links: links kommende spiegeln
+      c.translate(g.x + g.seite * (g.blitz * 30 + (g.stoss || 0)), BODEN - huepf);
+      if (g.seite < 0 && !g.dieb) c.scale(-1, 1); // Bild schaut nach links: links kommende spiegeln
       if (blatt.complete && blatt.naturalWidth) c.drawImage(blatt, x, 0, b, h, -breit / 2, -hoch, breit, hoch);
       c.restore();
     }
     if (w.mauerStufe && wall) wall.funken();
+    beute.malen(t);
+    if (raub) raubMalen();
     c.save();
     c.lineCap = "round";
+    c.fillStyle = "#cfd3d6";
+    for (const r of rauch) (c.globalAlpha = 0.26 * (1 - r.t / 0.55)), c.beginPath(), c.arc(r.x, r.y, 2.5 + r.t * 13, 0, 6.29), c.fill();
+    c.globalAlpha = 1;
     for (const s of schuesse) {
       if (s.t !== undefined) {
         c.globalCompositeOperation = "lighter";
@@ -305,11 +398,14 @@ export function oberwelt(canvas, werte) {
         (c.globalAlpha = 1), (c.globalCompositeOperation = "source-over");
         continue;
       }
-      const d = Math.hypot(s.rx || 1, s.ry || 0), lang = s.typ === "rakete" ? 12 : s.typ === "kanone" ? 8 : 14;
-      c.strokeStyle = s.typ === "plasma" ? "#5fe0ff" : s.typ === "rakete" ? "#d8dde3" : "#ffd66b";
-      c.lineWidth = s.typ === "plasma" ? 10 : s.typ === "kanone" ? 7 : s.typ === "rakete" ? 5 : 3;
+      if (s.typ === "rakete") {
+        raketeMalen(s, t);
+        continue;
+      }
+      const d = Math.hypot(s.rx || 1, s.ry || 0), lang = s.typ === "kanone" ? 8 : 14;
+      c.strokeStyle = s.typ === "plasma" ? "#5fe0ff" : s.feind ? "#ff8a4a" : "#ffd66b";
+      c.lineWidth = s.typ === "plasma" ? 10 : s.typ === "kanone" ? 7 : 3;
       c.beginPath(), c.moveTo(s.x, s.y), c.lineTo(s.x - ((s.rx || 0) / d) * (s.typ === "plasma" ? 1 : lang), s.y - ((s.ry || 0) / d) * (s.typ === "plasma" ? 1 : lang)), c.stroke();
-      if (s.typ === "rakete") (c.fillStyle = "#ff9a3c"), c.fillRect(s.x - ((s.rx || 0) / d) * 15 - 2, s.y - ((s.ry || 0) / d) * 15 - 2, 5, 5);
     }
     c.globalCompositeOperation = "lighter";
     for (const b of blitze) {
@@ -339,7 +435,9 @@ export function oberwelt(canvas, werte) {
     if (window.EFFEKTE !== "aus") schritt(dt, w);
     malen(w, t);
   }
-  return () => {
+  return (ueberfall) => {
+    // ueberfall = { betrag, text }: einmal vorspielen, sobald die Seite offen ist
+    if (ueberfall && !raub && window.EFFEKTE !== "aus") (raub = { ...ueberfall, t: 0, dieb: null }), (gegner = []), (schuesse = []), (salve = []), (turm.ziel = null), (offen = 8);
     if (laeuft) return;
     laeuft = true;
     requestAnimationFrame(bildlauf);

@@ -1,5 +1,7 @@
 // Sichtbarer Überfall: abgewehrt = Dieb wird abgeschossen, verloren = Dieb entkommt mit Gold; danach geht der Kampf weiter
 import assert from "node:assert/strict";
+let saat = 1221;
+Math.random = () => ((saat = (saat * 48271) % 2147483647) / 2147483647); // fester Zufall, sonst fehlte selten eine Schussart
 const texte = [];
 const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop() {} }) : k === "fillText" ? (s) => texte.push(s) : () => {}), set: (o, k, v) => ((o[k] = v), true) });
 let naechstes;

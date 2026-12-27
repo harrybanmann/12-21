@@ -92,15 +92,15 @@ export function neuerStand(startZeitalter) {
 }
 
 export function pruefen(stand) {
-  if (!stand || typeof stand !== "object") return "Das ist kein Spielstand.";
+  if (!stand || typeof stand !== "object") return "Das ist kein gültiger Spielstand.";
   if (stand.spiel !== "the-game") return "Das ist kein Spielstand von 12:21.";
   if (typeof stand.version !== "number" || stand.version > VERSION) return "Der Spielstand ist von einer neueren Version.";
-  if (!stand.seiten || !stand.seiten.gut || !stand.gemeinsam) return "Im Spielstand fehlen Fächer.";
-  if (stand.aktiveSeite !== "gut" && stand.aktiveSeite !== "boese") return "Im Spielstand fehlt die aktive Seite.";
-  if (!stand.seiten[stand.aktiveSeite]) return "Die aktive Seite ist leer.";
+  if (!stand.seiten || !stand.seiten.gut || !stand.gemeinsam) return "Der Spielstand ist beschädigt.";
+  if (stand.aktiveSeite !== "gut" && stand.aktiveSeite !== "boese") return "Der Spielstand ist beschädigt.";
+  if (!stand.seiten[stand.aktiveSeite]) return "Der Spielstand ist beschädigt.";
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) {
     if (!seite) continue;
-    if (typeof seite.zeitalter !== "string") return "Im Spielstand fehlt das Zeitalter.";
+    if (typeof seite.zeitalter !== "string") return "Der Spielstand ist beschädigt.";
     seite.waehrungen = seite.waehrungen || {};
     seite.upgrades = seite.upgrades || {};
     seite.gesamtVerdient = Number(seite.gesamtVerdient) || 0;

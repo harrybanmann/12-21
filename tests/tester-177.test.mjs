@@ -5,6 +5,8 @@ import * as speicher from "../js/speicher.js";
 const lies = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8");
 
 assert.doesNotMatch(speicher.ausText("kaputt").fehler, /JSON/);
+for (const t of ["5", '{"spiel":"the-game","version":22}', '{"spiel":"the-game","version":22,"aktiveSeite":"x","seiten":{"gut":{}},"gemeinsam":{}}'])
+  assert.match(speicher.ausText(t).fehler, /kein gültiger Spielstand|beschädigt/); // keine Entwickler-Wörter wie „Fächer“
 // Die Lade-Meldung geht erst weg, wenn das Spiel wirklich läuft
 assert.match(lies("js/main.js"), /setInterval\(tick, 150\);\n  \$\("lade-fehler"\)\.hidden = true;/);
 

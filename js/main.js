@@ -1491,6 +1491,7 @@ const dungeonLohn = (zId) => {
   const n = Math.min(dungeons.lohn(dungeons.stufe(zId)), bauplaene.dungeonRest(tagNummer(Date.now())));
   return n + (n === 1 ? " Bauplan" : " Baupläne");
 };
+const torBild = (za) => `url("bilder/tore/tor-${String(za).padStart(2, "0")}.webp")`;
 // Ein Dungeon je Zeitalter (bis zum aktuellen).
 function dungeonsZeichnen() {
   $("schluessel-text").textContent = "🗝 " + dungeons.schluessel();
@@ -1498,15 +1499,16 @@ function dungeonsZeichnen() {
   box.replaceChildren();
   for (const s of offeneDungeons()) {
     const z = zeitalterVon(s.zeitalter);
-    box.append(
-      bildKachel({
+    const kachel = bildKachel({
         titel: s.name,
         farbe: s.farbe,
-        bild: G("dungeon-eingaenge/ausruestung"), // Gemini-Eingang (3.12.2026)
+        bild: torBild(z.nummer),
         lv: "Stufe " + dungeons.stufe(s.zeitalter) + " · Zeitalter " + z.nummer + " · Sieg: " + dungeonLohn(s.zeitalter),
         klick: () => dungeonInfo(s),
-      })
-    );
+      });
+    kachel.dataset.tor = z.nummer;
+    kachel.firstChild.append(el("i", "tor-licht")); // gemalte Lichter glimmen, Rad und Ringe drehen (css/style.css)
+    box.append(kachel);
   }
 }
 
@@ -1526,7 +1528,7 @@ function dungeonInfo(s) {
     const k = dungeons.schluessel();
     return {
       titel: s.name,
-      bild: G("dungeon-eingaenge/ausruestung"), // Gemini-Eingang (3.12.2026)
+      bild: torBild(zeitalterVon(s.zeitalter).nummer),
       zeilen: [
         "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt " + (bauplaene.quelle("dungeon") ? "mindestens " + dungeons.lohn(1) + " Zufalls-Baupläne. Hast du einen schon, bekommst du dafür Geld. Nach " + bauplaene.dungeonGrenze() + " Bauplänen am Tag gibt es nur noch Geld." : "Geld."),
         marken([["Stufe " + st], ["🗝 " + k]]),

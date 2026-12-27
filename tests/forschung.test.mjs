@@ -72,6 +72,11 @@ assert.equal(perma + fl.reise().punkte, 26);
 assert.equal(forschungPruefen({ punkte: 7 }).marke, 0); // alter Spielstand
 
 // Jeder Knoten ist von Angriff aus erreichbar.
+// Hervorgehoben wird nur ein erlaubter, unfertiger Knoten, und zwar der billigste
+assert.equal(fo.naechster(0), -1); // Baum 1 fertig
+assert.equal(fo.naechster(2), -1); // noch zu
+assert.notEqual(fo.naechster(1), 0); // Knoten 0 steht auf 2, sein Nachbar auf 0 ist billiger
+assert.ok(fo.erreichbar(1, fo.naechster(1)));
 const erreicht = new Set([0]);
 for (let i = 0; i < 12; i++) KNOTEN.forEach((k, n) => k.vor.some((v) => erreicht.has(v)) && erreicht.add(n));
 assert.equal(erreicht.size, 12);

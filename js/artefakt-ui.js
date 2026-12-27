@@ -34,6 +34,17 @@ const txt = (e, t) => {
 };
 const mal12 = (f) => Array.from({ length: 12 }, (_, i) => f(i)).join("");
 
+const ruhig = () => window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Erforscht: der Knoten leuchtet weich auf, das Licht läuft über die Linien, dann werden die neu geöffneten Knoten farbig
+function aufgehen(feld, von, neue) {
+  if (ruhig()) return;
+  const kt = feld.querySelectorAll(".kt");
+  kt[von].animate([{ filter: "none" }, { filter: "brightness(1.6) drop-shadow(0 0 12px #3fe8ff)", offset: 0.3 }, { filter: "none" }], { duration: 900, easing: "ease-out" });
+  for (const n of neue) {
+    feld.querySelectorAll(`path[data-v="${von}"][data-n="${n}"]`).forEach((l) => l.animate([{}, { stroke: "#eaffff", offset: 0.4 }, {}], { duration: 1100, delay: 150, fill: "backwards", easing: "ease-out" }));
+    kt[n].animate([{ filter: "grayscale(1) brightness(.55)", scale: 1 }, { filter: "brightness(1.35)", scale: 1.1, offset: 0.55 }, { filter: "none", scale: 1 }], { duration: 900, delay: 450, fill: "backwards", easing: "ease-in-out" });
+  }
+}
 export function techSeite(fenster, api) {
   const fo = api.forschung;
   const q = seiteBauen(
@@ -63,6 +74,7 @@ export function techSeite(fenster, api) {
       b.classList.toggle("zu", !fo.offen(i));
       b.classList.toggle("neu", fo.moeglichIn(i) > 0);
     });
+    const weiter = fo.naechster(za);
     felder.forEach((p, z) => {
       p.classList.toggle("zu", zu(z));
       p.dataset.zu = zuText(z);
@@ -76,6 +88,7 @@ export function techSeite(fenster, api) {
         b.classList.toggle("leer", !s);
         b.classList.toggle("bereit", fo.kaufbar(z, i, 1) > 0);
         b.classList.toggle("up", fo.kaufbar(z, i, 1) > 0);
+        b.classList.toggle("naechster", z === za && i === weiter);
         b.classList.toggle("wahl", z === za && i === wahl);
         b.setAttribute("aria-pressed", z === za && i === wahl);
       });
@@ -120,12 +133,13 @@ export function techSeite(fenster, api) {
     if (fo.gesperrt(wahl)) return api.meldung(fo.gesperrt(wahl));
     if (fo.stufe(za, wahl) >= 12) return api.meldung("Schon auf Stufe 12");
     if (sperre()) return api.meldung(sperre() + (fo.hatPlan(za, wahl) || !fo.offen(za) ? "" : ". Fundort: " + api.bauplaene.quellenText("tech")));
+    const offen = (i) => fo.sichtbar(za, i) && fo.erreichbar(za, i), vorher = KNOTEN.map((_, i) => offen(i));
     const n = fo.forschen(za, wahl, MENGEN[menge]);
     api.zaehlen("forschung", n);
     if (!n) return api.meldung("Zu wenig Geld");
     const k = fo.knoten(wahl);
     zeichnen();
-    blitzen(felder[za].querySelectorAll(".kt")[wahl]);
+    aufgehen(felder[za], wahl, KNOTEN.map((_, i) => i).filter((i) => !vorher[i] && offen(i)));
     api.geaendert();
     api.meldung(k.name + " +" + k.prozent * n + " %");
   });

@@ -462,3 +462,9 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 /* Harry 26.12.: Drohnen-Kacheln in normalen Farben, ohne Holo. Gesperrte nur dunkler. */
 .uhtml .mu12.dr>.kug{filter:none!important}
 .uhtml .mu12.dr.aus>.kug{filter:brightness(.5)!important}
+/* Tech-Baum (27.12.): der nächste Knoten atmet, alle anderen stehen still */
+.uhtml .kt.naechster::before{animation:kt-atmen 2.4s ease-in-out infinite}
+.uhtml .kt.naechster span{color:#fff;box-shadow:0 0 0 1px #3fe8ff99}
+@keyframes kt-atmen{0%,100%{scale:1}50%{scale:1.2}}
+@media (prefers-reduced-motion:reduce){.uhtml .kt.naechster::before{animation:none;scale:1.12}}
+:host([data-effekte=aus]) .kt.naechster::before{animation:none!important;scale:1.12}

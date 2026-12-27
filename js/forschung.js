@@ -90,6 +90,8 @@ export function forschungSystem(api) {
     stufe,
     sichtbar,
     erreichbar,
+    // Der billigste Knoten, den man als nächsten erforschen darf (wird im Baum hervorgehoben). -1 = keiner
+    naechster: (z) => KNOTEN.reduce((bester, _, k) => (offen(z) && sichtbar(z, k) && hatPlan(z, k) && erreichbar(z, k) && stufe(z, k) < MAX && (bester < 0 || preis(z, k) < preis(z, bester)) ? k : bester), -1),
     hatPlan,
     kaufbar,
     baum,

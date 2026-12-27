@@ -1882,6 +1882,33 @@ html body #dungeon-liste .kachel:nth-child(9){--tor:url(../bilder/ui/dungeon-09.
 html body #dungeon-liste .kachel:nth-child(10){--tor:url(../bilder/ui/dungeon-10.webp)}
 html body #dungeon-liste .kachel:nth-child(11){--tor:url(../bilder/ui/dungeon-11.webp)}
 html body #dungeon-liste .kachel:nth-child(12){--tor:url(../bilder/ui/dungeon-12.webp)}
+/* Dungeon-Tore (Harry 27.12.): je Zeitalter ein eigenes. Eine hellere Kopie des Bildes liegt nur ueber den gemalten Lichtern */
+html body #dungeon-liste .kachel{grid-template-columns:86px 1fr}
+html body #dungeon-liste .kachel-bild{width:86px;height:86px;background-size:contain;background-position:center;background-repeat:no-repeat}
+#dungeon-liste .tor-licht{position:absolute;inset:0;background:inherit;filter:brightness(1.75) saturate(1.35);-webkit-mask:var(--licht);mask:var(--licht);opacity:.35;animation:tor-glimmen 2.8s ease-in-out infinite alternate}
+[data-tor="1"]{--licht:radial-gradient(circle at 50% 62%,#000 11%,#0000 24%)}
+[data-tor="2"]{--licht:radial-gradient(circle at 50% 64%,#000 11%,#0000 24%)}
+[data-tor="4"]{--licht:radial-gradient(circle at 50% 69%,#000 11%,#0000 24%),radial-gradient(circle at 50% 34%,#000 4%,#0000 10%)}
+[data-tor="5"]{--licht:radial-gradient(circle at 50% 68%,#000 13%,#0000 28%)}
+[data-tor="6"]{--licht:radial-gradient(circle at 50% 70%,#000 5%,#0000 11%)}
+[data-tor="7"]{--licht:radial-gradient(circle at 25% 30%,#000 4%,#0000 8%),radial-gradient(circle at 49% 28%,#000 4%,#0000 9%),radial-gradient(circle at 75% 30%,#000 4%,#0000 8%),radial-gradient(circle at 22% 60%,#000 4%,#0000 8%),radial-gradient(circle at 78% 60%,#000 4%,#0000 8%)}
+[data-tor="8"]{--licht:radial-gradient(circle at 18% 60%,#000 4%,#0000 8%),radial-gradient(circle at 79% 60%,#000 4%,#0000 8%)}
+[data-tor="9"]{--licht:radial-gradient(circle at 51% 69%,#000 10%,#0000 22%)}
+[data-tor="10"]{--licht:radial-gradient(circle at 49% 52%,#000 8%,#0000 18%),radial-gradient(circle at 49% 81%,#000 6%,#0000 14%),radial-gradient(circle at 78% 86%,#000 5%,#0000 12%)}
+[data-tor="11"]{--licht:radial-gradient(circle at 49% 62%,#000 13%,#0000 28%),radial-gradient(circle at 27% 55%,#000 3%,#0000 7%),radial-gradient(circle at 73% 55%,#000 3%,#0000 7%)}
+#dungeon-liste :is([data-tor="2"],[data-tor="10"]) .tor-licht{animation:tor-flackern 1.9s linear infinite}
+#dungeon-liste [data-tor="7"] .tor-licht{animation:tor-alarm 1.5s ease-in-out infinite}
+#dungeon-liste [data-tor="11"] .tor-licht{animation:tor-riss 3.6s linear infinite}
+#dungeon-liste [data-tor="3"] .tor-licht{opacity:1;filter:none;-webkit-mask:none;mask:none;clip-path:circle(20.5% at 49.5% 68.5%);transform-origin:49.5% 68.5%;animation:tor-rad 7s ease-in-out infinite}
+#dungeon-liste [data-tor="12"] .tor-licht{opacity:1;filter:brightness(1.15);-webkit-mask:none;mask:none;clip-path:circle(25% at 50% 57%);transform-origin:50% 57%;animation:tor-ring 26s linear infinite}
+@keyframes tor-glimmen{from{opacity:.1}to{opacity:.95}}
+@keyframes tor-flackern{0%,100%{opacity:.45}14%{opacity:.9}27%{opacity:.55}41%{opacity:1}58%{opacity:.6}73%{opacity:.85}88%{opacity:.4}}
+@keyframes tor-alarm{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes tor-riss{0%,100%{opacity:.4}30%{opacity:.75}33%{opacity:.2}37%{opacity:1}42%{opacity:.5}46%{opacity:1}70%{opacity:.6}}
+@keyframes tor-rad{0%,55%{transform:none}100%{transform:rotate(90deg)}}
+@keyframes tor-ring{to{transform:rotate(360deg)}}
+html[data-effekte=aus] #dungeon-liste .tor-licht{animation:none!important}
+@media (prefers-reduced-motion:reduce){#dungeon-liste .tor-licht{animation:none!important}}
 
 /* NACHTSCHICHT 25.12., Punkt 12: Qualitaetsstufe 1-12 sichtbar. Bau setzt data-stufe="1..12" an der Kachel. */
 html body .kachel[data-stufe]{position:relative;border:2px solid var(--st)!important;box-shadow:inset 0 0 0 1px #000a,0 0 var(--stg,0px) var(--st)!important}

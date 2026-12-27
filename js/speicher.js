@@ -91,6 +91,33 @@ export function neuerStand(startZeitalter) {
   };
 }
 
+const istFach = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+// Unendlich wird in JSON zu null und beim nächsten Laden zu 0, dann wäre z. B. alles Geld weg.
+const RIESIG = 1e300;
+export const kappen = (_, x) => (x === Infinity ? RIESIG : x);
+function endlich(o) {
+  for (const k of Object.keys(o)) {
+    if (o[k] === Infinity) o[k] = RIESIG;
+    else if (o[k] && typeof o[k] === "object") endlich(o[k]);
+  }
+}
+
+// Ist nur ein Fach kaputt, wird nur dieses ersetzt und der Rest behalten. Nur beim Laden im Browser, nie beim Import.
+function reparieren(stand) {
+  if (!istFach(stand) || stand.spiel !== "the-game" || Number(stand.version) > VERSION || !istFach(stand.seiten) || !istFach(stand.seiten.gut)) return false;
+  if (typeof stand.version !== "number") stand.version = VERSION;
+  if (!istFach(stand.gemeinsam)) stand.gemeinsam = {};
+  if (!istFach(stand.gemeinsam.perma)) delete stand.gemeinsam.perma;
+  if (!istFach(stand.seiten.boese)) stand.seiten.boese = null;
+  if (!["gut", "boese"].includes(stand.aktiveSeite) || !stand.seiten[stand.aktiveSeite]) stand.aktiveSeite = "gut";
+  for (const s of [stand.seiten.gut, stand.seiten.boese]) {
+    if (!s) continue;
+    if (typeof s.zeitalter !== "string") s.zeitalter = ""; // main.js nimmt dann das höchste erreichte
+    for (const k of ["waehrungen", "upgrades"]) if (!istFach(s[k])) delete s[k];
+  }
+  return true;
+}
+
 export function pruefen(stand) {
   if (!stand || typeof stand !== "object") return "Das ist kein gültiger Spielstand.";
   if (stand.spiel !== "the-game") return "Das ist kein Spielstand von 12:21.";
@@ -98,11 +125,13 @@ export function pruefen(stand) {
   if (!stand.seiten || !stand.seiten.gut || !stand.gemeinsam) return "Der Spielstand ist beschädigt.";
   if (stand.aktiveSeite !== "gut" && stand.aktiveSeite !== "boese") return "Der Spielstand ist beschädigt.";
   if (!stand.seiten[stand.aktiveSeite]) return "Der Spielstand ist beschädigt.";
+  endlich(stand);
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) {
     if (!seite) continue;
     if (typeof seite.zeitalter !== "string") return "Der Spielstand ist beschädigt.";
     seite.waehrungen = seite.waehrungen || {};
     seite.upgrades = seite.upgrades || {};
+    if (stand.version >= 21 && !seite.upgrades._baender) seite.upgrades._baender = 2; // seit V44 umgestellt; ohne die Marke würde noch einmal durch 10 geteilt
     seite.gesamtVerdient = Number(seite.gesamtVerdient) || 0;
     seite.level = Math.max(1, Math.floor(Number(seite.level)) || 1);
     seite.xp = Math.max(0, Number(seite.xp) || 0);
@@ -286,6 +315,11 @@ export function pruefen(stand) {
     stand.gemeinsam.mech = mechPruefen({ evo: mech.evo, lv: mech.lv.map((l) => l + 1) });
     stand.aktiveSeite = "gut";
   }
+  if ("teile" in stand.gemeinsam) {
+    const te = (stand.gemeinsam.teile = istFach(stand.gemeinsam.teile) ? stand.gemeinsam.teile : {});
+    for (const k of ["sterne", "stufe", "plan"]) if (k in te && !istFach(te[k])) delete te[k];
+    for (const k of ["sterne", "stufe"]) for (const [id, n] of Object.entries(te[k] || {})) if (!Number.isFinite(n)) delete te[k][id];
+  }
   const fo = stand.gemeinsam.forschung, fertig = stand.gemeinsam.perma.durchlaeufe > 0 || Object.values(stand.seiten).some((s) => s && s.endbossBesiegt);
   stand.gemeinsam.bauplaene = bauplaenePruefen(stand.gemeinsam.bauplaene, stand.gemeinsam.mech, fo, fertig ? 12 : fo.za - 1);
   stand.version = VERSION; // ältere Spielstände sind jetzt ergänzt
@@ -325,7 +359,7 @@ let umbau138 = null;
 export const bauplanUmbau = () => umbau138;
 export const altWurdeGesichert = () => altGesichert;
 
-// Nach laden(): null oder { grund, gesichert }. gesichert = false: Der alte Text liegt nur noch am alten Platz.
+// Nach laden(): null oder { grund, gesichert, repariert }. repariert = true: Nur ein Teil war kaputt, der Rest ist geladen. gesichert = false: Der alte Text liegt nur noch am alten Platz.
 let unlesbar = null;
 export const unlesbarerStand = () => unlesbar;
 function unlesbarSichern(text, grund) {
@@ -378,8 +412,19 @@ export function laden() {
     const ohneRaketen = stand && Object.values(stand.seiten || {}).some((s) => s && s.faehigkeiten && (s.faehigkeiten.sammlung || []).length && !s.faehigkeiten.raketen);
     const mitPunkten = stand && (((stand.gemeinsam || {}).forschung || {}).punkte > 0 || Object.values(stand.seiten || {}).some((s) => s && s.faehigkeiten && s.faehigkeiten.punkte > 0));
     const mitHaushalt = Object.values((stand && stand.seiten) || {}).some((s) => s && s.haushalt && (s.haushalt.schulden > 0 || s.haushalt.firma > 0));
-    const fehler = pruefen(stand);
-    if (fehler) return unlesbarSichern(text, fehler);
+    let fehler;
+    try {
+      fehler = pruefen(stand);
+    } catch {
+      fehler = "Der Spielstand ist beschädigt.";
+    }
+    if (fehler) {
+      const neu = JSON.parse(text); // pruefen() hat den ersten schon halb umgebaut
+      if (!reparieren(neu) || pruefen(neu)) return unlesbarSichern(text, fehler);
+      unlesbarSichern(text, fehler);
+      unlesbar.repariert = true;
+      return neu;
+    }
     if (mitHaushalt) vorherSichern(SCHLUESSEL_VOR_BUNKER, text); // vor dem Bunker-Umbau
     if (alt) umbau130 = { gesichert: vorherSichern(SCHLUESSEL_VOR_130, text) };
     else if (ohnePlaene) umbau138 = { version: 138, gesichert: vorherSichern(SCHLUESSEL_VOR_138, text) };
@@ -394,7 +439,7 @@ export function laden() {
 export function speichern(stand) {
   stand.zuletztGespeichert = Date.now();
   try {
-    localStorage.setItem(SCHLUESSEL, JSON.stringify(stand));
+    localStorage.setItem(SCHLUESSEL, JSON.stringify(stand, kappen));
     return true;
   } catch {
     return false;
@@ -410,7 +455,7 @@ export function sichern(stand) {
     } catch {
       /* kein Platz für zwei: die neue Sicherung geht vor */
     }
-    localStorage.setItem(SCHLUESSEL_SICHERUNG, JSON.stringify(stand));
+    localStorage.setItem(SCHLUESSEL_SICHERUNG, JSON.stringify(stand, kappen));
     return true;
   } catch {
     return false;
@@ -444,7 +489,7 @@ export function vorUmbauText(version) {
 
 export function alsText(stand) {
   stand.zuletztGespeichert = Date.now();
-  return JSON.stringify(stand, null, 2);
+  return JSON.stringify(stand, kappen, 2);
 }
 
 export function ausText(text) {

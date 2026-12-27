@@ -2,7 +2,7 @@
 // Der Stand auf dem Gerät führt immer: ohne Netz oder Server geht das Spiel normal weiter, hier wird nie etwas still ersetzt.
 // Der Code verlässt das Gerät nie, der Server bekommt nur einen Hash davon. Keine Verbindung zum Namen in der Rangliste.
 import { ZUGANG } from "./rangliste.js?v=179";
-import { ausText, VERSION } from "./speicher.js?v=179";
+import { ausText, kappen, VERSION } from "./speicher.js?v=179";
 
 // Erst auf true, wenn supabase-onlinestand.sql im Supabase ausgeführt ist und Harry Ja gesagt hat.
 export const FREI = false;
@@ -30,7 +30,7 @@ const levelVon = (stand) => Math.floor(Number(seiteVon(stand).level)) || 1;
 
 // Name, Geschlecht und Titel bleiben auf dem Gerät (so steht es im Profil).
 export function fuerOnline(stand) {
-  const s = JSON.parse(JSON.stringify(stand));
+  const s = JSON.parse(JSON.stringify(stand, kappen));
   s.zuletztGespeichert = Date.now();
   if (s.gemeinsam.figur) Object.assign(s.gemeinsam.figur, { name: "", geschlecht: "", titel: "" });
   return JSON.stringify(s);

@@ -2,7 +2,7 @@
 export const TON_START = { fx: 50, musik: 25, fxAus: false, musikAus: false, aus: false, vibration: true };
 const regler = (x, std) => (Number.isFinite(x) ? Math.min(100, Math.max(0, Math.round(x))) : std);
 // Aus dem Spielstand, fehlende oder kaputte Werte werden ersetzt
-export const tonWerte = (e = {}) => ({
+export const tonWerte = (roh, e = roh || {}) => ({
   fx: regler(e.fx, TON_START.fx),
   musik: regler(e.musik, TON_START.musik),
   ...Object.fromEntries(["fxAus", "musikAus", "aus", "vibration"].map((k) => [k, typeof e[k] === "boolean" ? e[k] : TON_START[k]])),

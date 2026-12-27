@@ -2789,10 +2789,10 @@ function alsDatei(text, name) {
 // Der gespeicherte Stand war beschädigt oder von einer neueren Version: sagen, was passiert ist, und den alten Text anbieten.
 function unlesbarHinweis(u) {
   infoZeigen(() => ({
-    titel: "Spielstand nicht lesbar",
+    titel: u.repariert ? "Spielstand repariert" : "Spielstand nicht lesbar",
     bild: grafik.symbolBild("schloss"),
     zeilen: [
-      u.grund + " Darum startet das Spiel neu.",
+      u.repariert ? "Ein Teil deines Spielstands war beschädigt und beginnt neu. Alles andere ist noch da." : u.grund + " Darum startet das Spiel neu.",
       u.gesichert ? "Dein alter Stand ist im Browser gesichert. Du kannst ihn auch als Datei speichern." : "Der Browser-Speicher ist voll. Es wird nichts gespeichert, damit dein alter Stand erhalten bleibt. Speichere ihn jetzt als Datei.",
       u.grund.includes("neueren Version") ? "Lade die Seite neu, um die neueste Version zu holen. Dann kannst du die Datei im Menü importieren." : "",
     ],
@@ -3724,6 +3724,7 @@ function knoepfeVerbinden() {
 function upgradeBaenderUebernehmen() {
   for (const seiteStand of Object.values(stand.seiten)) {
     if (!seiteStand || !seiteStand.upgrades) continue;
+    if (!daten.zeitalter.some((z) => z.id === seiteStand.zeitalter)) seiteStand.zeitalter = daten.zeitalter[stand.gemeinsam.forschung.za - 1].id; // unbekannt oder kaputt
     geldUmstellen(seiteStand, daten.zeitalter);
     abwehrErstatten(seiteStand, (daten.zeitalter.find((z) => z.id === seiteStand.zeitalter) || daten.zeitalter[0]).waehrung.id);
     ueberErstatten(seiteStand, (daten.zeitalter.find((z) => z.id === seiteStand.zeitalter) || daten.zeitalter[0]).waehrung.id, daten.upgrades);

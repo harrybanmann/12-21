@@ -27,6 +27,7 @@ export function bauplaenePruefen(roh, mech, forschung, bosse, zufall = Math.rand
     const gibt = (s) => /^(\d|1[01])-(\d|1[01])$/.test(s) && !KNOTEN[+s.split("-")[1]].ohne;
     Object.assign(b, { mech: ganz(roh.mech), skill: ganz(roh.skill), nachholen: "skill" in roh ? ganz(roh.nachholen) : bosse, tag: ganz(roh.tag), dungeon: ganz(roh.dungeon), tech: [...new Set(["0-0", ...(Array.isArray(roh.tech) ? roh.tech : []).filter(gibt)])] });
   }
+  b.nachholen = Math.min(144, b.nachholen); // sonst liefe das Nachholen bei einem kaputten Wert endlos
   b.mech = Math.min(MECH_PLAENE, roh ? b.mech : 12 * mech.evo);
   forschung.stufen.forEach((zeile, z) => zeile.forEach((n, k) => n > 0 && !b.tech.includes(z + "-" + k) && b.tech.push(z + "-" + k)));
   // Bunker-Knoten kam später: für schon geöffnete Bäume gibt es seinen Bauplan dazu.

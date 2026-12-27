@@ -23,6 +23,7 @@ import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangl
 import { bauplanSystem } from "./bauplaene.js?v=179";
 import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=179";
 import { blitzen, zaehlen } from "./tipp.js?v=179";
+import { gleiten, halten } from "./bedienung.js?v=179";
 import { teileSystem } from "./teile.js?v=179";
 import * as grafik from "./grafik.js?v=179";
 import { haushaltSystem } from "./haushalt.js?v=179";
@@ -606,11 +607,13 @@ function infoZeichnen() {
     const b = el("button", "knopf" + (k.rot ? " rot" : "") + (k.still ? " still" : "") + (k.aus ? " matt" : ""), k.text);
     b.type = "button";
     b.disabled = !!k.aus;
-    b.addEventListener("click", () => {
+    const tun = () => {
       k.aktion();
       if (k.zu) infoZu();
       else infoZeichnen();
-    });
+    };
+    if (k.halten) halten(b, tun);
+    else b.addEventListener("click", tun);
     knoepfe.append(b);
   }
   return true;
@@ -996,7 +999,8 @@ function seiteSchliessen() {
 }
 // Im Kampf stehen „Kampf / Dungeons“ immer über der unteren Leiste, auch gleich nach dem Start (Tester 27.12.)
 function reiterZeichnen(g, aktiv) {
-  const offene = reiterVon(g), leiste = $("reiter");
+  const offene = reiterVon(g), leiste = $("reiter"), alt = leiste.querySelector(".an"), von = alt?.getBoundingClientRect();
+  const gleiche = offene.some((rr) => rr[0] === alt?.dataset.reiter); // andere Gruppe: nichts gleitet
   leiste.replaceChildren();
   leiste.hidden = offene.length < 2;
   for (const rr of offene) {
@@ -1006,6 +1010,7 @@ function reiterZeichnen(g, aktiv) {
     k.addEventListener("click", () => seiteOeffnen(g.id, rr[0]));
     leiste.append(k);
   }
+  if (gleiche) gleiten(leiste, von, leiste.querySelector(".an"));
 }
 const untenMessen = () => document.documentElement.style.setProperty("--unten", $("leiste").offsetHeight + ($("reiter").hidden ? 0 : $("reiter").offsetHeight) + "px");
 function kampfReiterZeichnen() {
@@ -2677,7 +2682,7 @@ function tagZeilen() {
 
 // Rückfrage im Spiel-Look statt des Browser-Fensters.
 function rueckfrage(titel, text, knopf, aktion) {
-  infoZeigen(() => ({ titel, zeilen: [text], knoepfe: [{ text: knopf, rot: true, zu: true, aktion }, { text: "Abbrechen", still: true, zu: true, aktion: () => {} }] }));
+  infoZeigen(() => ({ titel, zeilen: [text], knoepfe: [{ text: knopf, rot: true, halten: true, zu: true, aktion }, { text: "Abbrechen", still: true, zu: true, aktion: () => {} }] }));
 }
 
 function hinweis(titel, text, menge) {

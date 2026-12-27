@@ -44,7 +44,7 @@ export function allesLoeschen({ fern, rangliste, el, zeigen, offen, schliessen, 
           weg() && "Schon gelöscht: " + weg() + ".",
           "Dein Spielstand auf diesem Gerät ist noch da. Du kannst es nochmal versuchen oder nur auf diesem Gerät löschen. Der Rest lässt sich auch später noch löschen.",
         ],
-        knoepfe: [{ text: "Nochmal versuchen", rot: true, aktion: () => los() }, { text: "Nur auf diesem Gerät löschen", rot: true, aktion: () => los(true) }, abbrechen],
+        knoepfe: [{ text: "Nochmal versuchen", rot: true, halten: true, aktion: () => los() }, { text: "Nur auf diesem Gerät löschen", rot: true, halten: true, aktion: () => los(true) }, abbrechen],
       };
     return {
       titel: "Alles löschen?",
@@ -54,7 +54,7 @@ export function allesLoeschen({ fern, rangliste, el, zeigen, offen, schliessen, 
         liste.length && "Was du ankreuzt, ist auf dem Server endgültig weg. Ohne Haken bleibt es dort.",
         rangliste && "Rangliste: Löschst du die Website-Daten im Browser, kannst du deinen Eintrag danach nicht mehr selbst löschen. Dann schreib uns deinen Spielnamen an " + mail + ".",
       ],
-      knoepfe: [{ text: "Ja, alles löschen", rot: true, aktion: () => los() }, rangliste && { text: "E-Mail zum Eintrag schreiben", still: true, aktion: mailen }, abbrechen],
+      knoepfe: [{ text: "Ja, alles löschen", rot: true, halten: true, aktion: () => los() }, rangliste && { text: "E-Mail zum Eintrag schreiben", still: true, aktion: mailen }, abbrechen],
     };
   }
   zeigen(bauen);

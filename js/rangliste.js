@@ -2,6 +2,7 @@
 // Ohne Zustimmung geht KEINE Anfrage raus. Test-Stände (probe) werden nie gesendet.
 // Hier nur den öffentlichen Schlüssel eintragen (sb_publishable_… oder anon), nie sb_secret_ / service_role.
 // frei: von Harry abgenommen am 26.12.2026; false versteckt den Knopf wieder.
+import { halten } from "./bedienung.js?v=179";
 export const ZUGANG = { url: "https://ghjbatbqycnvhstvsgpe.supabase.co", key: "sb_publishable__iIExxDEKDpCzA9gIMLDyQ_pvSc8CXs", frei: true };
 
 const MERKER = "the-game-rangliste"; // eigener Schlüssel: Name, Zustimmung und Anmeldung gehören nicht in den Spielstand
@@ -146,16 +147,18 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
   }
 
   async function zeigen() {
-    const loeschen = () =>
-      knopf("Meinen Eintrag löschen", "rot", async (e) => {
-        if (e.target.dataset.sicher !== "1") return ((e.target.dataset.sicher = "1"), (e.target.textContent = "Wirklich löschen? Nochmal tippen"));
+    const loeschen = (text = "Meinen Eintrag löschen") => {
+      const k = Object.assign(el("button", "knopf rot", text), { type: "button" });
+      halten(k, async () => {
         try {
           await dienst.loeschen();
           zeigen();
         } catch {
-          e.target.textContent = "Keine Verbindung. Nochmal tippen";
+          k.replaceWith(loeschen("Keine Verbindung. Nochmal löschen"));
         }
       });
+      return k;
+    };
     if (spieler().probe) return box.replaceChildren(hinweis("Test-Modus und Test-Spielstände zählen nicht in der Rangliste."), ...(dienst.daten().ja ? [loeschen()] : []));
     if (!dienst.daten().ja) return formular();
     box.replaceChildren(hinweis("Lade …"));

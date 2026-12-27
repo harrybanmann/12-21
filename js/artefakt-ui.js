@@ -7,6 +7,7 @@ import { DROHNEN } from "./drohne.js?v=179";
 import { ZIEL_UPDATES } from "./zieldrohne.js?v=179";
 import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=179";
 import { blitzen, zaehlen } from "./tipp.js?v=179";
+import { gleiten } from "./bedienung.js?v=179";
 import "./intro.js?v=179";
 
 function seiteBauen(fenster, html) {
@@ -554,7 +555,7 @@ export function mechSeite(fenster, api) {
     const html = zeilen.map((z) => `<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join("");
     if (q("#werte dl").dataset.t !== html) q("#werte dl").innerHTML = q("#werte dl").dataset.t = html;
   }
-  reiter.forEach((b, i) => b.addEventListener("click", () => ((tab = i), zeichnen())));
+  reiter.forEach((b, i) => b.addEventListener("click", () => (gleiten(q("#tabs"), reiter[tab].getBoundingClientRect(), b), (tab = i), zeichnen())));
   const zielKnoepfe = alle(".zu1");
   zielKnoepfe.forEach((b, i) =>
     b.addEventListener("click", () => {

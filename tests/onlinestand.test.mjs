@@ -308,6 +308,8 @@ for (const [was, tun] of Object.entries({
     alle() { return this.kinder.flatMap((k) => (typeof k === "string" ? [{ textContent: k }] : [k, ...k.alle()])); }
     text() { return this.alle().map((k) => k.textContent).join("\n"); }
   }
+  E.prototype.classList = { add() {} };
+  globalThis.document = { createElement: (t) => new E(t) }; // Halte-Knopf (js/bedienung.js): hier ohne Halten, also mit zweitem Klick
   const srv = server(), a = geraet(srv, 20), b = geraet(srv, 3), gemeldet = [];
   a.stand.seiten.gut.gesamtVerdient = 700;
   const seite = (g) => {
@@ -340,6 +342,8 @@ for (const [was, tun] of Object.entries({
   assert.match(pb.box.text(), /Dieses Gerät: Zeitalter 1 · Level 5 · Spieler-Level 3 · 0 verdient · \d.*\nOnline: Zeitalter 1 · Level 5 · Spieler-Level 20 · 700 verdient/);
   assert.equal(b.stand.seiten.gut.level, 3);
   await pb.tippen("Online-Stand laden");
+  assert.equal(b.stand.seiten.gut.level, 3); // ein kurzer Tipp ersetzt nichts
+  await pb.tippen("Online-Stand laden");
   assert.equal(b.stand.seiten.gut.level, 20);
   await pb.vonSelbst();
   await pa.vonSelbst();
@@ -352,8 +356,8 @@ for (const [was, tun] of Object.entries({
   assert.match(pa.box.text(), /Keine Verbindung/);
   srv.netz = true;
   await pa.tippen("Online-Stand löschen");
-  assert.ok(srv.zeilen.length > 0); // erst beim zweiten Tippen
-  await pa.tippen("Wirklich löschen");
+  assert.ok(srv.zeilen.length > 0); // ein kurzer Tipp löscht nichts
+  await pa.tippen("Online-Stand löschen");
   assert.equal(srv.zeilen.length, 0);
   assert.match(pa.box.text(), /gelöscht/);
   a.zu = true;

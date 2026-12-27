@@ -2,6 +2,7 @@
 // Der Stand auf dem Gerät führt immer: ohne Netz oder Server geht das Spiel normal weiter, hier wird nie etwas still ersetzt.
 // Der Code verlässt das Gerät nie, der Server bekommt nur einen Hash davon. Keine Verbindung zum Namen in der Rangliste.
 import { ZUGANG } from "./rangliste.js?v=179";
+import { halten } from "./bedienung.js?v=179";
 import { ausText, kappen, VERSION } from "./speicher.js?v=179";
 
 // Erst auf true, wenn supabase-onlinestand.sql im Supabase ausgeführt ist und Harry Ja gesagt hat.
@@ -208,11 +209,11 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }
   const hierSatz = () => "Dieses Gerät: " + satzStand(stand(), Date.now());
   // Fehler vom Server sind schon ganze Sätze; alles andere ist fehlendes Netz.
   const grund = (e) => (e && (e.art || /^(Das|Der|Im) /.test(e.message)) ? e.message : "Keine Verbindung. Dein Spielstand auf dem Gerät ist sicher.");
-  const zweimal = (text, frage, tun) =>
-    knopf(text, "rot", (k) => {
-      if (k.dataset.sicher !== "1") return (k.dataset.sicher = "1"), (k.textContent = frage);
-      tun(k);
-    });
+  const halteKnopf = (text, tun) => {
+    const k = Object.assign(el("button", "knopf rot", text), { type: "button" });
+    halten(k, tun);
+    return k;
+  };
   const machen = async (tun, meldung = "") => {
     box.replaceChildren(titel(), hinweis("Einen Moment …"));
     let text = meldung;
@@ -234,7 +235,7 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }
       hinweis(hierSatz()),
       hinweis("Online: " + satzStand(g.stand, g.info.gespeichert)),
       hinweis("Laden ersetzt den Stand auf diesem Gerät. Vorher entsteht hier eine Sicherung („Sicherung holen“)."),
-      knopf("Online-Stand laden", "", () => {
+      halteKnopf("Online-Stand laden", () => {
         const ok = dienst.annehmen(g);
         zeigen(ok ? "Online-Stand geladen." : "Nichts geändert: Auf dem Gerät war kein Platz für die Sicherung.");
       }),
@@ -288,8 +289,8 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }
   const ende = () => {
     const reihe = el("div", "knopf-paar");
     reihe.append(
-      zweimal("Auf diesem Gerät ausschalten", "Code notiert? Nochmal tippen", () => (dienst.ausschalten(), zeigen("Ausgeschaltet. Dein Online-Stand bleibt mit dem Code abrufbar."))),
-      zweimal("Online-Stand löschen", "Wirklich löschen? Nochmal tippen", () => machen(() => dienst.loeschen(), "Dein Online-Stand ist gelöscht. Auf dem Gerät ist alles noch da.")),
+      halteKnopf("Code ist notiert: auf diesem Gerät ausschalten", () => (dienst.ausschalten(), zeigen("Ausgeschaltet. Dein Online-Stand bleibt mit dem Code abrufbar."))),
+      halteKnopf("Online-Stand löschen", () => machen(() => dienst.loeschen(), "Dein Online-Stand ist gelöscht. Auf dem Gerät ist alles noch da.")),
     );
     return reihe;
   };

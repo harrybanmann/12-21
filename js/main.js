@@ -1910,8 +1910,9 @@ function kampfEreignis(name, gegner) {
     const liste = ziele(bauteile.baubar(), frei("tech") ? forschung.moeglich() : 0);
     const best = seite().kampf.bossBest, sek = daten.einstellungen.kampf.boss.sekunden, teil = bossUrsache(gegner, sek).was === "leben" ? 2 : 0;
     const rat = { text: BAUTEILE[teil][0] + " ausbauen (mehr " + (teil ? "Leben" : "Schaden") + ")", gruppe: "held", fenster: "mech-fenster", teil };
-    // Erst den Mech fallen sehen, dann die Karte
-    if (neuAn("boss")) setTimeout(() => !kampf.istBoss() && bossZeigen({ ...gegner, best }, [rat, ...liste.filter((z) => z.fenster !== rat.fenster)], (g, f) => zumAusbau(g, f, f === rat.fenster ? teil : undefined), sek), gegner.zeitUm ? 0 : 1500);
+    // Erst den Mech fallen sehen, dann die Karte. Nur wenn der Boss dann noch wartet (nicht nach Dungeon, Turm, Level-Wahl, Zeitalter-Wechsel oder neuem Spielstand)
+    const passt = () => kampf.zustand(true).bossWartet && !kampf.imDungeon();
+    if (neuAn("boss")) setTimeout(() => passt() && bossZeigen({ ...gegner, best }, [rat, ...liste.filter((z) => z.fenster !== rat.fenster)], (g, f) => zumAusbau(g, f, f === rat.fenster ? teil : undefined), sek), gegner.zeitUm ? 0 : 1500);
     else kurzMeldung((gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.");
   } else if (name === "bossSieg") {
     statZaehlen("bosse", 1);
@@ -2950,6 +2951,7 @@ function energieSchritt(jetzt) {
   const e = daten.einstellungen.energie;
   const en = stand.gemeinsam.energie;
   const takt = energieTakt();
+  en.letzter = Math.min(en.letzter, jetzt + e.max * takt); // war die Uhr weit vorgestellt, wartet man höchstens eine volle Ladung statt für immer
   if (en.wert >= e.max) {
     en.letzter = jetzt;
     return;

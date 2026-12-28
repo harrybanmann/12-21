@@ -181,7 +181,7 @@ const MECH={
  alt:{MU:{lo:[412,276],up:[457,252]},PORT:{lo:[335,262],up:[375,258]},GUN:{up:[392,243],lo:[332,266]},LAS:[222,208],OPEN:[158,142],FACE:[301,71,55,76]}};
 const KEYS=[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'evo'+n).concat('alt');
 function ladeEvo(e){if(IM[e+'-b0'])return;const n=+e.slice(3);for(const k of 'bfih'){const i=new Image();i.src='s/m'+n+'-'+k+'.webp';MX[k+n]=i}
- for(const k of ['b0','open','lid','gun-up','gun-lo','gun-bk','koerper-ohne','koerper-ohne-open',...['oberarm','lauf','unterarm','scheibe'].flatMap(t=>[t,t+'-hinten']),...(n>9?['lidtop']:[]),...(n===12?[0,1,2,3,4,5,6].map(i=>'sp'+i):[])]){const i=new Image();i.onload=()=>farbe1(e,k);i.src='s/'+e+'/'+k+'.webp';IM[e+'-'+k]=i}}
+ for(const k of ['b0','open','lid','gun-up','gun-lo','gun-bk','koerper-ohne','koerper-ohne-open',...['oberarm','lauf','unterarm','scheibe'].flatMap(t=>[t,t+'-hinten']),...(n>9?['lidtop']:[]),...(n===12?['halterung',...[0,1,2,3,4,5,6].map(i=>'sp'+i)]:[])]){const i=new Image();i.onload=()=>farbe1(e,k);i.src='s/'+e+'/'+k+'.webp';IM[e+'-'+k]=i}}
 const BKX={"evo4":165.1,"evo5":165.8,"evo6":164.6,"evo7":164.6,"evo8":156.9,"evo9":164.6,evo10:142.2,evo11:147.2,evo12:147.2,};let EVO='evo1',FACE,lidA=0,HINGE;
 // Alle 12 Stufen gleich groß (Harry 26.12.): Wurzel aus Breite × Höhe der Figur je Stufe, gemessen an evo*/b0.webp
 // (nur die Höhe anzugleichen machte Evo 1 sichtbar breiter als die anderen)
@@ -860,14 +860,14 @@ function bkSockel(pv,w,oben){const x=bx(pv[0]),y=by(pv[1]),kreis=(rad,f)=>{cx.be
  if(!oben){cx.beginPath();cx.rect(-17*S,-20*S,26*S,40*S);cx.fillStyle='#343944';cx.fill();cx.stroke();for(const[a,b]of[[-12,-15],[4,-15],[-12,15],[4,15]]){cx.save();cx.translate(a*S,b*S);kreis(2.4,'#aab0ba');cx.restore()}}
  else{kreis(9,'#4a505b');kreis(5,'#9aa0aa');cx.rotate(w-WK);cx.beginPath();cx.moveTo(-4*S,0);cx.lineTo(4*S,0);cx.lineWidth=2.4*S;cx.stroke()}
  cx.restore()}
-function bkWaffe(g,x0){const e=+EVO.slice(3),pv=drehp(),P=bkLage(),T=e===8?[LOCH[8][0]]:rohre(e),c=e===8?'255,170,60':BKW[e][1];bkSockel(pv,0,0);
+function bkWaffe(g,x0){const e=+EVO.slice(3),pv=drehp(),P=bkLage(),T=e===8?[LOCH[8][0]]:rohre(e),c=e===8?'255,170,60':BKW[e][1],hb=e===12&&IM['evo12-halterung'],hbDa=hb&&ok(hb);hbDa?cx.drawImage(hb,PL,PT,482*S,436*S):bkSockel(pv,0,0); // Evo 12: Halterung samt Gelenk ist gemalt
  cx.save();cx.translate(bx(pv[0]),by(pv[1]));cx.rotate(P.w-WK);cx.translate(-P.r*S,0);cx.translate(-bx(pv[0]),-by(pv[1]));
  cx.drawImage(g,0,0,x0*2,872,PL,PT,x0*S,436*S);cx.save();cx.beginPath();cx.rect(bx(x0),PT-8,(482-x0)*S,436*S+16);cx.clip();cx.drawImage(g,PL-P.e*S,PT+P.dreh*S,482*S,436*S);cx.restore();if(e===8)bkLaeufe();
  cx.globalCompositeOperation='lighter';const q=N=>[bx(N[0]-P.e),by(N[1])];
  if(P.lade)for(const N of T){const[x,y]=q(N);radial(x,y,(5+17*P.lade)*S,'#fff','rgba('+c+',0)',P.lade);radial(x,y,(10+26*P.lade)*S,'rgba('+c+',1)','rgba('+c+',0)',P.lade*.7)}
  if(BKT<3&&!RUHE&&!TOD)for(const N of T.length>2?[T[BKI%T.length]]:T){const[x,y]=q(N),f=(1-BKT/3)*(e===8?.7:1),a=e===8?.45:T.length>2?.6:1;radial(x,y,22*a*S,'#fff','rgba('+c+',0)',f);for(const[dx,dy]of[[34,0],[18,-11],[18,11]])linie([[x,y],[x+dx*a*S*(.5+f),y+dy*a*S*(.5+f)]],'rgba('+c+','+f.toFixed(2)+')',3.5*S*f+1)}
  cx.globalCompositeOperation='source-over';cx.restore();
- if(e<5||e>7)bkSockel(pv,P.w,1)}
+ if(!hbDa&&(e<5||e>7))bkSockel(pv,P.w,1)}
 function hinten(){const e=+EVO.slice(3),G=GR[e],A=alive();if(!A.length)return;HT=0;RC.bk=0;schussAn('bk');const T=rohre(e),N=T.length,F=ZFIG();
  if(!FO||FO.k===5)FO={k:5,t:7};for(let i=0;i<N;i++){const q=hoch(T[i]),x=bx(q[0]),y=by(q[1]),f=F,o=f.boss?bossO(f):[rnd(-30,30),N>3?-20:-70],P=bossP(f,...o);HK.push({e,i,x,y,x0:x,y0:y,X:P[0],Y:P[1],f,o,n:N,erste:i===0,t:-i*(BKPROBE&&e===8?.75:BKPROBE&&e===3?.9:BKPROBE&&e===10?.5:BKPROBE&&(e===5||e===6)?1.6:N>3?1.3:2.2),T:21+Math.abs(P[0]-x)/110,r:rnd(0,6),em:0,p:2.4/N,v:N>1&&!f.boss?rnd(-50,50):0})}}
 function hintenStep(dt){BKV=!TOD&&EVO==='evo8'&&(BKT<4||HT>15&&on.mg&&alive().length)?Math.min(.65,BKV+.09*dt):Math.max(0,BKV-.035*dt);BKD+=BKV*dt;BKT+=dt;HT+=dt*(window.RAUSCH?2:1);if(EVO&&on.mg&&HT>=26&&!TOD)hinten();

@@ -18,6 +18,19 @@ assert.deepEqual([anteil(1.25), anteil(-0.25), anteil(0)], [0.25, 0.75, 0]);
 const b = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8");
 for (const s of ["HOEHLE.setzen(", "HOEHLE.fahren(", "HOEHLE.malen(", "HOEHLE.eingang(", "window.RANDRISS=!window.HOEHLE?.an"]) assert.ok(b.includes(s), s);
 
+// In der Höhle bleibt die Welt draußen stehen (kein Bild der Höhlen-Welt laden), beim Verlassen wird sie nachgezogen
+{
+  const zeile = (anfang) => b.split("\n").find((l) => l.startsWith(anfang)), gezeichnet = [];
+  const w = new Function("document", "gezeichnet", `var z=1,s=1,zt="tag",WALT=false,window={WEIT:true,HOEHLE:{an:false}},weit={dataset:{p:"da"}};
+    function draw(){window.OHNERISS=window.RANDRISS=0;if(WALT=!!(window.HOEHLE?.an&&weit.dataset.p))return;gezeichnet.push(z+zt)}
+    ${zeile("window.SZENE=")}; return window;`)({ body: { dataset: {} } }, gezeichnet);
+  assert.ok(zeile("function weitStellen()").includes("if(WALT=!!(window.HOEHLE?.an&&weit.dataset.p))return;"));
+  w.HOEHLE.an = true; w.SZENE(7, 1, "tag"); w.SZENE(1, 1, "nacht");
+  assert.deepEqual(gezeichnet, []);
+  w.HOEHLE.an = false; w.SZENE(1, 1, "nacht"); w.SZENE(1, 1, "nacht");
+  assert.deepEqual(gezeichnet, ["1nacht"]);
+}
+
 // Kern der Bühnen-Ebene ohne Browser: jede Einstellung einmal malen, auch die, die noch keine Höhle benutzt
 {
   let gemalt = 0;

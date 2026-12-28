@@ -112,7 +112,8 @@ assert.deepEqual([plaene(letzter), letzter.voll, letzter.doppelt, letzter.geld, 
 assert.equal(t.s.dungeonRest(6), 12); // neuer Tag
 const grund = Function("bauplaene", main.match(/const geldGrund = [\s\S]*?\n};/)[0] + "return geldGrund")(t.s);
 assert.equal(grund({ voll: true }), "Tagesgrenze von 12 Bauplänen erreicht, dafür ");
-assert.equal(grund({ doppelt: true, voll: true }), "Bauplan doppelt und Tagesgrenze von 12 Bauplänen erreicht, dafür ");
+assert.equal(grund({ doppelt: true, voll: true }), "Doppelt gefunden und Tagesgrenze von 12 Bauplänen erreicht, dafür ");
+assert.match(main, /Nächste Beute: " \+ dungeonLohn\(/); // Fenster und Kachel nennen dieselbe Beute
 assert.equal(grund({}), "");
 
 // Boni zählen voll und heben die Tagesgrenze mit an, gerundet (Harry 28.12.2026); in Zeitalter 1 und 2 zählen sie in der offenen Welt

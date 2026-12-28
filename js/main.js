@@ -1554,7 +1554,7 @@ function dungeonInfo(s) {
       titel: s.name,
       bild: torBild(zeitalterVon(s.zeitalter).nummer),
       zeilen: [
-        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Jeder Sieg bringt " + (bauplaene.quelle("dungeon") ? "mindestens " + dungeons.lohn(1) + " Zufalls-Baupläne. Hast du einen schon, bekommst du dafür Geld. Nach " + bauplaene.dungeonGrenze() + " Bauplänen am Tag gibt es nur noch Geld." : "Geld."),
+        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Nächste Beute: " + dungeonLohn(s.zeitalter) + "." + (bauplaene.quelle("dungeon") ? " Hast du einen Bauplan schon, bekommst du dafür Geld. Nach " + bauplaene.dungeonGrenze() + " Bauplänen am Tag gibt es nur noch Geld." : ""),
         marken([["Stufe " + st], ["🗝 " + k]]),
       ],
       knoepfe: [
@@ -1958,7 +1958,7 @@ function planFund(r) {
 }
 // Warum es statt eines Bauplans Geld gibt
 const geldGrund = (r) => {
-  const l = [r.doppelt && "Bauplan doppelt", r.voll && "Tagesgrenze von " + bauplaene.dungeonGrenze() + " Bauplänen erreicht"].filter(Boolean);
+  const l = [r.doppelt && "Doppelt gefunden", r.voll && "Tagesgrenze von " + bauplaene.dungeonGrenze() + " Bauplänen erreicht"].filter(Boolean);
   return l.length ? l.join(" und ") + ", dafür " : "";
 };
 // Mit Bonus bringt ein Sieg bis zu 20 Baupläne, alle Namen passen nicht in den Streifen

@@ -29,7 +29,8 @@ import { bauplanMoment } from "./bauplan-moment.js?v=179";
 import { teileSystem } from "./teile.js?v=179";
 import * as grafik from "./grafik.js?v=179";
 import { haushaltSystem } from "./haushalt.js?v=179";
-import { auftrittOffen, auftrittZeigen, bossUrsache, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=179";
+import { auftrittOffen, auftrittZeigen, bossRat, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=179";
+import { aufstiegZeigen, bossNiederlageZeigen, geschafftZeigen, grossZu, zeitreiseErgebnis } from "./gross.js?v=179";
 import { bunkerSystem, bunkerSeite } from "./bunker.js?v=179";
 import { farmSystem } from "./farm.js?v=179";
 import * as Rig from "./rigs.js?v=179";
@@ -361,7 +362,7 @@ function xpGeben(menge) {
 // ---------- Zeit: aktiv und offline ----------
 
 let siegFenster = 0; // wartet das Sieg-Fenster noch auf die Boss-Explosion?
-const siegLaeuft = () => !!siegFenster || !$("hinweis").hidden; // Boss zerfällt noch oder sein Fenster ist offen
+const siegLaeuft = () => !!siegFenster || !$("hinweis").hidden || !$("gross").hidden; // Boss zerfällt noch oder sein Fenster ist offen
 const storyPruefen = () => kartenGeladen() && !siegLaeuft() && kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
 function tick() {
   if (testModus || (raffer && raffer.auffuellen)) testAuffuellen();
@@ -804,7 +805,7 @@ function bossTippen() {
   const fehlt = aufstiegFehlt();
   const boss = gegnerDaten().boss;
   if (fehlt !== null && !fehlt.length) {
-    document.getElementById("neu-boss")?.remove(); // alte „Boss hatte noch“-Karte (Fund 24)
+    grossZu("niederlage"); // altes „Boss hatte noch“-Fenster (Fund 24)
     kampf.bossStarten();
     return kampfZeichnen();
   }
@@ -1931,12 +1932,16 @@ function kampfEreignis(name, gegner) {
   }
   if (name === "bossNiederlage") {
     const liste = ziele(bauteile.baubar(), frei("tech") ? forschung.moeglich() : 0);
-    const best = seite().kampf.bossBest, sek = daten.einstellungen.kampf.boss.sekunden, teil = bossUrsache(gegner, sek).was === "leben" ? 2 : 0;
+    const gemerkt = { ...gegner, best: seite().kampf.bossBest }, sek = daten.einstellungen.kampf.boss.sekunden, teil = bossUrsache(gegner, sek).was === "leben" ? 2 : 0;
     const rat = { text: BAUTEILE[teil][0] + " ausbauen (mehr " + (teil ? "Leben" : "Schaden") + ")", gruppe: "held", fenster: "mech-fenster", teil };
-    // Erst den Mech fallen sehen, dann die Karte. Nur wenn der Boss dann noch wartet (nicht nach Dungeon, Turm, Level-Wahl, Zeitalter-Wechsel oder neuem Spielstand)
+    // Erst den Mech fallen sehen, dann das Fenster. Nur wenn der Boss dann noch wartet (nicht nach Dungeon, Turm, Level-Wahl, Zeitalter-Wechsel oder neuem Spielstand)
     const passt = () => kampf.zustand(true).bossWartet && !kampf.imDungeon();
-    if (neuAn("boss")) setTimeout(() => passt() && bossZeigen({ ...gegner, best }, [rat, ...liste.filter((z) => z.fenster !== rat.fenster)], (g, f) => zumAusbau(g, f, f === rat.fenster ? teil : undefined), sek), gegner.zeitUm ? 0 : 1500);
-    else kurzMeldung((gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.");
+    const wege = [rat, ...liste.filter((z) => z.fenster !== rat.fenster)].map((z) => ({ text: z.text, aktion: () => zumAusbau(z.gruppe, z.fenster, z.teil) }));
+    const kurzText = (gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.";
+    // Nicht über ein offenes Menü legen, dort reicht die Meldung
+    const zeigen = () => (document.querySelector(".fenster:not([hidden])") ? kurzMeldung(kurzText) : bossNiederlageZeigen(gemerkt, { evo: aussehenEvo(), wege, rat: bossRat(gegner, sek) }));
+    if (neuAn("boss")) setTimeout(() => passt() && zeigen(), gegner.zeitUm ? 0 : 1500);
+    else kurzMeldung(kurzText);
   } else if (name === "bossSieg") {
     statZaehlen("bosse", 1);
     const st = stand.gemeinsam.statistik;
@@ -2140,11 +2145,7 @@ function aufsteigen(boss) {
     sichern();
     leisteZeichnen(); // sonst bleibt der Zeitreise-Knopf bis zum nächsten Antippen gesperrt
     if (nochmal) return kurzMeldung(boss.name + " ist wieder besiegt.");
-    return () => hinweis(
-      "Geschafft!",
-      boss.name + " ist besiegt. Du hast die ganze Geschichte des Geldes durchgespielt – von Feuerstein bis Bitcoin. Die Zeitreise und der Endlos-Turm sind jetzt offen.",
-      "🏆"
-    );
+    return () => geschafftZeigen({ boss: boss.name });
   }
   const neu = daten.zeitalter.find((z) => z.id === boss.naechstesZeitalter);
   if (!neu) return;
@@ -2164,12 +2165,11 @@ function aufsteigen(boss) {
   kampf.neuStarten();
   allesZeichnen();
   sichern();
-  return () => hinweis(
-    "Aufstieg!",
-    boss.name + " ist besiegt. Willkommen in Zeitalter " + neu.nummer + ": " + neu.name + ". " + neu.story + " Dein Vorrat wurde umgetauscht." +
-      dazu.map((n) => " Neu: " + f[n].name + ". " + freiText(n)).join(""),
-    zahl(menge) + " " + alt.name + " → " + zahl(getauscht) + " " + neu.waehrung.name
-  );
+  return () => aufstiegZeigen({
+    za: neu.nummer, vorher: neu.nummer - 1, heil: heilStufe(zeitreisen(), false), name: neu.name, boss: boss.name, story: neu.story,
+    neues: dazu.map((n) => f[n].name + ". " + freiText(n)),
+    geld: { von: zahl(menge), vonName: alt.name, nach: zahl(getauscht), nachName: neu.waehrung.name },
+  });
 }
 
 // Bucht eine Stufe, ohne zu zeichnen
@@ -3129,7 +3129,7 @@ function zeitreiseMachen() {
   sichern();
   allesZeichnen();
   seiteSchliessen();
-  hinweis("Zeitreise!", "Du bist wieder in Zeitalter 1, alles ist noch da. +" + p + " Perma-Punkte, Zeitreise-Level " + perma.reiseLevel() + ".", "👑");
+  zeitreiseErgebnis({ punkte: p, level: perma.reiseLevel() });
 }
 
 let permaReiter = 0;

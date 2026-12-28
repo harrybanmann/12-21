@@ -19,6 +19,6 @@ const hole = (von, bis) => main.slice(main.indexOf(von), main.indexOf(bis, main.
   assert.equal(passt(true, null), true);
   assert.equal(passt(false, null), false); // neuer Boss-Kampf, Turm, anderes Level oder neuer Spielstand
   assert.equal(passt(true, { nummer: 3 }), false);
-  assert.match(main, /setTimeout\(\(\) => passt\(\) && bossZeigen\(/);
+  assert.match(main, /setTimeout\(\(\) => passt\(\) && zeigen\(/);
 }
 console.log("ok");

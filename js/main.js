@@ -3147,8 +3147,8 @@ function zeitreiseMachen() {
 
 let permaReiter = 0;
 const PERMA_BILD = {
-  schaden: "tech-symbole/schaden", leben: "tech-symbole/leben", beute: "tech-symbole/beute", produktion: "tech-symbole/produktion", bossSchaden: "kleine-symbole/krone", rabatt: "tech-symbole/rabatt",
-  fruehStaerke: "upgrade-symbole/kritSchaden", zeitalterTempo: "upgrade-symbole/tempo", energieZeit: "kleine-symbole/blitz", teilGlueck: "tech-symbole/setSelten", rechenleistung: "tech-symbole/rechenleistung", tradingGewinn: "tech-symbole/tradingGewinn",
+  schaden: "tech-symbole/schaden", leben: "tech-symbole/leben", beute: "tech-symbole/beute", produktion: "tech-symbole/produktion", bossSchaden: "upgrade-symbole/bossjaeger", rabatt: "tech-symbole/rabatt",
+  fruehStaerke: "upgrade-symbole/perma-startstaerke", zeitalterTempo: "upgrade-symbole/perma-zeitalter-tempo", energieZeit: "kleine-symbole/blitz", teilGlueck: "tech-symbole/setSelten", rechenleistung: "tech-symbole/rechenleistung", tradingGewinn: "tech-symbole/tradingGewinn",
 };
 // Rig-Shop (Paket 9): eigene Seite neben der alten Mining-Farm.
 const rigsOffen = () => !!seite().endbossBesiegt || perma.durchlaeufe() > 0;

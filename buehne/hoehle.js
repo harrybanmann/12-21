@@ -4,21 +4,56 @@
 (() => {
   // OBEN, HOCH in Bühnenhöhen; BREIT = ein Bild in Bühnenbreiten (4:3 auf 9:16); BODEN = Fahrlinie
   const OBEN = 0.4, HOCH = 0.6, BREIT = (HOCH * 16 / 9) * (4 / 3), BODEN = 0.875;
-  // Neue Höhle: Bild nach img/hoehle-NN.webp (2560 x 1920, seitlich nahtlos), Kachel nach bilder/ui/dungeon-NN.webp, hier eine Zeile. Pflicht ist nur grund.
-  // Stellen in Bildanteilen, Farben als 'r,g,b':
-  //   grund     Farbe über der Decke
-  //   start     wo die Fahrt im Bild beginnt (0 bis 1); bis zum Wächter rückt das Bild um rund ein Viertel weiter
-  //   feuer     [x, y, Höhe] Fuß einer gemalten Flamme; feuerFarbe
-  //   leucht    [x, y, Radius] ruhig pulsierendes Licht; leuchtFarbe
-  //   lampen    [x, y, Breite, Höhe] Feld mit blinkenden Lämpchen; lampenFarbe
-  //   kern      [x, y, Radius] drehender Energie-Kern mit Blitzen; kernFarbe
-  //   teilchen  { farbe, n, steigt, gross, blatt } steigt: Bildhöhen je Sekunde, negativ = fällt; blatt = taumelndes Papier
-  //   staub     Farbe, dann rieselt ab und zu Staub von der Decke
-  //   kammer    [x, y, Radius] verschlossene Kammer; nach dem Sieg blendet img/hoehle-NN-auf.webp ein, Licht strahlt heraus, Beute fliegt zum Mech
+  // Neue Höhle: Bild nach img/hoehle-NN.webp (2560 x 1920, seitlich nahtlos), Kachel nach bilder/ui/dungeon-NN.webp, hier ein Eintrag. Pflicht ist nur grund.
+  // Baukasten: jeder Schlüssel schaltet einen Effekt an. Stellen in Bildanteilen, Farben als 'r,g,b':
+  //   grund      Farbe über der Decke              start   wo die Fahrt im Bild beginnt (0 bis 1); bis zum Wächter rückt das Bild rund ein Viertel weiter
+  //   feuer      [x, y, Höhe] Fuß einer gemalten Flamme, dazu wandernder Schein (feuerFarbe)
+  //   schatten   [x, y, Radius] Schatten, die mit dem Feuer schwanken
+  //   leucht     [x, y, Radius] pulsierendes Licht (leuchtFarbe)
+  //   lampen     [x, y, Breite, Höhe] Feld mit blinkenden Lämpchen (lampenFarbe)
+  //   kern       [x, y, Radius] drehender Energie-Kern mit Blitzen und Druckwellen (kernFarbe)
+  //   puls       Linien [[x, y], ...], auf denen Licht entlangläuft (pulsFarbe)
+  //   dampf      [x, y, Richtung] Dampfstoß, Richtung -1 links, 0 hoch, 1 rechts
+  //   funken     [x, y] Kabel sprüht ab und zu Funken
+  //   tropfen    [x, y, Boden] Wassertropfen mit Ringen
+  //   augen      [x, y] leuchtende Augen im Dunkeln, die bei Lärm verschwinden (augenFarbe)
+  //   wackler    [x, y, Breite, Höhe] gemaltes Stück, das bei Treffern wackelt
+  //   teilchen   { farbe, n, steigt, gross, blatt } steigt: Bildhöhen je Sekunde, negativ = fällt; blatt = taumelndes Papier
+  //   nebel      Farbe, ziehender Bodennebel       staub   Farbe, dann rieselt ab und zu Staub von der Decke
+  //   tiere      Zahl der Fledermäuse, die auffliegen, wenn der Mech in eine Kammer kommt
+  //   steine     Farbe der Brocken, die bei Treffern von der Decke fallen
+  //   knochen    Umriss eines gemalten Stücks, das ab und zu herunterfällt
+  //   vorn       { unten, oben } Umrisse gemalter Felsen, die als dunkler Vordergrund schneller vorbeiziehen
+  //   kammer     [x, y, Radius] verschlossene Kammer; nach dem Sieg blendet img/hoehle-NN-auf.webp ein, Licht strahlt heraus, Beute fliegt zum Mech
   const HOEHLEN = {
-    1: { grund: '#0b0908', staub: '196,170,130', start: 0.12, feuer: [[0.029, 0.425, 0.085], [0.069, 0.425, 0.085], [0.227, 0.462, 0.075], [0.88, 0.457, 0.075], [0.154, 0.698, 0.08], [0.952, 0.698, 0.08], [0.476, 0.587, 0.045], [0.621, 0.592, 0.045]] },
-    12: { grund: '#060b11', staub: '130,160,180', start: 0.2, kern: [0.547, 0.452, 0.077], leucht: [[0.208, 0.105, 0.05], [0.887, 0.095, 0.06], [0.811, 0.217, 0.035], [0.283, 0.37, 0.035]],
-      lampenFarbe: '111,245,255', lampen: [[0.141, 0.44, 0.03, 0.15], [0.186, 0.45, 0.022, 0.15], [0.221, 0.46, 0.022, 0.15], [0.85, 0.46, 0.022, 0.15], [0.884, 0.45, 0.022, 0.15], [0.924, 0.44, 0.03, 0.15]] },
+    1: {
+      grund: '#0b0908', start: 0.12, staub: '196,170,130', nebel: '176,160,136', tiere: 9, steine: '116,98,78',
+      schatten: [[0.3, 0.5, 0.09], [0.45, 0.44, 0.07], [0.7, 0.42, 0.07], [0.85, 0.58, 0.08], [0.13, 0.55, 0.07], [0.98, 0.52, 0.07]],
+      augen: [[0.535, 0.41], [0.57, 0.485], [0.292, 0.345], [0.735, 0.43], [0.5, 0.36], [0.76, 0.35]],
+      feuer: [[0.029, 0.425, 0.085], [0.069, 0.425, 0.085], [0.227, 0.462, 0.075], [0.88, 0.457, 0.075], [0.154, 0.698, 0.08], [0.952, 0.698, 0.08], [0.476, 0.587, 0.045], [0.621, 0.592, 0.045]],
+      wackler: [[0.345, 0.275, 0.09, 0.15], [0.745, 0.475, 0.085, 0.13], [0.175, 0.645, 0.027, 0.035]],
+      tropfen: [[0.1, 0.27, 0.83], [0.212, 0.24, 0.8], [0.385, 0.125, 0.77], [0.466, 0.268, 0.72], [0.624, 0.275, 0.76], [0.775, 0.31, 0.86], [0.935, 0.255, 0.8]],
+      knochen: [[0.352, 0.509], [0.356, 0.499], [0.3625, 0.496], [0.367, 0.501], [0.373, 0.496], [0.378, 0.505], [0.3765, 0.515], [0.372, 0.523], [0.375, 0.562], [0.381, 0.6], [0.386, 0.608], [0.3655, 0.609], [0.3685, 0.596], [0.367, 0.562], [0.3635, 0.525], [0.353, 0.519]],
+      vorn: {
+        unten: [[0, 0.712], [0.02, 0.687], [0.035, 0.674], [0.056, 0.673], [0.07, 0.69], [0.088, 0.681], [0.104, 0.693], [0.116, 0.718], [0.12, 0.749], [0.093, 0.752], [0.056, 0.779], [0, 0.776]],
+        oben: [[0.062, 0], [0.067, 0.065], [0.072, 0.124], [0.085, 0.179], [0.093, 0.234], [0.099, 0.272], [0.105, 0.241], [0.111, 0.193], [0.121, 0.138], [0.129, 0.089], [0.142, 0.062], [0.15, 0]],
+      },
+    },
+    12: {
+      grund: '#060b11', start: 0.2, staub: '130,160,180', nebel: '90,170,190', steine: '70,86,104',
+      puls: [[[0.43, 0.7], [0.35, 0.79], [0.25, 0.88], [0.13, 1]], [[0.665, 0.7], [0.74, 0.79], [0.83, 0.88], [0.95, 1]], [[0, 0.757], [0.05, 0.766], [0.12, 0.76], [0.19, 0.737], [0.215, 0.71], [0.17, 0.692]]],
+      kern: [0.547, 0.452, 0.077],
+      leucht: [[0.208, 0.105, 0.05], [0.887, 0.095, 0.06], [0.811, 0.217, 0.035], [0.283, 0.37, 0.035]],
+      lampenFarbe: '111,245,255',
+      lampen: [[0.141, 0.44, 0.03, 0.15], [0.186, 0.45, 0.022, 0.15], [0.221, 0.46, 0.022, 0.15], [0.85, 0.46, 0.022, 0.15], [0.884, 0.45, 0.022, 0.15], [0.924, 0.44, 0.03, 0.15], [0.302, 0.49, 0.06, 0.1], [0.73, 0.49, 0.06, 0.1]],
+      dampf: [[0.105, 0.2, 0], [0.39, 0.53, -1], [0.705, 0.53, 1], [0.79, 0.29, 0]],
+      funken: [[0.337, 0.25], [0.776, 0.235], [0.108, 0.255]],
+      tropfen: [[0.06, 0.24, 0.8], [0.167, 0.18, 0.84], [0.97, 0.2, 0.78]],
+      vorn: {
+        unten: [[0, 0.729], [0.012, 0.708], [0.039, 0.682], [0.0625, 0.682], [0.082, 0.693], [0.1, 0.677], [0.129, 0.7], [0.145, 0.719], [0.137, 0.726], [0.086, 0.729], [0.047, 0.742], [0, 0.745]],
+        oben: [[0.13, 0], [0.141, 0.0625], [0.156, 0.125], [0.166, 0.182], [0.173, 0.135], [0.1875, 0.073], [0.2, 0]],
+      },
+    },
   };
   const anteil = (x) => ((x % 1) + 1) % 1;
   if (typeof document === 'undefined') { globalThis.HOEHLETEST = { HOEHLEN, BREIT, OBEN, HOCH, BODEN, anteil }; return; }
@@ -34,7 +69,7 @@
 body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:none!important}`;
   document.head.append(stil);
 
-  let nr = 0, ort = 0, ebene = null, bild = null, flammen = null, kern = null, wand = null, seit = 0, rieseln = null, naechstes = 3, offen = 0;
+  let nr = 0, ort = 0, strecke = 0, flug = 0, laerm = -9e9, brocken = [], stuecke = null, knochenAb = 0, ebene = null, bild = null, flammen = null, kern = null, wand = null, seit = 0, rieseln = null, naechstes = 3, offen = 0;
   const bilder = {}, leinwand = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   const stellen = () => (ebene.firstChild.style.transform = `translate3d(${-ort * 50}%,0,0)`);
   const pfad = (n, art = '') => `img/hoehle-${String(n).padStart(2, '0')}${art}.webp`, laden = (n) => (bilder[n] ||= Object.assign(new Image(), { src: pfad(n) }));
@@ -49,7 +84,43 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
     g.putImageData(d, 0, 0);
     return c;
   }
+  // Ein Stück aus dem gemalten Bild, entlang eines Umrisses. dunkel: 0 bis 1 abdunkeln; weich: oben auslaufen lassen
+  function schnitt(punkte, breit, dunkel, weich) {
+    const W = bild.naturalWidth, H = bild.naturalHeight, x = punkte.map((p) => p[0] * W), y = punkte.map((p) => p[1] * H), x0 = Math.min(...x), y0 = Math.min(...y), b = Math.max(...x) - x0, h = Math.max(...y) - y0;
+    const m = breit / b, c = leinwand(Math.round(breit), Math.round(h * m)), g = c.getContext('2d');
+    g.save();
+    g.beginPath();
+    x.forEach((p, i) => g[i ? 'lineTo' : 'moveTo']((p - x0) * m, (y[i] - y0) * m));
+    g.clip();
+    g.drawImage(bild, x0, y0, b, h, 0, 0, c.width, c.height);
+    g.restore();
+    if (dunkel) (g.globalCompositeOperation = 'source-atop'), (g.fillStyle = `rgba(0,0,0,${dunkel})`), g.fillRect(0, 0, c.width, c.height);
+    if (weich) {
+      const v = g.createLinearGradient(0, 0, 0, c.height * 0.5);
+      v.addColorStop(0, '#0000'); v.addColorStop(1, '#000');
+      g.globalCompositeOperation = 'destination-in'; g.fillStyle = v; g.fillRect(0, 0, c.width, c.height);
+    }
+    return c;
+  }
+  // Ovales Stück mit weichem Rand: liegt es leicht gedreht über dem Original, sieht man keine Kante
+  function oval([x, y, b, h]) {
+    const W = bild.naturalWidth, H = bild.naturalHeight, c = leinwand(Math.round((b * W) / 2), Math.round((h * H) / 2)), g = c.getContext('2d');
+    g.drawImage(bild, x * W, y * H, b * W, h * H, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'destination-in';
+    g.scale(c.width, c.height);
+    const v = g.createRadialGradient(0.5, 0.5, 0.36, 0.5, 0.5, 0.5);
+    v.addColorStop(0, '#000'); v.addColorStop(1, '#0000');
+    g.fillStyle = v;
+    g.fillRect(0, 0, 1, 1);
+    return c;
+  }
   function vorbereiten(k) {
+    if (!stuecke) {
+      stuecke = {};
+      if (k.knochen) stuecke.knochen = schnitt(k.knochen, 60);
+      if (k.vorn) (stuecke.unten = schnitt(k.vorn.unten, 300, 0.62)), (stuecke.oben = schnitt(k.vorn.oben, 200, 0.68, true));
+      (k.wackler || []).forEach((w, i) => (stuecke['w' + i] = oval(w)));
+    }
     if (k.feuer && !flammen) flammen = k.feuer.map(flamme);
     if (k.kern && !kern) {
       const W = bild.naturalWidth, r = Math.round(k.kern[2] * W * 0.8);
@@ -73,6 +144,345 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
     cx.drawImage(c, x - r, y - r, 2 * r, 2 * r);
   }
   const wurf = (n) => anteil(Math.sin(n * 91.7) * 43758.5);
+  // ab und zu: liefert die Sekunden seit dem letzten Auslösen, jede Stelle j mit eigenem Takt um p Sekunden
+  const seitdem = (t, j, p) => { const q = p * (0.75 + 0.5 * wurf(j + 0.3)); return anteil(t / q + wurf(j * 7 + 1)) * q; };
+
+  // Effekte, die im Bild sitzen und mit ihm wandern. u: Umrechnung und Takt
+  const MALER = {
+    schatten(cx, liste, { t, B, X, Y, zu }) {
+      liste.forEach(([x, y, r], i) => {
+        const R = r * B, f = Math.sin(t * 2.3 + i * 2) + 0.5 * Math.sin(t * 7.7 + i);
+        if (zu(x, R * 2)) licht(cx, X(x) + f * R * 0.3, Y(y) - Math.abs(f) * R * 0.12, R * (1.25 + 0.12 * f), '0,0,0', 0.42 + 0.1 * f);
+      });
+    },
+    augen(cx, liste, { k, t, X, Y, zu, laut }) {
+      liste.forEach(([x, y], i) => {
+        const s = seitdem(t, i + 60, 8), auf = Math.min(1, s * 3, (3.2 - s) * 6) * (laut > 0 ? 0 : 1);
+        if (auf <= 0 || !zu(x, 100)) return;
+        const lid = Math.abs(s - 1.6) < 0.09 || Math.abs(s - 1.95) < 0.07 ? 0.1 : 1, w = 9 * Math.sin(s * 2.2);
+        for (const d of [-34, 34]) {
+          cx.globalCompositeOperation = 'lighter';
+          licht(cx, X(x) + d + w, Y(y), 62, k.augenFarbe || '255,190,60', 0.5 * auf * lid);
+          cx.globalAlpha = auf;
+          cx.fillStyle = '#ffe9a0';
+          cx.beginPath();
+          cx.ellipse(X(x) + d + w, Y(y), 19, 14 * lid, d > 0 ? -0.25 : 0.25, 0, 6.29);
+          cx.fill();
+          cx.globalCompositeOperation = 'source-over';
+          cx.fillStyle = '#1a0d02';
+          cx.beginPath();
+          cx.ellipse(X(x) + d + w * 1.5, Y(y), 5, 12 * lid, 0, 0, 6.29);
+          cx.fill();
+        }
+      });
+    },
+    wackler(cx, liste, { k, B, h, t, X, Y, zu, laut }) {
+      if (!laut || !stuecke) return;
+      liste.forEach(([x, y, b, hoch], i) => {
+        const c = stuecke['w' + i];
+        if (!c || !zu(x + b / 2, b * B)) return;
+        cx.save();
+        cx.translate(X(x + b / 2), Y(y + hoch));
+        cx.rotate(Math.sin(t * 34 + i) * 0.035 * laut);
+        cx.globalAlpha = 1;
+        cx.drawImage(c, (-b * B) / 2, -hoch * h, b * B, hoch * h);
+        cx.restore();
+      });
+    },
+    feuer(cx, liste, { k, t, B, h, X, Y, zu, spar }) {
+      const farbe = k.feuerFarbe || '255,140,50';
+      liste.forEach(([x, y, hoch], i) => {
+        const H = hoch * h, W = hoch * 0.55 * B, f = 0.5 + 0.28 * Math.sin(t * 7.1 + i * 2) + 0.22 * Math.sin(t * 12.7 + i * 5), wx = Math.sin(t * 1.7 + i * 2) + 0.4 * Math.sin(t * 5.3 + i);
+        if (!zu(x, H * 5)) return;
+        cx.globalCompositeOperation = 'lighter';
+        licht(cx, X(x), Y(y) - H * 0.4, H * (2.8 + 0.4 * f), farbe, 0.24 + 0.26 * f);
+        licht(cx, X(x) + wx * H * 1.1, Y(y) - H * (0.9 + 0.5 * f), H * 2.4, farbe, 0.1 + 0.14 * f); // der Schein wandert über die Wand
+        if (hoch > 0.05) { // und über den Boden
+          cx.save();
+          cx.translate(X(x) + wx * H * 0.8, Y(0.8));
+          cx.scale(1, 0.22);
+          licht(cx, 0, 0, H * (3 + 0.6 * f), farbe, 0.16 + 0.2 * f);
+          cx.restore();
+        }
+        cx.globalCompositeOperation = 'source-over';
+        const s = flammen && flammen[i];
+        if (s) for (const v of spar ? [0] : [0, 1]) {
+          const w = Math.sin(t * (5.3 + v * 2.1) + i * 1.7 + v * 2);
+          cx.save();
+          cx.translate(X(x), Y(y));
+          cx.transform(1, 0, w * 0.2, 1.15 + 0.28 * Math.sin(t * (8.3 + v) + i + v * 3), 0, 0);
+          cx.globalAlpha = v ? 0.55 : 0.9;
+          cx.drawImage(s, (-W / 2) * (v ? 0.8 : 1), -H, W * (v ? 0.8 : 1), H);
+          cx.restore();
+        }
+        cx.fillStyle = '#ffc060';
+        for (let j = 0; j < (spar ? 3 : 5); j++) { // Funken steigen auf
+          const q = anteil(t * 0.45 + wurf(i * 9 + j)), g = 13 * (1 - q) + 3;
+          cx.globalAlpha = 0.9 * (1 - q);
+          cx.fillRect(X(x) + (wurf(i * 7 + j) - 0.5) * W * 0.6 + Math.sin(t * 2 + j * 3) * 30 * q, Y(y) - H * (0.6 + q * 2), g, g);
+        }
+      });
+    },
+    kern(cx, [x, y, r], { k, t, B, X, Y, zu, spar, laut }) {
+      if (!zu(x, B * 0.45)) return;
+      const R = r * B, p = Math.min(1, 0.5 + 0.5 * Math.sin(t * 1.9) + laut * 0.6), farbe = k.kernFarbe || '60,215,235';
+      if (kern) for (const v of [0.45, -0.7]) {
+        cx.save();
+        cx.translate(X(x), Y(y));
+        cx.rotate(t * v);
+        cx.globalAlpha = v > 0 ? 0.9 : 0.5;
+        cx.drawImage(kern, -R * 0.8, -R * 0.8, R * 1.6, R * 1.6);
+        cx.restore();
+      }
+      cx.globalCompositeOperation = 'lighter';
+      licht(cx, X(x), Y(y), R * (3.4 + 0.7 * p), farbe, 0.22 + 0.26 * p);
+      licht(cx, X(x), Y(y), R * (0.7 + 0.15 * p), '190,255,255', 0.45 + 0.35 * p);
+      const z = Math.floor(t * 9); // Blitze vom Kern zum Ring, neunmal je Sekunde neu
+      cx.strokeStyle = `rgb(${farbe})`;
+      for (let j = 0; j < (spar ? 3 : 5); j++) {
+        const w = wurf(z + j * 31) * 6.283;
+        cx.globalAlpha = 0.95 * wurf(z * 3 + j);
+        cx.lineWidth = 8;
+        cx.beginPath();
+        for (let q = 0; q < 6; q++) {
+          const a = w + (wurf(z + j * 7 + q * 13) - 0.5) * 0.4, s = R * (0.35 + 0.15 * q);
+          cx[q ? 'lineTo' : 'moveTo'](X(x) + Math.cos(a) * s, Y(y) + Math.sin(a) * s);
+        }
+        cx.stroke();
+      }
+      const s = anteil(t / 3.4); // Druckwelle über Wand und Boden
+      if (s < 0.5) {
+        const e = s * 2;
+        cx.globalAlpha = 0.5 * (1 - e) ** 1.5;
+        cx.lineWidth = 34 * (1 - e) + 5;
+        cx.beginPath();
+        cx.arc(X(x), Y(y), R * (1.3 + 3.4 * e), 0, 6.29);
+        cx.stroke();
+        cx.beginPath();
+        cx.ellipse(X(x), Y(0.72), R * (1 + 6 * e), R * (0.15 + 1.1 * e), 0, 0, Math.PI);
+        cx.stroke();
+      }
+    },
+    leucht(cx, liste, { k, t, B, X, Y, zu }) {
+      cx.globalCompositeOperation = 'lighter';
+      liste.forEach(([x, y, r], i) => zu(x, r * B) && licht(cx, X(x), Y(y), r * B * (1 + 0.15 * Math.sin(t * 1.3 + i * 1.9)), k.leuchtFarbe || '70,225,245', 0.4 + 0.35 * Math.sin(t * 1.3 + i * 1.9)));
+    },
+    puls(cx, linien, { k, t, X, Y, zu, spar }) {
+      cx.globalCompositeOperation = 'lighter';
+      linien.forEach((l, i) => {
+        if (!l.some(([x]) => zu(x, 80))) return;
+        for (let j = 0, n = spar ? 7 : 12; j < n; j++) { // Kopf mit Schweif
+          const s = (anteil(t / 2.6 + i * 0.37) * 1.35 - j * (0.3 / n)) * (l.length - 1), q = Math.floor(s);
+          if (s < 0 || q >= l.length - 1) continue;
+          const [a, b] = [l[q], l[q + 1]], v = s - q;
+          licht(cx, X(a[0] + (b[0] - a[0]) * v), Y(a[1] + (b[1] - a[1]) * v), 62 - j * (30 / n), k.pulsFarbe || '90,235,255', 0.75 * (1 - j / n));
+        }
+      });
+    },
+    lampen(cx, liste, { k, t, X, Y, zu }) {
+      cx.fillStyle = `rgb(${k.lampenFarbe || '255,190,90'})`;
+      liste.forEach(([x, y, b, l], i) => {
+        if (!zu(x, 200)) return;
+        for (let j = 0; j < 6; j++) if (wurf(Math.floor(t * 3 + wurf(j + i) * 9) + j * 17 + i * 5) > 0.5) (cx.globalAlpha = 0.85), cx.fillRect(X(x + b * wurf(j + i * 3)), Y(y + l * wurf(j * 5 + i)), 17, 10);
+      });
+    },
+    dampf(cx, liste, { t, X, Y, zu, spar }) {
+      liste.forEach(([x, y, wohin], i) => {
+        const s = seitdem(t, i + 20, 4.5);
+        if (s > 2.4 || !zu(x, 500)) return;
+        for (let j = 0, n = spar ? 6 : 10; j < n; j++) {
+          const v = s - j * (1.1 / n);
+          if (v <= 0 || v > 1.3) continue;
+          const e = v / 1.3;
+          licht(cx, X(x) + wohin * 330 * Math.sqrt(e) + (wurf(j + i) - 0.5) * 60 * e, Y(y) - (wohin ? 90 * e * e : 330 * Math.sqrt(e)), 45 + 130 * e, '205,225,235', 0.34 * (1 - e));
+        }
+      });
+    },
+    funken(cx, liste, { t, X, Y, zu, spar }) {
+      liste.forEach(([x, y], i) => {
+        const s = seitdem(t, i + 40, 5);
+        if (s > 1.3 || !zu(x, 300)) return;
+        cx.globalCompositeOperation = 'lighter';
+        if (s < 0.35) licht(cx, X(x), Y(y), 170, '190,235,255', wurf(Math.floor(t * 22)) * 0.9);
+        cx.strokeStyle = '#ffe2a0';
+        cx.lineWidth = 7;
+        for (let j = 0, n = spar ? 8 : 14; j < n; j++) {
+          const v = s - wurf(j) * 0.35, q = (wurf(j * 3 + i) - 0.5) * 560;
+          if (v < 0 || v > 0.9) continue;
+          const px = X(x) + q * v, py = Y(y) - 160 * v + 1300 * v * v;
+          cx.globalAlpha = 1 - v / 0.9;
+          cx.beginPath();
+          cx.moveTo(px, py);
+          cx.lineTo(px - q * 0.04, py - (2600 * v - 160) * 0.035);
+          cx.stroke();
+        }
+      });
+    },
+    tropfen(cx, liste, { t, X, Y, zu }) {
+      liste.forEach(([x, y, boden], i) => {
+        const s = seitdem(t, i, 3.6), px = X(x);
+        if (!zu(x, 160)) return;
+        const weg = Y(boden) - Y(y), v = s - 0.9, faellt = Math.sqrt((2 * weg) / 5200);
+        cx.fillStyle = '#cfe6f2';
+        cx.strokeStyle = '#cfe6f2';
+        if (s < 0.9) { // wächst an der Spitze
+          cx.globalAlpha = 0.9;
+          cx.beginPath();
+          cx.ellipse(px, Y(y) + 8 * s, 9 * s, 15 * s, 0, 0, 6.29);
+          cx.fill();
+        } else if (v < faellt) {
+          cx.globalAlpha = 0.9;
+          cx.beginPath();
+          cx.ellipse(px, Y(y) + 2600 * v * v, 8, 22, 0, 0, 6.29);
+          cx.fill();
+        } else if (v < faellt + 1.1) { // Spritzer und Ringe
+          const e = (v - faellt) / 1.1;
+          for (const d of [0, 0.22]) if (e > d) {
+            cx.globalAlpha = 0.75 * (1 - e);
+            cx.lineWidth = 6;
+            cx.beginPath();
+            cx.ellipse(px, Y(boden), 150 * (e - d) + 8, 36 * (e - d) + 2, 0, 0, 6.29);
+            cx.stroke();
+          }
+          if (e < 0.35) for (const q of [-1, -0.3, 0.5, 1]) cx.fillRect(px + q * 190 * e, Y(boden) - 330 * e * (1 - e / 0.35), 9, 9);
+        }
+      });
+    },
+    teilchen(cx, { farbe, n, steigt, gross = 14, blatt }, { t, X, Y, zu, spar }) {
+      cx.globalCompositeOperation = blatt ? 'source-over' : 'lighter';
+      cx.fillStyle = `rgb(${farbe})`;
+      for (let j = 0; j < (spar ? n / 2 : n); j++) {
+        const q = anteil(t * steigt * (0.6 + 0.8 * wurf(j + 3)) + wurf(j * 11)), x = wurf(j * 5) + 0.012 * Math.sin(t * 1.3 + j * 2), g = gross * (0.6 + 0.8 * wurf(j * 7));
+        if (!zu(x, 60)) continue;
+        cx.globalAlpha = 0.75 * Math.min(1, q * 6, (1 - q) * 6);
+        cx.fillRect(X(x), Y(0.78 * (1 - q)), blatt ? g * 2 : g, blatt ? Math.max(3, g * 1.4 * Math.abs(Math.cos(t * 2 + j))) : g);
+      }
+    },
+    kammer(cx, [x, y, r], { t, B, X, Y, zu }) { // Licht aus der offenen Kammer
+      if (!offen || !zu(x, B * 0.5)) return;
+      const a = Math.min(1, (performance.now() - offen) / 900), f = a * (0.85 + 0.15 * Math.sin(t * 4));
+      cx.globalCompositeOperation = 'lighter';
+      licht(cx, X(x), Y(y), r * B * 3.2, '255,205,90', 0.6 * f);
+      licht(cx, X(x), Y(y), r * B * 1.2, '255,240,190', 0.6 * f);
+      cx.fillStyle = 'rgb(255,215,120)';
+      for (let j = 0; j < 7; j++) {
+        const w = Math.PI * (0.72 + 0.1 * j) + 0.05 * Math.sin(t + j * 2), l = r * B * 4 * a;
+        cx.globalAlpha = 0.09 * f;
+        cx.beginPath();
+        cx.moveTo(X(x), Y(y));
+        cx.lineTo(X(x) + Math.cos(w - 0.07) * l, Y(y) - Math.sin(w - 0.07) * l);
+        cx.lineTo(X(x) + Math.cos(w + 0.07) * l, Y(y) - Math.sin(w + 0.07) * l);
+        cx.fill();
+      }
+    },
+  };
+
+  // Effekte über die ganze Bühne, einmal je Bild
+  const EINMAL = {
+    nebel(cx, farbe, { t, H, CW, spar }) {
+      for (let j = 0, n = spar ? 5 : 8; j < n; j++) {
+        const w = CW * (0.45 + 0.25 * wurf(j)), x = (anteil(wurf(j * 3) + t * 0.012 * (1 + wurf(j * 5)) - strecke * 0.55) * 1.9 - 0.45) * CW;
+        cx.save();
+        cx.translate(x, H * (0.845 + 0.05 * wurf(j * 7)) + 14 * Math.sin(t * 0.6 + j));
+        cx.scale(1, 0.17);
+        licht(cx, 0, 0, w, farbe, 0.3 + 0.08 * Math.sin(t * 0.5 + j * 2));
+        cx.restore();
+      }
+    },
+    staub(cx, farbe, { t, H, CW, spar }) {
+      if (t > naechstes) (rieseln = { x: Math.random() * CW, t }), (naechstes = t + 4 + Math.random() * 5);
+      if (!rieseln) return;
+      cx.fillStyle = `rgb(${farbe})`;
+      for (let j = 0; j < (spar ? 16 : 30); j++) {
+        const v = t - rieseln.t - wurf(j) * 0.9, y = 0.42 + 0.27 * v * v;
+        if (v < 0 || y > 0.86) continue;
+        cx.globalAlpha = 0.6 * (1 - (y - 0.42) / 0.5);
+        cx.fillRect(rieseln.x + (wurf(j * 3) - 0.5) * 110 * (1 + v), y * H, 9 + 9 * wurf(j * 9), 14 + 26 * v);
+      }
+    },
+    knochen(cx, _, { t, H, CW }) { // fällt aus der Decke, springt einmal auf und bleibt kurz liegen
+      const c = stuecke && stuecke.knochen;
+      if (t > knochenAb + 4) knochenAb = t + 6 + Math.random() * 8;
+      const v = t - knochenAb;
+      if (!c || v < 0) return;
+      const x0 = CW * (0.35 + 0.5 * wurf(Math.floor(knochenAb))), fall = 0.72, unten = H * 0.855, oben = H * 0.42;
+      let x = x0, y = unten, w = 1.45;
+      if (v < fall) (y = oben + (unten - oben) * (v / fall) ** 2), (w = v * 9);
+      else if (v < fall + 0.45) { const e = (v - fall) / 0.45; (y = unten - 230 * 4 * e * (1 - e)), (x += 130 * e), (w = 6.48 + e * 1.25); } else (x += 130), (w = 7.73);
+      cx.save();
+      cx.globalAlpha = Math.min(1, v * 8, (4 - v) * 2);
+      cx.translate(x, y);
+      cx.rotate(w);
+      cx.drawImage(c, -46, -120, 92, 240);
+      cx.restore();
+    },
+    steine(cx, farbe, { H }) {
+      const jetzt = performance.now(), oben = H * 0.41, unten = H * 0.865;
+      brocken = brocken.filter((p) => jetzt - p.t < 1900);
+      for (const p of brocken) {
+        const v = (jetzt - p.t) / 1000, fall = 0.75 + 0.15 * wurf(p.z);
+        if (v < 0) continue;
+        let y = oben + (unten - oben) * (v / fall) ** 2, x = p.x + p.q * Math.min(v, fall);
+        if (v > fall) { // springt einmal, dann Staub
+          const e = Math.min(1, (v - fall) / 0.4);
+          y = unten - 110 * 4 * e * (1 - e) * (0.5 + wurf(p.z + 1));
+          x += p.q * e;
+          if (v < fall + 0.6) licht(cx, p.x + p.q * fall, unten, 60 + 260 * (v - fall), farbe, 0.4 * (1 - (v - fall) / 0.6));
+        }
+        cx.save();
+        cx.globalAlpha = Math.min(1, (1.9 - v) * 2.5);
+        cx.translate(x, y);
+        cx.rotate(p.z + v * 5 * (v > fall + 0.4 ? 0 : 1));
+        cx.fillStyle = `rgb(${farbe})`;
+        cx.strokeStyle = '#0c0a08';
+        cx.lineWidth = 7;
+        cx.beginPath();
+        for (let j = 0; j < 6; j++) { const a = j * 1.047, r = p.g * (0.7 + 0.5 * wurf(p.z + j)); cx[j ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+        cx.closePath();
+        cx.fill();
+        cx.stroke();
+        cx.restore();
+      }
+    },
+    tiere(cx, anzahl, { t, H, CW, spar }) {
+      if (performance.now() - flug > 11000) flug = performance.now() + Math.random() * 5000;
+      const v = (performance.now() - flug) / 1000;
+      if (v < 0 || v > 4.2) return;
+      const z = Math.floor(flug), vonX = CW * (0.45 + 0.35 * wurf(z)), n = spar ? Math.ceil(anzahl * 0.7) : anzahl;
+      for (let j = 0; j < n; j++) {
+        const s = v - 0.09 * j - 0.4 * wurf(j + z), e = s / 2.6;
+        if (e <= 0 || e >= 1) continue;
+        const links = wurf(j * 3 + z) < 0.7 ? -1 : 1, w = 0.7 + 0.7 * wurf(j * 5);
+        const x = vonX + links * CW * (0.95 * e * (0.6 + 0.7 * wurf(j))) + 60 * Math.sin(s * 5 + j), y = H * (0.5 + 0.1 * Math.sin(Math.min(1, e * 2.4) * Math.PI) - 0.17 * e + 0.05 * wurf(j * 7)) + 34 * Math.sin(s * 9 + j);
+        const f = Math.sin(s * 25 + j * 2), S = 62 * w * Math.min(1, 0.4 + e * 3);
+        cx.save();
+        cx.translate(x, y);
+        cx.scale(links * S, S);
+        cx.rotate(-0.15);
+        cx.globalAlpha = Math.min(1, e * 8, (1 - e) * 6);
+        cx.fillStyle = '#17110f';
+        cx.strokeStyle = 'rgba(214,150,90,.55)'; // Feuerschein auf der Kante, sonst verschwinden sie vor dem Fels
+        cx.lineWidth = 0.07;
+        cx.beginPath();
+        cx.moveTo(0.18, -0.38); // Ohren, dann Flügel mit Zacken, dann Rumpf
+        cx.lineTo(0.1, -0.2);
+        cx.quadraticCurveTo(0.7, -0.75 * f - 0.2, 1.5, -0.8 * f);
+        cx.quadraticCurveTo(1.1, -0.35 * f + 0.1, 1.05, 0.1 - 0.35 * f);
+        cx.quadraticCurveTo(0.75, 0, 0.6, 0.25 - 0.15 * f);
+        cx.quadraticCurveTo(0.35, 0.1, 0, 0.5);
+        cx.quadraticCurveTo(-0.35, 0.1, -0.6, 0.25 - 0.15 * f);
+        cx.quadraticCurveTo(-0.75, 0, -1.05, 0.1 - 0.35 * f);
+        cx.quadraticCurveTo(-1.1, -0.35 * f + 0.1, -1.5, -0.8 * f);
+        cx.quadraticCurveTo(-0.7, -0.75 * f - 0.2, -0.1, -0.2);
+        cx.lineTo(-0.18, -0.38);
+        cx.lineTo(0, -0.24);
+        cx.closePath();
+        cx.fill();
+        cx.stroke();
+        cx.restore();
+      }
+    },
+  };
 
   window.HOEHLE = {
     an: false,
@@ -92,7 +502,8 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
       if (neu || n !== nr) (offen = 0), ebene?.classList.remove('offen');
       if (n !== nr) {
         nr = n;
-        flammen = kern = wand = rieseln = null;
+        flammen = kern = wand = rieseln = stuecke = null;
+        brocken = [];
         this.an = !!n;
         window.RANDRISS = !n; // drinnen kommen die Gegner aus dem Dunkel statt aus einem Portal
         document.body.classList.toggle('hoehle', !!n);
@@ -109,120 +520,52 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
           ebene.style.backgroundColor = HOEHLEN[n].grund;
         }
       }
-      if (n) stellen();
+      if (n) stellen(), (flug = performance.now() + (neu ? 1300 : 700)); // neue Kammer: die Fledermäuse fliegen auf
+    },
+    // Einschlag: Steine bröckeln, Gemaltes wackelt, Augen verschwinden. x in Bühnen-Einheiten
+    treffer(x) {
+      const jetzt = performance.now(), k = HOEHLEN[nr];
+      if (!nr || window.EFFEKTE === 'aus' || jetzt - laerm < 1500) return;
+      laerm = jetzt;
+      if (!k.steine) return;
+      const n = window.EFFEKTE === 'sparsam' ? 4 : 7;
+      for (let j = 0; j < n; j++) brocken.push({ t: jetzt + Math.random() * 260, x: x + (Math.random() - 0.5) * 900, g: 16 + Math.random() * 34, z: Math.random() * 100, q: (Math.random() - 0.5) * 160 });
     },
     // d in Bühnen-Einheiten, CW = Breite der Bühne darin
     fahren(d, CW) {
       if (!nr) return;
       ort = anteil(ort + d / CW / BREIT);
+      strecke += d / CW;
       stellen();
     },
     // hinter Mech und Gegnern
     malen(cx, CW) {
       if (!nr || !da() || window.EFFEKTE === 'aus') return;
-      const k = HOEHLEN[nr], t = performance.now() / 1000, B = BREIT * CW, h = (HOCH * CW * 16) / 9, o = (OBEN * CW * 16) / 9, spar = window.EFFEKTE === 'sparsam', Y = (y) => o + y * h;
-      try { vorbereiten(k); } catch (e) { flammen ||= []; } // Bild nicht lesbar: dann flackert nur der Schein
+      const k = HOEHLEN[nr], t = performance.now() / 1000, B = BREIT * CW, H = (CW * 16) / 9, h = HOCH * H, spar = window.EFFEKTE === 'sparsam', L = Math.max(0, 1 - (t - laerm / 1000) / 0.9);
+      try { vorbereiten(k); } catch (e) { flammen ||= []; stuecke ||= {}; } // Bild nicht lesbar: dann fehlen nur die ausgeschnittenen Teile
       cx.save();
       for (const kopie of [0, 1]) {
-        const X = (x) => (x - ort + kopie) * B, zu = (x, r) => X(x) + r > 0 && X(x) - r < CW;
-        (k.feuer || []).forEach(([x, y, hoch], i) => {
-          const H = hoch * h, W = hoch * 0.55 * B, f = 0.5 + 0.28 * Math.sin(t * 7.1 + i * 2) + 0.22 * Math.sin(t * 12.7 + i * 5);
-          if (!zu(x, H * 3)) return;
-          cx.globalCompositeOperation = 'lighter';
-          licht(cx, X(x), Y(y) - H * 0.4, H * (2.6 + 0.3 * f), k.feuerFarbe || '255,140,50', 0.2 + 0.2 * f);
-          cx.globalCompositeOperation = 'source-over';
-          const s = flammen && flammen[i];
-          if (s) for (const v of spar ? [0] : [0, 1]) {
-            const w = Math.sin(t * (5.3 + v * 2.1) + i * 1.7 + v * 2);
-            cx.save();
-            cx.translate(X(x), Y(y));
-            cx.transform(1, 0, w * 0.12, 1.12 + 0.2 * Math.sin(t * (8.3 + v) + i + v * 3), 0, 0);
-            cx.globalAlpha = v ? 0.55 : 0.9;
-            cx.drawImage(s, (-W / 2) * (v ? 0.8 : 1), -H, W * (v ? 0.8 : 1), H);
-            cx.restore();
-          }
-          cx.fillStyle = '#ffc060';
-          for (let j = 0; j < (spar ? 2 : 4); j++) { // Funken steigen auf
-            const u = anteil(t * 0.45 + wurf(i * 9 + j)), g = 7 * (1 - u) + 2;
-            cx.globalAlpha = 0.9 * (1 - u);
-            cx.fillRect(X(x) + (wurf(i * 7 + j) - 0.5) * W * 0.6 + Math.sin(t * 2 + j * 3) * 16 * u, Y(y) - H * (0.6 + u * 1.5), g, g);
-          }
-        });
-        if (k.kern && zu(k.kern[0], B * 0.35)) {
-          const [x, y, r] = k.kern, R = r * B, p = 0.5 + 0.5 * Math.sin(t * 1.9);
-          if (kern) for (const v of [0.22, -0.34]) {
-            cx.save();
-            cx.translate(X(x), Y(y));
-            cx.rotate(t * v);
-            cx.globalCompositeOperation = 'source-over';
-            cx.globalAlpha = v > 0 ? 0.9 : 0.5;
-            cx.drawImage(kern, -R * 0.8, -R * 0.8, R * 1.6, R * 1.6);
-            cx.restore();
-          }
-          cx.globalCompositeOperation = 'lighter';
-          licht(cx, X(x), Y(y), R * (3.4 + 0.5 * p), k.kernFarbe || '60,215,235', 0.24 + 0.22 * p);
-          licht(cx, X(x), Y(y), R * (0.7 + 0.12 * p), '190,255,255', 0.5 + 0.3 * p);
-          const z = Math.floor(t * 9); // Blitze vom Kern zum Ring, neunmal je Sekunde neu
-          cx.strokeStyle = '#c9ffff';
-          for (let j = 0; j < (spar ? 2 : 4); j++) {
-            const w = wurf(z + j * 31) * 6.283;
-            cx.globalAlpha = 0.75 * wurf(z * 3 + j);
-            cx.lineWidth = 5;
-            cx.beginPath();
-            for (let q = 0; q < 6; q++) {
-              const a = w + (wurf(z + j * 7 + q * 13) - 0.5) * 0.4, s = R * (0.35 + 0.13 * q);
-              cx[q ? 'lineTo' : 'moveTo'](X(x) + Math.cos(a) * s, Y(y) + Math.sin(a) * s);
-            }
-            cx.stroke();
-          }
-        }
-        cx.globalCompositeOperation = 'lighter';
-        (k.leucht || []).forEach(([x, y, r], i) => zu(x, r * B) && licht(cx, X(x), Y(y), r * B, k.leuchtFarbe || '70,225,245', 0.35 + 0.25 * Math.sin(t * 1.3 + i * 1.9)));
-        cx.fillStyle = `rgb(${k.lampenFarbe || '255,190,90'})`;
-        (k.lampen || []).forEach(([x, y, b, l], i) => {
-          if (!zu(x, 200)) return;
-          for (let j = 0; j < 5; j++) if (wurf(Math.floor(t * 3 + wurf(j + i) * 9) + j * 17 + i * 5) > 0.5) (cx.globalAlpha = 0.8), cx.fillRect(X(x + b * wurf(j + i * 3)), Y(y + l * wurf(j * 5 + i)), 11, 7);
-        });
-        if (k.teilchen) {
-          const { farbe, n, steigt, gross = 8, blatt } = k.teilchen;
-          cx.globalCompositeOperation = blatt ? 'source-over' : 'lighter';
-          cx.fillStyle = `rgb(${farbe})`;
-          for (let j = 0; j < (spar ? n / 2 : n); j++) {
-            const u = anteil(t * steigt * (0.6 + 0.8 * wurf(j + 3)) + wurf(j * 11)), x = wurf(j * 5) + 0.012 * Math.sin(t * 1.3 + j * 2), g = gross * (0.6 + 0.8 * wurf(j * 7));
-            if (!zu(x, 60)) continue;
-            cx.globalAlpha = 0.75 * Math.min(1, u * 6, (1 - u) * 6);
-            cx.fillRect(X(x), Y(0.78 * (1 - u)), blatt ? g * 2 : g, blatt ? Math.max(2, g * 1.4 * Math.abs(Math.cos(t * 2 + j))) : g);
-          }
-        }
-        if (k.kammer && offen && zu(k.kammer[0], B * 0.5)) { // Licht aus der offenen Kammer
-          const [x, y, r] = k.kammer, a = Math.min(1, (performance.now() - offen) / 900), f = a * (0.85 + 0.15 * Math.sin(t * 4));
-          cx.globalCompositeOperation = 'lighter';
-          licht(cx, X(x), Y(y), r * B * 3.2, '255,205,90', 0.6 * f);
-          licht(cx, X(x), Y(y), r * B * 1.2, '255,240,190', 0.6 * f);
-          cx.fillStyle = 'rgb(255,215,120)';
-          for (let j = 0; j < 7; j++) {
-            const w = Math.PI * (0.72 + 0.1 * j) + 0.05 * Math.sin(t + j * 2), l = r * B * 4 * a;
-            cx.globalAlpha = 0.09 * f;
-            cx.beginPath();
-            cx.moveTo(X(x), Y(y));
-            cx.lineTo(X(x) + Math.cos(w - 0.07) * l, Y(y) - Math.sin(w - 0.07) * l);
-            cx.lineTo(X(x) + Math.cos(w + 0.07) * l, Y(y) - Math.sin(w + 0.07) * l);
-            cx.fill();
-          }
-        }
-        if (k.staub && rieseln && zu(rieseln.x, 80)) { // ab und zu rieselt etwas Staub von der Decke
-          const u = t - rieseln.t;
-          cx.globalCompositeOperation = 'source-over';
-          for (let j = 0; j < (spar ? 14 : 26); j++) {
-            const v = u - wurf(j) * 0.9, y = 0.04 + 0.42 * v * v;
-            if (v < 0 || y > 0.72) continue;
-            cx.globalAlpha = 0.55 * (1 - y);
-            cx.fillStyle = `rgb(${k.staub})`;
-            cx.fillRect(X(rieseln.x) + (wurf(j * 3) - 0.5) * 70 * (1 + v), Y(y), 5 + 5 * wurf(j * 9), 9 + 14 * v);
-          }
+        const X = (x) => (x - ort + kopie) * B;
+        const u = { k, t, B, h, H, CW, spar, laut: L, X, Y: (y) => OBEN * H + y * h, zu: (x, r) => X(x) + r > 0 && X(x) - r < CW };
+        for (const n in k) if (MALER[n]) MALER[n](cx, k[n], u), (cx.globalCompositeOperation = 'source-over');
+      }
+      const u = { k, t, B, h, H, CW, spar };
+      for (const n in k) if (EINMAL[n]) EINMAL[n](cx, k[n], u), (cx.globalCompositeOperation = 'source-over');
+      cx.restore();
+    },
+    // vor Mech und Gegnern, nur oben und ganz unten: der Kampf bleibt frei
+    vorn(cx, CW) {
+      if (!nr || !stuecke || window.EFFEKTE === 'aus') return;
+      const H = (CW * 16) / 9;
+      cx.save();
+      for (const [art, liste] of [['oben', [[0.15, 0.34], [0.95, 0.27], [1.5, 0.4], [2.2, 0.3]]], ['unten', [[0.5, 0.52], [1.2, 0.38], [1.9, 0.58], [2.5, 0.42]]]]) {
+        const c = stuecke[art];
+        if (c) for (const [ort0, breit] of liste) { // zieht 1,9-mal so schnell wie die Wand
+          const x = (anteil((ort0 - strecke * 1.9) / 3) * 3 - 0.7) * CW, w = breit * CW, g = (w * c.height) / c.width;
+          if (x > CW) continue;
+          cx.drawImage(c, x, art === 'oben' ? H * 0.2 : H * 0.905, w, art === 'oben' ? Math.min(g, H * 0.24) : g);
         }
       }
-      if (t > naechstes) (rieseln = { x: anteil(ort + Math.random() / BREIT), t }), (naechstes = t + 5 + Math.random() * 6);
       cx.restore();
     },
     // Ganz vorn: Beute fliegt im Bogen aus der offenen Kammer zum Mech (zielX, zielY in Bühnen-Einheiten)

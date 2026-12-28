@@ -7,6 +7,7 @@ for (const [n, k] of Object.entries(HOEHLEN)) {
   assert.ok(existsSync(new URL(`../buehne/img/hoehle-${n.padStart(2, "0")}.webp`, import.meta.url)), n);
   if (k.kammer) assert.ok(existsSync(new URL(`../buehne/img/hoehle-${n.padStart(2, "0")}-auf.webp`, import.meta.url)), n + " auf");
   assert.ok(k.grund, n);
+  for (const [x, y] of [...(k.augen || []), ...(k.tropfen || []), ...(k.dampf || []), ...(k.funken || []), ...(k.schatten || []), ...(k.wackler || []), ...(k.puls || []).flat(), ...(k.knochen || []), ...(k.vorn ? [...k.vorn.unten, ...k.vorn.oben] : [])]) assert.ok(x >= 0 && x <= 1 && y >= 0 && y <= 1, n);
   for (const f of ["staub", "feuerFarbe", "leuchtFarbe", "lampenFarbe", "kernFarbe"]) assert.match(k[f] || "0,0,0", /^\d+,\d+,\d+$/);
   for (const [x, y] of [...(k.feuer || []), ...(k.leucht || []), ...(k.lampen || []), ...(k.kern ? [k.kern] : []), ...(k.kammer ? [k.kammer] : [])]) assert.ok(x >= 0 && x <= 1 && y >= 0 && y <= 1);
 }
@@ -23,7 +24,7 @@ for (const s of ["HOEHLE.setzen(", "HOEHLE.fahren(", "HOEHLE.malen(", "HOEHLE.ei
   const ctx = new Proxy({}, { get: (o, n) => n in o ? o[n] : n === "getImageData" ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : /^create/.test(n) ? () => ({ addColorStop() {} }) : () => void gemalt++, set: (o, n, v) => ((o[n] = v), true) });
   const knoten = () => { const k = { style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, getContext: () => ctx, before() {}, append() {}, complete: true, naturalWidth: 64, naturalHeight: 48 }; Object.defineProperty(k, "firstChild", { get: () => (k.kind ||= knoten()) }); return k; };
   const quelle = readFileSync(new URL("../buehne/hoehle.js", import.meta.url), "utf8").replace("  const HOEHLEN = {", `  const HOEHLEN = {
-    99: { grund: '#000', staub: '1,1,1', kammer: [0.5, 0.5, 0.1], teilchen: { farbe: '1,2,3', n: 4, steigt: -0.1, blatt: true }, feuer: [[0.5, 0.5, 0.1]], leucht: [[0.5, 0.5, 0.1]], lampen: [[0.5, 0.5, 0.1, 0.1]], kern: [0.5, 0.5, 0.1] },`);
+    99: { grund: '#000', staub: '1,1,1', kammer: [0.5, 0.5, 0.1], teilchen: { farbe: '1,2,3', n: 4, steigt: -0.1, blatt: true }, feuer: [[0.5, 0.5, 0.1]], leucht: [[0.5, 0.5, 0.1]], lampen: [[0.5, 0.5, 0.1, 0.1]], kern: [0.5, 0.5, 0.1], schatten: [[0.5, 0.5, 0.1]], puls: [[[0.4, 0.5], [0.6, 0.5]]], dampf: [[0.5, 0.5, 1]], funken: [[0.5, 0.5]], tropfen: [[0.5, 0.2, 0.8]], augen: [[0.5, 0.5]], wackler: [[0.5, 0.5, 0.1, 0.1]], nebel: '1,1,1', tiere: 5, steine: '1,1,1', knochen: [[0.1, 0.1], [0.2, 0.1], [0.2, 0.2]], vorn: { unten: [[0.1, 0.1], [0.2, 0.1], [0.2, 0.2]], oben: [[0.1, 0.1], [0.2, 0.1], [0.2, 0.2]] } },`);
   const fenster = {}, dok = { head: knoten(), body: knoten(), createElement: knoten, getElementById: knoten };
   let uhr = 1000;
   new Function("window", "document", "Image", "performance", "matchMedia", quelle)(fenster, dok, function () { return knoten(); }, { now: () => uhr }, () => ({ matches: false }));
@@ -31,10 +32,11 @@ for (const s of ["HOEHLE.setzen(", "HOEHLE.fahren(", "HOEHLE.malen(", "HOEHLE.ei
   assert.deepEqual([H.hat(99), H.kammer(99), H.hat(5), H.kammer(12)], [true, true, false, false]);
   H.setzen(99, true);
   assert.equal(fenster.RANDRISS, false);
-  for (const e of ["voll", "sparsam"]) { fenster.EFFEKTE = e; gemalt = 0; H.malen(ctx, 2680); H.eingang(ctx, 2680); assert.ok(gemalt > 20); }
+  for (const e of ["voll", "sparsam"]) { fenster.EFFEKTE = e; gemalt = 0; for (let i = 0; i < 60; i++) { uhr += 200; H.malen(ctx, 2680); H.vorn(ctx, 2680); if (i % 12 === 3) H.treffer(900); } H.eingang(ctx, 2680); assert.ok(gemalt > 500); }
   gemalt = 0; H.beute(ctx, 2680, 900, 4000); assert.equal(gemalt, 0); // Kammer noch zu
   H.oeffnen(); uhr += 1500;
   H.malen(ctx, 2680); H.beute(ctx, 2680, 900, 4000); assert.ok(gemalt > 50);
   H.setzen(0); gemalt = 0; H.malen(ctx, 2680); H.beute(ctx, 2680, 900, 4000); assert.equal(gemalt, 0);
   assert.equal(fenster.RANDRISS, true);
+  H.setzen(99, true); fenster.EFFEKTE = "aus"; gemalt = 0; H.malen(ctx, 2680); H.vorn(ctx, 2680); H.treffer(5); H.eingang(ctx, 2680); assert.equal(gemalt, 0); // „Effekte aus“
 }

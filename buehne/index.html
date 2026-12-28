@@ -1365,7 +1365,6 @@ function draw(){
  if(ok(IM.huelse))for(const c of CS){cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.scale(MK,MK);const hi=MX['h'+c.e];if(ok(hi)){const w=(MH[c.e]||28)*(c.gr||1),h=w*hi.naturalHeight/hi.naturalWidth;cx.drawImage(hi,-w/2,-h/2,w,h)}else cx.drawImage(IM.huelse,-15,-5,30,10);cx.restore()}}
 let last=performance.now();
 // Einstellung „Effekte“: voll = 60 Bilder, sparsam (Vorgabe) = 30 Bilder und weniger Teilchen, aus = nur Geschosse
-window.MALEN=()=>{draw()};
 const takt=()=>window.EFFEKTE==='voll'?15:window.EFFEKTE==='aus'?48:30;
 function sparen(){const e=window.EFFEKTE;if(e==='voll')return;const n=e==='aus'?0:12;for(const a of [SP,PF,WS,DU,SC])if(a.length>n)a.splice(0,a.length-n);if(!n){FL.length=0;GL.length=0;WACK=0;cv.style.translate='';for(const f of FOES)f.hit=0}}
 function loop(now){if(now-last<takt()){requestAnimationFrame(loop);return}const dt=Math.min(3,(now-last)/70);last=now;if(!window.NURMENUE){for(let i=window.TEMPO||1;i>0;i--)step(dt);sparen();draw();zahlen(dt);melden()}requestAnimationFrame(loop)}

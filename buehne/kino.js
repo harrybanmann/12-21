@@ -142,13 +142,24 @@
     }
     return flecke[farbe];
   };
-  let da = '', ebene = null, weltEbene = null, vorherFilter = null;
+  let da = '', ebene = null, weltEbene = null, farbe = '';
+  // Die Bühne setzt ihren Filter bei jeder neuen Welt oder Tageszeit selbst: was nicht von hier stammt, ist der neue Grundwert
+  function faerben() {
+    for (const k of ['.wl', '.wu', '.wh']) {
+      const e = document.querySelector('.weit ' + k), f = e.style.filter;
+      if (e.kinoFarbe === farbe && e.kinoGesetzt === f) continue;
+      if (e.kinoGesetzt !== f) e.kinoRoh = f;
+      e.style.filter = `${e.kinoRoh} ${farbe}`.trim();
+      e.kinoGesetzt = e.style.filter;
+      e.kinoFarbe = farbe;
+    }
+  }
   const wl = () => document.querySelector('.weit .wl');
   function weg() {
     ebene?.remove();
     weltEbene?.remove();
-    if (vorherFilter) for (const [e, f] of vorherFilter) e.style.filter = f;
-    ebene = weltEbene = vorherFilter = null;
+    ebene = weltEbene = null;
+    farbe = '';
     da = '';
   }
   // Welt oder Tageszeit neu: Schichten bauen
@@ -164,31 +175,35 @@
     if (w.fenster) {
       weltEbene = document.createElement('div');
       const a = welt.style, z = weltEbene.style;
-      for (const k of ['width', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat']) z[k] = a[k];
+      for (const k of ['top', 'width', 'height', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat']) z[k] = a[k];
       z.backgroundImage = url(weltLicht(bild, w, nacht));
-      welt.after(weltEbene);
+      welt.parentNode.append(weltEbene); // ans Ende: die Bühne zählt ihre Ebenen ab
     }
     // Farbe: der Filter der Welt wird nur erweitert, es kommt keine Ebene dazu
-    vorherFilter = [welt, document.querySelector('.weit .wu'), document.querySelector('.weit .wh')].map((e) => [e, e.style.filter]);
-    for (const [e, f] of vorherFilter) e.style.filter = `${f} ${nacht ? w.nacht : w.tag}`;
+    farbe = nacht ? w.nacht : w.tag;
   }
-  const an = () => window.KINO_AN && window.EFFEKTE !== 'aus';
+  const an = () => window.KINO_AN !== false && window.EFFEKTE !== 'aus'; // Einstellung „Effekte aus“ schaltet ihn ab
   let muendung = 0, muendungOrt = null;
-  window.KINO = {
-    // je Bild vor dem Zeichnen: passt die Schicht noch zur Welt?
-    pruefen() {
-      const welt = wl(), D = document.body.dataset, name = /z\d+-s\d/.exec(welt?.style.backgroundImage)?.[0], nacht = D.zeit === '3', soll = an() && name ? name + nacht : '';
-      if (soll !== da) {
-        weg();
-        if (!soll) return;
-        if (WELTEN[name]) {
-          const b = (bilder[name] ||= Object.assign(new Image(), { src: `img/${name}-loop.webp` }));
-          if (!b.complete || !b.naturalWidth) return;
-        }
-        bauen(name, nacht);
-        da = soll;
+  // passt die Schicht noch zur Welt?
+  function schichten() {
+    const welt = wl(), D = document.body.dataset, name = /z\d+-s\d/.exec(welt?.style.backgroundImage)?.[0], nacht = D.zeit === '3', soll = an() && name ? name + nacht : '';
+    if (soll !== da) {
+      weg();
+      if (!soll) return;
+      if (WELTEN[name]) {
+        const b = (bilder[name] ||= Object.assign(new Image(), { src: /url\("?(.+?)"?\)/.exec(welt.style.backgroundImage)[1] }));
+        if (!b.complete || !b.naturalWidth) return;
       }
-      if (weltEbene) weltEbene.style.transform = welt.style.transform;
+      bauen(name, nacht);
+      da = soll;
+    }
+    if (weltEbene) weltEbene.style.transform = welt.style.transform;
+  }
+  window.KINO = {
+    // je Bild vor dem Zeichnen
+    pruefen() {
+      schichten();
+      if (wl()) faerben();
     },
     // Schein hinter den Portalen: [x, y, Höhe, offen 0–1]
     portale(cx, liste) {

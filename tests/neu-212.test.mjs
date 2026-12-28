@@ -10,6 +10,7 @@ assert.ok(!neuAn("boss") && neuAn("ziel"));
 neuSchalten("boss", true);
 assert.ok(neuAn("boss"));
 assert.deepEqual(ziele(0, 0), []);
+assert.equal(ziele(2, 1, true)[0].text, "Tages-Truhe bereit"); // die Truhe geht vor
 assert.deepEqual(ziele(2, 1).map((z) => z.fenster), ["mech-fenster", "tech-fenster"]);
 assert.match(bossRat({ leben: 25, maxLeben: 100, zeitUm: true }), /Schaden: Du brauchst mindestens 1,4-mal/);
 assert.match(bossRat({ leben: 1, maxLeben: 1000 }), /Dir fehlte Leben/);

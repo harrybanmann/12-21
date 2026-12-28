@@ -123,8 +123,9 @@ export function auftrittZeigen(name) {
 }
 
 // Was jetzt bezahlbar ist, das Wichtigste zuerst: [{ text, gruppe, fenster }]
-export const ziele = (mech, tech) =>
+export const ziele = (mech, tech, truhe = false) =>
   [
+    truhe && { text: "Tages-Truhe bereit", gruppe: "truhe", immer: true }, // auch bei abgeschalteten Hinweisen: Sie hilft, wenn man feststeckt
     mech > 0 && { text: mech + (mech === 1 ? " Mech-Ausbau bezahlbar" : " Mech-Ausbauten bezahlbar"), gruppe: "held", fenster: "mech-fenster" },
     tech > 0 && { text: tech + (tech === 1 ? " Tech-Knoten bezahlbar" : " Tech-Knoten bezahlbar"), gruppe: "fortschritt", fenster: "tech-fenster" },
   ].filter(Boolean);
@@ -153,7 +154,7 @@ function knopf(ziel, oeffnen, danach) {
 
 let zeile, stand = "";
 export function zielZeigen(ort, liste, oeffnen) {
-  const z = neuAn("ziel") ? liste[0] : null, neu = z ? z.text : "";
+  const z = liste.find((x) => x.immer || neuAn("ziel")), neu = z ? z.text : "";
   if (neu === stand) return;
   stand = neu;
   zeile?.remove();
@@ -169,8 +170,9 @@ export function zielZeigen(ort, liste, oeffnen) {
   zu.setAttribute("aria-label", "Hinweis ausblenden");
   zu.onclick = (e) => {
     e.stopPropagation(); // sonst führt der Tipp auch zum Ausbau
-    neuSchalten("ziel", false); // derselbe Schalter wie im Menü
     zeile.remove();
+    if (z.immer) return; // nur dieser Hinweis, der Schalter bleibt
+    neuSchalten("ziel", false); // derselbe Schalter wie im Menü
     stand = "";
   };
   zeile.append(k, zu);

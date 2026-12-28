@@ -2584,7 +2584,10 @@ function erfolgeZeigen() {
       const z = el("div", "ziel tag-aufgabe" + (r.stufe >= 12 ? " fertig" : "")), text = el("span", null, r.name), bal = el("i"), f = r.id === "btc" ? btc : zahl;
       text.append(el("br"), el("small", null, r.stufe >= 12 ? "Alle Ziele geschafft" : f(r.wert) + " von " + f(r.ziel)));
       bal.style.width = r.stufe >= 12 ? "100%" : Math.min(100, (100 * r.wert) / r.ziel) + "%";
-      z.append(text, el("b", null, r.stufe + "/12 · +" + r.stufe + " % " + ERFOLG_ART[r.art]), bal);
+      const medaille = el("img", "medaille");
+      medaille.src = "bilder/erfolge/" + r.id + ".webp";
+      medaille.alt = "";
+      z.append(medaille, text, el("b", null, r.stufe + "/12 · +" + r.stufe + " % " + ERFOLG_ART[r.art]), bal);
       box.append(z);
     }
     return { titel: "Erfolge " + erfolge.anzahl() + "/144", zeilen: [box, "Jede Stufe bringt sofort 1 %, für immer. Auch eine Zeitreise nimmt nichts weg."] };

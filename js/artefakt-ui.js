@@ -437,7 +437,7 @@ export function mechSeite(fenster, api) {
   const q = seiteBauen(
     fenster,
     '<section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span></div>' +
-      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><video id="mechdreh" muted playsinline preload="none" aria-hidden="true"></video><span id="funken" aria-hidden="true"><i style="--x:-34px;--y:22px;--t:0s"></i><i style="--x:-22px;--y:-18px;--t:0.04s"></i><i style="--x:-40px;--y:4px;--t:0.08s"></i><i style="--x:14px;--y:-24px;--t:0.02s"></i><i style="--x:26px;--y:10px;--t:0.1s"></i><i style="--x:-8px;--y:30px;--t:0.06s"></i></span></div>' +
+      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><video id="mechdreh" muted playsinline preload="none" aria-hidden="true"></video><img id="vater" alt=""><span id="funken" aria-hidden="true"><i style="--x:-34px;--y:22px;--t:0s"></i><i style="--x:-22px;--y:-18px;--t:0.04s"></i><i style="--x:-40px;--y:4px;--t:0.08s"></i><i style="--x:14px;--y:-24px;--t:0.02s"></i><i style="--x:26px;--y:10px;--t:0.1s"></i><i style="--x:-8px;--y:30px;--t:0.06s"></i></span></div>' +
       '<div id="tabs" role="tablist">' + ["Bauteile", "Munition", "Drohne", "Aussehen", "Werte", "Ziel", "Schild"].map((n) => `<button class="tab" role="tab" type="button">${n}</button>`).join("") + "</div>" +
       '<div class="seite" id="bauteile"><div id="raster">' + BAUTEILE.map((b, i) => `<button class="pl" type="button"><i style="background-position:${-38 * i}px 0"></i><span>${b[0]}</span><em></em><small>${b[1]}</small><b></b></button>`).join("") + "</div>" +
       '<div id="karte"><div><span class="h" id="kname"></span><br><span class="mu" id="kinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="bauen" type="button">Ausbauen<small id="kosten"></small></button></div>' +
@@ -497,6 +497,9 @@ export function mechSeite(fenster, api) {
     if (!malt) malen();
     const w = api.werte(), e = bt.evo(), l = bt.level(wahl), plan = bt.plan(...auftrag()), name = BAUTEILE[wahl];
     dreh(api.ansicht());
+    // Der Vater steht oder hockt neben dem Mech (Harry 28.12.), je Evo im Wechsel
+    const vater = "bilder/familie/vater-" + (api.ansicht() % 2 ? "stehend" : "hockend") + ".webp";
+    if (q("#vater").getAttribute("src") !== vater) q("#vater").src = vater;
     zaehlen(q("#dps"), w.dps, zahl);
     zaehlen(q("#kk2"), w.kraft, zahl);
     reiter.forEach((t, i) => t.setAttribute("aria-selected", i === tab));

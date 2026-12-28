@@ -72,6 +72,8 @@ export function bunkerSystem(api) {
   };
 }
 
+// Frau und Tochter wohnen im Quartier; die Roboter laufen davor vorbei
+const FAMILIE = '<img class="familie" src="bilder/familie/mutter.webp" alt="" style="height:43%;left:73%"><img class="familie" src="bilder/familie/tochter.webp" alt="" style="height:28%;left:64%">';
 export function bunkerSeite(wurzel, bunker, api) {
   const karte = wurzel.querySelector(".karte");
   const neu = '<b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> ';
@@ -117,7 +119,7 @@ export function bunkerSeite(wurzel, bunker, api) {
   const raum = (i) => {
     offen = i;
     const nr = MODULE[i][0].slice(0, 2);
-    ansicht.innerHTML = '<div class="raum" style="background-image:url(bilder/bunker/raum-' + nr + '.webp)"></div><div class="wehr"><button type="button" class="bunker-modul" data-i="' + i + '"><b>' + MODULE[i][1] + ' ausbauen</b><span></span><i></i><em></em></button><button type="button" class="bunker-modul zurueck"><b>← Alle Räume</b></button></div>';
+    ansicht.innerHTML = '<div class="raum" style="background-image:url(bilder/bunker/raum-' + nr + '.webp)">' + (i ? "" : FAMILIE) + '</div><div class="wehr"><button type="button" class="bunker-modul" data-i="' + i + '"><b>' + MODULE[i][1] + ' ausbauen</b><span></span><i></i><em></em></button><button type="button" class="bunker-modul zurueck"><b>← Alle Räume</b></button></div>';
     ansicht.querySelector(".bunker-modul").addEventListener("click", () => bunker.kaufen(i) && (api.gekauft(), zeichnen()));
     roboterStarten(ansicht.querySelector(".raum"), i); // Raum lebt, jeder Roboter hat eine Aufgabe
     ansicht.querySelector(".zurueck").addEventListener("click", () => ((offen = -1), zeichnen()));

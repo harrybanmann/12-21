@@ -1471,6 +1471,9 @@ html body #dungeon-liste .kachel { background: var(--a-tafel) !important; border
 .ziel .knopf { display: block; width: 100%; min-height: 44px; margin: 6px 0 0; }
 .ziel.tag-aufgabe { position: relative; display: flex; justify-content: space-between; gap: 8px; overflow: hidden; font-size: 13px; }
 .ziel.tag-aufgabe b { flex: none; opacity: 1; font-size: 13px; }
+.ziel.tag-aufgabe:has(.medaille) { display: grid; grid-template-columns: 48px 1fr; gap: 2px 10px; }
+.ziel.tag-aufgabe .medaille { grid-row: span 2; align-self: center; width: 48px; height: 48px; }
+.familie { position: absolute; bottom: 20%; max-width: none; background: radial-gradient(50% 4% at 50% 98%, #000a, #0000); }
 .ziel.tag-aufgabe i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--a-gold); }
 
 /* Paket 6 (V140): Ton, Geschichte, Einführung, Statistik */

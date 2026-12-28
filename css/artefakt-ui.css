@@ -481,3 +481,6 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 #skarte{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid var(--kk);border-radius:9px;background:var(--glas)}
 #skarte>div{min-width:0;flex:1}
 #sbild{flex:none;width:48px;height:48px;background:url(../bilder/gemini/upgrade-symbole/schutzschild.webp) center/contain no-repeat}#sbild.plan{background-image:url(../bilder/bauplan/schild.webp)}
+/* Vater in der Werkstatt: liegt auch über dem Wartungs-Video */
+#vater{position:absolute;left:1%;bottom:7%;height:58%;pointer-events:none;background:radial-gradient(50% 4% at 50% 98%,#000a,#0000)}
+#vater[src*=hockend]{height:40%}

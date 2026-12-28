@@ -188,6 +188,7 @@
         { n: 'beinVu', b: 'unterschenkel', g: [722, 690], p: [108, 37] },
         { n: 'armVu', b: 'unterarm', g: [482, 521], p: [220, 36], k: 1.02, r: 0.12 },
         { n: 'saegeV', b: 'saegeblatt', an: 'armVu', g: [386, 670], p: [110, 108] },
+        { n: 'halter', b: 'saegehalter', an: 'armVu', g: [390, 669], p: [44, 129] },
         { n: 'armV', b: 'oberarm', an: 'torso', g: [440, 310], p: [120, 100], k: 1.05, r: 0.07, bein: 0, knie: [482, 521], fuss: [285, 890] },
         { n: 'reifen', b: 'reifen', an: 'torso', g: [466, 301], p: [132, 133] },
         { n: 'kiefer', b: 'unterkiefer', an: 'kopf', g: [241, 294], p: [141, 16] },

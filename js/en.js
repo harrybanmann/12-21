@@ -1581,6 +1581,8 @@ export default {
   // neuigkeiten.json
   "NEW: Der Kampf läuft ohne Knöpfe. Raketen, Überladung und Energie-Schub starten von selbst, das Cockpit zeigt dir alles": "NEW: The fight runs without buttons. Rockets, Overdrive and Energy Boost start on their own, and the cockpit shows you everything",
   "NEW: Alle Dungeons sind jetzt Höhlen, jede mit eigenem Bild": "NEW: All dungeons are caves now, each with its own picture",
+  "Zeitalter 2 ist gegen Ende leichter": "Era 2 is easier toward the end",
+  "Die Überladung ist beim Start eines Boss-Kampfs immer geladen und zündet dort von selbst": "Overdrive is always ready when a boss fight starts and fires on its own",
   "NEW: Tech-Baum, Dungeons, Zeitreise und Einstellungen sind neu gestaltet. Im Dungeon wählst du erst die Höhle und tippst dann auf „Betreten“": "NEW: The tech tree, dungeons, time travel and settings have a new design. In the dungeons, pick a cave first, then tap “Enter”",
   "NEW: Tägliche Belohnung, Aufgaben, Album, Erfolge und Rangliste haben den gleichen neuen Look": "NEW: Daily reward, tasks, album, achievements and leaderboard share the same new look",
   "In den Aufgaben siehst du „Truhe öffnen“ jetzt immer, auch bevor die Truhe fertig ist": "In your tasks you now always see “Open chest”, even before the chest is ready",

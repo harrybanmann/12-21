@@ -1,5 +1,5 @@
 // Start-Bildschirm "Tippen zum Starten" und HB-Labs-Intro (Harry 24.12.2026).
-import { nachStart } from "./buehne.js?v=185";
+import { nachStart } from "./buehne.js?v=186";
 
 // Eigene Speicher-Schlüssel, damit der Spielstand unberührt bleibt.
 const PAUSE = 30 * 60 * 1000; // bei kurzem Neuöffnen kein Intro

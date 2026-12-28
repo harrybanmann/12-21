@@ -2,8 +2,8 @@
 // Je Level kommen 3 bis 6 Gegner; Level 5, 15, 25 … bringen 1, 2, 3 … Elite-Gegner, jedes 10. Level bringt fünf (Q42).
 // Tod: zurück zum letzten 10er-Level (Q44). Boss: 30 Sekunden Zeit und Wut-Leiste, sonst zurück auf Level 99 (Q43, Q55).
 
-import { zielFolge } from "./zieldrohne.js?v=185";
-import { tagNummer } from "./forschung.js?v=185";
+import { zielFolge } from "./zieldrohne.js?v=186";
+import { tagNummer } from "./forschung.js?v=186";
 
 export function kampfSystem(api) {
   let gegner = []; // aktuelle Welle
@@ -741,6 +741,7 @@ export function kampfSystem(api) {
     spielerUhr = 0;
     effekte = [];
     bossKampf = true;
+    api.ueberLaden?.();
     bossWut = 0;
     k().stufe = bs;
     bossUhren = {};

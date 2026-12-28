@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { UEBER, ueberSchritt, ueberStand, ueberTempo, ueberZuenden } from "../js/neu.js";
+import { UEBER, ueberLaden, ueberSchritt, ueberStand, ueberTempo, ueberZuenden } from "../js/neu.js";
 
 const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url)));
 // Zählt in Kampf-Zeit: Nur ueberSchritt lässt die Uhr laufen, echte Zeit allein ändert nichts
@@ -38,15 +38,16 @@ console.log("ok");
 import { readFileSync } from "node:fs";
 import { kampfSystem } from "../js/kampf.js";
 const einst = json("einstellungen"), gegner = json("gegner");
-const lohnt = (schaden) => {
+const lohnt = (schaden, boss) => {
   const seite = { kampf: { stufe: 5, welle: 1, raten: {}, rate: 0 }, traenke: 0, dungeons: {} }, l = [];
   const k = kampfSystem({
     seite: () => seite, seitenName: () => "gut", gegnerDaten: () => gegner.steinzeit, schaden: () => schaden, maxLeben: () => 1e12, schlagZeit: () => 1,
-    einstellungen: () => einst, lauf: () => einst.kampf.lauf, tempo: () => 0, heiss: (x) => (l.push(x), 1), wellen: () => einst.kampf.wellen, bossRegeln: () => einst.kampf.boss, zeitalterNummer: () => 1,
+    einstellungen: () => einst, lauf: () => einst.kampf.lauf, tempo: () => 0, ueberLaden, heiss: (x) => (l.push(x), x && ueberZuenden(), 1), wellen: () => einst.kampf.wellen, bossRegeln: () => einst.kampf.boss, zeitalterNummer: () => 1,
     kampfWerte: () => ({ muni: {}, krit: 0, kritSchaden: 1, magazin: 10, nachladen: 3, ablenkung: 0, raub: 0, regeneration: 0, explosiv: 0 }),
     gutschreiben() {}, xpGeben() {}, hinweis() {}, meldung() {}, zaehlen() {}, geaendert() {}, tierAngriff: () => null, trank: () => ({ bossMax: 0 }), ereignis() {},
     faehigkeiten: () => ({ kampfStart() {}, schritt() {}, schadenFaktor: () => 1, schutzFaktor: () => 1, flaeche: () => 0 }),
   });
+  if (boss) k.bossStarten();
   for (let i = 0; i < 200; i++) k.schritt(0.05);
   return l;
 };
@@ -54,6 +55,16 @@ const zaeh = lohnt(0.001);
 assert.equal(zaeh[0], false, "noch kein Gegner in Reichweite");
 assert.ok(zaeh.includes(true), "zündet im laufenden Kampf");
 assert.ok(!lohnt(1e9).includes(true), "nicht, wenn ein Schuss reicht");
+// Harry 28.12.2026: Beim Start des Boss-Kampfs ist sie immer geladen und zündet dort von selbst, in Wellen lädt der Start nichts
+ueberSchritt(UEBER.heiss);
+ueberLaden();
+ueberZuenden();
+ueberSchritt(UEBER.heiss);
+assert.equal(ueberStand().rest, UEBER.laden, "leer vor dem Boss");
+lohnt(0.001);
+assert.equal(ueberStand().heiss, false, "Welle: leer bleibt leer");
+lohnt(0.001, true);
+assert.equal(ueberStand().heiss, true, "Boss: gezündet");
 // Früher ausgeschaltetes AUTO hat keine Wirkung mehr: Der Schalter wird nirgends gelesen
 assert.ok(!["main", "faehigkeiten", "artefakt-ui"].some((n) => readFileSync(new URL("../js/" + n + ".js", import.meta.url), "utf8").includes("skillAuto")));
 console.log("ok ohne Knopf");

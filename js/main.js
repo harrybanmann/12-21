@@ -423,7 +423,7 @@ function tick() {
     drohneSchritt(sekunden);
     tempoMerken(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
-    let rest = (kartenOffen() || auftrittOffen() ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
+    let rest = (kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
     do {
       const d = Math.min(0.3, rest);
       seitSieg += d;

@@ -1915,6 +1915,8 @@ html[data-effekte=aus] #dungeon-liste .tor-licht{animation:none!important}
 html body .kachel[data-stufe]{position:relative;border:2px solid var(--st)!important;box-shadow:inset 0 0 0 1px #000a,0 0 var(--stg,0px) var(--st)!important}
 html body .kachel[data-stufe]::before{content:attr(data-stufe)"/12";position:absolute;left:2px;top:2px;z-index:2;padding:0 4px;border-radius:6px;background:#03101af0;border:1px solid var(--st);color:var(--st);font:700 10px/14px Rajdhani,sans-serif}
 html body .kachel[data-stufe] .kachel-lv{left:auto;right:3px;top:3px;width:auto;text-align:right} /* links steht das Schild n/12 */
+html body .kachel[data-stufe] .kachel-punkt{top:18px;right:4px} /* unter dem Level, nicht darauf */
+html body .kachel[data-stufe]:not(:has(.kachel-name)) .kachel-lv{top:auto;bottom:2px} /* angelegt: schmal und ohne Namen, unten ist Platz */
 .kachel[data-stufe="1"]{--st:#7D7468;--stg:0px}
 .kachel[data-stufe="2"]{--st:#D6C7A8;--stg:0px}
 .kachel[data-stufe="3"]{--st:#B87333;--stg:0px}

@@ -33,7 +33,7 @@
       { "id": "elite", "art": "elite", "ziel": 5, "text": "Besiege 5 Elite-Gegner (Level 5, 10, 15 …)" },
       { "id": "minuten", "art": "minuten", "ziel": 12, "text": "Spiele 12 Minuten" },
       { "id": "login", "art": "login", "ziel": 1, "text": "Hole die Login-Belohnung ab" },
-      { "id": "energie", "art": "energie", "ziel": 1, "text": "Starte einmal das Energie-Tempo" },
+      { "id": "energie", "art": "energie", "ziel": 1, "text": "Starte einmal den Energie-Schub" },
       { "id": "blitz", "art": "blitz", "ziel": 1, "text": "Schaffe einen Blitz-Auftrag" },
       { "id": "upgrades", "art": "upgrades", "ziel": 3, "wenn": "upgrades", "text": "Kaufe 3 Upgrades" },
       { "id": "mech", "art": "mech", "ziel": 3, "wenn": "mech", "text": "Baue 3 Mech-Level aus" },

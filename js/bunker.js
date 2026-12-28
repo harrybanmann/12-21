@@ -11,7 +11,7 @@ const schildStd = (n) => 8 + ((n - 1) * 8) / 11;
 const p = (x) => String(+x.toFixed(2)).replace(".", ",");
 export const MODULE = [
   ["01-hauptgebaeude", "Bunker-Quartier", (n) => "Schild " + p(schildStd(n)) + " Std., Offline-Geld +" + p(0.5 * n) + " %"],
-  ["02-energie", "Energie", (n) => "Energie-Tempo +" + 5 * n + " % länger", 4],
+  ["02-energie", "Energie", (n) => "Energie-Schub +" + 5 * n + " % länger", 4],
   ["03-lager", "Vorratslager", (n) => "Überfall nimmt höchstens " + p(6 - 0.25 * n) + " %, Offline-Geld +" + p(0.5 * n) + " %", 2],
   ["04-sicherheit", "Auto-Geschütz", (n) => "Abwehr " + (20 + 5 * n) + " %, Boss-Schaden +" + p(0.5 * n) + " %", 3],
   ["05-arbeitsplatz", "Epochen-Schürfer", (n) => "+" + p(0.25 * n) + " % Tageseinkommen am Tag", 5],

@@ -256,7 +256,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .kampf #wutleiste{margin-top:3px;height:5px}.kampf #wutleiste i{background:linear-gradient(#4fe6fa,#06dcf9)}
 .pl.ohne i{filter:grayscale(1) brightness(.45)}.pl.ohne b{color:var(--mu)}#karte>div,#tkarte>div,#mkarte>div{min-width:0}#karte #kinfo,#tkarte #tinfo,#mkarte #tinfo{white-space:normal;line-height:1.15;display:inline-block}
 
-:host(.ziele-leuchten) #ziele-knopf>#zielrechts{width:auto;padding:1px 8px;border-radius:8px;background:#3fe8ff;color:#081724;font-weight:700;box-shadow:0 0 12px #22d3ee}
+:host(.ziele-leuchten) #ziele-knopf>#zielrechts{width:auto;padding:1px 8px;border-radius:8px;background:#3fe8ff;color:#081724!important;font-weight:700;box-shadow:0 0 12px #22d3ee}
 
 #mkarte{margin-top:6px}.mu12.an small{color:var(--gold)}
 #mkarte{position:sticky;bottom:6px;z-index:2}

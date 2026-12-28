@@ -39,6 +39,7 @@ export function sammelFlug({ arena, sammler, tempo, fenster }) {
     return { w, a, zuArena: (x, y) => [x + f.left - a.left, a.bottom - (y + f.top)], zuBuehne: (x, y) => [x + a.left - f.left, a.bottom - y - f.top] };
   };
   const schritt = (jetzt) => {
+    if (window.VERDECKT) return void setTimeout(requestAnimationFrame, 50, schritt); // hinter Menü oder Story-Karte ruht sie (Akku)
     requestAnimationFrame(schritt);
     const dt = Math.min(0.05, (jetzt - vorher) / 1000);
     vorher = jetzt;

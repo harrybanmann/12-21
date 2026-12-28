@@ -131,6 +131,7 @@
 #kino .strahl+.strahl{animation-direction:alternate-reverse}#kino.nacht .strahl{display:none}
 #kino .dunst{inset:58% auto 14% 0;width:400%;background:0 0/25% 100% repeat-x;animation:kino-d 70s linear infinite;will-change:transform}
 @keyframes kino-a{from{opacity:.35;transform:translateX(-1.5%)}to{opacity:1;transform:translateX(1.5%)}}@keyframes kino-d{to{transform:translateX(-25%)}}
+body.ruht #kino>*{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#kino>*{animation:none!important}}`;
   document.head.append(stil);
 

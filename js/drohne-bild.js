@@ -165,6 +165,8 @@ export function drohneMalen(kasten) {
   const g = c.getContext("2d");
   let spur = [], neigung = 0, vorher = 0, altX = null;
   const bild = (jetzt) => {
+    // Hinter Menü oder Story-Karte nicht malen (Akku); altX leer, sonst zöge sie danach eine Spur vom alten Platz
+    if (window.VERDECKT) return (altX = null), void setTimeout(requestAnimationFrame, 50, bild);
     requestAnimationFrame(bild);
     const n = +kasten.dataset.nr || 0;
     laden(n);

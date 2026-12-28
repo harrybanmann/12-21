@@ -96,16 +96,20 @@
       eigen = cv.getContext('2d');
     }
     eigen.clearRect(0, 0, 540, 960);
+    eigen.canvas.hidden = false;
     return eigen;
   }
+  // Meist ist kein Wetter: dann die leere Ebene wegnehmen, statt sie in jedem Bild zu löschen und über das ganze Bild zu legen
+  const leer = () => void (eigen && !eigen.canvas.hidden && (eigen.canvas.hidden = true));
   function malen(dt, wind, z) {
-    const wahl = window.WETTER, arten = (window.WETTER_ALLE ? ARTEN : FREI)[z], E = window.EFFEKTE, c = wahl || eigen ? flaeche() : null;
+    const wahl = window.WETTER, arten = (window.WETTER_ALLE ? ARTEN : FREI)[z], E = window.EFFEKTE;
     const stufe = STUFEN[window.WETTER_STUFE === undefined ? 'selten' : window.WETTER_STUFE];
-    if (!stufe || !wahl || !arten || E === 'aus' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!stufe || !wahl || !arten || E === 'aus' || matchMedia('(prefers-reduced-motion: reduce)').matches) return leer();
     const vorher = st.art;
     st = weiter(st, dt, arten, wahl, window.WETTER_TEMPO || 1, stufe.pause);
     if (st.art !== vorher) (teile = []), (nass = []);
-    if (!st.art) return;
+    if (!st.art) return leer();
+    const c = flaeche();
     const k = window.WETTER_SOFORT && wahl !== 'zufall' ? 1 : staerke(st.t, st.ende), halb = (E === 'sparsam' ? 0.5 : 1) * stufe.menge;
     c.save();
     c.globalCompositeOperation = 'source-over';
@@ -199,8 +203,9 @@
   if (typeof requestAnimationFrame === 'function') {
     let alt = 0;
     const lauf = (jetzt) => {
+      if (window.NURMENUE) return void setTimeout(requestAnimationFrame, 50, lauf); // hinter einem Menü: Akku
       requestAnimationFrame(lauf);
-      if (window.NURMENUE || jetzt - alt < 32 || !(window.WETTER || eigen) || !document.getElementById('tz')) return;
+      if (jetzt - alt < 32 || !(window.WETTER || eigen) || !document.getElementById('tz')) return;
       const dt = Math.min(0.1, (jetzt - alt) / 1000);
       alt = jetzt;
       malen(dt, 0.75 + 0.45 * Math.sin((jetzt / 1000) * 0.23), +document.body.dataset.wetter);

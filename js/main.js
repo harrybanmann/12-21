@@ -709,6 +709,14 @@ function mechBildHolen() {
   leisteZeichnen();
 }
 
+// Eine Story-Karte deckt das ganze Bild zu und hält den Kampf an. 3 Sekunden Vorlauf, damit neue Welt und letzter Rauch darunter noch fertig werden.
+let karteSeit = 0;
+function karteDeckt() {
+  if (!kartenOffen()) return !!(karteSeit = 0);
+  karteSeit ||= performance.now();
+  return performance.now() - karteSeit > 3000;
+}
+
 function kampfZeichnen() {
   const z = kampf.zustand();
   const s = seite();
@@ -759,7 +767,7 @@ function kampfZeichnen() {
     schaden: spielerLebenVorher <= z.maxLeben ? spielerLebenVorher - z.spielerLeben : 0,
     spielTempo: spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1),
     ohneZahlen: stand.gemeinsam.einstellungen.schadenszahlen === false,
-    verdeckt: !imKampf(),
+    verdeckt: !imKampf() || karteDeckt(),
   });
   const gross = z.gegner.find((g) => (g.boss || g.zwischen) && g.leben > 0);
   $("boss-leben").hidden = !gross;

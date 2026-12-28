@@ -50,7 +50,7 @@ export function buehneZeigen(z, o) {
     kulisseLaden((o.za % 12) + 1, heilStufe(o.zeitreisen + (o.za === 12 ? 1 : 0), false), true);
     grossVorladen(o.za, o.evo);
   }
-  w.NURMENUE = o.verdeckt;
+  w.NURMENUE = window.VERDECKT = o.verdeckt; // VERDECKT hält auch die Sammel-Drohne an (drohne-bild.js)
   w.TEMPO = o.spielTempo;
   w.OHNEZAHLEN = o.ohneZahlen;
   w.EFFEKTE = window.EFFEKTE;

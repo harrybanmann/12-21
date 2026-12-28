@@ -118,6 +118,7 @@
     return [weit - 2 * weit * zu(0, 1, v), -hub * Math.sin(Math.PI * v)];
   }
   const NIX = {};
+  let warten = 0;
   // Haltung: je Teil eine Matrix, Vorlage nach Vorlage
   function haltung(f) {
     const F = FIGUREN[f.hw], M = {}, H = f.hz || NIX, t = f.t, w = f.wk, S = Math.sin, k = f.kx / 9, br = f.br || 0;
@@ -198,12 +199,21 @@
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];
     },
     schuss(f) { f.rk = 1; },
+    // Der Wächter tritt aus dem Dunkel der Höhle, nicht vom Bildrand. So lange wartet der Kampf (js/main.js), Leben und Schaden bleiben gleich
+    auftritt(f, stop) {
+      f.stop = stop;
+      if (window.EFFEKTE === 'aus') return void ((f.x = stop), (f.da = 1), (f.dk = 0), (f.ein = 1));
+      f.x = stop + 560; f.v = 26; f.ein = 0;
+      warten = performance.now() + 1900;
+    },
+    wartet: () => performance.now() < warten,
     // Auftritt: kommt schwarz aus dem Dunkel, nur die Augen leuchten; am Platz brüllt er einmal. gebruell() macht Staub und Steine
     schritt(f, dt, gebruell) {
       const F = FIGUREN[f.hw], w = F.qs[(f.wi || 0) % F.qs.length], hz = (f.hz ||= {}), aus = f.q ? +(f.q.i === 0) : ladung(f);
       const fern = Math.max(0, Math.min(1, (f.x - f.stop - 40) / 420));
       f.dk = Math.min(f.dk ?? 1, fern);
       if (!f.da && fern < 0.05) (f.da = 1), (f.br = 1), (f.cd = Math.max(f.cd, 24)), gebruell?.(f);
+      f.ein = Math.min(1, (f.ein ?? 1) + dt / 14);
       f.br = Math.max(0, (f.br || 0) - dt / 26);
       f.rk = (f.rk || 0) * Math.pow(0.8, dt);
       f.dreh = (f.dreh || 0) + dt * (0.03 + 0.35 * aus * (w.spin || 0));
@@ -213,15 +223,16 @@
       }
     },
     malen(cx, f, radial) {
-      const F = FIGUREN[f.hw], m = mass(F), M = haltung(f), dunkel = Math.min(0.94, f.dk || 0), l = ladung(f);
+      const F = FIGUREN[f.hw], m = mass(F), M = haltung(f), dunkel = Math.min(0.94, f.dk || 0), l = ladung(f), ein = Math.max(0, ((f.ein ?? 1) - 0.35) / 0.65); // die Augen zuerst
       const ton = f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.26)' : '';
       cx.save(); cx.translate(f.x, f.y); cx.scale(m, m); cx.translate(-F.mitte, -F.hoch);
       for (const q of F.teile) {
         const im = F.bilder[q.b];
         cx.save(); cx.transform(...M[q.n]); cx.translate(...q.g); cx.rotate(q.r || 0); cx.scale((q.k || 1) * (q.spiegel ? -1 : 1), q.k || 1);
+        cx.globalAlpha = ein;
         cx.drawImage(ton ? gefaerbt(im, ton) : im, -q.p[0], -q.p[1]);
-        if (q.fern) (cx.globalAlpha = 1), cx.drawImage(gefaerbt(im, q.fern > 1 ? 'rgba(20,18,24,.45)' : 'rgba(8,8,14,.2)'), -q.p[0], -q.p[1]);
-        if (dunkel > 0.02) (cx.globalAlpha = dunkel), cx.drawImage(gefaerbt(im, 'rgb(6,6,10)'), -q.p[0], -q.p[1]), (cx.globalAlpha = 1);
+        if (q.fern) cx.drawImage(gefaerbt(im, q.fern > 1 ? 'rgba(20,18,24,.45)' : 'rgba(8,8,14,.2)'), -q.p[0], -q.p[1]);
+        if (dunkel > 0.02) (cx.globalAlpha = dunkel * ein), cx.drawImage(gefaerbt(im, 'rgb(6,6,10)'), -q.p[0], -q.p[1]), (cx.globalAlpha = 1);
         cx.restore();
       }
       cx.globalCompositeOperation = 'lighter';

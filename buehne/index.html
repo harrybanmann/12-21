@@ -1088,7 +1088,7 @@ function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nic
  if(f.x<CW+100&&PF.length<500){if(f.s!==1&&f.s!==2&&Math.floor(f.gg/PI)!==g0&&f.wk>.3)for(let i=0;i<(f.s===3?5:2);i++)PF.push({x:f.x+rnd(-.5,.3)*o.b,y:f.y+rnd(-6,6),age:0,life:rnd(12,20),sz:f.s===3?rnd(20,36):rnd(12,20),vx:rnd(-1.6,1.6),vy:rnd(-1,-.2),flat:1});
   if(f.s===1&&Math.random()<dt*.7*f.wk)PF.push({x:f.x+o.b*rnd(.5,.95),y:f.y-rnd(0,14),age:0,life:rnd(14,24),sz:rnd(20,40),vx:rnd(.5,2),vy:rnd(-1.2,-.3)})}
  if(f.hw)HWAECHTER.schritt(f,dt,f=>{wackle(5);window.HOEHLE&&HOEHLE.treffer(f.x);dirt(f.x,f.y,14)});
- if(!f.an||f.x>CW-90)return;f.wi??=Math.floor(rnd(0,2));const w=o.qs[f.wi%o.qs.length];f.cd-=dt;if(f.cd<=0&&!f.q){f.cd=rnd(26,44); /* Harry 27.12.: schießen statt boxen, also öfter */f.q={i:0,t:0}}
+ if(!f.an||f.x>CW-90||f.hw&&!f.da)return;f.wi??=Math.floor(rnd(0,2));const w=o.qs[f.wi%o.qs.length];f.cd-=dt;if(f.cd<=0&&!f.q){f.cd=rnd(26,44); /* Harry 27.12.: schießen statt boxen, also öfter */f.q={i:0,t:0}}
  if(f.q){f.q.t+=dt;while(f.q&&f.q.t>=f.q.i*w.i+(w.v||0)){bossFeuer(f,w,f.q.i++);if(f.hw)HWAECHTER.schuss(f);if(f.q.i>=w.n){f.q=null;f.wi++}}}}
 const S1=Math.sin,lad=f=>!f.q&&f.cd<10&&f.x<CW-90&&!f.dead?1-f.cd/10:0,ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 // Haltung einmal je Bild ausrechnen, foeW verbiegt damit jeden Punkt (ab Fuss): Beine, Oberkoerper, Waffe, Fluegel
@@ -2092,9 +2092,9 @@ function kommt(g,za){
  const nb=window.HORDE?5:3,na=window.HORDE?3:2;let s=will,pl=frei(s===2,s===2?na:nb);if(pl<0){s=s===2?(g.sorte||0)%2:2;pl=frei(s===2,s===2?na:nb)}if(pl<0)return;
  if(GD[za+'a']&&!window.NURSOLDAT){const S=elite?[za+'e',za+'f',za+'g']:[String(za),za+'a',za+'b'];za=S[Math.floor(Math.random()*S.length)]}
  // Bodengegner stehen auf der Straße (Harry 26.12.): dy = Abstand zur Fahrbahnlinie, die hintere Reihe nur knapp darüber
- let hw=0;if(window.WAECHTER&&window.HWAECHTER&&(hw=HWAECHTER.bereit(+DG.split('|')[0]))){s=3;const e=HWAECHTER.eintrag(hw);za=e.za;GD[za]??=[,,,e.gd];TE[za]??=[,,,e.te];FIM[za]=e.bild}
+ let hw=0;if(window.WAECHTER&&window.HWAECHTER&&(hw=HWAECHTER.bereit(+DG.split('|')[0]))){s=3;const e=HWAECHTER.eintrag(hw);za=e.za;if(drive)return; /* erst anhalten, dann der Auftritt */GD[za]??=[,,,e.gd];TE[za]??=[,,,e.te];FIM[za]=e.bild}
  const dy=pl%2||pl>2?-rnd(8,16):s===0?rnd(24,36):s===3?rnd(8,16):rnd(0,8),y=s===2?GYb-(pl===1?rnd(1200,1300):pl===2?rnd(1000,1080):rnd(780,860)):strasse(CW)+dy;
- figur({za,s,dy:s===2?undefined:dy,x:CW+20-GD[za][s].ox+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:REICHWEITE[s]+pl*85-(window.RANDRISS?220:0),pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0,hw},g);if(g.ausSchiff&&TORP){const f=FOES[FOES.length-1];Object.assign(f,{elite:false,raus:true,schiff:2,ft:0,sk:.25,zy:f.y,fx0:TORP[0],fy0:TORP[1],x:TORP[0],y:TORP[1]})}
+ figur({za,s,dy:s===2?undefined:dy,x:CW+20-GD[za][s].ox+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:REICHWEITE[s]+pl*85-(window.RANDRISS?220:0),pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0,hw},g);if(hw){const f=FOES[FOES.length-1];HWAECHTER.auftritt(f,Math.min(f.stop,CW-12-GD[za][3].ox-GD[za][3].w))}if(g.ausSchiff&&TORP){const f=FOES[FOES.length-1];Object.assign(f,{elite:false,raus:true,schiff:2,ft:0,sk:.25,zy:f.y,fx0:TORP[0],fy0:TORP[1],x:TORP[0],y:TORP[1]})}
  FOES.sort((a,b)=>a.y-b.y)}
 // Am Boden gleichmaessig nebeneinander zwischen Mech und rechtem Rand; kurze Reichweite vorne. Flieger getrennt darueber.
 // TASK-213: Dungeon-Kammer als dunkler Innenraum mit Fackellicht, Kammer-Anzeige und kurzem Übergang

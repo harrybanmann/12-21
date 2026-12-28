@@ -443,7 +443,7 @@ function tick() {
     drohneSchritt(sekunden);
     tempoMerken(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
-    const steht = kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen; // offene Schatzkammer: der Kampf draußen wartet
+    const steht = kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen || waechterAuftritt(); // offene Schatzkammer, Auftritt des Wächters: der Kampf wartet
     if (!steht && !document.hidden) schubStarten();
     let rest = (steht ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
     do {
@@ -1526,6 +1526,7 @@ function dungeonStreifen(text, nochmal) {
   clearTimeout(streifenZeit);
   if (!da) streifenZeit = setTimeout(() => ($("beute-streifen").hidden = true), 6000);
 }
+const waechterAuftritt = () => !!(kampf.imDungeon()?.waechter && buehnenFenster()?.HWAECHTER?.wartet());
 let kammerOffen = null; // nach dem Sieg kurz in der Höhle bleiben: der Wächter zerfällt, die Schatzkammer geht auf
 // Gegner und Bild dieser einen Höhle, erst wenn man sie ansieht. Die Welt dahinter bleibt verdeckt und wird nicht geladen
 const hoehleLaden = (nr) => (kulisseLaden(nr, 0, true), buehnenFenster()?.HOEHLE?.vorladen(nr));

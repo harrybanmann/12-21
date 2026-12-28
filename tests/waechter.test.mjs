@@ -45,6 +45,9 @@ let laut = 0;
 W.schritt(f, 1, () => laut++); assert.equal(f.dk, 1);
 f.x = 1700; for (let i = 0; i < 40; i++) W.schritt(f, 1, () => laut++);
 assert.deepEqual([laut, f.dk, f.br], [1, 0, 0]);
+// Auftritt: aus dem Dunkel in der Höhle, der Kampf wartet knapp zwei Sekunden; ohne Effekte steht er sofort da
+const a1 = { hw: 99 }, a2 = { hw: 99 }; W.auftritt(a1, 1700); assert.deepEqual([a1.x, W.wartet()], [2260, true]);
+fenster.EFFEKTE = "aus"; W.auftritt(a2, 1700); assert.deepEqual([a2.x, a2.da], [1700, 1]); delete fenster.EFFEKTE;
 // Ausholen dreht den Arm, danach kommt er zurück
 f.q = { i: 0, t: 0 }; for (let i = 0; i < 20; i++) W.schritt(f, 1); assert.ok(f.hz.arm > 0.9);
 f.q = null; for (let i = 0; i < 30; i++) W.schritt(f, 1); assert.ok(f.hz.arm < 0.05);

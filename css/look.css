@@ -117,11 +117,11 @@ html body :is(#tech-fenster, #dungeon-fenster, #zeitmaschine-fenster, #menue).fe
 .uhtml :is(#tech-seite, #zeit-seite) { background: none !important; }
 
 /* Tafel an zwei Ketten, zwei kleine Projektoren werfen die Neonschrift */
-html body .lk-tafel:not(#_), .uhtml #tpunkte, .uhtml #zpunkte {
+html body .lk-tafel:not(#_), html body #info:has(.ziel-liste.tag) #info-titel, .uhtml #tpunkte, .uhtml #zpunkte {
   position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; min-width: 168px; height: 50px; margin: 12px auto 2px; padding: 0 12px;
   border: 10px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 17px stretch; font: 700 27px/1 Rajdhani, Inter, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--neon) !important; text-shadow: var(--nl) !important;
   background: conic-gradient(from -14deg at 14px 100%, color-mix(in srgb, var(--neon) 38%, #0000) 0 30deg, #0000 0) left / 50% 100% no-repeat, conic-gradient(from -16deg at calc(100% - 14px) 100%, color-mix(in srgb, var(--neon) 38%, #0000) 0 30deg, #0000 0) right / 50% 100% no-repeat, linear-gradient(color-mix(in srgb, var(--stahl) 24%, #090e13), var(--stahl-dunkel)) !important; background-clip: padding-box !important; }
-html body .lk-tafel:not(#_)::before, .uhtml :is(#tpunkte, #zpunkte)::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: calc(100% + 6px); height: 14px; pointer-events: none;
+html body .lk-tafel:not(#_)::before, html body #info:has(.ziel-liste.tag) #info-titel::before, .uhtml :is(#tpunkte, #zpunkte)::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: calc(100% + 6px); height: 14px; pointer-events: none;
   background: repeating-linear-gradient(#6d6a62 0 4px, #1b1b1a 4px 6px) left / 5px 100% no-repeat, repeating-linear-gradient(#6d6a62 0 4px, #1b1b1a 4px 6px) right / 5px 100% no-repeat; }
 html body .lk-schluessel::after, .uhtml :is(#tpunkte, #zpunkte)::after { content: ""; order: -1; width: 28px; height: 28px; background: currentColor; -webkit-mask: var(--zeichen) center / contain no-repeat; mask: var(--zeichen) center / contain no-repeat; }
 .lk-schluessel { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6'%3E%3Ccircle cx='15.5' cy='8.5' r='5'/%3E%3Cpath d='M12 12L3 21M6 18l3 3M9 15l2.5 2.5'/%3E%3C/svg%3E"); }
@@ -258,3 +258,75 @@ html body #menue.fenster.seite:not(#_) > .karte { padding: 6px 6px 10px !importa
   .uhtml #tkarte .kn.lk-haupt:not(#_) { width: 150px; height: 42px; font-size: 15px; border-image-width: 0 26px !important; }
   .uhtml #tkarte .kn.lk-haupt.arm:not(#_) { flex-direction: column; gap: 0; font-size: 11.5px; line-height: 13px; }
 }
+
+/* ---------- Fenster nach ui-bildschirme-2 (Harry 28.12.2026: passt) ----------
+   Wand, hängende Tafel, runder Schließen-Knopf und Warnknopf kommen von oben. Inhalt und Logik bleiben, wie sie waren. */
+html body .lk-haupt.still:not(#_) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; }
+
+/* Tägliche Belohnung: zwölf Felder auf einer Blechtafel, heute mit Hologramm-Rand */
+html body #login.fenster:not(#_) > .karte { position: relative; padding: 0 12px 14px !important; border: 0 !important; border-image: none !important; border-radius: 0 !important; background: var(--wand) center / cover !important; box-shadow: none !important; }
+html body #login-text:not(#_) { margin: 8px 0; text-align: center; font-size: 12px; line-height: 16px; color: var(--neon-text); }
+html body #login-tage:not(#_) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px 8px; padding: 12px 8px 8px; border: 10px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 17px stretch; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
+html body .login-tag:not(#_) { grid-column: auto; min-height: 66px; padding: 15px 1px 3px; justify-content: center; border: 7px solid var(--stahl) !important; border-image: var(--teil-kachel, none) 62 / 11px stretch !important; border-radius: 9px !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; box-shadow: none !important; opacity: 1; color: var(--neon-text); }
+html body .login-tag:not(#_) > span:first-child { position: absolute; top: -4px; left: 50%; translate: -50% 0; padding: 0 9px; white-space: nowrap; font: 700 12px/15px Rajdhani, Inter, sans-serif; color: var(--stahl-schrift); background: var(--stahl); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 6px 100%); }
+html body .login-tag.da:not(#_) .login-lohn { opacity: .4; }
+html body .login-tag.da:not(#_)::after { content: ""; inset: 14px 0 0; right: 0; top: 14px; background: var(--neon); -webkit-mask: var(--haken) center / 34px no-repeat; mask: var(--haken) center / 34px no-repeat; filter: drop-shadow(0 0 4px #000); }
+:root { --haken: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4.5'%3E%3Cpath d='M3 13l6 6L21 5'/%3E%3C/svg%3E"); }
+html body .login-tag.heute:not(#_) { border: 2px solid var(--neon) !important; border-image: none !important; padding: 20px 6px 8px; background: linear-gradient(color-mix(in srgb, var(--neon) 20%, #090e13), #090e13) !important; box-shadow: 0 0 9px color-mix(in srgb, var(--neon) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--neon) 22%, #0000) !important; color: var(--neon); }
+html body .login-tag.heute:not(#_) > span:first-child { top: 1px; }
+html body #login-holen:not(#_) { margin-top: 14px; }
+
+/* Aufgaben: Truhe mit Balken, darunter die Aufgaben als Blechkarten, der große Knopf bleibt unten stehen */
+html body #info:has(.ziel-liste.tag) .info-karte:not(#_) { width: min(100% - 12px, 420px); max-width: none; padding: 0 10px 12px !important; border: 0 !important; border-image: none !important; border-radius: 0 !important; background: var(--wand) center / cover !important; box-shadow: none !important; }
+html body #info:has(.ziel-liste.tag) #info-bild { display: none; }
+html body #info:has(.ziel-liste.tag) #info-zu:not(#_) { top: 14px; right: 4px; width: 44px; height: 44px; border: 0 !important; border-radius: 50% !important; font-size: 0; background: var(--teil-schliessen, var(--stahl)) center / contain no-repeat !important; box-shadow: none !important; }
+html body .ziel-liste :is(.ziel, .ziel.fertig):not(#_) { position: relative; overflow: hidden; opacity: 1; padding: 6px 8px 12px; border: 6px solid var(--stahl); border-image: var(--teil-kachel, none) 62 / 10px stretch; border-radius: 8px; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; color: var(--neon-text); }
+html body .ziel-liste .ziel:not(#_) > b { opacity: 1; color: var(--neon); text-shadow: var(--nl); font: 700 15px/18px Rajdhani, Inter, sans-serif; text-transform: uppercase; }
+html body .ziel-liste.tag .ziel:not(#_)::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #090e13; box-shadow: inset 0 0 0 1px var(--stahl); }
+html body .ziel-liste.tag .ziel:not(#_) > i { position: absolute; left: 0; bottom: 0; height: 6px; max-width: 100%; background: var(--neon); box-shadow: 0 0 6px var(--neon); }
+html body .ziel-liste.tag .ziel.truhe:not(#_) { min-height: 58px; padding-left: 66px; background: url(../bilder/gemini/kleine-symbole/truhe.webp) 6px 45% / 52px no-repeat, linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
+html body .ziel-liste.tag > .lk-haupt:not(#_) { position: sticky; bottom: 0; z-index: 1; margin-top: 4px; }
+
+/* Album: Tafel mit Zähler, zwölf Felder, Gesperrtes zeigt nur Schloss und Kette */
+html body #neu-album:not(#_) { padding: var(--rand-oben) 12px 40px; background: var(--wand) center / cover, #24231f; color: var(--neon-text); }
+html body #neu-album > .lk-x:not(#_) { position: sticky; float: right; top: 10px; right: auto; z-index: 2; margin: 14px 0 0 -44px; }
+html body #neu-album h2.lk-tafel:not(#_) { margin: 26px auto 0; font-size: 22px; }
+#album-zahl { position: relative; z-index: 1; width: fit-content; margin: 12px auto -15px; padding: 1px 30px; border: 3px solid var(--stahl); border-radius: 5px; background: var(--stahl-dunkel); font: 700 20px/24px Rajdhani, Inter, sans-serif; color: var(--neon); text-shadow: var(--nl); }
+html body #neu-album > div:not(#_) { gap: 8px; }
+html body #neu-album > p + div:not(#_) { padding: 22px 8px 10px; border: 10px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 17px stretch; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
+html body #neu-album figure:not(#_) { box-sizing: border-box; aspect-ratio: 1; padding: 0; border: 7px solid var(--stahl); border-image: var(--teil-kachel, none) 62 / 11px stretch; border-radius: 9px; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; color: var(--neon-text); overflow: hidden; }
+html body #neu-album figure.zu:not(#_) { background: url(../bilder/look/schloss-kette.webp) center / 92% no-repeat, linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
+html body #neu-album figure.wahl:not(#_) { border: 2px solid var(--neon); border-image: none; background: linear-gradient(color-mix(in srgb, var(--neon) 20%, #090e13), #090e13); box-shadow: 0 0 9px color-mix(in srgb, var(--neon) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--neon) 22%, #0000); color: var(--neon); }
+html body #neu-album figure img:not(#_) { height: calc(100% - 16px); aspect-ratio: auto; object-fit: contain; }
+html body #neu-album h3:not(#_) { margin: 16px 0 8px; text-align: center; color: var(--neon); text-shadow: var(--nl); }
+html body #neu-album div button:not(#_) { border: 2px solid var(--stahl); }
+
+/* Erfolge: zwölf Medaillen in drei Spalten auf einer Blechtafel, darunter je ein Balken. Name und Bonus bleiben lesbar darunter. */
+html body .ziel-liste.erfolge:not(#_) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 4px; padding: 10px 2px 8px; border: 10px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 17px stretch; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
+html body .ziel-liste.erfolge .ziel:not(#_) { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0 1px 10px; border: 0; border-image: none; background: none; text-align: center; font-size: 11px; line-height: 13px; overflow: visible; }
+html body .ziel-liste.erfolge .medaille:not(#_) { width: 68px; height: 68px; margin-bottom: 2px; }
+html body .ziel-liste.erfolge .ziel:not(#_) > b { font: 700 11px/13px Inter, sans-serif; text-transform: none; text-shadow: none; }
+
+/* Rangliste: Plätze als Blechschilder, 1 bis 3 in Gold, Silber und Bronze, der eigene Platz mit Hologramm-Rand */
+html body #rangliste-fenster.fenster:not(#_) > .karte { position: relative; padding: 0 12px 14px !important; border: 0 !important; border-image: none !important; border-radius: 0 !important; background: var(--wand) center / cover !important; box-shadow: none !important; }
+html body #rangliste-inhalt:not(#_) { margin-top: 10px; }
+html body .rang-liste:not(#_) { display: grid; gap: 6px; padding: 8px 6px; border: 10px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 17px stretch; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
+html body .rang-liste li:not(#_) { --platz: var(--stahl); min-height: 44px; box-sizing: border-box; padding: 2px 8px; border: 3px solid var(--platz); border-radius: 7px; background: linear-gradient(color-mix(in srgb, var(--platz) 34%, #090e13), color-mix(in srgb, var(--platz) 16%, #090e13)); font: 700 17px/20px Rajdhani, Inter, sans-serif; text-transform: uppercase; color: var(--neon); text-shadow: var(--nl); }
+html body .rang-liste li:nth-child(1):not(#_) { --platz: #c9a227; }
+html body .rang-liste li:nth-child(2):not(#_) { --platz: #9aa4ad; }
+html body .rang-liste li:nth-child(3):not(#_) { --platz: #b0683a; }
+html body .rang-liste li.ich:not(#_) { --platz: var(--neon); box-shadow: 0 0 9px color-mix(in srgb, var(--neon) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--neon) 22%, #0000); }
+html body .rang-liste li:not(#_) > span:first-child { min-width: 26px; }
+html body .rang-liste .rang-bild:not(#_), html body .rang-ich .rang-bild:not(#_) { width: 36px; height: 36px; border: 2px solid var(--stahl); border-radius: 5px; background: #090e13; }
+html body .rang-ich:not(#_) { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 3px solid var(--neon); border-radius: 7px; background: #090e13; font: 700 17px/20px Rajdhani, Inter, sans-serif; color: var(--neon); }
+
+/* Hinweis-Kasten: links der Vater, sein Satz als Hologramm im Blechkasten, „Verstanden“ als gelber Knopf */
+html body #einfuehrung:not(#_) { box-sizing: border-box; min-height: 84px; flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px; padding: 6px 6px 6px 76px; border: 8px solid var(--stahl) !important; border-image: var(--teil-schild, none) 58 / 14px stretch !important; border-radius: 10px !important; box-shadow: none !important;
+  background: url(../bilder/familie/vater-stehend.webp) 2px 2px / 68px auto no-repeat, linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; }
+html body #einfuehrung-text:not(#_) { flex: 1 1 100%; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--neon) 55%, #0000); border-radius: 4px; background: #090e13cc; font: 600 14px/19px Inter, system-ui, sans-serif; color: var(--neon); }
+html body #einfuehrung-weiter:not(#_) { min-height: 40px; padding: 0 22px !important; border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 29px stretch !important; background: none !important; font: 700 17px/1 Rajdhani, Inter, sans-serif; text-transform: uppercase; color: #15120a !important; text-shadow: none !important; }
+
+/* Kaufen auf der Mech-Seite: „Ausbauen“ ist der gelbe Warnknopf, zu teuer = ausgeschaltet. Die Karte selbst bleibt, bis die Kommandozentrale abgenommen ist. */
+.uhtml :is(#bauen, #mbauen):not(#_) { border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 24px stretch !important; background: none !important; box-shadow: none !important; filter: none !important; color: #15120a !important; text-shadow: none !important; }
+.uhtml :is(#bauen, #mbauen):not(#_) small { color: inherit !important; }
+.uhtml :is(#bauen, #mbauen):not(#_):is(.arm, .zu, :disabled) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #2a2a26 !important; }

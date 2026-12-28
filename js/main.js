@@ -2692,7 +2692,7 @@ function erfolgePruefen() {
 }
 function erfolgeZeigen() {
   infoZeigen(() => {
-    const box = el("div", "ziel-liste tag");
+    const box = el("div", "ziel-liste tag erfolge");
     for (const r of erfolge.reihen()) {
       const z = el("div", "ziel tag-aufgabe" + (r.stufe >= 12 ? " fertig" : "")), text = el("span", null, r.name), bal = el("i"), f = r.id === "btc" ? btc : zahl;
       text.append(el("br"), el("small", null, r.stufe >= 12 ? "Alle Ziele geschafft" : f(r.wert) + " von " + f(r.ziel)));
@@ -2855,25 +2855,33 @@ function eventBandZeichnen(jetzt) {
 function tagZeilen() {
   const jetzt = Date.now(), e = daten.einstellungen.taeglich, box = el("div", "ziel-liste tag");
   const lohn = (l) => loginZeilen(lohnRechnen(l, true)).map(([, menge, name]) => menge + " " + name).join(", ");
-  const zeile = (kopf, text, knopf, fertig, aktion) => {
+  const zeile = (kopf, text, knopf, fertig, aktion, aus) => {
     const z = el("div", "ziel" + (fertig ? " fertig" : ""));
     z.append(el("b", null, kopf), document.createTextNode(text));
     if (knopf) {
       const b = el("button", "knopf klein", knopf);
       b.type = "button";
+      b.disabled = !!aus;
       b.addEventListener("click", () => (aktion(), infoZeichnen()));
       z.append(b);
     }
     box.append(z);
+    return z;
   };
   const rest = taeglich.blitzRest(wahreZeit(jetzt)), bereit = taeglich.blitzBereit(wahreZeit(jetzt));
-  zeile("Tages-Truhe · " + taeglich.fertig() + "/12", taeglich.truheGeholt() ? "Heute schon geöffnet. Um 0:00 Uhr gibt es neue Aufgaben." : "Schaffe 10 von 12 Aufgaben: " + lohn(e.truhe) + ".", taeglich.truheBereit() && !tagGesperrt() && "Truhe öffnen", taeglich.truheGeholt(), () => {
+  const truhe = zeile("Tages-Truhe · " + taeglich.fertig() + "/12", taeglich.truheGeholt() ? "Heute schon geöffnet. Um 0:00 Uhr gibt es neue Aufgaben." : "Schaffe 10 von 12 Aufgaben: " + lohn(e.truhe) + ".", !taeglich.truheGeholt() && "Truhe öffnen", taeglich.truheGeholt(), () => {
     if (!taeglich.truheBereit() || tagGesperrt()) return;
     const o = lohnRechnen(e.truhe, true);
     taeglich.truheHolen();
     statZaehlen("truhen", 1);
     lohnGeben(o, "Tages-Truhe: ");
-  });
+  }, !taeglich.truheBereit() || tagGesperrt());
+  // Entwurf ui-bildschirme-2: Truhe mit Balken oben, der große Knopf unter den Aufgaben, grau bis 10 von 12
+  truhe.classList.add("truhe");
+  truhe.append(el("i"));
+  truhe.lastChild.style.width = (100 * taeglich.fertig()) / 12 + "%";
+  const oeffnen = truhe.querySelector("button");
+  if (oeffnen) oeffnen.className = "knopf lk-haupt";
   zeile(
     "Blitz-Auftrag",
     rest ? "Läuft: " + taeglich.blitzStand() + " von " + e.blitz.ziel + " Gegnern, noch " + minSek(rest) + "." : bereit ? "Besiege " + e.blitz.ziel + " Gegner in " + e.blitz.minuten + " Minuten: " + lohn(e.blitz.lohn) + "." : "Geschafft. Der nächste kommt um " + (new Date(jetzt).getHours() < 12 ? "12:00" : "0:00") + " Uhr.",
@@ -2893,6 +2901,7 @@ function tagZeilen() {
     z.append(el("span", null, a.text), el("b", null, a.n >= a.ziel ? "✓" : Math.floor(a.n) + "/" + a.ziel), bal);
     box.append(z);
   }
+  if (oeffnen) box.append(oeffnen);
   return box;
 }
 
@@ -3923,6 +3932,7 @@ function knoepfeVerbinden() {
   $("feedback-knopf").addEventListener("click", feedbackZeigen);
   $("syndikat-knopf").addEventListener("click", syndikatZeigen);
   $("login-holen").addEventListener("click", loginHolen);
+  $("login-zu").addEventListener("click", () => ($("login").hidden = true));
   $("zurueck-knopf").addEventListener("click", () => ($("zurueck").hidden = true));
   $("version").textContent = new URL(import.meta.url).searchParams.get("v");
   $("test-schalter").addEventListener("click", () => testSchalten(!testModus));

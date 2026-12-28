@@ -298,18 +298,20 @@ export function albumZeigen({ evo, za }) {
   a.id = "neu-album";
   a.setAttribute("role", "dialog");
   a.setAttribute("aria-label", "Mech-Album");
-  a.innerHTML = "<h2>" + schild + "Mech-Album</h2><div></div><h3>Story-Bilder</h3><div></div>";
+  a.innerHTML = '<h2 class="lk-tafel">' + schild + 'Mech-Album</h2><p id="album-zahl">' + Math.min(evo, 12) + "/12</p><div></div><h3>Story-Bilder</h3><div></div>";
   const [mechs, bilder] = a.querySelectorAll("div");
   const zu = document.createElement("button");
   zu.type = "button";
-  zu.className = "knopf";
-  zu.textContent = "Schließen ✕";
+  zu.className = "lk-x";
+  zu.setAttribute("aria-label", "Schließen");
   zu.onclick = () => a.remove();
   a.prepend(zu);
   for (let n = 1; n <= 12; n++) {
     const f = document.createElement("figure");
-    f.className = n > evo ? "zu" : "";
-    f.innerHTML = '<img loading="lazy" alt="" src="bilder/album/mech-' + n + '.webp"><figcaption>Evo ' + n + (n > evo ? " 🔒" : n === evo ? " · deiner" : "") + "</figcaption>";
+    f.className = n > evo ? "zu" : n === evo ? "wahl" : "";
+    // Gesperrt: nur Schloss und Kette, das Bild wird gar nicht erst geladen (Harry 28.12.: man sieht nur, was man hat)
+    if (n > evo) f.setAttribute("aria-label", "Gesperrt");
+    else f.innerHTML = '<img loading="lazy" alt="" src="bilder/album/mech-' + n + '.webp"><figcaption>Evo ' + n + (n === evo ? " · deiner" : "") + "</figcaption>";
     mechs.append(f);
   }
   for (let z = 1; z <= Math.max(za, gemerkt || 0); z++)

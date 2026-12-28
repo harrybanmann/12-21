@@ -59,6 +59,7 @@ export default {
   "Wenig": "Low",
   "Viel": "High",
   "Tägliche Belohnung": "Daily Reward",
+  "Belohnung": "Reward",
   "12-Tage-Serie ansehen": "View 12-day streak",
   "Neu anfangen": "Start over",
   "Löscht deinen Fortschritt. Vorher entsteht eine Sicherung.": "Deletes your progress. A backup is made first.",

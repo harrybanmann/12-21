@@ -26,8 +26,15 @@ for (const schaden of [1e9, 1e30]) {
     const d = k.imDungeon();
     k.schritt(0.05);
     if (d && k.imDungeon()?.kammer === d.kammer && k.zustand(true).heldLaeuft) faehrt.add(d.kammer);
+    if (k.imDungeon()?.waechter && k.imDungeon().faehrt) assert.equal(k.zustand(true).gegner[0].leben, k.zustand(true).gegner[0].maxLeben, "Wächter getroffen, bevor er da ist");
   }
   assert.equal(ende, true);
+  // Auch ein langer Takt hält genau dann an, wenn der Mech vor dem Wächter steht: unverletzt, für seinen Auftritt (main.js)
+  start();
+  for (let i = 0; i < 400 && !(k.imDungeon().waechter && !k.imDungeon().faehrt); i++) k.schritt(1);
+  assert.equal(k.zustand(true).gegner[0].leben, k.zustand(true).gegner[0].maxLeben);
+  assert.equal(k.zustand(true).heldLaeuft, false);
+  k.dungeonVerlassen();
   assert.deepEqual([...faehrt], [1, 2, 3], "Fahrt vor jeder Kammer");
   assert.ok(sekunden > 3 * l.dungeonFahrtSekunden * 0.6, "zu schnell: " + sekunden);
   assert.ok(siege.length >= 6 && siege.every((x) => x <= 1.1), "Gegner stirbt außer Sicht: " + siege);

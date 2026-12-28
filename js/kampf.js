@@ -167,7 +167,7 @@ export function kampfSystem(api) {
     // Anfahrt wie in der Welt, nur kürzer: der Mech fährt zur nächsten Kammer (Harry 26.12.)
     if (l.dungeonFahrtSekunden) {
       anfahrt = true;
-      for (const g of gegner) g.x += l.tempo * l.dungeonFahrtSekunden;
+      for (const g of gegner) (g.x += l.tempo * l.dungeonFahrtSekunden), g.zwischen && (g.graebt = Infinity); // der Wächter ist erst zu treffen, wenn der Mech steht
     }
     seitWelle = 0;
     angreiferMax = n;
@@ -591,7 +591,10 @@ export function kampfSystem(api) {
       g.laeuft = (fern || !g.steht) && g.x > halt + 1e-6;
       if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt * (1 - ((w.muni || {}).frost || 0)));
     }
-    if (anfahrt && lebende().some((g) => g.x <= (l.mechReichweite ?? 1.02))) anfahrt = false;
+    if (anfahrt && lebende().some((g) => g.x <= (l.mechReichweite ?? 1.02))) {
+      anfahrt = false;
+      if (dg?.kammer === KAMMERN.length) return (gegner[0].graebt = 0), (heldLaeuft = false), "halt"; // Rest des Takts verfällt: ab jetzt hält main.js für den Auftritt an
+    }
     // erst kurz stehen: sonst gehen zwei Fahrten ineinander über, wenn die Welle sofort fällt
     heldLaeuft = (anfahrt && !bossKampf && seitWelle >= (l.standSekunden || 0)) || Math.abs(heldX - altX) > 1e-6;
     if (bossKampf && gegner[0] && gegner[0].leben > 0) {
@@ -763,7 +766,7 @@ export function kampfSystem(api) {
       while (rest > 1e-9) {
         const dt = Math.min(0.1, rest);
         rest -= dt;
-        zeitschritt(dt);
+        if (zeitschritt(dt) === "halt") return;
       }
     },
     bossStarten,

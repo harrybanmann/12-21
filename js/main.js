@@ -452,7 +452,7 @@ function tick() {
       ueberSchritt(d * 1000);
       kampf.schritt(d);
       rest -= d;
-    } while (rest > 1e-9);
+    } while (rest > 1e-9 && !waechterAuftritt());
     dungeonLeisteZeichnen();
   }
   messTick();

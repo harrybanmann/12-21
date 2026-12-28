@@ -2105,4 +2105,4 @@ button[data-stand=fehler]>i{display:none}
 @keyframes antwort-kreis{to{rotate:1turn}}
 @media (prefers-reduced-motion:reduce){button[data-stand=laeuft]>i{animation:none}}
 /* Handy quer: Energie, Zeitraffer und Ton nebeneinander, sonst liegen sie über dem Mech */
-@media (orientation: landscape) and (max-height: 500px) { #ton-knopf { top: 0; left: 84px; } #test-knopf { top: 0; left: 124px; } }
+@media (orientation: landscape) and (max-height: 500px) { #ton-knopf { top: 0; left: 84px; } #test-knopf { top: 0; left: 124px; } html body #boss-leben { width: auto; margin: 4px 64px 0 200px; } }

@@ -111,10 +111,25 @@ export function auftrittZeigen(name) {
   setTimeout(() => a.remove(), AUFTRITT);
 }
 
-// Was jetzt bezahlbar ist, das Wichtigste zuerst: [{ text, gruppe, fenster }]
-export const ziele = (mech, tech, truhe = false) =>
+// Schutzschild oder Ziel-Drohne sind zu haben, aber nicht gekauft (Schaltzentrale 28.12.2026: Spieler hängen tagelang an Boss 4).
+// fehlt = { schild: 0 | 1 | 2 (2 = bezahlbar), ziel: true | false }. reiter = Nummer des Reiters auf der Mech-Seite.
+const ZUM_SCHILD = { gruppe: "held", fenster: "mech-fenster", reiter: 6 }, ZUR_DROHNE = { gruppe: "held", fenster: "mech-fenster", reiter: 5 };
+// Für das Niederlage-Fenster (text, wege), die kurze Meldung (kurz) und den Satz des Vaters. was = "leben" oder "schaden" aus bossUrsache
+export function fehlHinweis(fehlt = {}, was) {
+  const s = !!fehlt.schild && { text: "Zum Schutzschild ›", ...ZUM_SCHILD }, z = !!fehlt.ziel && { text: "Zur Ziel-Drohne ›", ...ZUR_DROHNE };
+  if (!s && !z) return null;
+  const vater = s ? { text: "Ohne Schutzschild steckt er jeden Treffer voll ein. Bau ihn ein.", reiter: 6 } : { text: "Die Ziel-Drohne ist noch aus. Mit ihr trifft er den Boss härter.", reiter: 5 };
+  if (s && z) return { text: "Dir fehlen noch Schutzschild und Ziel-Drohne. Beide findest du unter Mech.", kurz: "Dir fehlen noch Schutzschild und Ziel-Drohne.", wege: was === "schaden" ? [z, s] : [s, z], vater };
+  if (s) return { text: "Dir fehlt noch der Schutzschild. Er fängt Treffer für dich ab. Du findest ihn unter Mech, Reiter „Schild“.", kurz: "Dir fehlt noch der Schutzschild.", wege: [s], vater };
+  return { text: "Deine Ziel-Drohne ist noch aus. Mit ihr triffst du den Boss härter. Du findest sie unter Mech, Reiter „Ziel“.", kurz: "Deine Ziel-Drohne ist noch aus.", wege: [z], vater };
+}
+
+// Was jetzt bezahlbar ist, das Wichtigste zuerst: [{ text, gruppe, fenster, reiter }]
+export const ziele = (mech, tech, truhe = false, fehlt = {}) =>
   [
     truhe && { text: "Tages-Truhe bereit", gruppe: "truhe", immer: true }, // auch bei abgeschalteten Hinweisen: Sie hilft, wenn man feststeckt
+    !!fehlt.schild && { text: fehlt.schild > 1 ? "Schutzschild bezahlbar" : "Schutzschild fehlt noch", ...ZUM_SCHILD },
+    !!fehlt.ziel && { text: "Ziel-Drohne ist noch aus", ...ZUR_DROHNE },
     mech > 0 && { text: mech + (mech === 1 ? " Mech-Ausbau bezahlbar" : " Mech-Ausbauten bezahlbar"), gruppe: "held", fenster: "mech-fenster" },
     tech > 0 && { text: tech + (tech === 1 ? " Tech-Knoten bezahlbar" : " Tech-Knoten bezahlbar"), gruppe: "fortschritt", fenster: "tech-fenster" },
   ].filter(Boolean);
@@ -137,7 +152,7 @@ function knopf(ziel, oeffnen, danach) {
   k.type = "button";
   k.className = "knopf klein";
   k.textContent = ziel.text + " ›";
-  k.onclick = () => (danach?.(), oeffnen(ziel.gruppe, ziel.fenster));
+  k.onclick = () => (danach?.(), oeffnen(ziel.gruppe, ziel.fenster, ziel.reiter));
   return k;
 }
 

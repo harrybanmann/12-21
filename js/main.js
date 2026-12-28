@@ -33,7 +33,7 @@ import { teileSystem } from "./teile.js?v=183";
 import * as grafik from "./grafik.js?v=183";
 import { haushaltSystem } from "./haushalt.js?v=183";
 import { abhaken, dran, vonVorn, zeigen as einstiegZeigen } from "./einstieg.js?v=183";
-import { auftrittOffen, auftrittZeigen, bossRat, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZuenden, ueberSchritt, ueberErstesMal, UEBER, ziele, zielZeigen } from "./neu.js?v=183";
+import { auftrittOffen, auftrittZeigen, bossRat, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, fehlHinweis, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZuenden, ueberSchritt, ueberErstesMal, UEBER, ziele, zielZeigen } from "./neu.js?v=183";
 import { aufstiegZeigen, bossNiederlageZeigen, geschafftZeigen, grossZu, zeitreiseErgebnis } from "./gross.js?v=183";
 import { bunkerSystem, bunkerSeite } from "./bunker.js?v=183";
 import { farmSystem } from "./farm.js?v=183";
@@ -1087,11 +1087,12 @@ function kampfReiterZeichnen() {
 }
 
 // Hinweise („… bezahlbar ›“) landen direkt beim ausbaubaren Teil: Seite öffnen, das erste davon auswählen, Ausbauen ins Bild.
-function zumAusbau(gruppeId, fensterId, nummer) {
+function zumAusbau(gruppeId, fensterId, nummer, reiter) {
   seiteOeffnen(gruppeId, fensterId);
   const seite = $(fensterId)?.querySelector(".karte")?.firstElementChild?.shadowRoot;
   if (!seite) return;
   const mech = fensterId === "mech-fenster";
+  if (mech && reiter !== undefined) return seite.querySelectorAll(".tab")[reiter]?.click(); // Hinweis auf Schutzschild oder Ziel-Drohne
   let teil = mech && nummer !== undefined ? seite.querySelectorAll(".pl")[nummer] : seite.querySelector(mech ? ".pl.up" : ".kt.up");
   // Der Mech-Hinweis zählt die Drohne mit: ist nur sie bezahlbar, geht es in ihren Reiter.
   const drohne = mech && !teil && seite.querySelector(".dr.up");
@@ -1170,6 +1171,10 @@ function leisteZeichnen() {
   abzeichenZeichnen();
 }
 // Rote Zahlen wie im Artefakt: was man gerade ausbauen, erforschen kann.
+// Schutzschild oder Ziel-Drohne sind zu haben, aber nicht gekauft. Für js/neu.js (fehlHinweis, ziele)
+const bossFehlt = () => ({ schild: schild.hatPlan() && !schild.stufe() ? (schild.baubar() ? 2 : 1) : 0, ziel: !zielDrohne.aktiv() });
+// Ziel-Zeile und Vater sagen es nur, solange ein verlorener Boss wartet. Auch wenn der Mech danach auf tiefere Level zurückfällt.
+const bossFehltJetzt = () => (seite().kampf.bossWartet ? bossFehlt() : {});
 function abzeichenZeichnen() {
   const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.baubar(t.id)).length;
   const n = {
@@ -1178,7 +1183,7 @@ function abzeichenZeichnen() {
     geld: (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
   };
-  zielZeigen($("arena"), kampf.imDungeon() || einstiegId ? [] : ziele(n.held, n.fortschritt, taeglich.truheBereit() && !tagGesperrt()), (gruppe, fenster) => (gruppe === "truhe" ? aufgabenZeigen() : zumAusbau(gruppe, fenster))); // im Dungeon liegt dort „Verlassen“
+  zielZeigen($("arena"), kampf.imDungeon() || einstiegId ? [] : ziele(n.held, n.fortschritt, taeglich.truheBereit() && !tagGesperrt(), bossFehltJetzt()), (gruppe, fenster, reiter) => (gruppe === "truhe" ? aufgabenZeigen() : zumAusbau(gruppe, fenster, undefined, reiter))); // im Dungeon liegt dort „Verlassen“
   for (const b of $("leiste").children) {
     const t = n[b.dataset.id] > 99 ? "99+" : String(n[b.dataset.id] || "");
     if (b.dataset.n !== t) b.dataset.n = t;
@@ -1978,17 +1983,20 @@ function kampfEreignis(name, gegner) {
     return;
   }
   if (name === "bossNiederlage") {
+    vaterStill = false;
     const liste = ziele(bauteile.baubar(), frei("tech") ? forschung.moeglich() : 0);
     const gemerkt = { ...gegner, best: seite().kampf.bossBest }, sek = daten.einstellungen.kampf.boss.sekunden, teil = bossUrsache(gegner, sek).was === "leben" ? 2 : 0;
     const rat = { text: BAUTEILE[teil][0] + " ausbauen (mehr " + (teil ? "Leben" : "Schaden") + ")", gruppe: "held", fenster: "mech-fenster", teil };
     // Erst den Mech fallen sehen, dann das Fenster. Nur wenn der Boss dann noch wartet (nicht nach Dungeon, Turm, Level-Wahl, Zeitalter-Wechsel oder neuem Spielstand)
     const passt = () => kampf.zustand(true).bossWartet && !kampf.imDungeon();
-    const wege = [rat, ...liste.filter((z) => z.fenster !== rat.fenster)].map((z) => ({ text: z.text, aktion: () => zumAusbau(z.gruppe, z.fenster, z.teil) }));
+    const hinweis = fehlHinweis(bossFehlt(), bossUrsache(gegner, sek).was);
+    const wege = [...(hinweis ? hinweis.wege : []), rat, ...liste.filter((z) => z.fenster !== rat.fenster)].map((z) => ({ text: z.text, aktion: () => zumAusbau(z.gruppe, z.fenster, z.teil, z.reiter) }));
     const kurzText = (gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und tippe dann auf „Boss herausfordern“.";
+    const kurz = hinweis ? kurzText + " " + hinweis.kurz : kurzText;
     // Nicht über ein offenes Menü legen, dort reicht die Meldung
-    const zeigen = () => (document.querySelector(".fenster:not([hidden])") ? kurzMeldung(kurzText) : bossNiederlageZeigen(gemerkt, { evo: aussehenEvo(), wege, rat: bossRat(gegner, sek) }));
+    const zeigen = () => (document.querySelector(".fenster:not([hidden])") ? kurzMeldung(kurz) : bossNiederlageZeigen(gemerkt, { evo: aussehenEvo(), wege, rat: bossRat(gegner, sek), hinweis: hinweis && hinweis.text }));
     if (neuAn("boss")) setTimeout(() => passt() && zeigen(), gegner.zeitUm ? 0 : 1500);
-    else kurzMeldung(kurzText);
+    else kurzMeldung(kurz);
   } else if (name === "bossSieg") {
     statZaehlen("bosse", 1);
     const st = stand.gemeinsam.statistik;
@@ -2582,6 +2590,7 @@ function einfuehrungSetzen(n) {
   einfuehrungSchritt();
   sichern();
 }
+let vaterStill = false; // „Überspringen“ beim Hinweis des Vaters: Ruhe bis zur nächsten Boss-Niederlage
 let einstiegId = "", einstiegRest = ""; // Rest = Fenster, das vom letzten Schritt noch offen ist
 const einstiegOffen = () => stand.gemeinsam.einfuehrung === 1;
 function einstiegErledigt(id) {
@@ -2610,6 +2619,14 @@ function einfuehrungSchritt() {
     if (!stoert && Date.now() >= hinweisAb) s = dran(EINSTIEG, e, einstiegId);
   }
   einstiegId = s ? s.id : "";
+  // Kein Einstiegs-Schritt dran: derselbe Kasten sagt auf der Mech-Seite, was beim Boss fehlt, und zeigt auf den Reiter (Harry 28.12.: Stil wie vorher)
+  const vater = !s && !vaterStill && offenerReiter === "mech-fenster" && $("info").hidden && !document.querySelector(".fenster:not(.seite):not([hidden])") ? fehlHinweis(bossFehltJetzt())?.vater : null;
+  const vaterReiter = vater && $("mech-fenster").querySelector(".karte")?.firstElementChild?.shadowRoot?.querySelectorAll(".tab")[vater.reiter];
+  if (vaterReiter && vaterReiter.getAttribute("aria-selected") !== "true") {
+    if ($("einfuehrung-text").textContent !== vater.text) $("einfuehrung-text").textContent = vater.text;
+    $("einfuehrung-weiter").hidden = true;
+    return einstiegZeigen($("einfuehrung"), vaterReiter);
+  }
   const zu = !!s && !!einstiegRest && !$("info").hidden && $("info-titel").textContent === einstiegRest;
   if ($("info").hidden) einstiegRest = "";
   if (s) {
@@ -3843,7 +3860,7 @@ function knoepfeVerbinden() {
   $("vibration").addEventListener("change", (e) => tonAendern({ vibration: e.target.checked }));
   tonZeichnen();
   $("geschichte-zu").addEventListener("click", () => geschichteZeigen(GESCHICHTE.length));
-  $("einfuehrung-zu").addEventListener("click", () => einfuehrungSetzen(4));
+  $("einfuehrung-zu").addEventListener("click", () => (einstiegId ? einfuehrungSetzen(4) : ((vaterStill = true), einfuehrungSchritt())));
   $("einfuehrung-weiter").addEventListener("click", () => einstiegErledigt(einstiegId));
   $("einstieg-knopf").addEventListener("click", einstiegNeu);
   $("max-kaufen").addEventListener("click", maxKaufen);

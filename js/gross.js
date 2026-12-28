@@ -203,7 +203,7 @@ export function aufstiegZeigen({ za, vorher, heil, name, boss, story, neues, gel
     knoepfe: [{ text: "Weiter" }],
   });
 }
-export function bossNiederlageZeigen(gegner, { evo, wege, rat }) {
+export function bossNiederlageZeigen(gegner, { evo, wege, rat, hinweis }) {
   const rest = bossRest(gegner), balken = neu("div", "gf-leben"), voll = neu("i");
   balken.style.setProperty("--rest", rest / 100);
   balken.append(voll, neu("b", "", bossText(gegner)));
@@ -211,7 +211,7 @@ export function bossNiederlageZeigen(gegner, { evo, wege, rat }) {
     ebenen: [welt(niederlageBild(evo), evo === 12 ? "boss-links" : "", ["fern", "boss", "augen", "nah"]), neu("div", "gf-blitz")],
     oben: gegner.zeitUm ? "Die Zeit ist um" : "Dein Mech ist gefallen",
     titel: gegner.name,
-    teile: [balken, neu("p", "", rat + " Weiter geht es auf Level 99.")],
+    teile: [balken, neu("p", "", rat + " Weiter geht es auf Level 99."), ...(hinweis ? [neu("p", "gf-neu", hinweis)] : [])],
     knoepfe: [...wege.slice(0, 2), { text: "Schließen", still: true }],
   });
 }

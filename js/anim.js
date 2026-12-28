@@ -1,7 +1,7 @@
 // Spiel-Effekte (Animations-Chat, Harry 25.12.). Haengt sich nur an Klicks und DOM-Aenderungen an, aendert keinen Spiel-Code.
 // Effekte aus: nichts; sparsam: halb so viele Teilchen. Gezeichnet wird nur, solange etwas laeuft (iPhone-Akku).
 // Weitere Effekte; nur hier geladen, damit index.html eine Zeile behaelt. ?v ueberall gleich wie in index.html.
-import { nachStart } from "./buehne.js?v=181";
+import { nachGegnern } from "./buehne.js?v=181";
 import "./anim-dungeon.js?v=181";
 import "./anim-belohnung.js?v=181";
 import { blitzen, geradeGekauft } from "./tipp.js?v=181";
@@ -50,7 +50,7 @@ function bild(jetzt) {
 // aber erst, wenn der Kampf zu sehen ist, sonst bremsen sie den ersten Bildschirm (rund 1,6 MB).
 export const streifen = (name, n) => {
   const b = typeof Image === "undefined" ? null : new Image();
-  if (b) nachStart.then(() => Object.assign(b, { fetchPriority: "low", src: "bilder/effekte/" + name + ".webp" }));
+  if (b) nachGegnern.then(() => Object.assign(b, { fetchPriority: "low", src: "bilder/effekte/" + name + ".webp" }));
   return { n, b };
 };
 const SAEULE = streifen("01-lichtsaeule-8x384x768", 8), MUENZE = streifen("04-muenze-8x96x96", 8), FUNKEN = streifen("03-schweissblitz-6x256x256", 6), WELLE = streifen("02-boss-druckwelle-8x512x512", 8), KISTE = streifen("05-raketenkiste-6x192x192", 6), DECKEL = streifen("11-raketenkiste-auf-4x192x192", 4);

@@ -1,5 +1,5 @@
 // Installierte App ohne Netz: sw.js merkt sich, was schon geladen wurde. Erst nach dem Start, damit nichts den ersten Kampf bremst.
-import { nachStart } from "./buehne.js?v=181";
+import { nachGegnern } from "./buehne.js?v=181";
 
 export async function ohneNetz({ nav = navigator, fenster = [window, document.getElementById("buehne")?.contentWindow], sicher = location.protocol === "https:", installiert = nav.standalone || matchMedia("(display-mode: standalone)").matches } = {}) {
   try {
@@ -17,5 +17,5 @@ export async function ohneNetz({ nav = navigator, fenster = [window, document.ge
 }
 if (typeof document !== "undefined") {
   performance.setResourceTimingBufferSize?.(2000); // sonst merkt sich der Browser nur 250 Dateien
-  nachStart.then(() => setTimeout(ohneNetz, 15000)); // dann sind auch Gegner, Symbole und Effekte da
+  nachGegnern.then(() => setTimeout(ohneNetz, 15000)); // dann sind auch Symbole und Effekte da
 }

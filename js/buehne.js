@@ -6,6 +6,9 @@ import { grossVorladen } from "./gross.js?v=181";
 let rahmen = null, letzte = 0, voraus = 0, begonnen = false, startFertig;
 // Erst wenn Welt und Mech im Kampf zu sehen sind, darf der Rest laden (Effekte, Upgrade-Bilder, Gegner)
 export const nachStart = new Promise((ok) => (startFertig = ok));
+let ruhigFertig;
+// Danach erst Effekte und Symbole (2,7 MB): Sonst nehmen sie den Gegnern des ersten Kampfs die Leitung weg
+export const nachGegnern = new Promise((ok) => (ruhigFertig = ok));
 const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
 const B = () => rahmen && rahmen.contentWindow && rahmen.contentWindow.BUEHNE;
 
@@ -36,7 +39,11 @@ export function kulisseLaden(za, heil, gegner) {
   const n = String(za).padStart(2, "0");
   const q = [`img/z${n}-s${heil}-loop.webp?v=2`, `tz/m${n}-${heil}-loop.webp?v=2`];
   if (gegner) q.push(`img/gegner3-z${n}.webp`, ...["a", "b", "e", "f", "g"].map((x) => `img/gegner3-z${za}${x}.webp`));
-  for (const x of q) new Image().src = "buehne/" + x;
+  return Promise.all(q.map((x) => new Promise((ok) => {
+    const i = new Image();
+    i.onload = i.onerror = ok;
+    i.src = "buehne/" + x;
+  })));
 }
 
 // z = kampf.zustand(); o: za, evo, zeitreisen, befreit, tempo (Schläge je Sekunde), schaden (am Helden), verdeckt, spielTempo (1–3), ohneZahlen, raketen (Kennungen), mitRaketen
@@ -105,5 +112,8 @@ export function buehneZeigen(z, o) {
   welt.onload = welt.onerror = mechDa;
   setTimeout(startFertig, 60000); // hängt das Bild ohne Netz, kommt weder load noch error
   welt.src = `img/z${String(o.za).padStart(2, "0")}-s${heil}-loop.webp?v=2`;
-  nachStart.then(() => kulisseLaden(o.za, heil, true));
+  nachStart.then(() => {
+    kulisseLaden(o.za, heil, true).then(ruhigFertig);
+    setTimeout(ruhigFertig, 20000); // hängt ein Bild, geht es trotzdem weiter
+  });
 }

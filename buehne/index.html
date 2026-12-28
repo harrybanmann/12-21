@@ -1825,7 +1825,8 @@ const SCHI=new Image(),SCHB=1500,SCHP=[
  [[0.48,0.76],582,[[0.94,0.32],[0.99,0.51],[0.94,0.7]],[[0.12,0.63],[0.6,0.22],[0.3,0.63],[0.45,0.6]],[[0.35,0.19],[0.54,0.03],[0.35,0.91],[0.53,0.95]]]];
 let SCHZ=0,SCHK={},TORG=false,TOR=0,TORP=null; // Zeitalter, Bilder je Schadensstufe, Tor soll auf, wie weit offen, letzter Ort
 FIM.kr=SCHI;
-function schiffWeg(za){SCHZ=za;SCHK={};TOR=0;TORP=null;KAM=[{o:0,bis:0},{o:0,bis:0}];const[,bh,,,M]=SCHP[za-1]||SCHP[0],q='s/kreuzer/z'+String(za).padStart(2,'0')+'.webp',w=SCHB/KG,h=w*bh/1400;if(SCHI.q!==q){SCHI.src=SCHI.q=q;SCHI.decode().catch(()=>{});if(SCHT[za]){SCHTI.src=q.replace('/z','/t');SCHTI.decode().catch(()=>{})}}
+function schiffWeg(za){SCHZ=za;SCHK={};TOR=0;TORP=null;KAM=[{o:0,bis:0},{o:0,bis:0}];const[,bh,,,M]=SCHP[za-1]||SCHP[0],q='s/kreuzer/z'+String(za).padStart(2,'0')+'.webp',w=SCHB/KG,h=w*bh/1400;if(SCHI.q!==q){SCHI.q=q;(function lad(n){if(SCHI.q!==q)return;if(n&&!(window.BUEHNE&&BUEHNE.fertig(+EVO.slice(3))))return setTimeout(lad,200,n-1); // erst der Mech, das Schiff kommt frühestens in Level 10
+ SCHI.src=q;SCHI.decode().catch(()=>{});if(SCHT[za]){SCHTI.src=q.replace('/z','/t');SCHTI.decode().catch(()=>{})}})(300)}
  const m=M.map(([a,b])=>[(a-.5)*w,(b-1)*h]),W=(GD[za]||GD[1])[2].qs.map(k=>({...k,n:Math.max(m.length,k.n),i:Math.max(2.5,k.i),z:k.z*1.25,m}));GD.kr=[,,{w,h,ox:-w/2,oy:-h,b:w,x:0,q:W[0],qs:W}]}
 const schPunkt=(f,a,b)=>{const o=GD.kr[2];return foeP(f,(a-.5)*o.w,(b-1)*o.h)},schTor=f=>schPunkt(f,...SCHP[SCHZ-1][0]);
 // drei Schadensstufen: Ruß und glühende Risse nur auf dem Schiff selbst

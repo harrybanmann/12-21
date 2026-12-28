@@ -32,8 +32,8 @@ if (faellig) {
   let laeuft = false, film = "";
   const bild = new Image();
   bild.src = "bilder/ui/hb-labs.webp";
-  // Erst das Spiel, dann das Video, ganz im Speicher: So wartet nach dem Tippen niemand aufs Netz
-  nachStart.then(() => fetch("bilder/video/intro-hb-labs.mp4")).then((a) => a.ok && a.blob()).then((b) => b && (film = URL.createObjectURL(b))).catch(() => {});
+  // Erst das Spiel, dann das Video, ganz im Speicher: So wartet nach dem Tippen niemand aufs Netz. Schon getippt: 1,2 MB sparen
+  nachStart.then(() => !laeuft && fetch("bilder/video/intro-hb-labs.mp4")).then((a) => a && a.ok && a.blob()).then((b) => b && (film = URL.createObjectURL(b))).catch(() => {});
   // weich ins Spiel, kein harter Schnitt
   const ende = () => {
     s.style.pointerEvents = "none";

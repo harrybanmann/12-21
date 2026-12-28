@@ -42,7 +42,7 @@ import { reittierSystem } from "./reittiere.js?v=181";
 import { permaSystem } from "./perma.js?v=181";
 import { G } from "./gemini.js?v=181";
 import { drohneMalen } from "./drohne-bild.js?v=181";
-import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachStart } from "./buehne.js?v=181";
+import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=181";
 import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=181";
 import "./ohne-netz.js?v=181";
 
@@ -4371,4 +4371,4 @@ allesKnopf.textContent = "Alles freischalten (nur zum Testen)";
 allesKnopf.addEventListener("click", allesFrei);
 $("test-schalter").after(allesKnopf);
 // Upgrade-Bilder nach dem Start laden, sonst sind die Kacheln beim ersten Öffnen leer
-nachStart.then(() => { for (let i = 0; i < 24; i++) new Image().src = "bilder/faehigkeiten/" + i + ".webp"; });
+nachGegnern.then(() => { for (let i = 0; i < 24; i++) new Image().src = "bilder/faehigkeiten/" + i + ".webp"; });

@@ -20,8 +20,8 @@ export function schildSystem(api) {
       api.setzen(n() + 1);
       return true;
     },
-    // für js/kampf.js
-    werte: () => ({ stufe: n(), anteil: system.anteil(), warten: d().wartenSekunden, laden: d().ladenSekunden }),
+    // für js/kampf.js; schneller = Schild-Hilfe der Ziel-Drohne, die Wartezeit bleibt immer gleich
+    werte: () => ({ stufe: n(), anteil: system.anteil(), warten: d().wartenSekunden, laden: d().ladenSekunden * (1 - (api.schneller?.() || 0)) }),
   };
   return system;
 }

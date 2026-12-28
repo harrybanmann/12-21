@@ -264,7 +264,7 @@ export function pruefen(stand) {
   stand.gemeinsam.tech = tech;
   stand.gemeinsam.forschung = forschungPruefen(stand.gemeinsam.forschung);
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
-  stand.gemeinsam.drohne = drohnePruefen(stand.gemeinsam.drohne);
+  stand.gemeinsam.drohne = drohnePruefen(stand.gemeinsam.drohne, stand.gemeinsam.zieldrohne);
   stand.gemeinsam.schild = schildPruefen(stand.gemeinsam.schild);
   stand.gemeinsam.bunker = bunkerPruefen(stand.gemeinsam.bunker);
   stand.gemeinsam.wehr = wehrPruefen(stand.gemeinsam.wehr);

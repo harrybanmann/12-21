@@ -57,10 +57,11 @@
     "ladenSekunden": 2
   },
   "drohne": {
-    "_hinweis": "FRAGE-163, FRAGE-165: preisMal = so oft der Preis eines Mech-Bauteils, geldJeStufe = Beute-Bonus, plaeneJeStufe = mehr Baupläne.",
+    "_hinweis": "FRAGE-163, FRAGE-165: preisMal = so oft der Preis eines Mech-Bauteils, geldJeStufe = Beute-Bonus, plaeneJeStufe = mehr Baupläne. Harry 28.12.2026: beuteJeStufe = Beute aller Gegner, malgenommen (Balancing, die Ziel-Drohne bringt nur noch Kampf).",
     "preisMal": 3,
     "geldJeStufe": 0.01,
-    "plaeneJeStufe": 0.0025
+    "beuteJeStufe": 0.001,
+    "plaeneJeStufe": 0.0031
   },
   "tech": {
     "_hinweis": "FRAGE-159/164, Zahlen vom Balancing-Chat: Geld je Stufe nach Zeitalter 1 bis 12, für alle Knoten eines Baums gleich.",

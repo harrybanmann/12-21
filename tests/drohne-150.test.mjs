@@ -26,8 +26,8 @@ const einst = json("einstellungen"), nah = (a, b) => assert.ok(Math.abs(a / b - 
   plaene = 12;
   while (d.bauen(12));
   assert.ok(d.fertig() && d.nr() === 11 && d.level() === 12);
-  nah(d.geld(), 1.43);
-  nah(d.bauplaene(), 0.3575);
+  nah(d.geld(), 143 * einst.drohne.geldJeStufe);
+  nah(d.bauplaene(), 143 * einst.drohne.plaeneJeStufe);
 }
 {
   // Neueste voll, ältere 30 %; ein weiterer Gegner bekommt nie mehr als den vollen Schaden.

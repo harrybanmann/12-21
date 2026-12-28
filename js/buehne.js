@@ -91,6 +91,7 @@ export function buehneZeigen(z, o) {
     faehrt: z.heldLaeuft,
     marken: o.marken || [], // Ziel-Drohne: Nummern in z.gegner
     zieldrohne: o.zieldrohne || 0, // Ausbau 1-12, 0 = aus
+    zielkampf: o.zielkampf, // {schwach: Stufe, stoer: Zähler der Impulse, schild: 1 = lädt gerade mit Schild-Hilfe}
     raketen: o.mitRaketen, // sonst schießt der Rucksack von selbst
     dungeon: o.dungeon, // TASK-213: {nummer, kammer, waechter} oder leer
   });

@@ -72,7 +72,7 @@ export function kampfSystem(api) {
       leben: vorlage.leben * faktor * staerker() * mL * vL,
       maxLeben: vorlage.leben * faktor * staerker() * mL * vL,
       schaden: vorlage.schaden * faktor * staerker() * mS * vS,
-      beute: vorlage.beute * beuteFaktor * (ek.beuteMal ?? 1) * (api.ertrag ? api.ertrag() : 1),
+      beute: vorlage.beute * beuteFaktor * (ek.beuteMal ?? 1) * (api.ertrag ? api.ertrag() : 1) * (api.beuteMal ? api.beuteMal() : 1), // beuteMal: Sammel-Drohne
       xp: vorlage.xp * beuteFaktor,
       naechstesZeitalter: vorlage.naechstesZeitalter,
       endboss: !!vorlage.endboss,
@@ -398,7 +398,7 @@ export function kampfSystem(api) {
   // Harry 23.12.2026: immer ein Gegner nach dem anderen. Das Ziel bleibt, bis es besiegt ist, auch wenn es zurückgestoßen wird.
   let festesZiel = null;
   // Ziel-Drohne (js/zieldrohne.js): welche Gegner gerade markiert sind, und wie lange das Umschalten noch dauert
-  let marken = new Set(), markenZiel = null, markenUhr = 0;
+  let marken = new Set(), markenZiel = null, markenUhr = 0, stoerung = 0;
   const naechster = () => {
     if (!festesZiel || festesZiel.leben <= 0 || !gegner.includes(festesZiel)) {
       const oben = () => lebende().filter((g) => !(g.graebt > 0));
@@ -418,7 +418,7 @@ export function kampfSystem(api) {
   function treffen(menge, wie, ziel, was) {
     ziel = ziel || naechster();
     if (!ziel || ziel.leben <= 0 || ziel.graebt > 0) return 0; // Überschuss kann ein Ziel der laufenden Runde schon besiegt haben
-    if (marken.has(ziel)) menge *= 1 + api.ziel().marke() + api.ziel().gegenGross(ziel);
+    if (marken.has(ziel)) menge *= 1 + api.ziel().marke() + api.ziel().gegenGross(ziel) + api.ziel().schwach(ziel);
     if (ziel.schild > 0) {
       const ab = Math.min(menge, ziel.schild * ziel.schildVoll);
       ziel.schild = Math.max(0, ziel.schild - ab / ziel.schildVoll);
@@ -633,7 +633,6 @@ export function kampfSystem(api) {
       markenUhr -= dt;
       if (markenUhr <= 0) {
         marken = new Set([erstes, ...zielFolge(lebende().filter((g) => g !== erstes), zd.wahl()).slice(0, zd.mehr())]);
-        for (const g of marken) if (!g.gescannt) (g.gescannt = true), (g.beute *= 1 + zd.beute());
         if (zd.laser()) treffen(api.schaden() * zd.laser() * dt, "", erstes, "laser");
       }
     }
@@ -685,11 +684,14 @@ export function kampfSystem(api) {
     if (!lebende().length) return welleGeschafft(), true;
     // Nur die vorderen Gegner greifen an (so viele wie früher auf der Ebene), die übrigen warten in der Reihe.
     const vorne = lebende().filter((g) => !(g.ausSchiff && g.graebt > 0)).sort((a, b) => a.x - b.x).slice(0, angreiferMax);
+    const stoer = zd ? zd.stoeren() : 0;
     for (const g of vorne) {
       if (g.laeuft || g.x > 1.02) continue; // noch unterwegs oder außerhalb des Bildes
-      g.uhr += dt * (1 - Math.max(w.kaelte || 0, (w.muni || {}).frost || 0)); // Kälte-Munition: Gegner schlagen langsamer
+      // Kälte-Munition und Störsignal: Gegner schlagen langsamer. Höchstens halb so schnell, sonst lädt der Schutzschild beim Boss ständig (Balancing 28.12.2026)
+      g.uhr += dt * Math.max(0.5, (1 - Math.max(w.kaelte || 0, (w.muni || {}).frost || 0)) * (1 - stoer));
       if (g.uhr < schlag) continue;
       g.uhr -= schlag;
+      if (stoer) stoerung++; // dieser Schuss kam später: die Bühne zeigt einen Impuls
       spielerTreffen(g, 1);
     }
     schildLaden(dt);
@@ -819,6 +821,7 @@ export function kampfSystem(api) {
         gegner,
         ereignis,
         marken: gegner.flatMap((g, i) => (marken.has(g) && g.leben > 0 ? [i] : [])),
+        stoerung, // Störsignal: Zahl der verzögerten Schüsse
         ziel: naechster(),
         effekte: nurLesen ? [] : effekte.splice(0),
         boss: bossKampf,

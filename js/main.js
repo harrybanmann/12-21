@@ -325,7 +325,7 @@ function gutschreiben(menge) {
   s.gesamtVerdient += menge;
 }
 
-const beuteBonus = () => 1 + tech.wert("beute") + summe("beute") + sammelDrohne.geld() + zielDrohne.geld() + erfolge.bonus("geld") + 0.005 * bunkerStufe(11);
+const beuteBonus = () => 1 + tech.wert("beute") + summe("beute") + sammelDrohne.geld() + erfolge.bonus("geld") + 0.005 * bunkerStufe(11);
 // Geld je Sekunde für Offline-Zeit, Belohnungen und doppelte Baupläne: bestes gemessenes Kampf-Tempo mit demselben Beute-Bonus wie aktiv (V148).
 const einkommen = () => proSekunde() + Math.max(seite().kampf.rate, seite().bestTempo) * beuteBonus();
 // Über etwa 1 Minute geglättet, damit eine einzelne schnelle Welle nicht zählt.
@@ -745,6 +745,7 @@ function kampfZeichnen() {
   buehneZeigen(z, {
     marken: z.marken, // Ziel-Drohne: diese Gegner bekommen Laser und Fadenkreuz
     zieldrohne: zielDrohne.ausbau(),
+    zielkampf: { schwach: zielDrohne.stufe(3), stoer: z.stoerung, schild: zielDrohne.schild() && z.schild && z.schild.laedt ? 1 : 0 },
     za: zeitalter().nummer,
     dungeon: kampf.imDungeon(),
     evo: aussehenEvo(),
@@ -1996,7 +1997,7 @@ function goldLohn(beute) {
 }
 
 // Baupläne (js/bauplaene.js). „Glück bei Beute“ und die Antenne erhöhen die Zufalls-Funde.
-const bauplanMal = () => (1 + tech.wert("beuteGlueck")) * (1 + teile.bonus("bauplaene")) * (1 + sammelDrohne.bauplaene()) * (1 + zielDrohne.plaene());
+const bauplanMal = () => (1 + tech.wert("beuteGlueck")) * (1 + teile.bonus("bauplaene")) * (1 + sammelDrohne.bauplaene());
 // Bauplan mit dem Bild des Teils darauf
 const teilZeigen = (gegner, fund) => fund.teile.forEach((id) => beuteZeigen(gegner, G(teilBildDatei(id)) + ", " + grafik.bauplanBild("tech"), { backgroundSize: "56%, contain" }, "plan"));
 function planFund(r) {
@@ -3942,10 +3943,11 @@ async function start() {
     },
   });
   sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.basisKosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen });
-  zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen });
-  schild = schildSystem({ stufe: () => stand.gemeinsam.schild, setzen: (n) => (stand.gemeinsam.schild = n), daten: () => daten.einstellungen.schild, hoechstes: () => hoechstes(), guthaben, bezahlen });
+  zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), schildDa: () => schild.hatPlan(), schildStufe: () => schild.stufe(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen });
+  schild = schildSystem({ stufe: () => stand.gemeinsam.schild, setzen: (n) => (stand.gemeinsam.schild = n), daten: () => daten.einstellungen.schild, schneller: () => zielDrohne.schild(), hoechstes: () => hoechstes(), guthaben, bezahlen });
   kampf = kampfSystem({
     schild: () => schild.werte(),
+    beuteMal: () => 1 + sammelDrohne.beute(),
     unsterblich: () => testModus,
     ziel: () => zielDrohne,
     seite,
@@ -4239,7 +4241,7 @@ function allesFrei() {
   const g = stand.gemeinsam, gut = stand.seiten.gut, voll = (n, w = 999) => Array(n).fill(w);
   Object.assign(g.forschung, { za: 12, frei: 12, marke: 121, stufen: Array.from({ length: 12 }, () => voll(12)) });
   g.mech = { evo: 12, lv: voll(12, 12), muni: voll(12, 12), muniAlt: 12 };
-  g.drohne = { stufe: 999 };
+  g.drohne = { stufe: 999, alt: [0, 0, 0] };
   g.bunker = voll(12);
   g.wehr = voll(12);
   g.zieldrohne = voll(12);

@@ -115,7 +115,7 @@ for (const p of pfade)
     if (speicher.unlesbarerStand()) assert.equal(speicher.unlesbarText(), text, was + ": Original gesichert");
     // Die großen Dinge außerhalb des beschädigten Fachs sind alle noch da
     const fach = p.slice(0, p[0] === "seiten" ? 3 : 2).join(".");
-    const ab = { "gemeinsam.forschung": /^gemeinsam\.(forschung|bauplaene)/, gemeinsam: /^gemeinsam/ }[fach] || new RegExp("^" + fach.replaceAll(".", "\\."));
+    const ab = { "gemeinsam.forschung": /^gemeinsam\.(forschung|bauplaene)/, "gemeinsam.zieldrohne": /^gemeinsam\.(zieldrohne|drohne\.alt)/, gemeinsam: /^gemeinsam/ }[fach] || new RegExp("^" + fach.replaceAll(".", "\\."));
     gleich(voll, n, ab, was);
     for (const [k, x] of Object.entries(flach(n))) assert.ok(typeof x !== "number" || Number.isFinite(x), was + ": " + k + " ist " + x);
     assert.doesNotThrow(() => tonWerte(n.gemeinsam.einstellungen.ton), was);

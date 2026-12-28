@@ -1611,6 +1611,7 @@ export default {
   "NEW: Alle Dungeons sind jetzt Höhlen, jede mit eigenem Bild": "NEW: All dungeons are caves now, each with its own picture",
   "NEW: In jeder der zwölf Höhlen wartet jetzt ein eigener Wächter mit eigenem Namen und eigenen Angriffen": "NEW: Each of the twelve caves now has its own guardian with its own name and attacks",
   "NEW: Sieg, Niederlage und die Ankündigung vor dem Boss haben neue Fenster": "NEW: Victory, defeat and the announcement before a boss have new windows",
+  "Bei langsamem Internet startet das Spiel etwas schneller": "The game starts a little faster on slow connections",
   "Die Aufgabe mit den Elite-Gegnern ist jetzt auch vor dem Boss schaffbar": "The elite enemy task can now be completed while waiting for the boss",
   "Die Höhlen in Zeitalter 9 und 10 sind leichter": "The caves in Eras 9 and 10 are easier",
   "Neues Bild für „Willkommen zurück“: die Familie im Bunker": "New picture for “Welcome back”: the family in the bunker",

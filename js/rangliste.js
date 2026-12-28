@@ -2,7 +2,7 @@
 // Ohne Zustimmung geht KEINE Anfrage raus. Test-Stände (probe) werden nie gesendet.
 // Hier nur den öffentlichen Schlüssel eintragen (sb_publishable_… oder anon), nie sb_secret_ / service_role.
 // frei: von Harry abgenommen am 26.12.2026; false versteckt den Knopf wieder.
-import { halten } from "./bedienung.js?v=192";
+import { halten } from "./bedienung.js?v=193";
 export const ZUGANG = { url: "https://ghjbatbqycnvhstvsgpe.supabase.co", key: "sb_publishable__iIExxDEKDpCzA9gIMLDyQ_pvSc8CXs", frei: true };
 
 const MERKER = "the-game-rangliste"; // eigener Schlüssel: Name, Zustimmung und Anmeldung gehören nicht in den Spielstand

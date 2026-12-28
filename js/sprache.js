@@ -142,7 +142,7 @@ export let sprache = globalThis.document ? wahl() : "de";
 export let t = (s) => s;
 if (sprache === "en") {
   try {
-    t = uebersetzer((await import("./en.js?v=192")).default);
+    t = uebersetzer((await import("./en.js?v=193")).default);
     anzeigen();
   } catch (e) {
     console.warn("Englisch nicht geladen", e);

@@ -1,7 +1,7 @@
 // Kampf-Bühne (Artefakt „Hintergründe und Mech“, Harry 22.12.2026): buehne/index.html zeichnet Welt, Mech, Gegner und Bosse.
 // Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
-import { zahl } from "./format.js?v=192";
-import { grossVorladen } from "./gross.js?v=192";
+import { zahl } from "./format.js?v=193";
+import { grossVorladen } from "./gross.js?v=193";
 
 let rahmen = null, letzte = 0, voraus = 0, begonnen = false, startFertig;
 // Erst wenn Welt und Mech im Kampf zu sehen sind, darf der Rest laden (Effekte, Upgrade-Bilder, Gegner)
@@ -18,7 +18,7 @@ export function buehneStarten(szene, fertig) {
   rahmen.title = "Kampf";
   rahmen.tabIndex = -1;
   rahmen.setAttribute("aria-hidden", "true");
-  rahmen.src = "buehne/index.html?v=192";
+  rahmen.src = "buehne/index.html?v=193";
   rahmen.addEventListener("load", () => {
     rahmen.contentWindow.ZAHL = zahl;
     fertig(rahmen.contentWindow);

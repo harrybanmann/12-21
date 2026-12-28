@@ -1,15 +1,15 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { KNOTEN } from "./forschung.js?v=192";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=192";
-import { DROHNEN } from "./drohne.js?v=192";
-import { ZIEL_UPDATES } from "./zieldrohne.js?v=192";
-import { SCHILD_STUFEN } from "./schild.js?v=192";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=192";
-import { blitzen, zaehlen } from "./tipp.js?v=192";
-import { gleiten } from "./bedienung.js?v=192";
-import { fehlen } from "./antwort.js?v=192";
-import "./intro.js?v=192";
+import { KNOTEN } from "./forschung.js?v=193";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=193";
+import { DROHNEN } from "./drohne.js?v=193";
+import { ZIEL_UPDATES } from "./zieldrohne.js?v=193";
+import { SCHILD_STUFEN } from "./schild.js?v=193";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=193";
+import { blitzen, zaehlen } from "./tipp.js?v=193";
+import { gleiten } from "./bedienung.js?v=193";
+import { fehlen } from "./antwort.js?v=193";
+import "./intro.js?v=193";
 
 // Preis im Knopf; reicht das Geld nicht einmal für eine Stufe, steht dort, wie viel fehlt
 const preisOder = (api, eine, alle = eine) => (api.guthaben() < eine ? fehlen(eine, api.guthaben()) : api.zahl(alle));
@@ -22,7 +22,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=192"><link rel="stylesheet" href="css/holo-b.css?v=192"><link rel="stylesheet" href="css/look.css?v=192"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=193"><link rel="stylesheet" href="css/holo-b.css?v=193"><link rel="stylesheet" href="css/look.css?v=193"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -693,7 +693,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=192"><link rel="stylesheet" href="css/holo-b.css?v=192"><link rel="stylesheet" href="css/mech-anzeige.css?v=192"><link rel="stylesheet" href="css/look.css?v=192"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=193"><link rel="stylesheet" href="css/holo-b.css?v=193"><link rel="stylesheet" href="css/mech-anzeige.css?v=193"><link rel="stylesheet" href="css/look.css?v=193"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

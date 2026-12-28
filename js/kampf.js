@@ -48,6 +48,10 @@ export function kampfSystem(api) {
     // Balancing-Bericht 3.12.2026: zusätzlich eine Staffel je Zeitalter (einstellungen.kampf.gegnerJeZeitalter).
     const st = ek.gegnerJeZeitalter, za = Math.max(1, Math.min(12, api.zeitalterNummer ? api.zeitalterNummer() : 1)) - 1;
     const mL = (ek.gegnerLebenFaktor || 1) * ((st && (boss && st.bossLeben ? st.bossLeben[za] : st.leben && st.leben[za])) || 1), mS = (ek.gegnerSchadenFaktor || 1) * ((st && st.schaden && st.schaden[za]) || 1) * ((boss && st && st.bossSchadenMal && st.bossSchadenMal[za]) || 1);
+    // Balancing 28.12.2026: Level-Gegner beginnen im Zeitalter schwächer und werden stärker als bisher, sonst steht man am Anfang vor einer Wand.
+    const vl = !boss && !dg && !kosmos && st && st.verlauf && st.verlauf[za + 1];
+    const kurve = (v) => v[0] * (v[1] / v[0]) ** Math.min(1, (k().stufe - 1) / 98);
+    const vL = vl ? kurve(vl.leben) : 1, vS = vl ? kurve(vl.schaden) : 1;
     return {
       boss,
       typ,
@@ -57,9 +61,9 @@ export function kampfSystem(api) {
       uhr: 0,
       name: vorlage.name[api.seitenName()] || vorlage.name.gut,
       // Prestige (Harry 1.12.2026): jede Zeitreise macht Gegner stärker (einstellungen.zeitreise), das Zeitreise-Level bringt mehr Geld (js/perma.js).
-      leben: vorlage.leben * faktor * staerker() * mL,
-      maxLeben: vorlage.leben * faktor * staerker() * mL,
-      schaden: vorlage.schaden * faktor * staerker() * mS,
+      leben: vorlage.leben * faktor * staerker() * mL * vL,
+      maxLeben: vorlage.leben * faktor * staerker() * mL * vL,
+      schaden: vorlage.schaden * faktor * staerker() * mS * vS,
       beute: vorlage.beute * beuteFaktor * (ek.beuteMal ?? 1) * (api.ertrag ? api.ertrag() : 1),
       xp: vorlage.xp * beuteFaktor,
       naechstesZeitalter: vorlage.naechstesZeitalter,

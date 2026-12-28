@@ -16,7 +16,7 @@ body[data-heil='2'] #stim{opacity:.9}body[data-heil='3'] #stim{opacity:.8}body[d
 <script src="../js/bild-neu.js?v=181"></script>
 <script src="hauslicht.js?v=181"></script>
 <script src="animation.js?v=181"></script>
-<script>window.WETTER=window.WETTER||'zufall'</script><script src="wetter.js?v=181"></script>
+<script>window.WETTER=window.WETTER||'zufall'</script><script src="wetter.js?v=181"></script><script src="himmel.js?v=181"></script>
 <script>window.LEUCHTEN=false /* Harry 26.12.: „Der mech soll nicht leuchten“ */</script><script src="leuchten.js?v=181"></script>
 <script src="kino.js?v=181"></script>
 <script>
@@ -2348,7 +2348,7 @@ function nachtlicht(t,dt,n){var E=NL[z],X=5.4,Y=9.6;if(nk!=z+'|'+s&&nladen())nba
   // Lichter spiegeln sich im Wasser
   var W=WE[z].w;W&&W.forEach(function(w){for(var i=0;i<9;i++){var x=(w[0]+(w[2]-w[0])*(.08+.84*nzufall(i+3)))*X,y=(w[1]+(w[3]-w[1])*(.25+.6*nzufall(i+40)))*Y;wa.save();wa.globalAlpha=.35+.35*Math.sin(t*1.9+i*2.2);wa.translate(x+Math.sin(t*1.4+i)*2,y);wa.scale(1,.16);fleck(wa,0,0,15,i%3?'rgba(255,195,100,.8)':'rgba(170,205,255,.8)');wa.restore()}})}
  wa.globalAlpha=1}
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(function lauf(n){/* ruht: Strahlen und Dunst (kino.js) laufen sonst per CSS hinter dem Menü weiter */const K=document.body.classList;if(!!window.NURMENUE!==K.contains('ruht'))K.toggle('ruht');if(window.NURMENUE)return void setTimeout(requestAnimationFrame,50,lauf);requestAnimationFrame(lauf);try{const E=window.EFFEKTE||'',D=document.body.dataset;if(D.effekte!==E)D.effekte=E;if(!(n-lauf.z<(window.EFFEKTE==='aus'?1000:window.EFFEKTE==='voll'?15:30))){lauf.z=n;/* Mit Endlos-Welt ist #tz nie zu sehen: weder laden noch zeichnen, nur das Mech-Licht setzen */if(window.WEIT)window.LICHT=zt==3?1:zt==2?.55:0;else if(window.WEIT===false){riss(n/1000);himmel(n/1000);welt(n/1000)}}}catch(e){window.BFEHLER(e)}})(performance.now());
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(function lauf(n){/* ruht: Strahlen und Dunst (kino.js) laufen sonst per CSS hinter dem Menü weiter */const K=document.body.classList;if(!!window.NURMENUE!==K.contains('ruht'))K.toggle('ruht');if(window.NURMENUE)return void setTimeout(requestAnimationFrame,50,lauf);requestAnimationFrame(lauf);try{const E=window.EFFEKTE||'',D=document.body.dataset;if(D.effekte!==E)D.effekte=E;if(!(n-lauf.z<(window.EFFEKTE==='aus'?1000:window.EFFEKTE==='voll'?15:30))){lauf.z=n;/* Mit Endlos-Welt ist #tz nie zu sehen: weder laden noch zeichnen, nur das Mech-Licht setzen */if(window.WEIT){window.LICHT=zt==3?1:zt==2?.55:0;window.himmelMalen&&himmelMalen(n/1000,z,zt,weit.children[0])}else if(window.WEIT===false){riss(n/1000);himmel(n/1000);welt(n/1000)}}}catch(e){window.BFEHLER(e)}})(performance.now());
 window.RISS=riss;window.HIMMEL=himmel;window.WELT=welt;
 })();
 </script></html>

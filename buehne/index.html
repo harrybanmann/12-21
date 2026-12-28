@@ -17,6 +17,7 @@ body[data-heil='2'] #stim{opacity:.9}body[data-heil='3'] #stim{opacity:.8}body[d
 <script src="animation.js?v=179"></script>
 <script>window.WETTER=window.WETTER||'zufall'</script><script src="wetter.js?v=179"></script>
 <script>window.LEUCHTEN=false /* Harry 26.12.: „Der mech soll nicht leuchten“ */</script><script src="leuchten.js?v=179"></script>
+<script src="kino.js?v=179"></script>
 <script>
 (function(){
 const cv=document.getElementById('sc'),cx_=cv.getContext('2d');let cx=cx_;
@@ -1299,6 +1300,7 @@ function zielDrohne(){if(!ZD||TOD)return;const t=window.EFFEKTE==='aus'?0:perfor
   cx.globalCompositeOperation='source-over';cx.translate(X,Y);cx.rotate(t*.9);cx.strokeStyle='#ff5a4f';cx.lineWidth=5;cx.beginPath();cx.arc(0,0,r,0,PI*2);for(let i=0;i<4;i++){const a=i*PI/2,c=Math.cos(a),s=Math.sin(a);cx.moveTo(c*(r-16),s*(r-16));cx.lineTo(c*(r+18),s*(r+18))}cx.stroke();cx.restore()}
  if(ok(ZDI)){const w=190*Math.max(1,S),h=w*ZDI.naturalHeight/ZDI.naturalWidth;cx.drawImage(ZDI,x-w/2,y-h/2,w,h)}}
 function draw(){
+ window.KINO&&KINO.pruefen();
  cx.clearRect(0,0,CW,CH);
  for(const c of SC){const a=Math.max(0,.5*(1-c.age/90));cx.globalAlpha=a;cx.fillStyle='#0f0d0b';cx.beginPath();cx.ellipse(c.x,c.y,34*c.z,9*c.z,0,0,PI*2);cx.fill();cx.globalAlpha=1}
  // Rauch hinter dem Körper
@@ -1309,7 +1311,7 @@ function draw(){
  dust(true);
  truemmerMalen();holoBoden();if(TOD)todMal();else mechAufWeg();
  dust(false);
- randRiss();durchsPortal();drawLeben();zielDrohne();evMal();
+ window.KINO&&KINO.portale(cx,[[ptx(),unteny(),UH,RRA],[ptx(),RHY,330,RHA]]);randRiss();durchsPortal();drawLeben();zielDrohne();evMal();
  for(const l of LP){const w=(60+11*l.age)*S,a=1-l.age/6;cx.globalAlpha=a*.8;cx.drawImage(SOFT[0],bx(OPEN[0])-w/2,by(OPEN[1])-w*.6-9*l.age*S,w,w);cx.globalAlpha=1}
  // Raketen
  for(const d of DL){const u=1-d.t/d.max;if(d.k===9){const im=IM.p9;if(ok(im)){const w=66,h=w*im.naturalHeight/im.naturalWidth;cx.drawImage(im,d.x-w/2,d.y+12-h,w,h)}const on=Math.sin(u*u*40)>0;if(on){cx.globalCompositeOperation='lighter';radial(d.x,d.y+12-22,26+u*20,'rgba(255,60,40,1)','rgba(255,0,0,0)',.9);cx.globalCompositeOperation='source-over'}}
@@ -1342,12 +1344,14 @@ function draw(){
  cx.globalCompositeOperation='source-over';
  if(ph&&ph.n==='laser')laser(ph.t);
  if(satt()){cx.globalCompositeOperation='lighter';for(const b of BU){if(b.d>0)continue;const c=WA[b.e]?'110,220,255':'255,170,70';cx.save();cx.translate(b.x,GYb+8);cx.scale(1,.16);radial(0,0,120,'rgba('+c+',1)','rgba('+c+',0)',.4);cx.restore()}cx.globalCompositeOperation='source-over'}
+ window.KINO&&KINO.schuesse(cx,BU,FL,e=>WA[e]?WA[e][1]:'255,170,70',feuerOrt);
  for(const b of BU)bullet(b);hintenBild();
  drawBS();
  for(const h of HI){if(WA[h.e]){wTreffer(h);continue}const im=MX['i'+h.e];if(!ok(im))continue;const u=h.age/5,w=(h.e===4||h.e===12?120:h.e===5||h.e===10||h.e===11?74:92)*(.55+.55*Math.sqrt(u));cx.save();cx.translate(h.x,h.y);cx.rotate(h.r);cx.globalAlpha=Math.min(1,(1-u)*1.8);cx.drawImage(im,-w/2,-w/2,w,w);cx.restore()}
  if(ok(IM.huelse))for(const c of CS){cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.scale(MK,MK);const hi=MX['h'+c.e];if(ok(hi)){const w=(MH[c.e]||28)*(c.gr||1),h=w*hi.naturalHeight/hi.naturalWidth;cx.drawImage(hi,-w/2,-h/2,w,h)}else cx.drawImage(IM.huelse,-15,-5,30,10);cx.restore()}}
 let last=performance.now();
 // Einstellung „Effekte“: voll = 60 Bilder, sparsam (Vorgabe) = 30 Bilder und weniger Teilchen, aus = nur Geschosse
+window.MALEN=()=>{draw()};
 const takt=()=>window.EFFEKTE==='voll'?15:window.EFFEKTE==='aus'?48:30;
 function sparen(){const e=window.EFFEKTE;if(e==='voll')return;const n=e==='aus'?0:12;for(const a of [SP,PF,WS,DU,SC])if(a.length>n)a.splice(0,a.length-n);if(!n){FL.length=0;GL.length=0;WACK=0;cv.style.translate='';for(const f of FOES)f.hit=0}}
 function loop(now){if(now-last<takt()){requestAnimationFrame(loop);return}const dt=Math.min(3,(now-last)/70);last=now;if(!window.NURMENUE){for(let i=window.TEMPO||1;i>0;i--)step(dt);sparen();draw();zahlen(dt);melden()}requestAnimationFrame(loop)}

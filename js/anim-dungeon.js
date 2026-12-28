@@ -1,7 +1,7 @@
 // Dungeons (Animations-Chat 2): beim Betreten faehrt die Sicht durch den gemalten Bunker-Gang.
 // Liest nur die Leiste #dungeon-leiste; Fackellicht und Kammer-Anzeige macht die Buehne.
-import { effekt, aus } from "./anim.js?v=182";
-import { nachGegnern } from "./buehne.js?v=182";
+import { effekt, aus } from "./anim.js?v=183";
+import { nachGegnern } from "./buehne.js?v=183";
 
 // Welche Stelle steht in der Leiste? "" = kein Dungeon
 export const stelle = (text) => (/Wächter|Guardian/.test(text || "") ? "w" : (/(?:Kammer|Chamber) (\d+)/.exec(text || "") || [])[1] || "");

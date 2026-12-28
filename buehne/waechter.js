@@ -8,8 +8,8 @@
   //            rollt: Radius eines Rads, das sich mit der Strecke dreht
   //   schritt, hub  Schrittweite und Fußhöhe; ohne schritt fährt die Figur und rumpelt nur, schwebt: Höhe über dem Boden, in der sie auf und ab treibt
   //   art      Teile mit bekanntem Namen bewegen sich von allein (ART), der Eintrag am Teil geht vor
-  //            stoss: Rückstoß in Punkten, sx: Stauchung eines schräg gesehenen Rads
-  //   qs       Angriffe wie in GD, m = [[Teil, [x, y]]], v = Ausholen in Takten, hol und los = { Teil: Drehung } beim Ausholen und beim Schuss; spin dreht ein Rad
+  //            sx: Stauchung eines schräg gesehenen Rads, kurbel: Teil läuft wie ein Zapfen dieses Abstands mit einem Rad (rollt) um
+  //   qs       Angriffe wie in GD, m = [[Teil, [x, y]]], v = Ausholen in Takten, hol und los = { Teil: Drehung } beim Ausholen und beim Schuss; spin dreht ein Rad, stoss = { Teil: Punkte } nach hinten beim Schuss (minus: nach vorn)
   const FIGUREN = {
     1: {
       name: 'knochenbrecher', gross: 1.35, hoch: 878, breit: 900, mitte: 540, schritt: 70, hub: 40,
@@ -38,6 +38,32 @@
         { k: 'rakete', stil: 'fels', n: 3, i: 5, v: 4, z: 0.8, d: 0.015, c: '255,150,60', m: [['uarmH', [60, 500]]], hol: { uarmH: 0.12, obenH: 0.45, untenH: -0.45 }, los: { uarmH: 0.2, obenH: -0.3, untenH: 0.3 } },
       ],
     },
+    2: {
+      name: 'ofenschlund', gross: 1.35, hoch: 794, breit: 900, mitte: 530, schritt: 50, hub: 34,
+      auge: [['kopf', [406, 207], 36, '255,60,40'], ['kessel', [430, 400], 95, '255,70,40']],
+      teile: [
+        { n: 'schulterH', b: 'schulter', an: 'kessel', g: [360, 262], p: [60, 90], k: 0.9, fern: 1 },
+        { n: 'armH', b: 'oberarm', an: 'kessel', g: [338, 280], p: [80, 56], k: 0.9, r: 0.1, fern: 1 },
+        { n: 'uarmH', b: 'unterarm', an: 'armH', g: [355, 422], p: [253, 53], r: -0.02, fern: 1 },
+        { n: 'hammer', b: 'hammerkopf', an: 'uarmH', g: [162, 520], p: [160, 81] },
+        { n: 'schornsteinH', b: 'schornstein', an: 'kessel', g: [486, 108], p: [45, 125], k: 0.74, fern: 1 },
+        { n: 'kessel', b: 'kessel', g: [540, 540], p: [220, 466] },
+        { n: 'beinH', b: 'oberschenkel', an: 'kessel', g: [448, 538], p: [100, 45], k: 0.87, r: 0.17, fern: 1, bein: 0.5, knie: [424, 629], fuss: [390, 765] },
+        { n: 'beinHu', b: 'unterschenkel', g: [424, 629], p: [86, 37], fern: 1 },
+        { n: 'beinV', b: 'oberschenkel', an: 'kessel', g: [603, 548], p: [100, 45], k: 0.9, r: -0.7, bein: 0, knie: [657, 629], fuss: [640, 790] },
+        { n: 'beinVu', b: 'unterschenkel', g: [657, 629], p: [86, 37], k: 1.1 },
+        { n: 'schornstein', b: 'schornstein', an: 'kessel', g: [619, 113], p: [45, 113] },
+        { n: 'kopf', b: 'kopf', an: 'kessel', g: [447, 266], p: [71, 132] },
+        { n: 'armV', b: 'oberarm', an: 'kessel', g: [739, 239], p: [80, 56], r: -0.5 },
+        { n: 'kanone', b: 'lavakanone', an: 'armV', g: [817, 367], p: [236, 72], k: 1.04, r: -0.47 },
+        { n: 'schulterV', b: 'schulter', an: 'kessel', g: [700, 260], p: [68, 86] },
+      ],
+      bruell: { armH: 0.3, uarmH: 0.4, kanone: 0.35 },
+      qs: [
+        { k: 'granate', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,120,50', m: [['kanone', [680, 544]]], hol: { armV: 0.1, kanone: 0.42 }, los: { kanone: 0.2 }, stoss: { kanone: 22 } },
+        { k: 'cluster', stil: 'brocken', n: 1, i: 1, v: 7, z: 1.2, d: 0.09, c: '255,110,40', m: [['hammer', [70, 600]]], hol: { armH: 0.45, uarmH: 0.75, kessel: 0.05 }, los: { armH: -0.1, uarmH: -0.35, kessel: -0.08 } },
+      ],
+    },
     3: {
       name: 'muenzzaehler', gross: 1.25, hoch: 795, breit: 900, mitte: 560, schritt: 46, hub: 26,
       auge: [['kopf', [489, 72], 60, '90,235,225']],
@@ -47,8 +73,8 @@
         { n: 'untenA', b: 'backe-unten', an: 'arm', g: [147, 538], p: [131, 22] },
         { n: 'arm', b: 'arm', an: 'kasten', g: [364, 378], p: [286, 50], r: -0.34, atmet: 0.03 },
         { n: 'obenA', b: 'backe-oben', an: 'arm', g: [147, 536], p: [147, 70] },
-        { n: 'rohr2', b: 'kanone', an: 'kasten', g: [276, 375], p: [170, 45], stoss: 26 },
-        { n: 'rohr1', b: 'kanone', an: 'kasten', g: [276, 291], p: [170, 45], stoss: 26 },
+        { n: 'rohr2', b: 'kanone', an: 'kasten', g: [276, 375], p: [170, 45] },
+        { n: 'rohr1', b: 'kanone', an: 'kasten', g: [276, 291], p: [170, 45] },
         { n: 'kopf', b: 'kopf', an: 'kasten', g: [555, 160], p: [105, 160] },
         { n: 'kasten', b: 'kasten', g: [560, 640], p: [322, 514] },
         { n: 'handrad', b: 'handrad', an: 'kasten', g: [330, 393], p: [94, 97], sx: 0.86, rad: -1 },
@@ -58,8 +84,225 @@
       ],
       bruell: { arm: 0.5, obenA: 0.4, untenA: -0.4 },
       qs: [
-        { k: 'schuss', stil: 'muenze', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.0075, c: '255,215,90', spin: 1, m: [['rohr1', [112, 293]], ['rohr2', [112, 377]]], los: { kasten: 0.012 } },
+        { k: 'schuss', stil: 'muenze', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.0075, c: '255,215,90', spin: 1, m: [['rohr1', [112, 293]], ['rohr2', [112, 377]]], los: { kasten: 0.012 }, stoss: { rohr1: 26, rohr2: 26 } },
         { k: 'granate', n: 1, i: 1, v: 6, z: 0.9, d: 0.045, c: '255,190,80', spin: 0.4, m: [['arm', [40, 560]]], hol: { arm: 0.6, obenA: -0.15, untenA: 0.15 }, los: { arm: -0.3, obenA: 0.5, untenA: -0.5 } },
+      ],
+    },
+    4: {
+      name: 'schildtraeger', gross: 1.45, hoch: 898, breit: 718, mitte: 420, schritt: 56, hub: 36,
+      auge: [['kopf', [450, 87], 42, '200,235,255']],
+      teile: [
+        { n: 'uarmH', b: 'unterarm', an: 'gewehr', g: [420, 125], p: [40, 65], r: 0.8, fern: 1 },
+        { n: 'gewehr', b: 'schrotkanone', an: 'torso', g: [470, 70], p: [470, 70] },
+        { n: 'schulterH', b: 'schulter', an: 'torso', g: [430, 190], p: [100, 100], k: 0.85, fern: 1 },
+        { n: 'beinH', b: 'oberschenkel', an: 'torso', g: [447, 474], p: [112, 57], r: -0.275, k: 1.06, fern: 2, bein: 0.5, knie: [450, 632], fuss: [430, 862] },
+        { n: 'beinHu', b: 'unterschenkel', g: [450, 632], p: [79, 29], k: 0.92, fern: 2 },
+        { n: 'torso', b: 'torso', g: [512, 470], p: [142, 400] },
+        { n: 'kopf', b: 'kopf', an: 'torso', g: [487, 150], p: [75, 150] },
+        { n: 'beinV', b: 'oberschenkel', an: 'torso', g: [612, 478], p: [112, 57], r: -0.32, k: 1.08, bein: 0, knie: [625, 642], fuss: [600, 888] },
+        { n: 'beinVu', b: 'unterschenkel', g: [625, 642], p: [79, 29] },
+        { n: 'uarmV', b: 'unterarm', an: 'armV', g: [641, 355], p: [239, 35], atmet: 0 },
+        { n: 'armV', b: 'oberarm-mit-schulter', an: 'torso', g: [624, 206], p: [100, 110], r: 0.08 },
+        { n: 'schild', b: 'schild', an: 'uarmV', g: [410, 380], p: [290, 256] },
+      ],
+      bruell: { armV: 0.2, uarmV: -0.12, gewehr: 0.12 },
+      qs: [
+        { k: 'schuss', n: 10, i: 2, v: 5, z: 0.9, d: 0.0132, c: '255,215,90', m: [['gewehr', [6, 45]]], hol: { gewehr: 0.03 }, los: { gewehr: 0.06 }, stoss: { gewehr: 24 } },
+        { k: 'rakete', stil: 'fels', n: 3, i: 5, v: 7, z: 0.9, d: 0.044, c: '255,215,90', m: [['schild', [160, 840]]], hol: { armV: -0.22, uarmV: 0.27, torso: 0.05 }, los: { armV: 0.3, uarmV: -0.32, torso: -0.08 }, stoss: { torso: -40 } },
+      ],
+    },
+    5: {
+      name: 'runenspinne', gross: 0.98, hoch: 534, breit: 900, mitte: 500, schritt: 34, hub: 34,
+      auge: [['kopf', [168, 186], 46, '90,235,225']],
+      teile: [
+        { n: 'steg4', b: 'bein-oben', an: 'rumpf', g: [685, 309], p: [28, 119], k: 1.05, r: -0.5, fern: 2 },
+        { n: 'steg3', b: 'bein-oben', an: 'rumpf', g: [640, 319], p: [28, 119], k: 1.05, r: -0.53, fern: 2 },
+        { n: 'steg2', b: 'bein-oben', an: 'rumpf', g: [537, 334], p: [28, 119], k: 1.05, r: -0.36, fern: 2 },
+        { n: 'steg1', b: 'bein-oben', an: 'rumpf', g: [432, 334], p: [28, 119], k: 1.05, r: 0.38, fern: 2 },
+        { n: 'bein6', b: 'bein-oben', an: 'rumpf', g: [270, 225], p: [30, 24], k: 1, r: 0.3, fern: 2, bein: 0, knie: [240, 316], fuss: [215, 502] },
+        { n: 'bein6u', b: 'bein-unten', g: [240, 316], p: [35, 17], k: 0.93, r: 0.06, fern: 2 },
+        { n: 'huefte4', b: 'bein-oben', an: 'rumpf', g: [685, 309], p: [28, 119], k: 1.2, r: 0.82, fern: 1 },
+        { n: 'bein4', b: 'bein-oben', an: 'rumpf', g: [775, 229], p: [30, 24], k: 1.12, r: -0.6, fern: 1, bein: 0.5, knie: [836, 321], fuss: [890, 514] },
+        { n: 'bein4u', b: 'bein-unten', g: [836, 321], p: [35, 17], k: 1.02, r: -0.35, fern: 1 },
+        { n: 'huefte5', b: 'bein-oben', an: 'rumpf', g: [235, 320], p: [28, 119], k: 1.05, r: -0.5, fern: 1 },
+        { n: 'bein5', b: 'bein-oben', an: 'rumpf', g: [185, 232], p: [30, 24], k: 1.04, r: 0.42, bein: 0.5, knie: [143, 321], fuss: [80, 511] },
+        { n: 'bein5u', b: 'bein-unten', g: [143, 321], p: [35, 17], r: 0.24 },
+        { n: 'strahler', b: 'strahler', an: 'rumpf', g: [285, 272], p: [285, 26], atmet: 0.02 },
+        { n: 'tuch', b: 'tuch', an: 'rumpf', g: [302, 250], p: [44, 10] },
+        { n: 'huefte3', b: 'bein-oben', an: 'rumpf', g: [640, 319], p: [28, 119], k: 1.05, r: 0.6 },
+        { n: 'huefte2', b: 'bein-oben', an: 'rumpf', g: [537, 334], p: [28, 119], k: 1.13, r: 0.32 },
+        { n: 'huefte1', b: 'bein-oben', an: 'rumpf', g: [432, 334], p: [28, 119], k: 1.12, r: -0.3 },
+        { n: 'rumpf', b: 'rumpf', g: [470, 240], p: [294, 232] },
+        { n: 'ring', b: 'ring', an: 'rumpf', g: [465, 66], p: [176, 67], k: 1.155 },
+        { n: 'bein3', b: 'bein-oben', an: 'rumpf', g: [697, 236], p: [30, 24], k: 1.12, r: -0.51, bein: 0, knie: [747, 330], fuss: [775, 529] },
+        { n: 'bein3u', b: 'bein-unten', g: [747, 330], p: [35, 17], k: 1.02, r: -0.216 },
+        { n: 'bein2', b: 'bein-oben', an: 'rumpf', g: [573, 232], p: [30, 24], k: 1.12, r: -0.29, bein: 0.5, knie: [601, 334], fuss: [620, 535] },
+        { n: 'bein2u', b: 'bein-unten', g: [601, 334], p: [35, 17], k: 1.03, r: -0.17 },
+        { n: 'bein1', b: 'bein-oben', an: 'rumpf', g: [400, 232], p: [30, 24], k: 1.12, r: 0.26, bein: 0, knie: [371, 334], fuss: [355, 535] },
+        { n: 'bein1u', b: 'bein-unten', g: [371, 334], p: [35, 17], k: 1.03 },
+        { n: 'kopf', b: 'kopf', an: 'rumpf', g: [289, 182], p: [157, 48] },
+      ],
+      bruell: { strahler: 0.25, rumpf: 0.06 },
+      qs: [
+        { k: 'laser', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '90,235,225', m: [['strahler', [6, 294]]], hol: { strahler: 0.08 }, los: { strahler: 0.1 }, stoss: { strahler: 20 } },
+        { k: 'strahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '90,235,225', m: [['ring', [465, 66]]], hol: { rumpf: 0.07 }, los: { rumpf: -0.05 } },
+      ],
+    },
+    6: {
+      name: 'dampfross', gross: 1.02, hoch: 579, breit: 900, mitte: 500,
+      auge: [['kopf', [157, 232], 62, '255,210,90']],
+      teile: [
+        { n: 'radH1', b: 'rad-klein', an: 'kessel', g: [203, 527], p: [50, 47], k: 0.95, fern: 2, rollt: 44 },
+        { n: 'radH2', b: 'rad-gross', an: 'kessel', g: [480, 502], p: [86, 87], k: 0.82, fern: 2, rollt: 72 },
+        { n: 'radH3', b: 'rad-gross', an: 'kessel', g: [690, 502], p: [86, 87], k: 0.82, fern: 2, rollt: 72 },
+        { n: 'bohrerH', b: 'bohrer', an: 'kessel', g: [212, 452], p: [215, 60], k: 0.96, fern: 1 },
+        { n: 'kessel', b: 'kessel', g: [500, 330], p: [378, 242], k: 1.1 },
+        { n: 'schornstein', b: 'schornstein', an: 'kessel', g: [394, 165], p: [58, 165] },
+        { n: 'rad3', b: 'rad-klein', an: 'kessel', g: [316, 533], p: [50, 47], rollt: 46 },
+        { n: 'rad2', b: 'rad-gross', an: 'kessel', g: [610, 492], p: [86, 87], rollt: 86 },
+        { n: 'rad1', b: 'rad-gross', an: 'kessel', g: [771, 492], p: [86, 87], rollt: 86 },
+        { n: 'stange', b: 'kuppelstange', an: 'kessel', g: [628, 522], p: [164, 60], rollt: 86, kurbel: [18, 30] },
+        { n: 'bohrer', b: 'bohrer', an: 'kessel', g: [297, 462], p: [215, 60] },
+        { n: 'kanone', b: 'drehkanone', an: 'kessel', g: [666, 382], p: [260, 162] },
+        { n: 'kopf', b: 'kopf', an: 'kessel', g: [305, 215], p: [215, 115] },
+        { n: 'kiefer', b: 'unterkiefer', an: 'kopf', g: [289, 277], p: [205, 35] },
+      ],
+      bruell: { kiefer: -0.35, bohrer: 0.12, bohrerH: 0.12 },
+      qs: [
+        { k: 'schuss', n: 10, i: 2, v: 5, z: 0.9, d: 0.0045, c: '255,215,90', m: [['kanone', [420, 300]]], hol: { kanone: 0.03 }, los: { kanone: 0.03, kiefer: -0.08 }, stoss: { kanone: 18 } },
+        { k: 'cluster', stil: 'schrott', n: 1, i: 1, v: 7, z: 1, d: 0.045, c: '255,160,70', m: [['bohrer', [85, 474]]], hol: { bohrer: 0.16, bohrerH: 0.1, kiefer: -0.35, kopf: 0.08 }, los: { bohrer: -0.06, kiefer: 0.05 }, stoss: { bohrer: -80, bohrerH: -50, kessel: -30 } },
+      ],
+    },
+    7: {
+      name: 'saegenaffe', gross: 1.3, hoch: 898, breit: 835, mitte: 440, schritt: 56, hub: 40,
+      auge: [['kopf', [160, 234], 32, '255,200,40'], ['kopf', [110, 243], 20, '255,200,40']],
+      teile: [
+        { n: 'saegeH', b: 'saegeblatt', an: 'armHu', g: [84, 619], p: [109, 108], k: 0.85, fern: 1 },
+        { n: 'armH', b: 'oberarm', an: 'torso', g: [290, 360], p: [120, 100], k: 0.92, r: 0.51, fern: 1, bein: 0.5, knie: [243, 547], fuss: [80, 855] },
+        { n: 'armHu', b: 'unterarm', g: [243, 547], p: [220, 36], k: 0.88, r: 0.125, fern: 1 },
+        { n: 'beinH', b: 'oberschenkel', an: 'torso', g: [575, 560], p: [126, 49], k: 0.93, r: 0.27, fern: 2, bein: 0, knie: [528, 689], fuss: [505, 850] },
+        { n: 'beinHu', b: 'unterschenkel', g: [528, 689], p: [108, 37], k: 0.88, fern: 1 },
+        { n: 'motor', b: 'motor', an: 'torso', g: [505, 274], p: [183, 274] },
+        { n: 'torso', b: 'torso', g: [420, 420], p: [222, 228], k: 1.38 },
+        { n: 'beinV', b: 'oberschenkel', an: 'torso', g: [736, 541], p: [126, 49], bein: 0.5, knie: [722, 690], fuss: [710, 890] },
+        { n: 'beinVu', b: 'unterschenkel', g: [722, 690], p: [108, 37] },
+        { n: 'armVu', b: 'unterarm', g: [482, 521], p: [220, 36], k: 1.02, r: 0.12 },
+        { n: 'saegeV', b: 'saegeblatt', an: 'armVu', g: [386, 670], p: [110, 108] },
+        { n: 'armV', b: 'oberarm', an: 'torso', g: [440, 310], p: [120, 100], k: 1.05, r: 0.07, bein: 0, knie: [482, 521], fuss: [285, 890] },
+        { n: 'reifen', b: 'reifen', an: 'torso', g: [466, 301], p: [132, 133] },
+        { n: 'kiefer', b: 'unterkiefer', an: 'kopf', g: [241, 294], p: [141, 16] },
+        { n: 'kopf', b: 'kopf', an: 'torso', g: [262, 300], p: [182, 182] },
+      ],
+      bruell: { kiefer: -0.3, torso: 0.05 },
+      qs: [
+        { k: 'saege', stil: 'saegeblatt', n: 2, i: 7, v: 6, z: 1, d: 0.066, c: '255,180,80', spin: 1, m: [['armVu', [300, 670]], ['armHu', [10, 619]]], hol: { torso: 0.04 }, los: { torso: -0.06 }, stoss: { torso: -30 } },
+        { k: 'brand', n: 6, i: 2.5, v: 6, z: 0.9, d: 0.022, c: '255,150,60', m: [['kopf', [130, 330]]], hol: { kiefer: -0.35, kopf: 0.16, torso: 0.05 }, los: { kiefer: -0.25, kopf: -0.08 } },
+      ],
+    },
+    8: {
+      name: 'bunkerpanzer', gross: 0.88, hoch: 480, breit: 900, mitte: 490,
+      auge: [['block', [262, 208], 34, '90,255,90'], ['block', [320, 207], 34, '90,255,90']],
+      teile: [
+        { n: 'ketteH', b: 'kette-hinten', an: 'block', g: [500, 380], p: [376, 95], fern: 1 },
+        { n: 'sackH', b: 'sandsaecke', an: 'block', g: [200, 270], p: [93, 38], fern: 1 },
+        { n: 'block', b: 'block', g: [480, 400], p: [416, 280] },
+        { n: 'kuppel', b: 'kuppel', an: 'block', g: [498, 130], p: [161, 116] },
+        { n: 'moerser1', b: 'moerser', an: 'kuppel', g: [410, 95], p: [120, 70], r: 0.3 },
+        { n: 'moerser2', b: 'moerser', an: 'kuppel', g: [473, 95], p: [120, 70], r: 0.3 },
+        { n: 'tuer', b: 'tuer', an: 'block', g: [667, 237], p: [105, 73] },
+        { n: 'raeumschild', b: 'raeumschild', an: 'block', g: [250, 300], p: [254, 29] },
+        { n: 'kette', b: 'kette', an: 'block', g: [500, 380], p: [376, 95] },
+        { n: 'sack1', b: 'sandsaecke', an: 'block', g: [770, 266], p: [92, 38] },
+        { n: 'sack2', b: 'sandsaecke', an: 'block', g: [472, 266], p: [92, 38] },
+      ],
+      bruell: { raeumschild: 0.18, moerser1: 0.2, moerser2: 0.2 },
+      qs: [
+        { k: 'granate', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,190,80', m: [['moerser1', [325, 22]], ['moerser2', [388, 22]]], hol: { moerser1: 0.14, moerser2: 0.14 }, los: { kuppel: 0.02, block: 0.02 }, stoss: { moerser1: 22, moerser2: 22 } },
+        { k: 'rakete', stil: 'fels', n: 3, i: 5, v: 7, z: 1, d: 0.03, c: '255,190,80', m: [['raeumschild', [40, 420]]], hol: { raeumschild: 0.22 }, los: { raeumschild: -0.04, block: -0.02 }, stoss: { block: -50 } },
+      ],
+    },
+    9: {
+      name: 'riesenrohr', gross: 1.15, hoch: 662, breit: 900, mitte: 560, schritt: 26, hub: 24,
+      auge: [['kopf', [518, 260], 44, '220,240,255']],
+      teile: [
+        { n: 'bein3', b: 'bein-unten', an: 'sockel', g: [565, 464], p: [16, 42], k: 0.8, fern: 2, bein: 0.25, fuss: [640, 625] },
+        { n: 'sockel', b: 'drehsockel', g: [576, 450], p: [150, 70] },
+        { n: 'bein1u', b: 'bein-unten', g: [414, 458], p: [16, 42], spiegel: 1 },
+        { n: 'bein2u', b: 'bein-unten', g: [738, 458], p: [16, 42] },
+        { n: 'bein1', b: 'bein-oben', an: 'sockel', g: [471, 527], p: [137, 111], bein: 0, knie: [414, 458], fuss: [320, 640] },
+        { n: 'bein2', b: 'bein-oben', an: 'sockel', g: [680, 527], p: [137, 111], spiegel: 1, bein: 0.5, knie: [738, 458], fuss: [832, 640] },
+        { n: 'granate', b: 'granate', an: 'kran', g: [572, 100], p: [69, 22], r: 0.06 },
+        { n: 'kran', b: 'kranarm', an: 'wagen', g: [726, 170], p: [187, 170], atmet: 0.02 },
+        { n: 'wagen', b: 'oberwagen', an: 'sockel', g: [576, 385], p: [192, 243] },
+        { n: 'rohr', b: 'rohr', an: 'wagen', g: [606, 251], p: [606, 89] },
+        { n: 'wagenV', b: 'oberwagen-vorn', an: 'wagen', g: [576, 385], p: [192, 243] },
+        { n: 'kopf', b: 'kopf', an: 'wagen', g: [598, 327], p: [98, 111] },
+      ],
+      bruell: { rohr: 0.08, kran: -0.1 },
+      qs: [
+        { k: 'granate', n: 1, i: 1, v: 8, z: 1.4, d: 0.09, c: '255,170,70', m: [['rohr', [22, 219]]], hol: { rohr: 0.05, kran: -0.12 }, los: { wagen: 0.03, rohr: 0.05 }, stoss: { rohr: 60, wagen: 14 } },
+        { k: 'schuss', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '255,215,90', m: [['rohr', [430, 179]], ['rohr', [418, 309]]], hol: { kopf: 0.06 }, stoss: { rohr: 8 } },
+      ],
+    },
+    10: {
+      name: 'pruefauge', gross: 1.4, hoch: 898, breit: 593, mitte: 430,
+      auge: [['kamera1', [349, 66], 26, '255,40,40'], ['kamera2', [483, 150], 24, '255,40,40'], ['kamera3', [232, 182], 26, '255,40,40'], ['rumpf', [340, 404], 62, '255,150,40']],
+      teile: [
+        { n: 'hals3', b: 'hals', an: 'rumpf', g: [345, 285], p: [30, 200], k: 0.5, r: -0.47 },
+        { n: 'kamera3', b: 'kamera', an: 'hals3', g: [306, 229], p: [120, 110], k: 0.97 },
+        { n: 'armH', b: 'oberarm', an: 'rumpf', g: [285, 389], p: [55, 38], k: 0.92, r: 0.19 },
+        { n: 'uarmH', b: 'unterarm', an: 'armH', g: [262, 516], p: [164, 32], k: 0.82, r: -0.23 },
+        { n: 'laser', b: 'laserschneider', an: 'uarmH', g: [170, 538], p: [170, 60] },
+        { n: 'gabel', b: 'radgabel', an: 'rumpf', g: [441, 621], p: [113, 15] },
+        { n: 'rad', b: 'rad', an: 'gabel', g: [457, 788], p: [151, 115] },
+        { n: 'felge', b: 'felge', an: 'gabel', g: [456, 788], p: [70, 70], sx: 0.743, rollt: 113 },
+        { n: 'gabelV', b: 'gabel-vorn', an: 'gabel', g: [441, 621], p: [113, 15] },
+        { n: 'nabe', b: 'scheibe', an: 'gabel', g: [471, 790], p: [28, 28], k: 0.75 },
+        { n: 'rumpf', b: 'rumpf', g: [437, 610], p: [173, 404] },
+        { n: 'hals1', b: 'hals', an: 'rumpf', g: [407, 229], p: [30, 200], k: 0.72, r: 0.06 },
+        { n: 'kamera1', b: 'kamera', an: 'hals1', g: [424, 110], p: [120, 110] },
+        { n: 'hals2', b: 'hals', an: 'rumpf', g: [487, 256], p: [30, 200], k: 0.55, r: 0.62 },
+        { n: 'kamera2', b: 'kamera', an: 'hals2', g: [549, 186], p: [120, 110], k: 0.9 },
+        { n: 'backeU', b: 'backe-unten', an: 'uarmV', g: [342, 604], p: [146, 27] },
+        { n: 'armV', b: 'oberarm', an: 'rumpf', g: [535, 394], p: [55, 38], r: 0.195 },
+        { n: 'uarmV', b: 'unterarm', an: 'armV', g: [505, 537], p: [164, 32], r: -0.36, k: 1.05 },
+        { n: 'backeO', b: 'backe-oben', an: 'uarmV', g: [342, 604], p: [164, 52] },
+        { n: 'gelenk', b: 'scheibe', an: 'uarmV', g: [345, 604], p: [28, 28], k: 1.3 },
+      ],
+      bruell: { kamera1: 0.2, kamera2: -0.15, kamera3: 0.2, backeO: 0.25, backeU: -0.25 },
+      qs: [
+        { k: 'laser', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '255,70,60', m: [['laser', [6, 554]]], hol: { uarmH: 0.22, laser: -0.1 }, los: { uarmH: 0.1 } },
+        { k: 'magma', n: 1, i: 1, v: 7, z: 1, d: 0.045, c: '255,120,30', m: [['rumpf', [340, 404]]], hol: { rumpf: 0.07, armV: 0.25, backeO: 0.25, backeU: -0.25 }, los: { rumpf: -0.06 } },
+      ],
+    },
+    11: {
+      name: 'frostuhr', gross: 1.45, hoch: 892, breit: 900, mitte: 560, schwebt: 26,
+      auge: [['kopf', [545, 102], 40, '110,215,255']],
+      teile: [
+        { n: 'platte2', b: 'panzerplatte', an: 'rumpf', g: [668, 142], p: [45, 38], k: 0.7, r: 1.1, fern: 2, atmet: 0.2 },
+        { n: 'armH', b: 'oberarm', an: 'rumpf', g: [440, 296], p: [53, 44], k: 0.88, r: 0.16, fern: 1 },
+        { n: 'kanone', b: 'frostkanone', an: 'armH', g: [427, 440], p: [427, 52], atmet: 0.015 },
+        { n: 'schulterH', b: 'schulter', an: 'rumpf', g: [482, 268], p: [31, 185], k: 0.78, spiegel: 1, fern: 1 },
+        { n: 'ring1', b: 'ring', an: 'kegel', g: [582, 662], p: [105, 41], atmet: 0.05 },
+        { n: 'ring2', b: 'ring', an: 'kegel', g: [582, 726], p: [105, 41], k: 0.75, atmet: -0.06 },
+        { n: 'ring3', b: 'ring', an: 'kegel', g: [582, 786], p: [105, 41], k: 0.48, atmet: 0.07 },
+        { n: 'uarmV', b: 'unterarm', an: 'armV', g: [836, 410], p: [120, 62] },
+        { n: 'armV', b: 'oberarm', an: 'rumpf', g: [745, 277], p: [53, 44], r: -0.55 },
+        { n: 'rumpf', b: 'rumpf', g: [560, 400], p: [120, 254] },
+        { n: 'kegel', b: 'kegel', an: 'rumpf', g: [578, 483], p: [104, 29], atmet: 0.03 },
+        { n: 'ringV1', b: 'ring-vorn', an: 'ring1', g: [582, 662], p: [105, 41] },
+        { n: 'ringV2', b: 'ring-vorn', an: 'ring2', g: [582, 726], p: [105, 41], k: 0.75 },
+        { n: 'ringV3', b: 'ring-vorn', an: 'ring3', g: [582, 786], p: [105, 41], k: 0.48 },
+        { n: 'taschenuhr', b: 'uhr', an: 'rumpf', g: [535, 331], p: [58, 68] },
+        { n: 'kopf', b: 'kopf', an: 'rumpf', g: [574, 200], p: [98, 200] },
+        { n: 'schulterV', b: 'schulter', an: 'rumpf', g: [730, 250], p: [74, 164] },
+        { n: 'platte1', b: 'panzerplatte', an: 'rumpf', g: [717, 97], p: [45, 38], atmet: 0.14 },
+        { n: 'platte3', b: 'panzerplatte', an: 'rumpf', g: [718, 436], p: [45, 38], r: 1.75, fern: 1, atmet: 0.16 },
+      ],
+      bruell: { armV: 0.3, uarmV: 0.6, kanone: 0.12, platte1: -0.6, platte3: 0.6 },
+      qs: [
+        { k: 'frost', n: 1, i: 1, v: 6, z: 1.1, d: 0.045, c: '140,225,255', m: [['kanone', [18, 504]]], hol: { kanone: 0.07 }, los: { kanone: 0.1 }, stoss: { kanone: 30 } },
+        { k: 'strahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '140,225,255', m: [['taschenuhr', [535, 331]]], hol: { armV: -0.25, uarmV: 0.35, kopf: 0.06, platte1: -0.8, platte3: 0.8 }, los: { rumpf: -0.05 } },
       ],
     },
     12: {
@@ -121,7 +364,7 @@
   let warten = 0;
   // Haltung: je Teil eine Matrix, Vorlage nach Vorlage
   function haltung(f) {
-    const F = FIGUREN[f.hw], M = {}, H = f.hz || NIX, t = f.t, w = f.wk, S = Math.sin, k = f.kx / 9, br = f.br || 0;
+    const F = FIGUREN[f.hw], W = F.qs[(f.wi || 0) % F.qs.length], M = {}, H = f.hz || NIX, t = f.t, w = f.wk, S = Math.sin, k = f.kx / 9, br = f.br || 0;
     const wipp = F.schwebt ? -F.schwebt * (1 + 0.45 * S(t * 0.3)) : F.schritt ? (0.5 - 0.5 * Math.cos(2 * f.gg)) * 9 * w + 3 * S(t * 0.5) * (1 - w) : 2.5 * S(t * 13) * w + 1.2 * S(t * 5);
     for (const q of F.folge) {
       let a = (H[q.n] || 0) + (q.atmet || 0) * S(t * 0.42 + (q.fern ? 0.9 : 0)), dx = 0, dy = 0;
@@ -141,7 +384,8 @@
         continue;
       }
       if (M[q.n]) continue; // Unterschenkel: schon beim Oberschenkel gerechnet
-      if (q.stoss) dx += q.stoss * (f.rk || 0);
+      if (W?.stoss?.[q.n]) dx += W.stoss[q.n] * (f.rk || 0);
+      if (q.kurbel) { const [x, y] = q.kurbel, c = Math.cos(a), s = S(a); (dx = x * c - y * s - x), (dy = x * s + y * c - y), (a = 0); }
       const d = um(a, q.g, dx, dy);
       if (q.sx) (d[0] *= q.sx), (d[2] *= q.sx), (d[4] = q.g[0] - q.sx * (Math.cos(a) * q.g[0] - Math.sin(a) * q.g[1])); // schräg gesehenes Rad: erst drehen, dann schmaler
       M[q.n] = q.an ? verkettet(M[q.an], d) : d;

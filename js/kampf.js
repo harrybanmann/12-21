@@ -231,6 +231,16 @@ export function kampfSystem(api) {
       g.xp *= g.einheiten;
       g.sorte = i; // welches Gegner-Bild (Version 51: 5 Bilder je Zeitalter)
       g.spur = i % spuren(l);
+      // Harry 27.12.2026: auf jedem 10. Level ein Schlachtkreuzer, der schießt, kleine Gegner aussetzt und zerstörbar ist.
+      // Zusammen so stark und so viel Beute wie die 5 Elite vorher, nur anders verteilt.
+      const kr = s % 10 === 0 && n > 1 && c.kreuzer;
+      if (kr) {
+        const teil = (anteil) => (i ? (1 - anteil) / (n - 1) : anteil) * n;
+        g.leben = g.maxLeben *= teil(kr.lebenAnteil) * kr.leben;
+        g.schaden *= teil(kr.schadenAnteil) * kr.schaden;
+        if (i) (g.ausSchiff = true), (g.graebt = kr.ersterNach + kr.abstand * (i - 1)); // im Schiff: unverwundbar, schießt nicht
+        else (g.kreuzer = true), (g.name = "Schlachtkreuzer"), (g.halt = kr.halt);
+      }
       if (ereignis && ereignis.art === "nachschub") g.beute *= 1.5;
       // Nachtliste 15a: Gräber tauchen erst nach 3 s auf (vorher unverwundbar), Schildträger haben 30 % des Lebens als Schild.
       if (!el && s >= 6 && i % 3 === 1) (g.art2 = "graeber"), (g.graebt = 3);
@@ -265,6 +275,8 @@ export function kampfSystem(api) {
   const lebende = () => gegner.filter((g) => g.leben > 0);
 
   function besiegt(g) {
+    // Schiff zerstört: wer noch drin ist, springt sofort ab
+    if (g.kreuzer) gegner.filter((x) => x.ausSchiff && x.graebt > 0).forEach((x, i) => (x.graebt = Math.min(x.graebt, 0.3 + 0.4 * i)));
     api.gutschreiben(g.beute);
     api.xpGeben(g.xp);
     beuteWelle += g.beute;
@@ -401,7 +413,7 @@ export function kampfSystem(api) {
     const vorher = Math.max(0, ziel.leben);
     ziel.leben -= menge;
     const m = api.kampfWerte().muni;
-    if (m && m.hinrichten && !ziel.boss && !ziel.zwischen && ziel.leben < ziel.maxLeben * m.hinrichten) ziel.leben = 0;
+    if (m && m.hinrichten && !ziel.boss && !ziel.zwischen && !ziel.kreuzer && ziel.leben < ziel.maxLeben * m.hinrichten) ziel.leben = 0;
     if (wie) merken({ art: wie, i: gegner.indexOf(ziel), g: ziel, was });
     if (ziel.leben <= 0) besiegt(ziel);
     // Balancing Testlauf 2 (3.12.2026): Überschuss-Schaden geht auf den nächsten Gegner über (Horde), nicht bei Bossen.
@@ -423,7 +435,7 @@ export function kampfSystem(api) {
     // Munition der Mech-Evo (js/bauteile.js)
     const m = w.muni || {};
     const erster = ziele[0];
-    if (erster && (erster.boss || erster.zwischen)) faktor *= 1 + (m.riesen || 0);
+    if (erster && (erster.boss || erster.zwischen || erster.kreuzer)) faktor *= 1 + (m.riesen || 0);
     let gemacht = 0;
     ziele.forEach((ziel, n) => {
       // Der Zweihänder trifft die weiteren Gegner nur mit einem Teil des Schadens.
@@ -435,7 +447,7 @@ export function kampfSystem(api) {
     const kf = krit ? 2 + (w.kritSchaden || 0) : 1;
     const andere = () => lebende().filter((g) => !ziele.includes(g)).sort((a, b) => a.x - b.x);
     if (erster && erster.leben > 0) {
-      if (m.stoss && !erster.boss && !erster.zwischen) erster.x += m.stoss;
+      if (m.stoss && !erster.boss && !erster.zwischen && !erster.kreuzer) erster.x += m.stoss;
       if (m.brand && Math.random() < m.brand) erster.brand = { rest: 3, jeSekunde: (api.schaden() * faktor) / 3 };
     }
     if (m.doppelt && Math.random() < m.doppelt && naechster()) gemacht += treffen(api.schaden() * faktor * kf, "mitSchlag", naechster(), "mehrfach");
@@ -540,7 +552,7 @@ export function kampfSystem(api) {
       const halt =
         g.art === "fern"
           ? l.fernHalt + l.fernAbstand * ferneReihe.indexOf(g)
-          : heldX + (g.boss || g.zwischen ? (fern ? Math.max(g.halt, reichweite(g)) : g.halt) : (fern ? l.nahReichweite : l.nahHalt) + l.nahAbstand * platz + versatz);
+          : heldX + (g.boss || g.zwischen || g.kreuzer ? (fern ? Math.max(g.halt, reichweite(g)) : g.halt) : (fern ? l.nahReichweite : l.nahHalt) + l.nahAbstand * platz + versatz);
       g.laeuft = (fern || !g.steht) && g.x > halt + 1e-6;
       if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt * (1 - ((w.muni || {}).frost || 0)));
     }
@@ -637,7 +649,7 @@ export function kampfSystem(api) {
     }
     if (!lebende().length) return welleGeschafft(), true;
     // Nur die vorderen Gegner greifen an (so viele wie früher auf der Ebene), die übrigen warten in der Reihe.
-    const vorne = lebende().sort((a, b) => a.x - b.x).slice(0, angreiferMax);
+    const vorne = lebende().filter((g) => !(g.ausSchiff && g.graebt > 0)).sort((a, b) => a.x - b.x).slice(0, angreiferMax);
     for (const g of vorne) {
       if (g.laeuft || g.x > 1.02) continue; // noch unterwegs oder außerhalb des Bildes
       g.uhr += dt * (1 - Math.max(w.kaelte || 0, (w.muni || {}).frost || 0)); // Kälte-Munition: Gegner schlagen langsamer

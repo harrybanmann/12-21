@@ -1811,7 +1811,7 @@ html[data-effekte=aus] *,html[data-effekte=aus] *::before,html[data-effekte=aus]
 @media (prefers-reduced-motion:reduce){#neu-ueber.bereit{animation:none}}
 
 /* NEW Goldener Gegner */
-#neu-gold{position:fixed;left:0;top:calc(var(--rand-oben) + 260px);z-index:6;pointer-events:auto;border:0;background:none;padding:8px;width:70px;touch-action:manipulation}
+#neu-gold{position:fixed;left:0;top:calc(var(--rand-oben) + 260px);z-index:6;pointer-events:auto;border:0;background:none;padding:8px;width:52px;touch-action:manipulation}
 #neu-gold canvas{display:block;width:100%;height:auto;filter:sepia(1) saturate(6) brightness(1.15) drop-shadow(0 0 8px #ffd54a)}
 #neu-gold.getroffen canvas{animation:gold-treffer .18s}
 @keyframes gold-treffer{50%{transform:scale(.8);filter:brightness(2.5)}}

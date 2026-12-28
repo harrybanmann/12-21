@@ -116,6 +116,8 @@
       "eliteSchadenMal": 0.6,
       "eliteBeuteMal": 25,
       "eliteMax": 10,
+      "kreuzer": { "leben": 1, "schaden": 0.86, "lebenAnteil": 0.6, "schadenAnteil": 0.4, "ersterNach": 2, "abstand": 3, "halt": 0.6 },
+      "_hinweisKreuzer": "Harry 27.12.2026: Level 10, 20 … 90 bringen einen Schlachtkreuzer und eliteAnzahl − 1 kleine Gegner aus seinem Tor. leben/schaden = Vielfaches der 5 Elite von vorher, Anteile = was davon das Schiff hat, ersterNach/abstand in Sekunden.",
       "staerkeFaktor": 1.01116,
       "beuteFaktor": 1.02353,
       "heilungZwischen": 0.25,

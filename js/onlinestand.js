@@ -75,7 +75,7 @@ const FEHLER = {
   ungueltig: "Dieser Spielstand lässt sich nicht online sichern. Auf diesem Gerät ist er sicher.",
 };
 
-// stand(): der laufende Stand. zu(): true = jetzt nichts senden und nichts laden (Test-Modus, Test-Stand, Speichern gesperrt).
+// stand(): der laufende Stand. zu(): true = jetzt nichts senden und nichts laden (Test-Stand, Speichern gesperrt).
 // uebernehmen(stand): sichert den jetzigen Stand auf dem Gerät und ersetzt ihn; true nur, wenn beides ging.
 export function onlineDienst({ zugang = ZUGANG, frei = FREI, platz = globalThis.localStorage, holen = (...a) => fetch(...a), krypto = globalThis.crypto, stand, zu, uebernehmen }) {
   const aktiv = !!(frei && zugang.url && zugang.key && krypto && krypto.subtle);
@@ -165,7 +165,7 @@ export function onlineDienst({ zugang = ZUGANG, frei = FREI, platz = globalThis.
     async holen(roh, nr) {
       const code = codeLesen(roh || lesen().code);
       if (!code) throw new Error("Der Code stimmt nicht. Bitte prüfe die 20 Zeichen.");
-      if (zu()) throw new Error("Im Test-Modus geht das nicht.");
+      if (zu()) throw new Error("Das geht mit diesem Spielstand nicht.");
       return laden(code, nr);
     },
     annehmen(geholt) {
@@ -302,7 +302,7 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }
 
   function zeigen(meldung = "") {
     const d = dienst.daten();
-    if (zu()) return box.replaceChildren(titel(), hinweis("Im Test-Modus und mit Test-Spielständen gibt es keine Online-Sicherung."));
+    if (zu()) return box.replaceChildren(titel(), hinweis("Mit Test-Spielständen gibt es keine Online-Sicherung."));
     if (!d.code) return einrichten(meldung);
     if (d.frage) return frage(d, meldung);
     const code = el("p", "feld", "•••• •••• •••• •••• ••••");

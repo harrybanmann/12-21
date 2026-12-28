@@ -184,7 +184,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
       });
       return k;
     };
-    if (spieler().probe) return box.replaceChildren(hinweis("Test-Modus und Test-Spielstände zählen nicht in der Rangliste."), ...(dienst.daten().ja ? [loeschen()] : []));
+    if (spieler().probe) return box.replaceChildren(hinweis("Test-Spielstände zählen nicht in der Rangliste."), ...(dienst.daten().ja ? [loeschen()] : []));
     if (!dienst.daten().ja) return formular();
     box.replaceChildren(hinweis("Lade …"));
     try {

@@ -780,7 +780,6 @@ export function kampfSystem(api) {
     schildLaden(dt);
     // Erholung (Upgrade): ein kleiner Teil des Lebens kommt jede Sekunde zurück.
     if (w.regeneration > 0 && spielerLeben > 0) spielerLeben = Math.min(api.maxLeben(), spielerLeben + api.maxLeben() * w.regeneration * bossHeil() * dt);
-    if (api.unsterblich?.()) spielerLeben = api.maxLeben(); // Test-Modus: der Mech stirbt nicht
     if (spielerLeben <= 0) return niederlage(), true;
     // Heiltrank: nur im Boss-Kampf, automatisch unter der Schwelle.
     const regel = api.trank();

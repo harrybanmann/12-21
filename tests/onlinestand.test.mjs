@@ -382,7 +382,7 @@ for (const [was, tun] of Object.entries({
   assert.match(pa.box.text(), /gelöscht/);
   a.zu = true;
   pa.zeigen();
-  assert.match(pa.box.text(), /Test-Modus/);
+  assert.match(pa.box.text(), /Test-Spielständen/);
 }
 
 // ---------- Eingehängt: nach dem Test-Schutz der Rangliste, und nie mit geheimem Schlüssel ----------

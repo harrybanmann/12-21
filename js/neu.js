@@ -377,7 +377,7 @@ export function albumZeigen({ evo, za }) {
 export function neuListe(karte, stand) {
   const s = document.createElement("section");
   s.className = "tafel";
-  s.innerHTML = "<h3>NEW zum Testen</h3>";
+  s.innerHTML = "<h3>Extras</h3>";
   for (const [id, name, satz] of NEU) {
     const l = document.createElement("label");
     l.className = "schalter";

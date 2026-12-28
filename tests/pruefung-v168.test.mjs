@@ -23,6 +23,4 @@ st.laeuft[id] = { knoten: id + "-1-1", bis: 1 };
 assert.equal(tech.schritt(2).length, 1);
 assert.equal(st.stufen[id + "-1-1"], 1);
 
-// Import, Sicherung holen und Neuanfang schalten zuerst den Test-Modus aus.
-assert.equal(fs.readFileSync(new URL("../js/main.js", import.meta.url), "utf8").match(/if \(testModus\) testSchalten\(false\);/g).length, 4);
 console.log("ok");

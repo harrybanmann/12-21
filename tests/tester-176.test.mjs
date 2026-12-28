@@ -19,8 +19,6 @@ const alt = structuredClone(stand);
 delete alt.gemeinsam.statistik.abgewehrt;
 assert.equal(statistikPruefen(alt.gemeinsam.statistik, alt).abgewehrt, 0);
 
-// Medaillen nur außerhalb von Test-Modus und Zeitraffer
-assert.match(main, /if \(!tagGesperrt\(\)\) medailleMerken\(/);
 // Titel gibt es nur zu echten Erfolgs-Reihen
 const reihen = JSON.parse(lies("data/einstellungen.json")).erfolge.liste.map((r) => r.id);
 for (const id of main.match(/const TITEL = \{(.*)\};/)[1].matchAll(/(\w+): "/g)) assert.ok(reihen.includes(id[1]), id[1]);

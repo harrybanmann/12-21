@@ -158,6 +158,7 @@
   <link rel="modulepreload" href="js/buehne.js?v=207">
   <link rel="modulepreload" href="js/version.js?v=207">
   <link rel="modulepreload" href="js/uhr.js?v=207">
+  <link rel="modulepreload" href="js/test-ende.js?v=207">
   <link rel="modulepreload" href="js/ohne-netz.js?v=207">
   <link rel="modulepreload" href="js/loeschen.js?v=207">
   <link rel="modulepreload" href="js/anim.js?v=207">
@@ -214,7 +215,6 @@
       <div id="kampf-kopf">
         <button id="energie-chip" class="chip energie" type="button" aria-label="Energie"></button>
         <button id="ton-knopf" class="chip" type="button" aria-label="Ton aus" aria-pressed="false">🔊</button>
-        <button id="test-knopf" class="chip" type="button" aria-label="Test mit Zeitraffer">⏩ Test</button>
         <div id="stufe-text"></div>
         <div id="wellen-punkte" aria-hidden="true"></div>
         <button id="aufstieg-balken" class="aufstieg-balken" type="button" aria-label="Aufstieg: Upgrades auf Lv 100"><span id="aufstieg-fuellung"></span></button>
@@ -306,20 +306,6 @@
         <p class="hinweis">Löscht deinen Fortschritt. Vorher entsteht eine Sicherung.</p>
         <button id="neu-anfangen" class="knopf rot" type="button">Alles löschen</button>
       </section>
-      <details class="tafel">
-        <summary>Test-Modus</summary>
-        <p class="hinweis">Zum Testen: Alles kostet nichts, es gibt Schnellknöpfe. Gilt nur auf diesem Gerät. Nicht sichern, solange er an ist. Beim Ausschalten kommen deine echten Vorräte zurück.</p>
-        <button id="test-schalter" class="knopf still" type="button"></button>
-        <div id="test-knoepfe" hidden>
-          <button class="knopf still klein" type="button" data-test="upgrades">Alle Upgrades auf Max</button>
-          <button class="knopf still klein" type="button" data-test="zeit">Alle Wartezeiten fertig</button>
-          <button class="knopf still klein" type="button" data-test="zeitalter">Nächstes Zeitalter</button>
-          <button class="knopf still klein" type="button" data-test="stufe99">Level 99</button>
-          <button class="knopf still klein" type="button" data-test="level">Level +10</button>
-          <button class="knopf still klein" type="button" data-test="boss">Boss freischalten (Level 99)</button>
-        </div>
-        <button id="test-menue-knopf" class="knopf still" type="button">Test mit Zeitraffer</button>
-      </details>
       <button id="menue-speichern" class="knopf lk-haupt" type="button">Speichern</button>
       <p class="fusszeile">12:21 · Version <span id="version"></span><br>Entwickelt von HB Labs</p>
     </div>
@@ -465,36 +451,6 @@
   </div>
 
   <div id="gross" class="fenster" role="dialog" aria-modal="true" aria-labelledby="gross-titel" hidden></div>
-
-  <div id="test-fenster" class="fenster" hidden>
-    <div class="karte">
-      <div class="titel-zeile"><h2>Test mit Zeitraffer</h2></div>
-            <p class="hinweis">Spielt mit echten Kosten und schneller Uhr, damit du siehst, wie sich das Spiel anfühlt, ohne ewig zu warten. Dein echter Spielstand wird vorher gesichert und kommt beim Beenden zurück.</p>
-      <button id="evo-weiter" class="knopf klein" type="button">Nächste Evo ansehen</button>
-      <button id="evo-aus" class="knopf klein still" type="button" hidden>Wieder mein Mech</button>
-      <div id="raffer-aus">
-        <label class="hinweis"><input id="raffer-auffuellen" type="checkbox"> Vorräte auffüllen (wie Test-Modus)</label>
-        <button id="raffer-start" class="knopf klein" type="button">Echter Test ab jetzigem Stand</button>
-        <button id="raffer-neu" class="knopf klein" type="button">Echter Test ganz neu (Steinzeit)</button>
-      </div>
-      <div id="raffer-an" hidden>
-        <div id="raffer-uhr"></div>
-        <p id="raffer-status" class="hinweis"></p>
-        <div class="raffer-reihe">
-          <button class="knopf klein" type="button" data-raffer="1">×1</button>
-          <button class="knopf klein" type="button" data-raffer="5">×5</button>
-          <button class="knopf klein" type="button" data-raffer="10">×10</button>
-          <button class="knopf klein" type="button" data-raffer="20">×20</button>
-          <button class="knopf klein" type="button" data-raffer="50">×50</button>
-        </div>
-        <button id="raffer-messung-knopf" class="knopf klein" type="button">Messung anzeigen</button>
-        <pre id="raffer-messung" hidden></pre>
-        <button id="raffer-protokoll" class="knopf klein" type="button">Protokoll als Datei sichern</button>
-        <button id="raffer-ende" class="knopf rot" type="button">Echten Test beenden (echter Stand zurück)</button>
-      </div>
-      <button class="knopf still" type="button" data-schliessen="test-fenster">Zurück</button>
-    </div>
-  </div>
 
   <div id="info" class="fenster" hidden>
     <div class="karte mitte info-karte">

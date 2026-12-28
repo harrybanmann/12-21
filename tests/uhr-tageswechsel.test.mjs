@@ -94,7 +94,7 @@ assert.equal(uhrPruefen({ versatz: -1e99 }).versatz, -1e13);
 {
   const main = lies("js/main.js");
   assert.ok(!main.includes("tagNummer(Date.now())") && !main.includes("tagNummer(jetzt)"));
-  assert.match(main.match(/kampf = kampfSystem\(\{[\s\S]*?\n  \}\);/)[0], /\n    heute: \(\) => tagNummer\(raffer \? Date\.now\(\) : uhrSicher\(uhr\(\), Date\.now\(\)\)\)/);
+  assert.match(main.match(/kampf = kampfSystem\(\{[\s\S]*?\n  \}\);/)[0], /\n    heute: \(\) => tagNummer\(uhrSicher\(uhr\(\), Date\.now\(\)\)\)/);
   const tick = main.match(/function tick\(\) \{[\s\S]*?\n\}\n/)[0];
   assert.ok(tick.indexOf("uhrFragen(uhr)") > 0 && tick.indexOf("uhrFragen(uhr)") < tick.indexOf("taeglich.schritt(wahreZeit(jetzt))"), "erst fragen, dann Tageswechsel");
   assert.ok(tick.includes("!uhrWartet(jetzt) && taeglich.schritt("));

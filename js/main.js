@@ -5,6 +5,7 @@ import { storyLeben } from "./story-leben.js?v=207";
 import { alsPilot, pilotFragen, pilotSetzen } from "./pilot.js?v=207";
 import { fensterWache } from "./fenster.js?v=207";
 import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=207";
+import { testEnde } from "./test-ende.js?v=207";
 import { kampfSystem } from "./kampf.js?v=207";
 import { tierSystem } from "./tiere.js?v=207";
 import { dungeonSystem } from "./dungeons.js?v=207";
@@ -57,21 +58,6 @@ const $ = (id) => document.getElementById(id);
 let daten; // { einstellungen, zeitalter[], upgrades[], gegner{} }
 let stand; // Spielstand
 
-// ---------- Zeitraffer für den „Echten Test“ (Test-Werkzeug für den Balancing-Chat, 3.12.2026) ----------
-// Nur im Echten Test: Date.now läuft schneller (×1/×10/×20/×50), damit beschleunigt alles, was nach der Uhr geht
-// (Kampf, Einkommen, Sammler, Forschung, Brüten, Energie, Haushalt, Farm, Endlos-Turm). Der echte Spielstand liegt solange
-// in einer Sicherung und kommt beim Beenden zurück. Bilder und Bewegungen laufen weiter in normaler Zeit.
-const ECHT_TEST = "the-game-echter-test";
-const ECHT_SICHERUNG = "the-game-echter-test-sicherung";
-const ECHT_PROTOKOLL = "the-game-echter-test-protokoll";
-const echtJetzt = Date.now.bind(Date);
-let raffer = null; // { faktor, auffuellen, start (virtuelle Zeit), versatz }
-try {
-  raffer = JSON.parse(localStorage.getItem(ECHT_TEST) || "null");
-} catch {}
-let rafferEcht = echtJetzt();
-let rafferVirt = rafferEcht + ((raffer && raffer.versatz) || 0);
-if (raffer) Date.now = () => rafferVirt + (echtJetzt() - rafferEcht) * raffer.faktor;
 let speichernGesperrt = false;
 let kampf; // Kampf-System
 let tiere; // Tiere und Eier
@@ -346,7 +332,7 @@ function tempoMerken(sekunden) {
 // Stände vor V148: ★ (je 0,3 Sekunden Einkommen) und Forschungspunkte (je 5) werden einmal zu Geld. Danach stehen beide auf 0.
 function punkteUmrechnen() {
   const s = seite(), f = stand.gemeinsam.forschung, sekunden = s.faehigkeiten.punkte * 0.3 + f.punkte * 5;
-  if (testModus || !sekunden) return 0;
+  if (!sekunden) return 0;
   const tempo = Math.max(s.kampf.rate, ...Object.values(s.zaKampf || {}).map((k) => (k && k.rate) || 0));
   const menge = (tempo || 120 * geldFaktor(hoechstes()) * perma.ertrag()) * beuteBonus() * sekunden;
   s.waehrungen[waehrung().id] = guthaben() + menge;
@@ -406,14 +392,11 @@ const storyPruefen = () => kartenGeladen() && !siegLaeuft() && kartenPruefen(sei
 const uhr = () => (stand.gemeinsam.uhr ||= uhrPruefen());
 let uhrErst = true;
 // Uhr-Trick: Tage zählen nach der echten Zeit, sobald sie bekannt ist (js/uhr.js). Ohne Netz gilt die Uhr des Geräts.
-// Im Zeitraffer des Testers gilt dessen eigene Uhr.
-const wahreZeit = (jetzt = Date.now()) => (raffer ? jetzt : uhrZeit(uhr(), jetzt));
+const wahreZeit = (jetzt = Date.now()) => uhrZeit(uhr(), jetzt);
 const tagHeute = (jetzt) => tagNummer(wahreZeit(jetzt));
 let uhrFrage = 0; // läuft gerade die Frage nach der echten Zeit, wartet der Tageswechsel kurz auf die Antwort
 const uhrWartet = (jetzt) => uhrFrage > 0 && jetzt >= uhrFrage && jetzt - uhrFrage < 5000;
 function tick() {
-  if (testModus || (raffer && raffer.auffuellen)) testAuffuellen();
-  if (testModus || raffer) stand.gemeinsam.probe = true; // Test-Stände nie in die Rangliste
   storyPruefen();
   const jetzt = Date.now();
   const vorher = letzterTick;
@@ -421,15 +404,15 @@ function tick() {
   letzterTick = jetzt;
   const off = daten.einstellungen.offline;
 
-  const pause = sekunden >= off.abSekunden * (raffer ? raffer.faktor : 1) ? Math.min(sekunden, offlineMaxStunden() * 3600) : 0;
-  const gezaehlt = raffer ? pause : uhrSchritt(uhr(), vorher, jetzt, pause);
+  const pause = sekunden >= off.abSekunden ? Math.min(sekunden, offlineMaxStunden() * 3600) : 0;
+  const gezaehlt = uhrSchritt(uhr(), vorher, jetzt, pause);
   // Erst nach dem ersten Takt fragen, sonst wäre die Nacht davor schon „gesehen“ und unbezahlt
-  if ((pause || uhrErst) && !raffer) {
+  if (pause || uhrErst) {
     uhrFrage = jetzt;
     uhrFragen(uhr).then(() => (uhrFrage = 0)); // ohne Netz ist die Antwort sofort da, das Spiel läuft normal weiter
   }
   uhrErst = false;
-  if (!tagGesperrt() && !uhrWartet(jetzt) && taeglich.schritt(wahreZeit(jetzt))) {
+  if (!uhrWartet(jetzt) && taeglich.schritt(wahreZeit(jetzt))) {
     if (!loginTag(stand.gemeinsam.login, tagHeute(jetzt))) tagZaehlen("login", 1); // heute schon abgeholt
     sichern();
   }
@@ -449,14 +432,12 @@ function tick() {
     const menge = einkommen() * (gezaehlt + extra) * offlineAnteil();
     gutschreiben(menge);
     let ueberfall = 0, bunkerGeld = 0;
-    if (!testModus) {
-      bunkerGeld = bunker.proSekunde(einkommen(), guthaben(), tech.wert("bunkerErtrag")) * gezaehlt;
-      gutschreiben(bunkerGeld);
-      // Überfall auf Offline-Geld, das nach dem Schild entstanden ist; abgewehrt gibt Geld
-      const d = (ueberfall = bunker.ueberfall(menge, gezaehlt, einkommen()));
-      if (d > 0) gutschreiben(d), statZaehlen("abgewehrt", 1);
-      else if (d < 0) bezahlen(Math.min(-d, guthaben()));
-    }
+    bunkerGeld = bunker.proSekunde(einkommen(), guthaben(), tech.wert("bunkerErtrag")) * gezaehlt;
+    gutschreiben(bunkerGeld);
+    // Überfall auf Offline-Geld, das nach dem Schild entstanden ist; abgewehrt gibt Geld
+    const d = (ueberfall = bunker.ueberfall(menge, gezaehlt, einkommen()));
+    if (d > 0) gutschreiben(d), statZaehlen("abgewehrt", 1);
+    else if (d < 0) bezahlen(Math.min(-d, guthaben()));
     const beute = offlineBeute(gezaehlt, extra);
     statZaehlen("gegner", beute.siege);
     beute.energie = stand.gemeinsam.energie.wert - energieVorher;
@@ -470,7 +451,7 @@ function tick() {
     tagZaehlen("minuten", sekunden / 60);
     drohneSchritt(sekunden);
     tempoMerken(sekunden);
-    // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
+    // Der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
     const steht = heimfahrt || liestGerade() || kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen || waechterAuftritt() || bossAuftritt(); // offene Schatzkammer, Auftritt des Wächters: der Kampf wartet
     if (!steht && !document.hidden) schubStarten();
     let rest = (steht ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
@@ -483,7 +464,6 @@ function tick() {
     } while (rest > 1e-9 && !waechterAuftritt() && !bossAuftritt());
     dungeonLeisteZeichnen();
   }
-  messTick();
   statZaehlen("btc", Math.max(0, btcBesitz() - btcVorher));
   btcVorher = btcBesitz();
   einfuehrungSchritt();
@@ -562,7 +542,6 @@ function sichern() {
   if (speichernGesperrt || woanders) return false;
   if (!fenster.meins()) return fensterSperren?.(), false;
   letztesSpeichern = Date.now();
-  if (raffer) rafferMerken();
   const ok = speicher.speichern(stand);
   if (!ok && Date.now() - fehlerGemeldet > 60000) (fehlerGemeldet = Date.now()), kurzMeldung("Speichern nicht möglich! Bitte im Menü „Als Datei sichern“.");
   $("speicher-hinweis").textContent = ok
@@ -794,8 +773,6 @@ function kampfZeichnen() {
   const beute = Math.max(0, ...z.gegner.filter((g) => !g.boss && !g.zwischen && !g.farb) /* Farb-Welle zahlt ohne Gold-Bonus (Balancing) */.map((g) => g.beute || 0));
   if (beute && !heimfahrt) goldZeigen($("arena"), (c) => !!buehneFenster?.GOLDBILD?.(c, zeitalter().nummer), () => goldLohn(beute));
   // Der Vorschau-Chip „Evo n ▶“ gehört nur in den Kampf.
-  const chip = $("evo-chip");
-  if (chip) chip.hidden = !schauEvo || (!!offenerReiter && offenerReiter !== "arena" && offenerReiter !== "kosmos-buehne") || !!document.querySelector(".fenster:not([hidden])");
 
   lookAnwenden(look());
   // Welt, Mech, Gegner und Bosse zeichnet die Bühne (buehne/index.html, Artefakt-Stand 22.12.2026).
@@ -1237,7 +1214,7 @@ function abzeichenZeichnen() {
     geld: (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
   };
-  zielZeigen($("arena"), kampf.imDungeon() || kammerOffen || einstiegId || $("pilot-frage") || kampf.zustand().boss || !$("beute-streifen").hidden ? [] : ziele(n.held, n.fortschritt, taeglich.truheBereit() && !tagGesperrt(), bossFehltJetzt()), (gruppe, fenster, reiter) => (gruppe === "truhe" ? aufgabenZeigen() : zumAusbau(gruppe, fenster, undefined, reiter))); // im Dungeon liegt dort „Verlassen“
+  zielZeigen($("arena"), kampf.imDungeon() || kammerOffen || einstiegId || $("pilot-frage") || kampf.zustand().boss || !$("beute-streifen").hidden ? [] : ziele(n.held, n.fortschritt, taeglich.truheBereit(), bossFehltJetzt()), (gruppe, fenster, reiter) => (gruppe === "truhe" ? aufgabenZeigen() : zumAusbau(gruppe, fenster, undefined, reiter))); // im Dungeon liegt dort „Verlassen“
   for (const b of $("leiste").children) {
     const t = n[b.dataset.id] > 99 ? "99+" : String(n[b.dataset.id] || "");
     if (b.dataset.n !== t) b.dataset.n = t;
@@ -1587,7 +1564,7 @@ function waechterAuftritt() {
 let bossGesehen = null, bossWarteSeit = 0;
 function bossAuftritt() {
   const z = kampf.zustand(true), g = z.boss && z.gegner[0], b = buehnenFenster()?.BUEHNE;
-  if (!g || g === bossGesehen || raffer || !imKampf() || !b?.bossUnsichtbar) return (bossWarteSeit = 0), false;
+  if (!g || g === bossGesehen || !imKampf() || !b?.bossUnsichtbar) return (bossWarteSeit = 0), false;
   bossWarteSeit ||= performance.now();
   if (b.bossUnsichtbar(g) && performance.now() - bossWarteSeit < 3000) return true;
   return (bossGesehen = g), (bossWarteSeit = 0), false;
@@ -2072,7 +2049,7 @@ function aufgabenZeigen() {
       z.append(el("b", null, (a.fertig ? "✓ " : "") + a.kopf), document.createTextNode(a.text));
       box.append(z);
     }
-    return { titel: "Aufgaben-Liste", bild: grafik.symbolBild("stern"), zeilen: [tagGesperrt() ? "Im Test-Modus zählen die Tages-Aufgaben nicht." : null, tagZeilen(), el("div", "hinweis", "Deine nächsten Ziele. Nichts davon ist Pflicht."), box], knoepfe: [{ text: "Weiter", zu: true, aktion: () => {} }] };
+    return { titel: "Aufgaben-Liste", bild: grafik.symbolBild("stern"), zeilen: [tagZeilen(), el("div", "hinweis", "Deine nächsten Ziele. Nichts davon ist Pflicht."), box], knoepfe: [{ text: "Weiter", zu: true, aktion: () => {} }] };
   });
 }
 
@@ -2113,10 +2090,9 @@ const endbossNochmal = (gegner) => !!gegner.endboss && speicher.endbossSchon(sei
 function kampfEreignis(name, gegner) {
   if (name === "krit") {
     const st = stand.gemeinsam.statistik;
-    if (!tagGesperrt()) st.krit = Math.max(st.krit, gegner);
+    st.krit = Math.max(st.krit, gegner);
     return;
   }
-  messEreignis(name, gegner);
   if (name === "sieg" || name === "bossSieg") btcBuchen((name === "sieg" || endbossNochmal(gegner) ? 1 : 100) * btcJeGegner());
   if (name === "sieg") {
     if (imKampf()) ton.spielen("muenze");
@@ -2191,8 +2167,8 @@ function kampfEreignis(name, gegner) {
     hilfeSieg(zeitalter().nummer);
     statZaehlen("bosse", 1);
     const st = stand.gemeinsam.statistik;
-    if (!tagGesperrt()) medailleMerken(zeitalter().nummer, gegner.dauer, daten.einstellungen.kampf.boss.sekunden);
-    if (!tagGesperrt() && gegner.dauer > 0) st.bossZeit = Math.min(st.bossZeit || Infinity, gegner.dauer);
+    medailleMerken(zeitalter().nummer, gegner.dauer, daten.einstellungen.kampf.boss.sekunden);
+    if (gegner.dauer > 0) st.bossZeit = Math.min(st.bossZeit || Infinity, gegner.dauer);
     ton.spielen("sieg");
     ton.vibrieren(80);
     // Ein Teile-Bauplan je Boss des höchsten erreichten Zeitalters
@@ -2335,7 +2311,6 @@ const flug = sammelFlug({ arena: $("arena"), sammler, tempo: () => (stand ? spie
 
 // Wechselt das Zeitalter sofort und gibt das Sieg-Fenster zurück: Wer aufruft, bestimmt, wann es aufgeht.
 function aufsteigen(boss) {
-  protokoll("aufstieg", { von: zeitalter().nummer, boss: boss.name, endboss: !!boss.endboss });
   if (boss.endboss) {
     const nochmal = endbossNochmal(boss);
     seite().endbossBesiegt = true;
@@ -2383,7 +2358,6 @@ function aufsteigen(boss) {
 function stufeBuchen(u) {
   const preis = kosten(u);
   if (stufe(u) >= capOf(u) || guthaben() < preis) return false;
-  protokoll("upgrade", { id: u.id, name: upgradeName(u), stufe: stufe(u) + 1, preis, waehrung: waehrung().id });
   seite().waehrungen[waehrung().id] = guthaben() - preis;
   seite().upgrades[u.id] = stufe(u) + 1;
   tagZaehlen("upgrades", 1);
@@ -2454,8 +2428,6 @@ function fensterSchliessen(id) {
 }
 
 let meldungZeit;
-// Test: nur die Bühne zeigt eine andere Mech-Evo. Nicht gespeichert, nach Neuladen wieder der eigene Mech.
-let schauEvo = 0;
 // Nachtliste 14: Mech-Aussehen frei aus den erreichten Evo-Stufen; Werte bleiben von der eigenen Evo.
 const mechSkin = () => {
   const s = stand.gemeinsam.figur.skin;
@@ -2463,24 +2435,8 @@ const mechSkin = () => {
 };
 // Farben der Oberfläche: welcher der zwölf Töne gilt gerade für Rahmen und Schrift (Schild: schildTon)
 const look = () => ({ rahmen: lookNr(stand.gemeinsam.figur.rahmen, bauteile.evo(), mechSkin() || bauteile.evo()), schrift: lookNr(stand.gemeinsam.figur.schrift, bauteile.evo(), 0) });
-const aussehenEvo = () => schauEvo || mechSkin() || bauteile.evo();
+const aussehenEvo = () => mechSkin() || bauteile.evo();
 const schildTon = () => neonFarbe(stand.gemeinsam.figur.schildFarbe, bauteile.evo(), aussehenEvo()).farbe;
-function evoSchauen(n) {
-  schauEvo = n === bauteile.evo() ? 0 : n;
-  $("evo-aus").hidden = !schauEvo;
-  $("test-fenster").hidden = true;
-  let chip = $("evo-chip");
-  if (!chip) {
-    chip = el("button", "knopf klein");
-    chip.id = "evo-chip";
-    chip.type = "button";
-    chip.addEventListener("click", () => evoSchauen(((schauEvo || bauteile.evo()) % 12) + 1));
-    document.body.append(chip);
-  }
-  chip.hidden = !schauEvo;
-  chip.textContent = "Evo " + schauEvo + " ▶";
-  kurzMeldung(schauEvo ? "Nur Ansicht: Mech Evo " + n + " von 12" : "Wieder dein Mech (Evo " + n + ")");
-}
 
 let meldungen = [], kampfMeldung = "";
 // Phase, Sonderangriff und Wut: nur die neueste zeigen, nicht stapeln
@@ -2592,7 +2548,7 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
 let loginGezeigt = 0; // Kalendertag, an dem das Fenster schon von selbst aufging
 function loginAnbieten(jetzt) {
   const heute = tagHeute(jetzt);
-  if (testModus || raffer || speichernGesperrt || stand.gemeinsam.einfuehrung === 0 || (einstiegOffen() && (einstiegId || performance.now() < 3e5)) || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
+  if (speichernGesperrt || stand.gemeinsam.einfuehrung === 0 || (einstiegOffen() && (einstiegId || performance.now() < 3e5)) || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
   if (!imKampf() || !$("zurueck").hidden || kampf.zustand().boss || siegLaeuft() || document.querySelector(".fenster:not([hidden])")) return; // nichts unterbrechen
   loginGezeigt = heute;
   loginZeigen();
@@ -2659,7 +2615,6 @@ function loginHolen() {
   const st = stand.gemeinsam.login, heute = tagHeute(), nr = loginTag(st, heute);
   $("login").hidden = true;
   if (!nr) return;
-  if (testModus || raffer) return kurzMeldung("Im Test-Modus gibt es keine Tagesbelohnung.");
   const o = loginLohn(nr, true);
   Object.assign(st, { tag: heute, serie: nr });
   tagZaehlen("login", 1);
@@ -2692,12 +2647,11 @@ function tonZeichnen() {
 }
 let bossVorher = false;
 function kampfToene(z) {
-  ton.stillen(!!raffer);
   ton.szene({ boss: z.boss, bunker: !$("bunker-fenster").hidden });
   if (z.boss && !bossVorher) {
     ton.spielen("boss");
     const boss = gegnerDaten().boss;
-    if (!raffer && imKampf()) auftrittZeigen((boss && (boss.name[stand.aktiveSeite] || boss.name.gut)) || "Boss", zeitalter().nummer);
+    if (imKampf()) auftrittZeigen((boss && (boss.name[stand.aktiveSeite] || boss.name.gut)) || "Boss", zeitalter().nummer);
   }
   bossVorher = z.boss;
   if (offeneGruppe && offeneGruppe !== "kampf") return; // Kampf ist nicht zu sehen
@@ -2709,7 +2663,7 @@ function kampfToene(z) {
     // Auch bei Volltreffern: sonst hört man die eigene Waffe bei hoher Krit-Chance nie
     if (e.art === "schuss" || (e.art === "schlag" && neuAn("sound"))) {
       // Der Mech schießt auch im Nahbereich („schlag“), dort war er bisher stumm
-      const waffe = schauEvo || bauteile.evo();
+      const waffe = bauteile.evo();
       ton.spielen(waffe > 1 && neuAn("sound") ? "waffe" + waffe : "schuss");
     }
     else if (e.art === "zauber" || (e.art === "heldZauber" && e.was === "zauber")) ton.spielen("rakete");
@@ -2786,7 +2740,7 @@ const EINSTIEG = [
   },
   {
     id: "truhe", text: "Deine Tages-Truhe ist bereit. Öffne sie, darin sind Geld und ein Bauplan.",
-    stand: () => stand.gemeinsam.statistik.truhen, bereit: () => taeglich.truheBereit() && !tagGesperrt(),
+    stand: () => stand.gemeinsam.statistik.truhen, bereit: () => taeglich.truheBereit(),
     ziel: () => knopfIn("Aufgaben-Liste", ".ziel-liste.tag button") ?? imKampfBild(() => $("anzeige")?.shadowRoot.querySelector("#ziele-knopf"))(),
   },
   {
@@ -2887,11 +2841,10 @@ function einfuehrungSchritt() {
 }
 
 function statZaehlen(was, n) {
-  if (!tagGesperrt()) stand.gemeinsam.statistik[was] += n;
+  stand.gemeinsam.statistik[was] += n;
 }
 const ERFOLG_ART = { geld: "Geld", schaden: "Schaden", btc: "Bitcoin" };
 function erfolgePruefen() {
-  if (testModus) return; // im Zeitraffer zählen sie mit
   const neu = erfolge.pruefen();
   if (!neu.length) return;
   ton.spielen("jackpot");
@@ -2982,9 +2935,8 @@ function feedbackZeigen() {
 
 // ---------- Jeden Tag (js/taeglich.js) ----------
 const eventMal = () => (eventRest(Date.now()) ? 2 : 1);
-const tagGesperrt = () => testModus || !!raffer;
 function tagZaehlen(art, n) {
-  if (tagGesperrt() || !(n > 0)) return;
+  if (!(n > 0)) return;
   if (taeglich.zaehlen(art, n, wahreZeit()) !== "blitz") return;
   tagZaehlen("blitz", 1);
   lohnGeben(lohnRechnen(daten.einstellungen.taeglich.blitz.lohn, true), "Blitz-Auftrag geschafft! ");
@@ -3004,7 +2956,6 @@ function drohneSchritt(sekunden) {
     drohne.knopf.querySelector("i").style.width = (100 * drohne.rest) / e.sekunden + "%";
     return;
   }
-  if (tagGesperrt()) return;
   const darf = !document.hidden && !kampf.istBoss() && $("zurueck").hidden && (!offenerReiter || offenerReiter === "arena") && !document.querySelector(".fenster:not([hidden])");
   if (!taeglich.drohneSchritt(sekunden, darf)) return;
   const knopf = el("button", "drohne");
@@ -3078,12 +3029,12 @@ function tagZeilen() {
   };
   const rest = taeglich.blitzRest(wahreZeit(jetzt)), bereit = taeglich.blitzBereit(wahreZeit(jetzt));
   const truhe = zeile("Tages-Truhe · " + taeglich.fertig() + "/12", taeglich.truheGeholt() ? "Heute schon geöffnet. Um 0:00 Uhr gibt es neue Aufgaben." : "Schaffe 10 von 12 Aufgaben: " + lohn(e.truhe) + ".", !taeglich.truheGeholt() && "Truhe öffnen", taeglich.truheGeholt(), () => {
-    if (!taeglich.truheBereit() || tagGesperrt()) return;
+    if (!taeglich.truheBereit()) return;
     const o = lohnRechnen(e.truhe, true);
     taeglich.truheHolen();
     statZaehlen("truhen", 1);
     lohnGeben(o, "Tages-Truhe: ");
-  }, !taeglich.truheBereit() || tagGesperrt());
+  }, !taeglich.truheBereit());
   // Entwurf ui-bildschirme-2: Truhe mit Balken oben, der große Knopf unter den Aufgaben, grau bis 10 von 12
   truhe.classList.add("truhe");
   truhe.append(el("i"));
@@ -3093,10 +3044,10 @@ function tagZeilen() {
   zeile(
     "Blitz-Auftrag",
     rest ? "Läuft: " + taeglich.blitzStand() + " von " + e.blitz.ziel + " Gegnern, noch " + minSek(rest) + "." : bereit ? "Besiege " + e.blitz.ziel + " Gegner in " + e.blitz.minuten + " Minuten: " + lohn(e.blitz.lohn) + "." : "Geschafft. Der nächste kommt um " + (new Date(jetzt).getHours() < 12 ? "12:00" : "0:00") + " Uhr.",
-    bereit && !tagGesperrt() && "Starten",
+    bereit && "Starten",
     !rest && !bereit,
     () => {
-      if (!taeglich.blitzBereit(wahreZeit()) || tagGesperrt()) return;
+      if (!taeglich.blitzBereit(wahreZeit())) return;
       taeglich.blitzStarten(wahreZeit());
       sichern();
       infoZu();
@@ -3157,7 +3108,6 @@ function importieren(text) {
   rueckfrage("Spielstand laden?", "Der jetzige Spielstand wird durch den geladenen ersetzt. Vorher entsteht eine Sicherung.", "Laden", () => importUebernehmen(ergebnis));
 }
 function importUebernehmen(ergebnis) {
-  if (testModus) testSchalten(false); // sonst ersetzt die Test-Sicherung später den geladenen Stand
   if (!speicher.sichern(stand)) return kurzMeldung(KEIN_PLATZ); // alter Stand bleibt als Sicherung im Browser
   onlineErsetzt();
   stand = ergebnis.stand;
@@ -3198,7 +3148,6 @@ function sicherungInfo(nr = 1) {
           text: "Zurückholen",
           zu: true,
           aktion: () => {
-            if (testModus) testSchalten(false);
             const jetzt = JSON.parse(JSON.stringify(stand));
             if (!speicher.sichern(jetzt)) return kurzMeldung(KEIN_PLATZ);
             onlineErsetzt();
@@ -3317,7 +3266,6 @@ function mitStartgeld(neu) {
   return neu;
 }
 function neuAnfangen() {
-  if (testModus) testSchalten(false);
   if (!speicher.sichern(stand)) return kurzMeldung(KEIN_PLATZ);
   stand = mitStartgeld(speicher.neuerStand(daten.einstellungen.startZeitalter));
   loginGezeigt = 0;
@@ -3724,301 +3672,6 @@ function sammelbuchZeichnen() {
   if (false) abschnitt("Reittiere", daten.reittiere.liste.map((t) => ({ name: t.name, bild: grafik.reittierBild(t.id), rang: sb.reittiere[t.id], za: za(t.zeitalter) })));
 }
 
-// ---------- Test-Modus (Harry 17.11.2026) ----------
-// Nur lokal auf diesem Gerät (eigener localStorage-Schlüssel, nicht im Spielstand und nicht im Export). Solange er an ist, werden
-// Währungen, Punkte und Schlüssel immer wieder aufgefüllt, also kostet alles nichts. Beim Ausschalten kommen die echten Vorräte zurück.
-const TEST_AN = "the-game-testmodus";
-const TEST_SICHERUNG = "the-game-testmodus-sicherung";
-let testModus = false;
-try {
-  testModus = localStorage.getItem(TEST_AN) === "an";
-} catch {}
-const GROSS = 1e24;
-// Ganzer Spielstand, damit nichts aus dem Test hängen bleibt (Opus-Prüfung 24.12.). false = nicht gesichert.
-function testSicherung() {
-  try {
-    localStorage.setItem(TEST_SICHERUNG, speicher.alsText(stand));
-    return true;
-  } catch {
-    return false;
-  }
-}
-function testAuffuellen() {
-  for (const s of Object.values(stand.seiten)) {
-    if (!s) continue;
-    for (const id of Object.keys(s.waehrungen)) if (s.waehrungen[id] < GROSS) s.waehrungen[id] = GROSS;
-    s.waehrungen[(daten.zeitalter.find((z) => z.id === s.zeitalter) || daten.zeitalter[0]).waehrung.id] = Math.max(GROSS, s.waehrungen[(daten.zeitalter.find((z) => z.id === s.zeitalter) || daten.zeitalter[0]).waehrung.id] || 0);
-    if (s.btc.menge < 1) s.btc.menge = Math.min(daten.bitcoin.maxBtc * 0.5, 1e6);
-    if (s.dungeons.schluessel < 30) s.dungeons.schluessel = 30;
-  }
-  stand.gemeinsam.energie.wert = Math.max(stand.gemeinsam.energie.wert, 100);
-}
-function testSchalten(an) {
-  if (an === testModus) return;
-  if (an) {
-    if (!testSicherung()) return kurzMeldung("Test-Modus geht nicht: kein Platz für die Sicherung.");
-    testModus = true;
-    stand.gemeinsam.probe = true; // nach der Sicherung: Test-Stände kommen nie in die Rangliste
-    try {
-      localStorage.setItem(TEST_AN, "an");
-    } catch {}
-    testAuffuellen();
-  } else {
-    testModus = false;
-    try {
-      const text = localStorage.getItem(TEST_SICHERUNG);
-      const ganz = text ? speicher.ausText(text) : null;
-      const sicher = ganz && ganz.fehler ? JSON.parse(text) : null; // alte Teil-Sicherung von vor diesem Umbau
-      if (ganz && !ganz.fehler) {
-        stand = ganz.stand;
-        letzterTick = Date.now();
-        upgradeBaenderUebernehmen();
-        punkteUmrechnen();
-        kampf.neuStarten();
-      } else if (sicher) {
-        for (const [name, s] of Object.entries(stand.seiten)) {
-          const alt = s && sicher[name];
-          if (!alt) continue;
-          geldUmstellen(Object.assign(alt, { zeitalter: s.zeitalter, waehrungen: alt.w, ...alt.kauf }), daten.zeitalter);
-          s.waehrungen = { ...alt.w };
-          s.faehigkeiten.punkte = alt.fp;
-          if (alt.raketen) s.faehigkeiten.raketen = alt.raketen;
-          s.btc.menge = alt.btc;
-          s.dungeons.schluessel = alt.schluessel;
-          s.traenke = alt.traenke;
-          if (alt.kauf) Object.assign(s, alt.kauf);
-        }
-        if (sicher.stufen) stand.gemeinsam.forschung.stufen = sicher.stufen;
-        if (sicher.teile) stand.gemeinsam.teile = sicher.teile;
-        if (sicher.drohne) stand.gemeinsam.drohne = sicher.drohne;
-        if (sicher.bunker) stand.gemeinsam.bunker = sicher.bunker;
-        if (sicher.mech) stand.gemeinsam.mech = sicher.mech;
-        if (sicher.taeglich) stand.gemeinsam.taeglich = sicher.taeglich;
-        if (sicher.bauplaene) stand.gemeinsam.bauplaene = sicher.bauplaene;
-        // Sicherungen vor V126 kennen nur die alten Tech-Punkte.
-        if ("forschung" in sicher) stand.gemeinsam.forschung.punkte = sicher.forschung;
-        else stand.gemeinsam.tech.punkte = sicher.tech;
-        punkteUmrechnen(); // Sicherung aus der Zeit vor V148
-        kampf.neuStarten();
-      }
-      localStorage.removeItem(TEST_AN);
-      localStorage.removeItem(TEST_SICHERUNG);
-    } catch {}
-  }
-  testAnzeige();
-  allesZeichnen();
-  sichern();
-}
-function testAnzeige() {
-  $("test-schalter").textContent = testModus ? "Test-Modus: AN (antippen zum Ausschalten)" : "Test-Modus einschalten";
-  $("test-schalter").classList.toggle("rot", testModus);
-  $("test-knoepfe").hidden = !testModus;
-}
-function testAktion(was) {
-  const s = seite();
-  if (was === "upgrades") {
-    for (const u of upgradesHier()) s.upgrades[u.id] = capOf(u);
-    kurzMeldung("Alle Upgrades auf der Höchststufe.");
-  } else if (was === "zeit") {
-    for (const l of Object.values(stand.gemeinsam.tech.laeuft || {})) if (l) l.bis = Date.now();
-    for (const b of s.tiere.brueten) b.fertigUm = Date.now();
-    kurzMeldung("Alle Wartezeiten sind gleich fertig.");
-  } else if (was === "zeitalter") {
-    const naechstes = daten.zeitalter.find((z) => z.nummer === zeitalter().nummer + 1);
-    if (!naechstes) return kurzMeldung("Das ist schon das letzte Zeitalter.");
-    aufsteigen({ naechstesZeitalter: naechstes.id, name: "Test" })?.();
-  } else if (was === "stufe99") {
-    s.kampf.stufe = 99;
-    s.kampf.welle = 1;
-    kampf.neuStarten();
-    kurzMeldung("Level 99.");
-  } else if (was === "level") {
-    s.level += 10;
-    s.xp = 0;
-    kurzMeldung("Level " + s.level);
-  } else if (was === "boss") {
-    const a = daten.einstellungen.aufstieg;
-    const nr = zeitalter().nummer;
-    s.level = Math.max(s.level, a.levelJeZeitalter * nr);
-    s.kampf.stufe = Math.max(s.kampf.stufe, a.stufe || 100);
-    for (const u of upgradesHier()) s.upgrades[u.id] = capOf(u);
-    kampf.neuStarten();
-    kurzMeldung("Boss ist freigeschaltet.");
-  }
-  allesZeichnen();
-  sichern();
-}
-
-// ---------- Echter Test, Messung und Protokoll (Test-Werkzeug für den Balancing-Chat, 3.12.2026) ----------
-// window.theGameMessung: nur lesbar, aktuelle Werte und Zähler. Das Protokoll (Boss-Ergebnis, Aufstieg, Upgrade-Kauf,
-// Merge) wird nur im Echten Test geführt und lässt sich als JSON-Datei sichern.
-let protokollListe = [];
-try {
-  if (raffer) protokollListe = JSON.parse(localStorage.getItem(ECHT_PROTOKOLL) || "[]");
-} catch {}
-const mess = { kills: 0, drops: 0, merges: 0, boss: null, bossLetzter: null, stufenZeit: {}, zeitalterZeit: {}, lauf: null, einkommen: null };
-function spielMinuten() {
-  return raffer ? +((Date.now() - raffer.start) / 60000).toFixed(2) : null;
-}
-function protokoll(art, daten2) {
-  if (!raffer) return;
-  protokollListe.push({ art, spielMin: spielMinuten(), zeitalter: zeitalter().nummer, stufe: seite().kampf.stufe, level: seite().level, ...daten2 });
-  if (protokollListe.length > 5000) protokollListe.splice(0, protokollListe.length - 5000);
-}
-function rafferMerken() {
-  raffer.versatz = Date.now() - echtJetzt();
-  try {
-    localStorage.setItem(ECHT_TEST, JSON.stringify(raffer));
-    localStorage.setItem(ECHT_PROTOKOLL, JSON.stringify(protokollListe));
-  } catch {}
-}
-// Jeder Tick: Spielzeit je Kampfstufe und Zeitalter, Boss-Kampf, Einkommen je Minute.
-function messTick() {
-  const s = seite(), jetzt = Date.now();
-  const k = zeitalter().nummer + "-" + s.kampf.stufe;
-  if (!mess.lauf) mess.lauf = { k, za: zeitalter().nummer, seit: jetzt, zaSeit: jetzt };
-  if (mess.lauf.k !== k) {
-    mess.stufenZeit[mess.lauf.k] = +(((mess.stufenZeit[mess.lauf.k] || 0) + (jetzt - mess.lauf.seit) / 60000)).toFixed(3);
-    mess.lauf.k = k;
-    mess.lauf.seit = jetzt;
-  }
-  if (mess.lauf.za !== zeitalter().nummer) {
-    mess.zeitalterZeit[mess.lauf.za] = +(((mess.zeitalterZeit[mess.lauf.za] || 0) + (jetzt - mess.lauf.zaSeit) / 60000)).toFixed(2);
-    mess.lauf.za = zeitalter().nummer;
-    mess.lauf.zaSeit = jetzt;
-  }
-  if (kampf.istBoss()) {
-    const z = kampf.zustand(true);
-    const g = z.gegner.find((x) => x.boss) || z.gegner[0];
-    if (!mess.boss) mess.boss = { start: jetzt, name: g ? g.name : "" };
-    mess.boss.restLeben = z.spielerLeben / z.maxLeben;
-    mess.boss.bossRest = g ? g.leben / g.maxLeben : 0;
-    mess.boss.phase = z.bossPhase;
-  }
-  if (!mess.einkommen) mess.einkommen = { seit: jetzt, verdient: s.gesamtVerdient || 0, proMinute: null };
-  else if (jetzt - mess.einkommen.seit >= 60000) {
-    mess.einkommen.proMinute = ((s.gesamtVerdient || 0) - mess.einkommen.verdient) / ((jetzt - mess.einkommen.seit) / 60000);
-    mess.einkommen.seit = jetzt;
-    mess.einkommen.verdient = s.gesamtVerdient || 0;
-  }
-}
-function messEreignis(name, gegner) {
-  if (name === "sieg") mess.kills += 1;
-  if (name === "bossSieg" || name === "bossNiederlage") {
-    const b = mess.boss || { start: Date.now(), name: gegner.name };
-    mess.bossLetzter = { name: gegner.name || b.name, sieg: name === "bossSieg", dauerSek: +((Date.now() - b.start) / 1000).toFixed(1), restLeben: name === "bossSieg" ? b.restLeben : 0, bossRest: name === "bossSieg" ? 0 : b.bossRest, phase: b.phase };
-    protokoll("boss", mess.bossLetzter);
-    mess.boss = null;
-  }
-}
-// Merges und Drops zählen: die Merge- und Beute-Funktionen der Systeme werden einmal umwickelt.
-function messHaken() {
-  const wickeln = (obj, fn, art) => {
-    const alt = obj && obj[fn];
-    if (typeof alt !== "function") return;
-    obj[fn] = (...a) => {
-      const r = alt.apply(obj, a);
-      if (art === "drop") { if (r >= 0) mess.drops += 1; return r; }
-      const n = typeof r === "number" ? r : r ? 1 : 0;
-      if (n > 0) { mess.merges += n; protokoll("merge", { was: art, anzahl: n }); }
-      return r;
-    };
-  };
-  for (const [o, n] of [[tiere, "tier"], [reittiere, "reittier"]]) {
-    wickeln(o, "mergen", n);
-    wickeln(o, "allesMergen", n);
-  }
-}
-const nurLesen = (o) => JSON.parse(JSON.stringify(o));
-Object.defineProperty(window, "theGameMessung", {
-  get() {
-    if (!stand || !kampf) return null;
-    const kw = kampfWerte(), z = kampf.zustand(true), s = seite();
-    return nurLesen({
-      zeit: { echterTest: !!raffer, zeitraffer: raffer ? raffer.faktor : 1, spielMinuten: spielMinuten(), auffuellen: !!(raffer && raffer.auffuellen) || testModus },
-      held: { schaden: schaden(), leben: maxLeben(), lebenJetzt: z.spielerLeben, tempo: angriffsTempo(), krit: kw.krit, ablenkung: kw.ablenkung, magazin: kw.magazin, nachladen: kw.nachladen },
-      gegner: z.gegner.filter((g) => g.leben > 0).slice(0, 12).map((g) => ({ name: g.name, typ: g.typ, boss: !!g.boss, leben: g.leben, maxLeben: g.maxLeben, schaden: g.schaden })),
-      boss: { laeuft: mess.boss, letzter: mess.bossLetzter },
-      einkommenProMinute: { gesamtGemessen: mess.einkommen && mess.einkommen.proMinute, sammler: proSekunde() * 60, kampf: (s.kampf.rate || 0) * 60, endlosTurm: kampf.istKosmos() ? (s.kampf.rate || 0) * 60 : 0, waehrung: waehrung().id },
-      fortschritt: { zeitalter: zeitalter().nummer, kampfstufe: s.kampf.stufe, welle: s.kampf.welle, level: s.level, guthaben: guthaben() },
-      spielzeitMinuten: { jeKampfstufe: mess.stufenZeit, jeZeitalter: mess.zeitalterZeit },
-      zaehler: { kills: mess.kills, drops: mess.drops, merges: mess.merges },
-      protokollEintraege: protokollListe.length,
-    });
-  },
-});
-window.theGameProtokoll = () => nurLesen(protokollListe);
-function protokollSichern() {
-  const text = JSON.stringify({ erstellt: new Date(echtJetzt()).toISOString(), messung: window.theGameMessung, protokoll: protokollListe }, null, 1);
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  a.download = "12-21-test-protokoll.json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-function echtTestStarten(neu) {
-  if (raffer) return;
-  if (testModus) testSchalten(false);
-  sichern();
-  try {
-    localStorage.setItem(ECHT_SICHERUNG, localStorage.getItem("the-game-spielstand") || "");
-    localStorage.setItem(ECHT_TEST, JSON.stringify({ faktor: 1, auffuellen: $("raffer-auffuellen").checked, start: echtJetzt(), echtStart: echtJetzt(), versatz: 0, neu }));
-    localStorage.setItem(ECHT_PROTOKOLL, "[]");
-    if (neu) localStorage.removeItem("the-game-spielstand");
-  } catch {
-    return kurzMeldung("Speicher nicht verfügbar.");
-  }
-  speichernGesperrt = true;
-  location.reload();
-}
-function echtTestBeenden() {
-  if (!raffer) return;
-  try {
-    const alt = localStorage.getItem(ECHT_SICHERUNG);
-    if (alt) localStorage.setItem("the-game-spielstand", alt);
-    else localStorage.removeItem("the-game-spielstand");
-    localStorage.removeItem(ECHT_TEST);
-    localStorage.removeItem(ECHT_SICHERUNG);
-    localStorage.removeItem(ECHT_PROTOKOLL);
-  } catch {}
-  speichernGesperrt = true;
-  location.reload();
-}
-function rafferSetzen(f) {
-  if (!raffer) return;
-  rafferVirt = Date.now();
-  rafferEcht = echtJetzt();
-  raffer.faktor = f;
-  rafferMerken();
-  rafferAnzeige();
-}
-// 1:05:09 oder 12:34 (Minuten:Sekunden), ab einem Tag mit „T“.
-function uhrText(ms) {
-  const s = Math.max(0, Math.floor(ms / 1000)), t = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sek = s % 60;
-  const zwei = (n) => String(n).padStart(2, "0");
-  return (t ? t + " T " : "") + (h || t ? h + ":" + zwei(m) : m) + ":" + zwei(sek);
-}
-function rafferAnzeige() {
-  $("test-knopf").textContent = raffer ? "⏩ ×" + raffer.faktor : "⏩ Test";
-  $("test-knopf").classList.toggle("an", !!raffer);
-  $("raffer-aus").hidden = !!raffer;
-  $("raffer-an").hidden = !raffer;
-  let band = $("raffer-band");
-  if (raffer && !band) {
-    band = el("div", "");
-    band.id = "raffer-band";
-    document.body.append(band);
-  }
-  if (band) band.hidden = !raffer;
-  if (!raffer) return;
-  // Harry 4.12.2026: Uhr – wie lange läuft der Test in echt, und wie viel Spielzeit ist das.
-  const echtMs = echtJetzt() - (raffer.echtStart || raffer.start), spielMs = Date.now() - raffer.start;
-  band.textContent = "TEST ×" + raffer.faktor + " · echt " + uhrText(echtMs) + " · Spiel " + uhrText(spielMs);
-  $("raffer-uhr").innerHTML = `<div><span>Echte Zeit</span><b>${uhrText(echtMs)}</b></div><div><span>Spielzeit</span><b>${uhrText(spielMs)}</b></div><div><span>Tempo</span><b>×${raffer.faktor}</b></div>`;
-  $("raffer-status").textContent = "Läuft seit " + spielMinuten() + " Spiel-Minuten, Zeitraffer ×" + raffer.faktor + (raffer.auffuellen ? ", Vorräte werden aufgefüllt." : ", echte Kosten.");
-  for (const b of document.querySelectorAll("[data-raffer]")) b.classList.toggle("an", +b.dataset.raffer === raffer.faktor);
-}
-
 // ---------- Start ----------
 
 // Einstellung „Effekte“, je Gerät (nicht im Spielstand)
@@ -4055,8 +3708,6 @@ wetterSetzen((() => {
 
 function knoepfeVerbinden() {
   $("boss-knopf").addEventListener("click", bossTippen);
-  $("evo-weiter").addEventListener("click", () => evoSchauen(((schauEvo || bauteile.evo()) % 12) + 1));
-  $("evo-aus").addEventListener("click", () => evoSchauen(bauteile.evo()));
   $("chip-held").addEventListener("click", heldInfo);
   $("profil-speichern").addEventListener("click", profilSpeichern);
   // Zahnrad oben rechts: Menü (Harry 1.12.2026, UI-Redesign)
@@ -4157,27 +3808,6 @@ function knoepfeVerbinden() {
   document.addEventListener("pointerup", filmWeiter);
   document.addEventListener("visibilitychange", filmWeiter);
   $("version").textContent = new URL(import.meta.url).searchParams.get("v");
-  $("test-schalter").addEventListener("click", () => testSchalten(!testModus));
-  for (const b of document.querySelectorAll("[data-raffer]")) b.addEventListener("click", () => rafferSetzen(+b.dataset.raffer));
-  $("raffer-start").addEventListener("click", () => echtTestStarten(false));
-  $("raffer-neu").addEventListener("click", () => echtTestStarten(true));
-  $("raffer-ende").addEventListener("click", echtTestBeenden);
-  $("raffer-protokoll").addEventListener("click", protokollSichern);
-  $("raffer-messung-knopf").addEventListener("click", () => {
-    const p = $("raffer-messung");
-    p.hidden = !p.hidden;
-    if (!p.hidden) p.textContent = JSON.stringify(window.theGameMessung, null, 1);
-  });
-  for (const k of document.querySelectorAll("[data-test]")) k.addEventListener("click", () => testAktion(k.dataset.test));
-  testAnzeige();
-  messHaken();
-  rafferAnzeige();
-  if (raffer) setInterval(rafferAnzeige, 1000);
-  $("test-knopf").addEventListener("click", () => fensterZeigen("test-fenster"));
-  $("test-menue-knopf").addEventListener("click", () => {
-    fensterSchliessen("menue");
-    fensterZeigen("test-fenster");
-  });
   $("sicherung-knopf").addEventListener("click", () => sicherungInfo());
   $("energie-chip").addEventListener("click", () => {
     energieInfo();
@@ -4220,7 +3850,7 @@ function upgradeBaenderUebernehmen() {
 }
 
 // Test-Stände gehen nie an einen Server (Rangliste, Online-Sicherung).
-const istProbe = () => testModus || !!raffer || !!stand.gemeinsam.probe || speichernGesperrt || ablage?.getItem(TEST_AN) === "an";
+const istProbe = () => !!stand.gemeinsam.probe || speichernGesperrt;
 
 // Online-Sicherung: ohne Freigabe (js/onlinestand.js) bleibt sie unsichtbar und sendet nichts.
 let onlineErsetzt = () => {};
@@ -4284,6 +3914,7 @@ async function start() {
     mechBildFuer = 0; // kleines Bild in der Leiste neu malen
   });
   fenster.nehmen(); // vor dem Laden: ab hier schreibt kein älteres Fenster mehr
+  testEnde(ablage, daten.zeitalter);
   stand = speicher.laden() || mitStartgeld(speicher.neuerStand(daten.einstellungen.startZeitalter));
   const altErsetzt = speicher.altWurdeGesichert();
   const unlesbar = speicher.unlesbarerStand();
@@ -4316,8 +3947,7 @@ async function start() {
     zeitreisen, // für die Boss-Müdigkeit: nach einer Zeitreise gilt die zweite Regel
     schild: () => schild.werte(),
     beuteMal: () => 1 + sammelDrohne.beute(),
-    unsterblich: () => testModus,
-    heute: () => tagNummer(raffer ? Date.now() : uhrSicher(uhr(), Date.now())), // Boss-Müdigkeit zählt echte Tage
+    heute: () => tagNummer(uhrSicher(uhr(), Date.now())), // Boss-Müdigkeit zählt echte Tage
     ziel: () => zielDrohne,
     seite,
     seitenName: () => stand.aktiveSeite,
@@ -4637,43 +4267,5 @@ async function start() {
 
 start();
 
-// ---------- ZUM TESTEN (Harry 27.12.), VOR RELEASE 1.1. WIEDER ENTFERNEN: alles gemaxt, baut auf dem Test-Modus auf (der sichert den Stand) ----------
-function allesFrei() {
-  testSchalten(true);
-  if (!testModus) return;
-  const g = stand.gemeinsam, gut = stand.seiten.gut, voll = (n, w = 999) => Array(n).fill(w);
-  Object.assign(g.forschung, { za: 12, frei: 12, marke: 121, stufen: Array.from({ length: 12 }, () => voll(12)) });
-  g.mech = { evo: 12, lv: voll(12, 12), muni: voll(12, 12), muniAlt: 12 };
-  g.drohne = { stufe: 999, alt: [0, 0, 0] };
-  g.bunker = voll(12);
-  g.wehr = voll(12);
-  g.zieldrohne = voll(12);
-  g.schild = 11;
-  g.bauplaene = { mech: 999, skill: 999, nachholen: 0, tag: 0, dungeon: 0, tech: Array.from({ length: 144 }, (_, i) => Math.floor(i / 12) + "-" + (i % 12)) };
-  g.perma.baum = Array.from({ length: 12 }, () => voll(12));
-  g.rigs = { ...g.rigs, stufen: voll(24), strom: 999, familie: 999, signal: 999 };
-  g.teile = { ...g.teile, stufe: Object.fromEntries([...daten.zeitmaschine, ...daten.mining].map((t) => [t.id, 143])) };
-  gut.level = Math.max(gut.level, 300);
-  for (const u of daten.upgrades) gut.upgrades[u.id] = u.zeitalter ? u.maxStufe : u.maxStufe * 12;
-  const fd = daten.farm.farm;
-  gut.farm = { ...gut.farm, strom: fd.energie.length - 1, teile: Object.fromEntries(fd.teile.map((t) => [t.id, fd.teilKosten.maxStufe])), rechner: { [fd.rechner.at(-1).id]: fd.startPlaetze + fd.teilKosten.maxStufe } };
-  gut.faehigkeiten.raketen = { ...(gut.faehigkeiten.raketen || { an: [0] }), stufe: voll(24, 143), plaetze: 12, frei: 12, werkstatt: 12 };
-  const neu = speicher.ausText(speicher.alsText(stand)); // die Pruefungen beim Laden kappen auf die echten Hoechstwerte
-  if (neu.fehler) return kurzMeldung("Freischalten ging nicht: " + neu.fehler);
-  stand = neu.stand;
-  letzterTick = Date.now();
-  testAuffuellen();
-  kampf.neuStarten();
-  allesZeichnen();
-  sichern();
-  kurzMeldung("Alles freigeschaltet. Zurück: Test-Modus ausschalten.");
-}
-const allesKnopf = document.createElement("button");
-allesKnopf.type = "button";
-allesKnopf.id = "alles-frei";
-allesKnopf.className = $("test-schalter").className.replace("rot", "");
-allesKnopf.textContent = "Alles freischalten (nur zum Testen)";
-allesKnopf.addEventListener("click", allesFrei);
-$("test-schalter").after(allesKnopf);
 // Upgrade-Bilder nach dem Start laden, sonst sind die Kacheln beim ersten Öffnen leer
 nachGegnern.then(() => { for (let i = 0; i < 24; i++) new Image().src = "bilder/faehigkeiten/" + i + ".webp"; });

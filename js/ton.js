@@ -58,7 +58,7 @@ const ACHTEL = 0.24;
 
 // pfad: Ordner der Tondateien, ohne ihn bleibt alles im Code erzeugt
 export function tonSystem(werte, pfad) {
-  let ctx = null, fx, musik, rauschen, naechste = 0, schritt = 0, still = false;
+  let ctx = null, fx, musik, rauschen, naechste = 0, schritt = 0;
   const zuletzt = {}, puffer = {}, fehler = {};
   let gruppen = null, stimmen = [], dauerfeuer = { seit: -9, zuletzt: -9 }, daempfer;
   let wunsch = null, laedt = null, spielt = null, wartetSeit = 0;
@@ -181,7 +181,7 @@ export function tonSystem(werte, pfad) {
     q.start(t);
     q.stop(t + dauer);
   }
-  const stumm = () => still || document.hidden || !Object.values(lautstaerke(werte())).some((v) => v > 0);
+  const stumm = () => document.hidden || !Object.values(lautstaerke(werte())).some((v) => v > 0);
   function setzen() {
     if (!ctx) return;
     const l = lautstaerke(werte());
@@ -243,8 +243,6 @@ export function tonSystem(werte, pfad) {
     bereit: (name) => ctx?.state === "running" && (!pfad || (DATEIEN[name] ? DATEIEN[name].slice(1).every((x) => puffer[x] || fehler[x]) : !!(gruppen || fehler.kampf))),
     stimmen: () => stimmen.length,
     laeuft: () => spielt?.name || null,
-    // Zeitraffer: ganz still
-    stillen: (an) => still !== an && ((still = an), setzen()),
     spielen(name) {
       if (!ctx || ctx.state !== "running" || !(lautstaerke(werte()).fx > 0)) return;
       leiser(name);
@@ -267,7 +265,7 @@ export function tonSystem(werte, pfad) {
     // Safari auf dem iPhone kann nicht vibrieren, dort passiert nichts.
     vibrieren(ms) {
       const w = werte();
-      if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false && w.vibration && !w.aus && !still && !document.hidden) navigator.vibrate(ms);
+      if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false && w.vibration && !w.aus && !document.hidden) navigator.vibrate(ms);
     },
   };
 }

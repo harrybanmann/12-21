@@ -267,6 +267,7 @@ html body .lk-haupt.still:not(#_) { border-image-source: url(../bilder/look/warn
 html body #login.fenster:not(#_) > .karte { position: relative; padding: 0 12px 14px !important; border: 0 !important; border-image: none !important; border-radius: 0 !important; background: var(--wand) center / cover !important; box-shadow: none !important; }
 html body #login-text:not(#_) { margin: 8px 0; text-align: center; font-size: 12px; line-height: 16px; color: var(--neon-text); }
 html body #login-tage:not(#_) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px 8px; padding: 12px 8px 8px; border: 10px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 17px stretch; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
+html body #dungeon-auto:not(#_) { flex: none; padding: 6px 16px; }
 html body .login-tag:not(#_) { grid-column: auto; min-height: 66px; padding: 15px 1px 3px; justify-content: center; border: 7px solid var(--stahl) !important; border-image: var(--teil-kachel, none) 62 / 11px stretch !important; border-radius: 9px !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; box-shadow: none !important; opacity: 1; color: var(--neon-text); }
 html body .login-tag:not(#_) > span:first-child { position: absolute; top: -4px; left: 50%; translate: -50% 0; padding: 0 9px; white-space: nowrap; font: 700 12px/15px Rajdhani, Inter, sans-serif; color: var(--stahl-schrift); background: var(--stahl); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 6px 100%); }
 html body .login-tag.da:not(#_) .login-lohn { opacity: .4; }
@@ -275,7 +276,7 @@ html body .login-tag.da:not(#_)::after { content: ""; inset: 14px 0 0; right: 0;
 html body .login-tag.heute:not(#_) { border: 2px solid var(--neon) !important; border-image: none !important; padding: 20px 6px 8px; background: linear-gradient(color-mix(in srgb, var(--neon) 20%, #090e13), #090e13) !important; box-shadow: 0 0 9px color-mix(in srgb, var(--neon) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--neon) 22%, #0000) !important; color: var(--neon); }
 html body .login-tag.heute:not(#_) > span:first-child { top: 1px; }
 html body #login-holen:not(#_) { margin-top: 14px; }
-html body .login-lohn:not(#_) { gap: 3px; }
+html body .login-lohn:not(#_) { gap: 3px; flex-wrap: wrap; justify-content: center; }
 html body .login-lohn:not(#_) > span:not(:only-child) { font-size: 10px; }
 html body .login-lohn:not(#_) > span:not(:only-child) i { width: 24px; height: 24px; }
 

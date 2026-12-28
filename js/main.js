@@ -439,14 +439,14 @@ function tick() {
     drohneSchritt(sekunden);
     tempoMerken(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
-    const steht = kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden;
+    const steht = kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen; // offene Schatzkammer: der Kampf draußen wartet
     if (!steht && !document.hidden) schubStarten();
     let rest = (steht ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
     do {
       const d = Math.min(0.3, rest);
       seitSieg += d;
       ueberSchritt(d * 1000);
-      if (!kammerOffen) kampf.schritt(d); // der Kampf draußen wartet, bis die Schatzkammer offen ist
+      kampf.schritt(d);
       rest -= d;
     } while (rest > 1e-9);
     dungeonLeisteZeichnen();

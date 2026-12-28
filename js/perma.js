@@ -44,6 +44,7 @@ export function permaSystem(api) {
     wert,
     punkte: () => p().punkte,
     neustarts: () => p().neustarts || 0,
+    mitPunkten: () => (p().neustarts || 0) - (p().leer || 0), // für die Erfolge: Reisen ohne neue Punkte zählen nicht
     durchlaeufe: () => p().durchlaeufe || 0, // Zeitreisen nach dem Boss von Zeitalter 12
     reiseLevel,
     levelNach: (exp) => levelBei((p().exp || 0) + exp),
@@ -53,6 +54,7 @@ export function permaSystem(api) {
       p().exp = (p().exp || 0) + reise.exp;
       if (reise.voll) p().durchlaeufe = (p().durchlaeufe || 0) + 1;
       p().neustarts = (p().neustarts || 0) + 1;
+      if (!(n > 0)) p().leer = (p().leer || 0) + 1;
     },
     // Alter Baum (Äste mit Stufe n für n Punkte): Stand sichern, alle Punkte zurück. Läuft nur, solange alte Stufen da sind.
     erstatten() {

@@ -1,6 +1,7 @@
 import { zahl, btc, dauer } from "./format.js?v=179";
 import * as speicher from "./speicher.js?v=179";
 import { fensterWache } from "./fenster.js?v=179";
+import { uhrPruefen, uhrSchritt } from "./uhr.js?v=179";
 import { kampfSystem } from "./kampf.js?v=179";
 import { tierSystem } from "./tiere.js?v=179";
 import { dungeonSystem } from "./dungeons.js?v=179";
@@ -338,7 +339,7 @@ function punkteUmrechnen() {
 }
 
 function bezahlen(preis) {
-  if (guthaben() < preis) return false;
+  if (!(preis >= 0 && preis <= guthaben())) return false; // auch NaN: sonst wäre das Geld weg
   seite().waehrungen[waehrung().id] = guthaben() - preis;
   return true;
 }
@@ -371,12 +372,19 @@ function tick() {
   }
   const off = daten.einstellungen.offline;
 
+  const pause = sekunden >= off.abSekunden * (raffer ? raffer.faktor : 1) ? Math.min(sekunden, offlineMaxStunden() * 3600) : 0;
+  const gezaehlt = raffer ? pause : uhrSchritt((stand.gemeinsam.uhr ||= uhrPruefen()), vorher, jetzt, pause);
+
   const energieVorher = stand.gemeinsam.energie.wert;
   energieSchritt(jetzt);
   if (++sammelTakt % 20 === 0) sammelbuchPruefen(), erfolgePruefen();
-  if (sekunden >= off.abSekunden * (raffer ? raffer.faktor : 1)) {
+  if (pause) {
     // Spiel war zu oder im Hintergrund: Formel statt Einzel-Schritte, mit Obergrenze.
-    const gezaehlt = Math.min(sekunden, offlineMaxStunden() * 3600);
+    if (gezaehlt < pause) {
+      // Mining rechnet mit eigener Uhr: dieselbe Zeit abziehen
+      for (const x of [seite().farm, stand.gemeinsam.rigs]) if (x.letzter) x.letzter = Math.max(x.letzter, jetzt - gezaehlt * 1000);
+      if (pause - gezaehlt >= 60) kurzMeldung("Die Uhr war vorgestellt: " + dauer(pause - gezaehlt) + " Offline-Zeit hattest du schon bekommen.");
+    }
     const extra = eventSekunden(vorher, vorher + gezaehlt * 1000); // 12:21-Event zählt auch in der Pause doppelt
     const menge = einkommen() * (gezaehlt + extra) * offlineAnteil();
     gutschreiben(menge);
@@ -395,7 +403,7 @@ function tick() {
     beute.ueberfall = ueberfall;
     beute.bunker = bunkerGeld;
     if (ueberfall) letzterUeberfall = ueberfall;
-    if (sekunden >= off.meldungAbSekunden) offlineMeldung(sekunden, gezaehlt, menge, beute);
+    if (sekunden >= off.meldungAbSekunden) offlineMeldung(sekunden - (pause - gezaehlt), gezaehlt, menge, beute);
     sichern();
   } else {
     gutschreiben(proSekunde() * sekunden * eventMal() + bunker.proSekunde(einkommen(), guthaben(), tech.wert("bunkerErtrag")) * sekunden);
@@ -455,7 +463,15 @@ const dateiGemerkt = () => {
   } catch {}
 };
 // Das zuletzt geöffnete Fenster gewinnt (js/fenster.js). Das ältere speichert nicht mehr, sonst ersetzt sein Stand den neueren.
-const fenster = fensterWache(localStorage);
+// null = Website-Daten sind im Browser gesperrt: Das Spiel läuft, kann aber nicht speichern
+const ablage = (() => {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+})();
+const fenster = fensterWache(ablage);
 function speicherWache() {
   const sperren = () => {
     if (woanders) return;
@@ -472,8 +488,9 @@ function speicherWache() {
   fensterSperren = sperren;
   window.addEventListener("storage", () => fenster.meins() || sperren());
   if (!fenster.meins()) sperren(); // kam beim Laden schon ein neueres dazu
+  if (!ablage) return;
   // Einmal pro Woche an die Datei-Sicherung erinnern
-  const zuletzt = Number(localStorage.getItem(DATEI_ERINNERT));
+  const zuletzt = Number(ablage.getItem(DATEI_ERINNERT));
   if (!zuletzt) return dateiGemerkt();
   if (Date.now() - zuletzt > 7 * 86400000) setTimeout(() => (dateiGemerkt(), kurzMeldung("Tipp: Im Menü „Als Datei sichern“, dann geht nichts verloren.")), 8000);
 }
@@ -1209,7 +1226,9 @@ function zeitalterKarten() {
   }
   return box;
 }
+const DUNGEON_AUS = "Dungeon verlassen. Der Schlüssel bleibt dir.";
 function zeitalterGehen(z) {
+  if (kampf.imDungeon()) kurzMeldung(DUNGEON_AUS);
   fortschrittZaehlen();
   kampf.kosmos(false);
   zeitalterWechseln(seite(), zeitalter(), z, z.nummer < laufZeitalter());
@@ -1225,7 +1244,9 @@ function levelWahl() {
   const box = el("div", "level-wahl"), k = seite().kampf, weit = kampf.weit();
   const gehen = (n) => {
     fortschrittZaehlen();
+    const dungeon = kampf.imDungeon();
     if (!kampf.levelWaehlen(n)) return kurzMeldung(kampf.istBoss() ? "Erst den Boss-Kampf beenden." : "Im Endlos-Turm gibt es keine Level-Auswahl.");
+    if (dungeon) kurzMeldung(DUNGEON_AUS);
     sichern();
     infoZeichnen();
   };
@@ -1446,7 +1467,7 @@ function dungeonLauf(art, zId) {
   const stufeVorher = dungeons.stufe(zId), werte = { nummer: zeitalterVon(zId).nummer, ...dungeons.kampfWerte(zId) };
   const start = kampf.dungeon(werte, (gewonnen) => {
     document.getElementById("dungeon-leiste")?.remove();
-    dungeonErgebnis(gewonnen ? dungeons.sieg(zId) : { text: gewonnen === null ? "Dungeon verlassen. Der Schlüssel bleibt dir." : "Stufe " + stufeVorher + " war zu stark. Der Schlüssel bleibt dir." }, () => dungeonLauf(art, zId));
+    dungeonErgebnis(gewonnen ? dungeons.sieg(zId) : { text: gewonnen === null ? DUNGEON_AUS : "Stufe " + stufeVorher + " war zu stark. Der Schlüssel bleibt dir." }, () => dungeonLauf(art, zId));
   });
   if (!start) return kurzMeldung("Erst den Boss-Kampf beenden.");
   document.querySelectorAll(".fenster:not([hidden])").forEach((f) => (f.hidden = true));
@@ -3779,11 +3800,12 @@ function upgradeBaenderUebernehmen() {
 }
 
 // Test-Stände gehen nie an einen Server (Rangliste, Online-Sicherung).
-const istProbe = () => testModus || !!raffer || !!stand.gemeinsam.probe || speichernGesperrt || localStorage.getItem(TEST_AN) === "an";
+const istProbe = () => testModus || !!raffer || !!stand.gemeinsam.probe || speichernGesperrt || ablage?.getItem(TEST_AN) === "an";
 
 // Online-Sicherung: ohne Freigabe (js/onlinestand.js) bleibt sie unsichtbar und sendet nichts.
 let onlineErsetzt = () => {};
 function onlineStarten() {
+  if (!ablage) return; // ohne Speicher ginge der Code verloren
   const zu = () => istProbe() || woanders;
   const dienst = onlineDienst({ stand: () => stand, zu, uebernehmen: (neu) => importUebernehmen({ stand: neu }) === true });
   if (!dienst.aktiv) return;
@@ -3800,6 +3822,7 @@ function onlineStarten() {
 
 // Rangliste: ohne Zugangsdaten bleibt der Knopf versteckt und es passiert nichts.
 function ranglisteStarten() {
+  if (!ablage) return; // ohne Speicher entstünde bei jedem Besuch ein neuer Eintrag
   const spieler = () => ({ power: staerke(), avatar: stand.gemeinsam.figur.avatar || bauteile.evo(), probe: istProbe() });
   const dienst = ranglisteDienst({ spieler });
   if (!dienst.aktiv) return;
@@ -3855,7 +3878,7 @@ async function start() {
       if (id === "bauteile") return mechLevel(g.mech);
       if (id === "raketen") return summe(((seite().faehigkeiten.raketen || {}).stufe || []).map((n) => n + 1));
       if (id === "munition") return summe(g.mech.muni) - 12;
-      if (id === "zeitreisen") return zeitreisen();
+      if (id === "zeitreisen") return perma.mitPunkten();
       return g.statistik[id];
     },
   });

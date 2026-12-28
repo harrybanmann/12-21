@@ -11,6 +11,7 @@ import { taeglichPruefen } from "./taeglich.js?v=179";
 import { drohnePruefen } from "./drohne.js?v=179";
 import { zielPruefen } from "./zieldrohne.js?v=179";
 import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=179";
+import { uhrPruefen } from "./uhr.js?v=179";
 import { neuerMech, mechPruefen } from "./bauteile.js?v=179";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
@@ -96,7 +97,7 @@ const RIESIG = 1e300;
 export const kappen = (_, x) => (x === Infinity ? RIESIG : x);
 function endlich(o) {
   for (const k of Object.keys(o)) {
-    if (o[k] === Infinity) o[k] = RIESIG;
+    if (o[k] === Infinity || (typeof o[k] === "string" && /^[\d.]+(e\+?\d+)?$/i.test(o[k]) && Number(o[k]) === Infinity)) o[k] = RIESIG;
     else if (o[k] && typeof o[k] === "object") endlich(o[k]);
   }
 }
@@ -121,15 +122,15 @@ export function pruefen(stand) {
   if (!stand || typeof stand !== "object") return "Das ist kein gültiger Spielstand.";
   if (stand.spiel !== "the-game") return "Das ist kein Spielstand von 12:21.";
   if (typeof stand.version !== "number" || stand.version > VERSION) return "Der Spielstand ist von einer neueren Version.";
-  if (!stand.seiten || !stand.seiten.gut || !stand.gemeinsam) return "Der Spielstand ist beschädigt.";
+  if (!istFach(stand.seiten) || !istFach(stand.seiten.gut) || !istFach(stand.gemeinsam)) return "Der Spielstand ist beschädigt.";
   if (stand.aktiveSeite !== "gut" && stand.aktiveSeite !== "boese") return "Der Spielstand ist beschädigt.";
   if (!stand.seiten[stand.aktiveSeite]) return "Der Spielstand ist beschädigt.";
   endlich(stand);
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) {
     if (!seite) continue;
     if (typeof seite.zeitalter !== "string") return "Der Spielstand ist beschädigt.";
-    seite.waehrungen = seite.waehrungen || {};
-    seite.upgrades = seite.upgrades || {};
+    if (!istFach(seite)) return "Der Spielstand ist beschädigt.";
+    for (const k of ["waehrungen", "upgrades"]) if (!istFach((seite[k] ??= {}))) return "Der Spielstand ist beschädigt.";
     if (stand.version >= 21 && !seite.upgrades._baender) seite.upgrades._baender = 2; // seit V44 umgestellt; ohne die Marke würde noch einmal durch 10 geteilt
     seite.gesamtVerdient = Number(seite.gesamtVerdient) || 0;
     seite.level = Math.max(1, Math.floor(Number(seite.level)) || 1);
@@ -264,6 +265,7 @@ export function pruefen(stand) {
   stand.gemeinsam.bunker = bunkerPruefen(stand.gemeinsam.bunker);
   stand.gemeinsam.wehr = wehrPruefen(stand.gemeinsam.wehr);
   stand.gemeinsam.zieldrohne = zielPruefen(stand.gemeinsam.zieldrohne);
+  stand.gemeinsam.uhr = uhrPruefen(stand.gemeinsam.uhr);
   stand.gemeinsam.login = loginPruefen(stand.gemeinsam.login);
   stand.gemeinsam.taeglich = taeglichPruefen(stand.gemeinsam.taeglich);
   const est = stand.gemeinsam.einstellungen;
@@ -299,6 +301,7 @@ export function pruefen(stand) {
     baum: permaBaum(pe.baum),
     ...(pe.alt && { alt: pe.alt }),
     neustarts: zahlOder0(pe.neustarts),
+    leer: Math.min(zahlOder0(pe.neustarts), zahlOder0(pe.leer)), // Reisen ohne Punkte
     exp: "exp" in pe ? zahlOder0(pe.exp) : zahlOder0(pe.neustarts) * reiseExp(132), // vor V133: jede Reise zählt voll
     durchlaeufe: zahlOder0(pe.durchlaeufe ?? pe.neustarts),
     stufen: Object.fromEntries(Object.entries(pe.stufen || {}).filter(([k, v]) => typeof k === "string" && Number(v) > 0).map(([k, v]) => [k, zahlOder0(v)])),

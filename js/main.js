@@ -1644,6 +1644,7 @@ function faehigkeitInfo(i) {
         w.text,
         w.fusion ? "NEW Fusion mit " + w.fusion.mit + (w.fusion.aktiv ? " (aktiv)" : "") + ": " + w.fusion.name + ", 2 Stück. " + w.fusion.text : null,
         w.gefunden ? marken([...(w.sorte ? [[w.sorte]] : []), [w.seltenheit.name, w.seltenheit.farbe], ["Level " + w.level + "/12"], [w.wirkung], w.abklingen ? ["Bauzeit " + String(w.abklingen).replace(".", ",") + " Sek."] : null].filter(Boolean)) : null,
+        w.gefunden && !w.angelegt ? "Wirkt erst, wenn angelegt." : null,
         w.gefunden && w.naechste ? (w.wartet ? "Nächste Qualitätsstufe (Bauplan nötig): " : "Nächstes Level bringt: ") + w.naechste : null,
         !w.gefunden || w.wartet ? "🔒 Bauplan fehlt. " + (fehlt || "Fundort: " + bauplaene.quellenText("skill") + ".") : null,
       ].filter(Boolean),
@@ -1695,7 +1696,7 @@ function werkstattZeichnen() {
     document.addEventListener("pointerup", () => { if (imBild && window.EFFEKTE !== "aus" && v.paused) v.play().catch(() => {}); });
   }
   const w = faehigkeiten.werkstatt(), zu = w.stufe >= w.max;
-  b.textContent = "NEW · Raketen-Werkstatt, Stufe " + w.stufe + " von 12: Deine Raketen sind " + 3 * w.stufe + " % schneller fertig (die schnellsten werden stattdessen stärker), " + (w.plaetze === 1 ? "1 liegt" : w.plaetze + " liegen") + " je Sorte auf Vorrat." + (w.stufe >= 12 ? "" : zu ? " Weiter ab Zeitalter " + (w.stufe + 1) + "." : " Ausbauen für " + zahl(w.kosten));
+  b.textContent = "NEW · Raketen-Werkstatt, Stufe " + w.stufe + " von 12: " + (w.stufe ? "Deine Raketen sind " + 3 * w.stufe + " % schneller fertig" : "Jeder Ausbau macht deine Raketen 3 % schneller fertig") + " (die schnellsten werden stattdessen stärker), " + (w.plaetze === 1 ? "1 liegt" : w.plaetze + " liegen") + " je Sorte auf Vorrat." + (w.stufe >= 12 ? "" : zu ? " Weiter ab Zeitalter " + (w.stufe + 1) + "." : " Ausbauen für " + zahl(w.kosten));
   b.disabled = zu;
   grau(b, !zu && guthaben() < w.kosten ? fehlen(w.kosten, guthaben()) : "");
 }

@@ -785,7 +785,7 @@ function kampfZeichnen() {
   const gross = z.gegner.find((g) => (g.boss || g.zwischen) && g.leben > 0);
   $("boss-leben").hidden = !gross;
   if (gross) {
-    $("boss-name").textContent = gross.boss ? "Boss Zeitalter " + zeitalter().nummer : "Anführer";
+    $("boss-name").textContent = gross.boss ? "Boss Zeitalter " + zeitalter().nummer : gross.dungeon ? "Wächter" : "Anführer";
     $("boss-fuellung").style.width = (100 * gross.leben) / gross.maxLeben + "%";
   }
   mechBildHolen();

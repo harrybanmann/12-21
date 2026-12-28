@@ -3992,6 +3992,7 @@ async function start() {
   zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), schildDa: () => schild.hatPlan(), schildStufe: () => schild.stufe(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen });
   schild = schildSystem({ stufe: () => stand.gemeinsam.schild, setzen: (n) => (stand.gemeinsam.schild = n), daten: () => daten.einstellungen.schild, schneller: () => zielDrohne.schild(), hoechstes: () => hoechstes(), guthaben, bezahlen });
   kampf = kampfSystem({
+    zeitreisen, // für die Boss-Müdigkeit: nach einer Zeitreise gilt die zweite Regel
     schild: () => schild.werte(),
     beuteMal: () => 1 + sammelDrohne.beute(),
     unsterblich: () => testModus,

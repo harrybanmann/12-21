@@ -42,8 +42,9 @@ export function querschnittLeben(raster, raeume) {
   let alt = 0;
   const lauf = (jetzt) => {
     if (!c.isConnected) return;
+    if (!c.offsetParent) return void setTimeout(requestAnimationFrame, 500, lauf); // Bunker zu: nicht in jedem Bild nachsehen, das kostet im Kampf
     requestAnimationFrame(lauf);
-    if (!c.offsetParent || jetzt - alt < (window.EFFEKTE === "aus" ? 80 : 33)) return;
+    if (jetzt - alt < (window.EFFEKTE === "aus" ? 80 : 33)) return;
     const dt = Math.min(0.1, (jetzt - alt) / 1000 || 0), offen = raeume();
     alt = jetzt;
     if (!posenDa()) return;

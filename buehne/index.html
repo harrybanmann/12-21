@@ -2160,9 +2160,13 @@ function hStart(){var g=HG.getContext('webgl',{alpha:false});if(!g)return{};var 
  g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,HI);[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]].forEach(function(o){g.texParameteri(g.TEXTURE_2D,o[0],o[1])});
  return{g:g,t:g.getUniformLocation(p,'t'),a:g.getUniformLocation(p,'a'),f:g.getUniformLocation(p,'f')}}
 HG.addEventListener('webglcontextlost',function(){HL={};HG.hidden=true});
+// Hoehe des Himmels im 1152x2048-Bild; in der Endlos-Welt reicht er tiefer (gleiche Rechnung wie hi.height in weitStellen)
+function himmelHoch(){return window.WEIT?2048-(2048-HO[z]-6)*(window.ENDLOS?WELT:1):HO[z]+6}
+// Endlos-Welt: derselbe Wirbel liegt hinter der Landschaft in .wh. 30 Bilder je Sekunde, nur beim Boss, bei „Effekte aus“ bleibt das Standbild
+function himmelWeit(t){var w=weit.children[0];if(HG.parentNode!==w)w.append(HG,HB);if(window.EFFEKTE==='aus'||document.body.classList.contains('turm')){HG.hidden=HB.hidden=true;return}if(zt==4&&t-ht<.03)return;himmel(t)}
 function himmel(t){if(zt==4&&!HI.src)HI.src='tz/boss.jpg';var an=zt==4&&HI.naturalWidth>0,li=q('.li').style;if(HB.hidden==an){HB.hidden=!an;HG.hidden=!an;li.opacity=an?0:1}if(!an)return;
  li.background='radial-gradient(circle at '+hp[0]*100+'% '+hp[1]*HO[z]/20.48+'%,rgba(255,150,110,.6),rgba(255,70,50,.16) 60%,transparent 95%)';
- var W=720,H=Math.round(W*(HO[z]+6)/1152),dt=Math.max(0,Math.min(.1,t-ht));ht=t;if(HG.height!=H||HG.width!=W){HG.width=HB.width=W;HG.height=HB.height=H;HZ=[];HF=[]}
+ var W=720,H=Math.round(W*himmelHoch()/1152),dt=Math.max(0,Math.min(.1,t-ht));ht=t;if(HG.height!=H||HG.width!=W){HG.width=HB.width=W;HG.height=HB.height=H;HZ=[];HF=[]}
  try{HL=HL||hStart()}catch(e){HL={}}hf=Math.max(0,hf-dt*2.4);
  if(HL.g){var g=HL.g;g.viewport(0,0,W,H);g.uniform1f(HL.t,t%800);g.uniform1f(HL.a,W/H);g.uniform3f(HL.f,hp[0],hp[1],hf);g.drawArrays(g.TRIANGLE_STRIP,0,4)}else HG.hidden=true;
  hb.setTransform(1,0,0,1,0,0);hb.globalAlpha=1;hb.globalCompositeOperation='source-over';hb.clearRect(0,0,W,H);hb.globalCompositeOperation='lighter';
@@ -2346,7 +2350,7 @@ function nachtlicht(t,dt,n){var E=NL[z],X=5.4,Y=9.6;if(nk!=z+'|'+s&&nladen())nba
   // Lichter spiegeln sich im Wasser
   var W=WE[z].w;W&&W.forEach(function(w){for(var i=0;i<9;i++){var x=(w[0]+(w[2]-w[0])*(.08+.84*nzufall(i+3)))*X,y=(w[1]+(w[3]-w[1])*(.25+.6*nzufall(i+40)))*Y;wa.save();wa.globalAlpha=.35+.35*Math.sin(t*1.9+i*2.2);wa.translate(x+Math.sin(t*1.4+i)*2,y);wa.scale(1,.16);fleck(wa,0,0,15,i%3?'rgba(255,195,100,.8)':'rgba(170,205,255,.8)');wa.restore()}})}
  wa.globalAlpha=1}
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(function lauf(n){requestAnimationFrame(lauf);try{document.body.dataset.effekte=window.EFFEKTE||'';if(!window.NURMENUE&&!(n-lauf.z<(window.EFFEKTE==='aus'?1000:window.EFFEKTE==='voll'?15:30))){lauf.z=n;/* Mit Endlos-Welt ist #tz nie zu sehen: weder laden noch zeichnen, nur das Mech-Licht setzen */if(window.WEIT)window.LICHT=zt==3?1:zt==2?.55:0;else if(window.WEIT===false){riss(n/1000);himmel(n/1000);welt(n/1000)}}}catch(e){window.BFEHLER(e)}})(performance.now());
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(function lauf(n){requestAnimationFrame(lauf);try{document.body.dataset.effekte=window.EFFEKTE||'';if(!window.NURMENUE&&!(n-lauf.z<(window.EFFEKTE==='aus'?1000:window.EFFEKTE==='voll'?15:30))){lauf.z=n;/* Mit Endlos-Welt ist #tz nie zu sehen: weder laden noch zeichnen, nur das Mech-Licht setzen */if(window.WEIT){window.LICHT=zt==3?1:zt==2?.55:0;himmelWeit(n/1000)}else if(window.WEIT===false){riss(n/1000);himmel(n/1000);welt(n/1000)}}}catch(e){window.BFEHLER(e)}})(performance.now());
 window.RISS=riss;window.HIMMEL=himmel;window.WELT=welt;
 })();
 </script></html>

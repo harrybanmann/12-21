@@ -1,6 +1,7 @@
 // NEW-Funktionen zum Ausprobieren (Harry 24.12.2026). Jede ist einzeln abschaltbar, ändert keine Zahlen und nichts am Spielstand.
 // Gefällt eine nicht: ihren Eintrag hier und ihren Aufruf in main.js löschen.
 import { storyLeben } from "./story-leben.js?v=196";
+import { alsPilot, pilotBild } from "./pilot.js?v=196";
 const SCHLUESSEL = "the-game-neu"; // nur die ausgeschalteten
 export const NEU = [
   ["boss", "Boss-Auswertung", "Nach einem verlorenen Boss steht da, wie knapp es war und was jetzt hilft."],
@@ -295,12 +296,15 @@ export function kartenZeigen(za, nr = 0) {
   offen.setAttribute("role", "dialog");
   // Bild nach festem Muster bilder/geschichte/z01-1.webp; fehlt es, bleibt der Hintergrund des Zeitalters.
   const z = String(za).padStart(2, "0");
+  // Sitzt die Mutter am Pult, hat die Karte ein eigenes stehendes Bild (js/pilot.js). data-bild hält den Lampenschein aus css/style.css.
+  const bild = "bilder/geschichte/z" + z + "-" + (nr + 1) + ".webp", zeigt = pilotBild(bild);
+  if (zeigt !== bild) offen.dataset.bild = bild;
   offen.classList.add("neu-story");
   // „center/cover“ geht nur in der Kurzform background, sonst verwirft der Browser alles
-  offen.style.background = "linear-gradient(#0a0d1300 35%,#0a0d13f0 70%)," + (za > 13 ? "" : "url(bilder/geschichte/z" + z + "-" + (nr + 1) + ".webp) center/cover,") + "url(bilder/welt2/z" + Math.min(za, 12) + ".jpg) center/cover #06131f";
+  offen.style.background = "linear-gradient(#0a0d1300 35%,#0a0d13f0 70%)," + (za > 13 ? "" : "url(" + zeigt + ") center/cover,") + "url(bilder/welt2/z" + Math.min(za, 12) + ".jpg) center/cover #06131f";
   offen.innerHTML = "<div>" + schild + (nr + 1) + " / " + liste.length + "</div><h2 style='margin:0'></h2><p style='margin:0'></p>";
   offen.querySelector("h2").textContent = karte[0];
-  offen.querySelector("p").textContent = karte[1];
+  offen.querySelector("p").textContent = alsPilot(karte[1]);
   for (const [text, klasse, tun] of [["Weiter", "knopf", () => kartenZeigen(za, nr + 1)], ["Überspringen ✕", "knopf still klein", () => kartenZeigen(za, liste.length)]]) {
     const k = document.createElement("button");
     k.type = "button";
@@ -310,7 +314,7 @@ export function kartenZeigen(za, nr = 0) {
     offen.append(k);
   }
   document.body.append(offen);
-  storyLeben(offen, "z" + z + "-" + (nr + 1));
+  if (zeigt === bild) storyLeben(offen, "z" + z + "-" + (nr + 1)); // die bewegten Figuren gehören zum Bild mit dem Vater
 }
 // Nur ein neu betretenes Zeitalter zeigt Karten. Wer schon weiter ist, bekommt die alten nicht nachgereicht.
 export function kartenPruefen(za) {
@@ -350,7 +354,7 @@ export function albumZeigen({ evo, za }) {
       const k = document.createElement("button");
       k.type = "button";
       const zz = String(z).padStart(2, "0"), w = String(Math.min(z, 12)).padStart(2, "0");
-      k.style.backgroundImage = "linear-gradient(#0000 40%,#050e17e0)," + (z > 13 ? "" : "url(bilder/geschichte/z" + zz + "-" + (i + 1) + ".webp),") + "url(bilder/welt2/z" + Number(w) + ".jpg)";
+      k.style.backgroundImage = "linear-gradient(#0000 40%,#050e17e0)," + (z > 13 ? "" : "url(" + pilotBild("bilder/geschichte/z" + zz + "-" + (i + 1) + ".webp") + "),") + "url(bilder/welt2/z" + Number(w) + ".jpg)";
       k.textContent = titel;
       k.onclick = () => kartenZeigen(z, i);
       bilder.append(k);

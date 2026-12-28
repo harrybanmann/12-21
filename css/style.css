@@ -1489,6 +1489,14 @@ html body #dungeon-liste .kachel { background: var(--a-tafel) !important; border
 #geschichte h2 { color: var(--a-gold); font-size: 26px; text-wrap: balance; }
 #geschichte p { font-size: 17px; line-height: 1.55; }
 #geschichte-nr { color: #8b97ab; }
+/* Wer sitzt am Steuerpult? (js/pilot.js): zwei gleich große Karten, keine ist vorgewählt */
+#pilot-frage { z-index: 31; background: #030a12; color: #e9edf5; align-items: center; justify-content: center; padding: 24px 16px; }
+#pilot-frage > div { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 20px; text-align: center; }
+#pilot-frage h2 { margin: 0; color: var(--a-gold); font-size: 26px; text-wrap: balance; }
+.pilot-karten { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pilot-karten button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; width: auto; height: min(52vh, 330px); padding: 14px 8px; font-size: 18px; }
+.pilot-karten img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; }
+.pilot-karten [data-pilot=mutter] img { transform: scale(.93); transform-origin: bottom; } /* sie ist 0,93 mal so groß wie er */
 @media (max-height: 760px) { #geschichte { background-position: center -60px !important; } #geschichte > div { gap: 10px; } #geschichte h2 { font-size: 22px; } #geschichte p { font-size: 15px; line-height: 1.4; } }
 #geschichte-zu, #einfuehrung-zu, #einfuehrung-weiter { width: auto; flex: none; }
 #geschichte-zu { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; }

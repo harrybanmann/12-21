@@ -15,6 +15,7 @@ import { uhrPruefen } from "./uhr.js?v=196";
 import { einstiegPruefen, neuerEinstieg } from "./einstieg.js?v=196";
 import { schildPruefen } from "./schild.js?v=196";
 import { neuerMech, mechPruefen } from "./bauteile.js?v=196";
+import { pilotPruefen } from "./pilot.js?v=196";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 
@@ -65,6 +66,7 @@ export function neuerStand(startZeitalter) {
     aktiveSeite: "gut",
     gemeinsam: {
       einstellungen: {},
+      pilot: "", // wer am Steuerpult sitzt (js/pilot.js): "" = noch nicht gefragt
       figur: { name: "", geschlecht: "", avatar: 0, titel: "", gesicht: 0, aussehen: {} },
       erfolge: {},
       tech: { punkte: 0, stufen: {}, laeuft: {} },
@@ -284,6 +286,7 @@ export function pruefen(stand) {
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) if (seite) delete seite.tech;
   stand.gemeinsam.erfolge = erfolgePruefen(stand.gemeinsam.erfolge);
   if (!Number.isFinite(stand.zuletztGespeichert)) stand.zuletztGespeichert = Date.now();
+  stand.gemeinsam.pilot = pilotPruefen(stand.gemeinsam.pilot);
   const fig = stand.gemeinsam.figur || {};
   const au = fig.aussehen || {};
   stand.gemeinsam.figur = {

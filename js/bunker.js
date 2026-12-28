@@ -1,5 +1,6 @@
 // Bunker (TASK-210 Paket C): 12 Module mit je 12 Stufen. Zahlen aus der Balancing-Notiz Abschnitt 4 (Vorschlag, außer Q57–59).
 // Stufe n gibt es ab Zeitalter n, Preis 6 × Tech-Preis. Bleibt bei Zeitreisen.
+import { alsPilot } from "./pilot.js?v=196";
 import { oberwelt } from "./oberwelt.js?v=196";
 import { roboterStarten } from "./roboter.js?v=196";
 import { stufenBild, bildHolen } from "./stufenbild.js?v=196";
@@ -31,7 +32,7 @@ export const MAX = 12;
 export const AB = { 5: 4, 7: 12, 8: 12 };
 // Funksprüche von Frau und Tochter (Blatt „Spieltexte & Story“, F2): einer je Stufe des Bunker-Quartiers
 const FUNK = ["Hallo, mein Schatz … die Notbeleuchtung summt wieder, dank dir. Mach mal Pause, dein Tee steht neben dem Steuerpult!", "Papa! Ich habe deinen Mech mit den dicken Kanonen gemalt. Das Bild hängt jetzt direkt über meinem Bett!", "Die Frischluftfilter laufen wieder ruhig. Das Knacken der Zeitstrahlung draußen macht mir weniger Angst, wenn ich dich in der Werkstatt hämmern höre.", "Papa, wann kommst du aus der Werkstatt? Mama hat gesagt, wenn alle Kampfmaschinen besiegt sind, backen wir Pfannkuchen!", "Die hydroponischen Beete schlagen erste grüne Triebe. Echte Vitamine für die Kleine – mit deinem Mech vollbringst du Wunder.", "Ich habe heute durchs Periskop geschaut! Der Himmel hat für eine Sekunde ganz blau geleuchtet, genau wie in meinem Märchenbuch!", "Unser Trinkwasser-Recycler ist jetzt voll isoliert. Die Kleine schläft endlich wieder durch, ohne Husten. Danke, mein Held.", "Papa! Schau mal, ich habe einen kleinen Roboter aus Draht gebaut! Er passt auf dein Steuerpult auf, solange du schläfst.", "Die seismischen Sensoren melden ruhigere Messwerte. Dein Mech drängt den Zeitsturm spürbar zurück.", "Mama sagt, du bist der mutigste Papa der ganzen Welt! Ich flechte deinem Mech ein Glücks-Armband für den nächsten Kampf!", "Die Strahlungsmesser vor der Bunkertür steigen nicht mehr. Sie stehen noch auf Rot, aber zum ersten Mal habe ich wieder Hoffnung.", "Papa! Der Bunker ist jetzt richtig fertig, und ich helfe dir am Steuerpult! Egal was da draußen kommt, wir sind bei dir. Wir lieben dich!"];
-export const funkspruch = (n) => (n > 0 ? (n === MAX ? "Frau & Tochter" : n % 2 ? "Ehefrau" : "Tochter") + ": „" + FUNK[n - 1] + "“" : "Funk still. Bau das Bunker-Quartier aus.");
+export const funkspruch = (n) => (n > 0 ? (n === MAX ? alsPilot("Frau & Tochter") : n % 2 ? alsPilot("Ehefrau") : "Tochter") + ": „" + alsPilot(FUNK[n - 1]) + "“" : "Funk still. Bau das Bunker-Quartier aus.");
 export const bunkerPruefen = (roh) => Array.from({ length: MAX }, (_, i) => Math.min(MAX, Math.max(0, Math.floor(Number(Array.isArray(roh) && roh[i])) || 0)));
 
 export function bunkerSystem(api) {

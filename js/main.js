@@ -2,6 +2,7 @@ import { sprache, spracheMerken, t as uebersetzt } from "./sprache.js?v=196"; //
 import { zahl, btc, dauer } from "./format.js?v=196";
 import * as speicher from "./speicher.js?v=196";
 import { storyLeben } from "./story-leben.js?v=196";
+import { alsPilot, pilotFragen, pilotSetzen } from "./pilot.js?v=196";
 import { fensterWache } from "./fenster.js?v=196";
 import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=196";
 import { kampfSystem } from "./kampf.js?v=196";
@@ -1202,6 +1203,7 @@ function abzeichenZeichnen() {
 }
 
 function allesZeichnen() {
+  pilotSetzen(stand.gemeinsam.pilot); // auch nach geladener Sicherung oder Online-Stand
   farbenSetzen();
   $("zeitalter-name").classList.toggle("lang", zeitalter().name.length > 20);
   $("zeitalter-name").replaceChildren("Zeitalter " + zeitalter().nummer, el("small", "", zeitalter().name.replace("–", "\u2060–\u2060"))); // Jahreszahlen nicht trennen
@@ -2608,7 +2610,7 @@ function geschichteZeigen(nr = 0) {
   storyLeben($("geschichte"), String(nr + 1));
   $("geschichte-nr").textContent = nr + 1 + " / " + GESCHICHTE.length;
   $("geschichte-titel").textContent = karte[0];
-  $("geschichte-text").textContent = karte[1];
+  $("geschichte-text").textContent = alsPilot(karte[1]);
   $("geschichte-weiter").textContent = nr === GESCHICHTE.length - 1 ? "Verbindung herstellen" : "Weiter";
   $("geschichte-weiter").onclick = () => geschichteZeigen(nr + 1);
   $("geschichte-weiter").focus();
@@ -2680,13 +2682,24 @@ const btcBesitz = () => Handel.besitz(stand.gemeinsam.handel, seite().btc.menge)
 // Neuer Stand: Neuigkeiten gelten als gesehen, dann die Geschichte
 function neuBeginnen() {
   btcVorher = btcBesitz();
+  document.getElementById("pilot-frage")?.remove(); // offene Frage eines Stands, den es nicht mehr gibt
   if (!stand.gemeinsam.einfuehrung) {
     stand.gemeinsam.einstellungen.gesehen ??= NEUSTE();
-    geschichteZeigen();
-  }
+    // Ganz am Anfang: Wer sitzt am Steuerpult? Erst danach die Geschichte, sie nennt schon Mann oder Frau.
+    if (stand.gemeinsam.pilot === "") pilotFragen((p) => (pilotWaehlen(p), geschichteZeigen()));
+    else geschichteZeigen();
+  } else if (stand.gemeinsam.pilot === "") stand.gemeinsam.pilot = "vater"; // Stand ohne Einführung (Import, Test): nicht mehr fragen
+  pilotSetzen(stand.gemeinsam.pilot);
+  $("pilot-wahl").value = stand.gemeinsam.pilot || "vater";
   neuigkeitenPunkt();
   tonZeichnen();
   ton.setzen();
+}
+function pilotWaehlen(p) {
+  stand.gemeinsam.pilot = p === "mutter" ? "mutter" : "vater";
+  pilotSetzen(stand.gemeinsam.pilot);
+  $("pilot-wahl").value = stand.gemeinsam.pilot;
+  sichern();
 }
 function einfuehrungSetzen(n) {
   stand.gemeinsam.einfuehrung = n;
@@ -3949,6 +3962,7 @@ function knoepfeVerbinden() {
   const effekteWahl = $("effekte-wahl");
   effekteWahl.value = window.EFFEKTE;
   effekteWahl.addEventListener("change", () => effekteSetzen(effekteWahl.value));
+  $("pilot-wahl").addEventListener("change", (e) => (pilotWaehlen(e.target.value), allesZeichnen()));
   const spracheWahl = $("sprache-wahl");
   spracheWahl.value = sprache;
   spracheWahl.addEventListener("change", () => {

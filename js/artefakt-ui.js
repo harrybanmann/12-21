@@ -8,6 +8,7 @@ import { SCHILD_STUFEN } from "./schild.js?v=196";
 import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=196";
 import { blitzen, zaehlen } from "./tipp.js?v=196";
 import { stufenBild, bildHolen } from "./stufenbild.js?v=196";
+import { pilotBild } from "./pilot.js?v=196";
 import { gleiten } from "./bedienung.js?v=196";
 import { fehlen } from "./antwort.js?v=196";
 import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=196";
@@ -449,7 +450,7 @@ export function mechSeite(fenster, api) {
   const q = seiteBauen(
     fenster,
     '<link rel="stylesheet" href="css/zentrale.css?v=196"><link rel="stylesheet" href="css/zentrale-effekte.css?v=196"><link rel="stylesheet" href="css/zentrale-holo.css?v=196"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
-      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="vater" src="bilder/zentrale/vater-pult.webp" alt=""><img id="vatertipp" src="bilder/zentrale/vater-pult-tipp.webp" alt=""><img id="vatertipp2" src="bilder/zentrale/vater-pult-tipp-2.webp" alt="">' + buehneHtml + holoHtml + '</div>' + platzHtml() +
+      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '</div>' + platzHtml() +
       '<div id="auswahl" hidden><div id="wahlkopf"><b class="h" id="wahltitel"></b><button id="wahlzu" type="button" aria-label="Auswahl schließen">✕</button></div><p id="vatersatz" hidden></p>' +
       '<div class="seite" id="bauteile"><div id="raster">' + BAUTEILE.map((b, i) => `<button class="pl" type="button"><i style="background-position:${-38 * i}px 0"></i><span>${b[0]}</span><em></em><small>${b[1]}</small><b></b></button>`).join("") + "</div>" +
       '<div id="karte"><div><span class="h" id="kname"></span><br><span class="mu" id="kinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="bauen" type="button">Ausbauen<small id="kosten"></small></button></div>' +
@@ -529,6 +530,13 @@ export function mechSeite(fenster, api) {
       bu.dataset.bild = ws;
       direkt ? zeigen(ws) : bildHolen(ws, zeigen);
     }
+    // Am Pult steht, wer gewählt ist (js/pilot.js); geladen werden nur dessen Bilder. Für die Mutter gibt es erst die Ruhe-Haltung, die Tipp-Bilder bleiben aus.
+    const PULT = "bilder/zentrale/vater-pult", pult = pilotBild(PULT + ".webp"), mann = pult === PULT + ".webp";
+    [["#vater", pult], ["#vatertipp", mann && PULT + "-tipp.webp"], ["#vatertipp2", mann && PULT + "-tipp-2.webp"]].forEach(([wo, datei]) => {
+      const b = q(wo);
+      b.hidden = !datei;
+      if (datei && b.getAttribute("src") !== datei) b.src = datei;
+    });
     zaehlen(q("#dps"), w.dps, zahl);
     zaehlen(q("#kk2"), w.kraft, zahl);
     platzStand(w, e);

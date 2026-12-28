@@ -336,6 +336,8 @@ html body .rang-ich:not(#_) { display: flex; align-items: center; gap: 8px; padd
 /* Hinweis-Kasten: links der Vater, sein Satz als Hologramm im Blechkasten, „Verstanden“ als gelber Knopf */
 html body #einfuehrung:not(#_) { box-sizing: border-box; min-height: 84px; flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px; padding: 6px 6px 6px 76px; border: 8px solid var(--stahl) !important; border-image: var(--teil-schild, none) 58 / 14px stretch !important; border-radius: 10px !important; box-shadow: none !important;
   background: url(../bilder/familie/vater-stehend.webp) 2px 2px / 68px auto no-repeat, linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; }
+/* Sitzt die Mutter am Steuerpult (js/pilot.js), steht sie im Kasten */
+html[data-pilot="mutter"] body #einfuehrung:not(#_) { background-image: url(../bilder/familie/mutter-stehend.webp), linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
 html body #einfuehrung-text:not(#_) { flex: 1 1 100%; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--neon) 55%, #0000); border-radius: 4px; background: #090e13cc; font: 600 13px/17px Inter, system-ui, sans-serif; color: var(--neon); }
 html body #einfuehrung-weiter:not(#_) { min-height: 40px; padding: 0 32px !important; border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 29px stretch !important; background: none !important; font: 700 15px/1 Rajdhani, Inter, sans-serif; text-transform: uppercase; color: #15120a !important; text-shadow: none !important; }
 

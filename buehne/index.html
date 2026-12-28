@@ -1732,6 +1732,7 @@ let RUHE=0,OHNE_ARM=0;function mechMal(){
 }
 // Der Flieger des Zeitalters als Einzelbild (goldener Gegner)
 window.GOLDBILD=(c,za)=>{const o=GD[za]&&GD[za][2],im=FIM[za];if(!o||!ok(im))return false;c.width=o.w;c.height=o.h;c.getContext('2d').drawImage(im,o.x,0,o.w,o.h,0,0,o.w,o.h);return true};
+window.pbild=pbild; // js/story-leben.js zeigt denselben Wirbel auf den Story-Karten
 window.MECHBILD=c=>{const o=cx,p=PL,q=PT,l=lidA,v={},k=Math.min(c.width/408,c.height/380)/S;for(const n in SPG){v[n]=SPG[n].v;SPG[n].v=0}cx=c.getContext('2d');PL=-72*S;PT=-60*S;lidA=0;RUHE=1;
  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,c.width,c.height);cx.setTransform(k,0,0,k,(c.width-408*S*k)/2,c.height-372*S*k);STEH=c.id==='mechklein';try{mechLebt(k)}finally{STEH=0;cx=o;PL=p;PT=q;lidA=l;RUHE=0;for(const n in v)SPG[n].v=v[n]}};
 // ---- Mech stirbt: Treffer, Ausfall, Explosion in Einzelteile, Wrack brennt, neuer Mech rollt rein. Zeit in Schritten, 14 = 1 s

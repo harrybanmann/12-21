@@ -1,6 +1,6 @@
 // Bewegte Story-Karten: Rand immer verdeckt, vorne mehr Tiefe als hinten, jeder Eintrag vollständig.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { LEBEN, RUNDE, TAKT, gegnerWeg, lage, lebendig, portalAuf, storyLeben } from "../js/story-leben.js";
 const weg = { hinten: 0, mitte: 0, vorne: 0 };
 for (const boden of [700, 890])
@@ -28,6 +28,8 @@ for (const [name, k] of Object.entries(LEBEN)) {
   }
   for (const e of k.ebenen) assert.ok(existsSync(new URL(`../bilder/geschichte/leben/${name}-${e}.webp`, import.meta.url)), name + "-" + e);
 }
+// Der Wirbel kommt aus der Bühne, deren Programm in einer geschlossenen Funktion steckt: ohne diese Zeile fehlt das Portal
+assert.match(readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8"), /window\.pbild\s*=\s*pbild/);
 // Aus und „weniger Bewegung“: ruhiges Bild; ohne Eintrag ändert sich nichts
 globalThis.window = {};
 let wenig = false;

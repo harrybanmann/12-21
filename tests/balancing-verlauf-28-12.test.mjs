@@ -26,8 +26,8 @@ const mal = (za, stufe, boss) => leben(mit, za, stufe, boss) / leben(ohne, za, s
 const nah = (a, b) => assert.ok(Math.abs(a / b - 1) < 0.01, a + " statt " + b);
 nah(mal(2, 1), 0.35);
 nah(mal(2, 99), 1.6);
-nah(mal(3, 1), 0.33);
-nah(mal(3, 99), 2.7);
+nah(mal(3, 1), 0.25);
+nah(mal(3, 99), 3);
 nah(mal(4, 1), 0.07);
 nah(mal(4, 99), 1.5);
 for (const za of [1, 5]) nah(mal(za, 1), 1);

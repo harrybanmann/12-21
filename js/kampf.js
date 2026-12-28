@@ -231,7 +231,7 @@ export function kampfSystem(api) {
     meteorIn = ereignis && ereignis.art === "meteor" ? 2 + (api.lauf().fahrtSekunden || 0) : 0;
     const n = anzahl(s) * (ereignis && ereignis.art === "horde" ? 2 : 1); // Horde: doppelt so viele, zusammen gleich stark
     angreiferMax = n;
-    if (ereignis) api.hinweis("NEW · " + EREIGNIS_TEXT[ereignis.art]);
+    if (ereignis) api.hinweis(EREIGNIS_TEXT[ereignis.art]);
     // Ein Gegner zählt bei Beute und Erfahrung so viel wie früher mehrere, damit ein Level gleich viel einbringt.
     const einheiten = (c.beuteJeLevel * s) / n;
     // Leben und Schaden der ganzen Gruppe: 1 Einheit auf Level 1, ab Level 19 immer 10, verteilt auf n Gegner.

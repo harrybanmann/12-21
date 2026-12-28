@@ -9,7 +9,7 @@ export const NEU = [
   ["saetze", "Raketen-Auswahl", "In der Kommandozentrale: 3 Speicherplätze für deine angelegten Raketen, mit einem Tipp wechseln."],
   ["medaillen", "Boss-Medaillen", "Gold, Silber oder Bronze je Zeitalter, je schneller der Boss fällt. Nur Ehre."],
   ["ueberladung", "Überladung", "Lädt sich in 90 Sekunden auf und zündet von selbst: 6 Sekunden doppelt so schnelle Waffen."],
-  ["gold", "Seltener Gegner", "NEW: Ab und zu taucht ein goldener Gegner auf. Der Mech schießt ihn selbst ab: Geld, doppeltes Geld oder volle Raketen, bis zu den ersten Dungeons auch ein Bauplan."],
+  ["gold", "Seltener Gegner", "Ab und zu taucht ein goldener Gegner auf. Der Mech schießt ihn selbst ab: Geld, doppeltes Geld oder volle Raketen, bis zu den ersten Dungeons auch ein Bauplan."],
   ["sound", "Ton je Waffe", "Jeder Mech-Schuss ist zu hören, ab Evo 2 klingt jede Waffe anders."],
   ["album", "Mech-Album", "Knopf hier unten: alle 12 Mechs und die schon freigeschalteten Story-Bilder."],
   ["auftritt", "Boss-Auftritt", "Vor dem Boss wird das Bild dunkel und sein Name erscheint groß. Antippen überspringt."],
@@ -151,7 +151,7 @@ export const bossRat = (g, sekunden) => {
   return "Dir fehlte " + (was === "leben" ? "Leben" : "Schaden") + ": " + (mal > 3 ? "Du brauchst noch viel mehr davon." : "Du brauchst mindestens " + Math.max(1.1, mal).toFixed(1).replace(".", ",") + "-mal so viel.");
 };
 
-const schild = '<b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:12px;margin-right:6px">NEW</b>';
+const schild = ""; // zum Release ohne rotes NEW-Schild
 function knopf(ziel, oeffnen, danach) {
   const k = document.createElement("button");
   k.type = "button";

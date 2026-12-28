@@ -56,14 +56,14 @@ export function linien(pixel, n = N) {
   }));
 }
 
-// Lädt das Bild und zeichnet seine Linien auf das Blatt. feld: Nummer im Streifen mit 12 Bildern, sonst das ganze Bild
+// Lädt das Bild und zeichnet seine Linien auf das Blatt. feld: Nummer im Streifen mit 13 Bildern, sonst das ganze Bild
 async function zeichnen(blatt, quelle, feld, delay) {
   const lauf = blatt.animate([], { duration: ZEICHNEN, delay, fill: "both" });
   const m = new Image();
   m.src = quelle.slice(5, -2);
   await m.decode();
   const raster = Object.assign(document.createElement("canvas"), { width: N, height: N }).getContext("2d", { willReadFrequently: true });
-  const b = feld == null ? m.width : m.width / 12, k = (N - 8) / Math.max(b, m.height); // Rand frei, sonst fehlt dort der Umriss
+  const b = feld == null ? m.width : m.width / 13, k = (N - 8) / Math.max(b, m.height); // Rand frei, sonst fehlt dort der Umriss
   raster.drawImage(m, (feld || 0) * b, 0, b, m.height, (N - b * k) / 2, (N - m.height * k) / 2, b * k, m.height * k);
   // Drei Stifte zugleich
   const stifte = [[], [], []];

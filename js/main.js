@@ -1112,7 +1112,7 @@ function seiteOeffnen(gruppeId, fensterId) {
 // Gemini-Bilder (3.12.2026): je Teil ein Bild, die Zeitmaschine ganz (aus, halb, an).
 const teilBildDatei = (id) => (id.startsWith("zm-") ? "zeitmaschine-teile/" + id.slice(3) : "mining-teile/" + ({ "mi-oekostrom": "oeko-strom-modul", "mi-rechnerteil": "rechner-teil" }[id] || id.slice(3)));
 // Gemini-Symbole der unteren Leiste (Grafik-Chat 3.12.2026)
-const LEISTE_BILD = { kampf: "kampf", held: "held", fortschritt: "tech", geld: "geld", zeitreise: "zeitreise" };
+const LEISTE_BILD = { kampf: "kampf", held: "held", fortschritt: "tech", geld: "geld-stapel", zeitreise: "zeitreise" }; // ohne Bitcoin, den gibt es erst später
 function leisteZeichnen() {
   const leiste = $("leiste");
   leiste.replaceChildren();
@@ -2019,7 +2019,7 @@ function planKarten(r) {
   const karte = (q) => ({ plan: grafik.bauplanBild("q" + q), farbe: daten.waffen.seltenheiten[q].farbe, zeile: daten.waffen.seltenheiten[q].name });
   const l = r.neu.map(([z, k]) => {
     const n = anzeige(k, hoechstes());
-    return { plan: grafik.bauplanBild("tech"), bild: 'url("bilder/ui/tech-12.webp")', feld: n.bild, groesse: "1200% 100%", stelle: (n.bild / 11) * 100 + "% 0", farbe: "#3fe8ff", name: n.name, zeile: "Tech, Zeitalter " + (z + 1), ziel: knopf("fortschritt") };
+    return { plan: grafik.bauplanBild("tech"), bild: 'url("bilder/ui/tech-13.webp")', feld: n.bild, groesse: "1300% 100%", stelle: (n.bild / 12) * 100 + "% 0", farbe: "#3fe8ff", name: n.name, zeile: "Tech, Zeitalter " + (z + 1), ziel: knopf("fortschritt") };
   });
   for (const i of r.skills) l.push({ ...karte(faehigkeiten.werte(i).rang), bild: grafik.faehigkeitBild(faehigkeiten.werte(i)), name: faehigkeiten.werte(i).name, ziel: knopf("held") });
   for (const id of r.teile) {

@@ -3881,7 +3881,6 @@ async function start() {
     wellen: () => daten.einstellungen.kampf.wellen,
     gutschreiben: (m) => gutschreiben(m * eventMal() * beuteBonus() * tempoFaktor() * (Date.now() < goldDoppeltBis ? 2 : 1)),
     schutz: () => (1 - bauteile.anteil(3)) * (1 - summe("panzer")),
-    panzer: () => summe("panzer"),
     bossRegeln: () => daten.einstellungen.kampf.boss,
     bossSchaden: () => summe("bossjaeger") + zielDrohne.boss() + (perma ? perma.wert("bossSchaden") : 0) + (bunker ? bunker.bossPlus() : 0) + (forschung ? forschung.wert("bossSchaden") : 0),
     zeitalterNummer: () => zeitalter().nummer,

@@ -492,7 +492,7 @@ export function kampfSystem(api) {
     let schaden = mal * g.schaden * api.faehigkeiten().schutzFaktor() * (api.schutz ? api.schutz() : 1) * (g.boss ? wut * phaseRegel().schaden : 1);
     // Panzerplatten senken auch die Grenze, sonst wirken sie beim Boss nicht (Balancing 28.12.)
     if (bossKampf) {
-      const grenze = (api.bossRegeln().trefferHoechstens ?? Infinity) * (1 - (api.panzer ? api.panzer() : 0)) * mal * api.maxLeben();
+      const grenze = (api.bossRegeln().trefferHoechstens ?? Infinity) * mal * api.maxLeben();
       trefferBegrenzt = schaden > grenze; // dann kostet jeder Treffer gleich viel Prozent: mehr Leben hilft kaum
       schaden = Math.min(schaden, grenze);
     }

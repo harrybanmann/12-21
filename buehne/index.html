@@ -1086,7 +1086,7 @@ function welle(){const za=window.ZA||1,R=[0,1,3].sort(()=>Math.random()-.5),A=(s
 // Gang: 60 % des Schritts steht der Fuss fest am Boden (Weg = Koerperweg, kein Rutschen), 40 % schwingt er vor
 const weite=f=>f.hw?HWAECHTER.weite(f):f.s===0?34:f.za===1?34:f.za===8?28:44;
 function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);const o=GD[f.za][f.s],nah=VORN()+230,gang=f.gang??f.s;if(f.stop<nah)f.stop=nah;
- const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),(f.an?f.v:f.v*.8)*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
+ const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),(f.an?f.v:f.v*.8)*(f.hw>100&&f.x>CW-450?2.6:1)*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
  f.x-=Math.sign(d)*sp;if(Math.abs(f.x-f.stop)<30||f.x<CW-420||f.raus)f.an=1; /* schießt schon beim Näherkommen, der langsame Schwere sonst erst sehr spät */f.gg+=Math.sign(d)*Math.min(.9*dt,sp*(gang===1||gang===2?.03:.6*PI/(weite(f)*Math.max(.3,f.wk))));f.wk+=((geh?Math.min(1,.25+Math.abs(d)/120):0)-f.wk)*Math.min(1,dt*.25);
  f.nv+=(-f.nk*.35-f.nv*.4+(f.hit>1.8?.012:0))*Math.min(1,dt);f.nk+=f.nv*Math.min(1,dt);
  if(f.x<CW&&f.wk>.3){if(gang===1){if(geh&&TM>=KETT){KETT=TM+10;klang('gegner-kette')}}else if(gang!==2&&Math.floor(f.gg/PI)!==g0)klang('gegner-schritt')}
@@ -2111,9 +2111,9 @@ let DG='';function dungeonBild(d){window.WAECHTER=!!(d&&d.waechter);const k=d?d.
 function verteilen(){const alle=[...GF.values()].filter(f=>!f.boss&&!f.kr),boss=[...GF.values()].some(f=>f.boss);
  for(const flug of [false,true]){const r=alle.filter(f=>(f.s===2)===flug).sort((a,b)=>REICHWEITE[a.s]-REICHWEITE[b.s]||a.pl-b.pl),
   von=VORN()+(flug?240:boss?320:440), // Abstand zum Mech: Feuergefecht statt Nahkampf (Harry 27.12.)
- bis=flug?CW-380:boss?von+240:CW-170;
+ bis=flug?CW-380:boss?von+240:r.some(f=>f.hw>100)?CW-420:CW-170; // kleine Höhlen-Gegner kämpfen gut im Bild
   r.forEach((f,i)=>{f.stop=r.length<2?Math.min(boss?bis:CW-170,REICHWEITE[f.s]):von+i*(bis-von)/(r.length-1);const o=GD[f.za]?.[f.s];if(o)f.stop=Math.min(f.stop,CW-12-o.ox-o.w); // breite Fahrzeuge nicht am Rand abschneiden
-   f.stop=haltGrenze(f,f.stop);f.rein=Math.max(f.stop,haltGrenze(f,CW-250-(r.length-1-i)*240))})}}
+   f.stop=haltGrenze(f,f.stop);f.rein=Math.max(f.stop,haltGrenze(f,CW-(f.hw>100?450:250)-(r.length-1-i)*240))})}}
 // Wer beschossen wird, muss zu sehen sein (Harry 23.12.2026: „Gegner sind unsichtbar“)
 const sicht=f=>f.boss?1e9:CW-170;
 // FRAGE-167: Jeder läuft so weit vor, wie seine Waffe reicht (0 Gewehr, 1 Panzerkanone, 2 Flieger, 3 schwerer Elite mit kurzen Läufen)

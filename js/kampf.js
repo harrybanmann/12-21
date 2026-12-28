@@ -150,6 +150,10 @@ export function kampfSystem(api) {
   // Dungeon-Kampf (TASK-213): 3 Kammern mit derselben Kampf-Rechnung. Leben und Schaden kommen aus der Dungeon-Formel.
   let dg = null;
   const KAMMERN = [["normal", 3, 0.25], ["elite", 2, 0.35], ["elite", 1, 0.4]]; // Art, Anzahl, Anteil an Leben und Schaden
+  // Harry 28.12.2026: Kleine Höhlen-Gegner sind erst zu treffen, wenn sie gut im Bild stehen, auch vom stärksten Mech
+  const kleine = () => !!dg && dg.kammer < KAMMERN.length;
+  const reichWeit = () => (kleine() && api.lauf().kammerReichweite) || (api.lauf().mechReichweite ?? 1.02);
+  const zuWeit = (g) => kleine() && g.x > reichWeit();
   function kammerStellen() {
     const [typ, n, anteil] = KAMMERN[dg.kammer - 1], d = api.gegnerDaten(), l = api.lauf();
     gegner = Array.from({ length: n }, (_, i) => {
@@ -161,6 +165,7 @@ export function kampfSystem(api) {
       g.sorte = i;
       g.spur = i % spuren(l);
       g.bild = dg.nummer; // Gegner aus der Welt des Dungeons, nicht aus der eigenen
+      if (kleine()) g.uhr = -((l.mechReichweite ?? 1.02) - reichWeit()) / l.tempo; // so viel später schießen auch sie, sonst wäre die Höhle schwerer
       if (dg.kammer === 3) (g.zwischen = true), (g.name = dg.waechter || "Wächter");
       return g;
     });
@@ -404,7 +409,7 @@ export function kampfSystem(api) {
       const oben = () => lebende().filter((g) => !(g.graebt > 0));
       const zd = api.ziel && api.ziel(), vorn = oben().reduce((a, g) => (!a || g.x < a.x ? g : a), null);
       if (!zd || !zd.aktiv()) return (festesZiel = vorn);
-      const weit = api.lauf().mechReichweite ?? 1.02, nah = oben().filter((g) => g.x <= weit);
+      const weit = reichWeit(), nah = oben().filter((g) => g.x <= weit);
       if (!nah.length) return vorn; // noch niemand in Reichweite: nicht festlegen
       festesZiel = zielFolge(nah, zd.wahl())[0];
     }
@@ -417,7 +422,7 @@ export function kampfSystem(api) {
   // was: optionaler Name für die Anzeige (z. B. die Art der Fähigkeit). ziel: bestimmter Gegner, sonst der nächste.
   function treffen(menge, wie, ziel, was) {
     ziel = ziel || naechster();
-    if (!ziel || ziel.leben <= 0 || ziel.graebt > 0) return 0; // Überschuss kann ein Ziel der laufenden Runde schon besiegt haben
+    if (!ziel || ziel.leben <= 0 || ziel.graebt > 0 || zuWeit(ziel)) return 0; // Überschuss kann ein Ziel der laufenden Runde schon besiegt haben
     if (marken.has(ziel)) menge *= 1 + api.ziel().marke() + api.ziel().gegenGross(ziel) + api.ziel().schwach(ziel);
     if (ziel.schild > 0) {
       const ab = Math.min(menge, ziel.schild * ziel.schildVoll);
@@ -589,7 +594,7 @@ export function kampfSystem(api) {
           ? l.fernHalt + l.fernAbstand * ferneReihe.indexOf(g)
           : heldX + (g.boss || g.zwischen || g.kreuzer ? (fern ? Math.max(g.halt, reichweite(g)) : g.halt) : (fern ? l.nahReichweite : l.nahHalt) + l.nahAbstand * platz + versatz);
       g.laeuft = (fern || !g.steht) && g.x > halt + 1e-6;
-      if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt * (1 - ((w.muni || {}).frost || 0)));
+      if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt * (zuWeit(g) && g.x <= l.mechReichweite ? 1 : 1 - ((w.muni || {}).frost || 0)));
     }
     if (anfahrt && lebende().some((g) => g.x <= (l.mechReichweite ?? 1.02))) {
       anfahrt = false;
@@ -623,7 +628,7 @@ export function kampfSystem(api) {
     const tier = api.tierAngriff();
     if (tier) {
       tierUhr += dt;
-      if (tierUhr >= tier.alle) {
+      if (tierUhr >= tier.alle && !(naechster() && zuWeit(naechster()))) {
         tierUhr = 0;
         treffen(tier.schaden * schild(), "tier");
       }
@@ -631,7 +636,7 @@ export function kampfSystem(api) {
     const zd = api.ziel && api.ziel();
     marken.clear();
     const erstes = zd && zd.aktiv() ? naechster() : null;
-    if (erstes && erstes.x <= (l.mechReichweite ?? 1.02)) {
+    if (erstes && erstes.x <= reichWeit()) {
       if (erstes !== markenZiel) (markenZiel = erstes), (markenUhr = zd.umschalten());
       markenUhr -= dt;
       if (markenUhr <= 0) {
@@ -644,7 +649,7 @@ export function kampfSystem(api) {
       // Erst das feste Ziel, dann die anderen Gegner von vorne nach hinten; leer, solange keiner in Reichweite ist.
       ziele: () => {
         const z = naechster();
-        return z && z.x <= (l.mechReichweite ?? 1.02) ? [z, ...lebende().filter((g) => g !== z).sort((a, b) => a.x - b.x)] : [];
+        return z && z.x <= reichWeit() ? [z, ...lebende().filter((g) => g !== z).sort((a, b) => a.x - b.x)] : [];
       },
       treffen: (m, was, ziel, wie = "zauber") => treffen(m * (1 + (api.ziel ? api.ziel().rakete() : 0)), wie, ziel, was),
       heilen: (anteil, was, id) => {
@@ -659,7 +664,7 @@ export function kampfSystem(api) {
     // Held: Reittier und Ausrüstung machen ihn schneller. Die Uhr läuft immer, zugeschlagen wird nur in Reichweite.
     const abstand = schlag / (1 + api.tempo() + (api.ziel ? api.ziel().feuerrate() : 0));
     const ziel = naechster();
-    const inReichweite = !!ziel && (!fern ? ziel.x - heldX <= reichweite(ziel) + 0.005 : ziel.x <= (l.mechReichweite ?? 1.02));
+    const inReichweite = !!ziel && (!fern ? ziel.x - heldX <= reichweite(ziel) + 0.005 : ziel.x <= reichWeit());
     // Munitionskiste (Fehlerliste BAL-011, Harry 3.12.2026): nach dem letzten Schuss wird nachgeladen.
     if (muni === null || muni > w.magazin) muni = w.magazin;
     if (aussetzen > 0) aussetzen -= dt; // betäubt: so viele Sekunden lang kein Schuss

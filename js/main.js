@@ -792,7 +792,7 @@ function kampfZeichnen() {
   const gross = z.gegner.find((g) => (g.boss || g.zwischen) && g.leben > 0);
   $("boss-leben").hidden = !gross;
   if (gross) {
-    $("boss-name").textContent = gross.boss ? "Boss Zeitalter " + zeitalter().nummer : gross.dungeon ? "Wächter" : "Anführer";
+    $("boss-name").textContent = gross.boss ? "Boss Zeitalter " + zeitalter().nummer : gross.dungeon ? gross.name : "Anführer";
     $("boss-fuellung").style.width = (100 * gross.leben) / gross.maxLeben + "%";
   }
   mechBildHolen();
@@ -1548,7 +1548,7 @@ function dungeonLauf(art, zId, geladen) {
     return;
   }
   const stufeVorher = dungeons.stufe(zId), werte = { nummer: zeitalterVon(zId).nummer, ...dungeons.kampfWerte(zId) };
-  const start = kampf.dungeon(werte, (gewonnen) => {
+  const start = kampf.dungeon({ ...werte, waechter: daten.dungeons.sets[werte.nummer - 1].waechter }, (gewonnen) => {
     document.getElementById("dungeon-leiste")?.remove();
     const ergebnis = () => dungeonErgebnis(gewonnen ? dungeons.sieg(zId) : { text: gewonnen === null ? DUNGEON_AUS : "Stufe " + stufeVorher + " war zu stark. Der Schlüssel bleibt dir." }, () => dungeonLauf(art, zId));
     const b = buehnenFenster(), pause = b?.HOEHLE?.kammer(werte.nummer) ? 2800 : b?.HWAECHTER?.bereit(werte.nummer) ? 1700 : 0;
@@ -1571,6 +1571,7 @@ function dungeonLauf(art, zId, geladen) {
 }
 function dungeonLeisteZeichnen() {
   const leiste = document.getElementById("dungeon-leiste"), d = kampf.imDungeon();
+  if (leiste && d?.waechter && !leiste.dataset.satz) (leiste.dataset.satz = 1), kurzMeldung(daten.dungeons.sets[d.nummer - 1].waechterSatz); // einmal, wenn der Wächter kommt
   if (leiste && d) leiste.textContent = daten.dungeons.sets[d.nummer - 1].name + " · " + (d.waechter ? "Wächter" : "Kammer " + d.kammer + " von 3") + " · Verlassen ✕";
 }
 function dungeonErgebnis(r, nochmal) {

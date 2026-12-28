@@ -161,7 +161,7 @@ export function kampfSystem(api) {
       g.sorte = i;
       g.spur = i % spuren(l);
       g.bild = dg.nummer; // Gegner aus der Welt des Dungeons, nicht aus der eigenen
-      if (dg.kammer === 3) (g.zwischen = true), (g.name = "Wächter");
+      if (dg.kammer === 3) (g.zwischen = true), (g.name = dg.waechter || "Wächter");
       return g;
     });
     // Anfahrt wie in der Welt, nur kürzer: der Mech fährt zur nächsten Kammer (Harry 26.12.)

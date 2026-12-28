@@ -745,7 +745,7 @@ export function kampfAnzeige(szene, api) {
     q("#weiter").hidden = !z.haelt || z.bossWartet || !!document.getElementById("dungeon-leiste");
     if (g) {
       const p = Math.min(100, Math.ceil((100 * g.leben) / g.maxLeben - 1e-9)); // Rundungsreste zeigten 101 %
-      txt(q("#bossname"), g.boss ? "Boss Zeitalter " + api.zeitalterNummer() : g.dungeon ? "Wächter" : "Anführer");
+      txt(q("#bossname"), g.boss ? "Boss Zeitalter " + api.zeitalterNummer() : g.dungeon ? g.name : "Anführer");
       txt(q("#bosszahl"), p + " %");
       q("#bossbalken").style.width = p + "%";
       q("#wutleiste").hidden = !g.boss;

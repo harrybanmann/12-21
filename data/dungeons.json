@@ -18,73 +18,73 @@
    "zeitalter": "steinzeit",
    "name": "Knochengrube",
    "farbe": "#9a6a3c",
-   "rand": "#e8d5a8"
+   "rand": "#e8d5a8", "waechter": "Knochenbrecher", "waechterSatz": "Er hat sich aus allem gebaut, was in der Grube liegen blieb."
   },
   {
    "zeitalter": "muscheln",
    "name": "Schmiede-Katakomben",
    "farbe": "#f2a7a0",
-   "rand": "#4fa7b5"
+   "rand": "#4fa7b5", "waechter": "Gluthammer", "waechterSatz": "Er schmiedet seit Jahrhunderten und lässt sich dabei nicht stören."
   },
   {
    "zeitalter": "bronzezeit",
    "name": "Schatzgewölbe",
    "farbe": "#c98a4a",
-   "rand": "#2e7d4f"
+   "rand": "#2e7d4f", "waechter": "Münzzähler", "waechterSatz": "Er zählt jede Münze, und er merkt sofort, wenn eine fehlt."
   },
   {
    "zeitalter": "muenzen",
    "name": "Schild-Stollen",
    "farbe": "#f2c230",
-   "rand": "#b3342e"
+   "rand": "#b3342e", "waechter": "Schildträger", "waechterSatz": "Er trägt den größten Schild der Gilden, und er stellt ihn nie ab."
   },
   {
    "zeitalter": "rom",
    "name": "Runen-Archiv",
    "farbe": "#b3342e",
-   "rand": "#f2c230"
+   "rand": "#f2c230", "waechter": "Runenspinne", "waechterSatz": "Sie trägt die alten Zeichen auf dem Rücken und lässt niemanden nah genug heran, um sie zu lesen."
   },
   {
    "zeitalter": "mittelalter",
    "name": "Relikt-Kammer",
    "farbe": "#e2e7ec",
-   "rand": "#b3342e"
+   "rand": "#b3342e", "waechter": "Bohrlok", "waechterSatz": "Sie fährt seit hundert Jahren durch die Kammer und bohrt sich durch alles, was im Weg steht."
   },
   {
    "zeitalter": "banken",
    "name": "Berserker-Schlund",
    "farbe": "#25355e",
-   "rand": "#f2c230"
+   "rand": "#f2c230", "waechter": "Wüterich", "waechterSatz": "Er kämpft seit Jahren ohne Pause und weiß nicht mehr, warum."
   },
   {
    "zeitalter": "entdeckungen",
    "name": "Bollwerk-Grotte",
    "farbe": "#2b2b33",
-   "rand": "#b3342e"
+   "rand": "#b3342e", "waechter": "Betonklotz", "waechterSatz": "Er ist aus Beton, hat zwei Kanonen und geht niemandem aus dem Weg."
   },
   {
    "zeitalter": "aktien",
    "name": "Geschütz-Stollen",
    "farbe": "#2e7d4f",
-   "rand": "#f2c230"
+   "rand": "#f2c230", "waechter": "Rohrmeister", "waechterSatz": "Er ist fast nur Rohr, und er lädt schneller nach, als du denkst."
   },
   {
    "zeitalter": "industrie",
    "name": "Qualitäts-Schmelze",
    "farbe": "#6b4033",
-   "rand": "#e8751a"
+   "rand": "#e8751a", "waechter": "Prüfer", "waechterSatz": "Er prüft alles, was hereinkommt, und was nicht passt, wird eingeschmolzen."
   },
   {
    "zeitalter": "fiat",
    "name": "Zeitriss-Labyrinth",
    "farbe": "#3c4a5e",
-   "rand": "#6fbf73"
+   "rand": "#6fbf73", "waechter": "Frostuhr", "waechterSatz": "In ihrer Brust tickt eine Uhr, und um sie herum bleibt die Zeit stehen."
   },
   {
    "zeitalter": "digital",
    "name": "Satoshi-Reaktor",
    "farbe": "#1b1f4a",
-   "rand": "#1fe3e3"
+   "rand": "#1fe3e3", "waechter": "Reaktorhüter", "waechterSatz": "Er hält die Maschine am Laufen und lässt niemanden an sie heran."
   }
  ],
  "meilensteinTeile": 1,

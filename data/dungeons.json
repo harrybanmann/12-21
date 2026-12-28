@@ -34,7 +34,7 @@
   },
   {
    "zeitalter": "muenzen",
-   "name": "Schild-Bunker",
+   "name": "Schild-Stollen",
    "farbe": "#f2c230",
    "rand": "#b3342e"
   },
@@ -52,19 +52,19 @@
   },
   {
    "zeitalter": "banken",
-   "name": "Berserker-Arena",
+   "name": "Berserker-Schlund",
    "farbe": "#25355e",
    "rand": "#f2c230"
   },
   {
    "zeitalter": "entdeckungen",
-   "name": "Bollwerk-Festung",
+   "name": "Bollwerk-Grotte",
    "farbe": "#2b2b33",
    "rand": "#b3342e"
   },
   {
    "zeitalter": "aktien",
-   "name": "Geschütz-Werkstatt",
+   "name": "Geschütz-Stollen",
    "farbe": "#2e7d4f",
    "rand": "#f2c230"
   },

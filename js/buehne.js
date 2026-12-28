@@ -78,6 +78,7 @@ export function buehneZeigen(z, o) {
     zeit: tagesZeit(z.stufe, z.boss),
     turm: !!z.kosmos,
     boss: z.boss,
+    wut: z.bossWut, // Boss holt zum schweren Treffer aus
     gegner: z.gegner,
     muniBild: o.muniBild || 0, // Nachtliste 14: gewähltes Munitions-Aussehen, 0 = wie Mech-Evo
     ereignis: z.ereignis, // Nachtliste 15: Horde, Nachschub, Meteor

@@ -572,7 +572,7 @@ function anzeigeAktualisieren() {
   if (btcDa) schreib("zaehler-btc", "₿ " + btc(s.btc.menge) + (farm.imCrash() ? " 📉" : ""));
   zaehlen($("chip-staerke"), staerke(), (n) => "⚔ " + zahl(n));
   schreib("chip-level", "Lv " + s.level);
-  $("energie-chip").textContent = tempoRest() > 0 ? "×" + daten.einstellungen.energie.tempo.faktor + " " + Math.floor(tempoRest() / 60) + ":" + String(Math.floor(tempoRest() % 60)).padStart(2, "0") : stand.gemeinsam.energie.wert; // Blitz steckt im Gemini-Bild (3.12.2026)
+  $("energie-chip").textContent = tempoRest() > 0 ? Math.floor(tempoRest() / 60) + ":" + String(Math.floor(tempoRest() % 60)).padStart(2, "0") : stand.gemeinsam.energie.wert; // Blitz steckt im Gemini-Bild (3.12.2026)
   const f = upgradeFortschritt();
   $("aufstieg-fuellung").style.width = (f.max ? (100 * f.hat) / f.max : 0) + "%";
   $("aufstieg-balken").title = "Aufstieg: Upgrades " + f.voll + "/" + f.anzahl + " auf Höchststufe";
@@ -1605,7 +1605,7 @@ function faehigkeitenZeichnen() {
       farbe: w.gefunden ? w.seltenheit.farbe : "",
       glanz: w.gefunden && w.seltenheit.glanz,
       bild: grafik.faehigkeitBild(w),
-      lv: !w.gefunden || w.wartet ? "🔒 Plan" : "Lv. " + w.level + (marke ? " · " + w.seltenheit.name : ""),
+      lv: w.gefunden ? "Lv. " + w.level : "🔒 Plan",
       marke,
       leer: !w.gefunden,
       stufe: w.gefunden ? w.rang + 1 : 0,
@@ -1643,7 +1643,7 @@ function faehigkeitInfo(i) {
       zeilen: [
         w.text,
         w.fusion ? "NEW Fusion mit " + w.fusion.mit + (w.fusion.aktiv ? " (aktiv)" : "") + ": " + w.fusion.name + ", 2 Stück. " + w.fusion.text : null,
-        w.gefunden ? marken([...(w.sorte ? [[w.sorte]] : []), [w.seltenheit.name, w.seltenheit.farbe], ["Level " + w.level + "/12"], [w.wirkung], w.abklingen ? ["Bauzeit " + w.abklingen + " Sek."] : null].filter(Boolean)) : null,
+        w.gefunden ? marken([...(w.sorte ? [[w.sorte]] : []), [w.seltenheit.name, w.seltenheit.farbe], ["Level " + w.level + "/12"], [w.wirkung], w.abklingen ? ["Bauzeit " + String(w.abklingen).replace(".", ",") + " Sek."] : null].filter(Boolean)) : null,
         w.gefunden && w.naechste ? (w.wartet ? "Nächste Qualitätsstufe (Bauplan nötig): " : "Nächstes Level bringt: ") + w.naechste : null,
         !w.gefunden || w.wartet ? "🔒 Bauplan fehlt. " + (fehlt || "Fundort: " + bauplaene.quellenText("skill") + ".") : null,
       ].filter(Boolean),

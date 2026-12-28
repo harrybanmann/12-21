@@ -3044,12 +3044,12 @@ function energieInfo() {
       bild: grafik.symbolBild("blitz"),
       zeilen: [
         "Alle " + zahl(Math.round(energieTakt() / 6000) / 10) + " Minuten kommt 1 Energie dazu, höchstens " + e.max + ".",
-        marken([[tempoRest() > 0 ? "Tempo ×" + e.tempo.faktor + " noch " + dauer(Math.ceil(tempoRest())) : "Tempo normal"], [naechste === null ? "voll" : "nächste in " + dauer(naechste)]]),
-        "Kampf-Tempo ×" + e.tempo.faktor + " hält " + dauer(tempoDauer()) + " Es läuft nur, solange das Spiel offen ist, und die Zeit läuft auch in der Pause ab.",
+        marken([[tempoRest() > 0 ? "Energie-Schub noch " + dauer(Math.ceil(tempoRest())) : "Kein Energie-Schub"], [naechste === null ? "voll" : "nächste in " + dauer(naechste)]]),
+        "Energie-Schub: " + dauer(tempoDauer()) + " lang läuft der Kampf ×" + e.tempo.faktor + ", zusätzlich zum Tempo-Knopf oben rechts. Er wirkt nur, solange das Spiel offen ist, und die Zeit läuft auch in der Pause ab.",
       ],
       knoepfe: [
         {
-          text: tempoRest() > 0 ? "Läuft schon" : "Tempo ×" + e.tempo.faktor + " starten · ⚡ " + e.tempo.kosten,
+          text: tempoRest() > 0 ? "Läuft schon" : "Energie-Schub starten · ⚡ " + e.tempo.kosten,
           aus: tempoRest() > 0 || (en.wert < e.tempo.kosten && fehlen(e.tempo.kosten, en.wert) + " Energie"),
           aktion: () => {
             en.wert -= e.tempo.kosten;
@@ -3807,7 +3807,10 @@ function knoepfeVerbinden() {
     fensterZeigen("test-fenster");
   });
   $("sicherung-knopf").addEventListener("click", () => sicherungInfo());
-  $("energie-chip").addEventListener("click", energieInfo);
+  $("energie-chip").addEventListener("click", () => {
+    energieInfo();
+    if (stand.gemeinsam.einfuehrung === 5) einfuehrungSetzen(4); // Hinweis befolgt, auch ohne den Schub zu starten
+  });
   $("aufstieg-balken").addEventListener("click", bossTippen);
   for (const knopf of document.querySelectorAll("[data-schliessen]")) {
     knopf.addEventListener("click", () => fensterSchliessen(knopf.dataset.schliessen));

@@ -24,6 +24,7 @@ import { bauplanSystem } from "./bauplaene.js?v=179";
 import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=179";
 import { blitzen, zaehlen } from "./tipp.js?v=179";
 import { gleiten, halten } from "./bedienung.js?v=179";
+import { fehlen, grau, kopieren, sagen, speichernZeigen, wackeln } from "./antwort.js?v=179";
 import { bauplanMoment } from "./bauplan-moment.js?v=179";
 import { teileSystem } from "./teile.js?v=179";
 import * as grafik from "./grafik.js?v=179";
@@ -382,6 +383,7 @@ function tick() {
   const energieVorher = stand.gemeinsam.energie.wert;
   energieSchritt(jetzt);
   if (++sammelTakt % 20 === 0) sammelbuchPruefen(), erfolgePruefen();
+  if (sammelTakt % 5 === 0) infoGrau();
   if (pause) {
     // Spiel war zu oder im Hintergrund: Formel statt Einzel-Schritte, mit Obergrenze.
     if (gezaehlt < pause) {
@@ -500,8 +502,8 @@ function speicherWache() {
 }
 
 function sichern() {
-  if (speichernGesperrt || woanders) return;
-  if (!fenster.meins()) return fensterSperren?.();
+  if (speichernGesperrt || woanders) return false;
+  if (!fenster.meins()) return fensterSperren?.(), false;
   letztesSpeichern = Date.now();
   if (raffer) rafferMerken();
   const ok = speicher.speichern(stand);
@@ -509,6 +511,7 @@ function sichern() {
   $("speicher-hinweis").textContent = ok
     ? "Gespeichert " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })
     : "Speichern nicht möglich! Bitte „Als Datei sichern“.";
+  return ok;
 }
 
 // ---------- Anzeige ----------
@@ -625,11 +628,13 @@ function infoZeichnen() {
   knoepfe.replaceChildren();
   for (const k of o.knoepfe || []) {
     if (!k) continue;
-    const b = el("button", "knopf" + (k.rot ? " rot" : "") + (k.still ? " still" : "") + (k.aus ? " matt" : ""), k.text);
+    const b = el("button", "knopf" + (k.rot ? " rot" : "") + (k.still ? " still" : "") + (k.aus === true ? " matt" : ""), k.text);
     b.type = "button";
-    b.disabled = !!k.aus;
+    b.disabled = k.aus === true;
+    if (typeof k.aus === "string") grau(b, k.aus); // Text = Grund, steht im Knopf
     const tun = () => {
-      k.aktion();
+      k.aktion(b);
+      if (k.bleibt) return; // der Knopf zeigt selbst, was passiert ist
       if (k.zu) infoZu();
       else infoZeichnen();
     };
@@ -638,6 +643,14 @@ function infoZeichnen() {
     knoepfe.append(b);
   }
   return true;
+}
+
+// Offenes Info-Fenster: Geld kommt weiter herein, ein grauer Knopf muss dann von selbst aufgehen
+function infoGrau() {
+  const alle = [...$("info-knoepfe").children];
+  if (!infoBauen || !alle.some((b) => b.classList.contains("grau"))) return;
+  const jetzt = (infoBauen()?.knoepfe || []).filter(Boolean);
+  alle.forEach((b, i) => b.classList.contains("grau") && jetzt[i] && grau(b, typeof jetzt[i].aus === "string" ? jetzt[i].aus : ""));
 }
 
 // Eine Zeile aus kleinen Marken (z. B. Werte oder Chancen).
@@ -887,7 +900,9 @@ function upgradesZeichnen() {
     k.firstChild.after(el("span", "kachel-titel", upgradeName(u)));
     liste.append(k);
   }
-  $("max-kaufen").disabled = !(naechsterKauf(kaufListe())?.jetzt <= guthaben());
+  const alsNaechstes = naechsterKauf(kaufListe())?.jetzt ?? Infinity;
+  $("max-kaufen").disabled = alsNaechstes === Infinity;
+  grau($("max-kaufen"), alsNaechstes < Infinity && alsNaechstes > guthaben() ? fehlen(alsNaechstes, guthaben()) : "");
   upgradeKategorienZeichnen();
   anzeigeAktualisieren();
 }
@@ -916,9 +931,8 @@ function upgradeInfo(u) {
       knoepfe: [
         {
           text: voll ? "Maximum" : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
-          aus: voll,
+          aus: voll || (guthaben() < kosten(u) && fehlen(kosten(u), guthaben())),
           aktion: () => {
-            if (guthaben() < kosten(u)) return kurzMeldung("Zu wenig " + waehrung().name + ".");
             kaufen(u);
           },
         },
@@ -1185,14 +1199,14 @@ function heldInfo() {
 }
 function profilSpeichern() {
   const fig = stand.gemeinsam.figur, name = nameSauber($("profil-name").value), fehler = name ? nameFehler(name) : "";
-  if (fehler) return ($("profil-meldung").textContent = fehler);
+  if (fehler) return wackeln($("profil-name")), ($("profil-meldung").textContent = fehler);
   if (!name && ranglisteDabei()) return ($("profil-meldung").textContent = "Du stehst in der Rangliste, dafür brauchst du einen Namen.");
   fig.name = name;
   fig.geschlecht = $("profil-geschlecht").value;
   fig.titel = $("profil-titel").value;
   fig.avatar = profilWahl;
-  $("profil-meldung").textContent = "Gespeichert.";
-  sichern();
+  $("profil-meldung").textContent = "";
+  speichernZeigen($("profil-speichern"), () => sichern() || "Nicht gespeichert. Der Speicher im Browser ist voll oder gesperrt.");
   if (ranglisteDabei()) ranglisteAendern();
   else ranglisteImProfil?.(); // mit Namen kann man jetzt mitmachen
 }
@@ -1521,7 +1535,7 @@ const dungeonLohn = (zId) => {
 const torBild = (za) => `url("bilder/tore/tor-${String(za).padStart(2, "0")}.webp")`;
 // Ein Dungeon je Zeitalter (bis zum aktuellen).
 function dungeonsZeichnen() {
-  $("schluessel-text").textContent = "🗝 " + dungeons.schluessel();
+  $("schluessel-text").textContent = "🗝 " + dungeons.schluessel() + (dungeons.schluessel() > 0 ? "" : " · Neue um 0:00 Uhr");
   const box = $("dungeon-liste");
   box.replaceChildren();
   for (const s of offeneDungeons()) {
@@ -1552,7 +1566,7 @@ function dungeonInfo(s) {
   kulisseLaden(zeitalterVon(s.zeitalter).nummer, heilStufe(zeitreisen(), !!seite().endbossBesiegt), true);
   infoZeigen(() => {
     const st = dungeons.stufe(s.zeitalter);
-    const k = dungeons.schluessel();
+    const k = dungeons.schluessel(), zuGrund = bauplaene.dungeonVoll(tagNummer(Date.now())) ? "Beute für heute leer, morgen gibt es neue" : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
     return {
       titel: s.name,
       bild: torBild(zeitalterVon(s.zeitalter).nummer),
@@ -1561,8 +1575,8 @@ function dungeonInfo(s) {
         marken([["Stufe " + st], ["🗝 " + k]]),
       ],
       knoepfe: [
-        { text: k > 0 ? "Stufe " + st + " kämpfen · 🗝 1" : "Kein Schlüssel. Um 0:00 Uhr gibt es 3 neue.", aus: k <= 0, zu: true, aktion: () => dungeonLauf("kaempfen", s.zeitalter) },
-        st > 1 ? { text: "Auto: Stufe " + (st - 1) + " · 🗝 1", aus: k <= 0, zu: true, aktion: () => dungeonLauf("autoClear", s.zeitalter) } : null,
+        { text: k > 0 ? "Stufe " + st + " kämpfen · 🗝 1" : "Kein Schlüssel", aus: zuGrund, zu: true, aktion: () => dungeonLauf("kaempfen", s.zeitalter) },
+        st > 1 ? { text: "Auto: Stufe " + (st - 1) + " · 🗝 1", aus: zuGrund, zu: true, aktion: () => dungeonLauf("autoClear", s.zeitalter) } : null,
       ],
     };
   });
@@ -1635,8 +1649,8 @@ function faehigkeitInfo(i) {
       knoepfe: w.gefunden
         ? [
             w.angelegt ? { text: "Ablegen", rot: true, aktion: tun(() => faehigkeiten.ablegen(i)) } : { text: "Anlegen", aktion: tun(() => faehigkeiten.ausruesten(i)) },
-            w.level < 12 ? { text: "Level +1 · " + zahl(kosten), aus: geld < kosten, aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
-            w.level < 11 ? { text: "Bis Level 12 · " + zahl(kosten * (12 - w.level)), aus: geld < kosten, aktion: tun(() => faehigkeiten.levelKaufen(i, 12)) } : null,
+            w.level < 12 ? { text: "Level +1 · " + zahl(kosten), aus: geld < kosten && fehlen(kosten, geld), aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
+            w.level < 11 ? { text: "Bis Level 12 · " + zahl(kosten * (12 - w.level)), aus: geld < kosten && fehlen(kosten, geld), aktion: tun(() => faehigkeiten.levelKaufen(i, 12)) } : null,
           ].filter(Boolean)
         : [],
     };
@@ -1681,7 +1695,8 @@ function werkstattZeichnen() {
   }
   const w = faehigkeiten.werkstatt(), zu = w.stufe >= w.max;
   b.textContent = "NEW · Raketen-Werkstatt, Stufe " + w.stufe + " von 12: Deine Raketen sind " + 3 * w.stufe + " % schneller fertig (die schnellsten werden stattdessen stärker), " + (w.plaetze === 1 ? "1 liegt" : w.plaetze + " liegen") + " je Sorte auf Vorrat." + (w.stufe >= 12 ? "" : zu ? " Weiter ab Zeitalter " + (w.stufe + 1) + "." : " Ausbauen für " + zahl(w.kosten));
-  b.disabled = zu || guthaben() < w.kosten;
+  b.disabled = zu;
+  grau(b, !zu && guthaben() < w.kosten ? fehlen(w.kosten, guthaben()) : "");
 }
 
 // Die ausgerüsteten Fähigkeiten als kleine runde Bilder unter dem Kampf.
@@ -2260,6 +2275,7 @@ function kurzMeldung(text) {
   if (m.hidden) meldungen = [];
   meldungen = [...meldungen.filter((x) => x !== text), text].slice(-3);
   m.textContent = meldungen.join("\n").replaceAll(" %", "\u00a0%"); // Zahl und % nicht trennen
+  sagen(text);
   m.hidden = false;
   clearTimeout(meldungZeit);
   meldungZeit = setTimeout(() => (m.hidden = true), 2500);
@@ -2618,8 +2634,8 @@ function feedbackZeigen() {
     zeilen: ["Schreib uns, was passiert ist, an:", el("b", "", FEEDBACK_MAIL), "Dieser Text hilft uns beim Suchen. Es stehen nur Spielwerte darin:", text],
     knoepfe: [
       { text: "E-Mail schreiben", aktion: () => (location.href = "mailto:" + FEEDBACK_MAIL + "?subject=" + encodeURIComponent("12:21 Feedback") + "&body=" + encodeURIComponent("Was ist passiert?\n\n\n" + text)) },
-      { text: "Adresse kopieren", still: true, aktion: () => navigator.clipboard.writeText(FEEDBACK_MAIL).then(() => kurzMeldung("Kopiert."), () => kurzMeldung(FEEDBACK_MAIL)) },
-      { text: "Text kopieren", aktion: () => navigator.clipboard.writeText(text).then(() => kurzMeldung("Kopiert."), () => kurzMeldung("Kopieren geht hier nicht. Mach bitte ein Bildschirmfoto.")) },
+      { text: "Adresse kopieren", still: true, bleibt: true, aktion: (b) => kopieren(b, FEEDBACK_MAIL) },
+      { text: "Text kopieren", bleibt: true, aktion: (b) => kopieren(b, text, "Kopieren geht hier nicht. Mach bitte ein Bildschirmfoto.") },
       navigator.share && { text: "Teilen", still: true, aktion: () => navigator.share({ text }).catch(() => {}) },
     ],
   }));
@@ -2780,18 +2796,13 @@ function exportDatei() {
 async function exportText() {
   const text = speicher.alsText(stand);
   $("import-text").value = text;
-  try {
-    await navigator.clipboard.writeText(text);
-    kurzMeldung("Spielstand kopiert.");
-  } catch {
-    $("import-klappe").open = true;
-    kurzMeldung("Text steht im Feld unten, bitte dort kopieren.");
-  }
+  if ((await kopieren($("export-text"), text, "Bitte unten im Feld kopieren")) === false) $("import-klappe").open = true;
 }
 
 function importieren(text) {
   const ergebnis = speicher.ausText(text);
   if (ergebnis.fehler) {
+    if (text === $("import-text").value) wackeln($("import-text"));
     kurzMeldung(ergebnis.fehler);
     return;
   }
@@ -3037,8 +3048,8 @@ function energieInfo() {
       ],
       knoepfe: [
         {
-          text: tempoRest() > 0 ? "Läuft schon" : en.wert < e.tempo.kosten ? "Zu wenig Energie · ⚡ " + e.tempo.kosten : "Tempo ×" + e.tempo.faktor + " starten · ⚡ " + e.tempo.kosten,
-          aus: tempoRest() > 0 || en.wert < e.tempo.kosten,
+          text: tempoRest() > 0 ? "Läuft schon" : "Tempo ×" + e.tempo.faktor + " starten · ⚡ " + e.tempo.kosten,
+          aus: tempoRest() > 0 || (en.wert < e.tempo.kosten && fehlen(e.tempo.kosten, en.wert) + " Energie"),
           aktion: () => {
             en.wert -= e.tempo.kosten;
             en.tempoBis = Date.now() + tempoDauer() * 1000;
@@ -3143,7 +3154,8 @@ function rigsZeichnen() {
   const knopf = (text, preis, was, i) => {
     const b = el("button", "reiter-knopf", text + "\n" + (preis === null ? "fertig" : preis === 0 ? "Gratis" : "₿ " + btc(preis)));
     b.style.whiteSpace = "pre-line";
-    b.disabled = preis === null || preis > seite().btc.menge;
+    b.disabled = preis === null;
+    if (preis > seite().btc.menge) grau(b, "Dir fehlen ₿ " + btc(preis - seite().btc.menge));
     b.addEventListener("click", () => {
       const bezahlt = Rig.kaufen(r, seite().btc.menge, was, i);
       if (bezahlt === null) return;
@@ -3165,7 +3177,8 @@ function rigsZeichnen() {
   );
   const heute = tagNummer(Date.now()), preis = Rig.splitterPreis(r);
   const s = el("button", "reiter-knopf", r.splitterTag >= heute ? "Perma-Splitter: morgen wieder" : "1 Perma-Punkt · ₿ " + btc(preis));
-  s.disabled = r.splitterTag >= heute || preis > seite().btc.menge;
+  s.disabled = r.splitterTag >= heute;
+  if (!s.disabled && preis > seite().btc.menge) grau(s, "Dir fehlen ₿ " + btc(preis - seite().btc.menge));
   s.addEventListener("click", () => {
     if (r.splitterTag >= heute || preis > seite().btc.menge) return;
     seite().btc.menge -= preis;
@@ -3297,7 +3310,7 @@ function permaInfo(r, i) {
       knoepfe: [
         {
           text: voll ? "Maximum" : "Kaufen · 👑 " + perma.preis(r),
-          aus: voll || !offen || perma.punkte() < perma.preis(r),
+          aus: voll || !offen || (perma.punkte() < perma.preis(r) && fehlen(perma.preis(r), perma.punkte()) + " Perma-Punkte"),
           aktion: () => {
             const fehler = perma.kaufen(r, i);
             if (fehler) return kurzMeldung(fehler);

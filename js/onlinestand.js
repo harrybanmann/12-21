@@ -3,6 +3,7 @@
 // Der Code verlässt das Gerät nie, der Server bekommt nur einen Hash davon. Keine Verbindung zum Namen in der Rangliste.
 import { ZUGANG } from "./rangliste.js?v=179";
 import { halten } from "./bedienung.js?v=179";
+import { kopieren, speichernZeigen, wackeln } from "./antwort.js?v=179";
 import { ausText, kappen, VERSION } from "./speicher.js?v=179";
 
 // Erst auf true, wenn supabase-onlinestand.sql im Supabase ausgeführt ist und Harry Ja gesagt hat.
@@ -270,7 +271,7 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }
         });
       }),
       code,
-      knopf("Mit Code laden", "still", () => (codeLesen(code.value) ? holen(code.value) : (m.textContent = "Der Code stimmt nicht. Bitte prüfe die 20 Zeichen."))),
+      knopf("Mit Code laden", "still", () => (codeLesen(code.value) ? holen(code.value) : (wackeln(code), (m.textContent = "Der Code stimmt nicht. Bitte prüfe die 20 Zeichen.")))),
       m,
     );
   }
@@ -312,17 +313,18 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }
       hinweis(d.info ? "Zuletzt online: " + satz(d.info) : "Noch nicht online gesichert. Das Spiel versucht es weiter."),
       hinweis("Dein Code. Halte ihn geheim: Wer ihn hat, kann deinen Spielstand laden und löschen. Ohne Code gibt es kein Zurückholen, auch nicht durch uns. Schreib ihn auf."),
       code,
-      knopf("Code kopieren", "", async () => {
-        try {
-          await navigator.clipboard.writeText(codeZeigen(d.code));
-          m.textContent = "Code kopiert.";
-        } catch {
-          code.textContent = codeZeigen(d.code);
-          m.textContent = "Kopieren ging nicht. Bitte schreib den Code ab.";
-        }
+      knopf("Code kopieren", "", async (b) => {
+        if ((await kopieren(b, codeZeigen(d.code), "Bitte schreib den Code ab")) === false) code.textContent = codeZeigen(d.code);
       }),
       knopf("Code anzeigen", "still", () => (code.textContent = codeZeigen(d.code))),
-      knopf("Jetzt online sichern", "still", () => machen(async () => ((await dienst.sichern()) === "ok" ? "Online gesichert." : ""))),
+      knopf("Jetzt online sichern", "still", async (b) => {
+        let erg;
+        await speichernZeigen(b, async () => {
+          erg = await dienst.sichern().catch(grund);
+          return erg === "ok" || (erg === "frage" ? "Online liegt ein anderer Spielstand" : erg);
+        }, "Online gesichert");
+        if (b.isConnected && (erg === "ok" || erg === "frage")) zeigen();
+      }),
       knopf("Online-Stände ansehen", "still", () => holen()),
       m,
       ende(),

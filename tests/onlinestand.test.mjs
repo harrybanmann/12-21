@@ -318,7 +318,9 @@ for (const [was, tun] of Object.entries({
 // ---------- Seite: echte Klicks auf nachgestellten Elementen ----------
 {
   class E {
-    constructor(tag, klasse, text) { Object.assign(this, { tag, className: klasse || "", textContent: text || "", kinder: [], dataset: {}, hoerer: {} }); }
+    constructor(tag, klasse, text) { Object.assign(this, { tag, className: klasse || "", textContent: text || "", kinder: [], dataset: {}, hoerer: {}, style: {} }); }
+    get childNodes() { return this.kinder; }
+    animate() {}
     append(...k) { this.kinder.push(...k); }
     replaceChildren(...k) { this.kinder = k; }
     setAttribute() {}
@@ -327,7 +329,7 @@ for (const [was, tun] of Object.entries({
     text() { return this.alle().map((k) => k.textContent).join("\n"); }
   }
   E.prototype.classList = { add() {} };
-  globalThis.document = { createElement: (t) => new E(t) }; // Halte-Knopf (js/bedienung.js): hier ohne Halten, also mit zweitem Klick
+  globalThis.document = { createElement: (t) => new E(t), body: new E("body") }; // Halte-Knopf (js/bedienung.js): hier ohne Halten, also mit zweitem Klick
   const srv = server(), a = geraet(srv, 20), b = geraet(srv, 3), gemeldet = [];
   a.stand.seiten.gut.gesamtVerdient = 700;
   const seite = (g) => {
@@ -339,7 +341,7 @@ for (const [was, tun] of Object.entries({
       assert.ok(k, t + " fehlt in: " + box.text());
       k.hoerer.click();
       do await new Promise((ok) => setTimeout(ok, 5));
-      while (box.text().includes("Einen Moment"));
+      while (/Einen Moment|Speichert/.test(box.text()));
     };
     return { ...s, box, tippen };
   };

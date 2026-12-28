@@ -5,7 +5,7 @@ export const ruhig = () => window.EFFEKTE === "aus" || matchMedia("(prefers-redu
 // Jeder Knopf, Reiter und jede Karte gibt sofort beim Berühren kurz nach
 if (typeof document !== "undefined") document.addEventListener("pointerdown", (e) => {
   const b = e.composedPath().find((n) => n.tagName === "BUTTON");
-  if (!b || b.disabled || ruhig() || b.classList.contains("drohne")) return;
+  if (!b || b.disabled || ruhig() || ["drohne", "arm", "grau"].some((k) => b.classList.contains(k))) return;
   b.animate([{ scale: 1 }, { scale: 0.95, offset: 0.3 }, { scale: 1 }], { duration: 190, easing: "ease-out" });
 }, { capture: true, passive: true });
 

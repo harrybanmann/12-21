@@ -7,7 +7,11 @@ import { ZIEL_UPDATES } from "./zieldrohne.js?v=179";
 import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=179";
 import { blitzen, zaehlen } from "./tipp.js?v=179";
 import { gleiten } from "./bedienung.js?v=179";
+import { fehlen } from "./antwort.js?v=179";
 import "./intro.js?v=179";
+
+// Preis im Knopf; reicht das Geld nicht einmal für eine Stufe, steht dort, wie viel fehlt
+const preisOder = (api, eine, alle = eine) => (api.guthaben() < eine ? fehlen(eine, api.guthaben()) : api.zahl(alle));
 
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
@@ -102,7 +106,7 @@ export function techSeite(fenster, api) {
     txt(q("#tname"), k.name + " " + st + "/12");
     const platz = wahl === 0 ? api.raketenPlatz() : 0;
     txt(q("#tinfo"), gz || (sperre() ? k.text + ". " : "+" + +(k.prozent * st).toFixed(1) + " % " + k.text + (k.dazu ? ", " + (k.dazuJe > 0 ? "+" : "−") + +Math.abs(k.dazuJe * st).toFixed(1) + " % " + k.dazu : "")) + sperre() + (k.spaeter ? " · ab Zeitalter " + k.spaeter + ": " + k.wird : "") + (platz ? " · Raketen-Platz: Baum " + platz : ""));
-    txt(q("#tkosten"), gz ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : st >= 12 ? "Fertig" : !frei ? "Gesperrt" : api.zahl(fo.kosten(za, wahl, Math.max(1, n))));
+    txt(q("#tkosten"), gz ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : st >= 12 ? "Fertig" : !frei ? "Gesperrt" : preisOder(api, fo.kosten(za, wahl, 1), fo.kosten(za, wahl, Math.max(1, n))));
     q("#forschen").classList.toggle("arm", !n);
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
   }
@@ -187,7 +191,7 @@ export function haushaltSeite(fenster, api) {
     txt(q("#hfkarte .h"), j.firma);
     txt(q("#hfkarte .mu"), !firmaDa ? "Kommt mit Zeitalter " + api.abZeitalter("firma") : h.firma ? "Stufe " + h.firma + ", +" + zahl(ertrag) + " / Std." : "Noch nicht gegründet");
     txt(q("#hbau span"), h.firma ? "Ausbauen" : "Gründen");
-    txt(q("#hbau small"), !firmaDa ? "Gesperrt" : voll ? "Fertig" : zahl(haushalt.firmaKosten()));
+    txt(q("#hbau small"), !firmaDa ? "Gesperrt" : voll ? "Fertig" : preisOder(api, haushalt.firmaKosten()));
     q("#hbau").classList.toggle("arm", !firmaDa || voll || api.guthaben() < haushalt.firmaKosten());
     const w = kinder(q("#hwerte")).map((e) => e.querySelector("b"));
     txt(w[0], zahl(ein) + " / Std.");
@@ -248,7 +252,7 @@ export function tradingSeite(fenster, api) {
     vorzeichen(q("#tdepot>b"), depot.gewinn);
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
     const k = kaufbar(w), n = verkaufbar(w);
-    txt(q("#tkauf small"), !farm.offen(w) ? "ab Zeitalter " + w.ab : k ? zahl(k) + " für " + komma(k * p) : "Zu wenig Geld");
+    txt(q("#tkauf small"), !farm.offen(w) ? "ab Zeitalter " + w.ab : k ? zahl(k) + " für " + komma(k * p) : fehlen(p, api.guthaben()));
     txt(q("#tverk small"), depot.short ? "Short schließen" : n ? zahl(n) + " für " + komma(n * p) : "Nichts da");
   }
   tasten.forEach((b, i) => b.addEventListener("click", () => ((wahl = i), zeichnen())));
@@ -275,7 +279,7 @@ export function tradingSeite(fenster, api) {
 // Text und Knopf eines Teils (Bauplan schaltet frei, Geld levelt), gleich für Mining und Zeitmaschine.
 function teilZustand({ teile, zahl }, id) {
   const g = teile.besteQ(id), l = teile.level(id);
-  return { g, l, bereit: teile.baubar(id), knopf: g < 0 ? "Gesperrt" : "Ausbauen", klein: teile.fertig(id) ? "Fertig" : teile.fehltPlan(id) ? "🔒 Bauplan fehlt" : zahl(teile.kosten(id)),
+  return { g, l, bereit: teile.baubar(id), knopf: g < 0 ? "Gesperrt" : "Ausbauen", klein: teile.fertig(id) ? "Fertig" : teile.fehltPlan(id) ? "🔒 Bauplan fehlt" : preisOder(api, teile.kosten(id)),
     prozent: String(Math.round(teile.prozent(id) * 10) / 10).replace(".", ","), name: g < 0 ? "🔒 Plan" : "Lv " + l };
 }
 function teilAusbauen(api, id, danach) {
@@ -508,7 +512,7 @@ export function mechSeite(fenster, api) {
     const jetzt = name[1] + " " + dez(bt.wert(wahl));
     txt(q("#kname"), menge === 2 ? "Alle Bauteile" : name[0] + " " + l + "/12");
     txt(q("#kinfo"), menge === 2 ? "Bis das Geld reicht, billige zuerst" : !bt.hatPlan(wahl) ? gesucht(e) : l >= 12 ? jetzt + (e >= 12 ? ", fertig" : bt.hatPlan(wahl, e + 1) ? ", Bauplan Evo " + (e + 1) + " da" : ". " + gesucht(e + 1)) : jetzt + " auf " + dez(bt.wert(wahl, menge ? 12 : l + 1)));
-    txt(q("#kosten"), plan.length ? zahl(bt.preis(plan)) : fehlt() ? "🔒 Bauplan fehlt" : "Fertig");
+    txt(q("#kosten"), plan.length ? preisOder(api, bt.kosten(plan[0][1]), bt.preis(plan)) : fehlt() ? "🔒 Bauplan fehlt" : "Fertig");
     q("#bauen").classList.toggle("arm", !plan.length || api.guthaben() < bt.kosten(plan[0][1]));
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
     txt(q("#evotext"), "Evo " + e);
@@ -529,7 +533,7 @@ export function mechSeite(fenster, api) {
     const ml = bt.muniLevel(mWahl), zu = mWahl >= offen, preis = bt.muniPreis(mWahl, mMenge);
     txt(q("#mname"), bt.munition(mWahl).name + (zu ? "" : " " + ml + "/12"));
     txt(q("#minfo"), zu ? muniZu() : ml >= 12 ? bt.munition(mWahl).text + ", fertig" : "Lv " + Math.min(12, ml + mMenge) + ": " + bt.munition(mWahl, Math.min(12, ml + mMenge)).text + ", " + dez(0.5 * Math.min(12 - ml, mMenge)) + " Schaden für immer");
-    txt(q("#mkosten"), zu ? "Gesperrt" : ml >= 12 ? "Fertig" : zahl(preis));
+    txt(q("#mkosten"), zu ? "Gesperrt" : ml >= 12 ? "Fertig" : preisOder(api, bt.muniPreis(mWahl, 1), preis));
     const bild = api.muniBild() || bt.evo();
     txt(q("#mbild"), zu ? "Aussehen: erst freischalten" : bild === mWahl + 1 ? "✓ NEW · Schüsse sehen so aus" : "NEW · Dieses Aussehen benutzen");
     q("#mbauen").classList.toggle("arm", !preis || api.guthaben() < bt.muniPreis(mWahl, 1));
@@ -544,7 +548,7 @@ export function mechSeite(fenster, api) {
     });
     txt(q("#dname"), api.qualitaet(nr) + " " + dr.level() + "/12");
     txt(q("#dinfo"), ("Geld " + je(dr.geld) + (api.bauplaene.welt() ? ", Baupläne " : ", Baupläne aus Dungeons ") + je(dr.bauplaene) + (kann ? "" : dr.fertig() ? ", fertig" : ". Nächste: Boss Zeitalter " + (nr + 1))).replaceAll(" %", "\u00a0%")); // Zahl und % nicht trennen
-    txt(q("#dkosten"), kann ? zahl(dr.preis(dMenge)) : dr.fertig() ? "Fertig" : "🔒 Bauplan fehlt");
+    txt(q("#dkosten"), kann ? preisOder(api, dr.preis(1), dr.preis(dMenge)) : dr.fertig() ? "Fertig" : "🔒 Bauplan fehlt");
     q("#dbauen").classList.toggle("arm", !kann || api.guthaben() < dr.preis(1));
     dMengen.forEach((b, i) => b.setAttribute("aria-pressed", dMenge === [1, 12][i]));
     const sk = api.skin() || bt.evo();

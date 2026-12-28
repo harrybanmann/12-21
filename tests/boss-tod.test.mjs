@@ -38,7 +38,7 @@ assert.ok(main.includes("kartenGeladen() && !siegLaeuft() && kartenPruefen("), "
 {
   const code = main.match(/let meldungen = \[\], kampfMeldung[\s\S]*?\n\}\n/)[0] + main.match(/function kurzMeldung\([\s\S]*?\n\}\n/)[0];
   const feld = { hidden: true };
-  const { kampfHinweis, kurzMeldung } = new Function("$", "setTimeout", "clearTimeout", "let meldungZeit;" + code + "return { kampfHinweis, kurzMeldung };")(() => feld, () => 0, () => {});
+  const { kampfHinweis, kurzMeldung } = new Function("$", "setTimeout", "clearTimeout", "let meldungZeit; const sagen = () => {};" + code + "return { kampfHinweis, kurzMeldung };")(() => feld, () => 0, () => {});
   kurzMeldung("Erfolg");
   kampfHinweis("Phase 2");
   kampfHinweis("Phase 3");

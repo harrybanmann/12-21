@@ -31,6 +31,7 @@ import { bauplanMoment } from "./bauplan-moment.js?v=181";
 import { teileSystem } from "./teile.js?v=181";
 import * as grafik from "./grafik.js?v=181";
 import { haushaltSystem } from "./haushalt.js?v=181";
+import { abhaken, dran, vonVorn, zeigen as einstiegZeigen } from "./einstieg.js?v=181";
 import { auftrittOffen, auftrittZeigen, bossRat, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=181";
 import { aufstiegZeigen, bossNiederlageZeigen, geschafftZeigen, grossZu, zeitreiseErgebnis } from "./gross.js?v=181";
 import { bunkerSystem, bunkerSeite } from "./bunker.js?v=181";
@@ -1163,7 +1164,7 @@ function abzeichenZeichnen() {
     geld: (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
   };
-  zielZeigen($("arena"), kampf.imDungeon() ? [] : ziele(n.held, n.fortschritt, taeglich.truheBereit() && !tagGesperrt()), (gruppe, fenster) => (gruppe === "truhe" ? aufgabenZeigen() : zumAusbau(gruppe, fenster))); // im Dungeon liegt dort „Verlassen“
+  zielZeigen($("arena"), kampf.imDungeon() || einstiegId ? [] : ziele(n.held, n.fortschritt, taeglich.truheBereit() && !tagGesperrt()), (gruppe, fenster) => (gruppe === "truhe" ? aufgabenZeigen() : zumAusbau(gruppe, fenster))); // im Dungeon liegt dort „Verlassen“
   for (const b of $("leiste").children) {
     const t = n[b.dataset.id] > 99 ? "99+" : String(n[b.dataset.id] || "");
     if (b.dataset.n !== t) b.dataset.n = t;
@@ -1617,8 +1618,8 @@ function faehigkeitenZeichnen() {
   const combos = faehigkeiten.combos();
   const combo = (art, c) => c && "★ Beste " + art + "-Combo: " + c.paar.map((i) => alle[i].name).join(" + ") + " = " + c.name + ".";
   $("combo-zeile").textContent = combos.length ? [combo("Schaden", combos.find((c) => c.beste)), combo("Abwehr", combos.find((c) => c.abwehr)), "Dazu passen die Verbesserungen mit derselben Nummer."].filter(Boolean).join(" ") : "";
-  const kachel = (w, marke, gewaehlt) =>
-    bildKachel({
+  const kachel = (w, marke, gewaehlt) => {
+    const k = bildKachel({
       combo: marke && w.gefunden ? combos.find((c) => c.paar.includes(w.nr % 12)) : null,
       rund: !w.passiv && !marke, // in der Liste eckig, sonst schneidet der Kreis den Namen ab
       gewaehlt,
@@ -1633,6 +1634,9 @@ function faehigkeitenZeichnen() {
       punkt: w.gefunden && !w.wartet && w.level < 12 && guthaben() >= faehigkeiten.levelKosten(w.nr),
       klick: () => faehigkeitInfo(w.nr),
     });
+    k.dataset.rakete = w.nr;
+    return k;
+  };
   for (const [id, passiv] of [["raketen", false], ["passive", true]]) {
     const an = alle.filter((w) => w.passiv === passiv && w.angelegt);
     $(id + "-plaetze").replaceChildren(...ab.map((za, i) => (an[i] ? kachel(an[i], "") : bildKachel({ rund: !passiv, leer: true, marke: i < faehigkeiten.plaetze() ? "frei" : "Angriff " + za }))));
@@ -1856,7 +1860,6 @@ function aufgaben() {
 }
 
 function aufgabenZeigen() {
-  if (stand.gemeinsam.einfuehrung === 3) einfuehrungSetzen(5);
   infoZeigen(() => {
     const box = el("div", "ziel-liste");
     for (const a of aufgaben()) {
@@ -2385,7 +2388,7 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
 let loginGezeigt = 0; // Kalendertag, an dem das Fenster schon von selbst aufging
 function loginAnbieten(jetzt) {
   const heute = tagNummer(jetzt);
-  if (testModus || raffer || speichernGesperrt || stand.gemeinsam.einfuehrung < 2 || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
+  if (testModus || raffer || speichernGesperrt || stand.gemeinsam.einfuehrung === 0 || (einstiegOffen() && !stand.gemeinsam.einstieg.fertig.length) || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
   if (!imKampf() || !$("zurueck").hidden || kampf.zustand().boss || document.querySelector(".fenster:not([hidden])")) return; // nichts unterbrechen
   loginGezeigt = heute;
   loginZeigen();
@@ -2532,14 +2535,62 @@ function geschichteZeigen(nr = 0) {
   $("geschichte-weiter").onclick = () => geschichteZeigen(nr + 1);
   $("geschichte-weiter").focus();
 }
-// Hinweise, jeder verschwindet, sobald er erledigt ist. Schritt 4 heißt in alten Spielständen „fertig“, darum kommt die Energie als 5 davor
-const HINWEISE = [
-  null,
-  { gruppe: "held", text: "Tippe auf „Mech“, dann auf „Upgrades“ und kaufe dein erstes Upgrade.", bereit: () => upgradesHier().some((u) => guthaben() >= kosten(u)), fertig: () => daten.upgrades.some((u) => stufe(u) > 0) },
-  { gruppe: "held", text: "Tippe auf „Mech“, wähle ein Bauteil und tippe unten auf „Ausbauen“.", bereit: () => bauteile.baubar() > 0, fertig: () => mechLevel(stand.gemeinsam.mech) > 0 },
-  { gruppe: "kampf", text: "Tippe im Kampf oben rechts auf „Ziele“. Dort stehen deine Aufgaben für heute.", fertig: () => false },
-  null,
-  { gruppe: "kampf", text: "Tippe oben links auf den Blitz. Mit Energie läuft der Kampf ein paar Minuten doppelt so schnell.", bereit: () => stand.gemeinsam.energie.wert >= daten.einstellungen.energie.tempo.kosten, fertig: () => tempoRest() > 0, danach: 4 },
+// Geführter Einstieg (js/einstieg.js). Reihenfolge = Vorrang, wenn mehrere Schritte dran sind.
+const knopfIn = (titel, wahl = "#info-knoepfe button") => ($("info").hidden ? null : $("info-titel").textContent === titel ? document.querySelector(wahl) : false);
+// Weg zu einer Seite: erst der Knopf unten, dann der Reiter darüber, dann die Stelle auf der Seite
+function wegZu(gruppe, reiter, stelle) {
+  if (offenerReiter === reiter) return stelle?.();
+  return document.querySelector(offeneGruppe === gruppe ? '#reiter [data-reiter="' + reiter + '"]' : '#leiste [data-id="' + gruppe + '"]');
+}
+const imKampfBild = (stelle) => () => (imKampf() ? stelle() : document.querySelector('#leiste [data-id="kampf"]'));
+const einstiegUpgrade = (id, uid, text) => {
+  const u = () => upgradesHier().find((x) => x.id === uid);
+  return {
+    id, text,
+    stand: () => stufe({ id: uid }),
+    bereit: () => !!u() && stufe(u()) < capOf(u()) && guthaben() >= kosten(u()),
+    ziel: () => knopfIn(upgradeName(u())) ?? wegZu("held", "upgrades-fenster", () => document.querySelector('#upgrades [data-upgrade="' + uid + '"]')),
+  };
+};
+const freieRakete = () => {
+  if (!frei("faehigkeiten")) return null;
+  if (faehigkeiten.aktive().length >= faehigkeiten.plaetze()) return null;
+  return Array.from({ length: 12 }, (_, i) => faehigkeiten.werte(i)).find((w) => w.gefunden && !w.angelegt);
+};
+const EINSTIEG = [
+  einstiegUpgrade("waffe", "keule", "Kaufe eine stärkere Waffe. Dann macht dein Mech mehr Schaden."),
+  einstiegUpgrade("ausdauer", "fell", "Kaufe mehr Ausdauer. Dann hält dein Mech länger durch."),
+  {
+    id: "bauteil", text: "Baue ein Teil von deinem Mech aus. So wird er stärker.",
+    stand: () => mechLevel(stand.gemeinsam.mech), bereit: () => bauteile.baubar() > 0,
+    ziel: () => ($("info").hidden ? wegZu("held", "mech-fenster", () => {
+      const s = $("mech-fenster").querySelector(".karte")?.firstElementChild?.shadowRoot;
+      return s && (s.querySelector('.tab[aria-selected="true"]') !== s.querySelector(".tab") ? s.querySelector(".tab") : s.querySelector(".pl.up.wahl") ? s.querySelector("#bauen") : s.querySelector(".pl.up"));
+    }) : false),
+  },
+  {
+    id: "rakete", text: "Lege deine Rakete an. Dein Mech feuert sie dann von selbst ab.",
+    stand: () => Math.max(0, faehigkeiten.aktive().length - 1), // die erste liegt beim Start schon an
+    bereit: () => !!freieRakete(),
+    ziel: () => knopfIn(freieRakete().name) ?? wegZu("held", "upgrades-fenster", () => document.querySelector('#raketen-liste [data-rakete="' + freieRakete().nr + '"]')),
+  },
+  {
+    id: "truhe", text: "Deine Tages-Truhe ist bereit. Öffne sie, darin sind Geld und ein Bauplan.",
+    stand: () => stand.gemeinsam.statistik.truhen, bereit: () => taeglich.truheBereit() && !tagGesperrt(),
+    ziel: () => knopfIn("Aufgaben-Liste", ".ziel-liste.tag button") ?? imKampfBild(() => $("anzeige")?.shadowRoot.querySelector("#ziele-knopf"))(),
+  },
+  {
+    id: "boss", text: "Der Boss wartet. Jetzt bist du stark genug, tippe hier.",
+    stand: () => stand.gemeinsam.statistik.bosse,
+    bereit: () => { const z = kampf.zustand(true); return z.bossWartet && !z.bossSchwach; },
+    ziel: imKampfBild(() => $("anzeige")?.shadowRoot.querySelector("#herausfordern")),
+  },
+  {
+    id: "zeitalter", weiter: true, bereit: () => zeitalter().nummer > 1, ziel: imKampfBild(() => $("chip-zeit")),
+    text: () => "Das ist ein neues Zeitalter. Die Gegner sind stärker und es gibt anderes Geld." + (frei("dungeons") ? "" : " Ab Zeitalter 3 kommen die Dungeons dazu."),
+  },
+  { id: "dungeons", text: "Die Dungeons sind offen. Dort kämpfst du um Baupläne.", bereit: () => frei("dungeons"), ziel: imKampfBild(() => document.querySelector('#reiter [data-reiter="dungeon-fenster"]')) },
+  { id: "energie", text: "Tippe auf den Blitz. Mit Energie läuft der Kampf ein paar Minuten doppelt so schnell.", bereit: () => tempoRest() <= 0 && stand.gemeinsam.energie.wert >= daten.einstellungen.energie.tempo.kosten, ziel: imKampfBild(() => $("energie-chip")) },
 ];
 let hinweisAb = 0;
 let btcVorher = 0; // Zugänge je Tick zählen für „Bitcoin insgesamt“
@@ -2561,18 +2612,43 @@ function einfuehrungSetzen(n) {
   einfuehrungSchritt();
   sichern();
 }
+let einstiegId = "", einstiegRest = ""; // Rest = Fenster, das vom letzten Schritt noch offen ist
+const einstiegOffen = () => stand.gemeinsam.einfuehrung === 1;
+function einstiegErledigt(id) {
+  const e = stand.gemeinsam.einstieg;
+  if (!einstiegOffen() || e.fertig.includes(id)) return;
+  e.fertig.push(id);
+  hinweisAb = Date.now() + 1500; // kurz Luft bis zum nächsten Schritt
+  einfuehrungSchritt();
+  sichern();
+}
+function einstiegNeu() {
+  stand.gemeinsam.einstieg = vonVorn(EINSTIEG);
+  seiteSchliessen();
+  einfuehrungSetzen(1);
+  hinweisAb = Date.now() + 500;
+  if (!dran(EINSTIEG, stand.gemeinsam.einstieg)) kurzMeldung("Der Einstieg läuft. Der nächste Hinweis kommt, sobald etwas dran ist.");
+}
 function einfuehrungSchritt() {
-  const n = stand.gemeinsam.einfuehrung, h = HINWEISE[n];
-  if (h && h.fertig()) return einfuehrungSetzen(h.danach || n + 1);
-  const an = !!h && Date.now() >= hinweisAb && (!h.bereit || h.bereit()) && // erst, wenn das Geld reicht
-    !document.querySelector(n === 5 ? ".fenster:not([hidden])" : ".fenster:not(.seite):not([hidden])") && // der Blitz ist nur im Kampf zu sehen
-    !(n === 1 && offenerReiter === "upgrades-fenster") && // dort läge er auf den Kacheln, die man antippen soll
-    $("zurueck").hidden && $("kurzmeldung").hidden;
-  $("einfuehrung").hidden = !an;
-  $("einfuehrung").classList.toggle("oben", n === 2); // unten läge er auf „Ausbauen“
-  if (an) $("einfuehrung-text").textContent = h.text;
-  for (const k of document.querySelectorAll("#leiste .rund")) k.classList.toggle("leuchtet", an && k.dataset.id === h.gruppe && offeneGruppe !== h.gruppe);
-  $("anzeige")?.classList.toggle("ziele-leuchten", an && n === 3);
+  const e = stand.gemeinsam.einstieg;
+  let s = null;
+  if (einstiegOffen()) {
+    if (offenerReiter === "dungeon-fenster" && !e.fertig.includes("dungeons")) e.fertig.push("dungeons");
+    if (abhaken(EINSTIEG, e)) (hinweisAb = Math.max(hinweisAb, Date.now() + 1500)), (einstiegRest = $("info").hidden ? "" : $("info-titel").textContent);
+    if (e.fertig.length >= EINSTIEG.length) return einfuehrungSetzen(4);
+    const stoert = kampf.istBoss() || kampf.imDungeon() || siegLaeuft() || kartenOffen() || auftrittOffen() || document.querySelector(".fenster:not(.seite):not(#info):not([hidden])");
+    if (!stoert && Date.now() >= hinweisAb) s = dran(EINSTIEG, e, einstiegId);
+  }
+  einstiegId = s ? s.id : "";
+  const zu = !!s && !!einstiegRest && !$("info").hidden && $("info-titel").textContent === einstiegRest;
+  if ($("info").hidden) einstiegRest = "";
+  if (s) {
+    const text = zu ? "Geschafft. Schließe jetzt das Fenster." : typeof s.text === "function" ? s.text() : s.text;
+    if ($("einfuehrung-text").textContent !== text) $("einfuehrung-text").textContent = text;
+    $("einfuehrung-weiter").hidden = !s.weiter || zu;
+  }
+  const ziel = s && (zu ? $("info-zu") : s.ziel());
+  einstiegZeigen($("einfuehrung"), $("info").hidden || ziel?.closest?.("#info") ? ziel : null); // nie über ein Fenster legen, das nicht dazugehört
 }
 
 function statZaehlen(was, n) {
@@ -3793,6 +3869,8 @@ function knoepfeVerbinden() {
   tonZeichnen();
   $("geschichte-zu").addEventListener("click", () => geschichteZeigen(GESCHICHTE.length));
   $("einfuehrung-zu").addEventListener("click", () => einfuehrungSetzen(4));
+  $("einfuehrung-weiter").addEventListener("click", () => einstiegErledigt(einstiegId));
+  $("einstieg-knopf").addEventListener("click", einstiegNeu);
   $("max-kaufen").addEventListener("click", maxKaufen);
   $("profil-statistik").addEventListener("click", statistikZeigen);
   $("statistik-knopf").addEventListener("click", statistikZeigen);
@@ -3836,7 +3914,7 @@ function knoepfeVerbinden() {
   $("sicherung-knopf").addEventListener("click", () => sicherungInfo());
   $("energie-chip").addEventListener("click", () => {
     energieInfo();
-    if (stand.gemeinsam.einfuehrung === 5) einfuehrungSetzen(4); // Hinweis befolgt, auch ohne den Schub zu starten
+    einstiegErledigt("energie"); // Hinweis befolgt, auch ohne den Schub zu starten
   });
   $("aufstieg-balken").addEventListener("click", bossTippen);
   for (const knopf of document.querySelectorAll("[data-schliessen]")) {

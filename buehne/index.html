@@ -82,7 +82,7 @@ const FN=['Stand','Fahren','Schießen','Raketen','Granaten','Treffer','Schwerer 
 const freude=()=>performance.now()-window.FREUDE<1600;
 function faceNow(){if(TOD)return TOD.t<10?7:TOD.t<TN2?12:2;if(freude())return 11;if(FO&&FO.t>0)return FO.k;if(FOES.some(f=>f.boss&&f.hp>0&&f.x>f.stop+30))return 9;if(ph&&ph.n==='rocket')return 4;if(ph||on.mg&&alive().length)return 3;return drive?2:1}
 // ---- TASK-181/183: Munitions-Effekte je Evo, Mech-Leben und Treffer am Koerper
-let MHP=1,HXY=null,MOFF=null,ARC=0;const MR={x:0,v:0,t:0,c:0,p:[0,0]},T0={d:1,e:1,r:1,l:1,g:1,k:.15,kd:1.5,z:.17,rp:.005,rt:1,df:0,hp:900};
+let MHP=1,HXY=null,MOFF=null,MOFR=null,ARC=0;const MR={x:0,v:0,t:0,c:0,p:[0,0]},T0={d:1,e:1,r:1,l:1,g:1,k:.15,kd:1.5,z:.17,rp:.005,rt:1,df:0,hp:900};
 // Gemessen am Boss (240 s je Evo): MF gleicht die Kugeln so ab, dass jede Evo staerker ist als die vorige; ZF macht die Schadenszahlen passend zur DPS-Anzeige.
 // shortcut: gilt fuer die heutige Kugelzahl, neu messen, wenn sich Feuerrate oder Salve aendern
 const MF=[2.41,1.2,1.04,3.36,.84,.78,4.97,.96,4.97,.95,1.09,1.25],ZF=[1000,1080,1250,1350,1700,1850,1950,2100,2200,2350,2450,2550].map(z=>120/z);
@@ -1733,8 +1733,8 @@ let RUHE=0,OHNE_ARM=0;function mechMal(){
 // Der Flieger des Zeitalters als Einzelbild (goldener Gegner)
 window.GOLDBILD=(c,za)=>{const o=GD[za]&&GD[za][2],im=FIM[za];if(!o||!ok(im))return false;c.width=o.w;c.height=o.h;c.getContext('2d').drawImage(im,o.x,0,o.w,o.h,0,0,o.w,o.h);return true};
 window.pbild=pbild; // js/story-leben.js zeigt denselben Wirbel auf den Story-Karten
-window.MECHBILD=c=>{const o=cx,p=PL,q=PT,l=lidA,v={},k=Math.min(c.width/408,c.height/380)/S;for(const n in SPG){v[n]=SPG[n].v;SPG[n].v=0}cx=c.getContext('2d');PL=-72*S;PT=-60*S;lidA=0;RUHE=1;
- cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,c.width,c.height);cx.setTransform(k,0,0,k,(c.width-408*S*k)/2,c.height-372*S*k);STEH=c.id==='mechklein';try{mechLebt(k)}finally{STEH=0;cx=o;PL=p;PT=q;lidA=l;RUHE=0;for(const n in v)SPG[n].v=v[n]}};
+window.MECHBILD=(c,weg=0)=>{const kw=KW,mo=MOFF,o=cx,p=PL,q=PT,l=lidA,v={},k=Math.min(c.width/408,c.height/380)/S;for(const n in SPG){v[n]=SPG[n].v;SPG[n].v=0}cx=c.getContext('2d');PL=-72*S;PT=-60*S;lidA=0;RUHE=1;KW+=weg;MOFF=MOFR;
+ cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,c.width,c.height);cx.setTransform(k,0,0,k,(c.width-408*S*k)/2,c.height-372*S*k);STEH=c.id==='mechklein';try{mechLebt(k)}finally{STEH=0;KW=kw;MOFR=MOFF;MOFF=mo;cx=o;PL=p;PT=q;lidA=l;RUHE=0;for(const n in v)SPG[n].v=v[n]}};
 // ---- Mech stirbt: Treffer, Ausfall, Explosion in Einzelteile, Wrack brennt, neuer Mech rollt rein. Zeit in Schritten, 14 = 1 s
 var TOD=null,STILL=0;var LADUNG=0;const TQ=1.3,TB=44,TW=104,TN2=118;
 // Schnittlinien in Mech-Punkten: Kopf, Rucksack, Rumpf. Der Rest ist das Fahrgestell

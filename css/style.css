@@ -1487,14 +1487,15 @@ html body #dungeon-liste .kachel { background: var(--a-tafel) !important; border
 #geschichte p { font-size: 17px; line-height: 1.55; }
 #geschichte-nr { color: #8b97ab; }
 @media (max-height: 760px) { #geschichte { background-position: center -60px !important; } #geschichte > div { gap: 10px; } #geschichte h2 { font-size: 22px; } #geschichte p { font-size: 15px; line-height: 1.4; } }
-#geschichte-zu, #einfuehrung-zu { width: auto; flex: none; }
+#geschichte-zu, #einfuehrung-zu, #einfuehrung-weiter { width: auto; flex: none; }
 #geschichte-zu { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; }
-#einfuehrung { position: fixed; z-index: 11; left: 12px; right: 12px; bottom: calc(152px + env(safe-area-inset-bottom, 0px)); max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #e9edf5; background: #05101a; border: 2px solid var(--a-gold); border-radius: 12px; font-size: 14px; }
-#einfuehrung.oben { top: calc(172px + env(safe-area-inset-top, 0px)); bottom: auto; }
+#einfuehrung { position: fixed; z-index: 14; left: 12px; right: 12px; max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #e9edf5; background: #05101a; border: 2px solid var(--a-gold); border-radius: 12px; font-size: 14px; }
+#einfuehrung.kampfbild { top: calc(206px + env(safe-area-inset-top, 0px)); }
 #einfuehrung-text { flex: 1; min-width: 0; }
-#leiste .leuchtet { animation: leuchten 1.2s infinite alternate; border-radius: 12px; }
-@keyframes leuchten { to { box-shadow: 0 0 0 3px var(--a-gold), 0 0 18px #22d3ee; } }
-@media (prefers-reduced-motion: reduce) { #leiste .leuchtet { animation: none; box-shadow: 0 0 0 3px var(--a-gold); } }
+/* Rahmen um den Knopf, der dran ist; sein Schatten macht den Rest etwas dunkler */
+html body #einstieg-licht#einstieg-licht { position: fixed; z-index: 13; pointer-events: none; border-radius: 12px; border: 3px solid var(--a-gold); box-shadow: 0 0 18px #22d3ee, 0 0 0 200vmax #0006 !important; animation: einstieg 0.9s infinite alternate ease-in-out; }
+@keyframes einstieg { to { border-color: #fff3c4; } }
+@media (prefers-reduced-motion: reduce) { #einstieg-licht { animation: none; } }
 .statistik { width: 100%; display: grid; grid-template-columns: auto auto; gap: 6px 12px; font-size: 14px; }
 .statistik dt { text-align: left; color: var(--text-muted); }
 .statistik dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -1797,11 +1798,15 @@ html body .neu-zeile .knopf{background:var(--eck) no-repeat,var(--glas-an)!impor
 
 /* Bewegte Story-Karten (js/story-leben.js): Ebenen und Effekte über dem normalen Bild, darüber wieder der dunkle Verlauf für den Text */
 :is(#geschichte,.neu-story)>.sl{display:block;max-width:none;position:absolute;inset:0;z-index:-1;overflow:hidden;container-type:size;pointer-events:none;opacity:0;transition:opacity .6s}
-:is(#geschichte,.neu-story).lebt>.sl{opacity:1}
+:is(#geschichte,.neu-story)>.sl:is(.lebt>.sl,.sl-dunkel){opacity:1}
+.sl-dunkel{background:#0a0d13}
+.sl-dunkel>div{opacity:0;transition:opacity .6s}
+.lebt>.sl-dunkel>div{opacity:1}
 .sl::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0d1300 35%,#0a0d13f0 70%)}
 .sl>div{position:absolute;left:50%;top:50%;width:max(100cqw,56.25cqh);aspect-ratio:756/1344;transform:translate(-50%,-50%)}
 #geschichte .sl>div{top:0;transform:translateX(-50%)}
 .sl img,.sl canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.sl .sl-mech{inset:auto;background:radial-gradient(closest-side,#0009,#0000) 45% 100%/92% 11% no-repeat}
 :is(#geschichte,.neu-story):is(.lebt,.ruht)::before,:is(#geschichte,.neu-story):is(.lebt,.ruht)::after{display:none}
 
 /* Perma-Kacheln: js/main.js setzt Gold als Inline-Farbe */
@@ -1849,9 +1854,7 @@ html[data-effekte=sparsam] #neu-auftritt{animation:auftritt-ein .25s both}
 @keyframes auftritt-ein{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#neu-auftritt,#neu-auftritt strong{animation:none!important}}
 
-/* Einführung immer oben: unten verdeckte sie Knöpfe und den Mech (24.12.2026) */
-#einfuehrung { top: calc(172px + env(safe-area-inset-top, 0px)); bottom: auto; }
-body:has(#menue:not([hidden])) #einfuehrung { display: none; }
+body:has(#menue:not([hidden])) :is(#einfuehrung, #einstieg-licht) { display: none; }
 /* Seiten und Fenster gleiten weich herein (nur Deckkraft und Verschiebung, spart Akku) */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-effekte=aus]) .fenster:not([hidden]) { animation: seite-herein .18s ease-out; }

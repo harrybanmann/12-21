@@ -9,10 +9,11 @@ import { statistikPruefen } from "./statistik.js?v=181";
 import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=181";
 import { taeglichPruefen } from "./taeglich.js?v=181";
 import { drohnePruefen } from "./drohne.js?v=181";
-import { schildPruefen } from "./schild.js?v=181";
 import { zielPruefen } from "./zieldrohne.js?v=181";
 import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=181";
 import { uhrPruefen } from "./uhr.js?v=181";
+import { einstiegPruefen, neuerEinstieg } from "./einstieg.js?v=181";
+import { schildPruefen } from "./schild.js?v=181";
 import { neuerMech, mechPruefen } from "./bauteile.js?v=181";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
@@ -82,7 +83,8 @@ export function neuerStand(startZeitalter) {
       sammelbuch: { tiere: {}, reittiere: {}, sets: {} },
       login: loginPruefen(),
       taeglich: taeglichPruefen(),
-      einfuehrung: 0, // 0 = Geschichte, 1 bis 3 und 5 = Hinweise, 4 = fertig
+      einfuehrung: 0, // 0 = Geschichte, 1 = geführter Einstieg läuft, 4 = fertig
+      einstieg: neuerEinstieg(),
       statistik: { gegner: 0, bosse: 0, bossZeit: 0, krit: 0, dungeons: 0, truhen: 0, btc: 0, abgewehrt: 0 },
       syndikat: { clanId: null, clanRole: "NONE", clanContribution: 0, weeklyRaidScore: 0, lastSyncTimestamp: null }, // für später (F8)
     },
@@ -275,7 +277,8 @@ export function pruefen(stand) {
   const est = stand.gemeinsam.einstellungen;
   stand.gemeinsam.einstellungen = est && typeof est === "object" && !Array.isArray(est) ? est : {}; // ohne sie blieb das Spiel leer
   const e = stand.gemeinsam.einfuehrung;
-  stand.gemeinsam.einfuehrung = [0, 1, 2, 3, 5].includes(e) ? e : 4; // alte Stände brauchen keine Einführung
+  stand.gemeinsam.einfuehrung = [0, 1].includes(e) ? e : 4; // alte Stände brauchen keine Einführung (2, 3, 5 = Hinweise bis V174)
+  stand.gemeinsam.einstieg = einstiegPruefen(stand.gemeinsam.einstieg);
   stand.gemeinsam.syndikat = { ...neuerStand("").gemeinsam.syndikat, ...stand.gemeinsam.syndikat };
   stand.gemeinsam.statistik = statistikPruefen(stand.gemeinsam.statistik, stand);
   for (const seite of [stand.seiten.gut, stand.seiten.boese]) if (seite) delete seite.tech;

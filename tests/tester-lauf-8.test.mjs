@@ -17,8 +17,8 @@ function sieg(d, anzahl) {
 assert.ok(sieg(daten, 1).geld > 0 && sieg(daten, 1).doppelt);
 assert.ok(sieg(daten, daten.dungeonJeTag + 1).geld > 0 && !sieg(daten, daten.dungeonJeTag + 1).doppelt);
 assert.ok(!sieg({ ...daten, quellen: { ...daten.quellen, dungeon: false } }, 1).doppelt);
-// Der Energie-Hinweis (Schritt 5) übersteht das Laden, alte fertige Stände bleiben fertig
-for (const [vorher, nachher] of [[5, 5], [4, 4], [undefined, 4]]) {
+// Nur „läuft“ (1) übersteht das Laden. Alte Hinweis-Nummern (2, 3, 5) heißen: schon weiter, also kein Einstieg
+for (const [vorher, nachher] of [[1, 1], [5, 4], [2, 4], [4, 4], [undefined, 4]]) {
   const stand = neuerStand("steinzeit");
   stand.gemeinsam.einfuehrung = vorher;
   assert.equal((pruefen(stand) || stand).gemeinsam.einfuehrung, nachher);

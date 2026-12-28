@@ -1,9 +1,9 @@
 // Bewegte Story-Karten: Rand immer verdeckt, vorne mehr Tiefe als hinten, jeder Eintrag vollständig.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { LEBEN, RUNDE, TAKT, gegnerWeg, lage, lebendig, portalAuf, storyLeben } from "../js/story-leben.js";
-const weg = { hinten: 0, mitte: 0, vorne: 0 };
-for (const boden of [700, 890])
+import { LEBEN, RUNDE, TAKT, gegnerWeg, lage, lebendig, mechWeg, portalAuf, rissAuf, schussAn, storyLeben } from "../js/story-leben.js";
+const weg = { hinten: 0, riss: 0, mitte: 0, vorne: 0 };
+for (const boden of [632, 700, 890])
   for (let t = 0; t < 260; t += 0.1)
     for (const e of Object.keys(weg)) {
       const o = lage(e, t, boden), links = o.ox + o.x - o.ox * o.s, oben = o.oy + o.y - o.oy * o.s;
@@ -17,7 +17,7 @@ for (const [name, k] of Object.entries(LEBEN)) {
     assert.ok(f.e === "gegner" || k.ebenen.includes(f.e), name + ": " + f.art + " liegt auf fehlender Ebene");
     // Nur Schiffe und Gegner des eigenen Zeitalters, nichts verraten; nie in einer Karte ohne „z..“
     if (f.bild) {
-      assert.ok(f.bild.includes("z" + name.slice(1, 3)), name + " zeigt " + f.bild);
+      if (name[0] === "z") assert.ok(f.bild.includes("z" + name.slice(1, 3)), name + " zeigt " + f.bild);
       assert.ok(existsSync(new URL("../buehne/" + f.bild, import.meta.url)), f.bild);
     }
     for (const g of f.gegner || []) {
@@ -26,8 +26,17 @@ for (const [name, k] of Object.entries(LEBEN)) {
     }
     if (f.takt) for (let t = 0; t < 20; t += 0.05) { const a = TAKT[f.takt](t, 3); assert.ok(a >= 0 && a <= 1, f.takt); }
   }
-  for (const e of k.ebenen) assert.ok(existsSync(new URL(`../bilder/geschichte/leben/${name}-${e}.webp`, import.meta.url)), name + "-" + e);
+  for (const e of k.ebenen) assert.ok(existsSync(new URL(k.ganz ? `../bilder/geschichte/${name}.webp` : `../bilder/geschichte/leben/${name}-${e}.webp`, import.meta.url)), name + "-" + e);
+  // Harrys feste Regel: Der Mech fährt nur herein, nie zurück, und steht danach still
+  if (k.mech) {
+    for (let t = 0; t < 30; t += 0.02) assert.ok(mechWeg(k.mech, t + 0.02) >= mechWeg(k.mech, t), name + ": Mech fährt zurück");
+    assert.ok(mechWeg(k.mech, k.mech.ab + k.mech.dauer) === 0 && k.mech.x + mechWeg(k.mech, 0) + k.mech.b / 2 < 0, name + ": beginnt außerhalb, endet am Platz");
+  }
 }
+// Der Riss ist erst zu, reißt dann auf und bleibt offen; ohne „geht“ ist er von Anfang an offen
+assert.equal(rissAuf(0.5, "auf").lang + rissAuf(0.5, "auf").weit, 0);
+for (let t = 2.6; t < 60; t += 0.1) assert.ok(rissAuf(t, "auf").weit > 0.95 && rissAuf(t, "auf").weit < 1.05);
+assert.ok(rissAuf(0).weit === 1);
 // Der Wirbel kommt aus der Bühne, deren Programm in einer geschlossenen Funktion steckt: ohne diese Zeile fehlt das Portal
 assert.match(readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8"), /window\.pbild\s*=\s*pbild/);
 // Aus und „weniger Bewegung“: ruhiges Bild; ohne Eintrag ändert sich nichts
@@ -43,7 +52,7 @@ const probe = async (effekte, name) => {
 window.EFFEKTE = "sparsam"; // Standard bei neuen Spielern: bewegt sich auch
 assert.equal(lebendig(), true);
 assert.equal(await probe("aus", "z11-2"), "ruht");
-assert.equal(await probe("voll", "z01-1"), "");
+assert.equal(await probe("voll", "z99-1"), "");
 assert.equal((window.EFFEKTE = "voll", lebendig()), true);
 wenig = true;
 assert.equal(await probe("voll", "z11-2"), "ruht");

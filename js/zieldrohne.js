@@ -37,6 +37,7 @@ export function zielSystem(api) {
       api.stand()[i]++;
       return true;
     },
+    baubar: (guthaben) => ZIEL_UPDATES.some((_, i) => (i !== SCHILD_HILFE || !!api.schildStufe?.()) && w(i) < hoechstStufe() && guthaben >= preis(i)),
     aktiv: () => api.stand().some((n) => n > 0),
     ausbau: () => Math.max(0, ...api.stand()), // Aussehen 1-12 = höchstes Update, 0 = aus
     wahl: () => w(0),

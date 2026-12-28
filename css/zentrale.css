@@ -5,9 +5,9 @@
 .uhtml #ausruestung-bereich #werte-zeile{flex:none;height:44px;padding-right:0}
 #wertknopf{height:44px;padding:0 10px;color:var(--z-holo)}#wertknopf small{display:none}
 /* Bilder von Grafik 1: 1080 breit gemalt, hier mal 0,375. Alles hängt am unteren Rand, bei wenig Höhe fällt oben die Decke weg. */
-.uhtml #ausruestung-bereich #buehne{flex:1 1 0;min-height:0;height:auto;position:relative;overflow:hidden;background:url(../bilder/zentrale/hintergrund.webp?v=194) 0 calc(100% + 22px)/405px auto no-repeat,var(--z-halle)}
+.uhtml #ausruestung-bereich #buehne{flex:1 1 0;min-height:0;height:auto;position:relative;overflow:hidden;background:url(../bilder/zentrale/hintergrund.webp?v=195) 0 calc(100% + 22px)/405px auto no-repeat,var(--z-halle)}
 .uhtml #ausruestung-bereich.offen #buehne{flex:0 0 43%}
-#plattform{position:absolute;z-index:0;left:76px;bottom:17px;width:285px;height:121px;background:url(../bilder/zentrale/plattform.webp?v=194) center/100% 100%}
+#plattform{position:absolute;z-index:0;left:76px;bottom:17px;width:285px;height:121px;background:url(../bilder/zentrale/plattform.webp?v=195) center/100% 100%}
 /* Die Ketten liegen auf der Linie 58 unter der Plattform-Oberkante (Mitte der Fläche), also 80 über dem Bühnenrand, und mittig bei 218.
    --ku, --kx, --kw kommen je Evo aus KETTE in js/zentrale.js. Der Schatten hängt an der Plattform und fährt so mit der Hebebühne. */
 .uhtml #ausruestung-bereich #mechbild{position:absolute;z-index:1;left:calc(218px - var(--kx,.5)*224px);bottom:calc(80px - (1 - var(--ku,1))*191px);width:224px;height:191px;max-width:none;margin:0;translate:none;scale:1}
@@ -64,11 +64,11 @@ i.arm{position:absolute;z-index:3;left:9px;bottom:307px;width:0;height:0;pointer
 i.arm.r{left:396px;scale:-1 1}
 i.arm i{position:absolute;width:0;height:0;transform-origin:0 0}
 i.arm i:not(.teil)::before{content:"";position:absolute;background-size:100% 100%}
-.oa{transform:rotate(-62deg)}.oa::before{left:-22px;top:-22px;width:135px;height:53px;background-image:url(../bilder/zentrale/oberarm.webp?v=194)!important}
-.ua{left:100px;top:2px;z-index:1;transform:rotate(74deg)}.ua::before{z-index:1;left:-15px;top:-15px;width:117px;height:30px;background-image:url(../bilder/zentrale/unterarm.webp?v=194)!important}
-.gr{left:100px;top:0;transform:rotate(62deg)}.gr::before{left:-2px;top:-23px;width:73px;height:47px;z-index:1;background-image:url(../bilder/zentrale/greifer-koerper.webp?v=194)!important}
+.oa{transform:rotate(-62deg)}.oa::before{left:-22px;top:-22px;width:135px;height:53px;background-image:url(../bilder/zentrale/oberarm.webp?v=195)!important}
+.ua{left:100px;top:2px;z-index:1;transform:rotate(74deg)}.ua::before{z-index:1;left:-15px;top:-15px;width:117px;height:30px;background-image:url(../bilder/zentrale/unterarm.webp?v=195)!important}
+.gr{left:100px;top:0;transform:rotate(62deg)}.gr::before{left:-2px;top:-23px;width:73px;height:47px;z-index:1;background-image:url(../bilder/zentrale/greifer-koerper.webp?v=195)!important}
 i.arm i:is(.bo,.bu){left:-2px;top:-23px;width:73px;height:47px;transform-origin:60.8% 13.2%}i.arm i.bu{transform-origin:61.1% 86.8%}
-i.arm i:is(.bo,.bu)::before{inset:0;background-image:url(../bilder/zentrale/greifer-backe-oben.webp?v=194)}i.arm i.bu::before{background-image:url(../bilder/zentrale/greifer-backe-unten.webp?v=194)}
+i.arm i:is(.bo,.bu)::before{inset:0;background-image:url(../bilder/zentrale/greifer-backe-oben.webp?v=195)}i.arm i.bu::before{background-image:url(../bilder/zentrale/greifer-backe-unten.webp?v=195)}
 i.arm .teil{left:46px;top:-14px;height:28px;opacity:0}
 @media (prefers-reduced-motion:no-preference){:host(:not([data-effekte=aus])) .zd{animation:schweben 3.2s ease-in-out infinite alternate}#zd-kampf{animation-delay:-1.4s!important}:host(:not([data-effekte=aus])) #auswahl:not([hidden]){animation:blatt .2s ease-out}:host(:not([data-effekte=aus])) #zlinien g.an path{stroke-dasharray:1;animation:linie .3s ease-out}:host(:not([data-effekte=aus])) .aufgegangen{animation:auf .7s ease-out}}
 @keyframes blatt{from{transform:translateY(40%)}}@keyframes linie{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes auf{40%{scale:1.08}}

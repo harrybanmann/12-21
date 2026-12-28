@@ -1,6 +1,6 @@
 // NEW-Funktionen zum Ausprobieren (Harry 24.12.2026). Jede ist einzeln abschaltbar, ändert keine Zahlen und nichts am Spielstand.
 // Gefällt eine nicht: ihren Eintrag hier und ihren Aufruf in main.js löschen.
-import { storyLeben } from "./story-leben.js?v=194";
+import { storyLeben } from "./story-leben.js?v=195";
 const SCHLUESSEL = "the-game-neu"; // nur die ausgeschalteten
 export const NEU = [
   ["boss", "Boss-Auswertung", "Nach einem verlorenen Boss steht da, wie knapp es war und was jetzt hilft."],
@@ -203,6 +203,33 @@ const merken = (k, x) => {
     /* Speicher voll */
   }
 };
+
+// Boss-Hilfe (Schaltzentrale 28.12.2026): ab der 3. Niederlage am selben Boss zeigt das Niederlage-Fenster, was ungenutzt und bezahlbar ist,
+// höchstens einmal je Boss und Tag. Gemerkt nur im Browser, nicht im Spielstand: { Zeitalter: [Niederlagen, Tag des letzten Hinweises] }
+const HILFE = "the-game-boss-hilfe", HILFE_AB = 3;
+const hilfeStand = (za) => {
+  const x = lesen(HILFE, {})[za];
+  return Array.isArray(x) ? x : [0, 0];
+};
+const hilfeMerken = (za, x) => merken(HILFE, { ...lesen(HILFE, {}), [za]: x });
+export const hilfeNiederlage = (za) => hilfeMerken(za, [hilfeStand(za)[0] + 1, hilfeStand(za)[1]]);
+export const hilfeSieg = (za) => hilfeMerken(za, [0, hilfeStand(za)[1]]);
+// da = was gerade zu haben ist. Bunker und Schlüssel zuerst: Schild und Ziel-Drohne nennt das Fenster schon bei jeder Niederlage. null = nichts zeigen
+export function bossHilfe(za, tag, da) {
+  const [mal, zuletzt] = hilfeStand(za);
+  if (mal < HILFE_AB || zuletzt === tag) return null;
+  const wege = [
+    da.geschuetz && { text: "Auto-Geschütz im Bunker ausbauen", zeichen: "waffe", gruppe: "geld", fenster: "bunker-fenster", teil: 3 },
+    da.schluessel > 0 && { text: da.schluessel + (da.schluessel === 1 ? " Schlüssel für einen Dungeon" : " Schlüssel für Dungeons"), zeichen: "schluessel", gruppe: "kampf", fenster: "dungeon-fenster" },
+    da.schild && { text: "Schutzschild einbauen", zeichen: "schild", ...ZUM_SCHILD },
+    da.ziel && { text: "Ziel-Drohne ausbauen", zeichen: "drohnen", ...ZUR_DROHNE },
+    da.bunker && { text: "Bunker ausbauen", zeichen: "geld", gruppe: "geld", fenster: "bunker-fenster" },
+    da.mech && { text: "Mech-Teil ausbauen", zeichen: "mech", gruppe: "held", fenster: "mech-fenster" },
+  ].filter(Boolean).slice(0, 2);
+  if (!wege.length) return null;
+  hilfeMerken(za, [mal, tag]);
+  return { text: wege.length > 1 ? "Kopf hoch! Das hast du noch ungenutzt, und beides geht sofort:" : "Kopf hoch! Das hast du noch ungenutzt, und es geht sofort:", wege };
+}
 
 // Fähigkeiten-Sätze: nur die Auswahl wird gemerkt, nicht im Spielstand.
 export const satz = (n) => {

@@ -1207,7 +1207,7 @@ function profilSpeichern() {
   fig.titel = $("profil-titel").value;
   fig.avatar = profilWahl;
   $("profil-meldung").textContent = "";
-  speichernZeigen($("profil-speichern"), () => sichern() || "Nicht gespeichert. Der Speicher im Browser ist voll oder gesperrt.");
+  speichernZeigen($("profil-speichern"), () => sichern() || (woanders || !fenster.meins() ? "Nicht gespeichert. Das Spiel ist in einem anderen Fenster offen." : "Nicht gespeichert. Der Speicher im Browser ist voll oder gesperrt."));
   if (ranglisteDabei()) ranglisteAendern();
   else ranglisteImProfil?.(); // mit Namen kann man jetzt mitmachen
 }

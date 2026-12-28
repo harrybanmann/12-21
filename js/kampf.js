@@ -490,7 +490,6 @@ export function kampfSystem(api) {
     // Das Deflektor-Feld lenkt den Treffer ganz ab.
     if (Math.random() < w.ablenkung) return;
     let schaden = mal * g.schaden * api.faehigkeiten().schutzFaktor() * (api.schutz ? api.schutz() : 1) * (g.boss ? wut * phaseRegel().schaden : 1);
-    // Panzerplatten senken auch die Grenze, sonst wirken sie beim Boss nicht (Balancing 28.12.)
     if (bossKampf) {
       const grenze = (api.bossRegeln().trefferHoechstens ?? Infinity) * mal * api.maxLeben();
       trefferBegrenzt = schaden > grenze; // dann kostet jeder Treffer gleich viel Prozent: mehr Leben hilft kaum

@@ -360,10 +360,11 @@ function xpGeben(menge) {
 // ---------- Zeit: aktiv und offline ----------
 
 let siegFenster = 0; // wartet das Sieg-Fenster noch auf die Boss-Explosion?
+const siegLaeuft = () => !!siegFenster || !$("hinweis").hidden; // Boss zerfällt noch oder sein Fenster ist offen
 function tick() {
   if (testModus || (raffer && raffer.auffuellen)) testAuffuellen();
   if (testModus || raffer) stand.gemeinsam.probe = true; // Test-Stände nie in die Rangliste
-  if (kartenGeladen() && !siegFenster && $("hinweis").hidden) kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
+  if (kartenGeladen() && !siegLaeuft()) kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
   const jetzt = Date.now();
   const vorher = letzterTick;
   const sekunden = Math.max(0, (jetzt - vorher) / 1000);
@@ -1871,6 +1872,7 @@ function kampfEreignis(name, gegner) {
   messEreignis(name, gegner);
   if (name === "sieg" || name === "bossSieg") btcBuchen((name === "sieg" || endbossNochmal(gegner) ? 1 : 100) * btcJeGegner());
   if (name === "sieg") {
+    if (gegner.boss) $("kurzmeldung").hidden = true; // „wird wütend“ stimmt nicht mehr
     tagZaehlen("gegner", 1);
     statZaehlen("gegner", 1);
     if (gegner.typ === "elite") tagZaehlen("elite", 1);
@@ -2022,6 +2024,11 @@ function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
   if (document.hidden) return;
   const arena = $("arena");
   const plan = klasse === "plan";
+  // Nach einem Boss erst nach Explosion, Sieg-Fenster und Story-Karte, sonst liegt der Bauplan auf dem zerfallenden Boss. Gutgeschrieben ist er schon.
+  if (plan && (gegner.boss || siegLaeuft() || kartenOffen())) {
+    const zeigen = () => (siegLaeuft() || kartenOffen() ? setTimeout(zeigen, 500) : beuteZeigen({ x: gegner.x }, bild, stil, klasse));
+    return void setTimeout(zeigen, gegner.boss ? 3400 : 500);
+  }
   if (!plan && arena.querySelectorAll(":scope > .ei-beute").length >= 8) return;
   const ei = el("div", ("ei-beute " + klasse).trim());
   ei.style.backgroundImage = bild;
@@ -2239,7 +2246,12 @@ function evoSchauen(n) {
   kurzMeldung(schauEvo ? "Nur Ansicht: Mech Evo " + n + " von 12" : "Wieder dein Mech (Evo " + n + ")");
 }
 
-let meldungen = [];
+let meldungen = [], kampfMeldung = "";
+// Phase, Sonderangriff und Wut: nur die neueste zeigen, nicht stapeln
+function kampfHinweis(text) {
+  meldungen = meldungen.filter((x) => x !== kampfMeldung);
+  kurzMeldung((kampfMeldung = text));
+}
 function kurzMeldung(text) {
   const m = $("kurzmeldung");
   // Kommt etwas Neues, während noch eine Meldung steht: zusammen in ein Feld statt sich zu verdrängen (höchstens 3 Zeilen)
@@ -3928,7 +3940,7 @@ async function start() {
     ereignis: kampfEreignis,
     trank: () => daten.dungeons.heiltrank,
     faehigkeiten: () => faehigkeiten,
-    hinweis: (text) => imKampf() && $("bunker-fenster").hidden && kurzMeldung(text), // Kampf-Hinweise nur auf der Kampf-Seite, nicht über Menüs oder Bunker
+    hinweis: (text) => imKampf() && $("bunker-fenster").hidden && kampfHinweis(text), // Kampf-Hinweise nur auf der Kampf-Seite, nicht über Menüs oder Bunker
     tierAngriff: () => {
       const k = frei("tiere") && tiere.werte(tiere.finde(seite().tiere.kaempfer));
       if (!k) return null;

@@ -5,7 +5,10 @@ await import("../buehne/hoehle.js");
 const { HOEHLEN, BREIT, OBEN, HOCH, BODEN, anteil } = globalThis.HOEHLETEST;
 for (const [n, k] of Object.entries(HOEHLEN)) {
   assert.ok(existsSync(new URL(`../buehne/img/hoehle-${n.padStart(2, "0")}.webp`, import.meta.url)), n);
-  for (const [x, y] of [...(k.feuer || []), ...(k.leucht || []), ...(k.lampen || []), ...(k.kern ? [k.kern] : [])]) assert.ok(x >= 0 && x <= 1 && y >= 0 && y <= 1);
+  if (k.kammer) assert.ok(existsSync(new URL(`../buehne/img/hoehle-${n.padStart(2, "0")}-auf.webp`, import.meta.url)), n + " auf");
+  assert.ok(k.grund, n);
+  for (const f of ["staub", "feuerFarbe", "leuchtFarbe", "lampenFarbe", "kernFarbe"]) assert.match(k[f] || "0,0,0", /^\d+,\d+,\d+$/);
+  for (const [x, y] of [...(k.feuer || []), ...(k.leucht || []), ...(k.lampen || []), ...(k.kern ? [k.kern] : []), ...(k.kammer ? [k.kammer] : [])]) assert.ok(x >= 0 && x <= 1 && y >= 0 && y <= 1);
 }
 assert.ok(BREIT > 1); // zwei Bilder nebeneinander decken die Bühne an jeder Stelle
 assert.ok(Math.abs(OBEN + HOCH - 1) < 1e-9);
@@ -13,3 +16,25 @@ assert.ok((BODEN - OBEN) / HOCH > 0.75); // gefahren wird auf dem gemalten Boden
 assert.deepEqual([anteil(1.25), anteil(-0.25), anteil(0)], [0.25, 0.75, 0]);
 const b = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8");
 for (const s of ["HOEHLE.setzen(", "HOEHLE.fahren(", "HOEHLE.malen(", "HOEHLE.eingang(", "window.RANDRISS=!window.HOEHLE?.an"]) assert.ok(b.includes(s), s);
+
+// Kern der Bühnen-Ebene ohne Browser: jede Einstellung einmal malen, auch die, die noch keine Höhle benutzt
+{
+  let gemalt = 0;
+  const ctx = new Proxy({}, { get: (o, n) => n in o ? o[n] : n === "getImageData" ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : /^create/.test(n) ? () => ({ addColorStop() {} }) : () => void gemalt++, set: (o, n, v) => ((o[n] = v), true) });
+  const knoten = () => { const k = { style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, getContext: () => ctx, before() {}, append() {}, complete: true, naturalWidth: 64, naturalHeight: 48 }; Object.defineProperty(k, "firstChild", { get: () => (k.kind ||= knoten()) }); return k; };
+  const quelle = readFileSync(new URL("../buehne/hoehle.js", import.meta.url), "utf8").replace("  const HOEHLEN = {", `  const HOEHLEN = {
+    99: { grund: '#000', staub: '1,1,1', kammer: [0.5, 0.5, 0.1], teilchen: { farbe: '1,2,3', n: 4, steigt: -0.1, blatt: true }, feuer: [[0.5, 0.5, 0.1]], leucht: [[0.5, 0.5, 0.1]], lampen: [[0.5, 0.5, 0.1, 0.1]], kern: [0.5, 0.5, 0.1] },`);
+  const fenster = {}, dok = { head: knoten(), body: knoten(), createElement: knoten, getElementById: knoten };
+  let uhr = 1000;
+  new Function("window", "document", "Image", "performance", "matchMedia", quelle)(fenster, dok, function () { return knoten(); }, { now: () => uhr }, () => ({ matches: false }));
+  const H = fenster.HOEHLE;
+  assert.deepEqual([H.hat(99), H.kammer(99), H.hat(5), H.kammer(12)], [true, true, false, false]);
+  H.setzen(99, true);
+  assert.equal(fenster.RANDRISS, false);
+  for (const e of ["voll", "sparsam"]) { fenster.EFFEKTE = e; gemalt = 0; H.malen(ctx, 2680); H.eingang(ctx, 2680); assert.ok(gemalt > 20); }
+  gemalt = 0; H.beute(ctx, 2680, 900, 4000); assert.equal(gemalt, 0); // Kammer noch zu
+  H.oeffnen(); uhr += 1500;
+  H.malen(ctx, 2680); H.beute(ctx, 2680, 900, 4000); assert.ok(gemalt > 50);
+  H.setzen(0); gemalt = 0; H.malen(ctx, 2680); H.beute(ctx, 2680, 900, 4000); assert.equal(gemalt, 0);
+  assert.equal(fenster.RANDRISS, true);
+}

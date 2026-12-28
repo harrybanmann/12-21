@@ -770,7 +770,7 @@ function kampfZeichnen() {
     zieldrohne: zielDrohne.ausbau(),
     zielkampf: { schwach: zielDrohne.stufe(3), stoer: z.stoerung, schild: zielDrohne.schild() && z.schild && z.schild.laedt ? 1 : 0 },
     za: zeitalter().nummer,
-    dungeon: kampf.imDungeon(),
+    dungeon: kampf.imDungeon() || kammerOffen,
     evo: aussehenEvo(),
     muniBild: stand.gemeinsam.figur.muniBild,
     raketen: daten.faehigkeiten.aktiv.map((a) => a.id),
@@ -1515,7 +1515,9 @@ function dungeonStreifen(text, nochmal) {
   clearTimeout(streifenZeit);
   if (!da) streifenZeit = setTimeout(() => ($("beute-streifen").hidden = true), 6000);
 }
+let kammerOffen = null; // nach dem Sieg kurz in der Höhle bleiben: die Schatzkammer geht auf
 function dungeonLauf(art, zId) {
+  if (kammerOffen) return;
   if (kampf.imDungeon()) return kurzMeldung("Erst den laufenden Dungeon beenden.");
   if (bauplaene.dungeonVoll(tagHeute())) return kurzMeldung("Für heute ist die Beute leer. Morgen gibt es neue, der Schlüssel bleibt dir.");
   if (art !== "kaempfen") return dungeonErgebnis(dungeons[art](zId), () => dungeonLauf(art, zId));
@@ -1523,7 +1525,11 @@ function dungeonLauf(art, zId) {
   const stufeVorher = dungeons.stufe(zId), werte = { nummer: zeitalterVon(zId).nummer, ...dungeons.kampfWerte(zId) };
   const start = kampf.dungeon(werte, (gewonnen) => {
     document.getElementById("dungeon-leiste")?.remove();
-    dungeonErgebnis(gewonnen ? dungeons.sieg(zId) : { text: gewonnen === null ? DUNGEON_AUS : "Stufe " + stufeVorher + " war zu stark. Der Schlüssel bleibt dir." }, () => dungeonLauf(art, zId));
+    const ergebnis = () => dungeonErgebnis(gewonnen ? dungeons.sieg(zId) : { text: gewonnen === null ? DUNGEON_AUS : "Stufe " + stufeVorher + " war zu stark. Der Schlüssel bleibt dir." }, () => dungeonLauf(art, zId));
+    if (!gewonnen || !buehnenFenster()?.HOEHLE?.kammer(werte.nummer)) return ergebnis();
+    // Schlüssel und Beute werden erst danach gebucht: Wer jetzt schließt, verliert nichts
+    kammerOffen = { nummer: werte.nummer, kammer: 3, offen: true };
+    setTimeout(() => ((kammerOffen = null), ergebnis()), 2800);
   });
   if (!start) return kurzMeldung("Erst den Boss-Kampf beenden.");
   document.querySelectorAll(".fenster:not([hidden])").forEach((f) => (f.hidden = true));

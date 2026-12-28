@@ -4,11 +4,21 @@
 (() => {
   // OBEN, HOCH in Bühnenhöhen; BREIT = ein Bild in Bühnenbreiten (4:3 auf 9:16); BODEN = Fahrlinie
   const OBEN = 0.4, HOCH = 0.6, BREIT = (HOCH * 16 / 9) * (4 / 3), BODEN = 0.875;
-  // Stellen in Bildanteilen [x, y]. feuer: Fuß der Flamme und Höhe; leucht: [x, y, Radius]
+  // Neue Höhle: Bild nach img/hoehle-NN.webp (2560 x 1920, seitlich nahtlos), Kachel nach bilder/ui/dungeon-NN.webp, hier eine Zeile. Pflicht ist nur grund.
+  // Stellen in Bildanteilen, Farben als 'r,g,b':
+  //   grund     Farbe über der Decke
+  //   start     wo die Fahrt im Bild beginnt (0 bis 1); bis zum Wächter rückt das Bild um rund ein Viertel weiter
+  //   feuer     [x, y, Höhe] Fuß einer gemalten Flamme; feuerFarbe
+  //   leucht    [x, y, Radius] ruhig pulsierendes Licht; leuchtFarbe
+  //   lampen    [x, y, Breite, Höhe] Feld mit blinkenden Lämpchen; lampenFarbe
+  //   kern      [x, y, Radius] drehender Energie-Kern mit Blitzen; kernFarbe
+  //   teilchen  { farbe, n, steigt, gross, blatt } steigt: Bildhöhen je Sekunde, negativ = fällt; blatt = taumelndes Papier
+  //   staub     Farbe, dann rieselt ab und zu Staub von der Decke
+  //   kammer    [x, y, Radius] verschlossene Kammer; nach dem Sieg blendet img/hoehle-NN-auf.webp ein, Licht strahlt heraus, Beute fliegt zum Mech
   const HOEHLEN = {
     1: { grund: '#0b0908', staub: '196,170,130', start: 0.12, feuer: [[0.029, 0.425, 0.085], [0.069, 0.425, 0.085], [0.227, 0.462, 0.075], [0.88, 0.457, 0.075], [0.154, 0.698, 0.08], [0.952, 0.698, 0.08], [0.476, 0.587, 0.045], [0.621, 0.592, 0.045]] },
     12: { grund: '#060b11', staub: '130,160,180', start: 0.2, kern: [0.547, 0.452, 0.077], leucht: [[0.208, 0.105, 0.05], [0.887, 0.095, 0.06], [0.811, 0.217, 0.035], [0.283, 0.37, 0.035]],
-      lampen: [[0.141, 0.44, 0.03, 0.15], [0.186, 0.45, 0.022, 0.15], [0.221, 0.46, 0.022, 0.15], [0.85, 0.46, 0.022, 0.15], [0.884, 0.45, 0.022, 0.15], [0.924, 0.44, 0.03, 0.15]] },
+      lampenFarbe: '111,245,255', lampen: [[0.141, 0.44, 0.03, 0.15], [0.186, 0.45, 0.022, 0.15], [0.221, 0.46, 0.022, 0.15], [0.85, 0.46, 0.022, 0.15], [0.884, 0.45, 0.022, 0.15], [0.924, 0.44, 0.03, 0.15]] },
   };
   const anteil = (x) => ((x % 1) + 1) % 1;
   if (typeof document === 'undefined') { globalThis.HOEHLETEST = { HOEHLEN, BREIT, OBEN, HOCH, BODEN, anteil }; return; }
@@ -19,14 +29,15 @@
 #hoehle b{position:absolute;left:0;top:${OBEN * 100}%;width:${BREIT * 200}%;height:${HOCH * 100}%;will-change:transform}
 #hoehle b::before,#hoehle b::after{content:'';position:absolute;inset:0;background:var(--h) 0 0/50% 100% repeat-x}
 #hoehle b::before{top:-99.9%;bottom:99.9%;transform:scaleY(-1)}
+#hoehle i{position:absolute;inset:0;z-index:1;background:0 0/50% 100% repeat-x;opacity:0}#hoehle.offen i{opacity:1;transition:opacity .9s}
 #hoehle::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--g) 14%,transparent 58%,transparent 84%,#0007)}
 body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:none!important}`;
   document.head.append(stil);
 
-  let nr = 0, ort = 0, ebene = null, bild = null, flammen = null, kern = null, wand = null, seit = 0, rieseln = null, naechstes = 3;
+  let nr = 0, ort = 0, ebene = null, bild = null, flammen = null, kern = null, wand = null, seit = 0, rieseln = null, naechstes = 3, offen = 0;
   const bilder = {}, leinwand = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   const stellen = () => (ebene.firstChild.style.transform = `translate3d(${-ort * 50}%,0,0)`);
-  const pfad = (n) => `img/hoehle-${String(n).padStart(2, '0')}.webp`, laden = (n) => (bilder[n] ||= Object.assign(new Image(), { src: pfad(n) }));
+  const pfad = (n, art = '') => `img/hoehle-${String(n).padStart(2, '0')}${art}.webp`, laden = (n) => (bilder[n] ||= Object.assign(new Image(), { src: pfad(n) }));
   const da = () => bild && bild.complete && bild.naturalWidth > 0;
 
   // Nur die hellen, warmen Bildpunkte der gemalten Flamme, damit sie sich ohne den Fels dahinter bewegt
@@ -66,11 +77,19 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
   window.HOEHLE = {
     an: false,
     hat: (n) => !!HOEHLEN[n],
+    kammer: (n) => !!HOEHLEN[n]?.kammer,
+    // Nach dem Sieg: die Kammer geht auf
+    oeffnen() {
+      if (!nr || !HOEHLEN[nr].kammer || offen) return;
+      offen = performance.now();
+      ebene.classList.add('offen');
+    },
     boden: (CW) => (BODEN * CW * 16) / 9 - 6,
     // n = Nummer des Dungeons, 0 = draußen
     setzen(n, neu) {
       n = HOEHLEN[n] ? n : 0;
-      if (n && neu) (ort = HOEHLEN[n].start), (seit = performance.now());
+      if (n && neu) (ort = HOEHLEN[n].start || 0), (seit = performance.now());
+      if (neu || n !== nr) (offen = 0), ebene?.classList.remove('offen');
       if (n !== nr) {
         nr = n;
         flammen = kern = wand = rieseln = null;
@@ -84,6 +103,8 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
           }
           bild = laden(n);
           ebene.style.setProperty('--h', `url("${pfad(n)}")`);
+          ebene.firstChild.innerHTML = HOEHLEN[n].kammer ? '<i></i>' : '';
+          if (HOEHLEN[n].kammer) ebene.firstChild.firstChild.style.backgroundImage = `url("${pfad(n, '-auf')}")`;
           ebene.style.setProperty('--g', HOEHLEN[n].grund);
           ebene.style.backgroundColor = HOEHLEN[n].grund;
         }
@@ -108,7 +129,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
           const H = hoch * h, W = hoch * 0.55 * B, f = 0.5 + 0.28 * Math.sin(t * 7.1 + i * 2) + 0.22 * Math.sin(t * 12.7 + i * 5);
           if (!zu(x, H * 3)) return;
           cx.globalCompositeOperation = 'lighter';
-          licht(cx, X(x), Y(y) - H * 0.4, H * (2.6 + 0.3 * f), '255,140,50', 0.2 + 0.2 * f);
+          licht(cx, X(x), Y(y) - H * 0.4, H * (2.6 + 0.3 * f), k.feuerFarbe || '255,140,50', 0.2 + 0.2 * f);
           cx.globalCompositeOperation = 'source-over';
           const s = flammen && flammen[i];
           if (s) for (const v of spar ? [0] : [0, 1]) {
@@ -139,7 +160,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
             cx.restore();
           }
           cx.globalCompositeOperation = 'lighter';
-          licht(cx, X(x), Y(y), R * (3.4 + 0.5 * p), '60,215,235', 0.24 + 0.22 * p);
+          licht(cx, X(x), Y(y), R * (3.4 + 0.5 * p), k.kernFarbe || '60,215,235', 0.24 + 0.22 * p);
           licht(cx, X(x), Y(y), R * (0.7 + 0.12 * p), '190,255,255', 0.5 + 0.3 * p);
           const z = Math.floor(t * 9); // Blitze vom Kern zum Ring, neunmal je Sekunde neu
           cx.strokeStyle = '#c9ffff';
@@ -156,12 +177,39 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
           }
         }
         cx.globalCompositeOperation = 'lighter';
-        (k.leucht || []).forEach(([x, y, r], i) => zu(x, r * B) && licht(cx, X(x), Y(y), r * B, '70,225,245', 0.35 + 0.25 * Math.sin(t * 1.3 + i * 1.9)));
-        cx.fillStyle = '#6ff5ff';
+        (k.leucht || []).forEach(([x, y, r], i) => zu(x, r * B) && licht(cx, X(x), Y(y), r * B, k.leuchtFarbe || '70,225,245', 0.35 + 0.25 * Math.sin(t * 1.3 + i * 1.9)));
+        cx.fillStyle = `rgb(${k.lampenFarbe || '255,190,90'})`;
         (k.lampen || []).forEach(([x, y, b, l], i) => {
           if (!zu(x, 200)) return;
           for (let j = 0; j < 5; j++) if (wurf(Math.floor(t * 3 + wurf(j + i) * 9) + j * 17 + i * 5) > 0.5) (cx.globalAlpha = 0.8), cx.fillRect(X(x + b * wurf(j + i * 3)), Y(y + l * wurf(j * 5 + i)), 11, 7);
         });
+        if (k.teilchen) {
+          const { farbe, n, steigt, gross = 8, blatt } = k.teilchen;
+          cx.globalCompositeOperation = blatt ? 'source-over' : 'lighter';
+          cx.fillStyle = `rgb(${farbe})`;
+          for (let j = 0; j < (spar ? n / 2 : n); j++) {
+            const u = anteil(t * steigt * (0.6 + 0.8 * wurf(j + 3)) + wurf(j * 11)), x = wurf(j * 5) + 0.012 * Math.sin(t * 1.3 + j * 2), g = gross * (0.6 + 0.8 * wurf(j * 7));
+            if (!zu(x, 60)) continue;
+            cx.globalAlpha = 0.75 * Math.min(1, u * 6, (1 - u) * 6);
+            cx.fillRect(X(x), Y(0.78 * (1 - u)), blatt ? g * 2 : g, blatt ? Math.max(2, g * 1.4 * Math.abs(Math.cos(t * 2 + j))) : g);
+          }
+        }
+        if (k.kammer && offen && zu(k.kammer[0], B * 0.5)) { // Licht aus der offenen Kammer
+          const [x, y, r] = k.kammer, a = Math.min(1, (performance.now() - offen) / 900), f = a * (0.85 + 0.15 * Math.sin(t * 4));
+          cx.globalCompositeOperation = 'lighter';
+          licht(cx, X(x), Y(y), r * B * 3.2, '255,205,90', 0.6 * f);
+          licht(cx, X(x), Y(y), r * B * 1.2, '255,240,190', 0.6 * f);
+          cx.fillStyle = 'rgb(255,215,120)';
+          for (let j = 0; j < 7; j++) {
+            const w = Math.PI * (0.72 + 0.1 * j) + 0.05 * Math.sin(t + j * 2), l = r * B * 4 * a;
+            cx.globalAlpha = 0.09 * f;
+            cx.beginPath();
+            cx.moveTo(X(x), Y(y));
+            cx.lineTo(X(x) + Math.cos(w - 0.07) * l, Y(y) - Math.sin(w - 0.07) * l);
+            cx.lineTo(X(x) + Math.cos(w + 0.07) * l, Y(y) - Math.sin(w + 0.07) * l);
+            cx.fill();
+          }
+        }
         if (k.staub && rieseln && zu(rieseln.x, 80)) { // ab und zu rieselt etwas Staub von der Decke
           const u = t - rieseln.t;
           cx.globalCompositeOperation = 'source-over';
@@ -175,6 +223,27 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
         }
       }
       if (t > naechstes) (rieseln = { x: anteil(ort + Math.random() / BREIT), t }), (naechstes = t + 5 + Math.random() * 6);
+      cx.restore();
+    },
+    // Ganz vorn: Beute fliegt im Bogen aus der offenen Kammer zum Mech (zielX, zielY in Bühnen-Einheiten)
+    beute(cx, CW, zielX, zielY) {
+      if (!nr || !offen || window.EFFEKTE === 'aus') return;
+      const [x, y] = HOEHLEN[nr].kammer, B = BREIT * CW, H = (CW * 16) / 9, s = (performance.now() - offen) / 1000 - 0.8, n = window.EFFEKTE === 'sparsam' ? 14 : 26;
+      const vonX = (anteil(x - ort) > 1 / BREIT + 0.2 ? anteil(x - ort) - 1 : anteil(x - ort)) * B, vonY = (OBEN + y * HOCH) * H;
+      cx.save();
+      for (let j = 0; j < n; j++) {
+        const u = (s - j * (1.3 / n)) / 0.9;
+        if (u <= 0 || u >= 1) continue;
+        const e = u * u * (3 - 2 * u), g = 17 + 9 * wurf(j);
+        cx.globalAlpha = Math.min(1, u * 8, (1 - u) * 8);
+        cx.fillStyle = ['#ffe58a', '#f2b632', '#fff3c4'][j % 3];
+        cx.strokeStyle = '#7a4d0c';
+        cx.lineWidth = 3;
+        cx.beginPath();
+        cx.ellipse(vonX + (zielX - vonX) * e, vonY + (zielY - vonY) * e - Math.sin(u * Math.PI) * H * (0.06 + 0.07 * wurf(j * 3)), g * Math.max(0.3, Math.abs(Math.cos(u * 9 + j))), g, 0, 0, 6.29);
+        cx.fill();
+        cx.stroke();
+      }
       cx.restore();
     },
     // Ganz vorn: Die Sicht fährt durch das Felsloch des Eingangs hinein

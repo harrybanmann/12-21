@@ -1507,7 +1507,7 @@ function drawLid(a){const Q=LID[EVO],[fl,fr,bl,br]=Q.p,t=Q.t,c=Math.cos(a),sn=Ma
 let HITQ=[];const istDa=f=>f.hp>0&&(f.boss?bossDa(f):!!f.an&&f.x<CW-60);
 function treffSchritt(){const w=HITQ[0];if(!w)return;
  if(w.ab===undefined){const l=FOES.filter(istDa);if(!l.length){if(TM-w.t>60)HITQ.shift();return}const f=l[Math.floor(Math.random()*l.length)];if(!f.boss&&!f.q){f.cd=rnd(60,105);f.q={i:0,t:0};f.wi??=0}w.ab=TM+4}
- else if(TM>=w.ab){HITQ.shift();hit(w.gross);if(!window.OHNEZAHLEN)mzahl(w.menge,w.gross)}}
+ else if(TM>=w.ab){HITQ.shift();if(w.schild)return;hit(w.gross);if(!window.OHNEZAHLEN)mzahl(w.menge,w.gross)}}
 function step(dt){if(!TOD)bodenAuf();
  treffSchritt();wackSchritt(dt);
  lidA=lidStep(dt*rate.rocket,lid>0&&lid<5);
@@ -2032,7 +2032,7 @@ window.BUEHNE={
   if(FOES.some(f=>f.boss&&f.hp<=0&&f.dead<bossRest(f))&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;if(EVO!==evo){ladeEvo(evo);setMech(evo)}
   const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;HITQ=[];WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];SR.length=0;GF.clear();raeumen();schiffWeg(o.za)}
   dungeonBild(o.dungeon);if(window.ZA!==o.za&&!TOD)PL=P0,VOR=0; /* neue Welt: er faehrt wieder vom Rand herein */window.ZA=o.za;window.BOSSZ=o.boss?o.za:0;window.SZENE&&SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
-  window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;LADUNG=o.laden?Math.max(.02,o.ladung||0):0;on.rocket=!o.raketen;if(!TOD)MHP=Math.max(.01,o.leben);
+  window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;LADUNG=o.laden?Math.max(.02,o.ladung||0):0;on.rocket=!o.raketen;if(!TOD)MHP=Math.max(.01,o.leben);schildStand(o.schild);
   if(o.faehrt!==drive)setDrive(o.faehrt);
   // Starke Helden töten schneller, als Trümmer verschwinden: höchstens 8 gleichzeitig
   const alt=FOES.filter(f=>f.hp<=0&&!f.boss);if(alt.length>8){const weg=new Set(alt.sort((a,b)=>b.dead-a.dead).slice(0,alt.length-8));FOES=FOES.filter(f=>!weg.has(f))}

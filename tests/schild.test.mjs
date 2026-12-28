@@ -116,3 +116,9 @@ const voll = { stufe: 11, anteil: 0.15, warten: 2, laden: 2 };
 }
 nah(d.anteile[10], 0.15, "höchste Stufe");
 console.log("ok schild");
+// Der Schild wird auf der Bühne wirklich gemeldet und gezeichnet (beim Zusammenführen fast verloren gegangen)
+{
+  const { readFileSync } = await import("node:fs");
+  const b = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8");
+  for (const t of ["schildStand(o.schild)", "schildMal()}", "schildModul()}", "schildSchritt(dt);", "if(w.schild)return;"]) if (!b.includes(t)) throw new Error("Bühne ohne " + t);
+}

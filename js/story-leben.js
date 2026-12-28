@@ -3,6 +3,20 @@
 const B = 756, H = 1344, TIEFE = { hinten: 0.25, riss: 0.3, ziel: 0.25, fest: 0.25, schuss: 0.25, gegner: 0.4, mitte: 0.6, vorne: 1 };
 // „fest“, „ziel“ und „schuss“ liegen so tief wie der Boden: Der Mech rutscht nicht. „schuss“ blitzt, „ziel“ schwebt
 // „gegner“ hat keine Datei: Portal, Gegner und Schlachtkreuzer kommen aus den Bildern der Kampf-Bühne und stehen zwischen hinten und mitte
+const LAMPE = (x, y, r = 170) => ({ art: "licht", e: "hinten", x, y, r, farbe: "255,205,120", takt: "lampe", s: 0.38 });
+const SCHEIN = (x, y, r, farbe, takt = "puls", s = 0.3) => ({ art: "licht", e: "hinten", x, y, r, farbe, takt, s });
+const STAUB = (x, y, b, h, n = 18, farbe) => ({ art: "staub", e: "hinten", x, y, b, h, n, farbe });
+const RISS = (x1, y1, x2, y2, farbe = "175,200,255") => ({ art: "riss", e: "hinten", von: [x1, y1], bis: [x2, y2], farbe });
+const RAUCH = (x, y, r, farbe) => ({ art: "rauch", e: "hinten", x, y, r, farbe });
+const FEUER = (x, y, r) => ({ art: "feuer", e: "hinten", x, y, r });
+const SALVE = (x, y, r = 65, farbe = "255,190,90") => SCHEIN(x, y, r, farbe, "salve", 0.75);
+const AUGE = (x, y, r = 30) => SCHEIN(x, y, r, "255,60,40", "puls", 0.7);
+const GESICHT = (x, y, r, farbe = "110,215,255") => SCHEIN(x, y, r, farbe, "puls", 0.28);
+const ASCHE = (n = 24) => ({ art: "asche", e: "hinten", x: 378, y: 450, b: 756, h: 900, n });
+// Portal und Schlachtkreuzer liegen hier frei am Himmel oder hinten in der Gasse, deshalb braucht auch das keine Ebenen
+const PORTAL = (za, x, y, h, gegner) => ({ art: "portal", e: "gegner", bild: `img/gegner3-z${za}.webp`, x, y, h, gegner: [{ ab: 3, fliegt: true, ...gegner }] });
+// Karten ohne eigene Ebenen: Das normale Bild selbst fährt, darüber leben Licht, Feuer, Rauch und Staub. Kostet keine zusätzliche Datei.
+const GANZ = (...fx) => ({ boden: 760, ebenen: ["hinten"], ganz: true, fx });
 export const LEBEN = {
   // Startkarten des Einstiegs (Harry 28.12.: „Schöneres Animationen machen von Riss und mech und umgeben soll lebendiger wirken“)
   1: {
@@ -46,6 +60,23 @@ export const LEBEN = {
       { art: "asche", e: "vorne", x: 378, y: 420, b: 756, h: 800, n: 22 },
     ],
   },
+  "z01-1": GANZ(RISS(309, 286, 470, 126), FEUER(383, 765, 100), STAUB(383, 620, 500, 330, 14, "255,190,110")),
+  "z01-3": GANZ(LAMPE(376, 365), SCHEIN(206, 485, 85, "150,215,255", "schirm"), STAUB(378, 520, 480, 340)),
+  "z02-1": GANZ(RISS(321, 332, 561, 69), STAUB(378, 480, 756, 700, 24, "255,240,200")),
+  "z02-3": GANZ(SCHEIN(263, 130, 160, "110,220,255"), SCHEIN(504, 130, 160, "110,220,255"), LAMPE(344, 425, 130), STAUB(383, 130, 380, 220, 14, "150,230,255"), STAUB(378, 520, 480, 340, 14)),
+  "z03-1": GANZ(RISS(302, 252, 573, 46), FEUER(328, 565, 60), FEUER(355, 672, 55), SCHEIN(252, 767, 80, "255,140,40"), STAUB(378, 560, 700, 500)),
+  "z03-3": GANZ(LAMPE(378, 360), SCHEIN(218, 492, 90, "150,215,255", "schirm", 0.4), STAUB(378, 520, 480, 340)),
+  "z04-1": GANZ(RISS(286, 332, 550, 57), STAUB(378, 560, 756, 700, 24, "255,235,190")),
+  "z04-3": GANZ(LAMPE(280, 389, 140), RAUCH(302, 570, 13, "190,190,190"), STAUB(378, 520, 480, 340)),
+  "z05-1": GANZ(RISS(241, 389, 362, 217), STAUB(378, 560, 700, 700, 26)),
+  "z05-3": GANZ(SCHEIN(275, 325, 230, "205,110,255"), SCHEIN(80, 378, 130, "205,110,255"), LAMPE(554, 335, 120), STAUB(270, 520, 480, 420, 20, "225,170,255")),
+  "z06-1": GANZ(RISS(183, 263, 389, 69), RAUCH(92, 110, 45), RAUCH(152, 540, 26, "170,170,175"), SCHEIN(653, 600, 80, "255,205,120", "lampe")),
+  "z06-3": GANZ(LAMPE(527, 240, 200), STAUB(420, 480, 640, 620)),
+  "z07-1": GANZ(RISS(195, 252, 389, 69), RAUCH(232, 415, 26, "170,170,175"), SCHEIN(676, 847, 34, "255,215,90", "blink", 0.6), STAUB(378, 480, 700, 700, 26)),
+  "z07-3": GANZ(LAMPE(527, 240, 200), STAUB(420, 480, 640, 620)),
+  "z08-3": GANZ(SCHEIN(229, 684, 220, "255,180,90", "lampe", 0.5), SCHEIN(229, 682, 34, "255,225,150", "schirm", 0.6), STAUB(300, 600, 560, 520, 16)),
+  "z10-3": GANZ(LAMPE(527, 233, 200), SCHEIN(211, 513, 60, "255,50,40", "alarm", 0.8), STAUB(420, 480, 640, 620)),
+  "z11-1": GANZ(RISS(57, 343, 687, 23, "185,120,255"), RISS(383, 650, 383, 200, "165,190,255"), SCHEIN(383, 600, 200, "170,200,255", "schirm", 0.45), SCHEIN(149, 515, 24, "255,70,40", "blink", 0.8), SCHEIN(618, 435, 28, "255,70,40", "blink", 0.8), STAUB(383, 600, 600, 600, 20, "190,170,255")),
   "schweissen-2": {
     boden: 800,
     ebenen: ["hinten", "mitte"],
@@ -53,6 +84,63 @@ export const LEBEN = {
       { art: "licht", e: "hinten", x: 540, y: 190, r: 230, farbe: "255,205,120", takt: "lampe", s: 0.35 },
       { art: "staub", e: "hinten", x: 540, y: 330, b: 330, h: 330, n: 22 },
       { art: "schweissen", e: "mitte", x: 375, y: 668, boden: 812 },
+    ],
+  },
+  "z01-2": GANZ(RISS(267, 191, 458, 0), FEUER(286, 512, 45), AUGE(210, 344, 60), AUGE(305, 340, 60), PORTAL("01", 520, 228, 190, { aus: [690, 0, 258, 240], b: 74, von: 262, nach: [428, 232] }), SALVE(424, 468), STAUB(378, 560, 700, 500, 14, "255,190,110")),
+  "z04-2": GANZ(RISS(265, 344, 575, 53), RAUCH(561, 305, 28), { art: "kreuzer", e: "gegner", bild: "s/kreuzer/z04.webp", y: 205, b: 250 }, FEUER(65, 639, 55), FEUER(494, 897, 45), FEUER(657, 744, 35), SALVE(418, 620), SALVE(552, 639), ASCHE(18)),
+  "z05-2": GANZ(RISS(416, 162, 588, 0), FEUER(168, 57, 60), FEUER(63, 248, 45), FEUER(254, 296, 45), PORTAL("05", 475, 350, 120, { aus: [678, 0, 300, 240], b: 58, von: 372, nach: [366, 372] }), SALVE(388, 611), SALVE(263, 615), ASCHE(30)),
+  "z06-2": GANZ(RISS(414, 210, 567, 0), FEUER(157, 115, 75), FEUER(376, 363, 45), FEUER(32, 468, 50), FEUER(376, 500, 45), RAUCH(681, 448, 22, "150,150,155"), AUGE(252, 242, 45), SALVE(414, 620), SALVE(109, 620), ASCHE(30)),
+  "z08-1": GANZ(RISS(422, 200, 584, 0, "165,130,255"), RAUCH(126, 115, 50), FEUER(97, 210, 55), AUGE(263, 254), GESICHT(470, 343, 90), STAUB(378, 480, 700, 700, 24, "255,240,190")),
+  "z08-2": GANZ(RAUCH(210, 76, 50), FEUER(86, 210, 60), FEUER(315, 372, 35), FEUER(430, 233, 45), AUGE(506, 76), AUGE(262, 273), SALVE(344, 410, 75, "150,220,255"), ASCHE(26)),
+  "z09-1": GANZ(SCHEIN(380, 86, 240, "200,160,255", "puls", 0.2), AUGE(185, 229), AUGE(571, 214), GESICHT(332, 531, 55, "140,255,130"), STAUB(378, 480, 700, 700, 18, "190,170,255")),
+  "z09-2": GANZ(RISS(407, 162, 569, 0, "165,130,255"), AUGE(535, 300, 42), AUGE(183, 206), SALVE(426, 559), SALVE(477, 559), GESICHT(330, 477, 55, "140,255,130"), STAUB(378, 560, 700, 500, 16)),
+  "z09-3": GANZ(LAMPE(538, 214, 190), GESICHT(477, 353, 100, "140,255,130"), SCHEIN(710, 515, 60, "150,215,255", "schirm"), STAUB(378, 480, 640, 620)),
+  "z10-1": GANZ(RISS(422, 210, 651, 0, "165,130,255"), SCHEIN(256, 190, 75, "235,240,255", "lampe", 0.5), AUGE(252, 158, 24), SCHEIN(155, 792, 120, "255,60,60"), SCHEIN(651, 840, 90, "255,60,60"), GESICHT(520, 470, 70), STAUB(330, 420, 400, 500, 16, "220,230,255")),
+  "z10-2": GANZ(RISS(382, 191, 573, 0, "165,130,255"), LAMPE(239, 477, 110), AUGE(296, 286), AUGE(592, 302), FEUER(388, 458, 85), SALVE(388, 458, 130), ASCHE(18)),
+  "z11-3": GANZ(RISS(418, 305, 609, 86), RAUCH(150, 150, 55), FEUER(94, 315, 60), FEUER(304, 515, 45), AUGE(208, 185), AUGE(275, 395), SALVE(395, 391), SALVE(389, 477), LAMPE(443, 716, 120), SCHEIN(185, 830, 60, "255,160,90", "schirm", 0.4), STAUB(300, 780, 380, 240, 14)),
+  "z12-1": GANZ(SCHEIN(130, 267, 80, "255,130,40", "blink", 0.35), SCHEIN(149, 515, 80, "255,130,40", "schirm", 0.35), SCHEIN(279, 435, 50, "255,130,40", "schirm", 0.4), GESICHT(378, 359, 100), SCHEIN(283, 553, 100, "110,215,255"), STAUB(378, 480, 700, 700)),
+  "z12-2": GANZ(SCHEIN(229, 115, 150, "150,220,255", "schirm", 0.45), RISS(290, 38, 710, 86, "120,220,255"), AUGE(529, 343, 40), AUGE(395, 430, 26), GESICHT(252, 487, 60), STAUB(378, 640, 756, 380, 22, "230,180,130")),
+  "z13-1": GANZ(SCHEIN(479, 286, 260, "255,205,90", "puls", 0.25), RISS(393, 143, 632, 0, "90,235,255"), SCHEIN(273, 172, 45, "255,200,80"), RAUCH(584, 480, 22), SCHEIN(584, 554, 70, "255,60,40"), GESICHT(271, 500, 55), STAUB(378, 480, 756, 700, 24, "255,225,150")),
+  "z02-2": {
+    boden: 735,
+    ebenen: ["hinten", "ziel", "fest", "schuss"],
+    fx: [
+      { art: "riss", e: "hinten", von: [261, 198], bis: [350, 57], farbe: "190,205,255" },
+      { art: "rauch", e: "hinten", x: 95, y: 170, r: 60 },
+      { art: "feuer", e: "hinten", x: 142, y: 315, r: 85 },
+      { art: "rauch", e: "hinten", x: 395, y: 285, r: 15 },
+      { art: "feuer", e: "hinten", x: 430, y: 312, r: 34 },
+      { art: "kreuzer", e: "gegner", bild: "s/kreuzer/z02.webp", y: 122, b: 400 },
+      { art: "asche", e: "schuss", x: 378, y: 420, b: 756, h: 800, n: 22 },
+    ],
+  },
+  "z03-2": {
+    boden: 745,
+    ebenen: ["hinten", "fest", "schuss"],
+    feuer: [5.9, 12.5], // geschossen wird nur, solange der Panzer dasteht
+    fx: [
+      { art: "riss", e: "hinten", von: [283, 255], bis: [510, 10], farbe: "190,205,255" },
+      { art: "rauch", e: "hinten", x: 128, y: 170, r: 28 },
+      { art: "feuer", e: "hinten", x: 142, y: 459, r: 48 },
+      { art: "feuer", e: "hinten", x: 671, y: 378, r: 70 },
+      { art: "portal", e: "gegner", bild: "../bilder/geschichte/leben/z03-2-panzer.webp", x: 612, y: 490, h: 370, gegner: [{ aus: [0, 0, 386, 305], b: 386, von: 653, nach: [653, 653], ab: 3 }] },
+      { art: "asche", e: "schuss", x: 378, y: 420, b: 756, h: 800, n: 26 },
+    ],
+  },
+  "z07-2": {
+    boden: 740,
+    ebenen: ["hinten", "ziel", "fest", "schuss"],
+    fx: [
+      { art: "riss", e: "hinten", von: [397, 198], bis: [586, 0], farbe: "165,150,255" },
+      { art: "rauch", e: "hinten", x: 160, y: 130, r: 55 },
+      { art: "feuer", e: "hinten", x: 89, y: 236, r: 55 },
+      { art: "feuer", e: "hinten", x: 123, y: 586, r: 65 },
+      { art: "kreuzer", e: "gegner", bild: "s/kreuzer/z07.webp", y: 92, b: 380, rechts: true },
+      { art: "portal", e: "gegner", bild: "img/gegner3-z07.webp", x: 385, y: 490, h: 190, gegner: [
+        { aus: [690, 0, 312, 174], b: 96, von: 500, nach: [232, 400], ab: 3, fliegt: true },
+        { aus: [300, 0, 390, 306], b: 112, von: 572, nach: [262, 590], ab: 4.6 },
+      ] },
+      { art: "asche", e: "schuss", x: 378, y: 450, b: 756, h: 900, n: 30 },
     ],
   },
   "z11-2": {

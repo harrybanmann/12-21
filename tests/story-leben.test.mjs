@@ -37,6 +37,10 @@ for (const [name, k] of Object.entries(LEBEN)) {
 assert.equal(rissAuf(0.5, "auf").lang + rissAuf(0.5, "auf").weit, 0);
 for (let t = 2.6; t < 60; t += 0.1) assert.ok(rissAuf(t, "auf").weit > 0.95 && rissAuf(t, "auf").weit < 1.05);
 assert.ok(rissAuf(0).weit === 1);
+// Geschossen wird in Salven, bei 3.2 erst, wenn der Panzer steht, und nicht mehr nach seinem Ende
+const panzer = LEBEN["z03-2"];
+for (let t = 0; t < 60; t += 0.05) if (schussAn(t, panzer.feuer)) assert.ok(gegnerWeg(t % RUNDE, 3).u === 1 && !gegnerWeg(t % RUNDE, 3).tot, "Schuss ohne Ziel bei " + t);
+assert.ok(schussAn(0.5) > 0 && schussAn(3) === 0);
 // Der Wirbel kommt aus der Bühne, deren Programm in einer geschlossenen Funktion steckt: ohne diese Zeile fehlt das Portal
 assert.match(readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8"), /window\.pbild\s*=\s*pbild/);
 // Aus und „weniger Bewegung“: ruhiges Bild; ohne Eintrag ändert sich nichts

@@ -668,7 +668,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=183"><link rel="stylesheet" href="css/holo-b.css?v=183"><link rel="stylesheet" href="css/mech-anzeige.css?v=183"><div class="uhtml kampf" hidden><div id="spiel" data-art="linie">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=183"><link rel="stylesheet" href="css/holo-b.css?v=183"><link rel="stylesheet" href="css/mech-anzeige.css?v=183"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +
@@ -677,8 +677,8 @@ export function kampfAnzeige(szene, api) {
     '<button id="weiter" class="h" type="button" hidden>Level bleibt stehen<br><b>Antippen: weiter</b></button>' +
     '<div id="verlust" aria-hidden="true"></div>' +
     // Mech-Anzeige ohne Knöpfe (css/mech-anzeige.css): Raketen und Überladung lösen von allein aus, die Zeichen zeigen nur, was lädt
-    '<div id="ma"><b id="ma-evo"><span>Evo </span><em></em></b><div id="ma-ring" aria-hidden="true"><u></u><u></u><u></u></div><i class="ma-sy l"></i><div id="ma-zahl"><b></b><small></small></div><div id="ma-z" aria-hidden="true"></div>' +
-    '<div id="ma-muni"><span></span><i class="mz"></i></div><i class="ma-sy s"></i><div class="ma-t"><span>Schild </span><em></em></div><div class="ma-u"></div><div class="ma-b s"><i></i></div><div class="ma-b l"><i></i></div><div class="ma-b e"><i></i></div><div id="ma-seg" aria-hidden="true">' + "<s></s>".repeat(12) + "</div></div></div></div>";
+    '<div id="ma"><b id="ma-evo"><span>Evo </span><em></em></b><div id="ma-zahl"><b></b><small></small></div><div id="ma-z" aria-hidden="true"></div>' +
+    '<div id="ma-muni"><span></span><i class="mz"></i></div><div class="ma-t"><span>Schild </span><em></em></div><div class="ma-b s"><i></i></div><div class="ma-b l"><i></i></div><div class="ma-b e"><i></i></div><div id="ma-seg" aria-hidden="true">' + "<s></s>".repeat(12) + "</div></div></div></div>";
   let lebenVorher = 1, evoVorher = 0, verlust = 0, verlustBis = 0;
   const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
   [...schatten.querySelectorAll("link")].at(-1).addEventListener("load", () => (tafel.hidden = false));
@@ -689,8 +689,6 @@ export function kampfAnzeige(szene, api) {
     tafel.style.zoom = f;
     tafel.style.height = q("#spiel").style.height = hoch + "px";
     q("#spiel").style.setProperty("--tipp", Math.max(44, 44 / f) + "px"); // 44 echte Pixel, auch auf schmalen Handys
-    // Mitte des Mechs in der Bühne: 37 % ihrer Breite
-    q("#spiel").style.setProperty("--mx", (szene.clientWidth / 2 - 0.13 * Math.max(szene.clientWidth, (szene.clientHeight * 9) / 16)) / f + "px");
   })).observe(szene);
   q("#ziele-knopf").addEventListener("click", api.ziele);
   q("#herausfordern").addEventListener("click", api.boss);
@@ -735,10 +733,9 @@ export function kampfAnzeige(szene, api) {
     ma.style.setProperty("--e", ue ? ue.voll : 0);
     ma.classList.toggle("not", m < 0.25);
     ma.classList.toggle("heiss", !!ue?.heiss);
-    for (const e of ["#ma-ring u:nth-child(1)", ".ma-b.s", ".ma-sy.s", ".ma-t"]) q(e).hidden = !z.schild;
-    for (const e of ["#ma-ring u:nth-child(3)", ".ma-b.e", ".ma-u"]) q(e).hidden = !ue;
+    for (const e of [".ma-b.s", ".ma-t"]) q(e).hidden = !z.schild;
+    q(".ma-b.e").hidden = !ue;
     if (z.schild) txt(q(".ma-t em"), Math.round(z.schild.voll * 100) + " %");
-    if (ue) txt(q(".ma-u"), "🔥 " + Math.round(ue.voll * 100) + " %");
     // Heilen und Evo-Aufstieg: kurzes Aufleuchten. 12 Abschnitte = Teile auf Level 12.
     const anstoss = (k, l = ma) => { l.classList.remove(k); void l.offsetWidth; l.classList.add(k); };
     if (m > lebenVorher + 0.04) anstoss("heilt");

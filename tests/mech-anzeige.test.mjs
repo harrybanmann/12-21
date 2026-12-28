@@ -7,5 +7,6 @@ const ma = anzeige.slice(anzeige.indexOf('<div id="ma">'), anzeige.indexOf("let 
 assert.ok(ma.length > 200 && !ma.includes("<button"));
 assert.ok(!/id="(skills|auto)"/.test(anzeige), "keine Fähigkeiten-Knöpfe, kein AUTO");
 assert.ok(/#ma \{[^}]*pointer-events: none/.test(css));
-for (const art of ["linie", "ring", "mech", "saeulen", "cockpit", "zahlen"]) assert.ok(css.includes(`[data-art="${art}"] #ma `), art);
+assert.ok(!/data-art/.test(anzeige + css), "nur noch das Cockpit");
+assert.ok(/--akzent:.*--rahmen:/.test(css), "Farben als Variablen");
 console.log("ok");

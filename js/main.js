@@ -2,7 +2,7 @@ import { zahl, btc, dauer } from "./format.js?v=182";
 import * as speicher from "./speicher.js?v=182";
 import { storyLeben } from "./story-leben.js?v=182";
 import { fensterWache } from "./fenster.js?v=182";
-import { uhrFragen, uhrPruefen, uhrSchritt } from "./uhr.js?v=182";
+import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=182";
 import { kampfSystem } from "./kampf.js?v=182";
 import { tierSystem } from "./tiere.js?v=182";
 import { dungeonSystem } from "./dungeons.js?v=182";
@@ -373,6 +373,12 @@ const siegLaeuft = () => !!siegFenster || !$("hinweis").hidden || !$("gross").hi
 const storyPruefen = () => kartenGeladen() && !siegLaeuft() && kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
 const uhr = () => (stand.gemeinsam.uhr ||= uhrPruefen());
 let uhrErst = true;
+// Uhr-Trick: Tage zählen nach der echten Zeit, sobald sie bekannt ist (js/uhr.js). Ohne Netz gilt die Uhr des Geräts.
+// Im Zeitraffer des Testers gilt dessen eigene Uhr.
+const wahreZeit = (jetzt = Date.now()) => (raffer ? jetzt : uhrZeit(uhr(), jetzt));
+const tagHeute = (jetzt) => tagNummer(wahreZeit(jetzt));
+let uhrFrage = 0; // läuft gerade die Frage nach der echten Zeit, wartet der Tageswechsel kurz auf die Antwort
+const uhrWartet = (jetzt) => uhrFrage > 0 && jetzt >= uhrFrage && jetzt - uhrFrage < 5000;
 function tick() {
   if (testModus || (raffer && raffer.auffuellen)) testAuffuellen();
   if (testModus || raffer) stand.gemeinsam.probe = true; // Test-Stände nie in die Rangliste
@@ -381,17 +387,20 @@ function tick() {
   const vorher = letzterTick;
   const sekunden = Math.max(0, (jetzt - vorher) / 1000);
   letzterTick = jetzt;
-  if (!tagGesperrt() && taeglich.schritt(jetzt)) {
-    if (!loginTag(stand.gemeinsam.login, tagNummer(jetzt))) tagZaehlen("login", 1); // heute schon abgeholt
-    sichern();
-  }
   const off = daten.einstellungen.offline;
 
   const pause = sekunden >= off.abSekunden * (raffer ? raffer.faktor : 1) ? Math.min(sekunden, offlineMaxStunden() * 3600) : 0;
   const gezaehlt = raffer ? pause : uhrSchritt(uhr(), vorher, jetzt, pause);
   // Erst nach dem ersten Takt fragen, sonst wäre die Nacht davor schon „gesehen“ und unbezahlt
-  if ((pause || uhrErst) && !raffer) uhrFragen(uhr);
+  if ((pause || uhrErst) && !raffer) {
+    uhrFrage = jetzt;
+    uhrFragen(uhr).then(() => (uhrFrage = 0)); // ohne Netz ist die Antwort sofort da, das Spiel läuft normal weiter
+  }
   uhrErst = false;
+  if (!tagGesperrt() && !uhrWartet(jetzt) && taeglich.schritt(wahreZeit(jetzt))) {
+    if (!loginTag(stand.gemeinsam.login, tagHeute(jetzt))) tagZaehlen("login", 1); // heute schon abgeholt
+    sichern();
+  }
 
   const energieVorher = stand.gemeinsam.energie.wert;
   energieSchritt(jetzt);
@@ -1505,7 +1514,7 @@ function dungeonStreifen(text, nochmal) {
 }
 function dungeonLauf(art, zId) {
   if (kampf.imDungeon()) return kurzMeldung("Erst den laufenden Dungeon beenden.");
-  if (bauplaene.dungeonVoll(tagNummer(Date.now()))) return kurzMeldung("Für heute ist die Beute leer. Morgen gibt es neue, der Schlüssel bleibt dir.");
+  if (bauplaene.dungeonVoll(tagHeute())) return kurzMeldung("Für heute ist die Beute leer. Morgen gibt es neue, der Schlüssel bleibt dir.");
   if (art !== "kaempfen") return dungeonErgebnis(dungeons[art](zId), () => dungeonLauf(art, zId));
   if (dungeons.schluessel() <= 0) return kurzMeldung("Kein Schlüssel. Um 0:00 Uhr gibt es 3 neue.");
   const stufeVorher = dungeons.stufe(zId), werte = { nummer: zeitalterVon(zId).nummer, ...dungeons.kampfWerte(zId) };
@@ -1535,8 +1544,8 @@ function dungeonErgebnis(r, nochmal) {
       tagZaehlen("dungeon", 1);
       statZaehlen("dungeons", 1);
       ton.spielen("fund");
-      const nurGeld = bauplaene.dungeonNurGeld(tagNummer(Date.now()));
-      const fund = planFund(bauplaene.dungeon(r.teile, tagNummer(Date.now())));
+      const nurGeld = bauplaene.dungeonNurGeld(tagHeute());
+      const fund = planFund(bauplaene.dungeon(r.teile, tagHeute()));
       const streifen = () => dungeonStreifen((r.auto ? "Auto Stufe " : "Sieg in Stufe ") + r.stufe + ": " + planText(fund), nochmal);
       // Nach einem Kampf kommt der Streifen erst nach dem Bauplan-Moment, sonst verrät er den Fund
       if (r.auto) streifen();
@@ -1553,9 +1562,9 @@ const offeneDungeons = () => daten.dungeons.sets.filter((x) => zeitalterVon(x.ze
 
 // Sichere Belohnung des nächsten Siegs; „Glück“ kann noch einen Bauplan dazugeben.
 const dungeonLohn = (zId) => {
-  if (bauplaene.dungeonVoll(tagNummer(Date.now()))) return "morgen wieder";
-  if (bauplaene.dungeonNurGeld(tagNummer(Date.now()))) return waehrung().name;
-  const n = Math.min(dungeons.lohn(dungeons.stufe(zId)), bauplaene.dungeonRest(tagNummer(Date.now())));
+  if (bauplaene.dungeonVoll(tagHeute())) return "morgen wieder";
+  if (bauplaene.dungeonNurGeld(tagHeute())) return waehrung().name;
+  const n = Math.min(dungeons.lohn(dungeons.stufe(zId)), bauplaene.dungeonRest(tagHeute()));
   return n + (n === 1 ? " Bauplan" : " Baupläne");
 };
 const torBild = (za) => `url("bilder/tore/tor-${String(za).padStart(2, "0")}.webp")`;
@@ -1592,7 +1601,7 @@ function dungeonInfo(s) {
   kulisseLaden(zeitalterVon(s.zeitalter).nummer, heilStufe(zeitreisen(), !!seite().endbossBesiegt), true);
   infoZeigen(() => {
     const st = dungeons.stufe(s.zeitalter);
-    const k = dungeons.schluessel(), zuGrund = bauplaene.dungeonVoll(tagNummer(Date.now())) ? "Beute für heute leer, morgen gibt es neue" : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
+    const k = dungeons.schluessel(), zuGrund = bauplaene.dungeonVoll(tagHeute()) ? "Beute für heute leer, morgen gibt es neue" : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
     return {
       titel: s.name,
       bild: torBild(zeitalterVon(s.zeitalter).nummer),
@@ -1877,7 +1886,7 @@ function aufgabenZeigen() {
 let zieleTakt = 0;
 function zieleKnopfZeichnen() {
   if (++zieleTakt % 8 !== 1) return; // nicht bei jedem Tick neu rechnen
-  $("ziele-knopf").classList.toggle("neu", taeglich.truheBereit() || taeglich.blitzBereit(Date.now()) || aufgaben().some((a) => a.neu));
+  $("ziele-knopf").classList.toggle("neu", taeglich.truheBereit() || taeglich.blitzBereit(wahreZeit()) || aufgaben().some((a) => a.neu));
 }
 
 // ---------- Kampf: Boss und Aufstieg ----------
@@ -2336,7 +2345,7 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
 // ---------- Tägliche Login-Serie (js/login.js) ----------
 let loginGezeigt = 0; // Kalendertag, an dem das Fenster schon von selbst aufging
 function loginAnbieten(jetzt) {
-  const heute = tagNummer(jetzt);
+  const heute = tagHeute(jetzt);
   if (testModus || raffer || speichernGesperrt || stand.gemeinsam.einfuehrung === 0 || (einstiegOffen() && !stand.gemeinsam.einstieg.fertig.length) || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
   if (!imKampf() || !$("zurueck").hidden || kampf.zustand().boss || document.querySelector(".fenster:not([hidden])")) return; // nichts unterbrechen
   loginGezeigt = heute;
@@ -2376,7 +2385,7 @@ function loginZeilen(o) {
   ].filter(Boolean);
 }
 function loginZeigen() {
-  const st = stand.gemeinsam.login, nr = loginTag(st, tagNummer(Date.now()));
+  const st = stand.gemeinsam.login, nr = loginTag(st, tagHeute());
   const heute = nr || st.serie, fertig = nr ? nr - 1 : st.serie;
   $("login-text").textContent = nr === 1 && st.tag ? "Die Serie beginnt neu bei Tag 1." : "Jeden Tag eine Belohnung. Verpasst du einen Tag, beginnt die Serie neu.";
   $("login-tage").replaceChildren(
@@ -2401,7 +2410,7 @@ function loginZeigen() {
   $("login").hidden = false;
 }
 function loginHolen() {
-  const st = stand.gemeinsam.login, heute = tagNummer(Date.now()), nr = loginTag(st, heute);
+  const st = stand.gemeinsam.login, heute = tagHeute(), nr = loginTag(st, heute);
   $("login").hidden = true;
   if (!nr) return;
   if (testModus || raffer) return kurzMeldung("Im Test-Modus gibt es keine Tagesbelohnung.");
@@ -2700,7 +2709,7 @@ const eventMal = () => (eventRest(Date.now()) ? 2 : 1);
 const tagGesperrt = () => testModus || !!raffer;
 function tagZaehlen(art, n) {
   if (tagGesperrt() || !(n > 0)) return;
-  if (taeglich.zaehlen(art, n, Date.now()) !== "blitz") return;
+  if (taeglich.zaehlen(art, n, wahreZeit()) !== "blitz") return;
   tagZaehlen("blitz", 1);
   lohnGeben(lohnRechnen(daten.einstellungen.taeglich.blitz.lohn, true), "Blitz-Auftrag geschafft! ");
 }
@@ -2770,7 +2779,7 @@ function drohneTreffen() {
 }
 const minSek = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 function eventBandZeichnen(jetzt) {
-  const rest = eventRest(jetzt), blitz = taeglich.blitzRest(jetzt);
+  const rest = eventRest(jetzt), blitz = taeglich.blitzRest(wahreZeit(jetzt));
   $("event-band").hidden = !!offeneGruppe || (!rest && !blitz);
   $("event-band").textContent = [rest && "12:21 · doppelter Ertrag · " + minSek(rest), blitz && "Blitz-Auftrag " + taeglich.blitzStand() + "/" + daten.einstellungen.taeglich.blitz.ziel + " · " + minSek(blitz)].filter(Boolean).join("\n");
 }
@@ -2789,7 +2798,7 @@ function tagZeilen() {
     }
     box.append(z);
   };
-  const rest = taeglich.blitzRest(jetzt), bereit = taeglich.blitzBereit(jetzt);
+  const rest = taeglich.blitzRest(wahreZeit(jetzt)), bereit = taeglich.blitzBereit(wahreZeit(jetzt));
   zeile("Tages-Truhe · " + taeglich.fertig() + "/12", taeglich.truheGeholt() ? "Heute schon geöffnet. Um 0:00 Uhr gibt es neue Aufgaben." : "Schaffe 10 von 12 Aufgaben: " + lohn(e.truhe) + ".", taeglich.truheBereit() && !tagGesperrt() && "Truhe öffnen", taeglich.truheGeholt(), () => {
     if (!taeglich.truheBereit() || tagGesperrt()) return;
     const o = lohnRechnen(e.truhe, true);
@@ -2803,8 +2812,8 @@ function tagZeilen() {
     bereit && !tagGesperrt() && "Starten",
     !rest && !bereit,
     () => {
-      if (!taeglich.blitzBereit(Date.now()) || tagGesperrt()) return;
-      taeglich.blitzStarten(Date.now());
+      if (!taeglich.blitzBereit(wahreZeit()) || tagGesperrt()) return;
+      taeglich.blitzStarten(wahreZeit());
       sichern();
       infoZu();
     },
@@ -3230,7 +3239,7 @@ function rigsZeichnen() {
     knopf("Familie " + r.familie + "/12", Rig.preis(r, "familie"), "familie"),
     knopf("Signal " + r.signal + "/12", Rig.preis(r, "signal"), "signal"),
   );
-  const heute = tagNummer(Date.now()), preis = Rig.splitterPreis(r);
+  const heute = tagHeute(), preis = Rig.splitterPreis(r);
   const s = el("button", "reiter-knopf", r.splitterTag >= heute ? "Perma-Splitter: morgen wieder" : "1 Perma-Punkt · ₿ " + btc(preis));
   s.disabled = r.splitterTag >= heute;
   if (!s.disabled && preis > seite().btc.menge) grau(s, "Dir fehlen ₿ " + btc(preis - seite().btc.menge));
@@ -3260,7 +3269,7 @@ function handelTick(jetzt) {
   while (farm.positionen().length) farm.schliessen(0);
   if (!rigsOffen()) return;
   const h = stand.gemeinsam.handel, kurs = h.kurs, netto = h.netto;
-  btcBuchen(Handel.handelSchritt(h, { jetzt, tag: tagNummer(jetzt), tagesErtrag: tagesErtrag(), bonus: tech.wert("tradingGewinn"), botFrei: perma.wert("tradingGewinn") > 0 }));
+  btcBuchen(Handel.handelSchritt(h, { jetzt, tag: tagHeute(jetzt), tagesErtrag: tagesErtrag(), bonus: tech.wert("tradingGewinn"), botFrei: perma.wert("tradingGewinn") > 0 }));
   if (!$("handel-fenster").hidden && (kurs !== h.kurs || netto !== h.netto)) handelZeichnen();
 }
 function handelZeichnen() {
@@ -3996,6 +4005,7 @@ async function start() {
     schild: () => schild.werte(),
     beuteMal: () => 1 + sammelDrohne.beute(),
     unsterblich: () => testModus,
+    heute: () => tagNummer(raffer ? Date.now() : uhrSicher(uhr(), Date.now())), // Boss-Müdigkeit zählt echte Tage
     ziel: () => zielDrohne,
     seite,
     seitenName: () => stand.aktiveSeite,

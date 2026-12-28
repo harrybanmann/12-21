@@ -726,9 +726,10 @@ export function kampfSystem(api) {
     const lb = api.lauf();
     const g = machGegner(boss, "boss", faktor, Math.pow(c.beuteFaktor, bs - 1), true, "nah", Number.isFinite(lb.stehenAb) ? lb.stehenAb + (lb.bossExtra || 0) : 1, lb.bossHalt);
     // Sicherung gegen Steckenbleiben: nach vielen Tagen am selben Boss wird er schwächer, nach einer Zeitreise früher
-    k().bossSeit ||= tagNummer(Date.now());
+    const heute = api.heute?.() ?? tagNummer(Date.now());
+    k().bossSeit ||= heute;
     const m = r.muede?.[api.zeitreisen?.() ? 1 : 0];
-    const wach = m ? 1 - Math.min(m.hoechstens, m.jeTag * Math.max(0, tagNummer(Date.now()) - k().bossSeit - m.abTagen)) : 1;
+    const wach = m ? 1 - Math.min(m.hoechstens, m.jeTag * Math.max(0, heute - k().bossSeit - m.abTagen)) : 1;
     g.leben *= r.lebenFaktor * wach;
     g.maxLeben *= r.lebenFaktor * wach;
     g.schaden *= r.schadenFaktor;

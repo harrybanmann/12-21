@@ -81,7 +81,7 @@ function handy(u = uhrPruefen(), start = 0) {
   await uhrFragen(() => u, { seite: "/", holen: antwort(T0), jetzt: () => (t += 8 * 3600000) });
   assert.deepEqual(u, uhrPruefen({ gesehen: T0 + 9e6, seit: 5 }));
   await uhrFragen(() => u, { seite: "/", holen: antwort(T0), jetzt: () => T0 + 1000 });
-  assert.deepEqual(u, { gesehen: T0 + 1000, schuld: 0, echt: T0, seit: 0 });
+  assert.deepEqual(u, { gesehen: T0 + 1000, schuld: 0, echt: T0, seit: 0, versatz: 1000 });
 }
 {
   // übersteht das Speichern, alte und kaputte Werte schaden nicht
@@ -91,7 +91,7 @@ function handy(u = uhrPruefen(), start = 0) {
   s.gemeinsam.uhr = JSON.parse(JSON.stringify(h.u));
   assert.equal(pruefen(s), null);
   assert.deepEqual(s.gemeinsam.uhr, h.u);
-  assert.deepEqual(uhrPruefen({ gesehen: T0, schuld: 60, pausen: [[T0, 9, 9]] }), { gesehen: T0, schuld: 60, echt: 0, seit: 0 });
+  assert.deepEqual(uhrPruefen({ gesehen: T0, schuld: 60, pausen: [[T0, 9, 9]] }), { gesehen: T0, schuld: 60, echt: 0, seit: 0, versatz: 0 });
   for (const roh of [undefined, null, 5, [], { echt: "x", schuld: "a", gesehen: NaN, seit: null }]) assert.ok(Number.isFinite(uhrSchritt(uhrPruefen(roh), T0, T0 + 1e7, 1e4)));
 }
 

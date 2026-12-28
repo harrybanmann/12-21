@@ -101,6 +101,7 @@ export const LEBEN = {
   "z12-1": GANZ(SCHEIN(130, 267, 80, "255,130,40", "blink", 0.35), SCHEIN(149, 515, 80, "255,130,40", "schirm", 0.35), SCHEIN(279, 435, 50, "255,130,40", "schirm", 0.4), GESICHT(378, 359, 100), SCHEIN(283, 553, 100, "110,215,255"), STAUB(378, 480, 700, 700)),
   "z12-2": GANZ(SCHEIN(229, 115, 150, "150,220,255", "schirm", 0.45), RISS(290, 38, 710, 86, "120,220,255"), AUGE(529, 343, 40), AUGE(395, 430, 26), GESICHT(252, 487, 60), STAUB(378, 640, 756, 380, 22, "230,180,130")),
   "z13-1": GANZ(SCHEIN(479, 286, 260, "255,205,90", "puls", 0.25), RISS(393, 143, 632, 0, "90,235,255"), SCHEIN(273, 172, 45, "255,200,80"), RAUCH(584, 480, 22), SCHEIN(584, 554, 70, "255,60,40"), GESICHT(271, 500, 55), STAUB(378, 480, 756, 700, 24, "255,225,150")),
+  "z13-2": GANZ(SCHEIN(560, 480, 260, "255,215,120", "puls", 0.2), GESICHT(335, 340, 70), STAUB(378, 520, 756, 520, 22, "255,235,170")),
   "z02-2": {
     boden: 735,
     ebenen: ["hinten", "ziel", "fest", "schuss"],
@@ -177,6 +178,53 @@ export const LEBEN = {
     ],
   },
 };
+// Bewegte Figuren über dem Hintergrund ohne sie, von hinten nach vorn: [Datei, Bewegung, x, y, Breite, Höhe, Takt]. Gleicher Takt = bewegen sich gemeinsam.
+// Was steht (Mech, Panzer, Schatten), steckt im Hintergrund oder heißt „fest“, wenn dahinter etwas schwebt. Nur bei Effekten „voll“.
+export const FIGUREN = {
+  "z01-1": [["hinten-links", "atmen", 37, 594, 167, 133, 0], ["hinten-mitte", "atmen", 384, 504, 146, 187, 1], ["hinten-rechts", "atmen", 594, 594, 106, 134, 2], ["mann", "atmen", 181, 570, 224, 232, 3], ["frau", "atmen", 409, 591, 206, 251, 4], ["vorne-links", "atmen", 60, 685, 171, 225, 5]],
+  "z01-2": [["kegel", "kegel", 89, 332, 369, 161, 0], ["drohne", "schweben", 77, 225, 342, 156, 0], ["mech", "fest", 322, 392, 429, 364, 0], ["schuss", "schuss", 220, 359, 231, 209, 0]],
+  "z01-3": [["kind", "kind", 288, 473, 141, 162, 0], ["vater", "atmen", 309, 431, 232, 262, 1], ["mutter", "atmen", 448, 378, 134, 306, 2]],
+  "z02-1": [["muscheln", "hand", 314, 618, 133, 89, 0], ["hand-oben", "hand", 0, 477, 433, 250, 0]],
+  "z02-3": [["familie", "ruhig", 296, 376, 303, 298, 0]],
+  "z03-1": [["schmied", "atmen", 72, 429, 331, 346, 0]],
+  "z03-3": [["mutter", "atmen", 432, 378, 150, 305, 0], ["vater", "atmen", 268, 441, 219, 252, 1], ["kind", "kind", 449, 508, 113, 176, 2]],
+  "z04-1": [["haendler", "atmen", 355, 554, 218, 453, 0], ["kunde", "atmen", 225, 561, 175, 436, 1]],
+  "z04-2": [["schuss", "schuss", 371, 453, 185, 235, 0]],
+  "z04-3": [["familie", "ruhig", 340, 352, 211, 332, 0]],
+  "z05-1": [["schreiber", "atmen", 436, 474, 249, 199, 0], ["kapitaen", "atmen", 211, 389, 293, 490, 1]],
+  "z05-2": [["schuss", "schuss", 228, 570, 199, 81, 0]],
+  "z05-3": [["mutter", "ruhig", 401, 375, 276, 429, 0], ["kind", "ruhig", 324, 506, 178, 231, 0]],
+  "z06-1": [["paar", "atmen", 158, 636, 98, 196, 0], ["mann-1", "atmen", 212, 615, 115, 297, 1], ["mann-2", "atmen", 287, 616, 104, 319, 2], ["mann-3", "atmen", 351, 612, 139, 349, 3], ["mann-4", "atmen", 465, 588, 154, 380, 4]],
+  "z06-2": [["schuss", "schuss", 75, 574, 365, 93, 0]],
+  "z06-3": [["kind", "ruhig", 186, 575, 212, 191, 0], ["mutter", "ruhig", 353, 379, 311, 634, 0]],
+  "z07-1": [["arbeiter", "atmen", 8, 599, 96, 199, 0], ["traeger", "atmen", 519, 607, 65, 136, 1], ["schieber", "atmen", 665, 607, 88, 195, 2], ["drucker", "atmen", 397, 618, 119, 244, 3]],
+  "z07-3": [["kind", "ruhig", 105, 302, 240, 724, 0], ["mutter", "ruhig", 339, 209, 376, 839, 1]],
+  "z08-2": [["drohnen-hinten", "schweben", 104, 0, 268, 172, 1], ["drohne-raub", "schweben", 379, 0, 307, 312, 2], ["drohne", "schweben", 135, 177, 213, 149, 0], ["leute-hinten", "atmen", 213, 447, 142, 215, 1], ["alter-mann", "atmen", 0, 434, 141, 219, 2], ["mann", "atmen", 92, 425, 206, 295, 3], ["schuss", "schuss", 313, 161, 144, 324, 0]],
+  "z08-3": [["mutter", "ruhig", 326, 381, 320, 636, 0], ["kind", "ruhig", 302, 502, 194, 268, 0]],
+  "z09-1": [["drohnen-hinten", "schweben", 247, 252, 250, 98, 1], ["drohne-links", "schweben", 102, 164, 153, 109, 0], ["drohne-rechts", "schweben", 498, 162, 180, 121, 2]],
+  "z09-2": [["drohnen", "schweben", 91, 50, 635, 224, 0], ["gegner", "fest", 355, 189, 390, 458, 0], ["mech", "fest", 109, 420, 324, 342, 0], ["schuss", "schuss", 397, 507, 108, 104, 0]],
+  "z09-3": [["vater", "atmen", 90, 335, 171, 523, 0], ["kind", "kind", 214, 376, 126, 238, 0]],
+  "z10-2": [["drohnen", "schweben", 184, 222, 535, 141, 0], ["explosion", "glut", 304, 363, 175, 167, 0], ["mann", "atmen", 0, 476, 126, 333, 0], ["frau", "atmen", 92, 525, 171, 312, 1], ["junge", "atmen", 236, 507, 136, 281, 2]],
+  "z10-3": [["vater", "ruhig", 352, 331, 375, 634, 0], ["kind", "ruhig", 343, 480, 126, 447, 0]],
+  "z11-3": [["familie", "ruhig", 237, 735, 324, 296, 0]],
+  "z13-2": [["familie", "ruhig", 487, 223, 264, 582, 0]],
+};
+// Verschieben in Bildpunkten, Drehen in Grad, Größe um die Mitte der Unterkante: Füße bleiben stehen. Große Figuren bewegen sich weniger, damit der Kopf höchstens rund 6 Punkte wandert.
+export function figurLage(art, t, takt, h) {
+  const u = 0.5 - 0.5 * Math.cos((t * Math.PI) / (4.2 + 0.4 * takt) + takt * 1.3), k = Math.min(1, 280 / h);
+  const o = { x: 0, y: 0, w: 0, sx: 1, sy: 1, a: 1 };
+  if (art === "atmen") return { ...o, w: 0.5 * u * k, sx: 1 + 0.004 * u, sy: 1 + 0.014 * u * k };
+  if (art === "kind") return { ...o, w: (1.6 * u - 0.6) * k, sx: 1 + 0.004 * u, sy: 1 + 0.018 * u * k };
+  if (art === "ruhig") return { ...o, sx: 1 + 0.003 * u, sy: 1 + 0.012 * u * k }; // Umarmungen und Hände: ohne Drehen
+  if (art === "schweben") return { ...o, x: 5 * u, y: 6 - 12 * u };
+  if (art === "kegel") return { ...o, x: 5 * u, y: 6 - 12 * u, a: 0.65 + 0.35 * u };
+  if (art === "hand") return { ...o, y: 2 - 5 * u };
+  if (art === "glut") return { ...o, a: 0.75 + 0.25 * u };
+  return art === "schuss" ? { ...o, a: schussAn(t) } : o;
+}
+const figuren = (name) => (window.EFFEKTE === "voll" && FIGUREN[name]) || null;
+// Eigene Dateien einer Karte. Karten aus dem normalen Bild haben keine
+const dateien = (name) => figuren(name) ? ["hintergrund", ...figuren(name).map(([e]) => e)] : !LEBEN[name] || LEBEN[name].ganz ? [] : LEBEN[name].ebenen;
 // Kamerafahrt: vorne bewegt sich mehr als hinten, um den Boden herum, damit niemand rutscht. Der Rand bleibt immer verdeckt.
 export function lage(ebene, t, boden = 760) {
   const z = TIEFE[ebene], nah = 0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 26), s = 1.04 + 0.05 * z * nah;
@@ -459,7 +507,15 @@ export async function storyLeben(box, name, ordner = "bilder/geschichte/leben/",
   const sl = document.createElement("div"), feld = document.createElement("div");
   sl.className = "sl";
   sl.setAttribute("aria-hidden", "true");
-  const bilder = karte.ebenen.map((e) => Object.assign(new Image(), { alt: "", src: karte.ganz ? ordner + "../" + name + ".webp" : ordner + name + "-" + e + ".webp" }));
+  const bild1 = (e) => Object.assign(new Image(), { alt: "", src: ordner + name + "-" + e + ".webp" }), teile = figuren(name)?.map((f) => ({ f, i: bild1(f[0]) }));
+  const bilder = teile ? [document.createElement("div")] : karte.ebenen.map((e) => Object.assign(new Image(), { alt: "", src: karte.ganz ? ordner + "../" + name + ".webp" : ordner + name + "-" + e + ".webp" }));
+  if (teile) {
+    bilder[0].style.cssText = "position:absolute;inset:0";
+    bilder[0].append(bild1("hintergrund"), ...teile.map(({ f: [, , x, y, b, h], i }) => {
+      i.style.cssText = `inset:${(100 * y) / H}% auto auto ${(100 * x) / B}%;width:${(100 * b) / B}%;height:${(100 * h) / H}%;transform-origin:50% 100%`;
+      return i;
+    }));
+  }
   const [cu, c] = [0, 1].map(() => Object.assign(document.createElement("canvas"), { width: 504, height: 896 }));
   const mech = karte.mech && Object.assign(document.createElement("canvas"), { className: "sl-mech", width: 612, height: 570 });
   feld.append(...bilder, c);
@@ -470,7 +526,7 @@ export async function storyLeben(box, name, ordner = "bilder/geschichte/leben/",
   // Hier geht der Riss erst auf oder Mech und Panzer fahren erst herein: so lange dunkel, sonst stünde beides schon da und verschwände wieder
   if (karte.mech || karte.feuer || karte.fx.some((f) => f.geht)) sl.classList.add("sl-dunkel");
   try {
-    await Promise.race([Promise.all(bilder.map((b) => b.decode())), new Promise((_, zuLang) => setTimeout(zuLang, 5000))]);
+    await Promise.race([Promise.all([...feld.querySelectorAll("img")].map((b) => b.decode())), new Promise((_, zuLang) => setTimeout(zuLang, 5000))]);
     // Der Mech kommt lebendig aus der Kampf-Bühne. Ist sie nach 3 s nicht so weit, bleibt das gemalte Bild
     for (let i = 0; mech && !mechMalen(mech); i++) {
       if (i > 15 || !sl.isConnected) throw 0;
@@ -481,8 +537,8 @@ export async function storyLeben(box, name, ordner = "bilder/geschichte/leben/",
   }
   if (!sl.isConnected) return;
   box.classList.add("lebt");
-  const danach = LEBEN[+name + 1]; // die nächste Startkarte schon laden
-  if (danach && !danach.ganz) for (const e of danach.ebenen) new Image().src = ordner + (+name + 1) + "-" + e + ".webp";
+  const danach = name.replace(/\d+$/, (n) => +n + 1); // die nächste Karte schon laden
+  for (const e of dateien(danach)) new Image().src = ordner + danach + "-" + e + ".webp";
   const flaechen = [cu, c].map((x) => x.getContext("2d")), malen = maler(...flaechen, karte, buehne);
   let vorher = 0, t = 0;
   const bild = (jetzt) => {
@@ -501,6 +557,11 @@ export async function storyLeben(box, name, ordner = "bilder/geschichte/leben/",
       bilder[i].style.transform = `translate3d(${(100 * o.x) / B}%,${(100 * o.y) / H}%,0) scale(${o.s})`;
       if (e === "schuss") bilder[i].style.opacity = schussAn(t, karte.feuer);
     });
+    for (const { f: [, art, , , b, h, takt], i } of teile || []) {
+      const o = figurLage(art, t, takt, h);
+      i.style.transform = `translate(${(100 * o.x) / b}%,${(100 * o.y) / h}%) rotate(${o.w}deg) scale(${o.sx},${o.sy})`;
+      i.style.opacity = o.a;
+    }
     const zug = karte.fx.find((f) => f.art === "riss");
     if (zug && karte.ebenen.includes("riss")) {
       const { weit } = rissAuf(t, zug.geht), [x1, y1] = zug.von, [x2, y2] = zug.bis, w = Math.atan2(y2 - y1, x2 - x1), i = bilder[karte.ebenen.indexOf("riss")];

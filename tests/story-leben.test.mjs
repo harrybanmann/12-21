@@ -1,7 +1,7 @@
 // Bewegte Story-Karten: Rand immer verdeckt, vorne mehr Tiefe als hinten, jeder Eintrag vollständig.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { LEBEN, RUNDE, TAKT, gegnerWeg, lage, lebendig, mechWeg, portalAuf, rissAuf, schussAn, storyLeben } from "../js/story-leben.js";
+import { FIGUREN, LEBEN, RUNDE, TAKT, figurLage, gegnerWeg, lage, lebendig, mechWeg, portalAuf, rissAuf, schussAn, storyLeben } from "../js/story-leben.js";
 const weg = { hinten: 0, riss: 0, mitte: 0, vorne: 0 };
 for (const boden of [632, 700, 890])
   for (let t = 0; t < 260; t += 0.1)
@@ -31,6 +31,24 @@ for (const [name, k] of Object.entries(LEBEN)) {
   if (k.mech) {
     for (let t = 0; t < 30; t += 0.02) assert.ok(mechWeg(k.mech, t + 0.02) >= mechWeg(k.mech, t), name + ": Mech fährt zurück");
     assert.ok(mechWeg(k.mech, k.mech.ab + k.mech.dauer) === 0 && k.mech.x + mechWeg(k.mech, 0) + k.mech.b / 2 < 0, name + ": beginnt außerhalb, endet am Platz");
+  }
+}
+// Bewegte Figuren: jede Datei da, Füße fest, keine Ecke wandert weiter als rund 6 Punkte, der Mech nie
+for (const [name, liste] of Object.entries(FIGUREN)) {
+  assert.ok(LEBEN[name]?.ganz, name + " hat kein normales Bild als Ersatz");
+  assert.ok(existsSync(new URL(`../bilder/geschichte/leben/${name}-hintergrund.webp`, import.meta.url)), name);
+  for (const [e, art, x, y, b, h, takt] of liste) {
+    assert.ok(existsSync(new URL(`../bilder/geschichte/leben/${name}-${e}.webp`, import.meta.url)), name + "-" + e);
+    assert.ok(x >= 0 && y >= 0 && x + b <= 756 && y + h <= 1344, name + "-" + e);
+    if (/mech|gegner|panzer/.test(e)) assert.equal(art, "fest", name + "-" + e);
+    for (let t = 0; t < 60; t += 0.1) {
+      const o = figurLage(art, t, takt, h), w = (o.w * Math.PI) / 180;
+      for (const px of [-b / 2, b / 2]) for (const py of [-h, 0]) {
+        const nx = px * o.sx * Math.cos(w) - py * o.sy * Math.sin(w) + o.x, ny = px * o.sx * Math.sin(w) + py * o.sy * Math.cos(w) + o.y;
+        assert.ok(Math.hypot(nx - px, ny - py) < 8, `${name}-${e} wandert ${Math.hypot(nx - px, ny - py).toFixed(1)}`);
+      }
+      if (name === "z04-3") assert.ok(o.y === 0 && o.w === 0, "4.3 hebt sich vom Boden");
+    }
   }
 }
 // Der Riss ist erst zu, reißt dann auf und bleibt offen; ohne „geht“ ist er von Anfang an offen

@@ -1609,6 +1609,9 @@ export default {
   // neuigkeiten.json
   "NEW: Der Kampf läuft ohne Knöpfe. Raketen, Überladung und Energie-Schub starten von selbst, das Cockpit zeigt dir alles": "NEW: The fight runs without buttons. Rockets, Overdrive and Energy Boost start on their own, and the cockpit shows you everything",
   "NEW: Alle Dungeons sind jetzt Höhlen, jede mit eigenem Bild": "NEW: All dungeons are caves now, each with its own picture",
+  "NEW: In jeder der zwölf Höhlen wartet jetzt ein eigener Wächter mit eigenem Namen und eigenen Angriffen": "NEW: Each of the twelve caves now has its own guardian with its own name and attacks",
+  "NEW: Sieg, Niederlage und die Ankündigung vor dem Boss haben neue Fenster": "NEW: Victory, defeat and the announcement before a boss have new windows",
+  "Höhlen laden erst, wenn du sie auswählst": "Caves only load when you select them",
   "NEW: Hinter Tech-Baum, Dungeons, Zeitreise und Einstellungen siehst du jetzt den gemalten Bunker": "NEW: The painted bunker now shows behind the tech tree, dungeons, time travel and settings",
   "Zeitalter 2 ist gegen Ende leichter": "Era 2 is easier toward the end",
   "Die Überladung ist beim Start eines Boss-Kampfs immer geladen und zündet dort von selbst": "Overdrive is always ready when a boss fight starts and fires on its own",

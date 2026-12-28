@@ -78,6 +78,8 @@
 #gross.fertig .gt-niederlage .gt-blech { transform: rotate(-3.5deg); }
 /* Kleine Handys und quer */
 @media (max-height: 620px) { .gt .gf-titel { font-size: 32px; line-height: 32px; } .gt-strahl { height: 116px; } .gt-blech, .gt-balken, .gt-beute { width: min(76%, 300px); } .gt-weg { min-height: 74px; } .gt-weg .gt-zeichen { width: 24px; height: 24px; } }
+/* Niedrige Handys: Balken unten vor die Ketten, sonst liegt er über dem Gesicht des Mechs */
+@media (orientation: portrait) and (max-height: 700px) { .gt-niederlage .gt-balken { position: absolute; top: calc(var(--boden) - 50px); margin: 0; } }
 @media (orientation: landscape) and (max-height: 500px) {
   #gross:is([data-art=aufstieg], [data-art=niederlage]) .gf-buehne { max-width: none; }
   #gross:is([data-art=aufstieg], [data-art=niederlage]) .gf-feld { left: 50%; max-height: 100%; background: #04090fd9; }

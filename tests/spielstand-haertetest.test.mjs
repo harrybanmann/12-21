@@ -1,9 +1,11 @@
 // Aufruf: node tests/spielstand-haertetest.test.mjs — alte, beschädigte und riesige Spielstände laden, ohne dass etwas verloren geht.
-// tests/staende/*.json: mit dem js/speicher.js der jeweiligen Version aus der Git-Geschichte erzeugt (52ec3be, 7c749ea, 2323b5c, 4e7ec44, ed7da89).
+// tests/staende/*.json: mit dem js/speicher.js der jeweiligen Version aus der Git-Geschichte erzeugt (52ec3be, 7c749ea, 2323b5c, 4e7ec44, v172, v173, ed7da89).
+// v172 hat eine eigene Mech-Farbe, v173 ist ein Endspiel-Stand (Zeitalter 12, alles hoch).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as speicher from "../js/speicher.js";
 import { abwehrErstatten, geldFaktor, geldUmstellen } from "../js/geld.js";
+import { fuerOnline, geladenPruefen } from "../js/onlinestand.js";
 import { tonWerte } from "../js/ton.js";
 const lies = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const json = (f) => JSON.parse(lies(f));
@@ -27,23 +29,16 @@ const gleich = (a, b, ausser, was) => {
 const NIE = /^$/;
 
 // ---------- Alte Stände ----------
-const VERSIONEN = ["v120", "v138", "v150", "v165", "v174"];
+const VERSIONEN = ["v120", "v138", "v150", "v165", "v172", "v173", "v174"];
 const WEG = /^(version|zuletztGespeichert)$|\.(schmiede|waffen|ruestung|schmuck|lager|sets)\.|\.btc\.|^gemeinsam\.mech\.lv/; // Ausrüstung gibt es nicht mehr (V130)
 const einmal = {};
-{
-  const s = JSON.parse(lies("tests/staende/v174.json"));
-  s.gemeinsam.figur.farbe = ["#9e2b2b", "#ff3b36"];
-  const g = laden(JSON.stringify(s));
-  assert.equal(g.gemeinsam.figur.farbe, undefined); // eigene Farbe fällt weg, der Rest bleibt
-  assert.equal(g.seiten.gut.level, s.seiten.gut.level);
-}
 for (const v of VERSIONEN) {
   const text = lies("tests/staende/" + v + ".json").trim(), s = laden(text);
   assert.ok(s, v + " lädt");
   assert.equal(speicher.unlesbarerStand(), null, v);
   gleich(JSON.parse(text), s, v === "v120" ? WEG : /^(version|zuletztGespeichert)$|^gemeinsam\.figur\.farbe/, v); // Mech-Farben gibt es nicht mehr (28.12.2026)
   assert.equal("farbe" in s.gemeinsam.figur, false, v);
-  assert.equal(s.seiten.gut.btc.menge, v === "v120" ? 2 : 1.5); // Händler-Kasse kommt dazu
+  assert.equal(s.seiten.gut.btc.menge, { v120: 2, v173: 412345.678 }[v] ?? 1.5); // Händler-Kasse kommt dazu
   // Speichern und wieder laden ändert nichts mehr
   assert.ok(speicher.speichern(s));
   const nochmal = speicher.laden();
@@ -65,9 +60,21 @@ const start = (stand) => {
   return stand.seiten.gut;
 };
 for (const v of VERSIONEN) {
-  const b = start(structuredClone(einmal[v]));
-  assert.deepEqual([b.upgrades.faustkeil, b.upgrades.sammler, b.upgrades.beute], [40, 37, 31], v);
+  const ganz = structuredClone(einmal[v]), b = start(ganz);
+  assert.deepEqual([b.upgrades.faustkeil, b.upgrades.sammler, b.upgrades.beute], v === "v173" ? [120, 120, 120] : [40, 37, 31], v);
   assert.ok(b.waehrungen["rom-geld"] >= (v === "v120" ? 7.25e9 * geldFaktor(5) : 7.25e9), v);
+  // Stände ab V138 ändert der Start gar nicht, und nach Speichern und zweimal Laden steht alles noch da
+  if (v !== "v120") gleich(einmal[v], ganz, NIE, v + " Start");
+  for (let i = 0; i < 2; i++) {
+    speicher.speichern(ganz);
+    const neu = speicher.laden();
+    start(neu);
+    gleich(ganz, neu, NIE, v + " Start und Laden " + (i + 1));
+  }
+  // Online-Sicherung: derselbe Stand kommt zurück
+  const online = geladenPruefen(fuerOnline(ganz), ganz);
+  assert.equal(online.fehler, undefined, v);
+  gleich(ganz, online.stand, /^zuletztGespeichert$/, v + " Online-Sicherung");
 }
 
 // ---------- Fehlende Felder ----------

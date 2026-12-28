@@ -45,3 +45,10 @@ assert.ok(flaechen[0].hidden, "Effekte aus: Ebene weg");
 u.window.EFFEKTE = "voll";
 malen(0.03, 1, 1);
 assert.ok(!flaechen[0].hidden, "und wieder da");
+
+// Höchstens 8 Funde hinter einem Menü, denn dort räumt niemand weg. Im Kampf fällt jeder Bauplan.
+const js = lies("js/main.js"), kopf = js.slice(js.indexOf("function beuteZeigen("), js.indexOf('  const ei = el("div", ("ei-beute "'));
+const faellt = (liegen, klasse, verdeckt) => new Function("document", "$", "window", "siegLaeuft", "kartenOffen", kopf + "return true }; return beuteZeigen({ x: 0.5 }, '', {}, " + JSON.stringify(klasse) + ")")(
+  { hidden: false }, () => ({ querySelectorAll: () => ({ length: liegen }) }), { VERDECKT: verdeckt }, () => false, () => false) === true;
+assert.ok(faellt(7, "plan", true) && !faellt(8, "plan", true), "Baupläne hinter dem Menü begrenzt");
+assert.ok(faellt(30, "plan", false) && !faellt(8, "", false), "im Kampf wie vorher");

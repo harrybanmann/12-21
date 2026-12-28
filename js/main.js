@@ -594,7 +594,7 @@ function anzeigeAktualisieren() {
   if (btcDa) schreib("zaehler-btc", "₿ " + btc(s.btc.menge) + (farm.imCrash() ? " 📉" : ""));
   zaehlen($("chip-staerke"), staerke(), (n) => "⚔ " + zahl(n));
   schreib("chip-level", "Lv " + s.level);
-  $("energie-chip").textContent = tempoRest() > 0 ? Math.floor(tempoRest() / 60) + ":" + String(Math.floor(tempoRest() % 60)).padStart(2, "0") : stand.gemeinsam.energie.wert; // Blitz steckt im Gemini-Bild (3.12.2026)
+  schreib("energie-chip", tempoRest() > 0 ? Math.floor(tempoRest() / 60) + ":" + String(Math.floor(tempoRest() % 60)).padStart(2, "0") : String(stand.gemeinsam.energie.wert)); // Blitz steckt im Gemini-Bild (3.12.2026)
   const f = upgradeFortschritt();
   $("aufstieg-fuellung").style.width = (f.max ? (100 * f.hat) / f.max : 0) + "%";
   $("aufstieg-balken").title = "Aufstieg: Upgrades " + f.voll + "/" + f.anzahl + " auf Höchststufe";
@@ -734,11 +734,11 @@ function kampfZeichnen() {
   const z = kampf.zustand();
   const s = seite();
   const ko = z.kosmos;
-  $("stufe-text").textContent = z.boss
+  schreib("stufe-text", z.boss
     ? "Boss · " + Math.ceil(z.bossRest) + " Sek."
     : ko
       ? "Stockwerk " + ko.welle + (ko.art === "zwischen" ? " · Turm-Wächter" : ko.art === "elite" ? " · Elite" : "") + " · ×" + ko.mult.toFixed(2).replace(".", ",")
-      : "Level " + z.stufe + (z.elite ? " · Elite" : "");
+      : "Level " + z.stufe + (z.elite ? " · Elite" : ""));
   document.body.classList.toggle("im-kosmos", !!ko); // Kosmos heißt seit 3.12.2026 „Endlos-Turm“ (Harry), Kennungen bleiben
   $("stufe-text").classList.toggle("turm-waechter", !!ko && ko.art === "zwischen");
   // Im Kosmos: 10 Punkte je Zehner-Block (die 10. Welle ist der Wächter), die beste Welle ist markiert.
@@ -754,7 +754,7 @@ function kampfZeichnen() {
     }
   }
   $("spieler-balken").style.width = (100 * z.spielerLeben) / z.maxLeben + "%";
-  $("spieler-leben").textContent = zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben));
+  schreib("spieler-leben", zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben)));
 
   ueberZeigen($("arena"), () => ton.spielen("fund"), () => kurzMeldung("Überladung bereit! Tippe rechts auf 🔥: 6 Sekunden doppelt so schnelle Waffen."));
   const beute = Math.max(0, ...z.gegner.filter((g) => !g.boss && !g.zwischen).map((g) => g.beute || 0));
@@ -2087,7 +2087,8 @@ function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
     const zeigen = () => (storyPruefen(), siegLaeuft() || kartenOffen() ? setTimeout(zeigen, 500) : beuteZeigen({ x: gegner.x }, bild, stil, klasse));
     return void setTimeout(zeigen, gegner.boss ? 3400 : 500);
   }
-  if (!plan && arena.querySelectorAll(":scope > .ei-beute").length >= 8) return;
+  // Hinter Menü und Story-Karte ruht die Sammel-Drohne: dort auch Baupläne begrenzen, sonst liegen nach langer Zeit im Menü hunderte da (gutgeschrieben sind sie schon)
+  if ((!plan || window.VERDECKT) && arena.querySelectorAll(":scope > .ei-beute").length >= 8) return;
   const ei = el("div", ("ei-beute " + klasse).trim());
   ei.style.backgroundImage = bild;
   Object.assign(ei.style, stil);

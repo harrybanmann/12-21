@@ -4008,6 +4008,7 @@ async function start() {
   }
   buehneDa.then((b) => {
     buehneFenster = b;
+    b.KLANG = (name) => ton.spielen(name); // Schüsse, Treffer, Zerstörung und Raketen-Einschlag, wenn sie zu sehen sind
     mechBildFuer = 0; // kleines Bild in der Leiste neu malen
   });
   fenster.nehmen(); // vor dem Laden: ab hier schreibt kein älteres Fenster mehr

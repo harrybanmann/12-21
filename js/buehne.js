@@ -52,6 +52,7 @@ export function buehneZeigen(z, o) {
   }
   w.NURMENUE = window.VERDECKT = o.verdeckt; // VERDECKT hält auch die Sammel-Drohne an (drohne-bild.js)
   w.TEMPO = o.spielTempo;
+  w.RAKNAME = o.raketen; // Ton je Raketen-Typ
   w.OHNEZAHLEN = o.ohneZahlen;
   w.EFFEKTE = window.EFFEKTE;
   w.WETTER_STUFE = window.WETTER_STUFE;

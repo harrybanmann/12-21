@@ -37,7 +37,7 @@ const zeile = (anfang) => { const z = html.split("\n").filter((l) => l.trimStart
   const meldungen = [], folge = [], n = { step: 0, draw: 0, zahlen: 0, melden: 0, flicken: 0 };
   let kaputt = {};
   const tun = (k) => () => { n[k]++; if (kaputt[k]) throw new Error(kaputt[k]); };
-  const welt = { window: {}, console: { error: (...a) => meldungen.push(a) }, requestAnimationFrame: (f) => folge.push(f), takt: () => 30, last: 0, CW: 100, AIR: 1, HXY: 1, cx: 0, cx_: { setTransform: () => n.flicken++ }, cv: { width: 50 }, sparen() {}, step: tun("step"), draw: tun("draw"), zahlen: tun("zahlen"), melden: tun("melden") };
+  const welt = { window: {}, console: { error: (...a) => meldungen.push(a) }, requestAnimationFrame: (f) => folge.push(f), takt: () => 30, last: 0, TM: 0, KLS: 0, CW: 100, AIR: 1, HXY: 1, cx: 0, cx_: { setTransform: () => n.flicken++ }, cv: { width: 50 }, sparen() {}, step: tun("step"), draw: tun("draw"), zahlen: tun("zahlen"), melden: tun("melden") };
   welt.BFEHLER = (e) => welt.window.BFEHLER(e);
   vm.createContext(welt);
   vm.runInContext(teil, welt);

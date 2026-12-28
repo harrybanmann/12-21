@@ -2324,7 +2324,7 @@ function kampfHinweis(text) {
 function kurzMeldung(text, dauer = 2500) {
   const m = $("kurzmeldung");
   // Kommt etwas Neues, während noch eine Meldung steht: zusammen in ein Feld statt sich zu verdrängen (höchstens 3 Zeilen)
-  if (m.hidden) meldungen = [];
+  if (m.hidden || dauer > 2500) meldungen = []; // der Satz des Wächters steht allein
   meldungen = [...meldungen.filter((x) => x !== text), text].slice(-3);
   m.textContent = meldungen.join("\n").replaceAll(" %", "\u00a0%"); // Zahl und % nicht trennen
   sagen(text);

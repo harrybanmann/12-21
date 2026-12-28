@@ -906,6 +906,7 @@ h3 { font-size: 15px; margin-top: 2px; }
 .tech-baum::before { bottom: 84px; }
 /* Kurze Meldungen unter Kopfzeile, Seitentitel und Boss-Leiste, damit sie nichts davon verdecken */
 #kurzmeldung { top: calc(var(--rand-oben) + 132px); bottom: auto; pointer-events: none; }
+body:has(#dungeon-leiste) #kurzmeldung { width: max-content; max-width: 66vw; } /* sonst reicht der Satz hinter „Verlassen“ */
 
 /* ================= V28: Rückmeldungen vom iPhone-Test ================= */
 #szene-knoepfe { justify-content: flex-end; }

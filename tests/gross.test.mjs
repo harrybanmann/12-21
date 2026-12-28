@@ -15,3 +15,11 @@ console.log("gross ok");
 
 // Story-Karte und Baupläne warten, bis das große Fenster zu ist
 assert.match(readFileSync(new URL("../js/main.js", import.meta.url), "utf8"), /siegLaeuft = \(\) => [^;]*!\$\("gross"\)\.hidden;/);
+
+// Schilder: jedes Bild aus css/look-kampf.css liegt da, jedes Zeichen im Code hat eine Regel, die Datei wird geladen
+{
+  const css = readFileSync(new URL("../css/look-kampf.css", import.meta.url), "utf8"), main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  for (const [, x] of css.matchAll(/url\(\.\.\/([^)]+)\)/g)) assert.ok(existsSync(new URL(x, wurzel)), "Bild fehlt: " + x);
+  for (const z of ["geld", "plan", "btc", "tech", "schild", "drohnen", "waffe", "mech"]) assert.ok(main.includes('"' + z + '"') && css.includes(".gt-zeichen." + z), z);
+  assert.match(readFileSync(new URL("../index.html", import.meta.url), "utf8"), /look\.css[^]*look-kampf\.css/);
+}

@@ -99,14 +99,16 @@ export function goldZeigen(ort, malen, gefangen) {
 }
 
 // Boss-Auftritt: solange er offen ist, rechnet der Kampf nicht (die 30 Sekunden laufen erst danach)
-export const AUFTRITT = 2200;
+export const AUFTRITT = 3800; // geht von allein weiter, das Spiel ist Auto-Play
 export const auftrittOffen = () => !!document.getElementById("neu-auftritt");
-export function auftrittZeigen(name) {
+export function auftrittZeigen(name, za = 1) {
   if (!neuAn("auftritt") || auftrittOffen()) return;
   const a = document.createElement("button");
   a.type = "button";
   a.id = "neu-auftritt";
-  a.innerHTML = "<span>" + schild + "Boss</span><strong></strong><small>Antippen: weiter</small>";
+  a.innerHTML = '<i class="ba-licht"></i><i class="ba-licht r"></i><span class="gt gt-niederlage ba-schild"><span class="gt-blech"><i class="gt-kette"></i><i class="gt-kette r"></i><i class="ba-lampe"></i><i class="ba-lampe r"></i><span class="gt-glas"><b>Boss</b></span></span></span><i class="ba-boss"></i><span class="ba-name"><strong></strong></span><span class="gt-balken"><i></i></span><span class="lk-haupt gt-warn">Kampf</span>';
+  a.style.setProperty("--ort", 'url("' + new URL("buehne/img/z" + String(za).padStart(2, "0") + "-s1.jpg", document.baseURI) + '")');
+  a.querySelector(".ba-boss").style.backgroundImage = 'url("buehne/boss/b' + za + '-s.webp")';
   a.querySelector("strong").textContent = name;
   a.onclick = () => a.remove();
   document.body.append(a);

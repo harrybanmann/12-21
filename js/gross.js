@@ -36,6 +36,38 @@ export const muenze = (za) => {
   e.style.backgroundPosition = (100 * (za - 1)) / 11 + "% 0";
   return e;
 };
+// Blechschild an Ketten (Harry 28.12.2026: „passt“ zu ui-bildschirme). Schweben und Leuchten macht css/look-kampf.css
+function tafel(kopf, klein, art) {
+  const t = neu("div", "gt gt-" + art), blech = neu("div", "gt-blech"), glas = neu("div", "gt-glas");
+  glas.append(kopf, ...(klein ? [neu("p", "gt-klein", klein)] : []));
+  blech.append(neu("i", "gt-kette"), neu("i", "gt-kette r"), glas);
+  t.append(blech);
+  return t;
+}
+// Zahl läuft von von nach bis; übersprungen oder ohne Effekte steht sofort das Ergebnis da
+function zaehlen(e, von, bis, text, ab, dauer = 900) {
+  const f = $("gross"), start = performance.now() + ab * 1000;
+  let alt;
+  const schritt = (jetzt) => {
+    if (alt && !e.isConnected) return;
+    const u = f.classList.contains("fertig") ? 1 : Math.min(1, Math.max(0, (jetzt - start) / dauer)), t = text(u === 1 ? bis : von + (bis - von) * (1 - (1 - u) ** 3));
+    if (t !== alt) e.textContent = alt = t;
+    if (u < 1) requestAnimationFrame(schritt);
+  };
+  schritt(performance.now());
+}
+// Beute unter dem Schild: je ein Lichtkegel. [{ zeichen, wert, text, name }]
+function beuteReihe(beute) {
+  const r = neu("div", "gt-beute");
+  beute.forEach((b, i) => {
+    const s = neu("div", "gt-strahl"), zahl = neu("b"), bild = neu("i", "gt-zeichen " + b.zeichen);
+    s.style.setProperty("--i", i);
+    s.append(neu("i", "gt-lampe"), neu("i", "gt-kegel"), bild, zahl, neu("small", "", b.name), neu("i", "gt-sockel"));
+    r.append(s);
+    zaehlen(zahl, 0, b.wert, (x) => "+" + b.text(x), 2.6 + i * 0.25);
+  });
+  return r;
+}
 function mech() {
   const c = Object.assign(neu("canvas", "gf-mech"), { width: 816, height: 760 });
   try {
@@ -50,7 +82,8 @@ const zu = () => {
 export const grossZu = (art) => $("gross").dataset.art === art && zu();
 
 // ebenen: Bild und Figuren; teile: Inhalt des Textfelds; knoepfe: [{ text, still, aktion }]; warte: Sekunden bis zum Beginn
-function zeigen(art, { ebenen, oben, titel, teile, knoepfe, warte = 0 }) {
+// schild: { art, klein, drunter } setzt den Titel auf ein Blechschild oben statt ins Textfeld
+function zeigen(art, { ebenen, oben, titel, teile, knoepfe, warte = 0, schild }) {
   const f = $("gross"), buehne = neu("div", "gf-buehne"), feld = neu("div", "gf-feld"), reihe = neu("div", "gf-knoepfe");
   const kopf = neu("h2", "gf-titel");
   kopf.textContent = titel; // übersetzt den ganzen Titel, einzelne Wörter fände sprache.js nicht
@@ -63,9 +96,10 @@ function zeigen(art, { ebenen, oben, titel, teile, knoepfe, warte = 0 }) {
   });
   kopf.id = "gross-titel";
   if (titel.length > 18) kopf.classList.add("lang");
-  feld.append(neu("p", "gf-oben", oben), kopf, ...teile.filter(Boolean));
+  feld.append(...(oben ? [neu("p", "gf-oben", oben)] : []), ...(schild ? [] : [kopf]), ...teile.filter(Boolean));
   for (const k of knoepfe) {
-    const b = neu("button", "knopf" + (k.still ? " still" : ""), k.text);
+    const b = neu("button", k.warn ? "lk-haupt gt-warn" : k.zeichen ? "gt-weg" : "knopf" + (k.still ? " still" : ""), k.zeichen ? null : k.text);
+    if (k.zeichen) b.append(neu("i", "gt-zeichen " + k.zeichen), neu("span", "", k.text));
     b.type = "button";
     b.onclick = () => (zu(), k.aktion?.());
     reihe.append(b);
@@ -73,6 +107,11 @@ function zeigen(art, { ebenen, oben, titel, teile, knoepfe, warte = 0 }) {
   feld.append(reihe);
   const luft = neu("canvas", "gf-luft");
   buehne.append(...ebenen, luft, neu("div", "gf-schatten"), feld);
+  if (schild) {
+    const t = tafel(kopf, schild.klein, schild.art);
+    t.append(...schild.drunter);
+    buehne.append(t);
+  }
   f.dataset.art = art;
   f.style.setProperty("--warte", warte + "s");
   f.classList.toggle("fertig", ruhig());
@@ -194,25 +233,31 @@ function tausch({ vonZa, von, vonName, nachZa, nach, nachName }) {
   return z;
 }
 
-export function aufstiegZeigen({ za, vorher, heil, name, boss, story, neues, geld }) {
+// beute: siehe beuteReihe; leer = Reihe fehlt
+export function aufstiegZeigen({ za, vorher, heil, name, boss, story, neues, geld, beute = [] }) {
   zeigen("aufstieg", {
     ebenen: [welt(kulisse(vorher, heil), "alt", ["fern"]), neu("div", "gf-riss"), welt(aufstiegBild(za), "neu gemalt"), mech(), neu("div", "gf-blitz")],
-    oben: "Zeitalter " + za,
-    titel: name,
+    oben: name,
+    titel: "Zeitalter " + za,
+    schild: { art: "sieg", klein: "Boss besiegt", drunter: beute.length ? [beuteReihe(beute)] : [] },
     teile: [neu("p", "", boss + " ist besiegt. " + story), tausch({ vonZa: vorher, nachZa: za, ...geld }), ...neues.map((n) => neu("p", "gf-neu", "Neu: " + n))],
-    knoepfe: [{ text: "Weiter" }],
+    knoepfe: [{ text: "Weiter", warn: true }],
   });
 }
 export function bossNiederlageZeigen(gegner, { evo, wege, rat, hinweis }) {
-  const rest = bossRest(gegner), balken = neu("div", "gf-leben"), voll = neu("i");
+  const rest = bossRest(gegner), balken = neu("div", "gt-balken"), zahl = neu("b");
   balken.style.setProperty("--rest", rest / 100);
-  balken.append(voll, neu("b", "", bossText(gegner)));
+  balken.append(neu("i"), zahl);
+  const grund = neu("p", "gt-grund");
+  grund.append(neu("span", "", gegner.name), ...(gegner.best >= 0 ? [" · ", neu("span", "", "Dein Bestwert: " + bossRest({ leben: gegner.best, maxLeben: 1 }) + " %")] : []));
+  zaehlen(zahl, 100, rest, (x) => "Boss " + Math.round(x) + " %", 1.5, 1000);
   zeigen("niederlage", {
     ebenen: [welt(niederlageBild(evo), evo === 12 ? "boss-links" : "", ["fern", "boss", "augen", "nah"]), neu("div", "gf-blitz")],
     oben: gegner.zeitUm ? "Die Zeit ist um" : "Dein Mech ist gefallen",
-    titel: gegner.name,
-    teile: [balken, neu("p", "", rat + " Weiter geht es auf Level 99."), ...(hinweis ? [neu("p", "gf-neu", hinweis)] : [])],
-    knoepfe: [...wege.slice(0, 2), { text: "Schließen", still: true }],
+    titel: "Nicht geschafft",
+    schild: { art: "niederlage", drunter: [balken] },
+    teile: [grund, neu("p", "", rat), ...(hinweis ? [neu("p", "gf-neu", hinweis)] : [])],
+    knoepfe: [...wege.slice(0, 2), { text: "Weiter ab Level 99", warn: true }],
   });
 }
 export function geschafftZeigen({ boss }) {

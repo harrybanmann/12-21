@@ -1994,6 +1994,7 @@ function kampfEreignis(name, gegner) {
     // ein Boss meldet erst „sieg“, dann „bossSieg“: nur einmal würfeln
     const fund = planFund(bauplaene.sieg(seitSieg, bauplanMal() * eventMal()));
     seitSieg = 0;
+    gegner.funde = fund.neu.length + fund.skills.length + fund.teile.length; // für das Sieg-Fenster
     if (fund.neu.length || fund.skills.length || fund.teile.length) {
       ton.spielen("fund");
       ton.vibrieren(20);
@@ -2035,7 +2036,8 @@ function kampfEreignis(name, gegner) {
     // Erst den Mech fallen sehen, dann das Fenster. Nur wenn der Boss dann noch wartet (nicht nach Dungeon, Turm, Level-Wahl, Zeitalter-Wechsel oder neuem Spielstand)
     const passt = () => kampf.zustand(true).bossWartet && !kampf.imDungeon();
     const hinweis = fehlHinweis(bossFehlt(), bossUrsache(gegner, sek).was);
-    const wege = [...(hinweis ? hinweis.wege : []), rat, ...liste.filter((z) => z.fenster !== rat.fenster)].map((z) => ({ text: z.text, aktion: () => zumAusbau(z.gruppe, z.fenster, z.teil, z.reiter) }));
+    const zeichen = (z) => (z.fenster === "tech-fenster" ? "tech" : z.reiter === 6 ? "schild" : z.reiter === 5 ? "drohnen" : z.teil === 0 ? "waffe" : "mech");
+    const wege = [...(hinweis ? hinweis.wege : []), rat, ...liste.filter((z) => z.fenster !== rat.fenster)].map((z) => ({ text: z.text, zeichen: zeichen(z), aktion: () => zumAusbau(z.gruppe, z.fenster, z.teil, z.reiter) }));
     const kurzText = (gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und tippe dann auf „Boss herausfordern“.";
     const kurz = hinweis ? kurzText + " " + hinweis.kurz : kurzText;
     // Nicht über ein offenes Menü legen, dort reicht die Meldung
@@ -2050,7 +2052,11 @@ function kampfEreignis(name, gegner) {
     ton.spielen("sieg");
     ton.vibrieren(80);
     // Ein Teile-Bauplan je Boss des höchsten erreichten Zeitalters
-    if (zeitalter().nummer === hoechstes() && !endbossNochmal(gegner)) teilZeigen(gegner, bauplaene.teilBoss());
+    if (zeitalter().nummer === hoechstes() && !endbossNochmal(gegner)) {
+      const teil = bauplaene.teilBoss();
+      gegner.funde = (gegner.funde || 0) + teil.teile.length;
+      teilZeigen(gegner, teil);
+    }
     const fenster = aufsteigen(gegner);
     if (fenster) {
       // erst den Boss explodieren sehen; bis dahin auch keine Story-Karte
@@ -2198,6 +2204,13 @@ function aufsteigen(boss) {
   if (!neu) return;
   const s = seite();
   const alt = waehrung();
+  // Was der Boss wirklich gebracht hat, vor dem Umtausch
+  const beute = [
+    { zeichen: "geld", wert: boss.beute, text: zahl, name: alt.name },
+    { zeichen: "plan", wert: boss.funde, text: (x) => String(Math.round(x)), name: boss.funde === 1 ? "Bauplan" : "Baupläne" },
+    { zeichen: "btc", wert: 101 * btcJeGegner(), text: btc, name: "Bitcoin" }, // 1 als Gegner, 100 als Boss
+    { zeichen: "tech", wert: boss.xp, text: zahl, name: "Erfahrung" },
+  ].filter((b) => b.wert > 0).slice(0, 3);
   const menge = guthaben();
   // Arbeitsanweisung FINAL (Nr. 2): Schulden werden beim Aufstieg wie die Währung durch 5 geteilt, Aktien ebenso.
   const getauscht = umtauschen(s, alt.id, neu.waehrung.id, neu.nummer <= hoechstes() ? 1 : neu.umtauschVonVorher || 1); // schon bereiste Zeitalter: Geld bleibt 1:1
@@ -2216,6 +2229,7 @@ function aufsteigen(boss) {
     za: neu.nummer, vorher: neu.nummer - 1, heil: heilStufe(zeitreisen(), false), name: neu.name, boss: boss.name, story: neu.story,
     neues: [...(schild.hatPlan() && !schildVorher ? ["Bauplan Schutzschild. Baue ihn unter „Mech“, Reiter „Schild“."] : []), ...dazu.map((n) => f[n].name + ". " + freiText(n))],
     geld: { von: zahl(menge), vonName: alt.name, nach: zahl(getauscht), nachName: neu.waehrung.name },
+    beute,
   });
 }
 
@@ -2520,7 +2534,7 @@ function kampfToene(z) {
   if (z.boss && !bossVorher) {
     ton.spielen("boss");
     const boss = gegnerDaten().boss;
-    if (!raffer && imKampf()) auftrittZeigen((boss && (boss.name[stand.aktiveSeite] || boss.name.gut)) || "Boss");
+    if (!raffer && imKampf()) auftrittZeigen((boss && (boss.name[stand.aktiveSeite] || boss.name.gut)) || "Boss", zeitalter().nummer);
   }
   bossVorher = z.boss;
   if (offeneGruppe && offeneGruppe !== "kampf") return; // Kampf ist nicht zu sehen

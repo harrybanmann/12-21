@@ -80,7 +80,7 @@
   },
   {
     "id": "rom",
-    "nummer": 5, "story": "Papier-Schuldscheine ersetzen schweres Gold. Zum ersten Mal wird mehr versprochen, als im Tresor liegt.",
+    "nummer": 5, "story": "Papier-Schuldscheine ersetzen schweres Gold. Bald wird mehr versprochen, als im Tresor liegt.",
     "staerke": 81,
     "name": "Renaissance & Wechselbriefe",
     "farben": {
@@ -200,7 +200,7 @@
   },
   {
     "id": "fiat",
-    "nummer": 11, "story": "Um 12:21 Uhr zündet die Weltregierung ihre Zeitwaffe, um das Fiat-Monopol ewig einzufrieren. Die Kampfmaschinen überrennen die Städte.",
+    "nummer": 11, "story": "Hier zündete die Weltregierung um 12:21 Uhr ihre Zeitwaffe, um das Fiat-Monopol ewig einzufrieren. Die Kampfmaschinen überrennen die Städte.",
     "staerke": 59049,
     "name": "Der 12:21-Kollaps",
     "farben": {
@@ -220,7 +220,7 @@
   },
   {
     "id": "digital",
-    "nummer": 12, "story": "Du stehst vor dem Wächter der alten Ordnung. Besiege den Boss von Zeitalter 12, aktiviere die Mining-Farm im Unterschlupf und öffne den ersten Zeitsprung!",
+    "nummer": 12, "story": "Dein Mech steht vor dem Wächter der alten Ordnung. Besiege den Boss von Zeitalter 12, aktiviere die Mining-Farm im Bunker und öffne den ersten Zeitsprung!",
     "staerke": 177147,
     "name": "Genesis-Widerstand",
     "farben": {

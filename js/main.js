@@ -2503,9 +2503,9 @@ function kampfToene(z) {
 
 // Texte: Blatt „Spieltexte & Story“, Block A. Maschinen statt Skelett-Legion (FRAGE-132), Mech auf Ketten statt Mauer (FRAGE-105).
 const GESCHICHTE = [
-  ["12:21 – Der Zeitriss", "Um genau 12:21 Uhr riss die Weltregierung das Gefüge der Zeit auf, um ihr bröckelndes Fiat-Monopol mit Gewalt zu sichern. Aus dem Riss strömen seither ihre Kampfmaschinen – und verseuchen die Welt mit tödlicher Zeitstrahlung."],
-  ["Der Heimat-Bunker", "Tief unter der verstrahlten Oberfläche warten deine Frau und deine Tochter im gesicherten Heimat-Bunker. Jede Sekunde, die du die Linie hältst, hält ihre Luftfilter, Vorräte und Hoffnung am Leben."],
-  ["Die Virtuelle Maschine", "Aus deinem verborgenen Unterschlupf verbindest du dich mit der Virtuellen Maschine. Du steuerst deinen Cyborg-Mech auf Ketten draußen im Kampf – kämpfe dich im reinen Fernkampf durch 12 Epochen des Geldes, bis du die Zeit zurückdrehen kannst!"],
+  ["12:21 – Der Zeitriss", "Um genau 12:21 Uhr riss die Weltregierung die Zeit auf, um ihr bröckelndes Fiat-Monopol zu retten. Seither schickt sie Kampfmaschinen in die Vergangenheit. Sie sollen freies Geld zerstören, bevor es groß wird. Zeitstrahlung verseucht die Welt."],
+  ["Der Heimat-Bunker", "Tief unter der verstrahlten Oberfläche lebst du mit deiner Frau und deiner Tochter. Hinaus kann niemand mehr, nur dein Mech in der Werkstatt. Was er erkämpft, hält Luftfilter, Vorräte und Hoffnung am Leben."],
+  ["Die Virtuelle Maschine", "Vom Steuerpult aus lenkst du deinen Cyborg-Mech durch den Riss. Nach dem Kampf holt ihn die Virtuelle Maschine zurück in die Werkstatt, und du reparierst ihn. Kämpfe dich durch 12 Epochen des Geldes, bis du die Zeit zurückdrehen kannst!"],
 ];
 function geschichteZeigen(nr = 0) {
   const karte = GESCHICHTE[nr];

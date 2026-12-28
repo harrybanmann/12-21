@@ -23,7 +23,8 @@ body[data-heil='2'] #stim{opacity:.9}body[data-heil='3'] #stim{opacity:.8}body[d
 (function(){
 const cv=document.getElementById('sc'),cx_=cv.getContext('2d');let cx=cx_;
 // CW x CH = ganzes Bild in Mech-Einheiten; PL/PT = Platz des Mechs darin
-let MK=.74,S=560/482*MK;const CW=2680,CH=CW*1783*16/9/1340,P0=40,_c=0;let PMID=CW/2-241*S,PL=P0,PT=900;
+let MK=.74,S=560/482*MK;const CW=2680,CH=CW*1783*16/9/1340,P0=40,_c=0;let PMID=.36*CW-241*S,PL=P0,PT=900,VOR=0; // PMID = Halteplatz des Mechs (Harry 28.12.: weiter in die Mitte), VOR = Tempo dorthin
+const VORN=()=>PMID+482*S; // Vorderkante am Halteplatz: daran haengen alle Abstaende, nicht am wandernden PL
 function size(){const n=Math.min(CW,Math.round((cv.clientWidth||860)*Math.min(2,window.devicePixelRatio||1)));if(cv.width!==n){cv.width=n;cv.height=Math.round(n*16/9)}cx.setTransform(n/CW,0,0,n/CW,0,0)}
 size();window.addEventListener('resize',size);
 const bx=x=>PL+x*S,by=y=>PT+y*S;let GYb=by(426),GY=GYb+14;
@@ -188,7 +189,7 @@ const BKX={"evo4":165.1,"evo5":165.8,"evo6":164.6,"evo7":164.6,"evo8":156.9,"evo
 // Alle 12 Stufen gleich groß (Harry 26.12.): Wurzel aus Breite × Höhe der Figur je Stufe, gemessen an evo*/b0.webp
 // (nur die Höhe anzugleichen machte Evo 1 sichtbar breiter als die anderen)
 const MECHHOCH=[732,747,748,747,749,737,737,746,746,748,749,755];
-function mass(){const m=PL>=PMID-.5;MK=.63*745/(EVO?MECHHOCH[+EVO.slice(3)-1]:745);S=560/482*MK;PMID=CW/2-241*S;PT=GYb-426*S;PL=m?PMID:Math.min(PL,PMID)}
+function mass(){const m=PL>=PMID-.5;MK=.63*745/(EVO?MECHHOCH[+EVO.slice(3)-1]:745);S=560/482*MK;PMID=.36*CW-241*S;PT=GYb-426*S;PL=m?PMID:Math.min(PL,PMID)}
 function setMech(e){todEnde();EVO=e==='alt'?0:e;mass();
  // Laser nur beim schwarzen Mech; Evo 1 bis 3 haben hinten ein Geschuetz
  on.laser=!EVO;if(EVO&&ph&&ph.n==='laser')ph=null;const m=MECH[e];Object.assign(MU,m.MU);Object.assign(PORT,m.PORT);Object.assign(GUN,m.GUN);LAS.splice(0,2,...m.LAS);OPEN.splice(0,2,...m.OPEN);FACE=m.FACE;HINGE=m.HINGE;}
@@ -950,9 +951,9 @@ function welle(){const za=window.ZA||1,R=[0,1,3].sort(()=>Math.random()-.5),A=(s
  A(2,rnd(1200,1330),GYb-rnd(385,430),0);if(Math.random()<.5)A(2,rnd(1480,1600),GYb-rnd(430,500),1);FOES.sort((a,b)=>a.y-b.y)}
 // Gang: 60 % des Schritts steht der Fuss fest am Boden (Weg = Koerperweg, kein Rutschen), 40 % schwingt er vor
 const weite=f=>f.s===0?34:f.za===1?34:f.za===8?28:44;
-function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);const o=GD[f.za][f.s],nah=Math.min(CW-190,bx(482)+230);if(f.stop<nah)f.stop=nah;
+function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);const o=GD[f.za][f.s],nah=VORN()+230;if(f.stop<nah)f.stop=nah;
  const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),(f.an?f.v:f.v*.8)*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
- f.x-=Math.sign(d)*sp;if(Math.abs(f.x-f.stop)<30||f.x<CW-420)f.an=1; /* schießt schon beim Näherkommen, der langsame Schwere sonst erst sehr spät */f.gg+=Math.sign(d)*Math.min(.9*dt,sp*(f.s===1||f.s===2?.03:.6*PI/(weite(f)*Math.max(.3,f.wk))));f.wk+=((geh?Math.min(1,.25+Math.abs(d)/120):0)-f.wk)*Math.min(1,dt*.25);
+ f.x-=Math.sign(d)*sp;if(Math.abs(f.x-f.stop)<30||f.x<CW-420||f.raus)f.an=1; /* schießt schon beim Näherkommen, der langsame Schwere sonst erst sehr spät */f.gg+=Math.sign(d)*Math.min(.9*dt,sp*(f.s===1||f.s===2?.03:.6*PI/(weite(f)*Math.max(.3,f.wk))));f.wk+=((geh?Math.min(1,.25+Math.abs(d)/120):0)-f.wk)*Math.min(1,dt*.25);
  f.nv+=(-f.nk*.35-f.nv*.4+(f.hit>1.8?.012:0))*Math.min(1,dt);f.nk+=f.nv*Math.min(1,dt);
  if(f.x<CW+100&&PF.length<500){if(f.s!==1&&f.s!==2&&Math.floor(f.gg/PI)!==g0&&f.wk>.3)for(let i=0;i<(f.s===3?5:2);i++)PF.push({x:f.x+rnd(-.5,.3)*o.b,y:f.y+rnd(-6,6),age:0,life:rnd(12,20),sz:f.s===3?rnd(20,36):rnd(12,20),vx:rnd(-1.6,1.6),vy:rnd(-1,-.2),flat:1});
   if(f.s===1&&Math.random()<dt*.7*f.wk)PF.push({x:f.x+o.b*rnd(.5,.95),y:f.y-rnd(0,14),age:0,life:rnd(14,24),sz:rnd(20,40),vx:rnd(.5,2),vy:rnd(-1.2,-.3)})}
@@ -999,7 +1000,7 @@ const ST={};function stuecke(f){if(!ok(FIM[f.za]))return[];const k=f.za+'|'+f.s;
  ST[k]=bauart(f).map(a=>{const p=[];for(let i=0;i<a.length;i+=2)p.push([a[i]*o.w,a[i+1]*o.h]);const w=new Path2D();p.forEach((q,i)=>i?w.lineTo(q[0],q[1]):w.moveTo(q[0],q[1]));
   let n=0,x=0,y=0,o1=1e9,u1=-1e9;for(let v=2;v<o.h;v+=4)for(let u=2;u<o.w;u+=4)if(d[(v*o.w+u)*4+3]>60&&g.isPointInPath(w,u,v)){n++;x+=u;y+=v;o1=Math.min(o1,v);u1=Math.max(u1,v)}
   return n>12?{p,mx:x/n,my:y/n,hh:(u1-o1)/2}:null}).filter(t=>t)}return ST[k]}
-function teilKnall(x,y,q){if(EX.length>40)return;EX.push({air:1,x,y,q,age:0,z:klein()*(.55+.45*q)*rnd(.95,1.3),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])})}
+function teilKnall(x,y,q){if(EX.length>40)return;EX.push({air:1,x,y,q,nr:EX.length>2||window.EFFEKTE==='aus',age:0,z:klein()*(.55+.45*q)*rnd(.95,1.3),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])})}
 // Gegner-Tod mit ganz gemalten Körperteilen (Harry 26.12.: „keine abgeschnitten Dreiecke“; nach der Soldaten-Probe alle normalen Gegner aus Zeitalter 1)
 const TEILE={'1|0':['soldat2',[['rucksack',240,70],['arm-rechts',240,135],['schulter-rechts',255,82],['bein-rechts',240,252],['bein-links',140,250],['torso',190,135],['kette',185,100],['kopf',180,52],['helm',180,48],['arm-links',130,125],['schulter-links',135,85],['waffe',120,145]]],
  '1|1':['panzer',[['rumpf',155,200],['kanone',105,64],['turm',185,64],['kette',75,190],['horn-links',19,130],['horn-rechts',151,130],['auspuff',295,184],['laufwerk-links',25,260],['laufwerk-rechts',225,270]]],
@@ -1122,7 +1123,7 @@ function randRiss(){if(!window.RANDRISS)return;
  const da=fl=>!drive&&VD<2.5&&FOES.find(f=>f.hp>0&&drin(f)&&fliegt(f)===fl),jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/1000),an=(a,o)=>Math.max(0,Math.min(1,a+(o?dt/2:-dt/1.1)));RUHR=jetzt; // 2 s auf, 1,1 s zu, bei jeder Bildrate gleich
  const B=da(false),F=da(true),nb=B&&!PO.b.ab,nf=F&&!PO.f.ab,spaet=rnd(1100,1900);
  // Neue Welle: Stellen auswürfeln, das zweite Portal öffnet erst später; mal zuerst am Boden, mal zuerst am Himmel
- if(nb&&!RRA){RBX=CW-171-rnd(0,330);PO.b.ab=Math.max(jetzt,(PO.f.ab||0)+spaet)}
+ if(nb&&!RRA){RBX=CW-171-rnd(0,100);PO.b.ab=Math.max(jetzt,(PO.f.ab||0)+spaet)}
  if(nf&&!RHA){do RHX=CW*rnd(.42,.76);while(Math.abs(RHX-(PO.x||0))<260);PO.x=RHX;RHY=GYb-rnd(1050,1750);PO.f.ab=Math.max(jetzt,(nb?0:PO.b.ab||0)+spaet)}
  if(nb&&nf&&PO.b.ab&&PO.f.ab){const z=Math.random()<.5;PO.b.ab=jetzt+(z?0:spaet);PO.f.ab=jetzt+(z?spaet:0)}
  RRA=an(RRA,B&&PO.b.ab&&jetzt>=PO.b.ab);RHA=an(RHA,F&&PO.f.ab&&jetzt>=PO.f.ab);if(!B)PO.b.ab=0;if(!F)PO.f.ab=0;
@@ -1222,8 +1223,10 @@ function federn(a,dt){if(!window.NEUFAHRT)return;const q=Math.min(1,dt);FE.v+=(-
  if(!window.MECH_NEU||PF.length>=500)return;
  if(!drive&&VD>.3&&Math.random()<dt*VD*.22)PF.push({x:bx(rnd(395,440)),y:GYb+rnd(-6,6),age:0,life:rnd(12,20),sz:rnd(16,28),vx:rnd(.6,2.2),vy:rnd(-.8,-.2),dark:0});
  if(drive&&a>.03&&Math.random()<dt*.5)PF.push({x:bx(78),y:by(262),age:0,life:rnd(16,26),sz:rnd(16,26),vx:rnd(-2.6,-1.2),vy:rnd(-1.8,-.8),dark:1})}
-function fahre(dt){if(window.WEIT){const v0=VD;VD=tempo_(drive?5.4*rf:0,dt);if(!drive&&VD<.05)VD=VZ=0;federn(VD-v0,dt);
- if(VD){const d=VD*dt*1.6;KW+=d/S;kamera(d);for(const f of FOES)if(f.hp<=0){f.x-=d;for(const t of f.tr||[])t.x-=d}}AN.v-=(VD-v0)*.07;return}
+// Der Mech faehrt vom Rand zum Halteplatz und schiesst dabei. Die Welt rollt nur mit dem Rest, so bleibt sein Tempo auf der Strasse gleich. Auf der Reise nur bis zur Haelfte, den Rest faehrt er schiessend, sobald Gegner da sind. Dort angekommen steht er still.
+function fahre(dt){if(window.WEIT){const g=()=>Math.max(VD,VOR/1.6),v0=g();VD=tempo_(drive?5.4*rf:0,dt);if(!drive&&VD<.05)VD=VZ=0;
+ const halb=PMID-330,rest=TOD?0:(drive&&PL<halb+1?halb:PMID)-PL;VOR=rest>.5?Math.min(VOR+.22*dt,1+rest*.035,8.6):0;const s=Math.min(Math.max(0,rest),VOR*dt);PL+=s;federn(g()-v0,dt);
+ if(VD||s){const d=Math.max(0,VD*dt*1.6-s);KW+=(d+s)/S;if(d)kamera(d);for(const f of FOES)if(f.hp<=0){f.x-=d;for(const t of f.tr||[])t.x-=d}}AN.v-=(g()-v0)*.07;return}
  const z=drive?5.4*rf*Math.min(1,.2+(PMID-PL)/170):0,v0=VD;VD=tempo_(z,dt);if(!drive&&VD<.05)VD=VZ=0;federn(VD-v0,dt);
  if(VD){const q=PL;PL=Math.min(PMID,PL+VD*dt);KW+=(PL-q)/S;if(PL>=PMID-.5){PL=PMID;VD=0;if(drive)setDrive(false)}}AN.v-=(VD-v0)*.07}
 function schussAn(k){HZ[k]=Math.min(1,HZ[k]+IV()*.014);AN.v+=k==='bk'?.007:.012;koerperStoss(k==='bk'?.055:waffenArt()==='stoss'?.02:waffenArt()==='dreh'?.004:.011)}
@@ -1616,7 +1619,7 @@ function laser(t){const mx=bx(LAS[0]),my=by(LAS[1]),k=.951;cx.globalCompositeOpe
 function feuerOrt(f){const r=f.w==null?rec(f.g):waffenArt()==='stoss'?Math.min(20,rec(f.g)):0,w=f.w||0;return[bx(f.m[0]-r*Math.cos(w)),by(f.m[1]-r*Math.sin(w))]}
 function rec(k){if(RUHE)return 0;if(SPIN[EVO])return SPG[k].v>.3?1.5+1.2*Math.sin(SPG[k].a*5):0;const u=RC[k]/6;if(u>=1)return 0;return (EVO==='evo8'?9:k==='bk'?9:20)*(u<.12?u/.12:Math.pow(1-(u-.12)/.88,1.6))}
 function exPass(air){
- for(const e of EX){if(!!e.air!==air)continue;const a=e.age,z=e.z,q=e.q;cx.globalCompositeOperation='lighter';
+ for(const e of EX){if(!!e.air!==air||e.age<0)continue;const a=e.age,z=e.z,q=e.q;cx.globalCompositeOperation='lighter';
   if(a<5)radial(e.x,e.y-14,170*z,'rgba(255,245,210,1)','rgba(255,150,40,0)',(1-a/5)*.55*q);
   if(a<14&&satt()){cx.save();cx.translate(e.x,GYb+10);cx.scale(1,.2);radial(0,0,430*z,'rgba(255,170,80,1)','rgba(255,90,20,0)',(1-a/14)*.6*q);cx.restore()}
   if(a<16){const rr=(30+130*(1-Math.exp(-a/4)))*z,f=Math.max(0,1-a/16)*q,Y=e.air?e.y-a:e.y-rr*.62-a*3;
@@ -1624,7 +1627,7 @@ function exPass(air){
    radial(e.x,Y,rr*1.05,'rgba(255,175,50,1)','rgba(210,60,0,0)',f*.9);
    for(const b of e.b){const bx2=e.x+b[0]*rr*.6,by2=Y+(b[1]+.7)*rr*.6,br=rr*.62*b[2];radial(bx2,by2,br,'rgba(255,215,110,.95)','rgba(255,90,10,0)',f*.85)}
    radial(e.x,Y+rr*.2,rr*.65,'rgba(255,255,235,1)','rgba(255,220,120,0)',Math.max(0,1-a/9)*q)}
-  for(const [d0,w] of [[0,3.5],[3,2.2]]){const aa=a-d0;if(aa>0&&aa<16){cx.globalAlpha=Math.max(0,.7*(1-aa/16));cx.strokeStyle='rgba(255,236,190,1)';cx.lineWidth=w;cx.beginPath();cx.ellipse(e.x,e.y+3,(14+aa*17)*z,(e.air?14+aa*17:5+aa*4.6)*z,0,0,PI*2);cx.stroke();cx.globalAlpha=1}}
+  for(const [d0,w] of e.nr?[]:[[0,3.5],[3,2.2]]){const aa=a-d0;if(aa>0&&aa<16){cx.globalAlpha=Math.max(0,.7*(1-aa/16));cx.strokeStyle='rgba(255,236,190,1)';cx.lineWidth=w;cx.beginPath();cx.ellipse(e.x,e.y+3,(14+aa*17)*z,(e.air?14+aa*17:5+aa*4.6)*z,0,0,PI*2);cx.stroke();cx.globalAlpha=1}}
   if(a<10){radial(e.x,e.y+4,95*z,'rgba(255,170,70,.9)','rgba(255,90,0,0)',Math.max(0,1-a/10)*.45)}
   cx.globalCompositeOperation='source-over'}
 }
@@ -1765,14 +1768,14 @@ function schSchritt(f,dt){TOR=Math.max(0,Math.min(1,TOR+(TORG&&f.x<f.stop+60?.09
 const SCHBR=16,SCHKN=44,SCHEND=70,SCHTI=new Image(),SCHT={"1":{"t":[[0,0,452,280,273,1],[458,0,515,294,2,31],[0,300,488,335,-256,14],[494,300,258,169,182,112],[0,641,343,269,166,-63]],"j":[0.464,0.57]},"2":{"t":[[0,0,371,300,314,36],[377,0,627,386,6,5],[0,392,401,244,-298,43],[407,392,246,158,-140,127],[659,392,299,211,248,-117]],"j":[0.382,0.647]},"3":{"t":[[0,0,437,278,280,29],[0,284,641,266,15,24],[0,556,484,288,-257,27],[490,556,159,101,161,151],[655,556,225,181,170,-111]],"j":[0.461,0.583]},"4":{"t":[[0,0,426,305,284,-7],[0,311,626,331,37,17],[0,648,502,372,-249,32],[508,648,201,132,235,122],[0,1026,318,234,219,-101]],"j":[0.476,0.593]},"5":{"t":[[0,0,440,278,279,9],[446,0,533,274,-2,26],[0,284,542,264,-229,22],[548,284,199,127,174,132],[0,554,316,234,157,-79]],"j":[0.514,0.581]},"6":{"t":[[0,0,492,340,252,4],[0,346,724,359,-24,10],[0,711,469,409,-266,10],[475,711,267,140,102,161],[0,1126,382,277,161,-93]],"j":[0.446,0.53]},"7":{"t":[[0,0,426,294,286,7],[0,300,610,322,19,24],[0,628,428,271,-285,19],[434,628,184,102,123,146],[0,905,388,230,113,-82]],"j":[0.408,0.594]},"8":{"t":[[0,0,451,286,271,-42],[0,292,622,453,-12,1],[0,751,429,240,-284,12],[435,751,134,74,-114,144],[575,751,299,182,-150,-84]],"j":[0.409,0.568]},"9":{"t":[[0,0,445,308,277,-2],[451,0,549,294,9,11],[0,314,379,354,-309,-5],[385,314,313,173,119,123],[0,674,334,236,126,-92]],"j":[0.361,0.577]},"10":{"t":[[0,0,504,345,245,-22],[0,351,681,352,-11,41],[0,709,383,318,-306,24],[389,709,239,147,140,116],[634,709,315,231,142,-102]],"j":[0.367,0.518]},"11":{"t":[[0,0,443,287,277,25],[449,0,500,332,9,20],[0,338,513,239,-242,32],[519,338,146,79,214,119],[671,338,307,217,215,-78]],"j":[0.489,0.578]},"12":{"t":[[0,0,520,354,239,-8],[0,360,640,288,10,25],[0,654,506,292,-246,38],[512,654,245,164,148,124],[0,952,305,221,127,-96]],"j":[0.483,0.505]}};
 function schTeile(){const T=SCHT[SCHZ];if(!T||!ok(SCHTI))return[];return T.t.map(([x,y,w,h,mx,my],i)=>({q:[x,y,w,h],mx,my,x:mx,y:my,r:0,vx:[5.4,-.2,-5.4,-1.4,2.2][i]||0,vy:[1.6,-1.2,2.1,4.4,-4.2][i]||0,vr:[.0095,.002,-.0105,-.018,.014][i]||0}))}
 function schRisse(f,w,H){const T=SCHT[SCHZ],u=Math.min(1,f.dead/SCHBR);if(!T)return;cx.save();cx.globalCompositeOperation='lighter';cx.lineJoin='round';for(const[b,c]of[[34,'rgba(255,80,20,.3)'],[13,'rgba(255,140,50,.8)'],[5,'rgba(255,240,190,1)']]){cx.lineWidth=b*u;cx.strokeStyle=c;for(const[j,a]of T.j.entries()){cx.beginPath();for(let k=0;k<=9;k++){const v=k/9;if(Math.abs(v-.5)>u*.5+.06)continue;const x=(a-.5+(zuf(k,j+20)-.5)*.045)*w,y=(-.3+.62*v)*H;k&&Math.abs((k-1)/9-.5)<=u*.5+.06?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}}cx.restore()}
-function schKnall(f){f.schB=1;wackle(16);AIR=1;const S=SCHB/1000;
- for(let i=0;i<16;i++){const[x,y]=schPunkt(f,rnd(0,1),rnd(.05,.95));EX.push({air:1,x,y,q:1,age:-i*.45,z:i%3?rnd(1.8,2.6):rnd(3.2,4.2),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])});if(i<4)RN.push({x,y,age:-i*1.2,air:1,c:'255,190,110'})}
+function schKnall(f){f.schB=1;AIR=1;const S=SCHB/1000;
+ for(let i=0;i<16;i++){const[x,y]=schPunkt(f,rnd(0,1),rnd(.05,.95));EX.push({air:1,x,y,q:1,nr:i>1,age:-i*.45,z:i%3?rnd(1.8,2.6):rnd(3.2,4.2),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])});}
  const[X,Y]=schPunkt(f,.5,.5);for(let k=0;k<80;k++){const a=rnd(0,PI*2),v=rnd(14,62);SP.push({x:X,y:Y,px:X,py:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(16,34),max:34,g:.6,tr:1})}
  AIR=0;for(const q of f.schT){const a=Math.atan2(q.my*1.6+rnd(-40,40),q.mx+rnd(-60,60)),v=rnd(13,24);q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v-5;q.vr=rnd(.05,.16)*(q.mx<0?-1:1)}}
 function schSinkt(f,dt){const d=f.dead;
  if(d<SCHBR){f.nk-=.0025*dt;f.y+=(1+d*.35)*dt;f.x-=3*dt;if(Math.random()<dt*(.3+d*.03)){const[x,y]=schPunkt(f,rnd(.1,.9),rnd(.25,.8));teilKnall(x,y,rnd(.6,1));smokeB(f,x,y,rnd(80,130),1)}return}
  if(!f.schT){f.schT=schTeile();f.schW=haltung(f).a;wackle(8);for(let i=0;i<5;i++){const[x,y]=schPunkt(f,.14+.18*i,rnd(.35,.65));teilKnall(x,y,1)}}
- if(d>=SCHKN&&!f.schB)schKnall(f);const w=WENIG?0:1;
+ if(d>=SCHKN&&!f.schB)schKnall(f);if(d>=SCHKN+3&&!f.schW2){f.schW2=1;wackle(16)}const w=WENIG?0:1;
  for(const q of f.schT){q.vy+=(f.schB?.7:0)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=q.vr*w*dt;if(satt()&&d<SCHEND-8&&Math.random()<dt*(f.schB?.5:.28)&&PF.length<500){const k=SCHB/1000;PF.push({x:f.x+q.x*k+rnd(-40,40),y:f.sy0+q.y*k,age:0,life:rnd(12,20),sz:rnd(60,110),vx:rnd(-1,2),vy:rnd(-3,-1),hot:Math.random()<.5,dark:1})}}
  if(!f.schB&&Math.random()<dt*.55){const q=f.schT[Math.floor(Math.random()*f.schT.length)]||{x:0,y:0,mx:0,q:[0,0,0,0]},k=SCHB/1000;teilKnall(f.x+(q.x+(q.mx<-150?.4:q.mx>150?-.4:rnd(-.4,.4))*q.q[2])*k,f.sy0+q.y*k,rnd(.7,1))}}
 function schTruemmer(f){const[X,Y]=schPunkt(f,.5,.5),d=f.dead,k=SCHB/1000;f.sy0??=Y;const y0=f.sy0,a=Math.max(0,Math.min(1,(SCHEND-4-d)/14)),e=d-SCHKN;
@@ -1934,20 +1937,20 @@ function kommt(g,za){
  FOES.sort((a,b)=>a.y-b.y)}
 // Am Boden gleichmaessig nebeneinander zwischen Mech und rechtem Rand; kurze Reichweite vorne. Flieger getrennt darueber.
 // TASK-213: Dungeon-Kammer als dunkler Innenraum mit Fackellicht, Kammer-Anzeige und kurzem Übergang
-let DG='';function dungeonBild(d){window.WAECHTER=!!(d&&d.waechter);const k=d?d.nummer+'|'+d.kammer:'';if(k===DG)return;DG=k;
+let DG='';function dungeonBild(d){window.WAECHTER=!!(d&&d.waechter);const k=d?d.nummer+'|'+d.kammer:'';if(k===DG)return;DG=k;if(d&&d.kammer===1&&!TOD)PL=P0,VOR=0; /* hinter der Schwarzblende */
  let e=document.getElementById('dg');if(!e){const st=document.createElement('style');st.textContent='#dg{position:fixed;inset:0;pointer-events:none;z-index:5}#dg[hidden]{display:none}#dg i{position:absolute;inset:0;background:radial-gradient(60% 34% at 12% 62%,#ff9a3c40,#0000),radial-gradient(60% 34% at 88% 62%,#ff9a3c40,#0000),radial-gradient(90% 60% at 50% 70%,#0000 40%,#05060a99),linear-gradient(#030610d9,#0406108c 45%,#06080f00 62%);animation:dgf 2.3s infinite}#dg.neon i{background:radial-gradient(60% 34% at 12% 62%,#06b6d440,#0000),radial-gradient(60% 34% at 88% 62%,#a855f740,#0000),radial-gradient(90% 60% at 50% 70%,#0000 40%,#05060a99),linear-gradient(#030610d9,#0406108c 45%,#06080f00 62%)}#dg u{position:absolute;inset:0;background:#000;opacity:0}#dg.auf u{animation:dgauf .7s ease-out}@keyframes dgf{50%{filter:brightness(1.18)}}@keyframes dgauf{0%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion:reduce){#dg i,#dg u{animation:none!important}}';document.head.append(st);
   e=document.createElement('div');e.id='dg';e.innerHTML='<i></i><u></u>';document.body.append(e)}
  e.hidden=!d;if(!d)return;e.classList.toggle('neon',d.nummer>9);e.classList.remove('auf');void e.offsetWidth;if(d.kammer===1)e.classList.add('auf')}
 function verteilen(){const alle=[...GF.values()].filter(f=>!f.boss&&!f.kr),boss=[...GF.values()].some(f=>f.boss);
  for(const flug of [false,true]){const r=alle.filter(f=>(f.s===2)===flug).sort((a,b)=>REICHWEITE[a.s]-REICHWEITE[b.s]||a.pl-b.pl),
-  von=flug?720:boss?620:980, // Abstand zum Mech: Feuergefecht statt Nahkampf (Harry 27.12.)
- bis=flug?CW-380:boss?880:CW-170;
+  von=VORN()+(flug?240:boss?320:440), // Abstand zum Mech: Feuergefecht statt Nahkampf (Harry 27.12.)
+ bis=flug?CW-380:boss?von+240:CW-170;
   r.forEach((f,i)=>{f.stop=r.length<2?Math.min(boss?bis:CW-170,REICHWEITE[f.s]):von+i*(bis-von)/(r.length-1);const o=GD[f.za]?.[f.s];if(o)f.stop=Math.min(f.stop,CW-12-o.ox-o.w); // breite Fahrzeuge nicht am Rand abschneiden
    f.stop=haltGrenze(f,f.stop);f.rein=Math.max(f.stop,haltGrenze(f,CW-250-(r.length-1-i)*240))})}}
 // Wer beschossen wird, muss zu sehen sein (Harry 23.12.2026: „Gegner sind unsichtbar“)
 const sicht=f=>f.boss?1e9:CW-170;
 // FRAGE-167: Jeder läuft so weit vor, wie seine Waffe reicht (0 Gewehr, 1 Panzerkanone, 2 Flieger, 3 schwerer Elite mit kurzen Läufen)
-const REICHWEITE=[1250,1500,1050,1150];
+const REICHWEITE=[1800,1950,1600,1700];
 if(window.ANIM){const a=ANIM({haltung,foeW,GD,FIM,ss});haltung=a.haltung;foeW=a.foeW}
 window.BUEHNE={
  // p = Panzer, a = Akzent, je [r,g,b]; ohne p die Farben aus den Bildern
@@ -1960,7 +1963,7 @@ window.BUEHNE={
   // Der Boss darf zu Ende explodieren, bevor die Welt wechselt
   if(FOES.some(f=>f.boss&&f.hp<=0&&f.dead<bossRest(f))&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;if(EVO!==evo){ladeEvo(evo);setMech(evo)}
   const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;HITQ=[];WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];SR.length=0;GF.clear();raeumen();schiffWeg(o.za)}
-  dungeonBild(o.dungeon);window.ZA=o.za;window.BOSSZ=o.boss?o.za:0;window.SZENE&&SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
+  dungeonBild(o.dungeon);if(window.ZA!==o.za&&!TOD)PL=P0,VOR=0; /* neue Welt: er faehrt wieder vom Rand herein */window.ZA=o.za;window.BOSSZ=o.boss?o.za:0;window.SZENE&&SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
   window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;LADUNG=o.laden?Math.max(.02,o.ladung||0):0;on.rocket=!o.raketen;if(!TOD)MHP=Math.max(.01,o.leben);
   if(o.faehrt!==drive)setDrive(o.faehrt);
   // Starke Helden töten schneller, als Trümmer verschwinden: höchstens 8 gleichzeitig

@@ -253,7 +253,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
       const s = anteil(t / 3.4); // Druckwelle über Wand und Boden
       if (s < 0.5) {
         const e = s * 2;
-        cx.globalAlpha = 0.5 * (1 - e) ** 1.5;
+        cx.globalAlpha = 0.75 * (1 - e) ** 1.3;
         cx.lineWidth = 34 * (1 - e) + 5;
         cx.beginPath();
         cx.arc(X(x), Y(y), R * (1.3 + 3.4 * e), 0, 6.29);
@@ -275,7 +275,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
           const s = (anteil(t / 2.6 + i * 0.37) * 1.35 - j * (0.3 / n)) * (l.length - 1), q = Math.floor(s);
           if (s < 0 || q >= l.length - 1) continue;
           const [a, b] = [l[q], l[q + 1]], v = s - q;
-          licht(cx, X(a[0] + (b[0] - a[0]) * v), Y(a[1] + (b[1] - a[1]) * v), 62 - j * (30 / n), k.pulsFarbe || '90,235,255', 0.75 * (1 - j / n));
+          licht(cx, X(a[0] + (b[0] - a[0]) * v), Y(a[1] + (b[1] - a[1]) * v), 95 - j * (50 / n), k.pulsFarbe || '90,235,255', 1 - j / n);
         }
       });
     },
@@ -288,13 +288,13 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
     },
     dampf(cx, liste, { t, X, Y, zu, spar }) {
       liste.forEach(([x, y, wohin], i) => {
-        const s = seitdem(t, i + 20, 4.5);
+        const s = seitdem(t, i + 20, 3.6);
         if (s > 2.4 || !zu(x, 500)) return;
         for (let j = 0, n = spar ? 6 : 10; j < n; j++) {
           const v = s - j * (1.1 / n);
           if (v <= 0 || v > 1.3) continue;
           const e = v / 1.3;
-          licht(cx, X(x) + wohin * 330 * Math.sqrt(e) + (wurf(j + i) - 0.5) * 60 * e, Y(y) - (wohin ? 90 * e * e : 330 * Math.sqrt(e)), 45 + 130 * e, '205,225,235', 0.34 * (1 - e));
+          licht(cx, X(x) + wohin * 330 * Math.sqrt(e) + (wurf(j + i) - 0.5) * 60 * e, Y(y) - (wohin ? 90 * e * e : 330 * Math.sqrt(e)), 45 + 130 * e, '205,225,235', 0.6 * (1 - e));
         }
       });
     },
@@ -385,7 +385,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
         cx.save();
         cx.translate(x, H * (0.845 + 0.05 * wurf(j * 7)) + 14 * Math.sin(t * 0.6 + j));
         cx.scale(1, 0.17);
-        licht(cx, 0, 0, w, farbe, 0.3 + 0.08 * Math.sin(t * 0.5 + j * 2));
+        licht(cx, 0, 0, w, farbe, 0.44 + 0.1 * Math.sin(t * 0.5 + j * 2));
         cx.restore();
       }
     },
@@ -439,8 +439,13 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
         cx.beginPath();
         for (let j = 0; j < 6; j++) { const a = j * 1.047, r = p.g * (0.7 + 0.5 * wurf(p.z + j)); cx[j ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
         cx.closePath();
-        cx.fill();
         cx.stroke();
+        cx.fill();
+        cx.clip(); // Schattenseite und Lichtkante, sonst wirkt der Brocken flach
+        cx.fillStyle = 'rgba(0,0,0,.45)';
+        cx.fillRect(-p.g * 2, p.g * 0.1, p.g * 4, p.g * 2);
+        cx.fillStyle = 'rgba(255,235,200,.22)';
+        cx.fillRect(-p.g * 2, -p.g * 2, p.g * 4, p.g * 1.5);
         cx.restore();
       }
     },

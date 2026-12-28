@@ -179,7 +179,7 @@ export const LEBEN = {
   },
 };
 // Bewegte Figuren über dem Hintergrund ohne sie, von hinten nach vorn: [Datei, Bewegung, x, y, Breite, Höhe, Takt]. Gleicher Takt = bewegen sich gemeinsam.
-// Was steht (Mech, Panzer, Schatten), steckt im Hintergrund oder heißt „fest“, wenn dahinter etwas schwebt. Nur bei Effekten „voll“.
+// Was steht (Mech, Panzer, Schatten), steckt im Hintergrund oder heißt „fest“, wenn dahinter etwas schwebt. Verschieben, Drehen und Einblenden macht der Grafikchip, deshalb auch bei „sparsam“.
 export const FIGUREN = {
   "z01-1": [["hinten-links", "atmen", 37, 594, 167, 133, 0], ["hinten-mitte", "atmen", 384, 504, 146, 187, 1], ["hinten-rechts", "atmen", 594, 594, 106, 134, 2], ["mann", "atmen", 181, 570, 224, 232, 3], ["frau", "atmen", 409, 591, 206, 251, 4], ["vorne-links", "atmen", 60, 685, 171, 225, 5]],
   "z01-2": [["kegel", "kegel", 89, 332, 369, 161, 0], ["drohne", "schweben", 77, 225, 342, 156, 0], ["mech", "fest", 322, 392, 429, 364, 0], ["schuss", "schuss", 220, 359, 231, 209, 0]],
@@ -222,9 +222,8 @@ export function figurLage(art, t, takt, h) {
   if (art === "glut") return { ...o, a: 0.75 + 0.25 * u };
   return art === "schuss" ? { ...o, a: schussAn(t) } : o;
 }
-const figuren = (name) => (window.EFFEKTE === "voll" && FIGUREN[name]) || null;
 // Eigene Dateien einer Karte. Karten aus dem normalen Bild haben keine
-const dateien = (name) => figuren(name) ? ["hintergrund", ...figuren(name).map(([e]) => e)] : !LEBEN[name] || LEBEN[name].ganz ? [] : LEBEN[name].ebenen;
+const dateien = (name) => FIGUREN[name] ? ["hintergrund", ...FIGUREN[name].map(([e]) => e)] : !LEBEN[name] || LEBEN[name].ganz ? [] : LEBEN[name].ebenen;
 // Kamerafahrt: vorne bewegt sich mehr als hinten, um den Boden herum, damit niemand rutscht. Der Rand bleibt immer verdeckt.
 export function lage(ebene, t, boden = 760) {
   const z = TIEFE[ebene], nah = 0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 26), s = 1.04 + 0.05 * z * nah;
@@ -507,7 +506,7 @@ export async function storyLeben(box, name, ordner = "bilder/geschichte/leben/",
   const sl = document.createElement("div"), feld = document.createElement("div");
   sl.className = "sl";
   sl.setAttribute("aria-hidden", "true");
-  const bild1 = (e) => Object.assign(new Image(), { alt: "", src: ordner + name + "-" + e + ".webp" }), teile = figuren(name)?.map((f) => ({ f, i: bild1(f[0]) }));
+  const bild1 = (e) => Object.assign(new Image(), { alt: "", src: ordner + name + "-" + e + ".webp" }), teile = FIGUREN[name]?.map((f) => ({ f, i: bild1(f[0]) }));
   const bilder = teile ? [document.createElement("div")] : karte.ebenen.map((e) => Object.assign(new Image(), { alt: "", src: karte.ganz ? ordner + "../" + name + ".webp" : ordner + name + "-" + e + ".webp" }));
   if (teile) {
     bilder[0].style.cssText = "position:absolute;inset:0";

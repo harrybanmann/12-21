@@ -80,4 +80,16 @@ for (let n = 101; n <= 112; n++) {
 // Erst die Höhle lädt sie, die Welt nicht
 assert.match(buehne, /HWAECHTER\.laden\(100\+d\.nummer\)/);
 assert.match(readFileSync(new URL("../js/main.js", import.meta.url), "utf8"), /vorladen\?\.\(100 \+ nr\)/);
+// Jeder hat seine eigene Munition und eine eigene Art zu zerspringen (Harry 28.12.2026)
+const stile = [];
+for (let n = 101; n <= 112; n++) {
+  const F = W.figur(n), [a, b] = F.qs.map((q) => q.stil);
+  assert.equal(a, b);
+  stile.push(a);
+  const v = buehne.slice(buehne.indexOf(`    ${a.slice(1)}: { c: '`)), ein = v.slice(0, v.indexOf("\n    //"));
+  for (const k of ["mal(", "flug", "knall(", "muendung("]) assert.ok(ein.includes(k), a + " ohne " + k);
+  const tod = buehne.match(new RegExp(`\\n    ${n}: \\{ (.*) \\},`))[1];
+  for (const [, t] of tod.matchAll(/'([a-z0-9-]+)'/g)) assert.ok(F.teile.some((q) => q.n === t) || buehne.includes(`${t}: () =>`), n + " " + t);
+}
+assert.equal(new Set(stile).size, 12);
 console.log("Kleine Höhlen-Gegner: alles grün");

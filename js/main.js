@@ -44,6 +44,7 @@ import { G } from "./gemini.js?v=181";
 import { drohneMalen } from "./drohne-bild.js?v=181";
 import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachStart } from "./buehne.js?v=181";
 import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=181";
+import "./ohne-netz.js?v=181";
 
 const $ = (id) => document.getElementById(id);
 

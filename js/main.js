@@ -1571,7 +1571,7 @@ function dungeonLauf(art, zId, geladen) {
 }
 function dungeonLeisteZeichnen() {
   const leiste = document.getElementById("dungeon-leiste"), d = kampf.imDungeon();
-  if (leiste && d?.waechter && !leiste.dataset.satz) (leiste.dataset.satz = 1), kurzMeldung(daten.dungeons.sets[d.nummer - 1].waechterSatz); // einmal, wenn der Wächter kommt
+  if (leiste && !leiste.dataset.satz && waechterAuftritt()) (leiste.dataset.satz = 1), kurzMeldung(daten.dungeons.sets[d.nummer - 1].waechterSatz, 4500); // einmal, wenn der Wächter kommt
   if (leiste && d) leiste.textContent = daten.dungeons.sets[d.nummer - 1].name + " · " + (d.waechter ? "Wächter" : "Kammer " + d.kammer + " von 3") + " · Verlassen ✕";
 }
 function dungeonErgebnis(r, nochmal) {
@@ -2321,7 +2321,7 @@ function kampfHinweis(text) {
   meldungen = meldungen.filter((x) => x !== kampfMeldung);
   kurzMeldung((kampfMeldung = text));
 }
-function kurzMeldung(text) {
+function kurzMeldung(text, dauer = 2500) {
   const m = $("kurzmeldung");
   // Kommt etwas Neues, während noch eine Meldung steht: zusammen in ein Feld statt sich zu verdrängen (höchstens 3 Zeilen)
   if (m.hidden) meldungen = [];
@@ -2330,7 +2330,7 @@ function kurzMeldung(text) {
   sagen(text);
   m.hidden = false;
   clearTimeout(meldungZeit);
-  meldungZeit = setTimeout(() => (m.hidden = true), 2500);
+  meldungZeit = setTimeout(() => (m.hidden = true), dauer);
 }
 
 // Offline (Harry 16.11.2026): Grenze und Anteil, beides im Tech-Baum erhöhbar.

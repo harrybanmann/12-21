@@ -406,7 +406,7 @@
     }
     return e[c];
   }
-  const TON = { 3: 'rgba(120,220,255,.4)', 5: 'rgba(110,220,40,.4)', 7: 'rgba(166,224,255,.62)', 10: 'rgba(255,110,20,.36)' };
+  const TON = { 3: 'rgba(120,220,255,.24)', 5: 'rgba(110,220,40,.24)', 7: 'rgba(166,224,255,.36)', 10: 'rgba(255,110,20,.2)' }; // schwächer als bei kleinen Gegnern, sonst verschwindet die Malerei
   const ok = (i) => i && i.complete && i.naturalWidth;
   function laden(n) {
     const F = FIGUREN[n];
@@ -468,7 +468,7 @@
     },
     malen(cx, f, radial) {
       const F = FIGUREN[f.hw], m = mass(F), M = haltung(f), dunkel = Math.min(0.94, f.dk || 0), l = ladung(f), ein = Math.max(0, ((f.ein ?? 1) - 0.35) / 0.65); // die Augen zuerst
-      const ton = f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.26)' : '';
+      const ton = f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.1)' : '';
       cx.save(); cx.translate(f.x, f.y); cx.scale(m, m); cx.translate(-F.mitte, -F.hoch);
       for (const q of F.teile) {
         const im = F.bilder[q.b];

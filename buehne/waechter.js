@@ -5,8 +5,13 @@
   //   gross    Höhe in Mech-Höhen     hoch, mitte   Fußlinie und Mitte in der Vorlage     auge   [Teil, [x, y], Radius, 'r,g,b'] glimmt, im Dunkeln zuerst zu sehen
   //   teile    in Mal-Reihenfolge: n Name, b Bild, an Eltern-Teil, g Gelenk in der Vorlage, p dasselbe Gelenk im Bild (Punkte des Bildes), r Ruhe-Drehung, k Größe, fern = hinteres Glied, dunkler
   //            bein: Takt im Schritt (0 bis 1); mit knie und fuss (Stellen in der Vorlage) beugt es sich, rad: dreht sich
+  //            rollt: Radius eines Rads, das sich mit der Strecke dreht
+  //   schritt, hub  Schrittweite und Fußhöhe; ohne schritt fährt die Figur und rumpelt nur, schwebt: Höhe über dem Boden, in der sie auf und ab treibt
+  //   art      Teile mit bekanntem Namen bewegen sich von allein (ART), der Eintrag am Teil geht vor
   //   qs       Angriffe wie in GD, m = [[Teil, [x, y]]], v = Ausholen in Takten, hol und los = { Teil: Drehung } beim Ausholen und beim Schuss; spin dreht ein Rad
   const FIGUREN = {};
+  // Grundbewegung nach dem Namen des Bildes, damit eine neue Figur ohne eigene Bewegungen auskommt
+  const ART = { kopf: { kopf: 1, atmet: 0.025 }, oberarm: { atmet: 0.03, schwingt: 0.12 }, unterarm: { atmet: 0.04 }, gewehr: { atmet: 0.012 }, schulter: { atmet: 0.015 }, saegeblatt: { rad: -9 }, zahnrad: { rad: 1 }, zahnraeder: { rad: 1 }, tuch: { atmet: 0.08 }, kamera: { atmet: 0.12 }, bohrer: { atmet: 0.01 } };
   const MECH = 469 / 0.75; // Höhe des Mechs in den Einheiten der Gegner
   const id = (n) => 'h' + n, zu = (a, b, x) => ((x = Math.max(0, Math.min(1, (x - a) / (b - a)))), x * x * (3 - 2 * x));
   const mal = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
@@ -34,13 +39,14 @@
   // Haltung: je Teil eine Matrix, Vorlage nach Vorlage
   function haltung(f) {
     const F = FIGUREN[f.hw], M = {}, H = f.hz || NIX, t = f.t, w = f.wk, S = Math.sin, k = f.kx / 9, br = f.br || 0;
-    const wipp = (0.5 - 0.5 * Math.cos(2 * f.gg)) * 9 * w + 3 * S(t * 0.5) * (1 - w);
+    const wipp = F.schwebt ? -F.schwebt * (1 + 0.45 * S(t * 0.3)) : F.schritt ? (0.5 - 0.5 * Math.cos(2 * f.gg)) * 9 * w + 3 * S(t * 0.5) * (1 - w) : 2.5 * S(t * 13) * w + 1.2 * S(t * 5);
     for (const q of F.teile) {
       let a = (H[q.n] || 0) + (q.atmet || 0) * S(t * 0.42 + (q.fern ? 0.9 : 0)), dx = 0, dy = 0;
       if (q.schwingt) a += q.schwingt * S(f.gg + (q.fern ? Math.PI : 0)) * w;
       if (!q.an) (a += 0.03 * S(f.gg) * w + 0.035 * k + br * 0.05 * S(t * 9)), (dx = 9 * k), (dy = wipp);
       if (q.kopf) a += -0.05 * k + br * (0.16 + 0.05 * S(t * 11));
       if (q.rad) a = f.dreh * q.rad;
+      if (q.rollt) a = f.x / (q.rollt * mass(F) * 0.75);
       if (q.bein !== undefined) {
         const [vx, vy] = fuss(f.gg / (2 * Math.PI) + q.bein, F.schritt * w, F.hub * w);
         const h = mal(M[q.an] || um(0, [0, 0]), ...q.g);
@@ -77,6 +83,7 @@
     const F = FIGUREN[n];
     if (F && !F.bilder) {
       F.bilder = {};
+      F.teile = F.teile.map((q) => ({ ...ART[q.b], ...q }));
       for (const q of F.teile) F.bilder[q.b] ||= Object.assign(new Image(), { src: `waechter/${F.name}/${q.b}.webp` });
     }
     return F;
@@ -91,7 +98,7 @@
       const F = FIGUREN[n], m = mass(F), h = F.hoch * m, b = F.breit * m;
       return { za: id(n), gd: { w: b, h, ox: -F.mitte * m, oy: -h, b: b * 0.42, x: 0, q: F.qs[0], qs: F.qs }, te: { e: [0, -h * 0.85], c: 0 }, bild: F.bilder[F.teile.find((q) => !q.an).b] };
     },
-    weite: (f) => (FIGUREN[f.hw].schritt * mass(FIGUREN[f.hw])) * 0.75,
+    weite: (f) => ((FIGUREN[f.hw].schritt || 60) * mass(FIGUREN[f.hw])) * 0.75,
     // Stelle eines Teils in Gegner-Einheiten ab Fuß; mit Zahlen wie bei allen Gegnern (Zielpunkt)
     punkt(f, teil, xy) {
       const F = FIGUREN[f.hw], m = mass(F);

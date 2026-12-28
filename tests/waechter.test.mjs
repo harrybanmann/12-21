@@ -48,5 +48,11 @@ assert.deepEqual([laut, f.dk, f.br], [1, 0, 0]);
 // Ausholen dreht den Arm, danach kommt er zurück
 f.q = { i: 0, t: 0 }; for (let i = 0; i < 20; i++) W.schritt(f, 1); assert.ok(f.hz.arm > 0.9);
 f.q = null; for (let i = 0; i < 30; i++) W.schritt(f, 1); assert.ok(f.hz.arm < 0.05);
+// Fahrzeug: Räder drehen mit der Strecke, Kopf bewegt sich ohne eigene Angabe; Schwebende bleiben über dem Boden
+W.FIGUREN[97] = { name: "wagen", gross: 1, hoch: 500, breit: 900, mitte: 450, schwebt: 20, auge: [], qs: [], teile: [{ n: "rumpf", b: "rumpf", g: [450, 300], p: [0, 0] }, { n: "kopf", b: "kopf", an: "rumpf", g: [200, 200], p: [0, 0] }, { n: "r1", b: "rad", an: "rumpf", g: [300, 450], p: [0, 0], rollt: 50 }] };
+W.bereit(97);
+const v = { ...f, hw: 97, wk: 1, t: 4 }, w0 = W.haltung(v), w1 = W.haltung({ ...v, x: v.x - 20 });
+assert.ok(w0.rumpf[5] < 0 && w0.kopf[1] !== w0.rumpf[1] && Math.sin(Math.atan2(w1.r1[1], w1.r1[0]) - Math.atan2(w0.r1[1], w0.r1[0])) < 0);
+assert.ok(Number.isFinite(W.weite(v)));
 const t = W.truemmer(f); assert.equal(t.length, 5); for (const q of t) assert.ok([q.x, q.y, q.r, q.k].every(Number.isFinite));
 for (const s of ["HWAECHTER.malen(", "HWAECHTER.schritt(", "HWAECHTER.truemmer(", "HWAECHTER.bereit("]) assert.ok(buehne.includes(s), s);

@@ -29,7 +29,7 @@ nah(mal(2, 99), 1.6);
 nah(mal(3, 1), 0.33);
 nah(mal(3, 99), 2.7);
 nah(mal(4, 1), 0.07);
-nah(mal(4, 99), 2.5);
+nah(mal(4, 99), 1.5);
 for (const za of [1, 5]) nah(mal(za, 1), 1);
 for (const za of [2, 3, 4]) nah(mal(za, 99, true), 1);
 console.log("ok balancing-verlauf-28-12");

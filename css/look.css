@@ -112,7 +112,11 @@ html body #dungeon-liste .kachel-lv:not(#_) { color: var(--neon-text); }
 
 /* ---------- Tech-Baum, Dungeons, Zeitreise, Einstellungen (Entwürfe von Harry abgenommen 28.12.2026) ----------
    Alles Gemeinsame steht hier oben: Wand, hängende Tafel, Warnknopf. */
+/* --wand: schlichter Verlauf für kleine Fenster mit viel Text. Die vier großen Seiten haben eine gemalte Wand, das letzte „center / cover“ gilt dann für den Verlauf darunter. */
 :root { --wand: radial-gradient(120% 60% at 50% 30%, #4a4a42, #0000), linear-gradient(#2b2b27, #3a3933 60%, #24231f); }
+#tech-fenster, #dungeon-fenster, #menue { --wand: url(../bilder/look/wand.webp) center / cover, linear-gradient(#2b2b27, #24231f); }
+/* Feste Breite, damit die Zeitmaschine bei jeder Höhe auf der Bodenplatte steht */
+#zeitmaschine-fenster { --wand: url(../bilder/look/halle.webp) top / 620px auto, linear-gradient(#2b2b27, #24231f); }
 html body :is(#tech-fenster, #dungeon-fenster, #zeitmaschine-fenster, #menue).fenster.seite:not(#_) > .karte { padding-inline: 0 !important; background: var(--wand) center / cover !important; box-shadow: none !important; }
 .uhtml :is(#tech-seite, #zeit-seite) { background: none !important; }
 
@@ -200,7 +204,7 @@ html body .lk-info-zeile .knopf[hidden] { display: none; }
 .uhtml #zbuehne { height: 330px; background: none; border: 0 !important; }
 .uhtml #zmaschine { left: 50%; top: 40px; width: 210px; height: 210px; margin-left: -105px; }
 .uhtml #zwirbel { left: 50%; top: 91px; width: 81px; height: 81px; margin-left: -34.8px; background-position: -490.3px -51.2px; background-size: 630px 210px; }
-.uhtml #zstand { left: 0; right: 0; top: auto; bottom: 34px; text-align: center; }
+.uhtml #zstand { left: 50%; right: auto; top: auto; bottom: 8px; translate: -50% 0; padding: 2px 10px; border-radius: 6px; background: #090e13d9; white-space: nowrap; }
 .uhtml #zteile { position: relative; border: 0; background: none; height: 330px; margin-top: -330px; padding: 4px 0; box-sizing: border-box; display: grid; grid-template: repeat(6, 1fr) / 104px 104px; grid-auto-flow: column; justify-content: space-between; gap: 6px; pointer-events: none; }
 .uhtml #zteile .kl:not(#_) { height: auto; min-height: 0; pointer-events: auto; grid-template: 1fr 1fr / 34px 1fr; padding: 0 4px; border: 4px solid var(--stahl) !important; border-image: var(--teil-kachel, none) 62 / 9px stretch !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; }
 .uhtml #zteile { border-bottom: 0 !important; }
@@ -243,7 +247,6 @@ html body #menue.fenster.seite:not(#_) > .karte { padding: 6px 6px 10px !importa
   .uhtml #zteile { margin-top: -282px; gap: 4px; }
   .uhtml #zmaschine { top: 16px; }
   .uhtml #zwirbel { top: 67px; }
-  .uhtml #zstand { bottom: 24px; }
 }
 
 /* Handy quer: Die Seite scrollt als Ganzes, der große Knopf bleibt unten stehen */

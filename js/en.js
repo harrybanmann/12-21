@@ -1611,6 +1611,7 @@ export default {
   "NEW: Alle Dungeons sind jetzt Höhlen, jede mit eigenem Bild": "NEW: All dungeons are caves now, each with its own picture",
   "NEW: In jeder der zwölf Höhlen wartet jetzt ein eigener Wächter mit eigenem Namen und eigenen Angriffen": "NEW: Each of the twelve caves now has its own guardian with its own name and attacks",
   "NEW: Sieg, Niederlage und die Ankündigung vor dem Boss haben neue Fenster": "NEW: Victory, defeat and the announcement before a boss have new windows",
+  "NEW: Auf 27 Story-Karten bewegen sich jetzt auch die Figuren, bei Effekten „voll“": "NEW: The characters on 27 story cards now move too, with effects set to “full”",
   "Höhlen: Der Kampf gegen den Wächter beginnt erst, wenn er zu sehen ist": "Caves: the guardian fight only starts once you can see him",
   "Kein Hinweis verdeckt mehr das Ende des Wächters": "Hints no longer cover the guardian's end",
   "Handy quer: Höhlen-Liste und Kampf passen besser ins Bild": "Phone sideways: cave list and fight fit the screen better",

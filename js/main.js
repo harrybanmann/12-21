@@ -1,54 +1,54 @@
-import { sprache, spracheMerken, t as uebersetzt } from "./sprache.js?v=187"; // zuerst: übersetzt alles, was danach angezeigt wird
-import { zahl, btc, dauer } from "./format.js?v=187";
-import * as speicher from "./speicher.js?v=187";
-import { storyLeben } from "./story-leben.js?v=187";
-import { fensterWache } from "./fenster.js?v=187";
-import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=187";
-import { kampfSystem } from "./kampf.js?v=187";
-import { tierSystem } from "./tiere.js?v=187";
-import { dungeonSystem } from "./dungeons.js?v=187";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=187";
-import { loginTag } from "./login.js?v=187";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=187";
-import { techSystem } from "./tech.js?v=187";
-import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=187";
-import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=187";
-import { drohnenSystem } from "./drohne.js?v=187";
-import { zielSystem } from "./zieldrohne.js?v=187";
-import { schildSystem } from "./schild.js?v=187";
-import { NEON_FARBEN, neonFarbe } from "./farben.js?v=187";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=187";
-import { tonSystem, tonWerte } from "./ton.js?v=187";
-import { erfolgeSystem } from "./erfolge.js?v=187";
-import { mechLevel } from "./statistik.js?v=187";
-import { onlineDienst, onlineSeite } from "./onlinestand.js?v=187";
-import { allesLoeschen } from "./loeschen.js?v=187";
-import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=187";
-import { bauplanSystem } from "./bauplaene.js?v=187";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=187";
-import { blitzen, zaehlen } from "./tipp.js?v=187";
-import { gleiten, halten } from "./bedienung.js?v=187";
-import { fehlen, grau, kopieren, sagen, speichernZeigen, wackeln } from "./antwort.js?v=187";
-import { bauplanMoment } from "./bauplan-moment.js?v=187";
-import { teileSystem } from "./teile.js?v=187";
-import * as grafik from "./grafik.js?v=187";
-import { haushaltSystem } from "./haushalt.js?v=187";
-import { abhaken, dran, vonVorn, zeigen as einstiegZeigen } from "./einstieg.js?v=187";
-import { auftrittOffen, auftrittZeigen, bossRat, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, fehlHinweis, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberLaden, ueberStand, ueberTempo, ueberZuenden, ueberSchritt, ueberErstesMal, UEBER, ziele, zielZeigen } from "./neu.js?v=187";
-import { aufstiegZeigen, bossNiederlageZeigen, geschafftZeigen, grossZu, zeitreiseErgebnis } from "./gross.js?v=187";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=187";
-import { farmSystem } from "./farm.js?v=187";
-import * as Rig from "./rigs.js?v=187";
-import * as Handel from "./handel.js?v=187";
-import { reittierSystem } from "./reittiere.js?v=187";
-import { permaSystem } from "./perma.js?v=187";
-import { G } from "./gemini.js?v=187";
-import { drohneMalen } from "./drohne-bild.js?v=187";
-import { sammelFlug } from "./sammel-flug.js?v=187";
-import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=187";
-import { lookAnwenden, lookNr } from "./look.js?v=187";
-import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=187";
-import "./ohne-netz.js?v=187";
+import { sprache, spracheMerken, t as uebersetzt } from "./sprache.js?v=188"; // zuerst: übersetzt alles, was danach angezeigt wird
+import { zahl, btc, dauer } from "./format.js?v=188";
+import * as speicher from "./speicher.js?v=188";
+import { storyLeben } from "./story-leben.js?v=188";
+import { fensterWache } from "./fenster.js?v=188";
+import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=188";
+import { kampfSystem } from "./kampf.js?v=188";
+import { tierSystem } from "./tiere.js?v=188";
+import { dungeonSystem } from "./dungeons.js?v=188";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=188";
+import { loginTag } from "./login.js?v=188";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=188";
+import { techSystem } from "./tech.js?v=188";
+import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=188";
+import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=188";
+import { drohnenSystem } from "./drohne.js?v=188";
+import { zielSystem } from "./zieldrohne.js?v=188";
+import { schildSystem } from "./schild.js?v=188";
+import { NEON_FARBEN, neonFarbe } from "./farben.js?v=188";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=188";
+import { tonSystem, tonWerte } from "./ton.js?v=188";
+import { erfolgeSystem } from "./erfolge.js?v=188";
+import { mechLevel } from "./statistik.js?v=188";
+import { onlineDienst, onlineSeite } from "./onlinestand.js?v=188";
+import { allesLoeschen } from "./loeschen.js?v=188";
+import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=188";
+import { bauplanSystem } from "./bauplaene.js?v=188";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=188";
+import { blitzen, zaehlen } from "./tipp.js?v=188";
+import { gleiten, halten } from "./bedienung.js?v=188";
+import { fehlen, grau, kopieren, sagen, speichernZeigen, wackeln } from "./antwort.js?v=188";
+import { bauplanMoment } from "./bauplan-moment.js?v=188";
+import { teileSystem } from "./teile.js?v=188";
+import * as grafik from "./grafik.js?v=188";
+import { haushaltSystem } from "./haushalt.js?v=188";
+import { abhaken, dran, vonVorn, zeigen as einstiegZeigen } from "./einstieg.js?v=188";
+import { auftrittOffen, auftrittZeigen, bossRat, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, fehlHinweis, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberLaden, ueberStand, ueberTempo, ueberZuenden, ueberSchritt, ueberErstesMal, UEBER, ziele, zielZeigen } from "./neu.js?v=188";
+import { aufstiegZeigen, bossNiederlageZeigen, geschafftZeigen, grossZu, zeitreiseErgebnis } from "./gross.js?v=188";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=188";
+import { farmSystem } from "./farm.js?v=188";
+import * as Rig from "./rigs.js?v=188";
+import * as Handel from "./handel.js?v=188";
+import { reittierSystem } from "./reittiere.js?v=188";
+import { permaSystem } from "./perma.js?v=188";
+import { G } from "./gemini.js?v=188";
+import { drohneMalen } from "./drohne-bild.js?v=188";
+import { sammelFlug } from "./sammel-flug.js?v=188";
+import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=188";
+import { lookAnwenden, lookNr } from "./look.js?v=188";
+import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=188";
+import "./ohne-netz.js?v=188";
 
 const $ = (id) => document.getElementById(id);
 
@@ -99,7 +99,7 @@ let letztesSpeichern = Date.now();
 // ---------- Daten laden (alle Inhalte kommen aus JSON) ----------
 
 async function json(pfad) {
-  const holen = () => fetch(pfad + "?v=187"); // gleiche Nummer wie der Code, sonst träfen neue Daten auf alten Code
+  const holen = () => fetch(pfad + "?v=188"); // gleiche Nummer wie der Code, sonst träfen neue Daten auf alten Code
   const antwort = await holen().catch(holen); // ein Aussetzer im Netz soll nicht den ganzen Start verhindern
   if (!antwort.ok) throw new Error(pfad + " konnte nicht geladen werden");
   return antwort.json();

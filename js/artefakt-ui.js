@@ -450,7 +450,7 @@ export function mechSeite(fenster, api) {
       '<div class="seite" id="werte"><dl></dl></div>' +
       '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an. Geld und Baupläne bringt die Sammel-Drohne</div>' +
       ZIEL_UPDATES.map(([, , bild], i) => '<button class="zu1" type="button" style="background:#0d2236 url(bilder/drohne/ziel-' + (bild || String(i + 1).padStart(2, "0")) + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid #2a6f8f;border-radius:8px;background:#0d2236;color:#dff6ff;font:inherit"><span></span><b></b></button>').join("") + "</div>" +
-      '<div class="seite" id="schild"><p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="skarte"><div><span class="h" id="sname"></span><br><span class="mu" id="sinfo"></span></div><button class="kn" id="sbauen" type="button">Ausbauen<small id="skosten"></small></button></div></div></section>',
+      '<div class="seite" id="schild"><p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="skarte"><i id="sbild" aria-hidden="true"></i><div><span class="h" id="sname"></span><br><span class="mu" id="sinfo"></span></div><button class="kn" id="sbauen" type="button">Ausbauen<small id="skosten"></small></button></div></div></section>',
   );
   const alle = (w) => [...q(".uhtml").querySelectorAll(w)];
   const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), skins = alle(".sk");
@@ -564,6 +564,7 @@ export function mechSeite(fenster, api) {
     });
     const sd = api.schild, sn = sd.stufe(), haelt = (n) => p(sd.anteil(n)) + " des Lebens (" + zahl(api.schildLeben(sd.anteil(n))) + ")";
     txt(q("#sname"), "Schutzschild " + sn + "/" + SCHILD_STUFEN);
+    q("#sbild").classList.toggle("plan", !sn); // vor dem Bau der Bauplan, danach das Symbol
     txt(q("#sinfo"), !sd.hatPlan() ? "Bauplan: Boss von Zeitalter 1" : ((sn ? "Hält " + haelt(sn) + " aus" : "") + (sd.fertig() ? ", fertig" : (sn ? ". Nächste Stufe: " : "Stufe 1 hält ") + haelt(sn + 1) + (sn ? "" : " aus") + (sd.offen() ? "" : ", ab Zeitalter " + sd.ab()))));
     txt(q("#skosten"), sd.fertig() ? "Fertig" : !sd.hatPlan() ? "🔒 Bauplan fehlt" : !sd.offen() ? "ab Zeitalter " + sd.ab() : preisOder(api, sd.preis()));
     q("#sbauen").classList.toggle("arm", !sd.baubar());

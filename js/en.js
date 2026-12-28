@@ -1611,6 +1611,7 @@ export default {
   "NEW: In jeder der zwölf Höhlen wartet jetzt ein eigener Wächter mit eigenem Namen und eigenen Angriffen": "NEW: Each of the twelve caves now has its own guardian with its own name and attacks",
   "NEW: Sieg, Niederlage und die Ankündigung vor dem Boss haben neue Fenster": "NEW: Victory, defeat and the announcement before a boss have new windows",
   "NEW: Aus der Mech-Seite wird die Kommandozentrale. Tippe auf einen Platz, dann arbeiten die Greifarme am Mech": "NEW: The Mech page is now the Command Center. Tap a slot and the robot arms go to work on your mech",
+  "NEW: In jeder Höhle leben jetzt eigene kleine Gegner": "NEW: Every cave now has its own small enemies",
   "Bei langsamem Internet startet das Spiel etwas schneller": "The game starts a little faster on slow connections",
   "Die Aufgabe mit den Elite-Gegnern ist jetzt auch vor dem Boss schaffbar": "The elite enemy task can now be completed while waiting for the boss",
   "Die Höhlen in Zeitalter 9 und 10 sind leichter": "The caves in Eras 9 and 10 are easier",

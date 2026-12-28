@@ -14,6 +14,8 @@ html body .knopf, .uhtml .kn, html body .reiter-knopf, html body #reiter .reiter
 html body #leiste .rund, html body #leiste .rund.an, .uhtml #herausfordern, .uhtml #weiter, .uhtml #tempo, .uhtml .mit-boss #tempo {
   background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; border: 7px solid var(--stahl) !important; border-image: var(--teil-kachel, none) 62 / 11px stretch !important; border-radius: 9px !important;
   color: var(--neon) !important; text-shadow: var(--nl) !important; clip-path: none !important; filter: none !important; }
+/* max-content: sonst bricht der Text ab der Bildmitte um und das Blech schneidet die erste Zeile an */
+.uhtml.kampf #herausfordern { width: max-content; white-space: pre; padding: 4px 10px; }
 html body .knopf, .uhtml .kn { border-image: var(--teil-knopf, none) 34 58 / 11px 19px stretch !important; }
 /* Reiter: für Blech mit Schrauben zu schmal, nur ein farbiger Rand */
 .uhtml .tab { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border: 2px solid var(--stahl) !important; border-radius: 7px !important; color: var(--neon) !important; text-shadow: none !important; }

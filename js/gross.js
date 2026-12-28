@@ -3,12 +3,11 @@
 const zwei = (n) => String(n).padStart(2, "0");
 // Gemalte Bilder von Grafik 1. Hier der zerstörte Mech je Evo
 export const niederlageBild = (evo) => "bilder/niederlage/evo" + evo + ".webp";
-// Ohne Mech gemalt, mit freiem Platz: davor steht der eigene Mech (art: geschafft, zeitreise)
+// Ohne Mech gemalt, mit freiem Platz: davor steht der eigene Mech (art: aufstieg, geschafft, zeitreise)
 export const grossBild = (art) => "bilder/gross/" + art + ".webp";
-export const aufstiegBild = (za) => grossBild("aufstieg-z" + zwei(za));
 const kulisse = (za, heil) => "buehne/img/z" + zwei(za) + "-s" + heil + ".jpg";
 // Vor dem Boss laden, sonst bleibt das Fenster bei langsamem Netz erst dunkel
-export const grossVorladen = (za, evo) => [za === 12 ? grossBild("geschafft") : aufstiegBild(za + 1), niederlageBild(evo)].forEach((x) => (new Image().src = x));
+export const grossVorladen = (za, evo) => [grossBild(za === 12 ? "geschafft" : "aufstieg"), niederlageBild(evo)].forEach((x) => (new Image().src = x));
 // Was der Boss noch hatte, in ganzen Prozent; nie 0, sonst wäre er besiegt
 export const bossText = (gegner) => "Noch " + bossRest(gegner) + " % Leben" + (gegner.best >= 0 ? " (Bestwert " + bossRest({ leben: gegner.best, maxLeben: 1 }) + " %)" : "");
 export const bossRest = ({ leben, maxLeben }) => Math.min(100, Math.max(1, Math.round((100 * leben) / maxLeben) || 1));
@@ -236,7 +235,7 @@ function tausch({ vonZa, von, vonName, nachZa, nach, nachName }) {
 // beute: siehe beuteReihe; leer = Reihe fehlt
 export function aufstiegZeigen({ za, vorher, heil, name, boss, story, neues, geld, beute = [] }) {
   zeigen("aufstieg", {
-    ebenen: [welt(kulisse(vorher, heil), "alt", ["fern"]), neu("div", "gf-riss"), welt(aufstiegBild(za), "neu gemalt"), mech(), neu("div", "gf-blitz")],
+    ebenen: [welt(kulisse(vorher, heil), "alt", ["fern"]), neu("div", "gf-riss"), welt(grossBild("aufstieg"), "neu gemalt"), mech(), neu("div", "gf-blitz")],
     oben: name,
     titel: "Zeitalter " + za,
     schild: { art: "sieg", klein: "Boss besiegt", drunter: beute.length ? [beuteReihe(beute)] : [] },

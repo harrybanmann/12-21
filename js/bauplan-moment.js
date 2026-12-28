@@ -1,6 +1,6 @@
 // Bauplan-Moment nach dem Dungeon-Sieg (Harry 27.12.2026): Baupläne kommen groß ins Bild, zeichnen sich selbst, leuchten fertig auf und fliegen zu ihrem Reiter.
 // Nur Anzeige, der Fund ist vorher gutgeschrieben. Ein Tipp oder eine Taste überspringt. „Effekte aus“ und „weniger Bewegung“: alles steht still.
-import { blitzen, ruhig } from "./tipp.js?v=190";
+import { blitzen, ruhig } from "./tipp.js?v=191";
 
 const HOECHSTENS = 5; // so viele Karten passen auf ein kleines iPhone, der Rest steht als „+3“ darunter
 let laufend = null;

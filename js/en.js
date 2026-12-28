@@ -1611,6 +1611,8 @@ export default {
   "NEW: Alle Dungeons sind jetzt Höhlen, jede mit eigenem Bild": "NEW: All dungeons are caves now, each with its own picture",
   "NEW: In jeder der zwölf Höhlen wartet jetzt ein eigener Wächter mit eigenem Namen und eigenen Angriffen": "NEW: Each of the twelve caves now has its own guardian with its own name and attacks",
   "NEW: Sieg, Niederlage und die Ankündigung vor dem Boss haben neue Fenster": "NEW: Victory, defeat and the announcement before a boss have new windows",
+  "Neues Bild für „Willkommen zurück“: die Familie im Bunker": "New picture for “Welcome back”: the family in the bunker",
+  "Neuer Hintergrund für das Fenster nach dem Boss-Sieg": "New background for the window after beating a boss",
   "Bosse: Der Arm zieht beim Ausholen das Bein nicht mehr mit": "Bosses: the arm no longer drags the leg along when winding up",
   "Panzer kommen auf hohen Bildschirmen wieder ganz aus dem Portal": "Tanks fully come out of the portal again on tall screens",
   "NEW: Auf 27 Story-Karten bewegen sich jetzt auch die Figuren": "NEW: The characters on 27 story cards now move too",

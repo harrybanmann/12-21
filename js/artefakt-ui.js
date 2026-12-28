@@ -683,8 +683,9 @@ export function kampfAnzeige(szene, api) {
   const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
   [...schatten.querySelectorAll("link")].at(-1).addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => requestAnimationFrame(() => {
-    const f = szene.clientWidth / 405;
-    if (!f) return;
+    const f = Math.min(szene.clientWidth / 405, Math.max(0.9, szene.clientHeight / 330)); // Querformat: nicht mit der Breite mitwachsen, sonst deckt die Anzeige den Kampf zu
+    if (!szene.clientWidth) return;
+    q("#spiel").style.width = szene.clientWidth / f + "px";
     const hoch = szene.clientHeight / f + 90;
     tafel.style.zoom = f;
     tafel.style.height = q("#spiel").style.height = hoch + "px";

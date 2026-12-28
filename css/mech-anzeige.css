@@ -51,3 +51,5 @@
 .uhtml.kampf #herausfordern { min-height: var(--tipp, 44px); }
 .kampf #verlust { top: auto; bottom: 138px; }
 @media (prefers-reduced-motion: reduce) { #ma, #ma * { animation: none !important; } }
+/* Querformat: Boss-Knopf neben das Boss-Zeichen statt über den Mech */
+@media (orientation: landscape) and (max-height: 500px) { .kampf #herausfordern { left: auto; right: 84px; transform: none; } }

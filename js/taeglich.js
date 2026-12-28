@@ -1,6 +1,6 @@
 // Jeden Tag (Harry, TASK-201 Paket 5): 12 Tages-Aufgaben mit Truhe (Q56), Blitz-Auftrag alle 12 Stunden (Q34),
 // 12 Gratis-Schlüssel am Tag (Q64) und das 12:21-Event (F7). Nur Rechnen, Belohnung und Anzeige macht main.js.
-import { tagNummer } from "./forschung.js?v=191";
+import { tagNummer } from "./forschung.js?v=192";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 // Opus-Prüfung 24.12.: 10 reichen, sonst sperrt eine zu teure Aufgabe die Truhe.
@@ -22,6 +22,9 @@ export function aufgabenWaehlen(liste, geht) {
   const da = liste.filter((a) => !a.ersatz && (!a.wenn || geht(a.wenn)));
   return [...da, ...liste.filter((a) => a.ersatz)].slice(0, 12).map((a) => ({ id: a.id, ziel: a.ziel, n: 0 }));
 }
+
+// Auf Level 99 vor dem Boss kommen keine Elite-Gegner mehr: dort zählen 8 normale wie einer (etwa ihr Anteil in den Leveln davor).
+export const eliteWert = (typ, vorBoss) => (typ === "elite" ? 1 : vorBoss ? 1 / 8 : 0);
 
 // Halbtag seit 1970 in Ortszeit: 0:00 und 12:00 Uhr beginnt ein neuer Blitz-Auftrag.
 export const blitzFach = (ms) => tagNummer(ms) * 2 + (new Date(ms).getHours() >= 12 ? 1 : 0);

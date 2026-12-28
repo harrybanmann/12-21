@@ -30,7 +30,7 @@
     "blitz": { "minuten": 5, "ziel": 30, "lohn": { "schluessel": 1, "plaene": 1 } },
     "aufgaben": [
       { "id": "gegner", "art": "gegner", "ziel": 100, "text": "Besiege 100 Gegner" },
-      { "id": "elite", "art": "elite", "ziel": 5, "text": "Besiege 5 Elite-Gegner (Level 5, 10, 15 …)" },
+      { "id": "elite", "art": "elite", "ziel": 5, "text": "Besiege 5 Elite-Gegner (Level 5, 10, 15 …; vor dem Boss zählen 8 Gegner wie einer)" },
       { "id": "minuten", "art": "minuten", "ziel": 12, "text": "Spiele 12 Minuten" },
       { "id": "login", "art": "login", "ziel": 1, "text": "Hole die Login-Belohnung ab" },
       { "id": "energie", "art": "energie", "ziel": 1, "text": "Erreiche einen Energie-Schub" },
@@ -40,10 +40,10 @@
       { "id": "forschung", "art": "forschung", "ziel": 1, "wenn": "forschung", "text": "Erforsche 1 Stufe im Tech-Baum" },
       { "id": "dungeon", "art": "dungeon", "ziel": 1, "wenn": "dungeon", "text": "Gewinne 1 Dungeon" },
       { "id": "gegner2", "art": "gegner", "ziel": 300, "ersatz": true, "text": "Besiege 300 Gegner" },
-      { "id": "elite2", "art": "elite", "ziel": 12, "ersatz": true, "text": "Besiege 12 Elite-Gegner" },
+      { "id": "elite2", "art": "elite", "ziel": 12, "ersatz": true, "text": "Besiege 12 Elite-Gegner (vor dem Boss zählen 8 Gegner wie einer)" },
       { "id": "minuten2", "art": "minuten", "ziel": 24, "ersatz": true, "text": "Spiele 24 Minuten" },
       { "id": "gegner3", "art": "gegner", "ziel": 600, "ersatz": true, "text": "Besiege 600 Gegner" },
-      { "id": "elite3", "art": "elite", "ziel": 24, "ersatz": true, "text": "Besiege 24 Elite-Gegner" },
+      { "id": "elite3", "art": "elite", "ziel": 24, "ersatz": true, "text": "Besiege 24 Elite-Gegner (vor dem Boss zählen 8 Gegner wie einer)" },
       { "id": "minuten3", "art": "minuten", "ziel": 36, "ersatz": true, "text": "Spiele 36 Minuten" }
     ]
   },

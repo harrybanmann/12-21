@@ -1,7 +1,7 @@
 // Aufruf: node tests/taeglich-137.test.mjs — Tages-Aufgaben, Truhe, Blitz-Auftrag, 12 Schlüssel, 12:21-Event (TASK-201 Paket 5).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { aufgabenWaehlen, eventRest, eventSekunden, taeglichPruefen, taeglichSystem } from "../js/taeglich.js";
+import { aufgabenWaehlen, eliteWert, eventRest, eventSekunden, taeglichPruefen, taeglichSystem } from "../js/taeglich.js";
 import { dungeonSystem } from "../js/dungeons.js";
 import { neuerStand, pruefen } from "../js/speicher.js";
 const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url)));
@@ -37,6 +37,13 @@ assert.equal(t.truheBereit(), false);
 assert.equal(t.schritt(um(24, 0, 1)), true); // nächster Tag: 12 Schlüssel, nicht 17
 assert.equal(st.frei, 3);
 assert.equal(t.fertig(), 0);
+
+// Elite-Aufgabe: vor dem Boss auf Level 99 mit normalen Gegnern schaffbar, sonst nur mit Elite
+for (let i = 0; i < 39; i++) t.zaehlen("elite", eliteWert("normal", true), um(24, 1));
+assert.equal(st.aufgaben.find((a) => a.id === "elite").n, 4.875);
+t.zaehlen("elite", eliteWert("normal", true), um(24, 1));
+assert.equal(st.aufgaben.find((a) => a.id === "elite").n, 5);
+assert.deepEqual([eliteWert("normal", false), eliteWert("elite", false), eliteWert("elite", true)], [0, 1, 1]);
 
 // Blitz-Auftrag: einmal je Halbtag, Zeit läuft ab, Wiederholen erlaubt
 assert.equal(t.blitzBereit(um(24, 9)), true);

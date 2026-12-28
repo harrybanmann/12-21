@@ -1,6 +1,6 @@
 // NEW-Funktionen zum Ausprobieren (Harry 24.12.2026). Jede ist einzeln abschaltbar, ändert keine Zahlen und nichts am Spielstand.
 // Gefällt eine nicht: ihren Eintrag hier und ihren Aufruf in main.js löschen.
-import { storyLeben } from "./story-leben.js?v=191";
+import { storyLeben } from "./story-leben.js?v=192";
 const SCHLUESSEL = "the-game-neu"; // nur die ausgeschalteten
 export const NEU = [
   ["boss", "Boss-Auswertung", "Nach einem verlorenen Boss steht da, wie knapp es war und was jetzt hilft."],

@@ -34,7 +34,7 @@ export const tagesZeit = (stufe, boss) => (boss ? 4 : stufe < 25 ? 0 : stufe < 5
 // Kulisse (und Gegner) vorher laden, sonst sieht man bei langsamem Netz nur Himmel
 export function kulisseLaden(za, heil, gegner) {
   const n = String(za).padStart(2, "0");
-  const q = [`img/z${n}-s${heil}-loop.webp`, `tz/m${n}-${heil}-loop.webp`];
+  const q = [`img/z${n}-s${heil}-loop.webp?v=2`, `tz/m${n}-${heil}-loop.webp?v=2`];
   if (gegner) q.push(`img/gegner3-z${n}.webp`, ...["a", "b", "e", "f", "g"].map((x) => `img/gegner3-z${za}${x}.webp`));
   for (const x of q) new Image().src = "buehne/" + x;
 }
@@ -100,6 +100,6 @@ export function buehneZeigen(z, o) {
   const bis = Date.now() + 60000, mechDa = () => (w.BUEHNE.fertig(o.evo) || Date.now() > bis ? startFertig() : setTimeout(mechDa, 100));
   welt.onload = welt.onerror = mechDa;
   setTimeout(startFertig, 60000); // hängt das Bild ohne Netz, kommt weder load noch error
-  welt.src = `img/z${String(o.za).padStart(2, "0")}-s${heil}-loop.webp`;
+  welt.src = `img/z${String(o.za).padStart(2, "0")}-s${heil}-loop.webp?v=2`;
   nachStart.then(() => kulisseLaden(o.za, heil, true));
 }

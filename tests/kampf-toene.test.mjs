@@ -58,8 +58,8 @@ function welt(ergebnis, werte, code = "") {
 }
 // Schritt beim Aufsetzen des Fußes, Kette alle 10 Takte (0,7 s) für alle Fahrzeuge zusammen; Flieger und Stehende nie
 {
-  const teil = zeile(" if(f.x<CW&&f.wk>.3){if(f.s===1)");
-  const { w, gehoert, f } = welt("((f,geh,g0)=>{" + teil + "})", { PI: Math.PI });
+  const teil = zeile(" if(f.x<CW&&f.wk>.3){if(gang===1)");
+  const { w, gehoert, f } = welt("((f,geh,g0)=>{const gang=f.gang??f.s;" + teil + "})", { PI: Math.PI });
   const g = (s, mehr) => ({ s, x: 500, wk: 1, gg: 3.2, ...mehr });
   f(g(0), true, 0);
   f(g(3), true, 1);
@@ -67,6 +67,7 @@ function welt(ergebnis, werte, code = "") {
   f(g(0, { x: 1200 }), true, 0);
   f(g(0, { wk: 0.1 }), true, 0);
   assert.deepEqual(gehoert.splice(0), ["gegner-schritt"]);
+  f(g(0, { gang: 2 }), true, 0); // Höhlen-Gegner: die Bauart zählt, nicht die Klasse
   f(g(1), false, 0);
   f(g(1), true, 0);
   f(g(1), true, 0);

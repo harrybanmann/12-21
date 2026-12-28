@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { readFileSync } from "node:fs";
 const lies = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const buehne = lies("buehne/index.html"), main = lies("js/main.js");
-assert.ok(buehne.includes("if(!f.boss&&TM-f.sterb<(f.hw?4:12))continue"), "Boss wartet nicht auf die Kugel");
+assert.ok(buehne.includes("if(!f.boss&&TM-f.sterb<(f.hw&&f.hw<100?4:12))continue"), "Boss wartet nicht auf die Kugel");
 assert.ok(/siegFenster = setTimeout\(/.test(main), "Sieg-Fenster kommt erst nach der Explosion");
 assert.ok(main.includes("kartenGeladen() && !siegLaeuft() && kartenPruefen("), "Story-Karte wartet auch");
 

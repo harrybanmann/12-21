@@ -1535,7 +1535,7 @@ function waechterAuftritt() {
 }
 let kammerOffen = null; // nach dem Sieg kurz in der Höhle bleiben: der Wächter zerfällt, die Schatzkammer geht auf
 // Gegner und Bild dieser einen Höhle, erst wenn man sie ansieht. Die Welt dahinter bleibt verdeckt und wird nicht geladen
-const hoehleLaden = (nr) => (kulisseLaden(nr, 0, true), buehnenFenster()?.HOEHLE?.vorladen(nr));
+const hoehleLaden = (nr) => (kulisseLaden(nr, 0, true), Promise.all([buehnenFenster()?.HOEHLE?.vorladen(nr), buehnenFenster()?.HWAECHTER?.vorladen?.(100 + nr)]));
 let hoehleKommt = false;
 function dungeonLauf(art, zId, geladen) {
   if (kammerOffen || hoehleKommt) return;

@@ -11,14 +11,15 @@ const i = buehne.indexOf("const GD=") + 9, GD = JSON.parse(buehne.slice(i, buehn
 for (const [n, F] of Object.entries(W.FIGUREN)) {
   const da = new Set(F.teile.flatMap((q) => (q.knie ? [q.n, q.n + "u"] : [q.n])));
   F.teile.forEach((q, i) => {
-    assert.ok(existsSync(new URL(`../buehne/waechter/${F.name}/${q.b}.webp`, import.meta.url)), q.b);
+    for (const b of q.takte ? Array.from({ length: q.takte }, (_, i) => q.b + "-" + i) : [q.b]) assert.ok(existsSync(new URL(`../buehne/waechter/${F.name}/${b}.webp`, import.meta.url)), b);
     if (q.an) assert.ok(da.has(q.an), q.an);
     assert.ok(q.g && q.p, F.name + " " + q.n);
   });
   for (const w of F.qs) {
     for (const [t] of w.m) assert.ok(da.has(t), t);
     for (const t of [...Object.keys(w.hol || {}), ...Object.keys(w.los || {})]) assert.ok(da.has(t), t);
-    assert.ok(GD[n][3].qs.some((v) => Math.abs(v.n * v.d - w.n * w.d) < 1e-9), F.name + " " + w.k);
+    // Kleine Gegner (100 + Höhle): Schaden je Salve wie bei Soldat oder Fahrzeug
+    assert.ok(n > 100 ? [0.045, 0.066].some((d) => Math.abs(d - w.n * w.d) < 1e-9) : GD[n][3].qs.some((v) => Math.abs(v.n * v.d - w.n * w.d) < 1e-9), F.name + " " + w.k);
   }
 }
 
@@ -62,3 +63,21 @@ for (const s of ["HWAECHTER.malen(", "HWAECHTER.schritt(", "HWAECHTER.truemmer("
 // Querformat: zu hoch fürs Bild heißt kleiner, mit Platz volle Größe. bis() sagt, wann der letzte Auftritt endet
 W.laden(1); const voll = W.eintrag(1).gd.h; assert.ok(Math.abs(W.eintrag(1, voll / 2).gd.h - voll / 2) < 1); assert.equal(W.eintrag(1, voll * 3).gd.h, voll);
 const vorher = W.bis(); W.auftritt({ hw: 1 }, 100); assert.ok(W.bis() > vorher && W.wartet());
+
+// Kleine Gegner der Höhlen: zwölf, jeder bewegt sich nach seiner Bauart und steht ohne Bewegung genau wie gemalt
+for (let n = 101; n <= 112; n++) {
+  assert.equal(W.bereit(n), n);
+  const F = W.FIGUREN[n], ruhig = { hw: n, x: 0, stop: 0, y: 0, t: 0, gg: 0, wk: 0, kx: 0, cd: 50, an: 1, da: 1 }, geht = { ...ruhig, x: -40, t: 5, gg: 2, wk: 1, dreh: 0.3 };
+  const a = W.haltung(ruhig), b = W.haltung(geht);
+  assert.ok(F.teile.every((q) => a[q.n].every(Number.isFinite) && b[q.n].every(Number.isFinite)), F.name);
+  const bewegt = F.teile.filter((q) => q.bein !== undefined || q.rollt || q.rad || q.takte || q.flackert);
+  assert.ok(bewegt.length, F.name + " bewegt nichts");
+  for (const q of bewegt) assert.ok(q.takte || a[q.n].slice(0, 4).some((v, i) => Math.abs(v - b[q.n][i]) > 0.005), F.name + " " + q.n);
+  assert.equal(W.gang(n), F.schwebt ? 2 : F.schritt ? 0 : 1);
+  ruhig.x = 2500; // weit weg vom Halteplatz: trotzdem in Farbe
+  W.schritt(ruhig, 1, () => assert.fail("kleine Gegner brüllen nicht")); assert.equal(ruhig.dk, 0);
+}
+// Erst die Höhle lädt sie, die Welt nicht
+assert.match(buehne, /HWAECHTER\.laden\(100\+d\.nummer\)/);
+assert.match(readFileSync(new URL("../js/main.js", import.meta.url), "utf8"), /vorladen\?\.\(100 \+ nr\)/);
+console.log("Kleine Höhlen-Gegner: alles grün");

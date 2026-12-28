@@ -9,6 +9,7 @@
   //   schritt, hub  Schrittweite und Fußhöhe; ohne schritt fährt die Figur und rumpelt nur, schwebt: Höhe über dem Boden, in der sie auf und ab treibt
   //   art      Teile mit bekanntem Namen bewegen sich von allein (ART), der Eintrag am Teil geht vor
   //            sx: Stauchung eines schräg gesehenen Rads, kurbel: Teil läuft wie ein Zapfen dieses Abstands mit einem Rad (rollt) um
+  //            takte: Zahl der Bilder <b>-0 bis <b>-n, laufen mit der Strecke (glied = Weg eines Kettenglieds) oder mit der Zeit (tempo); sy: flach gesehener Rotor; flackert: Flamme, wächst und schrumpft ab dem Gelenk
   //   qs       Angriffe wie in GD, m = [[Teil, [x, y]]], v = Ausholen in Takten, hol und los = { Teil: Drehung } beim Ausholen und beim Schuss; spin dreht ein Rad, stoss = { Teil: Punkte } nach hinten beim Schuss (minus: nach vorn)
   const FIGUREN = {
     1: {
@@ -335,6 +336,202 @@
       ],
     },
   };
+  // Kleine Gegner der Höhlen (Harry 28.12.2026: „passt“ zu allen zwölf Bildern): 100 + Nummer der Höhle, Teile aus den abgenommenen Bildern geschnitten.
+  // Sie ersetzen vor dem Wächter die Gegner der Oberwelt. Leben, Schaden, Tempo und Anzahl kommen unverändert aus js/kampf.js
+  Object.assign(FIGUREN, {
+    101: { // Knochenwicht
+      name: 'knochenwicht', gross: 0.62, hoch: 893, breit: 634, mitte: 400, schritt: 34, hub: 26,
+      auge: [['kopf', [310, 320], 80, '255,140,40']],
+      teile: [
+        { n: 'beinHu', b: 'fuss-h', g: [320, 775], p: [47, 8.5], k: 2, fern: 1 },
+        { n: 'beinH', b: 'bein-h', g: [333, 702], p: [34.5, 16], k: 2, an: 'rumpf', fern: 1, bein: 0.5, knie: [320, 778], fuss: [300, 880] },
+        { n: 'rohr', b: 'rohr', g: [277, 620], p: [138.5, 24], k: 2, an: 'rumpf', atmet: 0.03 },
+        { n: 'arm', b: 'arm', g: [560, 535], p: [22, -2.5], k: 2, an: 'rumpf', schwingt: 0.14 },
+        { n: 'rumpf', b: 'rumpf', g: [440, 690], p: [99, 121], k: 2 },
+        { n: 'kopf', b: 'kopf', g: [370, 480], p: [95, 240], k: 2, an: 'rumpf' },
+        { n: 'beinV', b: 'bein-v', g: [490, 703], p: [28, 18.5], k: 2, an: 'rumpf', bein: 0, knie: [482, 785], fuss: [488, 890] },
+        { n: 'beinVu', b: 'fuss-v', g: [482, 785], p: [29, 9.5], k: 2 },
+      ],
+      qs: [
+        { k: 'schuss', n: 3, i: 3, z: 0.65, d: 0.022, c: '255,190,90', m: [['rohr', [8, 640]]], stoss: { rohr: 26 } },
+        { k: 'granate', n: 1, i: 1, z: 0.7, d: 0.066, c: '255,170,70', m: [['rohr', [8, 640]]], stoss: { rohr: 44 } },
+      ],
+    },
+    102: { // Glutkarren
+      name: 'glutfunke', gross: 0.5, hoch: 592, breit: 900, mitte: 460, schritt: 30, hub: 20,
+      auge: [['rumpf', [172, 270], 70, '255,110,40'], ['rumpf', [450, 120], 190, '255,110,30']],
+      teile: [
+        { n: 'bein-fh', b: 'bein-fh', g: [615, 455], p: [29.5, -5.5], k: 2, an: 'rumpf', bein: 0.5, fuss: [620, 555] },
+        { n: 'bein-fv', b: 'bein-fv', g: [108, 425], p: [54, 1.5], k: 2, an: 'rumpf', bein: 0, fuss: [65, 565] },
+        { n: 'rohr', b: 'rohr', g: [60, 370], p: [30, 25], k: 2, an: 'rumpf' },
+        { n: 'rumpf', b: 'rumpf', g: [450, 430], p: [223, 215], k: 2 },
+        { n: 'feuer0', b: 'feuer0', g: [225, 140], p: [20.5, 29], k: 2, an: 'rumpf', flackert: 1.1 },
+        { n: 'feuer1', b: 'feuer1', g: [330, 125], p: [27, 58.5], k: 2, an: 'rumpf', flackert: 1.47 },
+        { n: 'feuer2', b: 'feuer2', g: [540, 118], p: [72, 59], k: 2, an: 'rumpf', flackert: 1.84 },
+        { n: 'feuer3', b: 'feuer3', g: [665, 135], p: [19.5, 31.5], k: 2, an: 'rumpf', flackert: 2.21 },
+        { n: 'bein-v', b: 'bein-v', g: [290, 425], p: [41, 1.5], k: 2, an: 'rumpf', bein: 0.25, fuss: [270, 590] },
+        { n: 'bein-h', b: 'bein-h', g: [806, 425], p: [22, 2.5], k: 2, an: 'rumpf', bein: 0.75, fuss: [835, 580] },
+      ],
+      qs: [
+        { k: 'schuss', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,150,60', m: [['rohr', [8, 372]]], stoss: { rohr: 18 } },
+        { k: 'granate', n: 1, i: 1, z: 0.75, d: 0.045, c: '255,120,40', m: [['rohr', [8, 372]]], stoss: { rohr: 40 } },
+      ],
+    },
+    103: { // Groschenbüchse
+      name: 'groschengreifer', gross: 0.64, hoch: 896, breit: 819, mitte: 450, schritt: 32, hub: 26,
+      auge: [['rumpf', [240, 322], 95, '90,235,225']],
+      teile: [
+        { n: 'beinHu', b: 'fuss-h', g: [322, 718], p: [77, 0], k: 2, fern: 1 },
+        { n: 'beinH', b: 'bein-h', g: [290, 672], p: [39, 13], k: 2, an: 'rumpf', fern: 1, bein: 0.5, knie: [322, 718], fuss: [270, 862] },
+        { n: 'rohr', b: 'rohr', g: [100, 575], p: [50, 30.5], k: 2, an: 'rumpf' },
+        { n: 'rumpf', b: 'rumpf', g: [450, 600], p: [216, 300], k: 2 },
+        { n: 'beinV', b: 'bein-v', g: [678, 612], p: [75, 23], k: 2, an: 'rumpf', bein: 0, knie: [643, 725], fuss: [600, 890] },
+        { n: 'beinVu', b: 'fuss-v', g: [643, 725], p: [71.5, 6.5], k: 2 },
+      ],
+      qs: [
+        { k: 'schuss', stil: 'muenze', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,215,90', m: [['rohr', [10, 582]]], stoss: { rohr: 22 } },
+        { k: 'kugel', n: 1, i: 1, z: 0.7, d: 0.066, c: '255,190,80', m: [['rohr', [10, 582]]], stoss: { rohr: 50 } },
+      ],
+    },
+    104: { // Schildknirps
+      name: 'schildknirps', gross: 0.62, hoch: 776, breit: 900, mitte: 500,
+      auge: [['rumpf', [445, 117], 46, '200,240,255']],
+      teile: [
+        { n: 'rohr', b: 'rohr', g: [120, 365], p: [60, 34.5], k: 2, an: 'rumpf' },
+        { n: 'rumpf', b: 'rumpf', g: [540, 700], p: [180, 350], k: 2 },
+        { n: 'kette', b: 'kette', g: [540, 700], p: [178, 105], k: 2, takte: 5, glied: 36 },
+        { n: 'zahnrad', b: 'zahnrad', g: [740, 577], p: [31.5, 31.5], k: 2, sx: 0.852, rollt: 60 },
+        { n: 'laufrad', b: 'laufrad', g: [843, 680], p: [25.5, 25.5], k: 2, sx: 0.735, rollt: 50 },
+      ],
+      qs: [
+        { k: 'schuss', n: 5, i: 2, z: 0.65, d: 0.0132, c: '255,215,90', m: [['rohr', [8, 362]]], stoss: { rohr: 20 } },
+        { k: 'rakete', n: 2, i: 6, z: 0.6, d: 0.0225, c: '190,220,255', m: [['rohr', [8, 362]]], stoss: { rohr: 34 } },
+      ],
+    },
+    105: { // Runenkrabbler
+      name: 'runenkrabbler', gross: 0.5, hoch: 616, breit: 900, mitte: 460, schritt: 30, hub: 20,
+      auge: [['rumpf', [180, 405], 50, '90,235,225'], ['rumpf', [552, 110], 120, '90,235,225']],
+      teile: [
+        { n: 'bein-1', b: 'bein-1', g: [308, 490], p: [27, -5], k: 2, an: 'rumpf', bein: 0.6, fuss: [295, 578] },
+        { n: 'bein-2', b: 'bein-2', g: [546, 500], p: [16, -10], k: 2, an: 'rumpf', bein: 0.1, fuss: [548, 576] },
+        { n: 'bein-3', b: 'bein-3', g: [180, 480], p: [43, -9], k: 2, an: 'rumpf', bein: 0.35, fuss: [145, 592] },
+        { n: 'rohr', b: 'rohr', g: [80, 468], p: [40, 14], k: 2, an: 'rumpf' },
+        { n: 'rumpf', b: 'rumpf', g: [500, 420], p: [243, 210], k: 2 },
+        { n: 'bein-4', b: 'bein-4', g: [415, 462], p: [40.5, 0], k: 2, an: 'rumpf', bein: 0, fuss: [375, 614] },
+        { n: 'bein-5', b: 'bein-5', g: [650, 462], p: [14, 0], k: 2, an: 'rumpf', bein: 0.5, fuss: [690, 614] },
+        { n: 'bein-6', b: 'bein-6', g: [795, 462], p: [8.5, 4], k: 2, an: 'rumpf', bein: 0.25, fuss: [850, 592] },
+      ],
+      qs: [
+        { k: 'laser', n: 4, i: 2.5, z: 0.65, d: 0.0165, c: '90,235,225', m: [['rohr', [8, 468]]], stoss: { rohr: 14 } },
+        { k: 'ring', n: 2, i: 6, z: 0.6, d: 0.0225, c: '90,235,225', m: [['rohr', [8, 468]]], stoss: { rohr: 24 } },
+      ],
+    },
+    106: { // Bohrmade
+      name: 'bohrmade', gross: 0.42, hoch: 450, breit: 900, mitte: 520, schritt: 18, hub: 12,
+      auge: [['rumpf', [405, 185], 70, '255,200,70']],
+      teile: [
+        { n: 'bein-1', b: 'bein-1', g: [348, 375], p: [28, -5.5], k: 2, an: 'rumpf', bein: 0.5, fuss: [325, 430] },
+        { n: 'bein-2', b: 'bein-2', g: [430, 380], p: [16, -7], k: 2, an: 'rumpf', bein: 0, fuss: [422, 424] },
+        { n: 'bein-3', b: 'bein-3', g: [580, 375], p: [18, -5.5], k: 2, an: 'rumpf', bein: 0.5, fuss: [565, 420] },
+        { n: 'bein-4', b: 'bein-4', g: [698, 375], p: [15, -6.5], k: 2, an: 'rumpf', bein: 0, fuss: [685, 418] },
+        { n: 'rohr', b: 'rohr', g: [200, 350], p: [33, 22], k: 2, an: 'rumpf' },
+        { n: 'rumpf', b: 'rumpf', g: [560, 330], p: [280, 165], k: 2 },
+        { n: 'bohrer', b: 'bohrer', an: 'rumpf', g: [150, 200], p: [75, 58], k: 2, takte: 5, tempo: 0.55 },
+        { n: 'bein-5', b: 'bein-5', g: [508, 345], p: [24, 7.5], k: 2, an: 'rumpf', bein: 0, fuss: [490, 450] },
+        { n: 'bein-6', b: 'bein-6', g: [612, 342], p: [13, 7], k: 2, an: 'rumpf', bein: 0.5, fuss: [645, 448] },
+        { n: 'bein-7', b: 'bein-7', g: [718, 348], p: [11, 7], k: 2, an: 'rumpf', bein: 0, fuss: [748, 437] },
+        { n: 'bein-8', b: 'bein-8', g: [797, 365], p: [10.5, 7.5], k: 2, an: 'rumpf', bein: 0.5, fuss: [822, 427] },
+      ],
+      qs: [
+        { k: 'granate', n: 1, i: 1, z: 0.75, d: 0.045, c: '255,170,70', m: [['rohr', [142, 352]]], stoss: { rohr: 34 } },
+        { k: 'schuss', n: 4, i: 2.5, z: 0.65, d: 0.0165, c: '255,200,90', m: [['rohr', [142, 352]]], stoss: { rohr: 18 } },
+      ],
+    },
+    107: { // Wutreifen
+      name: 'raufbold', gross: 0.58, hoch: 838, breit: 900, mitte: 480,
+      auge: [['kopf', [430, 405], 60, '255,210,60'], ['kopf', [328, 412], 40, '255,210,60']],
+      teile: [
+        { n: 'reifen', b: 'reifen', g: [484, 419], p: [210.5, 210.5], k: 2, rollt: 414 },
+        { n: 'kopf', b: 'kopf', g: [484, 419], p: [242, 117.5], k: 2 },
+      ],
+      qs: [
+        { k: 'schuss', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,200,80', m: [['kopf', [8, 425]]], stoss: { kopf: 14 } },
+        { k: 'rakete', n: 2, i: 6, z: 0.6, d: 0.0225, c: '255,120,60', m: [['kopf', [8, 425]]], stoss: { kopf: 26 } },
+      ],
+    },
+    108: { // Betonbröckel
+      name: 'betonbroeckel', gross: 0.68, hoch: 896, breit: 763, mitte: 460, schritt: 36, hub: 30,
+      auge: [['rumpf', [335, 268], 70, '90,255,70']],
+      teile: [
+        { n: 'beinHu', b: 'fuss-h', g: [325, 683], p: [69.5, 24.5], k: 2, fern: 1 },
+        { n: 'beinH', b: 'bein-h', g: [315, 590], p: [50.5, 1], k: 2, an: 'rumpf', fern: 1, bein: 0.5, knie: [325, 683], fuss: [320, 866] },
+        { n: 'rohr', b: 'rohr', g: [100, 445], p: [50, 27.5], k: 2, an: 'rumpf' },
+        { n: 'rumpf', b: 'rumpf', g: [460, 560], p: [166, 280], k: 2 },
+        { n: 'beinVu', b: 'fuss-v', g: [616, 683], p: [68, 24.5], k: 2 },
+        { n: 'beinV', b: 'bein-v', g: [678, 533], p: [92, 40.5], k: 2, an: 'rumpf', bein: 0, knie: [616, 683], fuss: [610, 890] },
+      ],
+      qs: [
+        { k: 'kugel', n: 1, i: 1, z: 0.75, d: 0.045, c: '200,210,190', m: [['rohr', [10, 442]]], stoss: { rohr: 50 } },
+        { k: 'granate', n: 2, i: 7, z: 0.7, d: 0.0225, c: '150,255,90', m: [['rohr', [10, 442]]], stoss: { rohr: 34 } },
+      ],
+    },
+    109: { // Kugelschlepper
+      name: 'kugelschlepper', gross: 0.56, hoch: 724, breit: 900, mitte: 480,
+      auge: [['kopf', [186, 122], 46, '255,255,235']],
+      teile: [
+        { n: 'rad2', b: 'rad2', g: [312, 566], p: [76, 76], k: 1.58, sx: 0.827, rollt: 118 },
+        { n: 'rohr', b: 'rohr', g: [90, 345], p: [45, 22.5], k: 2, an: 'rumpf' },
+        { n: 'rad', b: 'rad', g: [612, 576], p: [76, 76], k: 2, sx: 0.827, rollt: 150 },
+        { n: 'rumpf', b: 'rumpf', g: [450, 560], p: [192, 280], k: 2 },
+        { n: 'kopf', b: 'kopf', g: [312, 170], p: [79, 65], k: 2, an: 'rumpf' },
+      ],
+      qs: [
+        { k: 'rakete', n: 2, i: 6, z: 0.6, d: 0.0225, c: '255,170,60', m: [['rohr', [10, 348]]], stoss: { rohr: 30 } },
+        { k: 'kugel', n: 1, i: 1, z: 0.7, d: 0.045, c: '255,190,80', m: [['rohr', [10, 348]]], stoss: { rohr: 46 } },
+      ],
+    },
+    110: { // Messkopter
+      name: 'stempler', gross: 0.62, hoch: 802, breit: 900, mitte: 450, schwebt: 70,
+      auge: [['rumpf', [162, 275], 55, '255,60,50']],
+      teile: [
+        { n: 'stempel', b: 'stempel', g: [450, 470], p: [105, -26], k: 2, an: 'rumpf', atmet: 0.05 },
+        { n: 'rotor-l', b: 'rotor-l', g: [178, 37.5], p: [89.5, 89.5], k: 2, sy: 0.169, an: 'rumpf', rad: 26 },
+        { n: 'rotor-r', b: 'rotor-r', g: [708, 33.5], p: [96, 96], k: 2, sy: 0.174, an: 'rumpf', rad: 26 },
+        { n: 'rumpf', b: 'rumpf', g: [450, 300], p: [221, 150], k: 2 },
+        { n: 'gewehr', b: 'gewehr', g: [237, 412], p: [118.5, 22], k: 2, an: 'rumpf' },
+      ],
+      qs: [
+        { k: 'laser', n: 4, i: 2.5, z: 0.65, d: 0.0165, c: '255,60,45', m: [['gewehr', [8, 475]]], stoss: { gewehr: 12 } },
+        { k: 'strahl', n: 1, i: 1, z: 0.65, d: 0.045, c: '255,70,60', m: [['gewehr', [8, 475]]], stoss: { gewehr: 20 } },
+      ],
+    },
+    111: { // Eiszeiger
+      name: 'eiszeiger', gross: 0.26, hoch: 276, breit: 900, mitte: 470, schwebt: 150,
+      auge: [['rumpf', [505, 130], 36, '90,220,255']],
+      teile: [
+        { n: 'gewehr', b: 'gewehr', g: [519, 204], p: [97.5, 7], k: 2, an: 'rumpf' },
+        { n: 'rumpf', b: 'rumpf', g: [519, 128], p: [259.5, 64], k: 2 },
+        { n: 'zahnrad', b: 'zahnrad', g: [519, 128], p: [31, 31], k: 2, an: 'rumpf', rad: 1.2 },
+      ],
+      qs: [
+        { k: 'laser', n: 4, i: 2.5, z: 0.6, d: 0.0165, c: '120,220,255', m: [['gewehr', [330, 230]]], stoss: { gewehr: 16 } },
+        { k: 'frost', n: 2, i: 7, z: 0.7, d: 0.0225, c: '150,225,255', m: [['gewehr', [330, 230]]], stoss: { gewehr: 26 } },
+      ],
+    },
+    112: { // Chip-Wicht
+      name: 'chipwicht', gross: 0.6, hoch: 870, breit: 900, mitte: 540, schwebt: 60,
+      auge: [['rumpf', [485, 362], 85, '90,240,240'], ['schub', [567, 790], 70, '90,240,240']],
+      teile: [
+        { n: 'schub', b: 'schub', g: [567, 752], p: [29.5, -4], k: 2, an: 'rumpf', flackert: 1.9 },
+        { n: 'rohr', b: 'rohr', g: [180, 400], p: [90, 37], k: 2, an: 'rumpf' },
+        { n: 'rumpf', b: 'rumpf', g: [560, 360], p: [261, 180], k: 2 },
+      ],
+      qs: [
+        { k: 'laser', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '90,240,240', m: [['rohr', [25, 405]]], stoss: { rohr: 16 } },
+        { k: 'blitz', n: 2, i: 6, z: 0.6, d: 0.0225, c: '90,240,240', m: [['rohr', [43, 462]]], stoss: { rohr: 10 } },
+      ],
+    },
+  });
   // Grundbewegung nach dem Namen des Bildes, damit eine neue Figur ohne eigene Bewegungen auskommt
   const ART = { kopf: { kopf: 1, atmet: 0.025 }, oberarm: { atmet: 0.03, schwingt: 0.12 }, unterarm: { atmet: 0.04 }, gewehr: { atmet: 0.012 }, schulter: { atmet: 0.015 }, saegeblatt: { rad: -9 }, zahnrad: { rad: 1 }, zahnraeder: { rad: 1 }, tuch: { atmet: 0.08 }, kamera: { atmet: 0.12 }, bohrer: { atmet: 0.01 } };
   const MECH = 469 / 0.75; // Höhe des Mechs in den Einheiten der Gegner
@@ -372,7 +569,7 @@
       if (q.schwingt) a += q.schwingt * S(f.gg + (q.fern ? Math.PI : 0)) * w;
       if (!q.an) (a += 0.03 * S(f.gg) * w + 0.035 * k + br * 0.05 * S(t * 9)), (dx = 9 * k), (dy = wipp);
       if (q.kopf) a += -0.05 * k + br * (0.16 + 0.05 * S(t * 11));
-      if (q.rad) a = f.dreh * q.rad;
+      if (q.rad) a = (f.dreh || 0) * q.rad;
       if (q.rollt) a = f.x / (q.rollt * mass(F) * 0.75);
       if (q.bein !== undefined) {
         const [vx, vy] = fuss(f.gg / (2 * Math.PI) + q.bein, F.schritt * w, F.hub * w);
@@ -388,6 +585,8 @@
       if (W?.stoss?.[q.n]) dx += W.stoss[q.n] * (f.rk || 0);
       if (q.kurbel) { const [x, y] = q.kurbel, c = Math.cos(a), s = S(a); (dx = x * c - y * s - x), (dy = x * s + y * c - y), (a = 0); }
       const d = um(a, q.g, dx, dy);
+      if (q.flackert) { const y = 1 + 0.13 * S(t * 1.7 * q.flackert) + 0.09 * S(t * 3.1 * q.flackert + 1), x = 1 + 0.05 * S(t * 2.3 * q.flackert); d[0] *= x; d[3] *= y; d[4] = dx + q.g[0] * (1 - x); d[5] = dy + q.g[1] * (1 - y); }
+      if (q.sy) (d[1] *= q.sy), (d[3] *= q.sy), (d[5] = q.g[1] - q.sy * (Math.sin(a) * q.g[0] + Math.cos(a) * q.g[1])); // Rotor: erst drehen, dann flacher
       if (q.sx) (d[0] *= q.sx), (d[2] *= q.sx), (d[4] = q.g[0] - q.sx * (Math.cos(a) * q.g[0] - Math.sin(a) * q.g[1])); // schräg gesehenes Rad: erst drehen, dann schmaler
       M[q.n] = q.an ? verkettet(M[q.an], d) : d;
     }
@@ -409,6 +608,13 @@
   }
   const TON = { 3: 'rgba(120,220,255,.24)', 5: 'rgba(110,220,40,.24)', 7: 'rgba(166,224,255,.36)', 10: 'rgba(255,110,20,.2)' }; // schwächer als bei kleinen Gegnern, sonst verschwindet die Malerei
   const ok = (i) => i && i.complete && i.naturalWidth;
+  const namen = (q) => (q.takte ? Array.from({ length: q.takte }, (_, i) => q.b + '-' + i) : [q.b]);
+  // Bild eines Teils: Kette und Bohrer blättern durch ihre Bilder
+  function blatt(F, q, f) {
+    if (!q.takte) return F.bilder[q.b];
+    const u = q.glied ? -f.x / (q.glied * mass(F) * 0.75) : f.t * q.tempo;
+    return F.bilder[q.b + '-' + (Math.floor(u * q.takte) % q.takte + q.takte) % q.takte];
+  }
   function laden(n) {
     const F = FIGUREN[n];
     if (F && !F.bilder) {
@@ -421,7 +627,7 @@
         for (const q of jetzt) F.folge.push(q), da.add(q.n), q.knie && da.add(q.n + 'u');
         rest = rest.filter((q) => !jetzt.includes(q));
       }
-      for (const q of F.teile) F.bilder[q.b] ||= Object.assign(new Image(), { src: `waechter/${F.name}/${q.b}.webp` });
+      for (const q of F.teile) for (const b of namen(q)) F.bilder[b] ||= Object.assign(new Image(), { src: `waechter/${F.name}/${b}.webp` });
     }
     return F;
   }
@@ -436,7 +642,7 @@
       const F = FIGUREN[n];
       F.klein = Math.min(1, sicht / (F.gross * MECH));
       const m = mass(F), h = F.hoch * m, b = F.breit * m;
-      return { za: id(n), gd: { w: b, h, ox: -F.mitte * m, oy: -h, b: b * 0.42, x: 0, q: F.qs[0], qs: F.qs }, te: { e: [0, -h * 0.85], c: 0 }, bild: F.bilder[F.teile.find((q) => !q.an).b] };
+      return { za: id(n), gd: { w: b, h, ox: -F.mitte * m, oy: -h, oben: (F.schwebt || 0) * 1.45 * m, b: b * 0.42, x: 0, q: F.qs[0], qs: F.qs }, te: { e: [0, -h * 0.85], c: 0 }, bild: F.bilder[F.teile.find((q) => !q.an && !q.takte && !q.n.endsWith('u')).b] };
     },
     weite: (f) => ((FIGUREN[f.hw].schritt || 60) * mass(FIGUREN[f.hw])) * 0.75,
     // Stelle eines Teils in Gegner-Einheiten ab Fuß; mit Zahlen wie bei allen Gegnern (Zielpunkt)
@@ -447,6 +653,10 @@
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];
     },
     schuss(f) { f.rk = 1; },
+    // Gangart wie bei den übrigen Gegnern: 0 läuft, 1 rollt oder kettet, 2 schwebt
+    gang: (n) => { const F = FIGUREN[n]; return F.schwebt ? 2 : F.schritt ? 0 : 1; },
+    // Bilder der kleinen Gegner, erst beim Öffnen der Höhle; fertig, wenn alle da sind oder eines fehlt
+    vorladen: (n) => { const F = laden(n); return Promise.all(F ? Object.values(F.bilder).map((b) => b.decode().catch(() => {})) : []); },
     // Der Wächter tritt aus dem Dunkel der Höhle, nicht vom Bildrand. So lange wartet der Kampf (js/main.js), Leben und Schaden bleiben gleich
     auftritt(f, stop) {
       f.stop = stop;
@@ -461,7 +671,7 @@
     schritt(f, dt, gebruell) {
       const F = FIGUREN[f.hw], w = F.qs[(f.wi || 0) % F.qs.length], hz = (f.hz ||= {}), aus = f.q ? +(f.q.i === 0) : ladung(f);
       const fern = Math.max(0, Math.min(1, (f.x - f.stop - 40) / 420));
-      f.dk = Math.min(f.dk ?? 1, fern);
+      f.dk = f.hw > 100 ? 0 : Math.min(f.dk ?? 1, fern); // kleine Gegner kommen ohne Auftritt
       if (!f.da && fern < 0.05) (f.da = 1), (f.br = 1), (f.cd = Math.max(f.cd, 24)), gebruell?.(f);
       f.ein = Math.min(1, (f.ein ?? 1) + dt / 14);
       f.br = Math.max(0, (f.br || 0) - dt / 26);
@@ -477,7 +687,7 @@
       const ton = f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.1)' : '';
       cx.save(); cx.translate(f.x, f.y); cx.scale(m, m); cx.translate(-F.mitte, -F.hoch);
       for (const q of F.teile) {
-        const im = F.bilder[q.b];
+        const im = blatt(F, q, f);
         cx.save(); cx.transform(...M[q.n]); cx.translate(...q.g); cx.rotate(q.r || 0); cx.scale((q.k || 1) * (q.spiegel ? -1 : 1), q.k || 1);
         cx.globalAlpha = ein;
         cx.drawImage(ton ? gefaerbt(im, ton) : im, -q.p[0], -q.p[1]);
@@ -499,7 +709,7 @@
     truemmer(f) {
       const F = FIGUREN[f.hw], m = mass(F), M = haltung(f);
       return F.teile.map((q) => {
-        const im = F.bilder[q.b], c = Math.cos(q.r || 0), s = Math.sin(q.r || 0), k = q.k || 1, x = (im.naturalWidth / 2 - q.p[0]) * k * (q.spiegel ? -1 : 1), y = (im.naturalHeight / 2 - q.p[1]) * k;
+        const im = blatt(F, q, f), c = Math.cos(q.r || 0), s = Math.sin(q.r || 0), k = q.k || 1, x = (im.naturalWidth / 2 - q.p[0]) * k * (q.spiegel ? -1 : 1), y = (im.naturalHeight / 2 - q.p[1]) * k;
         const p = mal(M[q.n], q.g[0] + x * c - y * s, q.g[1] + x * s + y * c);
         return { im, x: (p[0] - F.mitte) * m, y: (p[1] - F.hoch) * m, r: Math.atan2(M[q.n][1], M[q.n][0]) + (q.r || 0), k: k * m };
       });

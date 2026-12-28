@@ -24,7 +24,7 @@ for (const b in BT) {
   });
 }
 test("Der Boss gilt mit dem letzten Treffer als tot, sonst wechselt die Welt vor der Explosion", () => {
-  assert.ok(s.includes("if(!f.boss&&TM-f.sterb<12)continue"));
+  assert.ok(s.includes("if(!f.boss&&TM-f.sterb<(f.hw?4:12))continue"));
 });
 test("Sterben ist kurz: Knall vor der Hälfte, Welt wechselt nach höchstens 3,5 Sekunden", () => {
   const [, knall, ende] = s.match(/BKNALL=(\d+),BENDE=(\d+)/).map(Number);

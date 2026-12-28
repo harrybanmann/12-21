@@ -1,10 +1,10 @@
 // Spiel-Effekte (Animations-Chat, Harry 25.12.). Haengt sich nur an Klicks und DOM-Aenderungen an, aendert keinen Spiel-Code.
 // Effekte aus: nichts; sparsam: halb so viele Teilchen. Gezeichnet wird nur, solange etwas laeuft (iPhone-Akku).
 // Weitere Effekte; nur hier geladen, damit index.html eine Zeile behaelt. ?v ueberall gleich wie in index.html.
-import { nachGegnern } from "./buehne.js?v=186";
-import "./anim-dungeon.js?v=186";
-import "./anim-belohnung.js?v=186";
-import { blitzen, geradeGekauft } from "./tipp.js?v=186";
+import { nachGegnern } from "./buehne.js?v=187";
+import "./anim-dungeon.js?v=187";
+import "./anim-belohnung.js?v=187";
+import { blitzen, geradeGekauft } from "./tipp.js?v=187";
 export const aus = () => window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Harry 25.12.: nur gezeichnete Formen sehen billig aus. Diese Effekte bleiben aus, bis gemalte Bilder da sind.
 export const OHNE_BILD = false;
@@ -53,7 +53,7 @@ export const streifen = (name, n) => {
   if (b) nachGegnern.then(() => Object.assign(b, { fetchPriority: "low", src: "bilder/effekte/" + name + ".webp" }));
   return { n, b };
 };
-const SAEULE = streifen("01-lichtsaeule-8x384x768", 8), MUENZE = streifen("04-muenze-8x96x96", 8), FUNKEN = streifen("03-schweissblitz-6x256x256", 6), WELLE = streifen("02-boss-druckwelle-8x512x512", 8), KISTE = streifen("05-raketenkiste-6x192x192", 6), DECKEL = streifen("11-raketenkiste-auf-4x192x192", 4);
+const SAEULE = streifen("01-lichtsaeule-8x384x768", 8), MUENZE = streifen("04-muenze-8x96x96", 8), WELLE = streifen("02-boss-druckwelle-8x512x512", 8), KISTE = streifen("05-raketenkiste-6x192x192", 6), DECKEL = streifen("11-raketenkiste-auf-4x192x192", 4);
 export const da = (s) => !!s.b?.complete && s.b.naturalWidth > 0;
 export function feld(s, i, x, y, w, h) {
   const fw = s.b.naturalWidth / s.n;
@@ -183,13 +183,6 @@ export function bossAuftritt(fenster) {
   });
   if (aus() || !fenster) return;
   fenster.animate([{ translate: "0 0" }, { translate: "-12px 6px" }, { translate: "10px -7px" }, { translate: "-8px 3px" }, { translate: "5px -2px" }, { translate: "0 0" }], { duration: 480, delay: 120 });
-}
-
-// Kauf: gemalter Schweissblitz am Knopf
-export function kauf(x, y) {
-  effekt(0.5, (g, u) => {
-    if (da(FUNKEN)) feld(FUNKEN, Math.floor(u * FUNKEN.n), x - 70, y - 70, 140, 140);
-  });
 }
 
 // Geld fliegt in die Anzeige
@@ -344,9 +337,5 @@ function anschliessen() {
       for (const [i, id] of ["geschichte-titel", "geschichte-text", "geschichte-weiter"].entries())
         document.getElementById(id)?.animate([{ opacity: 0, translate: "0 22px" }, { opacity: 1, translate: "0 0" }], { duration: 450, delay: i * 220, fill: "backwards", easing: "ease-out" });
     }).observe(titel, { childList: true, characterData: true, subtree: true });
-
-  // Dungeon-Ergebnis: Aufleuchten an der Meldung
-  const beute = document.getElementById("beute-text");
-  if (beute) new MutationObserver(() => setTimeout(() => sichtbar(beute) && kauf(...mitte(beute)), 30)).observe(beute, { childList: true, characterData: true, subtree: true });
 }
 if (typeof document !== "undefined") anschliessen();

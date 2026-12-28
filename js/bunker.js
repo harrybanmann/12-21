@@ -1,8 +1,8 @@
 // Bunker (TASK-210 Paket C): 12 Module mit je 12 Stufen. Zahlen aus der Balancing-Notiz Abschnitt 4 (Vorschlag, außer Q57–59).
 // Stufe n gibt es ab Zeitalter n, Preis 6 × Tech-Preis. Bleibt bei Zeitreisen.
-import { oberwelt } from "./oberwelt.js?v=186";
-import { roboterStarten } from "./roboter.js?v=186";
-import { querschnittLeben } from "./bunker-leben.js?v=186";
+import { oberwelt } from "./oberwelt.js?v=187";
+import { roboterStarten } from "./roboter.js?v=187";
+import { querschnittLeben } from "./bunker-leben.js?v=187";
 
 // Oberwelt: Geschütz und Mauer, je 12 Stufen (Zahlen Vorschlag Bau-Chat, Balancing offen).
 export const WEHR = [["Geschütz", (n) => "Überfall-Abwehr +" + n + " %"], ["Mauer", (n) => "Überfall nimmt " + 4 * n + " % weniger"]];

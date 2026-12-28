@@ -59,3 +59,6 @@ assert.ok(w0.rumpf[5] < 0 && w0.kopf[1] !== w0.rumpf[1] && Math.sin(Math.atan2(w
 assert.ok(Number.isFinite(W.weite(v)));
 const t = W.truemmer(f); assert.equal(t.length, 5); for (const q of t) assert.ok([q.x, q.y, q.r, q.k].every(Number.isFinite));
 for (const s of ["HWAECHTER.malen(", "HWAECHTER.schritt(", "HWAECHTER.truemmer(", "HWAECHTER.bereit("]) assert.ok(buehne.includes(s), s);
+// Querformat: zu hoch fürs Bild heißt kleiner, mit Platz volle Größe. bis() sagt, wann der letzte Auftritt endet
+W.laden(1); const voll = W.eintrag(1).gd.h; assert.ok(Math.abs(W.eintrag(1, voll / 2).gd.h - voll / 2) < 1); assert.equal(W.eintrag(1, voll * 3).gd.h, voll);
+const vorher = W.bis(); W.auftritt({ hw: 1 }, 100); assert.ok(W.bis() > vorher && W.wartet());

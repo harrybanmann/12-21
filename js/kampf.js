@@ -2,8 +2,8 @@
 // Je Level kommen 3 bis 6 Gegner; Level 5, 15, 25 … bringen 1, 2, 3 … Elite-Gegner, jedes 10. Level bringt fünf (Q42).
 // Tod: zurück zum letzten 10er-Level (Q44). Boss: 30 Sekunden Zeit und Wut-Leiste, sonst zurück auf Level 99 (Q43, Q55).
 
-import { zielFolge } from "./zieldrohne.js?v=186";
-import { tagNummer } from "./forschung.js?v=186";
+import { zielFolge } from "./zieldrohne.js?v=187";
+import { tagNummer } from "./forschung.js?v=187";
 
 export function kampfSystem(api) {
   let gegner = []; // aktuelle Welle
@@ -792,7 +792,7 @@ export function kampfSystem(api) {
     // und darf deshalb nur vom Zeichnen aufgerufen werden, sonst fehlen Pfeile und Schläge.
     istBoss: () => bossKampf,
     istKosmos: () => kosmos,
-    imDungeon: () => (dg ? { nummer: dg.nummer, kammer: dg.kammer, waechter: dg.kammer === KAMMERN.length } : null),
+    imDungeon: () => (dg ? { nummer: dg.nummer, kammer: dg.kammer, waechter: dg.kammer === KAMMERN.length, faehrt: anfahrt } : null),
     // werte: { nummer, leben, schaden }, ende(sieg). Die normale Welle beginnt danach auf demselben Level neu.
     dungeon(werte, ende) {
       if (dg || bossKampf || kosmos) return false;

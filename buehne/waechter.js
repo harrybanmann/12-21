@@ -393,7 +393,7 @@
     }
     return M;
   }
-  const mass = (F) => (F.gross * MECH) / F.hoch;
+  const mass = (F) => (F.gross * MECH * (F.klein || 1)) / F.hoch;
   const ladung = (f) => (!f.q && f.an && f.cd < 10 ? 1 - f.cd / 10 : 0);
   const farbe = new Map();
   function gefaerbt(im, c) {
@@ -431,8 +431,11 @@
     // Nummer der Figur, wenn alles geladen ist, sonst 0
     bereit: (n) => { const F = laden(n); return F && Object.values(F.bilder).every(ok) ? n : 0; },
     // Einträge für die Tabellen der Bühne; za = 'h' + Nummer, Bauart 3
-    eintrag(n) {
-      const F = FIGUREN[n], m = mass(F), h = F.hoch * m, b = F.breit * m;
+    // sicht: so hoch ist das sichtbare Bild in Gegner-Einheiten. Im Querformat wird er kleiner statt oben abgeschnitten
+    eintrag(n, sicht = Infinity) {
+      const F = FIGUREN[n];
+      F.klein = Math.min(1, sicht / (F.gross * MECH));
+      const m = mass(F), h = F.hoch * m, b = F.breit * m;
       return { za: id(n), gd: { w: b, h, ox: -F.mitte * m, oy: -h, b: b * 0.42, x: 0, q: F.qs[0], qs: F.qs }, te: { e: [0, -h * 0.85], c: 0 }, bild: F.bilder[F.teile.find((q) => !q.an).b] };
     },
     weite: (f) => ((FIGUREN[f.hw].schritt || 60) * mass(FIGUREN[f.hw])) * 0.75,
@@ -447,11 +450,13 @@
     // Der Wächter tritt aus dem Dunkel der Höhle, nicht vom Bildrand. So lange wartet der Kampf (js/main.js), Leben und Schaden bleiben gleich
     auftritt(f, stop) {
       f.stop = stop;
+      warten = performance.now();
       if (window.EFFEKTE === 'aus') return void ((f.x = stop), (f.da = 1), (f.dk = 0), (f.ein = 1));
       f.x = stop + 560; f.v = 26; f.ein = 0;
       warten = performance.now() + 1900;
     },
     wartet: () => performance.now() < warten,
+    bis: () => warten,
     // Auftritt: kommt schwarz aus dem Dunkel, nur die Augen leuchten; am Platz brüllt er einmal. gebruell() macht Staub und Steine
     schritt(f, dt, gebruell) {
       const F = FIGUREN[f.hw], w = F.qs[(f.wi || 0) % F.qs.length], hz = (f.hz ||= {}), aus = f.q ? +(f.q.i === 0) : ladung(f);

@@ -1625,28 +1625,20 @@ function lookWahlZeichnen() {
     box.append(zu);
   }
 }
-
-
-
-
-
-
-
-
-
-
-function dungeonInfo(s) {
-  hoehleLaden(zeitalterVon(s.zeitalter).nummer);
-  infoZeigen(() => {
-    const st = dungeons.stufe(s.zeitalter);
-    const k = dungeons.schluessel(), zuGrund = bauplaene.dungeonVoll(tagHeute()) ? "Beute für heute leer, morgen gibt es neue" : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
-    return {
+// Ein Dungeon je Zeitalter (bis zum aktuellen). Antippen wählt aus, die Knöpfe darunter starten.
+let dungeonWahl = "";
+function dungeonsZeichnen() {
+  const k = dungeons.schluessel(), offen = offeneDungeons(), wahl = offen.find((s) => s.zeitalter === dungeonWahl) || offen.at(-1);
+  $("schluessel-text").textContent = k;
+  const box = $("dungeon-liste"), stelle = box.scrollTop;
+  box.replaceChildren();
+  for (const s of offen) {
+    const kachel = bildKachel({
       titel: s.name,
       farbe: s.farbe,
       lv: "Stufe " + dungeons.stufe(s.zeitalter),
       klick: () => {
         dungeonWahl = s.zeitalter;
-        kulisseLaden(zeitalterVon(s.zeitalter).nummer, heilStufe(zeitreisen(), !!seite().endbossBesiegt), true);
         dungeonsZeichnen();
       },
     });
@@ -1664,6 +1656,7 @@ function dungeonInfo(s) {
   box.scrollTop = stelle;
   $("dungeon-start").disabled = $("dungeon-auto").disabled = !wahl;
   if (!wahl) return;
+  if (box.offsetParent) hoehleLaden(zeitalterVon(wahl.zeitalter).nummer); // nur wenn man das Fenster sieht, nicht beim Start
   const st = dungeons.stufe(wahl.zeitalter), zuGrund = bauplaene.dungeonVoll(tagHeute()) ? "Beute für heute leer, morgen gibt es neue" : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
   $("dungeon-info").textContent = zuGrund || "Nächste Beute: " + dungeonLohn(wahl.zeitalter) + ". Nach " + bauplaene.dungeonGrenze() + " Bauplänen am Tag gibt es nur noch Geld.";
   $("dungeon-start").disabled = $("dungeon-auto").disabled = !!zuGrund;

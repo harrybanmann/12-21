@@ -1024,7 +1024,7 @@ const GRUPPEN = [
     ],
   },
   { id: "zeitreise", name: "Zeitreise", reiter: [["zeitmaschine-fenster", "Zeitreise", () => zeitreiseZeichnen(), "zeitreise"], ["perma-fenster", "Perma-Baum", () => permaSeiteZeichnen(), "zeitreise"]] },
-  { id: "menue", name: "Menü", versteckt: true, reiter: [["menue", "Einstellungen", () => {}]] },
+  { id: "menue", name: "Menü", versteckt: true, reiter: [["menue", "Einstellungen", () => lookWahlZeichnen()]] },
 ];
 // Symbole der unteren Leiste (einfache Linien-Symbole aus der Gemini-Vorlage)
 const NAV_SVG = {
@@ -1588,54 +1588,69 @@ const dungeonLohn = (zId) => {
   const n = Math.min(dungeons.lohn(dungeons.stufe(zId)), bauplaene.dungeonRest(tagHeute()));
   return n + (n === 1 ? " Bauplan" : " Baupläne");
 };
-const torBild = (za) => `url("bilder/tore/tor-${String(za).padStart(2, "0")}.webp")`;
-// Ein Dungeon je Zeitalter (bis zum aktuellen).
-function dungeonsZeichnen() {
-  $("schluessel-text").textContent = "🗝 " + dungeons.schluessel() + (dungeons.schluessel() > 0 ? "" : " · Neue um 0:00 Uhr");
-  const box = $("dungeon-liste");
+// Farbe des Blechs in den Einstellungen: nur Freigespieltes, dazu ein Schloss
+function lookWahlZeichnen() {
+  const figur = stand.gemeinsam.figur, evo = bauteile.evo(), box = $("look-wahl"), wahl = figur.rahmen <= evo ? figur.rahmen : 0;
   box.replaceChildren();
-  for (const s of offeneDungeons()) {
-    const z = zeitalterVon(s.zeitalter);
-    const kachel = bildKachel({
-        titel: s.name,
-        farbe: s.farbe,
-        bild: torBild(z.nummer),
-        lv: "Stufe " + dungeons.stufe(s.zeitalter) + " · Zeitalter " + z.nummer + " · Sieg: " + dungeonLohn(s.zeitalter),
-        klick: () => dungeonInfo(s),
-      });
-    kachel.dataset.tor = z.nummer;
-    kachel.firstChild.append(el("i", "tor-licht")); // gemalte Lichter glimmen, Rad und Ringe drehen (css/style.css)
-    box.append(kachel);
+  for (let i = 0; i <= evo; i++) {
+    const b = el("button", "lk-feld " + (i ? "lk-farbe" : "lk-mech") + (i === wahl ? " wahl" : ""), i ? "" : "Wie mein Mech");
+    b.type = "button";
+    b.setAttribute("aria-pressed", i === wahl);
+    if (i) b.append(el("i")), b.setAttribute("aria-label", "Rahmen: Evo " + i), b.style.setProperty("--f", daten.look[i - 1]);
+    b.onclick = () => {
+      figur.rahmen = i;
+      lookAnwenden(daten.look, look());
+      sichern();
+      lookWahlZeichnen();
+    };
+    box.append(b);
+  }
+  if (evo < 12) {
+    const zu = el("button", "lk-feld lk-zu", "🔒");
+    zu.type = "button";
+    zu.setAttribute("aria-label", "Gesperrt");
+    box.append(zu);
   }
 }
-
-
-
-
-
-
-
-
-
-
-function dungeonInfo(s) {
-  kulisseLaden(zeitalterVon(s.zeitalter).nummer, heilStufe(zeitreisen(), !!seite().endbossBesiegt), true);
-  infoZeigen(() => {
-    const st = dungeons.stufe(s.zeitalter);
-    const k = dungeons.schluessel(), zuGrund = bauplaene.dungeonVoll(tagHeute()) ? "Beute für heute leer, morgen gibt es neue" : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
-    return {
+// Ein Dungeon je Zeitalter (bis zum aktuellen). Antippen wählt aus, die Knöpfe darunter starten.
+let dungeonWahl = "";
+function dungeonsZeichnen() {
+  const k = dungeons.schluessel(), offen = offeneDungeons(), wahl = offen.find((s) => s.zeitalter === dungeonWahl) || offen.at(-1);
+  $("schluessel-text").textContent = k;
+  const box = $("dungeon-liste"), stelle = box.scrollTop;
+  box.replaceChildren();
+  for (const s of offen) {
+    const kachel = bildKachel({
       titel: s.name,
-      bild: torBild(zeitalterVon(s.zeitalter).nummer),
-      zeilen: [
-        "Dungeon aus Zeitalter " + zeitalterVon(s.zeitalter).nummer + ". Nächste Beute: " + dungeonLohn(s.zeitalter) + "." + (bauplaene.quelle("dungeon") ? " Hast du einen Bauplan schon, bekommst du dafür Geld. Nach " + bauplaene.dungeonGrenze() + " Bauplänen am Tag gibt es nur noch Geld." : ""),
-        marken([["Stufe " + st], ["🗝 " + k]]),
-      ],
-      knoepfe: [
-        { text: k > 0 ? "Stufe " + st + " kämpfen · 🗝 1" : "Kein Schlüssel", aus: zuGrund, zu: true, aktion: () => dungeonLauf("kaempfen", s.zeitalter) },
-        st > 1 ? { text: "Auto: Stufe " + (st - 1) + " · 🗝 1", aus: zuGrund, zu: true, aktion: () => dungeonLauf("autoClear", s.zeitalter) } : null,
-      ],
-    };
-  });
+      farbe: s.farbe,
+      lv: "Stufe " + dungeons.stufe(s.zeitalter),
+      klick: () => {
+        dungeonWahl = s.zeitalter;
+        kulisseLaden(zeitalterVon(s.zeitalter).nummer, heilStufe(zeitreisen(), !!seite().endbossBesiegt), true);
+        dungeonsZeichnen();
+      },
+    });
+    kachel.dataset.tor = zeitalterVon(s.zeitalter).nummer;
+    kachel.setAttribute("aria-pressed", s === wahl);
+    box.append(kachel);
+  }
+  if (offen.length < daten.dungeons.sets.length) {
+    const zu = el("button", "kachel lk-gitter");
+    zu.type = "button";
+    zu.setAttribute("aria-label", "Gesperrt");
+    zu.onclick = () => kurzMeldung("Kommt mit Zeitalter " + (hoechstes() + 1));
+    box.append(zu);
+  }
+  box.scrollTop = stelle;
+  $("dungeon-start").disabled = $("dungeon-auto").disabled = !wahl;
+  if (!wahl) return;
+  const st = dungeons.stufe(wahl.zeitalter), zuGrund = bauplaene.dungeonVoll(tagHeute()) ? "Beute für heute leer, morgen gibt es neue" : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
+  $("dungeon-info").textContent = zuGrund || "Nächste Beute: " + dungeonLohn(wahl.zeitalter) + ". Nach " + bauplaene.dungeonGrenze() + " Bauplänen am Tag gibt es nur noch Geld.";
+  $("dungeon-start").disabled = $("dungeon-auto").disabled = !!zuGrund;
+  $("dungeon-start").onclick = () => dungeonLauf("kaempfen", wahl.zeitalter);
+  $("dungeon-auto").hidden = st < 2;
+  $("dungeon-auto").textContent = "Auto: Stufe " + (st - 1);
+  $("dungeon-auto").onclick = () => dungeonLauf("autoClear", wahl.zeitalter);
 }
 
 // ---------- Fähigkeiten ----------
@@ -3819,6 +3834,8 @@ function knoepfeVerbinden() {
   $("chip-held").addEventListener("click", heldInfo);
   $("profil-speichern").addEventListener("click", profilSpeichern);
   // Zahnrad oben rechts: Menü (Harry 1.12.2026, UI-Redesign)
+  $("menue-zu").addEventListener("click", seiteSchliessen);
+  $("menue-speichern").addEventListener("click", () => (sichern(), kurzMeldung("Gespeichert")));
   $("menue-knopf").addEventListener("click", () => (offeneGruppe === "menue" ? seiteSchliessen() : seiteOeffnen("menue")));
   $("chip-geld").addEventListener("click", geldInfo);
   $("chip-zeit").addEventListener("click", zeitalterInfo);

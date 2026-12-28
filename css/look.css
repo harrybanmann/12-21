@@ -109,3 +109,152 @@ html body .schalter input:checked { background: color-mix(in srgb, var(--neon) 7
 button:focus-visible { outline: 2px solid var(--neon) !important; outline-offset: 2px; }
 html body #dungeon-liste .kachel:not(#_)::after { color: var(--neon); }
 html body #dungeon-liste .kachel-lv:not(#_) { color: var(--neon-text); }
+
+/* ---------- Tech-Baum, Dungeons, Zeitreise, Einstellungen (Entwürfe von Harry abgenommen 28.12.2026) ----------
+   Alles Gemeinsame steht hier oben: Wand, hängende Tafel, Warnknopf. */
+:root { --wand: radial-gradient(120% 60% at 50% 30%, #4a4a42, #0000), linear-gradient(#2b2b27, #3a3933 60%, #24231f); }
+html body :is(#tech-fenster, #dungeon-fenster, #zeitmaschine-fenster, #menue).fenster.seite:not(#_) > .karte { padding-inline: 0 !important; background: var(--wand) center / cover !important; box-shadow: none !important; }
+.uhtml :is(#tech-seite, #zeit-seite) { background: none !important; }
+
+/* Tafel an zwei Ketten, zwei kleine Projektoren werfen die Neonschrift */
+html body .lk-tafel:not(#_), .uhtml #tpunkte, .uhtml #zpunkte {
+  position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; min-width: 168px; height: 50px; margin: 12px auto 2px; padding: 0 12px;
+  border: 10px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 17px stretch; font: 700 27px/1 Rajdhani, Inter, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--neon) !important; text-shadow: var(--nl) !important;
+  background: conic-gradient(from -14deg at 14px 100%, color-mix(in srgb, var(--neon) 38%, #0000) 0 30deg, #0000 0) left / 50% 100% no-repeat, conic-gradient(from -16deg at calc(100% - 14px) 100%, color-mix(in srgb, var(--neon) 38%, #0000) 0 30deg, #0000 0) right / 50% 100% no-repeat, linear-gradient(color-mix(in srgb, var(--stahl) 24%, #090e13), var(--stahl-dunkel)) !important; background-clip: padding-box !important; }
+html body .lk-tafel:not(#_)::before, .uhtml :is(#tpunkte, #zpunkte)::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: calc(100% + 6px); height: 14px; pointer-events: none;
+  background: repeating-linear-gradient(#6d6a62 0 4px, #1b1b1a 4px 6px) left / 5px 100% no-repeat, repeating-linear-gradient(#6d6a62 0 4px, #1b1b1a 4px 6px) right / 5px 100% no-repeat; }
+html body .lk-schluessel::after, .uhtml :is(#tpunkte, #zpunkte)::after { content: ""; order: -1; width: 28px; height: 28px; background: currentColor; -webkit-mask: var(--zeichen) center / contain no-repeat; mask: var(--zeichen) center / contain no-repeat; }
+.lk-schluessel { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6'%3E%3Ccircle cx='15.5' cy='8.5' r='5'/%3E%3Cpath d='M12 12L3 21M6 18l3 3M9 15l2.5 2.5'/%3E%3C/svg%3E"); }
+.uhtml #tpunkte { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7'%3E%3Cellipse cx='12' cy='12' rx='11' ry='4.4'/%3E%3Cellipse cx='12' cy='12' rx='11' ry='4.4' transform='rotate(60 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='11' ry='4.4' transform='rotate(120 12 12)'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23000'/%3E%3C/svg%3E"); }
+.uhtml #zpunkte { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 6l5 5 5-8 5 8 5-5-2.5 12h-15zM4.5 19.5h15V22h-15z'/%3E%3C/svg%3E"); }
+
+/* Der eine große Knopf */
+html body .lk-haupt:not(#_), .uhtml .kn.lk-haupt:not(#_) { box-sizing: border-box; flex: none; width: 100%; height: 54px; min-height: 0; margin: 0; padding: 0 !important; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 65px stretch !important; background: none !important; box-shadow: none !important; filter: none !important;
+  font: 700 24px/1 Rajdhani, Inter, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #15120a !important; text-shadow: none !important; }
+.uhtml .kn.lk-haupt small { font: inherit; text-transform: inherit; color: inherit !important; }
+html body .lk-haupt:not(#_):disabled, .uhtml .kn.lk-haupt:not(#_):is(.arm, .zu, :disabled) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; }
+.uhtml .kn.lk-haupt.arm:not(#_) { font-size: 17px; }
+.lk-haupt:active { translate: 0 2px; }
+
+/* Tech-Baum */
+.uhtml #tkopf { height: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: none !important; border: 0 !important; padding: 0 6px; }
+.uhtml #tkopf > .ik, .uhtml #tkopf > span:nth-child(2) > small { display: none; }
+.uhtml #tkopf > span:nth-child(2) { grid-area: 1 / 2; }
+.uhtml #tstand { display: contents; }
+.uhtml #tstand > :is(b, small) { grid-area: 1 / 1; align-self: center; font: 700 12px/14px Inter, sans-serif; color: var(--neon-text); text-align: center; margin: 0; }
+.uhtml #tstand > small { grid-column: 3; }
+.uhtml #treiter { border: 0; margin: 2px 0; }
+.uhtml .tr { border-radius: 6px; }
+.uhtml .tr[aria-selected=true] { background: color-mix(in srgb, var(--neon) 18%, #090e13) !important; box-shadow: inset 0 0 0 2px var(--neon) !important; }
+.uhtml .tp { background: none !important; border: 0 !important; }
+.uhtml .tlinien, .uhtml .tlinien path { fill: none !important; stroke-linejoin: round; stroke-linecap: butt; stroke-dasharray: none !important; animation: none !important; }
+.uhtml .tlinien .rand { stroke: #14110f; stroke-width: 13; }
+.uhtml .tlinien .rohr { stroke: color-mix(in srgb, var(--stahl) 55%, #2b2723); stroke-width: 8; }
+.uhtml .tlinien .rand.an { stroke: color-mix(in srgb, var(--neon) 32%, #14110f) !important; }
+.uhtml .tlinien .rohr.an { stroke: var(--neon) !important; stroke-width: 6; }
+.uhtml .kt { width: 80px; height: 80px; justify-content: center; font-size: 11.5px; line-height: 12px; text-shadow: none; }
+.uhtml .kt:not(#_)::before { top: 0; width: 80px; height: 80px; background: var(--teil-rund, radial-gradient(closest-side, var(--stahl-dunkel) 90%, var(--stahl) 92% 98%, #0000)) center / contain no-repeat !important; animation: none; scale: 1; }
+.uhtml .kt i { scale: .54; margin-block: -19px -13px; }
+.uhtml .kt :is(span, b) { background: none; padding: 0; color: var(--stahl-schrift) !important; box-shadow: none !important; letter-spacing: -.01em; font-weight: 700; }
+.uhtml .kt b { font: 700 13px/12px Rajdhani, Inter, sans-serif; }
+.uhtml .kt.schloss:not(#_)::before { filter: grayscale(.8) brightness(.72); }
+.uhtml .kt.schloss i { background: url(../bilder/look/schloss.webp) center / contain no-repeat !important; filter: none !important; }
+.uhtml .kt.schloss :is(span, b) { color: #f0ede4 !important; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.uhtml .kt.up:not(.wahl)::after { display: block !important; top: -3px; width: 86px; height: 86px; background: none; border: 2px solid var(--neon); box-sizing: border-box; animation: none; box-shadow: 0 0 9px color-mix(in srgb, var(--neon) 60%, #0000); }
+.uhtml .kt.wahl:not(#_)::after { content: ""; display: block !important; position: absolute; inset: -5px; left: -5px; top: -5px; width: auto; height: auto; translate: 0; border-radius: 0; pointer-events: none; animation: none;
+  --e: linear-gradient(var(--neon) 0 0); background: var(--e) 0 0 / 18px 4px, var(--e) 0 0 / 4px 18px, var(--e) 100% 0 / 18px 4px, var(--e) 100% 0 / 4px 18px, var(--e) 0 100% / 18px 4px, var(--e) 0 100% / 4px 18px, var(--e) 100% 100% / 18px 4px, var(--e) 100% 100% / 4px 18px, linear-gradient(color-mix(in srgb, var(--neon) 24%, #0000) 0 0); background-repeat: no-repeat; box-shadow: inset 0 0 0 1px var(--neon), 0 0 12px color-mix(in srgb, var(--neon) 55%, #0000); }
+.uhtml #tkarte:not(#_) { margin-inline: 6px; height: auto; flex-wrap: wrap; row-gap: 6px; padding: 0; margin-bottom: 6px; background: none !important; border: 0 !important; box-shadow: none; }
+.uhtml #tkarte > div { flex: 1 0 200px; min-height: 40px; box-sizing: border-box; padding: 4px 8px; border-radius: 6px; background: #090e13d9; }
+.uhtml #tkarte .mal { height: 40px; width: 38px; }
+
+/* Dungeons */
+html body #dungeon-fenster.fenster.seite:not(#_) > .karte { display: flex; flex-direction: column; gap: 8px; padding: 6px 6px 8px !important; overflow: hidden; }
+html body #dungeon-liste.kachel-raster:not(#_) { flex: 1; min-height: 0; overflow-y: auto; align-content: start; gap: 10px; padding: 4px; }
+html body #dungeon-liste .kachel:not(#_) { position: relative; display: block; height: 104px; padding: 0; overflow: visible; box-sizing: border-box; border: 8px solid var(--stahl) !important; border-image: var(--teil-schild, none) 58 / 15px stretch !important; border-radius: 6px; box-shadow: none; background: var(--tor, none) center / cover no-repeat padding-box, #14110f padding-box !important; }
+html body #dungeon-liste .kachel-bild { display: none; }
+html body #dungeon-liste .kachel:not(#_) .kachel-lv { position: absolute; left: 50%; right: auto; top: -4px; bottom: auto; translate: -50% 0; padding: 2px 20px 3px; font: 700 14px/17px Rajdhani, Inter, sans-serif; text-transform: uppercase; color: var(--neon) !important; text-shadow: none; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%); background: linear-gradient(color-mix(in srgb, var(--neon) 30%, #090e13), #090e13) !important; }
+html body #dungeon-liste .kachel:not(.lk-gitter):not(#_)::after { position: absolute; left: 50%; bottom: -8px; translate: -50% 0; width: max-content; max-width: 92%; padding: 1px 12px 2px; font: 700 15px/19px Rajdhani, Inter, sans-serif; text-shadow: none; border-radius: 4px; border: 2px solid #14110f; background: radial-gradient(circle at 5px 50%, #14110f 1.6px, #0000 2px), radial-gradient(circle at calc(100% - 5px) 50%, #14110f 1.6px, #0000 2px), var(--stahl); color: var(--stahl-schrift); }
+html body #dungeon-liste .kachel[aria-pressed=true]:not(#_) { border-image: none !important; border: 3px solid var(--neon) !important; box-shadow: 0 0 12px color-mix(in srgb, var(--neon) 60%, #0000), inset 0 0 16px color-mix(in srgb, var(--neon) 45%, #0000); }
+html body #dungeon-liste .kachel[aria-pressed=true]:not(#_)::after { bottom: -3px; }
+html body #dungeon-liste .kachel[aria-pressed=true]:not(#_) .kachel-lv { top: 0; }
+html body #dungeon-liste .kachel.lk-gitter:not(#_) { height: 84px; background: url(../bilder/look/schloss-kette.webp) center / auto 92% no-repeat, repeating-linear-gradient(90deg, #0000 0 15px, #0c0b0a 15px 16px, #57534b 17px, #35322d 20px, #0c0b0a 21px 22px), #0b0d10 !important; }
+.lk-info-zeile { display: flex; align-items: center; gap: 8px; }
+html body .lk-info-zeile .hinweis { flex: 1; padding: 5px 8px; border-radius: 6px; background: #090e13d9; font-size: 13px; line-height: 17px; opacity: 1; }
+html body .lk-info-zeile .knopf { width: auto; margin: 0; white-space: nowrap; }
+html body .lk-info-zeile .knopf[hidden] { display: none; }
+#dungeon-liste .kachel[data-tor="1"]:not(#_) { --tor: url(../bilder/look/hoehle-01.webp); }
+#dungeon-liste .kachel[data-tor="2"]:not(#_) { --tor: url(../bilder/look/hoehle-02.webp); }
+#dungeon-liste .kachel[data-tor="3"]:not(#_) { --tor: url(../bilder/look/hoehle-03.webp); }
+#dungeon-liste .kachel[data-tor="4"]:not(#_) { --tor: url(../bilder/look/hoehle-04.webp); }
+#dungeon-liste .kachel[data-tor="5"]:not(#_) { --tor: url(../bilder/look/hoehle-05.webp); }
+#dungeon-liste .kachel[data-tor="6"]:not(#_) { --tor: url(../bilder/look/hoehle-06.webp); }
+#dungeon-liste .kachel[data-tor="7"]:not(#_) { --tor: url(../bilder/look/hoehle-07.webp); }
+#dungeon-liste .kachel[data-tor="12"]:not(#_) { --tor: url(../bilder/look/hoehle-12.webp); }
+
+/* Zeitreise: Maschine in der Mitte, sechs Teile links und sechs rechts */
+.uhtml.einzeln > #zeit-seite:not(#_) { padding: 0 6px 6px; box-sizing: border-box; display: flex !important; flex-direction: column; min-height: calc(var(--platz, 600px) - 14px); }
+.uhtml #zeit-seite > * { flex: none; box-sizing: border-box; width: auto; }
+.uhtml #zkopf { height: auto; display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; background: none !important; border: 0 !important; padding: 0; }
+.uhtml #zkopf > span { font: 700 12px/14px Inter, sans-serif; text-align: center; text-transform: none; letter-spacing: 0; color: var(--neon-text) !important; text-shadow: none !important; }
+.uhtml #zpunkte { min-width: 150px; }
+.uhtml #zbuehne { height: 330px; background: none; border: 0 !important; }
+.uhtml #zmaschine { left: 50%; top: 40px; width: 210px; height: 210px; margin-left: -105px; }
+.uhtml #zwirbel { left: 50%; top: 91px; width: 81px; height: 81px; margin-left: -34.8px; background-position: -490.3px -51.2px; background-size: 630px 210px; }
+.uhtml #zstand { left: 0; right: 0; top: auto; bottom: 34px; text-align: center; }
+.uhtml #zteile { position: relative; border: 0; background: none; height: 330px; margin-top: -330px; padding: 4px 0; box-sizing: border-box; display: grid; grid-template: repeat(6, 1fr) / 104px 104px; grid-auto-flow: column; justify-content: space-between; gap: 6px; pointer-events: none; }
+.uhtml #zteile .kl:not(#_) { height: auto; min-height: 0; pointer-events: auto; grid-template: 1fr 1fr / 34px 1fr; padding: 0 4px; border: 4px solid var(--stahl) !important; border-image: var(--teil-kachel, none) 62 / 9px stretch !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; }
+.uhtml #zteile { border-bottom: 0 !important; }
+.uhtml #zteile .kl.wahl:not(#_) { border-image: none !important; border: 2px solid var(--neon) !important; border-radius: 6px; padding: 0 6px; box-shadow: 0 0 9px color-mix(in srgb, var(--neon) 50%, #0000) !important; }
+.uhtml #zteile .kl > span { grid-area: 1 / 2; align-self: end; font: 700 10.5px/13px Rajdhani, Inter, sans-serif; letter-spacing: -.02em; white-space: nowrap; color: var(--neon); }
+.uhtml #zteile .kl > b { grid-area: 2 / 2; align-self: start; white-space: nowrap; font-size: 10.5px; padding: 0 4px; letter-spacing: -.02em; }
+.uhtml #zteile .kl > :is(em, small) { display: none; }
+.uhtml #zteile .g { grid-area: 1 / 1 / 3 / 2; width: 44px; height: 44px; zoom: .72; align-self: center; }
+.uhtml #zkarte { margin: 6px 0; height: 56px; }
+.uhtml #zsprung > div > span { color: var(--neon-text) !important; }
+.uhtml #zsprung:not(#_) { display: contents; }
+.uhtml #zstart:not(#_) { position: sticky; bottom: 0; z-index: 2; }
+.uhtml #zsprung:not(#_) > div { flex: none; box-sizing: border-box; width: 310px; margin: auto auto 8px; padding: 8px 10px; display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 12px; text-align: center; border: 6px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 14px stretch; background: #090e13 padding-box; color: var(--neon-text); }
+.uhtml #zsprung > div > span:first-child { grid-column: 1 / -1; font: 700 23px/25px Rajdhani, Inter, sans-serif; text-transform: uppercase; color: var(--neon) !important; text-shadow: var(--nl); }
+
+/* Einstellungen */
+.lk-kopf { position: relative; }
+html body .lk-x:not(#_) { position: absolute; right: 0; top: 14px; width: 44px; height: 44px; padding: 0; border: 0; background: var(--teil-schliessen, var(--stahl)) center / contain no-repeat; border-radius: 50%; }
+html body #menue .tafel:not(#_) { position: relative; margin: 14px 0 0; padding: 22px 12px 12px; border: 10px solid var(--stahl) !important; border-image: var(--teil-schild, none) 58 / 18px stretch !important; border-radius: 10px; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; box-shadow: none; }
+html body #menue details.tafel:not(#_) { padding-top: 10px; }
+html body #menue .tafel > h3:not(#_) { position: absolute; left: 50%; top: -26px; translate: -50% 0; margin: 0; padding: 4px 26px 5px; white-space: nowrap; font: 700 18px/21px Rajdhani, Inter, sans-serif; text-transform: uppercase; border-radius: 5px; border: 2px solid #14110f; background: radial-gradient(circle at 9px 50%, var(--stahl) 2.4px, #0000 3px), radial-gradient(circle at calc(100% - 9px) 50%, var(--stahl) 2.4px, #0000 3px), linear-gradient(color-mix(in srgb, var(--stahl) 34%, #090e13), var(--stahl-dunkel)); box-shadow: 0 0 0 2px var(--stahl); }
+html body #menue .lk-reihe { grid-template-columns: repeat(4, 1fr); }
+html body #menue .lk-feld { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; border: 7px solid var(--stahl); border-image: var(--teil-kachel, none) 62 / 11px stretch; border-radius: 9px; color: var(--neon); }
+html body #menue .lk-feld.wahl { border-image: none; border: 2px solid var(--neon); box-shadow: 0 0 9px color-mix(in srgb, var(--neon) 45%, #0000); }
+html body #menue .lk-farbe i { width: 100%; height: 34px; }
+html body #menue input[type=range] { appearance: none; -webkit-appearance: none; height: 44px; margin: 0; padding: 0; border: 0; box-shadow: none; background: linear-gradient(#0b0e11, #1b2126) center / 100% 8px no-repeat; }
+html body #menue input[type=range]::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; border: 3px solid var(--stahl); background: #0b0e11; }
+html body #menue input[type=range]::-moz-range-track { height: 8px; border-radius: 7px; border: 3px solid var(--stahl); background: #0b0e11; }
+html body #menue input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -12px; border: 0; border-radius: 50%; background: var(--teil-griff, var(--stahl)) center / contain no-repeat; }
+html body #menue input[type=range]::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--teil-griff, var(--stahl)) center / contain no-repeat; }
+html body #menue .ton-zeile { grid-template-columns: 124px minmax(0, 1fr) 44px; }
+html body #menue.fenster.seite:not(#_) > .karte { padding: 6px 6px 10px !important; }
+
+.uhtml.einzeln > #tech-seite:not(#_) { height: calc(var(--platz, 600px) - 14px); padding-bottom: 0; }
+/* Niedrige Handys: Baum etwas enger, damit er ganz ins Bild passt */
+@media (max-height: 760px) {
+  .uhtml #tbaum { min-height: 372px; }
+  .uhtml .kt { scale: .86; }
+  .uhtml :is(#zbuehne, #zteile) { height: 282px; }
+  .uhtml #zteile { margin-top: -282px; gap: 4px; }
+  .uhtml #zmaschine { top: 16px; }
+  .uhtml #zwirbel { top: 67px; }
+  .uhtml #zstand { bottom: 24px; }
+}
+
+/* Handy quer: Die Seite scrollt als Ganzes, der große Knopf bleibt unten stehen */
+@media (max-height: 560px) {
+  html body #dungeon-fenster.fenster.seite:not(#_) > .karte { overflow-y: auto; }
+  html body #dungeon-liste.kachel-raster:not(#_) { flex: none; overflow: visible; }
+  html body #dungeon-start:not(#_) { position: sticky; bottom: 0; z-index: 2; }
+  .uhtml #tech-seite { overflow-y: auto; }
+  .uhtml #tfeld { flex: none; height: 480px; overflow: hidden; }
+  .uhtml #tkarte:not(#_) { position: sticky; bottom: 0; z-index: 2; flex-wrap: nowrap; background: var(--stahl-tief) !important; }
+  .uhtml #tkarte > div { flex: 1 1 0; }
+  .uhtml #tkarte .kn.lk-haupt:not(#_) { width: 150px; height: 42px; font-size: 15px; border-image-width: 0 26px !important; }
+  .uhtml #tkarte .kn.lk-haupt.arm:not(#_) { flex-direction: column; gap: 0; font-size: 11.5px; line-height: 13px; }
+}

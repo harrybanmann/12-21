@@ -236,12 +236,13 @@ export function kisten(el, n = 4) {
 
 function energie(baum, langsam) {
   if (aus()) return;
-  for (const p of baum.querySelectorAll(".tlinien path")) {
+  for (const p of baum.querySelectorAll(".tlinien .rohr")) {
     if (p.style.display === "none") continue;
-    // <line> statt Pfad-Kopie: die Tech-Seite zaehlt alle <path> als echte Verbindungen
-    const [x1, y1, x2, y2] = p.getAttribute("d").match(/-?[\d.]+/g), l = Math.hypot(x2 - x1, y2 - y1);
-    const k = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    for (const [n, v] of Object.entries({ x1, y1, x2, y2, class: "anim-strom" })) k.setAttribute(n, v);
+    // <polyline> statt Pfad-Kopie: die Tech-Seite zaehlt alle <path> als echte Verbindungen
+    const [x, y, knick, x2, y2] = p.getAttribute("d").match(/-?[\d.]+/g), l = Math.abs(knick - y) + Math.abs(x2 - x) + Math.abs(y2 - knick);
+    const k = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    k.setAttribute("points", `${x},${y} ${x},${knick} ${x2},${knick} ${x2},${y2}`);
+    k.setAttribute("class", "anim-strom");
     k.style.cssText = `fill:none;stroke:#8ff6ff;stroke-width:4;stroke-linecap:round;pointer-events:none;stroke-dasharray:${langsam ? l : 14} ${l + 20}`;
     p.after(k);
     k.animate([{ strokeDashoffset: langsam ? l : 14 }, { strokeDashoffset: langsam ? 0 : -l }], { duration: langsam ? 1100 : 700, easing: "ease-in-out" }).onfinish = () => k.remove();

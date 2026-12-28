@@ -195,7 +195,19 @@
 
   <div id="menue" class="fenster" hidden>
     <div class="karte">
-      <h2>Einstellungen</h2>
+      <div class="lk-kopf"><h2 class="lk-tafel">Einstellungen</h2><button id="menue-zu" class="lk-x" type="button" aria-label="Schließen"></button></div>
+      <section class="tafel">
+        <h3>Ton</h3>
+        <label class="schalter"><input id="ton-aus" type="checkbox"> Alles stumm</label>
+        <div class="ton-zeile"><label class="schalter"><input id="ton-fx-an" type="checkbox"> Effekte</label><input id="ton-fx" type="range" min="0" max="100" step="5" aria-label="Lautstärke Effekte"><span id="ton-fx-zahl"></span></div>
+        <div class="ton-zeile"><label class="schalter"><input id="ton-musik-an" type="checkbox"> Musik</label><input id="ton-musik" type="range" min="0" max="100" step="5" aria-label="Lautstärke Musik"><span id="ton-musik-zahl"></span></div>
+        <label class="schalter"><input id="vibration" type="checkbox"> Vibration</label>
+      </section>
+      <section class="tafel">
+        <h3>Aussehen</h3>
+        <div id="look-wahl" class="lk-reihe" role="group" aria-label="Rahmen"></div>
+        <p class="hinweis">Schrift und Schild wählst du beim Mech unter „Aussehen“.</p>
+      </section>
       <section class="tafel">
         <h3>Spielstand</h3>
         <p id="speicher-hinweis" class="hinweis"></p>
@@ -212,13 +224,6 @@
           <textarea id="import-text" rows="4" placeholder="Spielstand-Text hier einfügen"></textarea>
           <button id="import-knopf" class="knopf still" type="button">Text laden</button>
         </details>
-      </section>
-      <section class="tafel">
-        <h3>Ton</h3>
-        <label class="schalter"><input id="ton-aus" type="checkbox"> Alles stumm</label>
-        <div class="ton-zeile"><label class="schalter"><input id="ton-fx-an" type="checkbox"> Effekte</label><input id="ton-fx" type="range" min="0" max="100" step="5" aria-label="Lautstärke Effekte"><span id="ton-fx-zahl"></span></div>
-        <div class="ton-zeile"><label class="schalter"><input id="ton-musik-an" type="checkbox"> Musik</label><input id="ton-musik" type="range" min="0" max="100" step="5" aria-label="Lautstärke Musik"><span id="ton-musik-zahl"></span></div>
-        <label class="schalter"><input id="vibration" type="checkbox"> Vibration</label>
       </section>
       <section class="tafel">
         <h3>12:21</h3>
@@ -263,6 +268,7 @@
         </div>
         <button id="test-menue-knopf" class="knopf still" type="button">Test mit Zeitraffer</button>
       </details>
+      <button id="menue-speichern" class="knopf lk-haupt" type="button">Speichern</button>
       <p class="fusszeile">12:21 · Version <span id="version"></span><br>Entwickelt von HB Labs</p>
     </div>
   </div>
@@ -358,9 +364,10 @@
 
   <div id="dungeon-fenster" class="fenster" hidden>
     <div class="karte">
-      <div class="titel-zeile"><h2>Dungeons</h2><span id="schluessel-text" class="zahl-chip"></span></div>
+      <h2 class="lk-tafel lk-schluessel" aria-label="Schlüssel"><span id="schluessel-text"></span></h2>
       <div id="dungeon-liste" class="kachel-raster drei"></div>
-      <button class="knopf still" type="button" data-schliessen="dungeon-fenster">Zurück</button>
+      <div class="lk-info-zeile"><p id="dungeon-info" class="hinweis"></p><button id="dungeon-auto" class="knopf klein still" type="button" hidden></button></div>
+      <button id="dungeon-start" class="knopf lk-haupt" type="button">Betreten</button>
     </div>
   </div>
 

@@ -56,9 +56,9 @@ export function techSeite(fenster, api) {
     '<section id="tech-seite"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go" id="tpunkte"></b><small>Baum fertig = nächster öffnet</small></span><span id="tstand"><b></b><small></small></span></div>' +
       '<div id="treiter" role="tablist">' + mal12((i) => `<button class="tr" role="tab" type="button" aria-label="Zeitalter ${i + 1}"><i style="background-position:${-22 * i}px 0"></i><span>${i + 1}</span></button>`) + "</div>" +
       '<div id="tfeld"><div id="tbaum">' + mal12(() => '<div class="tp"><div class="tin"><svg class="tlinien" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true">' +
-      KNOTEN.map((k, i) => [...k.vor, ...k.vor.flatMap((v) => KNOTEN[v].vor)].map((v) => `<path data-v="${v}" data-n="${i}" d="M${KNOTEN[v].x} ${KNOTEN[v].y - 10}L${k.x} ${k.y + (KNOTEN[v].x === k.x ? 45 : -10)}"/>`).join("")).join("") +
+      KNOTEN.map((k, i) => [...k.vor, ...k.vor.flatMap((v) => KNOTEN[v].vor)].flatMap((v) => ["rand", "rohr"].map((art) => `<path class="${art}" data-v="${v}" data-n="${i}" d="M${KNOTEN[v].x} ${KNOTEN[v].y}V${KNOTEN[v].y - 48}H${k.x}V${k.y}"/>`)).join("")).join("") +
       "</svg>" + KNOTEN.map((k, i) => `<button class="kt" type="button" style="left:${k.x}px;top:${(k.y / 482) * 100}%"><i style="background-position:${-66 * i}px 0"></i><span>${k.name}</span><b></b></button>`).join("") + "</div></div>") + "</div></div>" +
-      '<div id="tkarte"><div><span class="h" id="tname"></span><br><span class="mu" id="tinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="forschen" type="button">Forschen<small id="tkosten"></small></button></div></section>',
+      '<div id="tkarte"><div><span class="h" id="tname"></span><br><span class="mu" id="tinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn lk-haupt" id="forschen" type="button">Forschen<small id="tkosten"></small></button></div></section>',
   );
   let za = null, wahl = 0, menge = 0, wischt = 0;
   const zu = (z) => !fo.offen(z) && !fo.summe(z);
@@ -93,6 +93,7 @@ export function techSeite(fenster, api) {
         b.firstElementChild.style.backgroundPosition = -66 * a.bild + "px 0";
         txt(b.lastElementChild, fo.gesperrt(i) || fo.hatPlan(z, i) ? s + "/12" : "🔒 Plan");
         b.classList.toggle("leer", !s);
+        b.classList.toggle("schloss", !s && (!!fo.gesperrt(i) || !fo.hatPlan(z, i) || !fo.erreichbar(z, i)));
         b.classList.toggle("bereit", fo.kaufbar(z, i, 1) > 0);
         b.classList.toggle("up", fo.kaufbar(z, i, 1) > 0);
         b.classList.toggle("naechster", z === za && i === weiter);
@@ -390,10 +391,10 @@ export function zeitreiseSeite(fenster, api) {
   const { teile } = api, ids = teile.alle().filter((t) => t.gruppe === "zeit");
   const q = seiteBauen(
     fenster,
-    '<section id="zeit-seite"><div id="zkopf"><span class="h go"></span><span id="zperma" style="margin-left:auto"></span></div><div id="zbuehne"><i id="zmaschine"></i><i id="zwirbel"></i><span class="h" id="zstand"></span></div>' +
+    '<section id="zeit-seite"><div id="zkopf"><span class="h go"></span><b id="zpunkte" class="go" title="Neue Perma-Punkte"></b><span id="zperma"></span></div><div id="zbuehne"><i id="zmaschine"></i><i id="zwirbel"></i><span class="h" id="zstand"></span></div>' +
       '<div class="kr" id="zteile">' + ids.map((t) => `<button class="kl" type="button">${G44(t.nr % 8, t.nr < 8 ? 4 : 5)}<span>${t.name}</span><em></em><small>${t.kurz || t.text}</small><b></b></button>`).join("") + "</div>" +
       '<div class="zl" id="zkarte"><div><span class="h"></span><br><span class="mu"></span></div><button class="kn" id="zbau" type="button"><span></span><small></small></button></div>' +
-      '<div id="zsprung"><div><span id="zpunkte"></span><span>Alles bleibt</span><span id="zgegner"></span><span>Start in Zeitalter 1</span></div><button class="kn" id="zstart" type="button">Zeitreise<small></small></button></div></section>',
+      '<div id="zsprung"><div><span>Alles bleibt</span><span id="zgegner"></span><span>Start in Zeitalter 1</span></div><button class="kn lk-haupt" id="zstart" type="button">Zeitreise<small></small></button></div></section>',
   );
   let wahl = 0;
   const karten = kinder(q("#zteile"));
@@ -420,7 +421,7 @@ export function zeitreiseSeite(fenster, api) {
     txt(q("#zbau span"), t.knopf);
     txt(q("#zbau small"), t.klein);
     q("#zbau").classList.toggle("arm", !t.bereit);
-    txt(q("#zpunkte"), "+" + api.neuePunkte() + " Perma-Punkte");
+    txt(q("#zpunkte"), "+" + api.neuePunkte());
     txt(q("#zgegner"), api.gegnerFaktor() > 1 ? "Gegner ×" + api.gegnerFaktor().toFixed(2).replace(".", ",") : "Gegner gleich stark");
     q("#zstart").classList.toggle("zu", !auf);
     txt(q("#zstart small"), auf ? "starten" : "nach Boss 12");

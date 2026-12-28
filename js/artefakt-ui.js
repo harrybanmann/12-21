@@ -144,7 +144,7 @@ export function techSeite(fenster, api) {
     zeichnen();
     aufgehen(felder[za], wahl, KNOTEN.map((_, i) => i).filter((i) => !vorher[i] && offen(i)));
     api.geaendert();
-    api.meldung(k.name + " +" + k.prozent * n + " %");
+    api.meldung(k.name + " +" + String(Math.round(k.prozent * n * 10) / 10).replace(".", ",") + " %");
   });
   return zeichnen;
 }

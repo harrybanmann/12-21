@@ -1401,7 +1401,7 @@ window.BUEHNE={
  stand(o){
   LV=2*o.evo;ZG=o.ziel;MUNI=o.muniBild||0;if(MUNI&&!MX['b'+MUNI])for(const k of 'bfih'){const i=new Image();i.src='s/m'+MUNI+'-'+k+'.webp';MX[k+MUNI]=i}window.HORDE=!!(o.ereignis&&o.ereignis.art==='horde');
   const da=new Set(o.gegner);
-  for(const[g,f]of GF){if(g.leben<=0){f.sterb??=TM;if(TM-f.sterb<12)continue;f._hp=0;f.x=Math.min(f.x,sicht(f));GF.delete(g)}else if(!da.has(g)){FOES=FOES.filter(x=>x!==f);GF.delete(g)}else f._hp=f.mx*Math.max(.001,g.leben/g.maxLeben)}
+  for(const[g,f]of GF){if(g.leben<=0){f.sterb??=TM;if(!f.boss&&TM-f.sterb<12)continue;f._hp=0;f.x=Math.min(f.x,sicht(f));GF.delete(g)}else if(!da.has(g)){FOES=FOES.filter(x=>x!==f);GF.delete(g)}else f._hp=f.mx*Math.max(.001,g.leben/g.maxLeben)}
   // Der Boss darf zu Ende explodieren, bevor die Welt wechselt
   if(FOES.some(f=>f.boss&&f.hp<=0&&f.dead<34)&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;if(EVO!==evo){ladeEvo(evo);setMech(evo)}
   const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;HITQ=[];WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];GF.clear();raeumen()}

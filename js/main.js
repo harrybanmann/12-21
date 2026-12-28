@@ -359,10 +359,11 @@ function xpGeben(menge) {
 
 // ---------- Zeit: aktiv und offline ----------
 
+let siegFenster = 0; // wartet das Sieg-Fenster noch auf die Boss-Explosion?
 function tick() {
   if (testModus || (raffer && raffer.auffuellen)) testAuffuellen();
   if (testModus || raffer) stand.gemeinsam.probe = true; // Test-Stände nie in die Rangliste
-  if (kartenGeladen() && $("hinweis").hidden) kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
+  if (kartenGeladen() && !siegFenster && $("hinweis").hidden) kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
   const jetzt = Date.now();
   const vorher = letzterTick;
   const sekunden = Math.max(0, (jetzt - vorher) / 1000);
@@ -709,7 +710,7 @@ function kampfZeichnen() {
   $("spieler-balken").style.width = (100 * z.spielerLeben) / z.maxLeben + "%";
   $("spieler-leben").textContent = zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben));
 
-  ueberZeigen($("arena"), () => ton.spielen("fund"));
+  ueberZeigen($("arena"), () => ton.spielen("fund"), () => kurzMeldung("Überladung bereit! Tippe rechts auf 🔥: 6 Sekunden doppelt so schnelle Waffen."));
   const beute = Math.max(0, ...z.gegner.filter((g) => !g.boss && !g.zwischen).map((g) => g.beute || 0));
   if (beute) goldZeigen($("arena"), (c) => !!buehneFenster?.GOLDBILD?.(c, zeitalter().nummer), () => goldLohn(beute));
   // Der Vorschau-Chip „Evo n ▶“ gehört nur in den Kampf.
@@ -1599,8 +1600,11 @@ function faehigkeitenZeichnen() {
     $(id + "-plaetze").replaceChildren(...ab.map((za, i) => (an[i] ? kachel(an[i], "") : bildKachel({ rund: !passiv, leer: true, marke: i < faehigkeiten.plaetze() ? "frei" : "Angriff " + za }))));
     $(id + "-liste").replaceChildren(...alle.filter((w) => w.passiv === passiv).map((w) => kachel(w, w.name, w.angelegt)));
   }
-  satzLeiste($("raketen-plaetze"), faehigkeiten, faehigkeitenZeichnen);
-  werkstattZeichnen();
+  // Auswahl speichern und Werkstatt lohnen sich erst mit der zweiten Rakete (Tester-Lauf 11)
+  if (alle.filter((w) => w.gefunden).length > 1 || faehigkeiten.werkstatt().stufe) {
+    satzLeiste($("raketen-plaetze"), faehigkeiten, faehigkeitenZeichnen);
+    werkstattZeichnen();
+  }
   faehigkeitLeisteZeichnen();
 }
 
@@ -1674,7 +1678,7 @@ function werkstattZeichnen() {
     document.addEventListener("pointerup", () => { if (imBild && window.EFFEKTE !== "aus" && v.paused) v.play().catch(() => {}); });
   }
   const w = faehigkeiten.werkstatt(), zu = w.stufe >= w.max;
-  b.textContent = "NEW · Raketen-Werkstatt " + w.stufe + "/12: Lager " + w.plaetze + " je Rakete, Bauzeit −" + 3 * w.stufe + " % (unter 12 Sek. stattdessen mehr Schaden)" + (w.stufe >= 12 ? "" : zu ? " · weiter ab Zeitalter " + (w.stufe + 1) : " · Ausbau " + zahl(w.kosten));
+  b.textContent = "NEW · Raketen-Werkstatt, Stufe " + w.stufe + " von 12: Deine Raketen sind " + 3 * w.stufe + " % schneller fertig (die schnellsten werden stattdessen stärker), " + (w.plaetze === 1 ? "1 liegt" : w.plaetze + " liegen") + " je Sorte auf Vorrat." + (w.stufe >= 12 ? "" : zu ? " Weiter ab Zeitalter " + (w.stufe + 1) + "." : " Ausbauen für " + zahl(w.kosten));
   b.disabled = zu || guthaben() < w.kosten;
 }
 
@@ -1924,7 +1928,11 @@ function kampfEreignis(name, gegner) {
     ton.vibrieren(80);
     // Ein Teile-Bauplan je Boss des höchsten erreichten Zeitalters
     if (zeitalter().nummer === hoechstes() && !endbossNochmal(gegner)) teilZeigen(gegner, bauplaene.teilBoss());
-    aufsteigen(gegner);
+    const fenster = aufsteigen(gegner);
+    if (fenster) {
+      // erst den Boss explodieren sehen; bis dahin auch keine Story-Karte
+      siegFenster = setTimeout(() => ((siegFenster = 0), fenster()), 3400);
+    }
   }
 }
 
@@ -2092,6 +2100,7 @@ async function sammeln() {
   sammlerFlug(30, 188);
 }
 
+// Wechselt das Zeitalter sofort und gibt das Sieg-Fenster zurück: Wer aufruft, bestimmt, wann es aufgeht.
 function aufsteigen(boss) {
   protokoll("aufstieg", { von: zeitalter().nummer, boss: boss.name, endboss: !!boss.endboss });
   if (boss.endboss) {
@@ -2102,7 +2111,7 @@ function aufsteigen(boss) {
     sichern();
     leisteZeichnen(); // sonst bleibt der Zeitreise-Knopf bis zum nächsten Antippen gesperrt
     if (nochmal) return kurzMeldung(boss.name + " ist wieder besiegt.");
-    return hinweis(
+    return () => hinweis(
       "Geschafft!",
       boss.name + " ist besiegt. Du hast die ganze Geschichte des Geldes durchgespielt – von Feuerstein bis Bitcoin. Die Zeitreise und der Endlos-Turm sind jetzt offen.",
       "🏆"
@@ -2126,7 +2135,7 @@ function aufsteigen(boss) {
   kampf.neuStarten();
   allesZeichnen();
   sichern();
-  hinweis(
+  return () => hinweis(
     "Aufstieg!",
     boss.name + " ist besiegt. Willkommen in Zeitalter " + neu.nummer + ": " + neu.name + ". " + neu.story + " Dein Vorrat wurde umgetauscht." +
       dazu.map((n) => " Neu: " + f[n].name + ". " + freiText(n)).join(""),
@@ -3430,7 +3439,7 @@ function testAktion(was) {
   } else if (was === "zeitalter") {
     const naechstes = daten.zeitalter.find((z) => z.nummer === zeitalter().nummer + 1);
     if (!naechstes) return kurzMeldung("Das ist schon das letzte Zeitalter.");
-    aufsteigen({ naechstesZeitalter: naechstes.id, name: "Test" });
+    aufsteigen({ naechstesZeitalter: naechstes.id, name: "Test" })?.();
   } else if (was === "stufe99") {
     s.kampf.stufe = 99;
     s.kampf.welle = 1;

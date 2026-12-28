@@ -1669,7 +1669,7 @@ html body .bunker-raster{margin-bottom:68px}
 html body #dungeon-leiste{left:50%!important;right:auto!important;transform:none!important;translate:-50% 0;width:max-content!important;max-width:92vw;white-space:nowrap}
 /* TASK-207: NEW-Funktionen (js/neu.js) im Cockpit-Stil */
 .neu-fenster{position:fixed;left:8px;right:8px;bottom:calc(var(--unten,96px) + 6px);z-index:40;display:flex;flex-direction:column;gap:6px;padding:10px;color:var(--htx,#d6fbff);background:#050e17f5;border:1px solid #2b8ea3;border-radius:10px;box-shadow:0 6px 18px #000a;font-size:13px}
-.neu-zeile{position:fixed;left:50%;top:188px;translate:-50% 0;z-index:8;display:flex;align-items:center;white-space:nowrap;font-size:12px;pointer-events:auto}
+.neu-zeile{position:fixed;left:50%;top:calc(var(--rand-oben) + 202px);translate:-50% 0;z-index:8;display:flex;align-items:center;white-space:nowrap;font-size:12px;pointer-events:auto}
 .neu-zeile .zu{min-width:44px;min-height:44px!important;margin-left:6px;padding:0;font-size:20px}
 .neu-reihe{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}
 .neu-story{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:24px;color:var(--htx,#d6fbff);background-size:cover;background-position:center}
@@ -1804,6 +1804,7 @@ html[data-effekte=aus] *,html[data-effekte=aus] *::before,html[data-effekte=aus]
 
 /* NEW Überladung: runder Knopf rechts, der Ring zeigt die Ladung */
 #neu-ueber{position:fixed;right:8px;top:calc(var(--rand-oben) + 136px);z-index:6;width:48px;height:48px;border-radius:50%;pointer-events:auto;border:0;padding:0;font:800 15px/1 Inter,sans-serif;color:#d6fbff;background:radial-gradient(#07222e 0 56%,#0000 58%),conic-gradient(#4fe6fa calc(var(--voll)*1%),#1d3a44 0)}
+#neu-ueber::after{content:"Überladung";position:absolute;top:100%;right:0;margin-top:3px;font:700 11px/1 Inter,sans-serif;color:#d6fbff;text-shadow:0 1px 3px #000,0 0 3px #000}
 #neu-ueber.bereit{font-size:24px;box-shadow:0 0 14px #4fe6fa;animation:ueber-puls 1.2s ease-in-out infinite}
 #neu-ueber.heiss{background:radial-gradient(#5a1a05 0 56%,#ff8a2a 58%);box-shadow:0 0 18px #ff8a2a}
 @keyframes ueber-puls{50%{transform:scale(1.08)}}

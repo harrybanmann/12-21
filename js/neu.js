@@ -4,7 +4,7 @@ const SCHLUESSEL = "the-game-neu"; // nur die ausgeschalteten
 export const NEU = [
   ["boss", "Boss-Auswertung", "Nach einem verlorenen Boss steht da, wie knapp es war und was jetzt hilft."],
   ["ziel", "Nächstes Ziel", "Eine schmale Zeile im Kampf zeigt, was du gerade ausbauen kannst. Mit × ausblenden, hier wieder einschalten."],
-  ["saetze", "Fähigkeiten-Sätze", "3 Speicherplätze für deine angelegten Raketen, mit einem Tipp wechseln."],
+  ["saetze", "Raketen-Auswahl", "3 Speicherplätze für deine angelegten Raketen, mit einem Tipp wechseln."],
   ["medaillen", "Boss-Medaillen", "Gold, Silber oder Bronze je Zeitalter, je schneller der Boss fällt. Nur Ehre."],
   ["ueberladung", "Überladung", "Knopf im Kampf lädt sich in 90 Sekunden auf. Antippen: 6 Sekunden doppelt so schnelle Waffen."],
   ["gold", "Seltener Gegner", "NEW: Ab und zu taucht ein goldener Gegner auf. Der Mech schießt ihn selbst ab: Geld, doppeltes Geld oder volle Raketen, bis zu den ersten Dungeons auch ein Bauplan."],
@@ -42,23 +42,28 @@ export function ueberZuenden(jetzt = Date.now()) {
 }
 // Feuertempo-Zuschlag während der Überladung: (1 + t) wird verdoppelt
 export const ueberTempo = (t) => (neuAn("ueberladung") && ueberStand().heiss ? 1 + 2 * t : t);
-export function ueberZeigen(ort, gezuendet) {
+export function ueberZeigen(ort, gezuendet, erstesMal) {
   let k = document.getElementById("neu-ueber");
   if (!neuAn("ueberladung")) return void k?.remove();
   if (!k) {
     k = document.createElement("button");
     k.type = "button";
     k.id = "neu-ueber";
-    k.onclick = () => ueberZuenden() && (gezuendet?.(), ueberZeigen(ort, gezuendet));
+    k.onclick = () => ueberZuenden() && (gezuendet?.(), ueberZeigen(ort, gezuendet, erstesMal));
     ort.append(k);
   }
   const s = ueberStand(), bereit = !s.heiss && !s.rest;
   k.classList.toggle("bereit", bereit);
   k.classList.toggle("heiss", s.heiss);
   k.style.setProperty("--voll", s.heiss ? 100 : Math.round(100 - (100 * s.rest) / UEBER.laden));
-  const text = bereit ? "⚡" : String(Math.ceil(s.rest / 1000));
+  const text = bereit ? "🔥" : String(Math.ceil(s.rest / 1000));
   if (k.textContent !== text) k.textContent = text;
   k.setAttribute("aria-label", "Überladung" + (bereit ? " bereit" : ""));
+  // Hinweis nur beim allerersten Mal, und nur wenn der Kampf zu sehen ist
+  if (bereit && erstesMal && !lesen("the-game-ueber-hinweis", 0) && !document.querySelector(".fenster:not([hidden])")) {
+    merken("the-game-ueber-hinweis", 1);
+    erstesMal();
+  }
 }
 
 // Goldener Gegner: der erste frühestens nach 1 Minute, dann höchstens alle 5 Minuten; 7 s im Bild, 3 Treffer
@@ -231,16 +236,16 @@ export function satzLeiste(vor, faehigkeiten, danach) {
     box.classList.add("neu-reihe");
     vor.before(box);
   }
-  box.innerHTML = schild;
+  box.innerHTML = "<span>" + schild + "Raketen-Auswahl speichern und mit einem Tipp wechseln</span>";
   for (const n of [1, 2, 3]) {
     const liste = satz(n);
     const laden = document.createElement("button"), sichern = document.createElement("button");
     laden.type = sichern.type = "button";
     laden.className = "knopf klein";
     sichern.className = "knopf klein still";
-    laden.textContent = "Satz " + n;
+    laden.textContent = liste ? "Auswahl " + n + " anlegen" : "Auswahl " + n + " (leer)";
     sichern.textContent = "💾";
-    sichern.setAttribute("aria-label", "Satz " + n + " speichern");
+    sichern.setAttribute("aria-label", "Auswahl " + n + " speichern");
     laden.disabled = !liste;
     laden.onclick = () => faehigkeiten.belegen(liste) && danach();
     sichern.onclick = () => (satzMerken(n, faehigkeiten.belegung()), danach());

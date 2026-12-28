@@ -1914,6 +1914,7 @@ function kampfEreignis(name, gegner) {
   messEreignis(name, gegner);
   if (name === "sieg" || name === "bossSieg") btcBuchen((name === "sieg" || endbossNochmal(gegner) ? 1 : 100) * btcJeGegner());
   if (name === "sieg") {
+    if (imKampf()) ton.spielen("muenze");
     if (gegner.boss) $("kurzmeldung").hidden = true; // „wird wütend“ stimmt nicht mehr
     tagZaehlen("gegner", 1);
     statZaehlen("gegner", 1);
@@ -2464,7 +2465,7 @@ function loginHolen() {
 
 // ---------- Ton, Einführung, Statistik, Neuigkeiten (TASK-201 Paket 6) ----------
 const tonEinst = () => tonWerte(stand && stand.gemeinsam.einstellungen.ton);
-const ton = tonSystem(tonEinst);
+const ton = tonSystem(tonEinst, "ton/");
 addEventListener("fusion", () => ton.spielen("jackpot"));
 addEventListener("anim-ton", (e) => ton.spielen(e.detail));
 function tonAendern(neu) {
@@ -2489,6 +2490,7 @@ function tonZeichnen() {
 let bossVorher = false;
 function kampfToene(z) {
   ton.stillen(!!raffer);
+  ton.szene({ zeitalter: zeitalter().nummer, boss: z.boss, bunker: !$("bunker-fenster").hidden });
   if (z.boss && !bossVorher) {
     ton.spielen("boss");
     const boss = gegnerDaten().boss;
@@ -3223,6 +3225,7 @@ function zeitreiseMachen() {
   const nr = zeitalter().nummer, f = stand.gemeinsam.forschung;
   f.za = Math.max(f.za, nr);
   fortschrittZaehlen();
+  ton.spielen("portal");
   kampf.kosmos(false); // aus dem Endlos-Turm geht es sichtbar in die Steinzeit
   const p = zeitreisePunkte();
   perma.gutschreiben(p, forschung.reise());

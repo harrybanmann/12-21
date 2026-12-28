@@ -879,7 +879,7 @@ function btTod(f,dt){if(!f.dq){f.dq=1;if(teileDa(f.boss)){zerlege(f);if(!WENIG&&
  while(!f.te&&f.bw&&f.bw.n<B.s.length&&t>=5+(f.bw.n-i0-1)*(BKNALL-7)/n)btWeg(f);
  if(Math.random()<dt*(wenigFx()?.06:.16)){const h=bossO(f),p=bossP(f,h[0],h[1]);AIR=1;boom(p[0],p[1],rnd(.15,.3));AIR=0;smokeB(f,p[0],p[1],rnd(40,70),1)}
  if(t<BKNALL)return;
- f.bang=1;const x=f.x,y=f.y-o.u*.5;if(f.te){for(const p of f.te)if(!p.lo)loesen(f,p,p.n==='rumpf'?.6:1.8)}else for(const k in B.f)if(!f.bw||!(f.bt||[]).some(p=>p.n===k))if(!f.bw||B.s.findIndex(s=>s[0]===k)<0||B.s.findIndex(s=>s[0]===k)>=f.bw.n)btFlug(f,k,1);
+ f.bang=1;klang('boss-zerfall');const x=f.x,y=f.y-o.u*.5;if(f.te){for(const p of f.te)if(!p.lo)loesen(f,p,p.n==='rumpf'?.6:1.8)}else for(const k in B.f)if(!f.bw||!(f.bt||[]).some(p=>p.n===k))if(!f.bw||B.s.findIndex(s=>s[0]===k)<0||B.s.findIndex(s=>s[0]===k)>=f.bw.n)btFlug(f,k,1);
  AIR=1;for(const [a,b,q] of [[0,0,1.1],[-120,90,.7],[130,60,.7],[-60,-150,.6],[80,-120,.6]])boom(x+a,y+b,q);AIR=0;for(const c of ['255,235,190',o.c])RN.push({x,y,age:c===o.c?-2:0,fire:1,air:1,c});
  if(!WENIG&&!wenigFx())f.fl=7;wackle(9);shards(x,y+60,24,0,1.6);dirt(x,f.y,16);for(let i=0;i<(wenigFx()?5:14);i++)smokeB(f,x+rnd(-170,170),y+rnd(-160,200),rnd(90,150),i%2)}
 // Boss 7 bis 12, je ein Eintrag: ban/hoehe = Auftritt (k 1 bis 0), an = Ankunft, art = Bewegung im Kampf, takt/tick = Eigenart, hol = Ausholen, schlag/welle = schwerer Treffer

@@ -75,3 +75,5 @@ function welt(ergebnis, werte, code = "") {
   assert.deepEqual(gehoert, ["gegner-kette", "gegner-kette"]);
 }
 console.log("ok kampf-toene");
+// Boss zerfällt: beide Sterbe-Abläufe (alter und neuer Bosskörper) melden den großen Knall
+assert.equal(html.split("f.bang=1;klang('boss-zerfall')").length - 1, 2);

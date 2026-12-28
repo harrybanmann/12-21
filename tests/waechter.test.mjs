@@ -1,0 +1,52 @@
+// Aufruf: node tests/waechter.test.mjs — eigene Wächter der Höhlen (Harry 28.12.2026): Gelenke, Auftritt, Zerfallen, Einträge vollständig.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+const buehne = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8");
+const fenster = {}, bild = function () { Object.assign(this, { complete: true, naturalWidth: 100, naturalHeight: 200 }); };
+new Function("window", "document", "Image", readFileSync(new URL("../buehne/waechter.js", import.meta.url), "utf8"))(fenster, {}, bild);
+const W = fenster.HWAECHTER, nah = (a, b, e = 1) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < e, `${a} statt ${b}`));
+
+// Jeder Eintrag: Bilder da, Teile und Eltern bekannt, Schaden je Salve wie beim bisherigen Wächter
+const i = buehne.indexOf("const GD=") + 9, GD = JSON.parse(buehne.slice(i, buehne.indexOf(",GHP=", i)));
+for (const [n, F] of Object.entries(W.FIGUREN)) {
+  const da = new Set(F.teile.flatMap((q) => (q.knie ? [q.n, q.n + "u"] : [q.n])));
+  F.teile.forEach((q, i) => {
+    assert.ok(existsSync(new URL(`../buehne/waechter/${F.name}/${q.b}.webp`, import.meta.url)), q.b);
+    if (q.an) assert.ok(da.has(q.an), q.an);
+    assert.ok(q.g && q.p, F.name + " " + q.n);
+  });
+  for (const w of F.qs) {
+    for (const [t] of w.m) assert.ok(da.has(t), t);
+    for (const t of [...Object.keys(w.hol || {}), ...Object.keys(w.los || {})]) assert.ok(da.has(t), t);
+    assert.ok(GD[n][3].qs.some((v) => Math.abs(v.n * v.d - w.n * w.d) < 1e-9), F.name + " " + w.k);
+  }
+}
+
+// Probe-Figur
+W.FIGUREN[99] = {
+  name: "probe", gross: 1.4, hoch: 900, breit: 600, mitte: 300, schritt: 60, hub: 40, auge: [["kopf", [250, 100], 20, "1,2,3"]],
+  teile: [
+    { n: "beinu", b: "b", g: [300, 700], p: [0, 0] }, { n: "bein", b: "b", an: "torso", g: [300, 500], p: [0, 0], bein: 0, knie: [280, 700], fuss: [300, 880] },
+    { n: "torso", b: "t", g: [300, 500], p: [0, 0] }, { n: "arm", b: "a", an: "torso", g: [350, 300], p: [0, 0] }, { n: "kopf", b: "k", an: "torso", kopf: 1, g: [280, 200], p: [0, 0] },
+  ],
+  qs: [{ k: "stein", n: 1, i: 1, d: 0.045, c: "1,2,3", m: [["arm", [350, 600]]], hol: { arm: 1 } }],
+};
+assert.equal(W.bereit(99), 99);
+assert.equal(W.bereit(98), 0);
+const f = { hw: 99, x: 3000, stop: 1700, y: 0, t: 0, gg: 0, wk: 0, kx: 0, cd: 50, an: 1 };
+let m = W.haltung(f);
+nah(m.torso, [1, 0, 0, 1, 0, 0]);
+nah(W.punkt(f, 0, -5), [0, -5]);
+// Der Fuß bleibt im Stand auf dem Boden, auch wenn der Körper wippt
+f.wk = 1;
+for (f.gg = 0; f.gg < 3; f.gg += 0.3) { m = W.haltung(f).beinu; const y = m[1] * 300 + m[3] * 880 + m[5]; if (f.gg / (2 * Math.PI) < 0.6) nah([y], [880], 6); }
+// Auftritt: erst schwarz, am Platz genau ein Gebrüll
+let laut = 0;
+W.schritt(f, 1, () => laut++); assert.equal(f.dk, 1);
+f.x = 1700; for (let i = 0; i < 40; i++) W.schritt(f, 1, () => laut++);
+assert.deepEqual([laut, f.dk, f.br], [1, 0, 0]);
+// Ausholen dreht den Arm, danach kommt er zurück
+f.q = { i: 0, t: 0 }; for (let i = 0; i < 20; i++) W.schritt(f, 1); assert.ok(f.hz.arm > 0.9);
+f.q = null; for (let i = 0; i < 30; i++) W.schritt(f, 1); assert.ok(f.hz.arm < 0.05);
+const t = W.truemmer(f); assert.equal(t.length, 5); for (const q of t) assert.ok([q.x, q.y, q.r, q.k].every(Number.isFinite));
+for (const s of ["HWAECHTER.malen(", "HWAECHTER.schritt(", "HWAECHTER.truemmer(", "HWAECHTER.bereit("]) assert.ok(buehne.includes(s), s);

@@ -1526,7 +1526,7 @@ function dungeonStreifen(text, nochmal) {
   clearTimeout(streifenZeit);
   if (!da) streifenZeit = setTimeout(() => ($("beute-streifen").hidden = true), 6000);
 }
-let kammerOffen = null; // nach dem Sieg kurz in der Höhle bleiben: die Schatzkammer geht auf
+let kammerOffen = null; // nach dem Sieg kurz in der Höhle bleiben: der Wächter zerfällt, die Schatzkammer geht auf
 // Gegner und Bild dieser einen Höhle, erst wenn man sie ansieht. Die Welt dahinter bleibt verdeckt und wird nicht geladen
 const hoehleLaden = (nr) => (kulisseLaden(nr, 0, true), buehnenFenster()?.HOEHLE?.vorladen(nr));
 let hoehleKommt = false;
@@ -1550,10 +1550,11 @@ function dungeonLauf(art, zId, geladen) {
   const start = kampf.dungeon(werte, (gewonnen) => {
     document.getElementById("dungeon-leiste")?.remove();
     const ergebnis = () => dungeonErgebnis(gewonnen ? dungeons.sieg(zId) : { text: gewonnen === null ? DUNGEON_AUS : "Stufe " + stufeVorher + " war zu stark. Der Schlüssel bleibt dir." }, () => dungeonLauf(art, zId));
-    if (!gewonnen || !buehnenFenster()?.HOEHLE?.kammer(werte.nummer)) return ergebnis();
+    const b = buehnenFenster(), pause = b?.HOEHLE?.kammer(werte.nummer) ? 2800 : b?.HWAECHTER?.bereit(werte.nummer) ? 1700 : 0;
+    if (!gewonnen || !pause) return ergebnis();
     // Schlüssel und Beute werden erst danach gebucht: Wer jetzt schließt, verliert nichts
     kammerOffen = { nummer: werte.nummer, kammer: 3, offen: true };
-    setTimeout(() => ((kammerOffen = null), ergebnis()), 2800);
+    setTimeout(() => ((kammerOffen = null), ergebnis()), pause);
   });
   if (!start) return kurzMeldung("Erst den Boss-Kampf beenden.");
   document.querySelectorAll(".fenster:not([hidden])").forEach((f) => (f.hidden = true));

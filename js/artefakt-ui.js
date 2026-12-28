@@ -78,6 +78,9 @@ export function techSeite(fenster, api) {
       b.classList.toggle("zu", !fo.offen(i));
       b.classList.toggle("neu", fo.moeglichIn(i) > 0);
     });
+    // Neue Spieler sehen nur, was da ist, und den nächsten Baum. Schon erforschte Stufen bleiben immer sichtbar.
+    const letzter = Math.max(fo.baum(), api.zeitalterNummer() - 1, ...reiter.map((_, i) => (fo.summe(i) ? i : 0))) + 1;
+    [reiter, felder].forEach((l) => l.forEach((b, i) => (b.style.display = i > letzter ? "none" : "")));
     const weiter = fo.naechster(za);
     felder.forEach((p, z) => {
       p.classList.toggle("zu", zu(z));

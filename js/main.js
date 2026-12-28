@@ -1140,6 +1140,7 @@ function leisteZeichnen() {
   for (const g of GRUPPEN) {
     if (g.versteckt) continue;
     if (g.id === "zeitreise" && !zeitreiseFrei()) {
+      if (hoechstes() < 10) continue; // erst zeigen, wenn die Zeitmaschine Thema wird
       // gesperrt sichtbar (wie in der Vorlage): Antippen sagt, wann sie kommt
       const k = el("button", "rund gesperrt");
       k.type = "button";

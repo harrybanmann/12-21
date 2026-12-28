@@ -26,8 +26,8 @@ if (faellig) {
   s.id = "intro";
   s.setAttribute("role", "button");
   s.tabIndex = 0;
-  s.style.cssText = "position:fixed;inset:0;z-index:100000;background:#0b1220;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;cursor:pointer;color:#7ff3ff;font:600 18px system-ui;letter-spacing:.08em";
-  s.innerHTML = '<span>Tippen zum Starten</span>';
+  s.style.cssText = "position:fixed;inset:0;z-index:100000;background:#0b1220 url(bilder/ui/titel.webp) 56% 50%/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 5vh) 0 calc(env(safe-area-inset-bottom,0px) + 4vh);box-sizing:border-box;text-shadow:0 2px 8px #000,0 0 3px #000;cursor:pointer;color:#7ff3ff;font:600 18px system-ui;letter-spacing:.08em";
+  s.innerHTML = '<b style="font-size:52px;line-height:1">12:21</b><span>Tippen zum Starten</span>';
   document.body.append(s);
   let laeuft = false, film = "";
   const bild = new Image();
@@ -53,6 +53,7 @@ if (faellig) {
   const tipp = () => {
     if (laeuft) return ende(); // zweites Antippen überspringt
     laeuft = true;
+    Object.assign(s.style, { background: "#0b1220", justifyContent: "center", padding: 0 }); // Titelbild weg, Film oder Logo in die Mitte
     if (!film) return logo();
     const v = document.createElement("video");
     v.playsInline = true;

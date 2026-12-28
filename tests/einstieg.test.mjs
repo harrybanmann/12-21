@@ -39,6 +39,7 @@ const knopf = { top: 500, height: 44, bottom: 544 };
 assert.equal(kastenOrt(knopf, 812, 90, { top: 200, bottom: 600 }), 98);
 assert.equal(kastenOrt(knopf, 812, 90, { top: 80, bottom: 600 }), 612);
 assert.equal(kastenOrt(knopf, 812, 90, { top: 40, bottom: 790 }), kastenOrt(knopf, 812, 90));
+assert.equal(kastenOrt({ top: 466, height: 60, bottom: 526 }, 390, 90), 288); // Ziel unter dem Bildrand: Kasten bleibt sichtbar
 // Kein Ziel (anderes Fenster offen): Kasten weg, kein Fehler im Takt
 for (const z of [null, undefined, false]) {
   const k = { hidden: false };

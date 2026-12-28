@@ -24,8 +24,8 @@ export const vonVorn = (schritte) => ({ fertig: [], basis: Object.fromEntries(sc
 export const kastenOrt = (r, hoehe, kasten, feld, rand = 12) => {
   if (feld && feld.top - rand - kasten >= rand) return feld.top - rand - kasten;
   if (feld && feld.bottom + rand + kasten <= hoehe - rand) return feld.bottom + rand;
-  const oben = r.top - rand - kasten;
-  return r.top + r.height / 2 > hoehe / 2 && oben >= rand ? oben : Math.min(r.bottom + rand, hoehe - kasten - rand);
+  const oben = r.top - rand - kasten, unten = hoehe - kasten - rand; // nie unter den Bildrand, auch wenn das Ziel dort liegt (Handy gedreht)
+  return Math.min(unten, r.top + r.height / 2 > hoehe / 2 && oben >= rand ? oben : r.bottom + rand);
 };
 
 let licht = null, zuletzt = null;

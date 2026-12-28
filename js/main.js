@@ -2193,11 +2193,13 @@ function stufeBuchen(u) {
   return true;
 }
 // Alles auf der Upgrades-Seite, was noch steigen kann: [Preis, buchen]
+// Reihenfolge nach Preis × Gewicht (Balancing 28.12.): Waffe und Ausdauer gehen vor, sonst schluckt die Rakete am Anfang alles Geld. Bezahlt wird der echte Preis.
+const KAUF_GEWICHT = { schaden: 0.5, leben: 0.6 }, RAKETE_GEWICHT = 2;
 const kaufListe = () => [
-  ...upgradesHier().filter((u) => stufe(u) < capOf(u)).map((u) => ({ art: 0, preis: () => (stufe(u) < capOf(u) ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
+  ...upgradesHier().filter((u) => stufe(u) < capOf(u)).map((u) => ({ art: 0, gewicht: KAUF_GEWICHT[u.wirkung] || 1, preis: () => (stufe(u) < capOf(u) ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
   ...(frei("faehigkeiten") ? Array.from({ length: SKILL_ANZAHL }, (_, i) => i) : [])
     .filter((i) => skillSteigbar(i))
-    .map((i) => ({ art: 1, spaet: !faehigkeiten.werte(i).angelegt, preis: () => (skillSteigbar(i) ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
+    .map((i) => ({ art: 1, gewicht: RAKETE_GEWICHT, spaet: !faehigkeiten.werte(i).angelegt, preis: () => (skillSteigbar(i) ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
 ].map((x) => ({ ...x, jetzt: x.preis() }));
 const skillSteigbar = (i) => {
   const w = faehigkeiten.werte(i);
@@ -2207,7 +2209,7 @@ const skillSteigbar = (i) => {
 // Nicht ausgerüstete Raketen kommen erst dran, wenn alles andere voll ausgebaut ist (Tester-Lauf 8).
 const naechsterKauf = (liste) => liste.length && liste.reduce((a, b) => {
   const spaet = (x) => (x.jetzt === Infinity ? 2 : x.spaet ? 1 : 0);
-  return (spaet(b) - spaet(a) || b.jetzt - a.jetzt) < 0 ? b : a;
+  return (spaet(b) - spaet(a) || b.jetzt * b.gewicht - a.jetzt * a.gewicht) < 0 ? b : a;
 });
 function maxKaufen() {
   const n = [0, 0];

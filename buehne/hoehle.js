@@ -12,6 +12,7 @@
   //   leucht     [x, y, Radius] pulsierendes Licht (leuchtFarbe)
   //   lampen     [x, y, Breite, Höhe] Feld mit blinkenden Lämpchen (lampenFarbe)
   //   kern       [x, y, Radius] drehender Energie-Kern mit Blitzen und Druckwellen (kernFarbe)
+  //   rad        [x, y, Radius] gemaltes Rad, das sich langsam dreht
   //   puls       Linien [[x, y], ...], auf denen Licht entlangläuft (pulsFarbe)
   //   dampf      [x, y, Richtung] Dampfstoß, Richtung -1 links, 0 hoch, 1 rechts
   //   funken     [x, y] Kabel sprüht ab und zu Funken
@@ -82,6 +83,22 @@
       vorn: {
         unten: [[0, 0.6983], [0.0281, 0.6933], [0.0469, 0.725], [0.0612, 0.7292], [0.0625, 0.6983], [0.0875, 0.6958], [0.1094, 0.7042], [0.1237, 0.7292], [0.1187, 0.7433], [0.0781, 0.7417], [0.0656, 0.7567], [0.0344, 0.7542], [0.025, 0.7375], [0, 0.7417]],
         oben: [[0.2656, 0], [0.3106, 0.0792], [0.3519, 0.0792], [0.3519, 0.0458], [0.3312, 0]],
+      },
+    },
+    5: {
+      grund: '#120d06', start: 0.9, staub: '215,185,135', nebel: '205,175,125', tiere: 4, steine: '168,134,86',
+      schatten: [[0.28, 0.5, 0.05], [0.45, 0.6, 0.05], [0.78, 0.6, 0.05]],
+      rad: [0.55, 0.4467, 0.0875],
+      leucht: [[0.55, 0.4467, 0.13], [0.55, 0.4467, 0.05]],
+      puls: [[[0.6519, 0.4467], [0.6469, 0.4886], [0.6324, 0.5265], [0.6099, 0.5566], [0.5815, 0.5759], [0.55, 0.5825], [0.5185, 0.5759], [0.4901, 0.5566], [0.4676, 0.5265], [0.4531, 0.4886], [0.4481, 0.4467], [0.4531, 0.4047], [0.4676, 0.3668], [0.4901, 0.3368], [0.5185, 0.3175], [0.55, 0.3108], [0.5815, 0.3175], [0.6099, 0.3368], [0.6324, 0.3668], [0.6469, 0.4047], [0.6519, 0.4467]]],
+      feuerFarbe: '255,170,70', fremdeFlamme: true,
+      feuer: [[0.2506, 0.5125, 0.032], [0.3744, 0.53, 0.026], [0.3869, 0.515, 0.03], [0.4, 0.53, 0.026], [0.7619, 0.53, 0.026], [0.7744, 0.515, 0.03], [0.7875, 0.53, 0.026]],
+      teilchen: { farbe: '243,231,200', n: 9, steigt: -0.07, gross: 22, blatt: true },
+      wackler: [[0.125, 0.345, 0.065, 0.055], [0.09, 0.405, 0.04, 0.055], [0.915, 0.405, 0.04, 0.055], [0.365, 0.515, 0.045, 0.18]],
+      tropfen: [[0.012, 0.125, 0.8], [0.856, 0.148, 0.82]],
+      vorn: {
+        unten: [[0, 0.725], [0.0094, 0.6917], [0.0375, 0.6567], [0.0594, 0.6567], [0.0906, 0.6875], [0.1187, 0.725], [0.12, 0.74], [0.0813, 0.7417], [0.0406, 0.7442], [0, 0.7417]],
+        oben: [[0.15, 0], [0.1594, 0.0417], [0.1656, 0.0792], [0.175, 0.1025], [0.1812, 0.0792], [0.1875, 0.0417], [0.1925, 0]],
       },
     },
     12: {
@@ -167,6 +184,13 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
       if (k.knochen) stuecke.knochen = schnitt(k.knochen, 60);
       if (k.vorn) (stuecke.unten = schnitt(k.vorn.unten, 300, 0.62)), (stuecke.oben = schnitt(k.vorn.oben, 200, 0.68, true));
       (k.wackler || []).forEach((w, i) => (stuecke['w' + i] = oval(w)));
+    }
+    if (k.rad && !stuecke.rad) {
+      const W = bild.naturalWidth, r = Math.round(k.rad[2] * W), c = (stuecke.rad = leinwand(r * 2, r * 2)), g = c.getContext('2d');
+      g.beginPath();
+      g.arc(r, r, r, 0, 6.29);
+      g.clip();
+      g.drawImage(bild, k.rad[0] * W - r, k.rad[1] * bild.naturalHeight - r, 2 * r, 2 * r, 0, 0, 2 * r, 2 * r);
     }
     if (k.feuer && !flammen) flammen = k.feuer.map(k.fremdeFlamme ? () => geliehen : flamme);
     if (k.kern && !kern) {
@@ -309,6 +333,16 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
         cx.ellipse(X(x), Y(0.72), R * (1 + 6 * e), R * (0.15 + 1.1 * e), 0, 0, Math.PI);
         cx.stroke();
       }
+    },
+    rad(cx, [x, y, r], { t, B, X, Y, zu }) {
+      const c = stuecke && stuecke.rad, R = r * B;
+      if (!c || !zu(x, R)) return;
+      cx.save();
+      cx.translate(X(x), Y(y));
+      cx.rotate(t * 0.22);
+      cx.globalAlpha = 1;
+      cx.drawImage(c, -R, -R, 2 * R, 2 * R);
+      cx.restore();
     },
     leucht(cx, liste, { k, t, B, X, Y, zu }) {
       if (offen) return; // die Ritzen der Tür leuchten nur, solange sie zu ist

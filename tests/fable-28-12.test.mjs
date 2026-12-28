@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { uhrPruefen, uhrSchritt } from "../js/uhr.js";
 import { fensterWache } from "../js/fenster.js";
 import { permaBaum, permaSystem } from "../js/perma.js";
+import { versionPruefen } from "../js/version.js";
 import { kampfSystem } from "../js/kampf.js";
 import { ausText, neuerStand, pruefen } from "../js/speicher.js";
 const lies = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8"), haupt = lies("js/main.js");
@@ -104,6 +105,9 @@ function handy(u = uhrPruefen()) {
 assert.match(haupt, /const fenster = fensterWache\(ablage\)/);
 assert.ok(fensterWache(null).meins());
 assert.equal((haupt.match(/Starten\(\) \{\n  if \(!ablage\) return;/g) || []).length, 2);
+
+Object.defineProperty(globalThis, "sessionStorage", { configurable: true, get() { throw new Error("gesperrt"); } });
+assert.equal(await versionPruefen({ holen: async () => ({ text: async () => "" }), seite: "/", meine: "1" }), false); // ohne unbehandelten Fehler
 
 // 3c. Zwei Fenster, Speicher voll: genau das neuere speichert
 {

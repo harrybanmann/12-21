@@ -17,7 +17,7 @@ globalThis.document = { hidden: false, body, createElement: () => new E(), addEv
 let uhren = [];
 globalThis.setTimeout = (f) => uhren.push(f);
 globalThis.clearTimeout = () => (uhren = []);
-const { bauplanMoment } = await import("../js/bauplan-moment.js");
+const { bauplanMoment, linien } = await import("../js/bauplan-moment.js");
 const karte = { plan: "a", farbe: "#fff", name: "Krit", zeile: "Selten" };
 let n = 0;
 const danach = () => n++;
@@ -40,4 +40,11 @@ uhren[0]();
 assert.equal(n, 4);
 assert.equal(body.kinder.length, 0);
 assert.deepEqual(hoerer, {});
+// Umriss: ein helles Quadrat auf leerem Grund gibt nur Linien an seinem Rand, ein leeres Bild keine
+const pixel = new Uint8ClampedArray(4 * 112 * 112);
+assert.equal(linien(pixel).length, 0);
+for (let y = 30; y < 80; y++) for (let x = 30; x < 80; x++) pixel.fill(255, 4 * (y * 112 + x), 4 * (y * 112 + x) + 4);
+const rand = linien(pixel).flat();
+assert.ok(rand.length > 150, rand.length + " Punkte");
+for (const [x, y] of rand) assert.ok(Math.min(Math.abs(x - 29.5), Math.abs(x - 79.5), Math.abs(y - 29.5), Math.abs(y - 79.5)) < 2, x + "/" + y);
 console.log("bauplan-moment ok");

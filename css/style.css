@@ -1934,12 +1934,14 @@ html body .kachel[data-stufe]::before{content:attr(data-stufe)"/12";position:abs
 .bp-moment{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;background:radial-gradient(circle at 50% 46%,#04101ae0,#02070df2);cursor:pointer;user-select:none;-webkit-user-select:none}
 .bp-moment.fliegt{background:none;transition:none;pointer-events:none}
 .bp-karten{--b:210px;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 12px;max-width:400px}
-.bp-moment:is([data-zahl="2"],[data-zahl="4"]) .bp-karten{--b:150px;max-width:350px}
-.bp-moment:is([data-zahl="3"],[data-zahl="5"]) .bp-karten{--b:108px;max-width:380px}
+.bp-moment:is([data-zahl="2"],[data-zahl="3"],[data-zahl="4"]) .bp-karten{--b:150px;max-width:350px}
+.bp-moment[data-zahl="5"] .bp-karten{--b:108px;max-width:380px}
 .bp-karte{position:relative;width:var(--b);display:grid;justify-items:center;gap:8px}
 .bp-blatt{position:relative;z-index:1;width:var(--b);height:var(--b)}
 .bp-blatt>*{position:absolute;inset:0;background:center/contain no-repeat}
-.bp-hinten{background-image:url(../bilder/bauplan/mech.webp)}
+/* Bauplan-Papier, darauf zeichnen sich die Linien */
+.bp-papier{inset:3%!important;border:2px solid #9fd0ff;border-radius:5px;background:linear-gradient(#ffffff1f 1px,#0000 1px) 0 0/100% 10%,linear-gradient(90deg,#ffffff1f 1px,#0000 1px) 0 0/10% 100%,linear-gradient(135deg,#2266b4,#123f7c)!important;box-shadow:0 6px 18px #0009}
+.bp-papier canvas{display:block;width:100%;height:100%}
 .bp-vorn{display:grid;place-items:center}
 .bp-teil{width:54%;aspect-ratio:1;background-repeat:no-repeat}
 .bp-geld{inset:18%!important}

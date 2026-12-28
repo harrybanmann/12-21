@@ -1986,7 +1986,7 @@ function planKarten(r) {
   const karte = (q) => ({ plan: grafik.bauplanBild("q" + q), farbe: daten.waffen.seltenheiten[q].farbe, zeile: daten.waffen.seltenheiten[q].name });
   const l = r.neu.map(([z, k]) => {
     const n = anzeige(k, hoechstes());
-    return { plan: grafik.bauplanBild("tech"), bild: 'url("bilder/ui/tech-12.webp")', groesse: "1200% 100%", stelle: (n.bild / 11) * 100 + "% 0", farbe: "#3fe8ff", name: n.name, zeile: "Tech, Zeitalter " + (z + 1), ziel: knopf("fortschritt") };
+    return { plan: grafik.bauplanBild("tech"), bild: 'url("bilder/ui/tech-12.webp")', feld: n.bild, groesse: "1200% 100%", stelle: (n.bild / 11) * 100 + "% 0", farbe: "#3fe8ff", name: n.name, zeile: "Tech, Zeitalter " + (z + 1), ziel: knopf("fortschritt") };
   });
   for (const i of r.skills) l.push({ ...karte(faehigkeiten.werte(i).rang), bild: grafik.faehigkeitBild(faehigkeiten.werte(i)), name: faehigkeiten.werte(i).name, ziel: knopf("held") });
   for (const id of r.teile) {

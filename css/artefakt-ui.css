@@ -452,7 +452,7 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 @media (min-height:900px){.uhtml #zbuehne{height:286px;--zh:286}.uhtml #zmaschine{left:44px}.uhtml #zwirbel{left:111px}}
 .uhtml :is(#geld-seite,#zeit-seite){background:none}
 
-.uhtml #tabs{grid-template-columns:repeat(6,1fr)}.uhtml #tabs .tab{font-size:11px;min-width:0;padding:0}
+.uhtml #tabs{grid-template-columns:repeat(7,1fr);gap:3px}.uhtml #tabs .tab{font-size:11px;min-width:0;padding:0}
 
 /* Harry 26.12.: Drohnen-Kacheln in normalen Farben, ohne Holo. Gesperrte nur dunkler. */
 .uhtml .mu12.dr>.kug{filter:none!important}
@@ -470,3 +470,12 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 #verlust{position:absolute;left:10px;top:calc(var(--mech,0px) - 24px);font:700 15px/20px Inter,sans-serif;color:#ffb0a0;text-shadow:0 1px 3px #000,0 0 3px #000;pointer-events:none}
 #verlust.schwer{font-size:18px;color:#ff6a50}
 .uhtml:not(.kampf) #verlust{display:none}
+/* Schutzschild: schmaler Balken über dem Lebensbalken, Karte im Mech-Fenster */
+/* Mit Schild wird der Lebensbalken so viel flacher, dass das Feld gleich hoch bleibt */
+.uhtml #leben #schildbal:not([hidden])+.bal{height:9px;margin-top:2px}
+#schildbal{height:4px;margin-top:2px;border-radius:3px;background:#06121c;box-shadow:inset 0 0 0 1px #24506b;overflow:hidden}
+#schildbal i{display:block;height:100%;background:linear-gradient(90deg,#3b9dff,#a9e4ff)}
+#schildbal.laedt i{opacity:.7}
+#schild{padding:8px}#schild p{margin:0 0 8px;font-size:13px;line-height:1.4;color:var(--mu)}
+#skarte{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid var(--kk);border-radius:9px;background:var(--glas)}
+#skarte>div{min-width:0}

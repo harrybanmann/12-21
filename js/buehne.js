@@ -84,6 +84,7 @@ export function buehneZeigen(z, o) {
     ereignis: z.ereignis, // Nachtliste 15: Horde, Nachschub, Meteor
     ziel: z.ziel,
     leben: z.spielerLeben / z.maxLeben,
+    schild: z.schild && z.schild.voll, // Schutzschild 0 bis 1, null = keiner; Treffer, Bruch und Aufladen liest die Bühne daran ab
     tempo: o.tempo,
     laden: z.nachladen > 0,
     ladung: z.nachladen, // 0-1, Balken über dem Mech

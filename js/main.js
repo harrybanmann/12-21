@@ -13,6 +13,7 @@ import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=180";
 import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=180";
 import { drohnenSystem } from "./drohne.js?v=180";
 import { zielSystem } from "./zieldrohne.js?v=180";
+import { schildSystem } from "./schild.js?v=180";
 import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=180";
 import { tonSystem, tonWerte } from "./ton.js?v=180";
 import { erfolgeSystem } from "./erfolge.js?v=180";
@@ -74,6 +75,7 @@ let tech; // alter Tech-Baum: Stufen wirken weiter, neue gibt es in forschung
 let forschung; // Tech-Baum 12 × 12 × 12 aus dem Artefakt
 let sammelDrohne, erfolge; // js/drohne.js
 let zielDrohne; // js/zieldrohne.js
+let schild; // js/schild.js
 let teile; // Zeitmaschine und Mining-Zubehör (1.12.2026)
 let haushalt; // Haushalt und Firma
 let bunker, bunkerZeichnen, letzterUeberfall = 0; // nur für die Anzeige im Bunker, nicht im Spielstand
@@ -300,6 +302,7 @@ function kernwerte() {
     ["Krit-Chance", prozent(w.krit) + (w.kritMehr ? " (max.)" : "")],
     ["Krit-Schaden", "×" + zahl2(2 + w.kritSchaden)],
     ["Leben / Rüstung", zahl(maxLeben()) + " / " + prozent(bauteile.anteil(3))],
+    ...(schild.stufe() ? [["Schutzschild", zahl(maxLeben() * schild.anteil())]] : []),
     ["Beute-Bonus", "+" + prozent(beuteBonus() * perma.ertrag() - 1)],
   ];
 }
@@ -1068,7 +1071,10 @@ function zumAusbau(gruppeId, fensterId, nummer) {
   let teil = mech && nummer !== undefined ? seite.querySelectorAll(".pl")[nummer] : seite.querySelector(mech ? ".pl.up" : ".kt.up");
   // Der Mech-Hinweis zählt die Drohne mit: ist nur sie bezahlbar, geht es in ihren Reiter.
   const drohne = mech && !teil && seite.querySelector(".dr.up");
-  if (mech) seite.querySelectorAll(".tab")[drohne ? 2 : 0]?.click();
+  // Ebenso der Schutzschild
+  const schildKnopf = mech && !teil && !drohne && seite.querySelector("#sbauen:not(.arm)");
+  if (mech) seite.querySelectorAll(".tab")[drohne ? 2 : schildKnopf ? 6 : 0]?.click();
+  if (schildKnopf) return schildKnopf.scrollIntoView({ block: "nearest" });
   if (drohne) teil = drohne;
   if (!teil) return;
   if (!drohne) teil.click();
@@ -1142,7 +1148,7 @@ function leisteZeichnen() {
 function abzeichenZeichnen() {
   const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.baubar(t.id)).length;
   const n = {
-    held: bauteile.baubar() + (sammelDrohne.kaufbar(1) && guthaben() >= sammelDrohne.preis(1) ? 1 : 0),
+    held: bauteile.baubar() + (sammelDrohne.kaufbar(1) && guthaben() >= sammelDrohne.preis(1) ? 1 : 0) + (schild.baubar() ? 1 : 0),
     fortschritt: frei("tech") ? forschung.moeglich() : 0,
     geld: (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
@@ -2160,7 +2166,7 @@ function aufsteigen(boss) {
   const menge = guthaben();
   // Arbeitsanweisung FINAL (Nr. 2): Schulden werden beim Aufstieg wie die Währung durch 5 geteilt, Aktien ebenso.
   const getauscht = umtauschen(s, alt.id, neu.waehrung.id, neu.nummer <= hoechstes() ? 1 : neu.umtauschVonVorher || 1); // schon bereiste Zeitalter: Geld bleibt 1:1
-  const vorher = freiListe();
+  const vorher = freiListe(), schildVorher = schild.hatPlan();
   s.zeitalter = neu.id;
   // Beim Farmen in einem früheren Zeitalter: dort weiter, wo du im nächsten warst.
   s.kampf = (s.zaKampf && s.zaKampf[neu.nummer]) || { index: 0, rate: 0, stufe: 1, welle: 1 };
@@ -2173,7 +2179,7 @@ function aufsteigen(boss) {
   sichern();
   return () => aufstiegZeigen({
     za: neu.nummer, vorher: neu.nummer - 1, heil: heilStufe(zeitreisen(), false), name: neu.name, boss: boss.name, story: neu.story,
-    neues: dazu.map((n) => f[n].name + ". " + freiText(n)),
+    neues: [...(schild.hatPlan() && !schildVorher ? ["Bauplan Schutzschild. Baue ihn unter „Mech“, Reiter „Schild“."] : []), ...dazu.map((n) => f[n].name + ". " + freiText(n))],
     geld: { von: zahl(menge), vonName: alt.name, nach: zahl(getauscht), nachName: neu.waehrung.name },
   });
 }
@@ -3937,7 +3943,9 @@ async function start() {
   });
   sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.basisKosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen });
   zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen });
+  schild = schildSystem({ stufe: () => stand.gemeinsam.schild, setzen: (n) => (stand.gemeinsam.schild = n), daten: () => daten.einstellungen.schild, hoechstes: () => hoechstes(), guthaben, bezahlen });
   kampf = kampfSystem({
+    schild: () => schild.werte(),
     unsterblich: () => testModus,
     ziel: () => zielDrohne,
     seite,
@@ -4106,6 +4114,8 @@ async function start() {
   mechZeichnen = mechSeite($("mech-fenster"), {
     ...seitenApi,
     zielDrohne,
+    schild,
+    schildLeben: (anteil) => maxLeben() * anteil,
     ansicht: aussehenEvo,
     malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(aussehenEvo()) && buehneFenster.MECHBILD(c),
     skin: mechSkin,
@@ -4233,6 +4243,7 @@ function allesFrei() {
   g.bunker = voll(12);
   g.wehr = voll(12);
   g.zieldrohne = voll(12);
+  g.schild = 11;
   g.bauplaene = { mech: 999, skill: 999, nachholen: 0, tag: 0, dungeon: 0, tech: Array.from({ length: 144 }, (_, i) => Math.floor(i / 12) + "-" + (i % 12)) };
   g.perma.baum = Array.from({ length: 12 }, () => voll(12));
   g.rigs = { ...g.rigs, stufen: voll(24), strom: 999, familie: 999, signal: 999 };

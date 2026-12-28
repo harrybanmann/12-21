@@ -9,6 +9,7 @@ import { statistikPruefen } from "./statistik.js?v=180";
 import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=180";
 import { taeglichPruefen } from "./taeglich.js?v=180";
 import { drohnePruefen } from "./drohne.js?v=180";
+import { schildPruefen } from "./schild.js?v=180";
 import { zielPruefen } from "./zieldrohne.js?v=180";
 import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=180";
 import { uhrPruefen } from "./uhr.js?v=180";
@@ -69,6 +70,7 @@ export function neuerStand(startZeitalter) {
       forschung: neueForschung(),
       mech: neuerMech(),
       drohne: drohnePruefen(),
+      schild: 0,
       bunker: bunkerPruefen(),
       wehr: wehrPruefen(),
       zieldrohne: zielPruefen(),
@@ -147,6 +149,7 @@ export function pruefen(stand) {
       ...(k.bossSeit > 0 && { bossSeit: Number(k.bossSeit) }),
       ...(k.bossBest >= 0 && k.bossBest <= 1 && { bossBest: Number(k.bossBest) }),
       ...(k.bossKraft > 0 && k.bossKraft < Infinity && { bossKraft: Number(k.bossKraft) }),
+      ...(k.bossTod?.dauer > 0 && k.bossTod.schild >= 0 && { bossTod: { dauer: Number(k.bossTod.dauer), schild: Number(k.bossTod.schild) } }),
     });
     seite.kampf = kampfPruefen(seite.kampf || {});
     // Zeitalter-Auswahl (V135): Kampf-Stand der anderen Zeitalter dieses Durchlaufs.
@@ -262,6 +265,7 @@ export function pruefen(stand) {
   stand.gemeinsam.forschung = forschungPruefen(stand.gemeinsam.forschung);
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
   stand.gemeinsam.drohne = drohnePruefen(stand.gemeinsam.drohne);
+  stand.gemeinsam.schild = schildPruefen(stand.gemeinsam.schild);
   stand.gemeinsam.bunker = bunkerPruefen(stand.gemeinsam.bunker);
   stand.gemeinsam.wehr = wehrPruefen(stand.gemeinsam.wehr);
   stand.gemeinsam.zieldrohne = zielPruefen(stand.gemeinsam.zieldrohne);

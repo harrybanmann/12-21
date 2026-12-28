@@ -9,6 +9,8 @@ export function kampfSystem(api) {
   let gegner = []; // aktuelle Welle
   let bossKampf = false;
   let spielerLeben = 0;
+  let schildVoll = 1; // Schutzschild: 0 = gebrochen, 1 = voll. Als Anteil, damit er mit dem Leben mitwächst.
+  let schildRuhe = Infinity; // Sekunden seit dem letzten Treffer
   let takt = 0;
   let seitWelle = 0;
   let beuteWelle = 0;
@@ -31,6 +33,12 @@ export function kampfSystem(api) {
   let effekte = []; // nur für die Anzeige: Schüsse und Schläge seit dem letzten Zeichnen
 
   const k = () => api.seite().kampf;
+  const schildWerte = () => (api.schild ? api.schild() : { stufe: 0, anteil: 0 });
+  function lebenVoll() {
+    spielerLeben = api.maxLeben();
+    schildVoll = 1;
+    schildRuhe = Infinity;
+  }
   const w = () => api.wellen();
 
   // Harry 2.12.2026: alle Gegner laufen gleichzeitig los (nicht nacheinander). Wer in der Reihe weiter hinten steht,
@@ -184,7 +192,8 @@ export function kampfSystem(api) {
       heldX = 0;
       bossKampf = false;
       const max = api.maxLeben();
-      spielerLeben = heilen === "voll" ? max : Math.min(max, spielerLeben + max * (kc().heilung ?? 0.25));
+      if (heilen === "voll") lebenVoll();
+      else spielerLeben = Math.min(max, spielerLeben + max * (kc().heilung ?? 0.25));
       seitWelle = 0;
       beuteWelle = 0;
       siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0, kopf: 0 };
@@ -263,7 +272,7 @@ export function kampfSystem(api) {
     heldX = 0; // jede Welle beginnt am Startplatz: Held und Gegner laufen neu aufeinander zu
     bossKampf = false;
     const max = api.maxLeben();
-    if (heilen === "voll") spielerLeben = max;
+    if (heilen === "voll") lebenVoll();
     else spielerLeben = Math.min(max, spielerLeben + max * c.heilungZwischen);
     seitWelle = 0;
     beuteWelle = 0;
@@ -294,6 +303,7 @@ export function kampfSystem(api) {
       delete k().bossSeit; // besiegt: Müdigkeit und Bestwert beginnen neu
       delete k().bossBest;
       delete k().bossKraft;
+      delete k().bossTod;
       api.ereignis("bossSieg", boss);
       welleStellen("voll");
       return;
@@ -332,11 +342,19 @@ export function kampfSystem(api) {
   }
 
   // Nach dem Boss-Kampf wird auf Level 99 gefarmt, bis man den Boss per Knopf herausfordert (Q43).
-  function bossZurueck() {
+  // „noch zu schwach“: Starb der Mech, hält er mit einem besseren Schild länger durch und macht mehr Schaden, höchstens bis die Zeit um ist.
+  // shortcut: rechnet ohne das Aufladen im Kampf, erst ändern, wenn der Hinweis messbar zu lange stehen bleibt
+  function schildHilft() {
+    const t = k().bossTod;
+    return t ? Math.max(1, Math.min(api.bossRegeln().sekunden / t.dauer, (1 + schildWerte().anteil) / (1 + t.schild))) : 1;
+  }
+  function bossZurueck(gestorben) {
     const rest = Math.max(0, gegner[0].leben / gegner[0].maxLeben), mal = 1 / Math.max(0.05, 1 - rest);
     k().bossBest = Math.min(k().bossBest ?? 1, rest);
     // Geschätzt: so viel Schaden je Sekunde fehlt noch. Leben zählt nicht, weil ein Treffer höchstens einen festen Anteil davon nimmt (trefferHoechstens).
     if (api.bossKraft) k().bossKraft = api.bossKraft() * mal * 0.85; // 0,85: ab da ist ein Sieg mit Glück drin (Balancing 28.12., simuliert)
+    if (gestorben && kampfZeit > 0) k().bossTod = { dauer: kampfZeit, schild: schildWerte().anteil };
+    else delete k().bossTod;
     k().stufe = w().maxStufe;
     k().bossWartet = true;
     k().halten = false;
@@ -361,7 +379,7 @@ export function kampfSystem(api) {
       return;
     }
     if (bossKampf) {
-      bossZurueck();
+      bossZurueck(true);
       api.ereignis("bossNiederlage", { ...gegner[0], dauer: kampfZeit, begrenzt: trefferBegrenzt });
     } else {
       // Q44: zurück zum letzten 10er-Level. Fiel dort kein einziger Gegner, noch 10 tiefer, sonst gäbe es nie wieder Geld.
@@ -511,7 +529,24 @@ export function kampfSystem(api) {
       trefferBegrenzt = schaden > grenze; // dann kostet jeder Treffer gleich viel Prozent: mehr Leben hilft kaum
       schaden = Math.min(schaden, grenze);
     }
-    spielerLeben -= schaden;
+    spielerLeben -= schildFaengt(schaden);
+  }
+  // Der Schild fängt den Treffer zuerst ab. Gibt zurück, was noch auf das Leben geht.
+  function schildFaengt(schaden) {
+    if (!(schaden > 0)) return 0;
+    schildRuhe = 0;
+    const gross = schildWerte().anteil * api.maxLeben(), da = schildVoll * gross;
+    if (!(da > 0)) return schaden;
+    schildVoll = schaden >= da ? 0 : (da - schaden) / gross;
+    return Math.max(0, schaden - da);
+  }
+  function schildLaden(dt) {
+    const s = schildWerte();
+    if (!s.stufe) return void (schildVoll = 1); // beim Kauf ist er sofort voll
+    if (schildVoll >= 1) return;
+    schildRuhe += dt;
+    if (schildRuhe <= s.warten) return;
+    schildVoll = Math.min(1, schildVoll + Math.min(dt, schildRuhe - s.warten) / s.laden);
   }
 
   // Ein kleiner Zeitschritt. Gibt true zurück, wenn die Welle gewechselt hat.
@@ -657,6 +692,7 @@ export function kampfSystem(api) {
       g.uhr -= schlag;
       spielerTreffen(g, 1);
     }
+    schildLaden(dt);
     // Erholung (Upgrade): ein kleiner Teil des Lebens kommt jede Sekunde zurück.
     if (w.regeneration > 0 && spielerLeben > 0) spielerLeben = Math.min(api.maxLeben(), spielerLeben + api.maxLeben() * w.regeneration * bossHeil() * dt);
     if (api.unsterblich?.()) spielerLeben = api.maxLeben(); // Test-Modus: der Mech stirbt nicht
@@ -709,7 +745,7 @@ export function kampfSystem(api) {
     bossSchildBis = 0;
     aussetzen = 0;
     kampfZeit = 0;
-    spielerLeben = api.maxLeben();
+    lebenVoll();
     seitWelle = 0;
     beuteWelle = 0;
     api.faehigkeiten().kampfStart();
@@ -758,7 +794,7 @@ export function kampfSystem(api) {
       if (dg || bossKampf || kosmos) return false;
       dg = { ...werte, ende, kammer: 1 };
       api.faehigkeiten().kampfStart();
-      spielerLeben = api.maxLeben();
+      lebenVoll();
       takt = 0;
       kammerStellen();
       return true;
@@ -791,7 +827,8 @@ export function kampfSystem(api) {
         bossRest: bossKampf ? Math.max(0, api.bossRegeln().sekunden - kampfZeit) : 0,
         bossWut,
         elite: !bossKampf && elite(k().stufe) > 0,
-        bossSchwach: !!api.bossKraft && api.bossKraft() < (k().bossKraft || 0),
+        bossSchwach: !!api.bossKraft && api.bossKraft() * schildHilft() < (k().bossKraft || 0),
+        schild: schildWerte().stufe ? { stufe: schildWerte().stufe, voll: todPause > 0 ? 0 : schildVoll, laedt: schildVoll < 1 && schildRuhe > schildWerte().warten, leben: schildWerte().anteil * max } : null,
         bossWartet: !bossKampf && !kosmos && !!k().bossWartet && k().stufe >= w().maxStufe,
         stufe: k().stufe,
         haelt: !bossKampf && !kosmos && !!k().halten, // „Hier bleiben“ ist an

@@ -4,6 +4,7 @@ import { KNOTEN } from "./forschung.js?v=180";
 import { BAUTEILE, MUNITION } from "./bauteile.js?v=180";
 import { DROHNEN } from "./drohne.js?v=180";
 import { ZIEL_UPDATES } from "./zieldrohne.js?v=180";
+import { SCHILD_STUFEN } from "./schild.js?v=180";
 import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=180";
 import { blitzen, zaehlen } from "./tipp.js?v=180";
 import { gleiten } from "./bedienung.js?v=180";
@@ -437,7 +438,7 @@ export function mechSeite(fenster, api) {
     fenster,
     '<section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span></div>' +
       '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><video id="mechdreh" muted playsinline preload="none" aria-hidden="true"></video><span id="funken" aria-hidden="true"><i style="--x:-34px;--y:22px;--t:0s"></i><i style="--x:-22px;--y:-18px;--t:0.04s"></i><i style="--x:-40px;--y:4px;--t:0.08s"></i><i style="--x:14px;--y:-24px;--t:0.02s"></i><i style="--x:26px;--y:10px;--t:0.1s"></i><i style="--x:-8px;--y:30px;--t:0.06s"></i></span></div>' +
-      '<div id="tabs" role="tablist">' + ["Bauteile", "Munition", "Drohne", "Aussehen", "Werte", "Ziel"].map((n) => `<button class="tab" role="tab" type="button">${n}</button>`).join("") + "</div>" +
+      '<div id="tabs" role="tablist">' + ["Bauteile", "Munition", "Drohne", "Aussehen", "Werte", "Ziel", "Schild"].map((n) => `<button class="tab" role="tab" type="button">${n}</button>`).join("") + "</div>" +
       '<div class="seite" id="bauteile"><div id="raster">' + BAUTEILE.map((b, i) => `<button class="pl" type="button"><i style="background-position:${-38 * i}px 0"></i><span>${b[0]}</span><em></em><small>${b[1]}</small><b></b></button>`).join("") + "</div>" +
       '<div id="karte"><div><span class="h" id="kname"></span><br><span class="mu" id="kinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="bauen" type="button">Ausbauen<small id="kosten"></small></button></div>' +
       '<div id="evo"><b class="go" id="evotext"></b><div class="bal"><i id="evobalken"></i></div><span id="evozahl"></span></div></div>' +
@@ -448,7 +449,8 @@ export function mechSeite(fenster, api) {
       '<div class="seite" id="aussehen"><div class="h" style="padding:6px 8px 0"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Dein Mech-Aussehen</div><div id="skins" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px">' + Array.from({ length: 12 }, (_, i) => `<button class="mu12 sk" type="button" style="height:64px"><img loading="lazy" alt="" src="bilder/album/mech-${i + 1}.webp" style="max-width:100%;height:40px;object-fit:contain"><b>Evo ${i + 1}</b></button>`).join("") + '</div></div>' +
       '<div class="seite" id="werte"><dl></dl></div>' +
       '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an</div>' +
-      ZIEL_UPDATES.map((_, i) => '<button class="zu1" type="button" style="background:#0d2236 url(bilder/drohne/ziel-' + String(i + 1).padStart(2, "0") + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid #2a6f8f;border-radius:8px;background:#0d2236;color:#dff6ff;font:inherit"><span></span><b></b></button>').join("") + "</div></section>",
+      ZIEL_UPDATES.map((_, i) => '<button class="zu1" type="button" style="background:#0d2236 url(bilder/drohne/ziel-' + String(i + 1).padStart(2, "0") + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid #2a6f8f;border-radius:8px;background:#0d2236;color:#dff6ff;font:inherit"><span></span><b></b></button>').join("") + "</div>" +
+      '<div class="seite" id="schild"><p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="skarte"><div><span class="h" id="sname"></span><br><span class="mu" id="sinfo"></span></div><button class="kn" id="sbauen" type="button">Ausbauen<small id="skosten"></small></button></div></div></section>',
   );
   const alle = (w) => [...q(".uhtml").querySelectorAll(w)];
   const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), skins = alle(".sk");
@@ -559,8 +561,13 @@ export function mechSeite(fenster, api) {
       txt(b.lastChild, s >= 12 ? "Fertig" : zu ? "ab Zeitalter " + (s + 1) : zahl(zd.preis(i)));
       b.style.opacity = !zu && api.guthaben() >= zd.preis(i) ? 1 : 0.55;
     });
+    const sd = api.schild, sn = sd.stufe(), haelt = (n) => p(sd.anteil(n)) + " des Lebens (" + zahl(api.schildLeben(sd.anteil(n))) + ")";
+    txt(q("#sname"), "Schutzschild " + sn + "/" + SCHILD_STUFEN);
+    txt(q("#sinfo"), !sd.hatPlan() ? "Bauplan: Boss von Zeitalter 1" : ((sn ? "Hält " + haelt(sn) + " aus" : "") + (sd.fertig() ? ", fertig" : (sn ? ". Nächste Stufe: " : "Stufe 1 hält ") + haelt(sn + 1) + (sn ? "" : " aus") + (sd.offen() ? "" : ", ab Zeitalter " + sd.ab()))));
+    txt(q("#skosten"), sd.fertig() ? "Fertig" : !sd.hatPlan() ? "🔒 Bauplan fehlt" : !sd.offen() ? "ab Zeitalter " + sd.ab() : preisOder(api, sd.preis()));
+    q("#sbauen").classList.toggle("arm", !sd.baubar());
     // Punkt am Reiter: hier geht gerade ein Ausbau (dieselben Regeln wie die rote Zahl unten)
-    reiter.forEach((t, i) => t.classList.toggle("neu", (i === 0 && teile.some((b) => b.classList.contains("up"))) || (i === 1 && munis.some((b) => b.classList.contains("up"))) || (i === 2 && drohnen.some((b) => b.classList.contains("up"))) || (i === 5 && zielKnoepfe.some((_, n) => api.zielDrohne.stufe(n) < api.zielDrohne.max() && api.guthaben() >= api.zielDrohne.preis(n)))));
+    reiter.forEach((t, i) => t.classList.toggle("neu", (i === 0 && teile.some((b) => b.classList.contains("up"))) || (i === 1 && munis.some((b) => b.classList.contains("up"))) || (i === 2 && drohnen.some((b) => b.classList.contains("up"))) || (i === 5 && zielKnoepfe.some((_, n) => api.zielDrohne.stufe(n) < api.zielDrohne.max() && api.guthaben() >= api.zielDrohne.preis(n))) || (i === 6 && sd.baubar())));
     if (tab !== 4) return;
     const zeilen = [...api.kernwerte(), ["Munition", bt.munition().name + " Lv " + bt.muniLevel(offen - 1) + ": " + bt.munition().text]];
     const html = zeilen.map((z) => `<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join("");
@@ -595,6 +602,18 @@ export function mechSeite(fenster, api) {
     api.zaehlen("mech", n);
     blitzen(drohnen[dr.nr()]);
     api.meldung(dr.nr() > alt ? "Neue Drohne: " + api.qualitaet(dr.nr()) : "Drohne +" + n + " Level");
+    zeichnen();
+    api.geaendert();
+  });
+  q("#sbauen").addEventListener("click", () => {
+    const sd = api.schild;
+    if (sd.fertig()) return api.meldung("Schon auf höchster Stufe");
+    if (!sd.hatPlan()) return api.meldung("Den Bauplan gibt der Boss von Zeitalter 1");
+    if (!sd.offen()) return api.meldung("Die nächste Stufe gibt es ab Zeitalter " + sd.ab());
+    if (!sd.kaufen()) return api.meldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
+    api.zaehlen("mech", 1);
+    blitzen(q("#skarte"));
+    api.meldung("Schutzschild Stufe " + sd.stufe());
     zeichnen();
     api.geaendert();
   });
@@ -648,7 +667,7 @@ export function kampfAnzeige(szene, api) {
     '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div><div class="bal" id="wutleiste"><i id="wutbalken"></i></div><div id="wuttext"></div></div>' +
     '<button id="herausfordern" class="h" type="button" hidden>Boss herausfordern</button>' +
     '<button id="weiter" class="h" type="button" hidden>Level bleibt stehen<br><b>Antippen: weiter</b></button>' +
-    '<div id="verlust" aria-hidden="true"></div><div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div class="bal"><i></i><u></u></div><div id="evoseg">' + "<s></s>".repeat(12) + '</div></div>' +
+    '<div id="verlust" aria-hidden="true"></div><div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div id="schildbal" hidden><i></i></div><div class="bal"><i></i><u></u></div><div id="evoseg">' + "<s></s>".repeat(12) + '</div></div>' +
     '<div id="muni-anzeige"><span id="muniname"></span><span id="munisym"></span></div>' +
     '<div id="skills"><button id="auto" class="h" type="button">Auto<br><span id="autotext"></span></button></div></div></div>';
   let lebenVorher = 1, evoVorher = 0, verlust = 0, verlustBis = 0;
@@ -700,6 +719,12 @@ export function kampfAnzeige(szene, api) {
     txt(q("#lebenzahl"), zahl(Math.ceil(z.spielerLeben)) + " / " + zahl(Math.ceil(z.maxLeben)));
     for (const b of ["i", "u"]) q("#leben .bal " + b).style.width = m * 100 + "%";
     q("#leben").classList.toggle("not", m < 0.25);
+    const sb = q("#schildbal");
+    sb.hidden = !z.schild;
+    if (z.schild) {
+      sb.firstChild.style.width = z.schild.voll * 100 + "%";
+      sb.classList.toggle("laedt", z.schild.laedt);
+    }
     // Heilen: Lichtlauf. Evo-Aufstieg: kurzes Aufleuchten. 12 Abschnitte = Teile auf Level 12.
     const anstoss = (k) => { const l = q("#leben"); l.classList.remove(k); void l.offsetWidth; l.classList.add(k); };
     if (m > lebenVorher + 0.04) anstoss("heilt");

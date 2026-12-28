@@ -52,7 +52,6 @@ export const MUTTER = {
 // Nur Bilder, die es schon gibt. Alles andere zeigt weiter das vorhandene Bild, nie eine Lücke.
 export const BILDER = {
   "bilder/familie/vater-stehend.webp": "bilder/familie/mutter-stehend.webp",
-  "bilder/familie/vater-hockend.webp": "bilder/familie/mutter-hockend.webp",
   "bilder/geschichte/z01-3.webp": "bilder/geschichte/z01-3-pilotin.webp",
   "bilder/geschichte/z03-3.webp": "bilder/geschichte/z03-3-pilotin.webp",
   "bilder/zentrale/vater-pult.webp": "bilder/zentrale/mutter-pult.webp",

@@ -160,7 +160,7 @@ export function kampfSystem(api) {
       g.dungeon = true; // gibt keine Welt-Beute, sonst brachte der Wächter mehr Schlüssel als der Eintritt
       g.sorte = i;
       g.spur = i % spuren(l);
-      g.bild = api.zeitalterNummer ? api.zeitalterNummer() : 1;
+      g.bild = dg.nummer; // Gegner aus der Welt des Dungeons, nicht aus der eigenen
       if (dg.kammer === 3) (g.zwischen = true), (g.name = "Wächter");
       return g;
     });

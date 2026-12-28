@@ -16,8 +16,9 @@ for (const schaden of [1e9, 1e30]) {
   });
   k.schritt(0.05);
   let ende;
-  const start = () => ((ende = undefined), k.dungeon({ nummer: 1, leben: 1e6, schaden: 1 }, (g) => (ende = g)));
+  const start = () => ((ende = undefined), k.dungeon({ nummer: 2, leben: 1e6, schaden: 1 }, (g) => (ende = g)));
   start();
+  assert.ok(k.zustand(true).gegner.every((g) => g.bild === 2), "Gegner aus der Welt des Dungeons");
   siege.length = 0;
   const faehrt = new Set();
   let sekunden = 0;

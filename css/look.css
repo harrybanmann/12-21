@@ -8,6 +8,9 @@
   --nl: 0 0 7px color-mix(in srgb, var(--neon) 55%, #0000), 0 1px 2px #000;
 }
 html body, .uhtml { color: var(--neon-text); }
+/* Gleich breite Ziffern, damit beim Hochzählen nichts wackelt. Mit !important, weil jedes „font:“ die Einstellung sonst zurücksetzt.
+   shortcut: Rajdhani hat keine gleich breiten Ziffern in der Datei, dort wirkt es erst mit einer angepassten Schrift. */
+* { font-variant-numeric: tabular-nums !important; }
 
 /* Blech: Ecken mit Schrauben bleiben gleich groß, nur die Mitte dehnt sich */
 html body .knopf, .uhtml .kn, html body .reiter-knopf, html body #reiter .reiter-knopf, .uhtml .mal, .uhtml .lk-feld,

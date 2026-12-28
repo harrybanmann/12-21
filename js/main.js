@@ -1198,7 +1198,7 @@ function heldInfo() {
   $("profil-avatare").replaceChildren(...bilder);
   malen();
   const da = erfolge.reihen().filter((r) => r.stufe > 0 && TITEL[r.id]);
-  $("profil-titel").replaceChildren(...[["", da.length ? "kein Titel" : "Titel kommen mit Erfolgen"], ...da.map((r) => [r.id, TITEL[r.id]])].map(([id, name]) => Object.assign(el("option", "", name), { value: id })));
+  $("profil-titel").replaceChildren(...[["", da.length ? "kein Titel" : "kommt mit Erfolgen"], ...da.map((r) => [r.id, TITEL[r.id]])].map(([id, name]) => Object.assign(el("option", "", name), { value: id })));
   $("profil-titel").value = da.some((r) => r.id === fig.titel) ? fig.titel : "";
   $("profil-name").value = fig.name;
   $("profil-geschlecht").value = fig.geschlecht;
@@ -2488,7 +2488,9 @@ function kampfToene(z) {
     if (e.was === "krit") {
       ton.spielen("krit");
       ton.vibrieren(15);
-    } else if (e.art === "schuss" || (e.art === "schlag" && neuAn("sound"))) {
+    }
+    // Auch bei Volltreffern: sonst hört man die eigene Waffe bei hoher Krit-Chance nie
+    if (e.art === "schuss" || (e.art === "schlag" && neuAn("sound"))) {
       // Der Mech schießt auch im Nahbereich („schlag“), dort war er bisher stumm
       const waffe = schauEvo || bauteile.evo();
       ton.spielen(waffe > 1 && neuAn("sound") ? "waffe" + waffe : "schuss");

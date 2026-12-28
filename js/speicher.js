@@ -64,7 +64,7 @@ export function neuerStand(startZeitalter) {
     aktiveSeite: "gut",
     gemeinsam: {
       einstellungen: {},
-      figur: { name: "", avatar: 0, titel: "", gesicht: 0, aussehen: {} },
+      figur: { name: "", geschlecht: "", avatar: 0, titel: "", gesicht: 0, aussehen: {} },
       erfolge: {},
       tech: { punkte: 0, stufen: {}, laeuft: {} },
       forschung: neueForschung(),

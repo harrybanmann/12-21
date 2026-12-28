@@ -275,10 +275,14 @@ html body .login-tag.da:not(#_)::after { content: ""; inset: 14px 0 0; right: 0;
 html body .login-tag.heute:not(#_) { border: 2px solid var(--neon) !important; border-image: none !important; padding: 20px 6px 8px; background: linear-gradient(color-mix(in srgb, var(--neon) 20%, #090e13), #090e13) !important; box-shadow: 0 0 9px color-mix(in srgb, var(--neon) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--neon) 22%, #0000) !important; color: var(--neon); }
 html body .login-tag.heute:not(#_) > span:first-child { top: 1px; }
 html body #login-holen:not(#_) { margin-top: 14px; }
+html body .login-lohn:not(#_) { gap: 3px; }
+html body .login-lohn:not(#_) > span:not(:only-child) { font-size: 10px; }
+html body .login-lohn:not(#_) > span:not(:only-child) i { width: 24px; height: 24px; }
 
 /* Aufgaben: Truhe mit Balken, darunter die Aufgaben als Blechkarten, der große Knopf bleibt unten stehen */
 html body #info:has(.ziel-liste.tag) .info-karte:not(#_) { width: min(100% - 12px, 420px); max-width: none; padding: 0 10px 12px !important; border: 0 !important; border-image: none !important; border-radius: 0 !important; background: var(--wand) center / cover !important; box-shadow: none !important; }
 html body #info:has(.ziel-liste.tag) #info-bild { display: none; }
+html body #info:has(.ziel-liste.tag) #info-titel:not(#_) { font-size: 21px; margin-right: 46px; }
 html body #info:has(.ziel-liste.tag) #info-zu:not(#_) { top: 14px; right: 4px; width: 44px; height: 44px; border: 0 !important; border-radius: 50% !important; font-size: 0; background: var(--teil-schliessen, var(--stahl)) center / contain no-repeat !important; box-shadow: none !important; }
 html body .ziel-liste :is(.ziel, .ziel.fertig):not(#_) { position: relative; overflow: hidden; opacity: 1; padding: 6px 8px 12px; border: 6px solid var(--stahl); border-image: var(--teil-kachel, none) 62 / 10px stretch; border-radius: 8px; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; color: var(--neon-text); }
 html body .ziel-liste .ziel:not(#_) > b { opacity: 1; color: var(--neon); text-shadow: var(--nl); font: 700 15px/18px Rajdhani, Inter, sans-serif; text-transform: uppercase; }
@@ -323,10 +327,12 @@ html body .rang-ich:not(#_) { display: flex; align-items: center; gap: 8px; padd
 /* Hinweis-Kasten: links der Vater, sein Satz als Hologramm im Blechkasten, „Verstanden“ als gelber Knopf */
 html body #einfuehrung:not(#_) { box-sizing: border-box; min-height: 84px; flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px; padding: 6px 6px 6px 76px; border: 8px solid var(--stahl) !important; border-image: var(--teil-schild, none) 58 / 14px stretch !important; border-radius: 10px !important; box-shadow: none !important;
   background: url(../bilder/familie/vater-stehend.webp) 2px 2px / 68px auto no-repeat, linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; }
-html body #einfuehrung-text:not(#_) { flex: 1 1 100%; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--neon) 55%, #0000); border-radius: 4px; background: #090e13cc; font: 600 14px/19px Inter, system-ui, sans-serif; color: var(--neon); }
-html body #einfuehrung-weiter:not(#_) { min-height: 40px; padding: 0 22px !important; border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 29px stretch !important; background: none !important; font: 700 17px/1 Rajdhani, Inter, sans-serif; text-transform: uppercase; color: #15120a !important; text-shadow: none !important; }
+html body #einfuehrung-text:not(#_) { flex: 1 1 100%; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--neon) 55%, #0000); border-radius: 4px; background: #090e13cc; font: 600 13px/17px Inter, system-ui, sans-serif; color: var(--neon); }
+html body #einfuehrung-weiter:not(#_) { min-height: 40px; padding: 0 32px !important; border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 29px stretch !important; background: none !important; font: 700 15px/1 Rajdhani, Inter, sans-serif; text-transform: uppercase; color: #15120a !important; text-shadow: none !important; }
 
 /* Kaufen auf der Mech-Seite: „Ausbauen“ ist der gelbe Warnknopf, zu teuer = ausgeschaltet. Die Karte selbst bleibt, bis die Kommandozentrale abgenommen ist. */
 .uhtml :is(#bauen, #mbauen):not(#_) { border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 24px stretch !important; background: none !important; box-shadow: none !important; filter: none !important; color: #15120a !important; text-shadow: none !important; }
 .uhtml :is(#bauen, #mbauen):not(#_) small { color: inherit !important; }
 .uhtml :is(#bauen, #mbauen):not(#_):is(.arm, .zu, :disabled) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #2a2a26 !important; }
+/* „Überspringen“ ist nur Schrift, damit beide Knöpfe bei 360 Pixel in eine Zeile passen */
+html body #einfuehrung-zu:not(#_) { min-height: 40px; padding: 0 2px !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; font-size: 12px; color: var(--neon-text) !important; text-shadow: none !important; text-decoration: underline; }

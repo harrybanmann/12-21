@@ -474,7 +474,7 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 /* Mit Schild wird der Lebensbalken so viel flacher, dass das Feld gleich hoch bleibt */
 .uhtml #leben #schildbal:not([hidden])+.bal{height:9px;margin-top:2px}
 #schildbal{height:4px;margin-top:2px;border-radius:3px;background:#06121c;box-shadow:inset 0 0 0 1px #24506b;position:relative;margin-left:17px}
-#schildbal::before{content:"";position:absolute;left:-18px;top:-5px;width:14px;height:14px;background:url(../bilder/gemini/kleine-symbole/energieschild.webp) center/contain no-repeat}
+#schildbal::before{content:"";position:absolute;left:-17px;top:-3px;width:13px;height:13px;background:url(../bilder/gemini/kleine-symbole/energieschild.webp) center/contain no-repeat}
 #schildbal i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3b9dff,#a9e4ff)}
 #schildbal.laedt i{opacity:.7}
 #schild{padding:8px}#schild p{margin:0 0 8px;font-size:13px;line-height:1.4;color:var(--mu)}

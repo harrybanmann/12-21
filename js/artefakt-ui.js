@@ -278,8 +278,8 @@ export function tradingSeite(fenster, api) {
 }
 
 // Text und Knopf eines Teils (Bauplan schaltet frei, Geld levelt), gleich für Mining und Zeitmaschine.
-function teilZustand({ teile, zahl }, id) {
-  const g = teile.besteQ(id), l = teile.level(id);
+function teilZustand(api, id) {
+  const teile = api.teile, g = teile.besteQ(id), l = teile.level(id);
   return { g, l, bereit: teile.baubar(id), knopf: g < 0 ? "Gesperrt" : "Ausbauen", klein: teile.fertig(id) ? "Fertig" : teile.fehltPlan(id) ? "🔒 Bauplan fehlt" : preisOder(api, teile.kosten(id)),
     prozent: String(Math.round(teile.prozent(id) * 10) / 10).replace(".", ","), name: g < 0 ? "🔒 Plan" : "Lv " + l };
 }

@@ -57,4 +57,4 @@ assert.deepEqual(alt.gemeinsam.einstieg, { fertig: [], basis: {} });
 // Jeder Schritt in main.js hat einen eigenen Namen und einen Text
 const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8"), block = main.slice(main.indexOf("const EINSTIEG = ["), main.indexOf("let hinweisAb = 0;"));
 const ids = [...block.matchAll(/(?:id: |einstiegUpgrade\()"([a-z]+)"/g)].map((m) => m[1]);
-assert.deepEqual(ids, ["waffe", "ausdauer", "bauteil", "rakete", "truhe", "boss", "zeitalter", "dungeons", "energie"]);
+assert.deepEqual(ids, ["waffe", "ausdauer", "bauteil", "rakete", "zurueck", "truhe", "boss", "zeitalter", "dungeons", "energie"]);

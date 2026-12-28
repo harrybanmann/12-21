@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const bilder = [], fenster = { BUEHNE: { stand() {}, fertig: () => true }, Image: class { set src(x) { queueMicrotask(() => this.onload()); } } };
 globalThis.Image = class { set src(x) { bilder.push(this), (this.q = x); } };
 globalThis.window = {};
-globalThis.document = { hidden: true, createElement: () => ({ setAttribute() {}, addEventListener() {}, contentWindow: fenster }) };
+globalThis.document = { hidden: true, createElement: () => ({ style: {}, animate() {}, setAttribute() {}, addEventListener() {}, contentWindow: fenster }) };
 const { buehneStarten, buehneZeigen, nachGegnern, nachStart } = await import("../js/buehne.js");
 let start = false, gegner = false;
 nachStart.then(() => (start = true));

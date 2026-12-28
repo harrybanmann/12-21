@@ -38,7 +38,7 @@ console.log("ok");
   globalThis.Image = class { set src(x) { geladen.push(x); } };
   const fenster = { BUEHNE: { stand: (o) => staende.push(o.za) } };
   globalThis.window = {};
-  globalThis.document = { hidden: true, createElement: () => ({ setAttribute() {}, addEventListener() {}, contentWindow: fenster }) };
+  globalThis.document = { hidden: true, createElement: () => ({ style: {}, animate() {}, setAttribute() {}, addEventListener() {}, contentWindow: fenster }) };
   buehneStarten({ prepend() {} }, () => {});
   const z = { stufe: 5, effekte: [], gegner: [], spielerLeben: 1, maxLeben: 1 }, o = { za: 1, zeitreisen: 0, raketen: [] };
   buehneZeigen(z, { ...o, dungeon: { nummer: 3, kammer: 1 } });

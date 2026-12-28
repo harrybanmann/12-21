@@ -2064,4 +2064,9 @@ export default {
   "1 Bauplan": "1 blueprint",
   "{0} Baupläne": "{0} blueprints",
   "{0} Schaden": "{0} damage",
+  // Funde für neue Spieler (Tester 28.12.)
+  "Jetzt zurück in den Kampf. Dein Mech kämpft von selbst und verdient Geld für das nächste Upgrade.": "Now back to the battle. Your Mech fights on its own and earns money for the next upgrade.",
+  "Nächster Platz: Baue im Tech-Baum {0} „Angriff“ voll aus.": "Next slot: Fully upgrade “Attack” in Tech Tree {0}.",
+  "🔒 Tech {0}": "🔒 Tech {0}",
+  "leer": "empty",
 };

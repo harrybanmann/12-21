@@ -130,7 +130,6 @@ export function faehigkeitenSystem(api) {
 
   return {
     plaetze,
-    plaetzeAngriff: () => d().plaetzeAngriff,
     voll,
     levelKosten,
     aktive,

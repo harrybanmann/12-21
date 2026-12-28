@@ -1640,11 +1640,19 @@ function faehigkeitGeaendert() {
   sichern();
 }
 
+// Nächster Baum, dessen Angriff-Knoten wirklich noch einen Platz bringt (alte Stände haben schon mehr)
+const raketenPlatz = () => {
+  const alle = daten.faehigkeiten.plaetzeAngriff, offen = alle.filter((z) => !forschung.voll(z - 1, 0));
+  return faehigkeiten.plaetze() > alle.length ? 0 : offen[faehigkeiten.plaetze() - 1 - (alle.length - offen.length)] || 0;
+};
 function faehigkeitenZeichnen() {
-  const alle = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i)), ab = [0, ...faehigkeiten.plaetzeAngriff()];
+  const alle = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i));
   const combos = faehigkeiten.combos();
   const combo = (art, c) => c && "★ Beste " + art + "-Combo: " + c.paar.map((i) => alle[i].name).join(" + ") + " = " + c.name + ".";
   $("combo-zeile").textContent = combos.length ? [combo("Schaden", combos.find((c) => c.beste)), combo("Abwehr", combos.find((c) => c.abwehr)), "Dazu passen die Verbesserungen mit derselben Nummer."].filter(Boolean).join(" ") : "";
+  // Nur das nächste gesperrte Feld, mit einem Satz dazu (Tester 28.12.: „Angriff 2“ bis „Angriff 10“ verstand niemand)
+  const naechster = raketenPlatz();
+  $("platz-zeile").textContent = naechster ? "Nächster Platz: Baue im Tech-Baum " + naechster + " „Angriff“ voll aus." : "";
   const kachel = (w, marke, gewaehlt) => {
     const k = bildKachel({
       combo: marke && w.gefunden ? combos.find((c) => c.paar.includes(w.nr % 12)) : null,
@@ -1666,7 +1674,7 @@ function faehigkeitenZeichnen() {
   };
   for (const [id, passiv] of [["raketen", false], ["passive", true]]) {
     const an = alle.filter((w) => w.passiv === passiv && w.angelegt);
-    $(id + "-plaetze").replaceChildren(...ab.map((za, i) => (an[i] ? kachel(an[i], "") : bildKachel({ rund: !passiv, leer: true, marke: i < faehigkeiten.plaetze() ? "frei" : "Angriff " + za }))));
+    $(id + "-plaetze").replaceChildren(...Array.from({ length: faehigkeiten.plaetze() + (naechster ? 1 : 0) }, (_, i) => (an[i] ? kachel(an[i], "") : bildKachel({ rund: !passiv, leer: true, marke: i < faehigkeiten.plaetze() ? "leer" : "🔒 Tech " + naechster }))));
     $(id + "-liste").replaceChildren(...alle.filter((w) => w.passiv === passiv).map((w) => kachel(w, w.name, w.angelegt)));
   }
   // Auswahl speichern und Werkstatt lohnen sich erst mit der zweiten Rakete (Tester-Lauf 11)
@@ -2535,6 +2543,7 @@ const freieRakete = () => {
   if (faehigkeiten.aktive().length >= faehigkeiten.plaetze()) return null;
   return Array.from({ length: 12 }, (_, i) => faehigkeiten.werte(i)).find((w) => w.gefunden && !w.angelegt);
 };
+const einstiegGekauft = () => ["waffe", "ausdauer"].every((id) => stand.gemeinsam.einstieg.fertig.includes(id));
 const EINSTIEG = [
   einstiegUpgrade("waffe", "keule", "Kaufe eine stärkere Waffe. Dann macht dein Mech mehr Schaden."),
   einstiegUpgrade("ausdauer", "fell", "Kaufe mehr Ausdauer. Dann hält dein Mech länger durch."),
@@ -2551,6 +2560,10 @@ const EINSTIEG = [
     stand: () => Math.max(0, faehigkeiten.aktive().length - 1), // die erste liegt beim Start schon an
     bereit: () => !!freieRakete(),
     ziel: () => knopfIn(freieRakete().name) ?? wegZu("held", "upgrades-fenster", () => document.querySelector('#raketen-liste [data-rakete="' + freieRakete().nr + '"]')),
+  },
+  {
+    id: "zurueck", text: "Jetzt zurück in den Kampf. Dein Mech kämpft von selbst und verdient Geld für das nächste Upgrade.",
+    bereit: () => einstiegGekauft() && !imKampf(), ziel: () => document.querySelector('#leiste [data-id="kampf"]'), // fertig, sobald er wieder im Kampf ist
   },
   {
     id: "truhe", text: "Deine Tages-Truhe ist bereit. Öffne sie, darin sind Geld und ein Bauplan.",
@@ -2613,6 +2626,7 @@ function einfuehrungSchritt() {
   let s = null;
   if (einstiegOffen()) {
     if (offenerReiter === "dungeon-fenster" && !e.fertig.includes("dungeons")) e.fertig.push("dungeons");
+    if (einstiegGekauft() && imKampf() && !e.fertig.includes("zurueck")) e.fertig.push("zurueck");
     if (abhaken(EINSTIEG, e)) (hinweisAb = Math.max(hinweisAb, Date.now() + 1500)), (einstiegRest = $("info").hidden ? "" : $("info-titel").textContent);
     if (e.fertig.length >= EINSTIEG.length) return einfuehrungSetzen(4);
     const stoert = kampf.istBoss() || kampf.imDungeon() || siegLaeuft() || kartenOffen() || auftrittOffen() || document.querySelector(".fenster:not(.seite):not(#info):not([hidden])");
@@ -4149,11 +4163,7 @@ async function start() {
   });
   // Seiten aus dem Artefakt (Harry 22.12.2026): zeichnen nur, gerechnet wird in den Systemen oben.
   const seitenApi = {
-    // Nächster Baum, dessen Angriff-Knoten wirklich noch einen Platz bringt (alte Stände haben schon mehr)
-    raketenPlatz: () => {
-      const alle = daten.faehigkeiten.plaetzeAngriff, offen = alle.filter((z) => !forschung.voll(z - 1, 0));
-      return faehigkeiten.plaetze() > alle.length ? 0 : offen[faehigkeiten.plaetze() - 1 - (alle.length - offen.length)] || 0;
-    },
+    raketenPlatz,
     bauteile, bauplaene, drohne: sammelDrohne, forschung, haushalt, farm, teile, zahl, btc, guthaben, frei, zeitreisen, zeitreiseFrei,
     abZeitalter: (name) => daten.einstellungen.freischalten[name].zeitalter,
     zeitalterNummer: hoechstes,

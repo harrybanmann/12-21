@@ -1462,7 +1462,7 @@ html body #dungeon-liste .kachel { background: var(--a-tafel) !important; border
 
 .arena .ei-beute.geld { width: 18px; height: 18px; margin-left: -9px; }
 /* Gefallenes Geld und Schlüssel leuchten, damit sie auffallen (Harry 23.12.2026) */
-.arena .ei-beute:is(.geld, .schluessel) { filter: drop-shadow(0 0 3px #ffe27a) drop-shadow(0 0 9px #ffb000); }
+.arena .ei-beute:is(.geld, .schluessel) { filter: drop-shadow(0 0 2px #ffe27a) drop-shadow(0 0 5px #ffb000); }
 
 /* Jeden Tag: 12:21-Event, Blitz-Auftrag, Tages-Aufgaben */
 #event-band { position: fixed; z-index: 6; top: calc(var(--rand-oben) + 122px); left: 50%; transform: translateX(-50%); max-width: calc(100% - 20px); padding: 4px 12px; border: 1px solid #3fe8ff; border-radius: 14px; background: linear-gradient(#10546a, #08222e); box-shadow: 0 0 12px #3fe8ff80; color: #a2f2fd; font-size: 12px; font-weight: 700; text-align: center; white-space: pre; font-variant-numeric: tabular-nums; pointer-events: none; }
@@ -1546,7 +1546,8 @@ html body #zeitalter-name small{font-size:10.5px;letter-spacing:-.02em;padding-i
 .arena .ei-beute { bottom: 106px; animation: fund-fall 1s ease-in both; }
 .arena .ei-beute.geld { animation: geld-fall 1s ease-in-out both; }
 /* --plan kommt aus der Bühne (GELDSTAND): 1,3-mal so groß wie das Geld. Strahl, Schein und Stern wachsen mit */
-.arena .ei-beute.plan { --b: var(--plan, 11px); bottom: var(--planort, 84px); width: var(--b); height: var(--b); margin-left: calc(var(--b) / -2); animation: plan-fall 1.1s ease-out both, plan-leuchten 1.3s 1.1s ease-in-out infinite; }
+.arena .ei-beute:is(.plan, .schluessel) { --b: var(--plan, 11px); bottom: var(--planort, 84px); width: var(--b); height: var(--b); margin-left: calc(var(--b) / -2); }
+.arena .ei-beute.plan { animation: plan-fall 1.1s ease-out both, plan-leuchten 1.3s 1.1s ease-in-out infinite; }
 .arena .ei-beute.schluessel { animation: schluessel-fall 1.1s ease-out both; }
 @keyframes fund-fall { 0% { transform: translateY(-60px) scale(.5); opacity: 0; } 20% { opacity: 1; } 70% { transform: none; } 82% { transform: translateY(-9px); } 100% { transform: none; } }
 /* Münze: springt und dreht sich */
@@ -1587,7 +1588,7 @@ html body #zeitalter-name small{font-size:10.5px;letter-spacing:-.02em;padding-i
 .sammler[data-haltung="2"] > i { background-position-x: 100%; }
 @keyframes sammler-schweben { 50% { translate: 0 -4px; } }
 .arena .ei-beute.getragen { left: 42px; bottom: -8px; animation: none; }
-.arena .ei-beute.plan.getragen { --b: calc(var(--plan, 11px) / var(--k, .3)); margin-bottom: calc(22px - var(--b) / 2); } /* die Drohne selbst ist verkleinert */
+.arena .ei-beute:is(.plan, .schluessel).getragen { --b: calc(var(--plan, 11px) / var(--k, .3)); margin-bottom: calc(22px - var(--b) / 2); } /* die Drohne selbst ist verkleinert */
 .arena .ei-beute.plan .stern { width: calc(var(--b) * .3); height: calc(var(--b) * .3); }
 .arena .ei-beute.abwurf { animation: abwurf .4s ease-in forwards; }
 @keyframes abwurf { to { transform: translateY(34px) rotate(120deg) scale(.3); opacity: 0; } }

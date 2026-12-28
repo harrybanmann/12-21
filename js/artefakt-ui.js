@@ -710,10 +710,10 @@ export function kampfAnzeige(szene, api) {
     q("#boss-knopf").hidden = !g;
     q("#herausfordern").hidden = !z.bossWartet || !!document.getElementById("dungeon-leiste"); // sonst liegt der Knopf über dem Wächter
     txt(q("#herausfordern"), "Boss herausfordern" + (z.bossSchwach ? "\nnoch zu schwach" : ""));
-    q("#weiter").hidden = !z.haelt || z.bossWartet;
+    q("#weiter").hidden = !z.haelt || z.bossWartet || !!document.getElementById("dungeon-leiste");
     if (g) {
       const p = Math.min(100, Math.ceil((100 * g.leben) / g.maxLeben - 1e-9)); // Rundungsreste zeigten 101 %
-      txt(q("#bossname"), g.boss ? "Boss Zeitalter " + api.zeitalterNummer() : "Anführer");
+      txt(q("#bossname"), g.boss ? "Boss Zeitalter " + api.zeitalterNummer() : g.name || "Anführer");
       txt(q("#bosszahl"), p + " %");
       q("#bossbalken").style.width = p + "%";
       q("#wutleiste").hidden = !g.boss;

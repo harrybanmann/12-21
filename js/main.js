@@ -1530,7 +1530,7 @@ function dungeonLauf(art, zId) {
   const leiste = el("button", "knopf klein still", "");
   leiste.id = "dungeon-leiste";
   leiste.type = "button";
-  leiste.style.cssText = "position:fixed;left:50%;top:188px;transform:translateX(-50%);z-index:30;white-space:nowrap";
+  leiste.style.cssText = "position:fixed;left:50%;top:206px;transform:translateX(-50%);z-index:30;white-space:nowrap";
   leiste.onclick = () => kampf.dungeonVerlassen();
   document.body.append(leiste);
   dungeonLeisteZeichnen();

@@ -1329,6 +1329,9 @@ body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: ce
 /* ---------- V125: Kampf-Bühne (buehne/index.html) 9:16, Straße immer unten im Bild ---------- */
 #szene { container-type: size; background: #0c131a; padding: 4px 0 0; }
 #buehne { position: absolute; left: 50%; bottom: 0; width: max(100cqw, 56.25cqh); aspect-ratio: 9 / 16; transform: translateX(-50%); border: 0; background: transparent; pointer-events: none; z-index: 0; }
+/* Startet unsichtbar, bis Welt und Mech geladen sind (js/buehne.js) */
+#buehne, .sammler { transition: opacity 0.25s; }
+#szene.laedt :is(#buehne, .sammler) { opacity: 0; }
 .arena { height: auto; flex: 0 0 auto; width: 100%; min-height: 40px; margin-bottom: 10px; pointer-events: none; }
 #spieler-box { left: 0; bottom: 0; width: 150px; margin-left: 2%; align-items: flex-start; }
 #spieler-box .balken { width: 150px; height: 15px; }

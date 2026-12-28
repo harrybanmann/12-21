@@ -25,11 +25,8 @@ export function buehneStarten(szene, fertig) {
   });
   // Ohne Startbild (Neuladen, Sprachwechsel) stand der Mech kurz ohne Welt in der Ecke: erst zeigen, wenn beides da ist.
   // Hängt ein Bild, kommt die Bühne nach 8 Sekunden trotzdem
-  rahmen.style.opacity = 0;
-  Promise.race([nachStart, new Promise((ok) => setTimeout(ok, 8000))]).then(() => {
-    rahmen.style.opacity = "";
-    rahmen.animate([{ opacity: 0 }, { opacity: 1 }], 250);
-  });
+  szene.classList.add("laedt");
+  Promise.race([nachStart, new Promise((ok) => setTimeout(ok, 8000))]).then(() => szene.classList.remove("laedt"));
   szene.prepend(rahmen);
 }
 

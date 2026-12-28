@@ -7,7 +7,7 @@
   // Neue Höhle: Bild nach img/hoehle-NN.webp (2560 x 1920, seitlich nahtlos), Kachel nach bilder/ui/dungeon-NN.webp, hier ein Eintrag. Pflicht ist nur grund.
   // Baukasten: jeder Schlüssel schaltet einen Effekt an. Stellen in Bildanteilen, Farben als 'r,g,b':
   //   grund      Farbe über der Decke              start   wo die Fahrt im Bild beginnt (0 bis 1); bis zum Wächter rückt das Bild rund ein Viertel weiter
-  //   feuer      [x, y, Höhe] Fuß einer gemalten Flamme, dazu wandernder Schein (feuerFarbe)
+  //   feuer      [x, y, Höhe] Fuß einer gemalten Flamme, dazu wandernder Schein (feuerFarbe); fremdeFlamme: true, wenn im Bild keine Flammen gemalt sind
   //   schatten   [x, y, Radius] Schatten, die mit dem Feuer schwanken
   //   leucht     [x, y, Radius] pulsierendes Licht (leuchtFarbe)
   //   lampen     [x, y, Breite, Höhe] Feld mit blinkenden Lämpchen (lampenFarbe)
@@ -39,6 +39,23 @@
         oben: [[0.062, 0], [0.067, 0.065], [0.072, 0.124], [0.085, 0.179], [0.093, 0.234], [0.099, 0.272], [0.105, 0.241], [0.111, 0.193], [0.121, 0.138], [0.129, 0.089], [0.142, 0.062], [0.15, 0]],
       },
     },
+    2: {
+      grund: '#0a0706', start: 0.9, staub: '170,130,100', nebel: '150,95,75', tiere: 6, steine: '96,74,62',
+      schatten: [[0.3, 0.5, 0.08], [0.8, 0.48, 0.07], [0.17, 0.6, 0.06], [0.42, 0.35, 0.06]],
+      leuchtFarbe: '255,70,30',
+      leucht: [[0.552, 0.5, 0.15], [0.55, 0.69, 0.1], [0.187, 0.21, 0.035], [0.44, 0.31, 0.03], [0.665, 0.32, 0.03], [0.72, 0.47, 0.03], [0.815, 0.148, 0.035]],
+      pulsFarbe: '255,120,50',
+      puls: [[[0.0469, 0.2], [0.05, 0.275], [0.0688, 0.3583], [0.0737, 0.3833], [0.055, 0.4333], [0.0656, 0.525]], [[0.2031, 0.0333], [0.1875, 0.0667], [0.1469, 0.0917], [0.1156, 0.1667], [0.0719, 0.2083]], [[0.3438, 0.2875], [0.3219, 0.3375], [0.3187, 0.375], [0.2938, 0.4083]], [[0.8438, 0.0167], [0.875, 0.0583], [0.9375, 0.075]], [[0.7688, 0.2042], [0.775, 0.2417], [0.7638, 0.3083]]],
+      feuerFarbe: '255,95,40', fremdeFlamme: true,
+      feuer: [[0.505, 0.546, 0.055], [0.555, 0.546, 0.075], [0.603, 0.546, 0.055]],
+      wackler: [[0.765, 0.405, 0.1, 0.05], [0.765, 0.5, 0.1, 0.045], [0.703, 0.26, 0.034, 0.125], [0.762, 0.58, 0.1, 0.08]],
+      dampf: [[0.385, 0.53, 0], [0.066, 0.39, 1], [0.77, 0.23, -1]],
+      funken: [[0.552, 0.47], [0.187, 0.2]],
+      vorn: {
+        unten: [[0, 0.725], [0.0063, 0.6958], [0.025, 0.6667], [0.0531, 0.6583], [0.0719, 0.6667], [0.0813, 0.685], [0.1062, 0.6875], [0.1187, 0.7208], [0.1187, 0.7375], [0.075, 0.7442], [0.0375, 0.7458], [0, 0.7417]],
+        oben: [[0.0675, 0], [0.0656, 0.0625], [0.08, 0.1], [0.0938, 0.1433], [0.1031, 0.1375], [0.1125, 0.1083], [0.125, 0.0667], [0.1344, 0]],
+      },
+    },
     3: { // geplünderte Höhle, das Gold liegt hinter der Tür (Harry 28.12.2026)
       grund: '#0b0a08', start: 0.94, staub: '196,170,130', nebel: '176,160,136', tiere: 7, steine: '112,96,74',
       pulsFarbe: '80,225,185',
@@ -52,6 +69,19 @@
       vorn: {
         unten: [[0.875, 0.7417], [0.8812, 0.7292], [0.9, 0.7208], [0.9094, 0.6958], [0.925, 0.6667], [0.95, 0.6567], [0.9812, 0.6625], [0.9988, 0.6833], [0.9988, 0.7375], [0.9812, 0.7458], [0.9375, 0.7542], [0.9156, 0.76], [0.8875, 0.75]],
         oben: [[0.7281, 0.0708], [0.7362, 0.1083], [0.7438, 0.1375], [0.7531, 0.1792], [0.7581, 0.2083], [0.7638, 0.175], [0.775, 0.125], [0.7844, 0.0917], [0.7875, 0.0708]],
+      },
+    },
+    4: {
+      grund: '#080b10', start: 0.9, staub: '170,180,190', nebel: '150,165,180', tiere: 5, steine: '92,104,116',
+      schatten: [[0.2, 0.45, 0.06], [0.36, 0.5, 0.06], [0.74, 0.5, 0.06], [0.9, 0.45, 0.06], [0.05, 0.45, 0.06]],
+      augen: [[0.5, 0.44], [0.565, 0.5], [0.61, 0.42], [0.475, 0.53]],
+      fremdeFlamme: true,
+      feuer: [[0.144, 0.42, 0.075], [0.274, 0.447, 0.06], [0.825, 0.45, 0.06], [0.956, 0.418, 0.075]],
+      wackler: [[0.013, 0.36, 0.076, 0.205], [0.153, 0.4, 0.05, 0.155], [0.203, 0.42, 0.04, 0.13], [0.857, 0.42, 0.04, 0.13], [0.898, 0.4, 0.05, 0.155]],
+      tropfen: [[0.4, 0.21, 0.76], [0.52, 0.31, 0.7], [0.2, 0.2, 0.8], [0.71, 0.21, 0.82], [0.9, 0.2, 0.78]],
+      vorn: {
+        unten: [[0, 0.6983], [0.0281, 0.6933], [0.0469, 0.725], [0.0612, 0.7292], [0.0625, 0.6983], [0.0875, 0.6958], [0.1094, 0.7042], [0.1237, 0.7292], [0.1187, 0.7433], [0.0781, 0.7417], [0.0656, 0.7567], [0.0344, 0.7542], [0.025, 0.7375], [0, 0.7417]],
+        oben: [[0.2656, 0], [0.3106, 0.0792], [0.3519, 0.0792], [0.3519, 0.0458], [0.3312, 0]],
       },
     },
     12: {
@@ -91,6 +121,8 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
   const da = () => bild && bild.complete && bild.naturalWidth > 0;
 
   // Nur die hellen, warmen Bildpunkte der gemalten Flamme, damit sie sich ohne den Fels dahinter bewegt
+  const geliehen = new Image(); // Flamme aus der Knochengrube, für Höhlen ohne gemalte Flammen
+  geliehen.src = 'img/flamme.webp';
   function flamme([x, y, h]) {
     const W = bild.naturalWidth, H = bild.naturalHeight, b = h * 0.55, c = leinwand(Math.round(b * W / 2), Math.round(h * H / 2)), g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(bild, (x - b / 2) * W, (y - h) * H, b * W, h * H, 0, 0, c.width, c.height);
@@ -136,7 +168,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
       if (k.vorn) (stuecke.unten = schnitt(k.vorn.unten, 300, 0.62)), (stuecke.oben = schnitt(k.vorn.oben, 200, 0.68, true));
       (k.wackler || []).forEach((w, i) => (stuecke['w' + i] = oval(w)));
     }
-    if (k.feuer && !flammen) flammen = k.feuer.map(flamme);
+    if (k.feuer && !flammen) flammen = k.feuer.map(k.fremdeFlamme ? () => geliehen : flamme);
     if (k.kern && !kern) {
       const W = bild.naturalWidth, r = Math.round(k.kern[2] * W * 0.8);
       kern = leinwand(r * 2, r * 2);
@@ -221,7 +253,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
         }
         cx.globalCompositeOperation = 'source-over';
         const s = flammen && flammen[i];
-        if (s) for (const v of spar ? [0] : [0, 1]) {
+        if (s && (s !== geliehen || s.naturalWidth)) for (const v of spar ? [0] : [0, 1]) {
           const w = Math.sin(t * (5.3 + v * 2.1) + i * 1.7 + v * 2);
           cx.save();
           cx.translate(X(x), Y(y));

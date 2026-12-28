@@ -24,6 +24,8 @@ html body .knopf, .uhtml .kn { border-image: var(--teil-knopf, none) 34 58 / 11p
 .uhtml .tab { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border: 2px solid var(--stahl) !important; border-radius: 7px !important; color: var(--neon) !important; text-shadow: none !important; }
 .uhtml #tabs .tab { font-size: 10.5px; }
 .uhtml :is(.mal, #tempo) { border-width: 4px !important; border-image-width: 6px !important; padding: 0 !important; }
+/* Bei 360 Breite sind die Knöpfe 33 breit: „MAX“ stieß an den gemalten Rahmen (Bau-Chat 1, 28.12.) */
+.uhtml :is(#karte, #tkarte, #mkarte, #dkarte) .mal { font-size: 11px !important; letter-spacing: -.3px !important; }
 .uhtml .kn { padding: 0 3px !important; border-width: 5px !important; border-image-width: 9px 13px !important; }
 .uhtml #tkarte .mu { font-size: 11px; line-height: 12px; }
 .uhtml :is(#wellenbalken, #evobalken, #zielbalken), html body #kopf #chip-xp { background: var(--neon) !important; }
@@ -340,6 +342,8 @@ html body #einfuehrung-weiter:not(#_) { min-height: 40px; padding: 0 32px !impor
 /* Kaufen auf der Mech-Seite: „Ausbauen“ ist der gelbe Warnknopf, zu teuer = ausgeschaltet. Die Karte selbst bleibt, bis die Kommandozentrale abgenommen ist. */
 .uhtml :is(#bauen, #mbauen):not(#_) { border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 24px stretch !important; background: none !important; box-shadow: none !important; filter: none !important; color: #15120a !important; text-shadow: none !important; }
 .uhtml :is(#bauen, #mbauen):not(#_) small { color: inherit !important; }
+/* Die Knöpfe sind nur 78 breit: schmale Streifen und kleine Schrift, sonst läuft „AUSBAUEN“ in die Streifen und links hinaus (Bau-Chat 1, 28.12.) */
+.uhtml :is(#bauen, #mbauen):not(#_) { border-image-width: 0 12px !important; padding: 0 13px !important; font-size: 11px !important; letter-spacing: 0 !important; overflow: hidden; }
 .uhtml :is(#bauen, #mbauen):not(#_):is(.arm, .zu, :disabled) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #2a2a26 !important; }
 /* „Überspringen“ ist nur Schrift, damit beide Knöpfe bei 360 Pixel in eine Zeile passen */
 html body #einfuehrung-zu:not(#_) { min-height: 40px; padding: 0 2px !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; font-size: 12px; color: var(--neon-text) !important; text-shadow: none !important; text-decoration: underline; }

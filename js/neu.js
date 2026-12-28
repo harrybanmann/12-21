@@ -1,11 +1,11 @@
 // NEW-Funktionen zum Ausprobieren (Harry 24.12.2026). Jede ist einzeln abschaltbar, ändert keine Zahlen und nichts am Spielstand.
 // Gefällt eine nicht: ihren Eintrag hier und ihren Aufruf in main.js löschen.
-import { storyLeben } from "./story-leben.js?v=193";
+import { storyLeben } from "./story-leben.js?v=194";
 const SCHLUESSEL = "the-game-neu"; // nur die ausgeschalteten
 export const NEU = [
   ["boss", "Boss-Auswertung", "Nach einem verlorenen Boss steht da, wie knapp es war und was jetzt hilft."],
   ["ziel", "Nächstes Ziel", "Eine schmale Zeile im Kampf zeigt, was du gerade ausbauen kannst. Mit × ausblenden, hier wieder einschalten."],
-  ["saetze", "Raketen-Auswahl", "3 Speicherplätze für deine angelegten Raketen, mit einem Tipp wechseln."],
+  ["saetze", "Raketen-Auswahl", "In der Kommandozentrale: 3 Speicherplätze für deine angelegten Raketen, mit einem Tipp wechseln."],
   ["medaillen", "Boss-Medaillen", "Gold, Silber oder Bronze je Zeitalter, je schneller der Boss fällt. Nur Ehre."],
   ["ueberladung", "Überladung", "Lädt sich in 90 Sekunden auf und zündet von selbst: 6 Sekunden doppelt so schnelle Waffen."],
   ["gold", "Seltener Gegner", "NEW: Ab und zu taucht ein goldener Gegner auf. Der Mech schießt ihn selbst ab: Geld, doppeltes Geld oder volle Raketen, bis zu den ersten Dungeons auch ein Bauplan."],
@@ -116,16 +116,16 @@ export function auftrittZeigen(name, za = 1) {
 }
 
 // Schutzschild oder Ziel-Drohne sind zu haben, aber nicht gekauft (Schaltzentrale 28.12.2026: Spieler hängen tagelang an Boss 4).
-// fehlt = { schild: 0 | 1 | 2 (2 = bezahlbar), ziel: true | false }. reiter = Nummer des Reiters auf der Mech-Seite.
+// fehlt = { schild: 0 | 1 | 2 (2 = bezahlbar), ziel: true | false }. reiter = Nummer des Platzes in der Kommandozentrale.
 const ZUM_SCHILD = { gruppe: "held", fenster: "mech-fenster", reiter: 6 }, ZUR_DROHNE = { gruppe: "held", fenster: "mech-fenster", reiter: 5 };
 // Für das Niederlage-Fenster (text, wege), die kurze Meldung (kurz) und den Satz des Vaters. was = "leben" oder "schaden" aus bossUrsache
 export function fehlHinweis(fehlt = {}, was) {
   const s = !!fehlt.schild && { text: "Zum Schutzschild ›", ...ZUM_SCHILD }, z = !!fehlt.ziel && { text: "Zur Ziel-Drohne ›", ...ZUR_DROHNE };
   if (!s && !z) return null;
   const vater = s ? { text: "Ohne Schutzschild steckt er jeden Treffer voll ein. Bau ihn ein.", reiter: 6 } : { text: "Die Ziel-Drohne ist noch aus. Mit ihr trifft er den Boss härter.", reiter: 5 };
-  if (s && z) return { text: "Dir fehlen noch Schutzschild und Ziel-Drohne. Beide findest du unter Mech.", kurz: "Dir fehlen noch Schutzschild und Ziel-Drohne.", wege: was === "schaden" ? [z, s] : [s, z], vater };
-  if (s) return { text: "Dir fehlt noch der Schutzschild. Er fängt Treffer für dich ab. Du findest ihn unter Mech, Reiter „Schild“.", kurz: "Dir fehlt noch der Schutzschild.", wege: [s], vater };
-  return { text: "Deine Ziel-Drohne ist noch aus. Mit ihr triffst du den Boss härter. Du findest sie unter Mech, Reiter „Ziel“.", kurz: "Deine Ziel-Drohne ist noch aus.", wege: [z], vater };
+  if (s && z) return { text: "Dir fehlen noch Schutzschild und Ziel-Drohne. Beide findest du in der Kommandozentrale.", kurz: "Dir fehlen noch Schutzschild und Ziel-Drohne.", wege: was === "schaden" ? [z, s] : [s, z], vater };
+  if (s) return { text: "Dir fehlt noch der Schutzschild. Er fängt Treffer für dich ab. Du findest ihn in der Kommandozentrale am Platz „Schild“.", kurz: "Dir fehlt noch der Schutzschild.", wege: [s], vater };
+  return { text: "Deine Ziel-Drohne ist noch aus. Mit ihr triffst du den Boss härter. Du findest sie in der Kommandozentrale am Platz „Ziel-Drohne“.", kurz: "Deine Ziel-Drohne ist noch aus.", wege: [z], vater };
 }
 
 // Was jetzt bezahlbar ist, das Wichtigste zuerst: [{ text, gruppe, fenster, reiter }]

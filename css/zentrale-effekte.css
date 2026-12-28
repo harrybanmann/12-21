@@ -1,0 +1,11 @@
+/* Kommandozentrale: Licht und Funken zu js/zentrale-effekte.js. Alles liegt mittig auf seinem Punkt und ist ohne Bewegung unsichtbar. */
+.ze-funke,.ze-blitz,.ze-ring,.ze-strahl,.ze-schein{position:absolute;z-index:4;pointer-events:none;opacity:0}
+.ze-funke{width:13px;height:3px;margin:-1.5px -6.5px;border-radius:2px;background:linear-gradient(90deg,var(--z-funke-0),var(--z-funke) 40%,var(--z-funke-hell))}
+.ze-blitz{width:46px;height:46px;margin:-23px;border-radius:50%;background:radial-gradient(var(--z-weiss) 8%,var(--z-blitz) 28%,var(--z-blitz-0) 68%)}
+.ze-ring{width:84px;height:84px;margin:-42px;border-radius:50%;border:2.5px solid var(--z-ring)}
+.ze-strahl{width:46px;height:3px;margin-top:-1.5px;transform-origin:0 50%;border-radius:2px;background:linear-gradient(90deg,var(--z-holo-hell),var(--z-strahl) 60%,var(--z-strahl-0))}
+.ze-schein{width:58px;height:58px;margin:-29px;border-radius:50%;background:radial-gradient(var(--z-schein),var(--z-schein-2) 40%,var(--z-strahl-0) 70%)}
+/* Greifarme bei der Arbeit (js/zentrale-arme.js): Licht am Berührungspunkt, die Drohne hält still */
+#zschweiss{position:absolute;z-index:4;width:64px;height:64px;margin:-32px;border-radius:50%;pointer-events:none;background:radial-gradient(var(--z-weiss) 7%,var(--z-schein) 22%,var(--z-schein-2) 42%,var(--z-strahl-0) 70%)}
+#zschweiss.schrauben{width:22px;height:22px;margin:-11px;background:radial-gradient(var(--z-funke-hell) 10%,var(--z-blitz) 40%,var(--z-blitz-0) 70%)}
+#zschweiss[hidden]{display:none}.zd.fest{animation-play-state:paused!important}

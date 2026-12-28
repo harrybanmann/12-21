@@ -1,10 +1,10 @@
 // Spiel-Effekte (Animations-Chat, Harry 25.12.). Haengt sich nur an Klicks und DOM-Aenderungen an, aendert keinen Spiel-Code.
 // Effekte aus: nichts; sparsam: halb so viele Teilchen. Gezeichnet wird nur, solange etwas laeuft (iPhone-Akku).
 // Weitere Effekte; nur hier geladen, damit index.html eine Zeile behaelt. ?v ueberall gleich wie in index.html.
-import { nachGegnern } from "./buehne.js?v=193";
-import "./anim-dungeon.js?v=193";
-import "./anim-belohnung.js?v=193";
-import { blitzen, geradeGekauft } from "./tipp.js?v=193";
+import { nachGegnern } from "./buehne.js?v=194";
+import "./anim-dungeon.js?v=194";
+import "./anim-belohnung.js?v=194";
+import { blitzen, geradeGekauft } from "./tipp.js?v=194";
 export const aus = () => window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Harry 25.12.: nur gezeichnete Formen sehen billig aus. Diese Effekte bleiben aus, bis gemalte Bilder da sind.
 export const OHNE_BILD = false;

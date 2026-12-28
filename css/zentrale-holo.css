@@ -1,0 +1,30 @@
+/* Kommandozentrale: Hologramm über dem Pult (js/zentrale-holo.js). --zh ist das Holo-Blau, gleich für jeden Mech.
+   Es schwebt über dem Kopf des Mannes und links vom Mech: Gesicht, Ketten und die Punkte der Plätze bleiben frei. */
+#zholo{--zh:#52e5ff;position:absolute;z-index:2;left:10px;bottom:118px;width:104px;height:172px;pointer-events:none;transform-origin:50% 0;transform-origin:78% 100%;opacity:0;transition:opacity .4s}
+#zholo.da{opacity:1}
+/* Lichtkegel vom Bildschirm des Pults (bei 93/57 der Bühne), rechts am Gesicht vorbei */
+.zh-kegel{position:absolute;left:0;bottom:0;width:104px;height:78px;background:linear-gradient(0deg,color-mix(in srgb,var(--zh) 75%,#fff),color-mix(in srgb,var(--zh) 45%,#0000) 30%,#0000);clip-path:polygon(77% 100%,85% 100%,97% 0,44% 0);opacity:.55}
+.zh-ring{position:absolute;left:2px;bottom:16px;width:100px;height:100px;transform:rotateX(74deg)}
+.zh-ring.b{left:15px;bottom:29px;width:74px;height:74px}
+.zh-ring i{position:absolute;inset:0;border-radius:50%;border:4px dashed color-mix(in srgb,var(--zh) 65%,#fff);box-shadow:0 0 14px var(--zh),inset 0 0 14px var(--zh);opacity:.95}
+.zh-ring.b i{--r:color-mix(in srgb,var(--zh) 60%,#fff);border:7px solid;border-color:var(--r) #0000 var(--r) #0000}
+#zholo canvas{position:absolute;left:4px;bottom:70px;width:96px;height:82px;filter:drop-shadow(0 0 4px var(--zh))}
+#zholo .zh-an{--m:radial-gradient(var(--t2,900%) var(--t3,900%) at var(--t0,50%) var(--t1,50%),#000 62%,#0000);-webkit-mask-image:var(--m);mask-image:var(--m);opacity:0;transition:opacity .25s}
+#zholo.an .zh-bild{opacity:.6}#zholo.an .zh-an{opacity:1}
+.zh-linien{position:absolute;left:4px;bottom:70px;width:96px;height:82px;overflow:visible;fill:none;stroke:var(--zh);stroke-width:.9;opacity:.95}
+.zh-linien path{opacity:.4}.zh-linien .zh-teil{opacity:.8;stroke-width:1.2}.zh-linien .kuppel{opacity:.35;stroke-dasharray:3 2}
+.zh-linien path.an{opacity:1;filter:drop-shadow(0 0 2px var(--zh));stroke:color-mix(in srgb,var(--zh) 45%,#fff);stroke-width:1.7}.zh-linien .kuppel.an{stroke-dasharray:none;stroke-width:2.6;filter:drop-shadow(0 0 3px var(--zh))}
+.zh-wert{position:absolute;left:-6px;right:-6px;bottom:154px;height:17px;display:flex;justify-content:center;align-items:baseline;gap:5px;white-space:nowrap;font:700 16px/17px Rajdhani,Inter,sans-serif;color:#fff;text-shadow:0 0 6px var(--zh),0 1px 2px #000}
+.zh-wert small{font-size:13px;color:color-mix(in srgb,var(--zh) 60%,#fff)}
+.zh-scan{position:absolute;left:6px;bottom:70px;width:92px;height:9px;opacity:0;background:linear-gradient(#0000,color-mix(in srgb,var(--zh) 70%,#fff),#0000)}
+@media (prefers-reduced-motion:no-preference){
+:host(:not([data-effekte=aus])) .zh-ring i{animation:zhdreh 14s linear infinite}
+:host([data-effekte=voll]) .zh-ring i{animation-duration:9s}
+:host([data-effekte=voll]) .zh-ring.b i{animation-duration:5s;animation-direction:reverse}
+:host([data-effekte=voll]) .zh-scan{animation:zhscan 3.6s linear infinite}
+:host([data-effekte=voll]) .zh-kegel{animation:zhkegel 2.8s ease-in-out infinite}
+}
+:host([data-effekte=sparsam]) .zh-ring.b i{animation:none!important}
+@keyframes zhdreh{to{transform:rotate(1turn)}}
+@keyframes zhscan{0%{opacity:0;transform:none}10%{opacity:.5}80%{opacity:.4}100%{opacity:0;transform:translateY(-76px)}}
+@keyframes zhkegel{50%{opacity:.35}}

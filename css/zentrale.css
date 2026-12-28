@@ -1,0 +1,127 @@
+/* Kommando-Zentrale (js/zentrale.js, mechSeite in js/artefakt-ui.js). Lädt nach artefakt-ui.css; Maße in Entwurfs-Punkten bei 405 Breite. */
+/* Alle Farben der Zentrale an einer Stelle: Die neue Oberfläche tauscht nur diese Werte. */
+.uhtml{--z-boden:#000c;--z-boden-2:#0006;--z-boden-0:#0000;--z-holo-hell:#e8fbff;--z-text:#e8eef4;--z-text-leise:#9fb0c0;--z-strahl-0:#7fe6ff00;--z-holo:#7fd6e6;--z-rand:#2b3d50;--z-blatt:#0a121c;--z-funke-hell:#fff3cc;--z-weiss:#fff;--z-blitz:#ffe3a0b3;--z-funke:#ffb84d;--z-blitz-0:#ffb04a00;--z-funke-0:#ff9d3c00;--z-punkt:#e0312e;--z-schein:#d8f8ff99;--z-zu:#c9d6e2;--z-vater:#c98a2b;--z-ring:#bff6ff;--z-neu:#a98a2e;--z-strahl:#7fe6ffcc;--z-schein-2:#7fe6ff40;--z-blatt-rand:#3fb8cc;--z-trenner:#243444;--z-halle:#1c1e1c;--z-kachel:#14212ff2;--z-satz:#14212f;--z-kachel-2:#0e1824f2;--z-knopf:#0e1824e6;--z-schild:#0b1520d9;--z-licht:#ffe9b0;--z-licht-0:#ffe9b000;--z-led:#7ff4ff;--z-led-warn:#ff5a4d;--z-dampf:#d8e4ea;--z-dampf-0:#d8e4ea00;--z-kabel:#2c353f}
+.uhtml.einzeln>#ausruestung-bereich{display:flex!important;flex-direction:column;height:var(--platz,560px);padding:0;overflow:hidden;overscroll-behavior:contain}
+.uhtml #ausruestung-bereich #werte-zeile{flex:none;height:44px;padding-right:0}
+#wertknopf{height:44px;padding:0 10px;color:var(--z-holo)}#wertknopf small{display:none}
+/* Bilder von Grafik 1: 1080 breit gemalt, hier mal 0,375. Alles hängt am unteren Rand, bei wenig Höhe fällt oben die Decke weg. */
+.uhtml #ausruestung-bereich #buehne{flex:1 1 0;min-height:0;height:auto;position:relative;overflow:hidden;background:url(../bilder/zentrale/hintergrund.webp?v=194) 0 calc(100% + 22px)/405px auto no-repeat,var(--z-halle)}
+.uhtml #ausruestung-bereich.offen #buehne{flex:0 0 43%}
+#plattform{position:absolute;z-index:0;left:76px;bottom:17px;width:285px;height:121px;background:url(../bilder/zentrale/plattform.webp?v=194) center/100% 100%}
+/* Die Ketten liegen auf der Linie 58 unter der Plattform-Oberkante (Mitte der Fläche), also 80 über dem Bühnenrand, und mittig bei 218.
+   --ku, --kx, --kw kommen je Evo aus KETTE in js/zentrale.js. Der Schatten hängt an der Plattform und fährt so mit der Hebebühne. */
+.uhtml #ausruestung-bereich #mechbild{position:absolute;z-index:1;left:calc(218px - var(--kx,.5)*224px);bottom:calc(80px - (1 - var(--ku,1))*191px);width:224px;height:191px;max-width:none;margin:0;translate:none;scale:1}
+#plattform::after{content:"";position:absolute;left:calc(50% - var(--kw,.6)*120px);top:47px;width:calc(var(--kw,.6)*240px);height:22px;border-radius:50%;background:radial-gradient(closest-side,var(--z-boden) 35%,var(--z-boden-2) 70%,var(--z-boden-0))}
+/* Vater samt Pult ist EIN Bild von Grafik 1 (Harry 28.12. zu Stand 5: „seine Hände sind nicht auf der Konsole sondern davor in der Konsole“).
+   Zwei getrennte Bilder passten in der Perspektive nie.
+   Stand 7 (Harry 28.12. zu Stand 6: „Das kontrollpult sollte vor dem Mann stehen und nicht so seitlich“): Entwurf A, Mann von der Seite, Pult vor ihm, 581 x 900 mal 0,188.
+   Das Pult endet bei 117, die Ketten beginnen bei 124. Neues Bild gleicher Größe: nur die Datei tauschen. */
+.uhtml #ausruestung-bereich #vater{z-index:3;left:8px;bottom:6px;width:109px;height:169px;background:none}
+/* Dasselbe Bild mit tippendem Zeigefinger liegt deckungsgleich darüber und blendet beim Tippen ein */
+#vatertipp2,#vatertipp{position:absolute;z-index:3;left:8px;bottom:6px;width:109px;height:169px;pointer-events:none;opacity:0}
+/* Mann und Pult liegen eine Ebene über den Linien (#zlinien, 2): Die Linie zum Mech lief sonst quer über das Pult (Schaltzentrale 28.12.) */
+/* Nur noch der Platz für Lämpchen und Bildschirm-Flimmern auf dem gemalten Pult */
+#pult{position:absolute;z-index:3;left:8px;bottom:6px;width:109px;height:169px;pointer-events:none}
+/* „Munitions-Lader“ und „Energie-Magazin“ stießen bei 360 Breite an den Kachelrand */
+.uhtml #raster span{font-size:10.5px;letter-spacing:-.045em}
+#zname{position:absolute;z-index:4;left:50%;top:8px;translate:-50% 0;padding:2px 10px;border-radius:8px;background:var(--z-schild);white-space:nowrap;font-size:14px;color:var(--z-text)}
+#farbe{position:absolute;z-index:3;right:6px;top:6px;width:56px;height:52px;display:grid;place-items:center;border:1px solid var(--z-rand);border-radius:10px;background:var(--z-knopf)}#farbe small{font-size:11px;color:var(--z-text-leise)}
+.pb{display:block;width:36px;height:28px;flex:none}
+
+/* Sechs große Kacheln und die Waffe, mit dem Daumen erreichbar */
+#plaetze{flex:0 0 236px;display:grid;grid-template:repeat(2,minmax(0,1fr)) minmax(48px,.55fr)/repeat(3,1fr);gap:6px;padding:8px}
+.platz{position:relative;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--z-rand);border-radius:10px;background:linear-gradient(var(--z-kachel),var(--z-kachel-2));text-align:center}
+.platz:last-child{grid-column:1/-1;flex-direction:row;gap:10px}
+.platz b{font:700 14px/15px Rajdhani,Inter,sans-serif;color:var(--z-text)}
+.platz small{font-size:11px;line-height:13px;color:var(--z-text-leise)}
+[data-nr="0"] .pb{width:28px}[data-nr="1"] .pb{width:42px}
+.platz.neu{border-color:var(--z-neu)}
+.platz.neu::after{content:"";position:absolute;right:7px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--z-punkt)}
+.platz.zu{filter:grayscale(1);opacity:.7}
+#zlinien{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;fill:none;stroke:var(--z-holo);stroke-width:1.2}
+/* Punkte immer, die Linie erst beim gewählten Platz: sieben Linien zugleich verdecken den Mech */
+#zlinien path{opacity:0}#zlinien g.an path{opacity:1}#zlinien g.an{stroke-width:2.4}#zlinien circle{fill:var(--z-holo-hell)}
+
+/* Drohnen am Mech */
+.zd{position:absolute;z-index:2;background:0 center/contain no-repeat}
+#zd-beute{background-size:300% auto}#zd-kampf{background-position:center}
+
+/* Auswahl unter dem Mech */
+#auswahl{position:absolute;inset:auto 0 0;height:calc(57% - 44px);z-index:6;overflow-y:auto;overscroll-behavior:contain;background:var(--z-blatt);border-top:1px solid var(--z-blatt-rand);padding-bottom:10px}
+.offen #zname{display:none}/* sonst liegt der Name auf der Drohne */
+.uhtml #ausruestung-bereich #karte{position:sticky;bottom:6px;z-index:2}
+#wahlkopf{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 4px 0 12px;background:var(--z-blatt);border-bottom:1px solid var(--z-trenner);font-size:16px}
+#wahlzu{width:50px;height:46px;font-size:20px;color:var(--z-zu)}
+#vatersatz{margin:8px 10px 0;padding:8px 10px;border-left:3px solid var(--z-vater);border-radius:4px;background:var(--z-satz)}
+#raketen,#waffe{padding:8px 10px}
+#rbauen{width:100%;margin-bottom:8px}#rbauen span{display:block;letter-spacing:0;text-transform:none}
+#rzu{padding:10px;color:var(--mu)}
+.uhtml #ausruestung-bereich #mechdreh{position:static;display:none;width:100%;height:auto}
+.uhtml #ausruestung-bereich #mechdreh.an{display:block;opacity:1}
+
+/* i.arm, nicht .arm: So heißen auch die grauen Ausbauen-Knöpfe. Greifarme: jedes Gelenk ist ein Punkt, das Bild hängt am Drehpunkt. Maße aus kommandozentrale-bilder/LIESMICH.md mal 0,27 */
+i.arm{position:absolute;z-index:3;left:9px;bottom:307px;width:0;height:0;pointer-events:none}
+i.arm.r{left:396px;scale:-1 1}
+i.arm i{position:absolute;width:0;height:0;transform-origin:0 0}
+i.arm i:not(.teil)::before{content:"";position:absolute;background-size:100% 100%}
+.oa{transform:rotate(-62deg)}.oa::before{left:-22px;top:-22px;width:135px;height:53px;background-image:url(../bilder/zentrale/oberarm.webp?v=194)!important}
+.ua{left:100px;top:2px;z-index:1;transform:rotate(74deg)}.ua::before{z-index:1;left:-15px;top:-15px;width:117px;height:30px;background-image:url(../bilder/zentrale/unterarm.webp?v=194)!important}
+.gr{left:100px;top:0;transform:rotate(62deg)}.gr::before{left:-2px;top:-23px;width:73px;height:47px;z-index:1;background-image:url(../bilder/zentrale/greifer-koerper.webp?v=194)!important}
+i.arm i:is(.bo,.bu){left:-2px;top:-23px;width:73px;height:47px;transform-origin:60.8% 13.2%}i.arm i.bu{transform-origin:61.1% 86.8%}
+i.arm i:is(.bo,.bu)::before{inset:0;background-image:url(../bilder/zentrale/greifer-backe-oben.webp?v=194)}i.arm i.bu::before{background-image:url(../bilder/zentrale/greifer-backe-unten.webp?v=194)}
+i.arm .teil{left:46px;top:-14px;height:28px;opacity:0}
+@media (prefers-reduced-motion:no-preference){:host(:not([data-effekte=aus])) .zd{animation:schweben 3.2s ease-in-out infinite alternate}#zd-kampf{animation-delay:-1.4s!important}:host(:not([data-effekte=aus])) #auswahl:not([hidden]){animation:blatt .2s ease-out}:host(:not([data-effekte=aus])) #zlinien g.an path{stroke-dasharray:1;animation:linie .3s ease-out}:host(:not([data-effekte=aus])) .aufgegangen{animation:auf .7s ease-out}}
+@keyframes blatt{from{transform:translateY(40%)}}@keyframes linie{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes auf{40%{scale:1.08}}
+@keyframes schweben{from{translate:0 -3px}to{translate:0 4px}}
+
+/* ---------- Mehr Bewegung (Harry 28.12.: „Hoffe kommen noch mehr Animationen rein“). Der Mech selbst steht ruhig. ---------- */
+/* Scheinwerfer: drei Kegel von der Decke, gehen beim Öffnen nacheinander an (Klasse „auf“ setzt js/zentrale.js) */
+.zkegel{position:absolute;z-index:1;top:12px;width:104px;height:74%;pointer-events:none;mix-blend-mode:screen;opacity:.26;background:linear-gradient(var(--z-licht),var(--z-licht-0) 92%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.zkegel.n0{left:61px}.zkegel.n1{left:144px}.zkegel.n2{left:227px}
+/* Lämpchen am Rand der Hebebühne und am Pult, Monitore flimmern */
+.zlampe,.zled,.zmon{position:absolute;pointer-events:none;mix-blend-mode:screen}
+.zlampe{width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(var(--z-led) 25%,transparent 70%);opacity:.55}
+.zled{width:4px;height:4px;border-radius:50%;background:var(--z-led);box-shadow:0 0 4px var(--z-led)}.zled.w{background:var(--z-led-warn);box-shadow:0 0 4px var(--z-led-warn)}
+.zmon{border-radius:4px;background:linear-gradient(transparent 40%,var(--z-holo-hell) 50%,transparent 60%) 0 0/100% 300%,radial-gradient(var(--z-holo),transparent 75%);opacity:.32}
+/* Er bedient das Pult: Unter seiner Hand leuchten die Tasten im Takt auf */
+.ztaste{position:absolute;left:46px;top:72px;width:20px;height:14px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(var(--z-led),transparent 70%);opacity:0}
+/* Dampf aus dem Boden rechts, Kabel von der Decke */
+.zdampf{position:absolute;z-index:1;right:34px;bottom:30px;width:34px;height:34px;border-radius:50%;pointer-events:none;background:radial-gradient(var(--z-dampf),var(--z-dampf-0) 68%);opacity:0}
+.zkabel{position:absolute;z-index:1;top:-6px;width:3px;height:74px;border-radius:2px;background:var(--z-kabel);transform-origin:50% 0;pointer-events:none}
+.zkabel::after{content:"";position:absolute;left:-3px;bottom:-7px;width:9px;height:9px;border-radius:2px;background:var(--z-kabel)}
+.zkabel.a{left:152px}.zkabel.b{left:262px;height:50px}
+/* Hologramm-Linie: ein Lichtpunkt läuft immer wieder zum gewählten Platz */
+#zlinien path.lauf{opacity:0}#zlinien g.an path.lauf{opacity:0}#zlinien circle{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+:host(:not([data-effekte=aus])) .auf .zkegel{animation:zan .5s steps(4,jump-none) both,zflackern 7s 1.6s linear infinite;animation-delay:calc(.35s + var(--i)*.24s),calc(2s + var(--i)*1.3s)}
+:host(:not([data-effekte=aus])) .zlampe{animation:zpuls 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.6s)}
+:host(:not([data-effekte=aus])) .zled{animation:zblink 1.9s steps(1) infinite;animation-delay:calc(var(--i)*-.47s)}
+/* Meistens Ruhe, dazwischen kurze Tipp-Folgen (Schaltzentrale 28.12.). Alle drei laufen im selben 13-Sekunden-Takt und nie zugleich: Bild 2 liegt über Bild 1 und würde dessen Hand halb verdecken. Hartes Umschalten, kein Überblenden: Die Bilder sind bis auf eine Hand gleich. */
+:host(:not([data-effekte=aus])) .ztaste{animation:ztipp 13s step-end infinite}
+:host(:not([data-effekte=aus])) #vatertipp{animation:zhand 13s step-end infinite}
+:host(:not([data-effekte=aus])) #vatertipp2{animation:zhand2 13s step-end infinite}
+:host(:not([data-effekte=aus])) .zmon{animation:zbild 3.4s linear infinite;animation-delay:calc(var(--i)*-1.1s)}
+:host(:not([data-effekte=aus])) .zdampf{animation:zdampf 4.2s ease-out infinite;animation-delay:calc(var(--i)*-1.4s)}
+:host(:not([data-effekte=aus])) .zkabel{animation:zkabel 5.5s ease-in-out infinite alternate}:host(:not([data-effekte=aus])) .zkabel.b{animation-duration:4.3s}
+:host(:not([data-effekte=aus])) #zlinien g.an path.lauf{opacity:1;stroke:var(--z-holo-hell);stroke-width:3.4;stroke-linecap:round;stroke-dasharray:.05 .95;animation:zlauf 1.3s .3s linear infinite both}
+:host(:not([data-effekte=aus])) #zlinien g.an circle{animation:zziel 1.3s ease-in-out infinite}
+/* Sparsam: je ein Dampf-Wölkchen, kein Flackern der Scheinwerfer */
+:host([data-effekte=sparsam]) .zdampf:not(.n0){display:none}:host([data-effekte=sparsam]) .auf .zkegel{animation:zan .5s steps(4,jump-none) both;animation-delay:calc(.35s + var(--i)*.24s)}
+}
+:host(:not([data-effekte=voll])) .zdampf.n2{display:none}
+@keyframes zan{0%{opacity:0}25%{opacity:.36}50%{opacity:.06}100%{opacity:.26}}
+@keyframes zflackern{0%,91%,95%,100%{opacity:.26}93%{opacity:.15}}
+@keyframes zpuls{50%{opacity:1;scale:1.25}}
+@keyframes zhand{0%,8%,12%,54.5%,100%{opacity:0}6%,10%,52%{opacity:1}}
+@keyframes zhand2{0%,31%,35.5%,39%,80.5%,100%{opacity:0}29%,33%,37%,78%{opacity:1}}
+@keyframes ztipp{0%,8%,12%,54.5%,100%{opacity:0}6%,10%,52%{opacity:.85}}
+@keyframes zblink{0%{opacity:1}55%{opacity:.15}}
+@keyframes zbild{0%{background-position:0 100%,0 0;opacity:.32}48%{opacity:.4}50%{opacity:.2}52%{opacity:.38}100%{background-position:0 0,0 0;opacity:.32}}
+@keyframes zdampf{0%{opacity:0;transform:translateY(0) scale(.5)}18%{opacity:.34}100%{opacity:0;transform:translate(-12px,-96px) scale(1.9)}}
+@keyframes zkabel{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+@keyframes zlauf{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes zziel{50%{transform:scale(1.9)}}
+/* Querformat am Handy: Die Bühne behält ihre Höhe (Mech, Pult und Vater ganz sichtbar), dafür rollt die Seite */
+@media (max-height:520px){.uhtml.einzeln>#ausruestung-bereich{overflow-y:auto}.uhtml #ausruestung-bereich:is(.offen,:not(.offen)) #buehne{flex:0 0 262px}
+/* Auswahl offen: Sie steht unter der Bühne statt darüber, sonst sieht man vom Mech nur die Ketten und die Greifarme gar nicht */
+.offen #plaetze{display:none}#auswahl{position:relative;inset:auto;height:auto;flex:none;overflow:visible}}

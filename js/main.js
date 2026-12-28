@@ -1931,7 +1931,12 @@ function kampfEreignis(name, gegner) {
     const fenster = aufsteigen(gegner);
     if (fenster) {
       // erst den Boss explodieren sehen; bis dahin auch keine Story-Karte
-      siegFenster = setTimeout(() => ((siegFenster = 0), fenster()), 3400);
+      // (nicht mehr nach einer Zeitreise oder mit einem anderen Spielstand, sonst verdeckt es deren Ergebnis)
+      const s = seite(), reise = zeitreisen();
+      siegFenster = setTimeout(() => {
+        siegFenster = 0;
+        if (seite() === s && zeitreisen() === reise) fenster();
+      }, 3400);
     }
   }
 }

@@ -4270,7 +4270,7 @@ function allesFrei() {
   kampf.neuStarten();
   allesZeichnen();
   sichern();
-  kurzMeldung("Alles freigeschaltet. Zurueck: Test-Modus ausschalten.");
+  kurzMeldung("Alles freigeschaltet. Zurück: Test-Modus ausschalten.");
 }
 const allesKnopf = document.createElement("button");
 allesKnopf.type = "button";

@@ -1,7 +1,7 @@
 // Knöpfe antworten (Harry 28.12.2026): Grau sagt warum, Wackeln heißt „geht nicht“, Ladekreis und Haken beim Speichern, „Kopiert“ im Knopf.
 // „Effekte aus“ und „weniger Bewegung“: kein Wackeln, kein Kreisen, die Texte bleiben. Alles wird auch vorgelesen.
-import { zahl } from "./format.js?v=188";
-import { ruhig } from "./tipp.js?v=188";
+import { zahl } from "./format.js?v=189";
+import { ruhig } from "./tipp.js?v=189";
 
 export const fehlen = (preis, da) => "Dir fehlen " + zahl(Math.ceil(preis - da));
 

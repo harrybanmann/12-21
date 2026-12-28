@@ -3,7 +3,7 @@
 import { zahl } from "./format.js?v=179";
 
 let rahmen = null, letzte = 0, voraus = 0, begonnen = false, startFertig;
-// Erst wenn die Welt im Kampf zu sehen ist, darf der Rest laden (Effekte, Upgrade-Bilder, Gegner)
+// Erst wenn Welt und Mech im Kampf zu sehen sind, darf der Rest laden (Effekte, Upgrade-Bilder, Gegner)
 export const nachStart = new Promise((ok) => (startFertig = ok));
 const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
 const B = () => rahmen && rahmen.contentWindow && rahmen.contentWindow.BUEHNE;
@@ -94,7 +94,9 @@ export function buehneZeigen(z, o) {
   begonnen = true;
   // Dasselbe Bild wie die Bühne, im selben Dokument: wird nicht doppelt geladen
   const heil = heilStufe(o.zeitreisen, o.befreit), welt = new w.Image();
-  welt.onload = welt.onerror = startFertig;
+  // Auch auf den Mech warten: sonst nehmen Effekte und Video seinen Ketten die Leitung weg und er erscheint Sekunden später
+  const bis = Date.now() + 60000, mechDa = () => (w.BUEHNE.fertig(o.evo) || Date.now() > bis ? startFertig() : setTimeout(mechDa, 100));
+  welt.onload = welt.onerror = mechDa;
   setTimeout(startFertig, 60000); // hängt das Bild ohne Netz, kommt weder load noch error
   welt.src = `img/z${String(o.za).padStart(2, "0")}-s${heil}-loop.webp`;
   nachStart.then(() => kulisseLaden(o.za, heil, true));

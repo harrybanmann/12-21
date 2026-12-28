@@ -18,7 +18,7 @@ body[data-heil='2'] #stim{opacity:.9}body[data-heil='3'] #stim{opacity:.8}body[d
 <script src="animation.js?v=192"></script>
 <script>window.WETTER=window.WETTER||'zufall'</script><script src="wetter.js?v=192"></script><script src="himmel.js?v=192"></script>
 <script>window.LEUCHTEN=false /* Harry 26.12.: „Der mech soll nicht leuchten“ */</script><script src="leuchten.js?v=192"></script>
-<script src="kino.js?v=192"></script><script async src="hoehle.js?v=192"></script><script async src="waechter.js?v=192"></script>
+<script src="kino.js?v=192"></script>
 <script>
 (function(){
 const cv=document.getElementById('sc'),cx_=cv.getContext('2d');let cx=cx_;
@@ -28,7 +28,7 @@ const VORN=()=>PMID+482*S; // Vorderkante am Halteplatz: daran haengen alle Abst
 function size(){const n=Math.min(CW,Math.round((cv.clientWidth||860)*Math.min(2,window.devicePixelRatio||1)));if(cv.width!==n){cv.width=n;cv.height=Math.round(n*16/9)}cx.setTransform(n/CW,0,0,n/CW,0,0)}
 size();window.addEventListener('resize',size);
 const bx=x=>PL+x*S,by=y=>PT+y*S;let GYb=by(426),GY=GYb+14;
-const IM={};['f1','huelse','rakete','puff','d-w1','d-w2','d-w4','d-k1','d-k2','d-k4','miene1','miene2','miene3','miene4','miene5','miene6','miene7','miene8','miene9','miene10','miene11','miene12','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','e1','e2','e3','e4','e5','e6','e7','e8','e9','e10','e11'].forEach(k=>{const i=new Image();i.src='s/'+k+'.webp';IM[k]=i});
+const IM={};['f1','huelse','rakete','puff','d-w1','d-w2','d-w4','d-k1','d-k2','d-k4','miene1','miene2','miene3','miene4','miene5','miene6','miene7','miene8','miene9','miene10','miene11','miene12','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','e1','e2','e3','e4','e5','e6','e7','e8','e9','e10','e11'].forEach(k=>{const i=new Image();if(!/^[pe]\d/.test(k))i.src='s/'+k+'.webp';IM[k]=i}); // p und e (Raketen, Explosionen, 590 KB) holt raketenBilder()
 const ok=i=>i&&i.complete&&i.naturalWidth;
 // Munition je Evo aus Geminis Blaettern (TASK-176): b Geschoss, f Feuer, i Einschlag, h Huelse
 const MX={},MM={1:[70, 143],2:[98, 148],3:[111, 147],4:[125, 141],5:[116, 150],6:[39, 143],7:[121, 142],8:[91, 148],9:[93, 148],10:[69, 148],11:[104, 144],12:[77, 141]},MW={1:30,2:32,3:30,4:42,5:21,6:19,7:37,8:31,9:41,10:32,11:32,12:48},MG={1:0.4,2:0.4,3:0.42,4:0.5,5:0.34,6:0.42,7:0.44,8:0.42,9:0.44,10:0.36,11:0.38,12:0.46},MC={7:'110,200,255',8:'190,110,255',9:'110,230,255',10:'255,80,50',12:'255,70,110'},MH={1:17,2:17,3:17,4:20,5:10,6:19,7:13,8:13,9:13,10:17,11:17,12:17};let HI=[];
@@ -274,7 +274,10 @@ function mass(){const m=PL>=PMID-.5;MK=.63*745/(EVO?MECHHOCH[+EVO.slice(3)-1]:74
 function setMech(e){todEnde();EVO=e==='alt'?0:e;mass();
  // Laser nur beim schwarzen Mech; Evo 1 bis 3 haben hinten ein Geschuetz
  on.laser=!EVO;if(EVO&&ph&&ph.n==='laser')ph=null;const m=MECH[e];Object.assign(MU,m.MU);Object.assign(PORT,m.PORT);Object.assign(GUN,m.GUN);LAS.splice(0,2,...m.LAS);OPEN.splice(0,2,...m.OPEN);FACE=m.FACE;HINGE=m.HINGE;}
-ladeEvo('evo1');setMech('evo1');
+if(parent===window)ladeEvo('evo1'),setTimeout(()=>raketenBilder());setMech('evo1'); // im Spiel nennt erst stand() den Mech, sonst lädt Evo 1 für alle mit
+const raketenBilder=()=>{for(const k in IM)if(/^[pe]\d/.test(k)&&!IM[k].src)IM[k].src='s/'+k+'.webp'};
+// Höhlen und Wächter erst, wenn der Mech steht. DG='' setzt einen schon betretenen Dungeon dann noch einmal
+(function spaeter(){if(!window.BUEHNE?.fertig(+EVO.slice(3)))return setTimeout(spaeter,100);for(const n of ['hoehle','waechter'])document.head.append(Object.assign(document.createElement('script'),{src:n+'.js?v=192',onload(){DG=''}}))})();
 let CS=[],BU=[],FL=[],RK=[],PF=[],LP=[],EX=[],SP=[],WS=[],GL=[],DB=[],SC=[],DU=[];const DA={h:0,b:0,k:0};
 const rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
 // Gegner (Bilder aus dem Spiel, Zeitalter 1): kommen in Wellen; ohne Gegner stehen alle Waffen
@@ -2124,7 +2127,8 @@ window.BUEHNE={
   const da=new Set(o.gegner);
   for(const[g,f]of GF){if(g.leben<=0){f.sterb??=TM;if(!f.boss&&TM-f.sterb<(f.hw?4:12))continue;f._hp=0;f.schiff=0;f.x=Math.min(f.x,f.kr?f.stop+300:sicht(f));GF.delete(g)}else if(!da.has(g)){FOES=FOES.filter(x=>x!==f);GF.delete(g)}else f._hp=f.mx*Math.max(.001,g.leben/g.maxLeben)}
   // Der Boss darf zu Ende explodieren, bevor die Welt wechselt
-  if(FOES.some(f=>f.boss&&f.hp<=0&&f.dead<bossRest(f))&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;if(EVO!==evo){ladeEvo(evo);setMech(evo)}
+  if(FOES.some(f=>f.boss&&f.hp<=0&&f.dead<bossRest(f))&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;ladeEvo(evo);if(EVO!==evo)setMech(evo);
+  kBild();if(!IM.p1.src)setTimeout(raketenBilder); // Reihenfolge beim Start: Mech samt Kette, Welt (js/buehne.js), Raketen, Gegner
   const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;HITQ=[];WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];SR.length=0;GF.clear();raeumen();schiffWeg(o.za)}
   dungeonBild(o.dungeon);if(window.ZA!==o.za&&!TOD)PL=P0,VOR=0; /* neue Welt: er faehrt wieder vom Rand herein */ZK=o.zielkampf||{};window.ZA=o.za;window.WAEHRUNG=o.waehrung||o.za;geldLaden();window.BOSSZ=o.boss?o.za:0;window.SZENE&&SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
   window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;LADUNG=o.laden?Math.max(.02,o.ladung||0):0;on.rocket=!o.raketen;if(!TOD)MHP=Math.max(.01,o.leben);if(o.schildFarbe)SHF=[1,3,5].map(i=>parseInt(o.schildFarbe.slice(i,i+2),16)).join();schildStand(o.schild);

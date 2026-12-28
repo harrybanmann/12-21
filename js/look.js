@@ -2,6 +2,7 @@
 // Die Blechfarben stehen in data/look.json, die Neonfarben für Schrift und Schild in js/farben.js.
 // Hier werden die grauen Metallteile eingefärbt und als CSS-Variablen an die Seite gehängt. Sie wirken auch in den Schatten-Bereichen (css/look.css).
 import { NEON_FARBEN } from "./farben.js?v=192";
+import { nachStart } from "./buehne.js?v=192";
 const TEILE = ["knopf", "kachel", "schild", "cockpit", "rund", "griff", "schliessen", "rahmen", "balken"], DUNKEL = [9, 14, 19];
 export const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c) => "#" + c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
@@ -39,6 +40,11 @@ export function variablen(bleche, { rahmen, schrift }) {
   };
 }
 
+// Beim Start sieht man nur diese Teile. Der Rest kommt, sobald die Bühne steht oder jemand ein Menü öffnet
+const SOFORT = ["knopf", "kachel", "schild", "cockpit"];
+const spaeter = () => Promise.race([nachStart, new Promise((ok) => addEventListener("click", (e) => e.target.closest?.("#leiste, #kopf") && ok(), true))]);
+let rest;
+
 const bilder = {}, adressen = {};
 const bild = (n) =>
   (bilder[n] ??= new Promise((ja, nein) => {
@@ -74,8 +80,9 @@ export function lookAnwenden(bleche, wahl) {
   if (gemalt === rahmen) return;
   gemalt = rahmen;
   for (const t of TEILE)
-    teilMalen(t, rgb(bleche[rahmen - 1])).then(
+    (SOFORT.includes(t) ? Promise.resolve() : (rest ??= spaeter())).then(() => gemalt === rahmen && teilMalen(t, rgb(bleche[rahmen - 1]))).then(
       (u) => {
+        if (!u) return;
         if (gemalt !== rahmen) return URL.revokeObjectURL(u); // inzwischen eine andere Farbe gewählt
         const alt = adressen[t];
         adressen[t] = u;

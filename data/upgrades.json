@@ -109,6 +109,6 @@
     "abZeitalter": 6
   },
   {"id": "rakete", "name": "Sprengkraft", "text": "+1 % Raketen-Schaden", "wirkung": "rakete", "wertProStufe": 0.01, "grundKosten": 200, "kostenFaktor": 1.395, "maxStufe": 10, "abZeitalter": 3},
-  {"id": "panzer", "name": "Panzerplatten", "text": "−0,25 % erlittener Schaden", "wirkung": "panzer", "wertProStufe": 0.0025, "grundKosten": 200, "kostenFaktor": 1.395, "maxStufe": 10, "abZeitalter": 5},
+  {"id": "panzer", "name": "Panzerplatten", "text": "−0,25 % erlittener Schaden in Leveln und Dungeons", "wirkung": "panzer", "wertProStufe": 0.0025, "grundKosten": 200, "kostenFaktor": 1.395, "maxStufe": 10, "abZeitalter": 5},
   {"id": "bossjaeger", "name": "Bossjäger", "text": "+0,5 % Schaden gegen Bosse", "wirkung": "bossjaeger", "wertProStufe": 0.005, "grundKosten": 200, "kostenFaktor": 1.395, "maxStufe": 10, "abZeitalter": 7}
 ]

@@ -182,7 +182,8 @@ const freiText = (n) => {
   const text = daten.einstellungen.freischalten[n].text.replace("{quellen}", bauplaene.quellenText("skill"));
   return n === "dungeons" && !bauplaene.quelle("dungeon") ? text.replace("Baupläne", "Geld") : text;
 };
-const freiListe = () => Object.keys(daten.einstellungen.freischalten).filter((n) => n[0] !== "_" && frei(n));
+// "trading" hat keine eigene Seite mehr (nur noch BTC-Handel ab Zeitalter 12), also auch keine Meldung.
+const freiListe = () => Object.keys(daten.einstellungen.freischalten).filter((n) => n[0] !== "_" && n !== "trading" && frei(n));
 let freiVorher = null;
 
 // Meldet neu freigeschaltete Systeme (z. B. durch ein Level) und zeichnet die Leiste neu.
@@ -504,7 +505,7 @@ function sichern() {
   if (!ok && Date.now() - fehlerGemeldet > 60000) (fehlerGemeldet = Date.now()), kurzMeldung("Speichern nicht möglich! Bitte im Menü „Als Datei sichern“.");
   $("speicher-hinweis").textContent = ok
     ? "Gespeichert " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })
-    : "Speichern nicht möglich! Bitte exportieren.";
+    : "Speichern nicht möglich! Bitte „Als Datei sichern“.";
 }
 
 // ---------- Anzeige ----------
@@ -1275,10 +1276,10 @@ function zeitalterInfo() {
     const fehlt = aufstiegFehlt();
     const f = daten.einstellungen.freischalten;
     // Was als Nächstes aufgeht (das früheste noch gesperrte System).
-    // Reittiere gibt es nicht mehr; Dungeons öffnet die erste Zeitreise.
+    // Reittiere gibt es nicht mehr; Dungeons öffnen ab Zeitalter 3.
     const ab = (n) => (n === "dungeons" ? 3 : f[n].zeitalter || 1);
     const naechstes = Object.keys(f)
-      .filter((n) => n[0] !== "_" && n !== "reittiere" && n !== "tiere" && !frei(n))
+      .filter((n) => n[0] !== "_" && n !== "reittiere" && n !== "tiere" && n !== "trading" && !frei(n))
       .sort((a, b) => ab(a) - ab(b) || (f[a].level || 1) - (f[b].level || 1))[0];
     return {
       titel: "Zeitalter " + zeitalter().nummer + ": " + zeitalter().name,
@@ -2848,7 +2849,7 @@ function unlesbarHinweis(u) {
     zeilen: [
       u.repariert ? "Ein Teil deines Spielstands war beschädigt und beginnt neu. Alles andere ist noch da." : u.grund + " Darum startet das Spiel neu.",
       u.gesichert ? "Dein alter Stand ist im Browser gesichert. Du kannst ihn auch als Datei speichern." : "Der Browser-Speicher ist voll. Es wird nichts gespeichert, damit dein alter Stand erhalten bleibt. Speichere ihn jetzt als Datei.",
-      u.grund.includes("neueren Version") ? "Lade die Seite neu, um die neueste Version zu holen. Dann kannst du die Datei im Menü importieren." : "",
+      u.grund.includes("neueren Version") ? "Lade die Seite neu, um die neueste Version zu holen. Dann kannst du die Datei im Menü mit „Datei laden“ zurückholen." : "",
     ],
     knoepfe: [
       { text: "Alten Stand als Datei speichern", aktion: unlesbarHerunterladen },
@@ -3063,7 +3064,7 @@ function zeitreiseInfo() {
       zeilen: [
         marken([["+" + p + " Perma-Punkte"], [naechsterFaktor() > 1 ? "Gegner ×" + naechsterFaktor().toFixed(2).replace(".", ",") : "Gegner gleich stark"], ["Zeitreise-Level " + perma.levelNach(forschung.reise().exp)]]),
         "Alles bleibt: Level, Geld, Upgrades, Fähigkeiten, Mech, Bunker, Mining, BTC-Handel, Bitcoin, Dungeons und alle Bäume.",
-        "Deine Reise beginnt wieder in Zeitalter 1." + (zeitreisen() ? "" : " Die Dungeons öffnen sich."),
+        "Deine Reise beginnt wieder in Zeitalter 1.",
         forschung.reise().voll ? "Du hast den Boss von Zeitalter 12 besiegt: volle Belohnung, und beim nächsten Mal gibt es sie noch einmal." : "Es lohnt sich am meisten nach dem Boss von Zeitalter 12. Erst danach zählt der ganze Weg noch einmal.",
         "Jedes Zeitreise-Level bringt 12 % mehr Geld und Bitcoin.",
       ],
@@ -3129,7 +3130,7 @@ function rigsZeichnen() {
   box.append(
     el("div", "tech-ast-name", "₿ " + btc(Rig.btcJeTag(r, tech.wert("rechenleistung"))) + " je Tag · Strom " + Math.round(Rig.stromAnteil(r) * 100) + " %"),
     gitter,
-    el("div", "hinweis", "R1 bis R12 sind deine Rechner: Jeder bringt Bitcoin je Tag, jede Stufe 5 % mehr. Strom: Reicht er nicht für alle Rechner, bringen sie weniger. Familie: je Stufe 3 % mehr Bitcoin und 5 % mehr Zeitreise-Ertrag. Signal: je Stufe 1 % mehr Krit-Chance und 2 % mehr Feuerrate für den Mech."),
+    el("div", "hinweis", "R1 bis R12 sind deine Rechner: Jeder bringt Bitcoin je Tag, jede Stufe 5 % mehr. Strom: Reicht er nicht für alle Rechner, bringen sie weniger. Familie: je Stufe 3 % mehr Bitcoin, solange das Spiel zu ist, und 5 % mehr Zeitreise-Ertrag. Signal: je Stufe 1 % mehr Krit-Chance und 2 % mehr Feuerrate für den Mech."),
     knopf("Strom " + r.strom + "/" + Rig.MAX_STROM, Rig.preis(r, "strom"), "strom"),
     knopf("Familie " + r.familie + "/12", Rig.preis(r, "familie"), "familie"),
     knopf("Signal " + r.signal + "/12", Rig.preis(r, "signal"), "signal"),

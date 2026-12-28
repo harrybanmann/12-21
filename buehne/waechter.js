@@ -353,8 +353,8 @@
         { n: 'beinVu', b: 'fuss-v', g: [482, 785], p: [29, 9.5], k: 2 },
       ],
       qs: [
-        { k: 'schuss', n: 3, i: 3, z: 0.65, d: 0.022, c: '255,190,90', m: [['rohr', [8, 640]]], stoss: { rohr: 26 } },
-        { k: 'granate', n: 1, i: 1, z: 0.7, d: 0.066, c: '255,170,70', m: [['rohr', [8, 640]]], stoss: { rohr: 44 } },
+        { k: 'schuss', stil: 'hknochen', n: 3, i: 3, z: 0.65, d: 0.022, c: '255,190,90', m: [['rohr', [8, 640]]], stoss: { rohr: 26 } },
+        { k: 'granate', stil: 'hknochen', n: 1, i: 1, z: 0.7, d: 0.066, c: '255,170,70', m: [['rohr', [8, 640]]], stoss: { rohr: 44 } },
       ],
     },
     102: { // Glutkarren
@@ -373,8 +373,8 @@
         { n: 'bein-h', b: 'bein-h', g: [806, 425], p: [22, 2.5], k: 2, an: 'rumpf', bein: 0.75, fuss: [835, 580] },
       ],
       qs: [
-        { k: 'schuss', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,150,60', m: [['rohr', [8, 372]]], stoss: { rohr: 18 } },
-        { k: 'granate', n: 1, i: 1, z: 0.75, d: 0.045, c: '255,120,40', m: [['rohr', [8, 372]]], stoss: { rohr: 40 } },
+        { k: 'schuss', stil: 'hglut', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,150,60', m: [['rohr', [8, 372]]], stoss: { rohr: 18 } },
+        { k: 'granate', stil: 'hglut', n: 1, i: 1, z: 0.75, d: 0.045, c: '255,120,40', m: [['rohr', [8, 372]]], stoss: { rohr: 40 } },
       ],
     },
     103: { // Groschenbüchse
@@ -389,8 +389,8 @@
         { n: 'beinVu', b: 'fuss-v', g: [643, 725], p: [71.5, 6.5], k: 2 },
       ],
       qs: [
-        { k: 'schuss', stil: 'muenze', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,215,90', m: [['rohr', [10, 582]]], stoss: { rohr: 22 } },
-        { k: 'kugel', n: 1, i: 1, z: 0.7, d: 0.066, c: '255,190,80', m: [['rohr', [10, 582]]], stoss: { rohr: 50 } },
+        { k: 'schuss', stil: 'hgroschen', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,215,90', m: [['rohr', [10, 582]]], stoss: { rohr: 22 } },
+        { k: 'kugel', stil: 'hgroschen', n: 1, i: 1, z: 0.7, d: 0.066, c: '255,190,80', m: [['rohr', [10, 582]]], stoss: { rohr: 50 } },
       ],
     },
     104: { // Schildknirps
@@ -404,8 +404,8 @@
         { n: 'laufrad', b: 'laufrad', g: [843, 680], p: [25.5, 25.5], k: 2, sx: 0.735, rollt: 50 },
       ],
       qs: [
-        { k: 'schuss', n: 5, i: 2, z: 0.65, d: 0.0132, c: '255,215,90', m: [['rohr', [8, 362]]], stoss: { rohr: 20 } },
-        { k: 'rakete', n: 2, i: 6, z: 0.6, d: 0.0225, c: '190,220,255', m: [['rohr', [8, 362]]], stoss: { rohr: 34 } },
+        { k: 'schuss', stil: 'hpanzer', n: 5, i: 2, z: 0.65, d: 0.0132, c: '255,215,90', m: [['rohr', [8, 362]]], stoss: { rohr: 20 } },
+        { k: 'rakete', stil: 'hpanzer', n: 2, i: 6, z: 0.6, d: 0.0225, c: '190,220,255', m: [['rohr', [8, 362]]], stoss: { rohr: 34 } },
       ],
     },
     105: { // Runenkrabbler
@@ -422,8 +422,8 @@
         { n: 'bein-6', b: 'bein-6', g: [795, 462], p: [8.5, 4], k: 2, an: 'rumpf', bein: 0.25, fuss: [850, 592] },
       ],
       qs: [
-        { k: 'laser', n: 4, i: 2.5, z: 0.65, d: 0.0165, c: '90,235,225', m: [['rohr', [8, 468]]], stoss: { rohr: 14 } },
-        { k: 'ring', n: 2, i: 6, z: 0.6, d: 0.0225, c: '90,235,225', m: [['rohr', [8, 468]]], stoss: { rohr: 24 } },
+        { k: 'laser', stil: 'hrune', n: 4, i: 2.5, z: 0.65, d: 0.0165, c: '90,235,225', m: [['rohr', [8, 468]]], stoss: { rohr: 14 } },
+        { k: 'ring', stil: 'hrune', n: 2, i: 6, z: 0.6, d: 0.0225, c: '90,235,225', m: [['rohr', [8, 468]]], stoss: { rohr: 24 } },
       ],
     },
     106: { // Bohrmade
@@ -443,8 +443,8 @@
         { n: 'bein-8', b: 'bein-8', g: [797, 365], p: [10.5, 7.5], k: 2, an: 'rumpf', bein: 0.5, fuss: [822, 427] },
       ],
       qs: [
-        { k: 'granate', n: 1, i: 1, z: 0.75, d: 0.045, c: '255,170,70', m: [['rohr', [142, 352]]], stoss: { rohr: 34 } },
-        { k: 'schuss', n: 4, i: 2.5, z: 0.65, d: 0.0165, c: '255,200,90', m: [['rohr', [142, 352]]], stoss: { rohr: 18 } },
+        { k: 'granate', stil: 'hbohr', n: 1, i: 1, z: 0.75, d: 0.045, c: '255,170,70', m: [['rohr', [142, 352]]], stoss: { rohr: 34 } },
+        { k: 'schuss', stil: 'hbohr', n: 4, i: 2.5, z: 0.65, d: 0.0165, c: '255,200,90', m: [['rohr', [142, 352]]], stoss: { rohr: 18 } },
       ],
     },
     107: { // Wutreifen
@@ -455,8 +455,8 @@
         { n: 'kopf', b: 'kopf', g: [484, 419], p: [242, 117.5], k: 2 },
       ],
       qs: [
-        { k: 'schuss', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,200,80', m: [['kopf', [8, 425]]], stoss: { kopf: 14 } },
-        { k: 'rakete', n: 2, i: 6, z: 0.6, d: 0.0225, c: '255,120,60', m: [['kopf', [8, 425]]], stoss: { kopf: 26 } },
+        { k: 'schuss', stil: 'hreifen', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,200,80', m: [['kopf', [8, 425]]], stoss: { kopf: 14 } },
+        { k: 'rakete', stil: 'hreifen', n: 2, i: 6, z: 0.6, d: 0.0225, c: '255,120,60', m: [['kopf', [8, 425]]], stoss: { kopf: 26 } },
       ],
     },
     108: { // Betonbröckel
@@ -471,8 +471,8 @@
         { n: 'beinV', b: 'bein-v', g: [678, 533], p: [92, 40.5], k: 2, an: 'rumpf', bein: 0, knie: [616, 683], fuss: [610, 890] },
       ],
       qs: [
-        { k: 'kugel', n: 1, i: 1, z: 0.75, d: 0.045, c: '200,210,190', m: [['rohr', [10, 442]]], stoss: { rohr: 50 } },
-        { k: 'granate', n: 2, i: 7, z: 0.7, d: 0.0225, c: '150,255,90', m: [['rohr', [10, 442]]], stoss: { rohr: 34 } },
+        { k: 'kugel', stil: 'hbeton', n: 1, i: 1, z: 0.75, d: 0.045, c: '200,210,190', m: [['rohr', [10, 442]]], stoss: { rohr: 50 } },
+        { k: 'granate', stil: 'hbeton', n: 2, i: 7, z: 0.7, d: 0.0225, c: '150,255,90', m: [['rohr', [10, 442]]], stoss: { rohr: 34 } },
       ],
     },
     109: { // Kugelschlepper
@@ -486,8 +486,8 @@
         { n: 'kopf', b: 'kopf', g: [312, 170], p: [79, 65], k: 2, an: 'rumpf' },
       ],
       qs: [
-        { k: 'rakete', n: 2, i: 6, z: 0.6, d: 0.0225, c: '255,170,60', m: [['rohr', [10, 348]]], stoss: { rohr: 30 } },
-        { k: 'kugel', n: 1, i: 1, z: 0.7, d: 0.045, c: '255,190,80', m: [['rohr', [10, 348]]], stoss: { rohr: 46 } },
+        { k: 'rakete', stil: 'hkette', n: 2, i: 6, z: 0.6, d: 0.0225, c: '255,170,60', m: [['rohr', [10, 348]]], stoss: { rohr: 30 } },
+        { k: 'kugel', stil: 'hkette', n: 1, i: 1, z: 0.7, d: 0.045, c: '255,190,80', m: [['rohr', [10, 348]]], stoss: { rohr: 46 } },
       ],
     },
     110: { // Messkopter
@@ -501,8 +501,8 @@
         { n: 'gewehr', b: 'gewehr', g: [237, 412], p: [118.5, 22], k: 2, an: 'rumpf' },
       ],
       qs: [
-        { k: 'laser', n: 4, i: 2.5, z: 0.65, d: 0.0165, c: '255,60,45', m: [['gewehr', [8, 475]]], stoss: { gewehr: 12 } },
-        { k: 'strahl', n: 1, i: 1, z: 0.65, d: 0.045, c: '255,70,60', m: [['gewehr', [8, 475]]], stoss: { gewehr: 20 } },
+        { k: 'laser', stil: 'hmess', n: 4, i: 2.5, z: 0.65, d: 0.0165, c: '255,60,45', m: [['gewehr', [8, 475]]], stoss: { gewehr: 12 } },
+        { k: 'strahl', stil: 'hmess', n: 1, i: 1, z: 0.65, d: 0.045, c: '255,70,60', m: [['gewehr', [8, 475]]], stoss: { gewehr: 20 } },
       ],
     },
     111: { // Eiszeiger
@@ -514,8 +514,8 @@
         { n: 'zahnrad', b: 'zahnrad', g: [519, 128], p: [31, 31], k: 2, an: 'rumpf', rad: 1.2 },
       ],
       qs: [
-        { k: 'laser', n: 4, i: 2.5, z: 0.6, d: 0.0165, c: '120,220,255', m: [['gewehr', [330, 230]]], stoss: { gewehr: 16 } },
-        { k: 'frost', n: 2, i: 7, z: 0.7, d: 0.0225, c: '150,225,255', m: [['gewehr', [330, 230]]], stoss: { gewehr: 26 } },
+        { k: 'laser', stil: 'heis', n: 4, i: 2.5, z: 0.6, d: 0.0165, c: '120,220,255', m: [['gewehr', [330, 230]]], stoss: { gewehr: 16 } },
+        { k: 'frost', stil: 'heis', n: 2, i: 7, z: 0.7, d: 0.0225, c: '150,225,255', m: [['gewehr', [330, 230]]], stoss: { gewehr: 26 } },
       ],
     },
     112: { // Chip-Wicht
@@ -527,8 +527,8 @@
         { n: 'rumpf', b: 'rumpf', g: [560, 360], p: [261, 180], k: 2 },
       ],
       qs: [
-        { k: 'laser', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '90,240,240', m: [['rohr', [25, 405]]], stoss: { rohr: 16 } },
-        { k: 'blitz', n: 2, i: 6, z: 0.6, d: 0.0225, c: '90,240,240', m: [['rohr', [43, 462]]], stoss: { rohr: 10 } },
+        { k: 'laser', stil: 'hchip', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '90,240,240', m: [['rohr', [25, 405]]], stoss: { rohr: 16 } },
+        { k: 'blitz', stil: 'hchip', n: 2, i: 6, z: 0.6, d: 0.0225, c: '90,240,240', m: [['rohr', [43, 462]]], stoss: { rohr: 10 } },
       ],
     },
   });
@@ -652,6 +652,7 @@
       const p = mal(haltung(f)[teil], ...xy);
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];
     },
+    figur: (n) => FIGUREN[n],
     schuss(f) { f.rk = 1; },
     // Gangart wie bei den übrigen Gegnern: 0 läuft, 1 rollt oder kettet, 2 schwebt
     gang: (n) => { const F = FIGUREN[n]; return F.schwebt ? 2 : F.schritt ? 0 : 1; },

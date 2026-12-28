@@ -1,7 +1,7 @@
 // Aufruf: node tests/fable-28-12.test.mjs — Funde der Fable-Prüfung vom 28.12.2026
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { uhrPruefen, uhrSchritt } from "../js/uhr.js";
+import { uhrEcht, uhrFragen, uhrPruefen, uhrSchritt } from "../js/uhr.js";
 import { fensterWache } from "../js/fenster.js";
 import { permaBaum, permaSystem } from "../js/perma.js";
 import { versionPruefen } from "../js/version.js";
@@ -10,56 +10,89 @@ import { ausText, neuerStand, pruefen } from "../js/speicher.js";
 const lies = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8"), haupt = lies("js/main.js");
 const STD = 3600, TAG = 24 * STD, T0 = 1.8e12;
 
-// 1. Uhr-Trick. spiel(stunden, …): Uhr auf diese Stunde stellen und das Spiel öffnen, gibt bezahlte Stunden je Öffnen zurück
-function handy(u = uhrPruefen()) {
-  let letzter = T0;
-  uhrSchritt(u, T0, T0);
-  const auf = (std) => {
-    const jetzt = T0 + std * 3600000, weg = Math.max(0, (jetzt - letzter) / 1000);
-    const frei = uhrSchritt(u, letzter, jetzt, weg >= 10 ? Math.min(weg, TAG) : 0);
+// 1. Uhr-Trick. auf(Uhr, echt): Uhr auf diese Stunde stellen und das Spiel öffnen, gibt bezahlte Stunden zurück. echt = wahre Stunde, null = ohne Netz
+function handy(u = uhrPruefen(), start = 0) {
+  let letzter = T0 + start * 3600000;
+  const ms = (std) => T0 + std * 3600000;
+  uhrSchritt(u, letzter, letzter), uhrEcht(u, letzter, T0);
+  const auf = (std, echt = null) => {
+    const jetzt = ms(std), weg = Math.max(0, (jetzt - letzter) / 1000);
+    const frei = uhrSchritt(u, letzter, jetzt, weg >= 10 ? Math.min(weg, 8 * STD) : 0);
+    if (echt !== null) uhrEcht(u, jetzt, ms(echt));
     letzter = jetzt;
     return Math.round((frei / STD) * 100) / 100;
   };
-  return { u, auf, ohneTakt: (std) => (letzter = T0 + std * 3600000) };
+  return { u, auf, ohneTakt: (std) => (letzter = ms(std)) };
 }
 {
-  // vor und zurück: nur das erste Mal zahlt, auch mit zwei Sprüngen, langen Sprüngen und vielen kleinen
-  for (const vor of [[24], [24, 48], [24, 48, 120], [48], [1000], Array.from({ length: 90 }, (_, i) => (i + 1) * 5)]) {
-    const h = handy(), runde = () => vor.reduce((s, std) => s + h.auf(std), 0) + h.auf(0);
-    assert.ok(runde() > 0);
-    for (let i = 0; i < 5; i++) assert.ok(runde() < 0.01, vor.length + " Sprünge, Runde " + (i + 2));
+  // Alle Tricks in wenigen Minuten, mit und ohne Netz: mit Netz nie mehr als eine Höchstzeit und die wirklich vergangene Zeit (dazu Rundung und 5 s Spielraum je Frage)
+  const kleiner = Array.from({ length: 20 }, (_, i) => [-(20 - i) * 24, 0]).flat(); // Fund vom 28.12.: 20 Tage zurück und wieder vor, 19 Tage, 18 Tage …
+  const treppe = [-480, ...Array.from({ length: 20 }, (_, i) => (i - 19) * 24)]; // einmal zurück, dann Tag für Tag vor
+  for (const uhren of [kleiner, treppe, [24, 0], [48, 24, 0], [1000, 0], Array.from({ length: 90 }, (_, i) => (i + 1) * 5).concat(0)]) {
+    const mit = handy(), ohne = handy();
+    let echt = 0, summe = 0, spaet = 0;
+    for (let r = 0; r < 5; r++) for (const std of uhren) summe += mit.auf(std, (echt += 1 / 60));
+    assert.ok(summe <= 8.5 + echt, uhren.length + " Schritte mit Netz: " + summe);
+    for (let r = 0; r < 5; r++) for (const std of uhren) { const h = ohne.auf(std); if (r) spaet += h; }
+    assert.equal(spaet, 0, uhren.length + " Schritte ohne Netz");
+    // Sobald wieder Netz da ist, wird auch der erste Gewinn abgezogen
+    ohne.auf(0, 1);
+    assert.ok(ohne.u.schuld === 0 || ohne.auf(8, 9) < 8);
   }
-  // zurückgestellt und gespeichert, ohne dass das Spiel dabei einen Takt gerechnet hat
   const h = handy();
-  h.auf(24), h.ohneTakt(0);
+  h.auf(24), h.ohneTakt(0); // zurückgestellt und gespeichert, ohne Takt
   assert.equal(h.auf(24), 0);
 }
 {
-  // Ehrlich: Nacht für Nacht volle Zeit, kleine Korrekturen der Uhr kosten so viel, wie sie groß sind
+  // Ehrlich: Nacht für Nacht volle Zeit, mit und ohne Netz
+  for (const netz of [true, false]) {
+    const h = handy();
+    for (let n = 1; n < 200; n++) assert.equal(h.auf(n * 24 - 16, netz ? n * 24 - 16 : null), 8);
+    assert.equal(h.u.schuld, 0);
+  }
+  // Uhr geht immer 5 Stunden falsch, vor oder nach: nichts fehlt
+  for (const f of [5, -5, 8760]) {
+    const h = handy(uhrPruefen(), f);
+    for (let n = 1; n < 30; n++) assert.equal(h.auf(n * 24 + f, n * 24), 8);
+    // richtig gestellt, während das Spiel zu ist: höchstens der Sprung selbst fehlt einmal, danach wieder alles
+    h.auf(30 * 24, 30 * 24);
+    for (let n = 31; n < 60; n++) assert.equal(h.auf(n * 24, n * 24), 8);
+    assert.equal(h.u.schuld, 0);
+  }
+  // Akku leer, Uhr steht kurz auf 2001: keine alte Nacht wird abgezogen
   const h = handy();
-  for (let n = 1; n < 200; n++) assert.equal(h.auf(n * 24 - 16) + h.auf(n * 24), 24);
+  for (let n = 1; n < 30; n++) h.auf(n * 24, n * 24);
+  h.auf(-200000, 29 * 24 + 1);
+  assert.equal(h.auf(30 * 24, 30 * 24), 8);
   assert.equal(h.u.schuld, 0);
-  assert.ok(h.u.pausen.length <= 60);
+  // Uhr stand ein Jahr vor: Es fehlt nur die eine zu viel bezahlte Nacht
+  assert.equal(h.auf(9480, 30 * 24 + 1), 8);
+  h.auf(30 * 24 + 2, 30 * 24 + 2);
+  assert.ok(h.auf(31 * 24 + 2, 31 * 24 + 2) <= 1);
+  assert.equal(h.auf(32 * 24 + 2, 32 * 24 + 2), 8);
 }
 {
-  // Uhr stand ein Jahr vor, damit 100 Nächte gespielt, dann richtig gestellt: Es fehlt nur der eine zu viel bezahlte Tag
-  const h = handy();
-  assert.equal(h.auf(8760), 24);
-  for (let n = 1; n <= 100; n++) h.auf(8760 + n * 24 - 16), h.auf(8760 + n * 24);
-  assert.equal(h.auf(2400), 0);
-  assert.ok(h.u.schuld <= TAG + 1, "Schuld " + h.u.schuld / STD);
-  h.auf(2424);
-  assert.equal(h.auf(2432), 8);
+  // Die Zeit der Website: ohne Netz und nach langem Schlaf der Seite ändert sich nichts
+  const antwort = (ms) => async () => ({ headers: { get: () => new Date(ms).toUTCString() } });
+  const u = uhrPruefen({ gesehen: T0 + 9e6, seit: 5 });
+  await uhrFragen(() => u, { seite: "/", holen: async () => { throw new Error("kein Netz"); } });
+  await uhrFragen(() => u, { seite: "/", holen: async () => ({ headers: { get: () => null } }) });
+  let t = T0;
+  await uhrFragen(() => u, { seite: "/", holen: antwort(T0), jetzt: () => (t += 8 * 3600000) });
+  assert.deepEqual(u, uhrPruefen({ gesehen: T0 + 9e6, seit: 5 }));
+  await uhrFragen(() => u, { seite: "/", holen: antwort(T0), jetzt: () => T0 + 1000 });
+  assert.deepEqual(u, { gesehen: T0 + 1000, schuld: 0, echt: T0, seit: 0 });
 }
 {
-  // übersteht das Speichern, kaputte Werte schaden nicht
+  // übersteht das Speichern, alte und kaputte Werte schaden nicht
   const h = handy();
-  h.auf(24), h.auf(0);
+  h.auf(24, 0.1);
   const s = neuerStand("steinzeit");
   s.gemeinsam.uhr = JSON.parse(JSON.stringify(h.u));
   assert.equal(pruefen(s), null);
   assert.deepEqual(s.gemeinsam.uhr, h.u);
-  for (const roh of [undefined, null, 5, [], { pausen: "x", schuld: "a", gesehen: NaN }, { pausen: [null, 3, []] }]) assert.ok(Number.isFinite(uhrSchritt(uhrPruefen(roh), T0, T0 + 1e7, 1e4)));
+  assert.deepEqual(uhrPruefen({ gesehen: T0, schuld: 60, pausen: [[T0, 9, 9]] }), { gesehen: T0, schuld: 60, echt: 0, seit: 0 });
+  for (const roh of [undefined, null, 5, [], { echt: "x", schuld: "a", gesehen: NaN, seit: null }]) assert.ok(Number.isFinite(uhrSchritt(uhrPruefen(roh), T0, T0 + 1e7, 1e4)));
 }
 
 // 2. Boss-Kampf und Neuladen: gilt als abgebrochen, der Boss wartet auf den Knopf, nichts ist verloren oder doppelt

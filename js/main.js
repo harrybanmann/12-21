@@ -1,7 +1,7 @@
 import { zahl, btc, dauer } from "./format.js?v=179";
 import * as speicher from "./speicher.js?v=179";
 import { fensterWache } from "./fenster.js?v=179";
-import { uhrPruefen, uhrSchritt } from "./uhr.js?v=179";
+import { uhrFragen, uhrPruefen, uhrSchritt } from "./uhr.js?v=179";
 import { kampfSystem } from "./kampf.js?v=179";
 import { tierSystem } from "./tiere.js?v=179";
 import { dungeonSystem } from "./dungeons.js?v=179";
@@ -364,6 +364,8 @@ function xpGeben(menge) {
 let siegFenster = 0; // wartet das Sieg-Fenster noch auf die Boss-Explosion?
 const siegLaeuft = () => !!siegFenster || !$("hinweis").hidden || !$("gross").hidden; // Boss zerfällt noch oder sein Fenster ist offen
 const storyPruefen = () => kartenGeladen() && !siegLaeuft() && kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
+const uhr = () => (stand.gemeinsam.uhr ||= uhrPruefen());
+let uhrErst = true;
 function tick() {
   if (testModus || (raffer && raffer.auffuellen)) testAuffuellen();
   if (testModus || raffer) stand.gemeinsam.probe = true; // Test-Stände nie in die Rangliste
@@ -379,7 +381,10 @@ function tick() {
   const off = daten.einstellungen.offline;
 
   const pause = sekunden >= off.abSekunden * (raffer ? raffer.faktor : 1) ? Math.min(sekunden, offlineMaxStunden() * 3600) : 0;
-  const gezaehlt = raffer ? pause : uhrSchritt((stand.gemeinsam.uhr ||= uhrPruefen()), vorher, jetzt, pause);
+  const gezaehlt = raffer ? pause : uhrSchritt(uhr(), vorher, jetzt, pause);
+  // Erst nach dem ersten Takt fragen, sonst wäre die Nacht davor schon „gesehen“ und unbezahlt
+  if ((pause || uhrErst) && !raffer) uhrFragen(uhr);
+  uhrErst = false;
 
   const energieVorher = stand.gemeinsam.energie.wert;
   energieSchritt(jetzt);
@@ -390,7 +395,7 @@ function tick() {
     if (gezaehlt < pause) {
       // Mining rechnet mit eigener Uhr: dieselbe Zeit abziehen
       for (const x of [seite().farm, stand.gemeinsam.rigs]) if (x.letzter) x.letzter = Math.max(x.letzter, jetzt - gezaehlt * 1000);
-      if (pause - gezaehlt >= 60) kurzMeldung("Die Uhr war vorgestellt: " + dauer(pause - gezaehlt) + " Offline-Zeit hattest du schon bekommen.");
+      if (pause - gezaehlt >= 60) kurzMeldung("Die Uhr war verstellt: " + dauer(pause - gezaehlt) + " Offline-Zeit zählen nicht noch einmal.");
     }
     const extra = eventSekunden(vorher, vorher + gezaehlt * 1000); // 12:21-Event zählt auch in der Pause doppelt
     const menge = einkommen() * (gezaehlt + extra) * offlineAnteil();

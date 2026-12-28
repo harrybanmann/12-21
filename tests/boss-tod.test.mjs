@@ -5,13 +5,13 @@ const lies = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const buehne = lies("buehne/index.html"), main = lies("js/main.js");
 assert.ok(buehne.includes("if(!f.boss&&TM-f.sterb<12)continue"), "Boss wartet nicht auf die Kugel");
 assert.ok(/siegFenster = setTimeout\(/.test(main), "Sieg-Fenster kommt erst nach der Explosion");
-assert.ok(main.includes("kartenGeladen() && !siegLaeuft()"), "Story-Karte wartet auch");
+assert.ok(main.includes("kartenGeladen() && !siegLaeuft() && kartenPruefen("), "Story-Karte wartet auch");
 
 // Bauplan vom Boss: erst zeigen, wenn Explosion, Sieg-Fenster und Story-Karte vorbei sind
 {
   const kopf = main.match(/function beuteZeigen\([\s\S]*?\n  \}\n/)[0];
-  let laeuft = true, uhr = [], gezeigt = 0;
-  const zeige = new Function("document", "$", "siegLaeuft", "kartenOffen", "setTimeout", "gezeigt", kopf + "gezeigt(); } return beuteZeigen;")({ hidden: false }, () => ({}), () => laeuft, () => false, (f) => uhr.push(f), () => gezeigt++);
+  let laeuft = true, uhr = [], gezeigt = 0, story = false, karte = false;
+  const zeige = new Function("document", "$", "siegLaeuft", "kartenOffen", "setTimeout", "gezeigt", "storyPruefen", kopf + "gezeigt(); } return beuteZeigen;")({ hidden: false }, () => ({}), () => laeuft, () => karte, (f) => uhr.push(f), () => gezeigt++, () => !laeuft && story && (karte = true));
   zeige({ boss: true, x: 0.5 }, "bild", {}, "plan");
   uhr.shift()();
   assert.equal(gezeigt, 0, "wartet, solange der Sieg läuft");
@@ -25,6 +25,14 @@ assert.ok(main.includes("kartenGeladen() && !siegLaeuft()"), "Story-Karte wartet
   assert.equal(gezeigt, 2, "Pläne fürs neue Zeitalter warten auch");
   zeige({ x: 0.5 }, "bild", {}, "geld");
   assert.equal(gezeigt, 3, "Geld fällt sofort");
+  // Fenster gerade zu, Story-Karte steht noch aus: der Bauplan wartet auf sie
+  laeuft = false;
+  story = true;
+  uhr.shift()();
+  assert.equal(gezeigt, 3, "nicht zwischen Fenster und Story-Karte");
+  story = karte = false;
+  uhr.shift()();
+  assert.equal(gezeigt, 4);
 }
 // Kampf-Hinweise ersetzen einander, andere Meldungen bleiben stehen
 {

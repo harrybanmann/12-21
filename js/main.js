@@ -361,10 +361,11 @@ function xpGeben(menge) {
 
 let siegFenster = 0; // wartet das Sieg-Fenster noch auf die Boss-Explosion?
 const siegLaeuft = () => !!siegFenster || !$("hinweis").hidden; // Boss zerfällt noch oder sein Fenster ist offen
+const storyPruefen = () => kartenGeladen() && !siegLaeuft() && kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
 function tick() {
   if (testModus || (raffer && raffer.auffuellen)) testAuffuellen();
   if (testModus || raffer) stand.gemeinsam.probe = true; // Test-Stände nie in die Rangliste
-  if (kartenGeladen() && !siegLaeuft()) kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
+  storyPruefen();
   const jetzt = Date.now();
   const vorher = letzterTick;
   const sekunden = Math.max(0, (jetzt - vorher) / 1000);
@@ -2026,7 +2027,8 @@ function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
   const plan = klasse === "plan";
   // Nach einem Boss erst nach Explosion, Sieg-Fenster und Story-Karte, sonst liegt der Bauplan auf dem zerfallenden Boss. Gutgeschrieben ist er schon.
   if (plan && (gegner.boss || siegLaeuft() || kartenOffen())) {
-    const zeigen = () => (siegLaeuft() || kartenOffen() ? setTimeout(zeigen, 500) : beuteZeigen({ x: gegner.x }, bild, stil, klasse));
+    // Story-Karte hier selbst öffnen: der nächste tick() käme bis zu 150 ms nach dem Fenster, dazwischen rutschte der Bauplan durch
+    const zeigen = () => (storyPruefen(), siegLaeuft() || kartenOffen() ? setTimeout(zeigen, 500) : beuteZeigen({ x: gegner.x }, bild, stil, klasse));
     return void setTimeout(zeigen, gegner.boss ? 3400 : 500);
   }
   if (!plan && arena.querySelectorAll(":scope > .ei-beute").length >= 8) return;

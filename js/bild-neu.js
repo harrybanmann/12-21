@@ -11,8 +11,18 @@
     },
   });
   // <img> in der Seite: error steigt nicht auf, kommt aber beim Einfangen vorbei
-  document.addEventListener("error", (e) => e.target.tagName === "IMG" && !kaputt.has(e.target) && merken(e.target), true);
-  document.addEventListener("load", (e) => kaputt.delete(e.target), true);
+  const lauschen = (wurzel) => {
+    wurzel.addEventListener("error", (e) => e.target.tagName === "IMG" && !kaputt.has(e.target) && merken(e.target), true);
+    wurzel.addEventListener("load", (e) => kaputt.delete(e.target), true);
+  };
+  lauschen(document);
+  // Aus einem Shadow DOM (Mech, Tech, Geld) kommen error und load nie bis zum Dokument
+  const schatten = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (o) {
+    const wurzel = schatten.call(this, o);
+    lauschen(wurzel);
+    return wurzel;
+  };
   const holen = () => {
     if (navigator.onLine === false) return;
     for (const [i, n] of kaputt) {

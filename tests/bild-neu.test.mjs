@@ -10,7 +10,9 @@ class Bild {
   set src(q) { this.q = q; geladen.push(q); this.h[netz && q !== "404" ? "load" : "error"](); }
 }
 const navigator = { onLine: true }, window = { Image: Bild, addEventListener: (n, f) => (hoerer[n] = f) };
-new Function("window", "document", "navigator", "setInterval", readFileSync(new URL("../js/bild-neu.js", import.meta.url), "utf8"))(window, { addEventListener() {} }, navigator, (f) => (takt = f));
+const imSchatten = {};
+class Element { attachShadow() { return { addEventListener: (n, f) => (imSchatten[n] = f) }; } }
+new Function("window", "document", "navigator", "setInterval", "Element", readFileSync(new URL("../js/bild-neu.js", import.meta.url), "utf8"))(window, { addEventListener() {} }, navigator, (f) => (takt = f), Element);
 const a = new window.Image();
 assert.ok(a instanceof Bild && a instanceof window.Image);
 a.src = "a";
@@ -27,3 +29,12 @@ assert.ok(geladen.length < 40); // fehlt die Datei wirklich, hört es auf
 const bisher = geladen.length;
 hoerer.online();
 assert.equal(geladen.length, bisher); // und das Bild ist losgelassen
+// Auch ein <img> im Shadow DOM wird nachgeholt
+new Element().attachShadow({ mode: "open" });
+const img = { tagName: "IMG", mal: 0, get src() { return "x"; }, set src(q) { this.mal++; } };
+imSchatten.error({ target: img });
+takt();
+assert.equal(img.mal, 1);
+imSchatten.load({ target: img });
+takt();
+assert.equal(img.mal, 1);

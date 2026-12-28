@@ -27,9 +27,15 @@ for (const s of ["HOEHLE.setzen(", "HOEHLE.fahren(", "HOEHLE.malen(", "HOEHLE.ei
     99: { grund: '#000', staub: '1,1,1', kammer: [0.5, 0.5, 0.1], teilchen: { farbe: '1,2,3', n: 4, steigt: -0.1, blatt: true }, feuer: [[0.5, 0.5, 0.1]], leucht: [[0.5, 0.5, 0.1]], lampen: [[0.5, 0.5, 0.1, 0.1]], kern: [0.5, 0.5, 0.1], rad: [[0.5, 0.5, 0.1]], schatten: [[0.5, 0.5, 0.1]], puls: [[[0.4, 0.5], [0.6, 0.5]]], dampf: [[0.5, 0.5, 1]], funken: [[0.5, 0.5]], tropfen: [[0.5, 0.2, 0.8]], augen: [[0.5, 0.5]], wackler: [[0.5, 0.5, 0.1, 0.1]], nebel: '1,1,1', tiere: 5, steine: '1,1,1', knochen: [[0.1, 0.1], [0.2, 0.1], [0.2, 0.2]], vorn: { unten: [[0.1, 0.1], [0.2, 0.1], [0.2, 0.2]], oben: [[0.1, 0.1], [0.2, 0.1], [0.2, 0.2]] } },`);
   const fenster = {}, dok = { head: knoten(), body: knoten(), createElement: knoten, getElementById: knoten };
   let uhr = 1000;
-  new Function("window", "document", "Image", "performance", "matchMedia", quelle)(fenster, dok, function () { return knoten(); }, { now: () => uhr }, () => ({ matches: false }));
+  const bildNr = [], geladen = () => bildNr.filter((k) => k.src).map((k) => k.src);
+  new Function("window", "document", "Image", "performance", "matchMedia", quelle)(fenster, dok, function () { const k = knoten(); k.decode = async () => {}; bildNr.push(k); return k; }, { now: () => uhr }, () => ({ matches: false }));
   const H = fenster.HOEHLE;
   assert.deepEqual([H.hat(99), H.kammer(99), H.hat(77), H.kammer(12)], [true, true, false, false]);
+  // Geladen wird erst bei Bedarf: beim Start nichts, vorab nur die angesehene Höhle, die vorige wird wieder frei
+  assert.deepEqual(geladen(), []);
+  for (const n of [1, 1, 2, 1]) H.vorladen(n);
+  assert.deepEqual(geladen(), ["img/hoehle-01.webp", "img/hoehle-02.webp", "img/hoehle-01.webp"]);
+  await H.vorladen(77); // gibt es nicht: trotzdem fertig
   H.setzen(99, true);
   assert.equal(fenster.RANDRISS, false);
   for (const e of ["voll", "sparsam"]) { fenster.EFFEKTE = e; gemalt = 0; for (let i = 0; i < 60; i++) { uhr += 200; H.malen(ctx, 2680); H.vorn(ctx, 2680); if (i % 12 === 3) H.treffer(900); } H.eingang(ctx, 2680); assert.ok(gemalt > 500); }

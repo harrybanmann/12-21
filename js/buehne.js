@@ -39,9 +39,10 @@ export const heilStufe = (zeitreisen, befreit) => {
 export const tagesZeit = (stufe, boss) => (boss ? 4 : stufe < 25 ? 0 : stufe < 50 ? 1 : stufe < 75 ? 2 : 3);
 
 // Kulisse (und Gegner) vorher laden, sonst sieht man bei langsamem Netz nur Himmel
+// heil 0 = nur die Gegner (Höhlen haben ihr eigenes Bild)
 export function kulisseLaden(za, heil, gegner) {
   const n = String(za).padStart(2, "0");
-  const q = [`img/z${n}-s${heil}-loop.webp?v=2`, `tz/m${n}-${heil}-loop.webp?v=2`];
+  const q = heil ? [`img/z${n}-s${heil}-loop.webp?v=2`, `tz/m${n}-${heil}-loop.webp?v=2`] : [];
   if (gegner) q.push(`img/gegner3-z${n}.webp`, ...["a", "b", "e", "f", "g"].map((x) => `img/gegner3-z${za}${x}.webp`));
   return Promise.all(q.map((x) => new Promise((ok) => {
     const i = new Image();

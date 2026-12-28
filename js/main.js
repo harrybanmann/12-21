@@ -1527,12 +1527,25 @@ function dungeonStreifen(text, nochmal) {
   if (!da) streifenZeit = setTimeout(() => ($("beute-streifen").hidden = true), 6000);
 }
 let kammerOffen = null; // nach dem Sieg kurz in der Höhle bleiben: die Schatzkammer geht auf
-function dungeonLauf(art, zId) {
-  if (kammerOffen) return;
+// Gegner und Bild dieser einen Höhle, erst wenn man sie ansieht. Die Welt dahinter bleibt verdeckt und wird nicht geladen
+const hoehleLaden = (nr) => (kulisseLaden(nr, 0, true), buehnenFenster()?.HOEHLE?.vorladen(nr));
+let hoehleKommt = false;
+function dungeonLauf(art, zId, geladen) {
+  if (kammerOffen || hoehleKommt) return;
   if (kampf.imDungeon()) return kurzMeldung("Erst den laufenden Dungeon beenden.");
   if (bauplaene.dungeonVoll(tagHeute())) return kurzMeldung("Für heute ist die Beute leer. Morgen gibt es neue, der Schlüssel bleibt dir.");
   if (art !== "kaempfen") return dungeonErgebnis(dungeons[art](zId), () => dungeonLauf(art, zId));
   if (dungeons.schluessel() <= 0) return kurzMeldung("Kein Schlüssel. Um 0:00 Uhr gibt es 3 neue.");
+  if (!geladen) { // erst hinein, wenn das Bild da ist, höchstens 6 Sekunden warten
+    hoehleKommt = true;
+    const hinweis = setTimeout(kurzMeldung, 400, "Die Höhle wird geladen …");
+    Promise.race([hoehleLaden(zeitalterVon(zId).nummer), new Promise((ok) => setTimeout(ok, 6000))]).then(() => {
+      clearTimeout(hinweis);
+      hoehleKommt = false;
+      dungeonLauf(art, zId, true);
+    });
+    return;
+  }
   const stufeVorher = dungeons.stufe(zId), werte = { nummer: zeitalterVon(zId).nummer, ...dungeons.kampfWerte(zId) };
   const start = kampf.dungeon(werte, (gewonnen) => {
     document.getElementById("dungeon-leiste")?.remove();
@@ -1612,15 +1625,22 @@ function lookWahlZeichnen() {
     box.append(zu);
   }
 }
-// Ein Dungeon je Zeitalter (bis zum aktuellen). Antippen wählt aus, die Knöpfe darunter starten.
-let dungeonWahl = "";
-function dungeonsZeichnen() {
-  const k = dungeons.schluessel(), offen = offeneDungeons(), wahl = offen.find((s) => s.zeitalter === dungeonWahl) || offen.at(-1);
-  $("schluessel-text").textContent = k;
-  const box = $("dungeon-liste"), stelle = box.scrollTop;
-  box.replaceChildren();
-  for (const s of offen) {
-    const kachel = bildKachel({
+
+
+
+
+
+
+
+
+
+
+function dungeonInfo(s) {
+  hoehleLaden(zeitalterVon(s.zeitalter).nummer);
+  infoZeigen(() => {
+    const st = dungeons.stufe(s.zeitalter);
+    const k = dungeons.schluessel(), zuGrund = bauplaene.dungeonVoll(tagHeute()) ? "Beute für heute leer, morgen gibt es neue" : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
+    return {
       titel: s.name,
       farbe: s.farbe,
       lv: "Stufe " + dungeons.stufe(s.zeitalter),

@@ -2118,4 +2118,5 @@ export default {
   "Gold": "Gold",
   "Glut": "Ember",
   "Perle": "Pearl",
+  "Die Höhle wird geladen …": "Loading the cave …",
 };

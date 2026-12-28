@@ -238,12 +238,14 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
   let nr = 0, ort = 0, strecke = 0, flug = 0, laerm = -9e9, brocken = [], stuecke = null, knochenAb = 0, ebene = null, bild = null, flammen = null, kern = null, wand = null, seit = 0, rieseln = null, naechstes = 3, offen = 0;
   const bilder = {}, leinwand = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   const stellen = () => (ebene.firstChild.style.transform = `translate3d(${-ort * 50}%,0,0)`);
-  const pfad = (n, art = '') => `img/hoehle-${String(n).padStart(2, '0')}${art}.webp`, laden = (n) => (bilder[n] ||= Object.assign(new Image(), { src: pfad(n) }));
+  const pfad = (n, art = '') => `img/hoehle-${String(n).padStart(2, '0')}${art}.webp`, laden = (n) => {
+    for (const x in bilder) if (+x !== n && +x !== nr) delete bilder[x]; // entpackt 19 MB je Bild: nur die laufende Höhle und die nächste behalten
+    return (bilder[n] ||= Object.assign(new Image(), { src: pfad(n) }));
+  };
   const da = () => bild && bild.complete && bild.naturalWidth > 0;
 
   // Nur die hellen, warmen Bildpunkte der gemalten Flamme, damit sie sich ohne den Fels dahinter bewegt
   const geliehen = new Image(); // Flamme aus der Knochengrube, für Höhlen ohne gemalte Flammen
-  geliehen.src = 'img/flamme.webp';
   function flamme([x, y, h]) {
     const W = bild.naturalWidth, H = bild.naturalHeight, b = h * 0.55, c = leinwand(Math.round(b * W / 2), Math.round(h * H / 2)), g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(bild, (x - b / 2) * W, (y - h) * H, b * W, h * H, 0, 0, c.width, c.height);
@@ -685,6 +687,8 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
     an: false,
     hat: (n) => !!HOEHLEN[n],
     kammer: (n) => !!HOEHLEN[n]?.kammer,
+    // Vorab laden und entpacken, damit der Wechsel kein leeres Bild zeigt. Fertig auch, wenn das Bild fehlt
+    vorladen: (n) => (HOEHLEN[n] ? laden(n).decode().catch(() => {}) : Promise.resolve()),
     // Nach dem Sieg: die Kammer geht auf
     oeffnen() {
       if (!nr || !HOEHLEN[nr].kammer || offen) return;
@@ -692,12 +696,13 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
       ebene.classList.add('offen');
     },
     boden: (CW) => (BODEN * CW * 16) / 9 - 6,
-    // n = Nummer des Dungeons, 0 = draußen
-    setzen(n, neu) {
+    // n = Nummer des Dungeons, 0 = draußen; letzte = Kammer des Wächters, erst dort kommt das Bild der offenen Schatzkammer dazu
+    setzen(n, neu, letzte) {
       n = HOEHLEN[n] ? n : 0;
       if (n && neu) (ort = HOEHLEN[n].start || 0), (seit = performance.now());
       if (neu || n !== nr) (offen = 0), ebene?.classList.remove('offen');
       if (n !== nr) {
+        const alt = nr;
         nr = n;
         flammen = kern = wand = rieseln = stuecke = null;
         brocken = [];
@@ -710,13 +715,19 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
             document.getElementById('stim').before(ebene);
           }
           bild = laden(n);
+          if (HOEHLEN[n].fremdeFlamme) geliehen.src ||= 'img/flamme.webp';
           ebene.style.setProperty('--h', `url("${pfad(n)}")`);
           ebene.firstChild.innerHTML = HOEHLEN[n].kammer ? '<i></i>' : '';
-          if (HOEHLEN[n].kammer) ebene.firstChild.firstChild.style.backgroundImage = `url("${pfad(n, '-auf')}")`;
           ebene.style.setProperty('--g', HOEHLEN[n].grund);
           ebene.style.backgroundColor = HOEHLEN[n].grund;
+        } else {
+          bild = null; // draußen: Speicher freigeben
+          delete bilder[alt];
+          ebene.style.setProperty('--h', 'none');
+          ebene.firstChild.innerHTML = '';
         }
       }
+      if (letzte && HOEHLEN[n]?.kammer) ebene.firstChild.firstChild.style.backgroundImage = `url("${pfad(n, '-auf')}")`;
       if (n) stellen(), (flug = performance.now() + (neu ? 1300 : 700)); // neue Kammer: die Fledermäuse fliegen auf
     },
     // Einschlag: Steine bröckeln, Gemaltes wackelt, Augen verschwinden. x in Bühnen-Einheiten

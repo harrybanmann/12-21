@@ -1,4 +1,4 @@
-// Balancing 28.12.2026: In Zeitalter 3 und 4 beginnen die Level-Gegner schwächer und enden stärker. Bosse bleiben gleich.
+// Balancing 28.12.2026: In Zeitalter 2 bis 4 beginnen die Level-Gegner schwächer und enden stärker. Bosse bleiben gleich.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { kampfSystem } from "../js/kampf.js";
@@ -24,10 +24,12 @@ function leben(einst, za, stufe, boss) {
 }
 const mal = (za, stufe, boss) => leben(mit, za, stufe, boss) / leben(ohne, za, stufe, boss);
 const nah = (a, b) => assert.ok(Math.abs(a / b - 1) < 0.01, a + " statt " + b);
+nah(mal(2, 1), 0.35);
+nah(mal(2, 99), 1.6);
 nah(mal(3, 1), 0.33);
 nah(mal(3, 99), 2.7);
 nah(mal(4, 1), 0.15);
 nah(mal(4, 99), 2);
-for (const za of [2, 5]) nah(mal(za, 1), 1);
-for (const za of [3, 4]) nah(mal(za, 99, true), 1);
+for (const za of [1, 5]) nah(mal(za, 1), 1);
+for (const za of [2, 3, 4]) nah(mal(za, 99, true), 1);
 console.log("ok balancing-verlauf-28-12");

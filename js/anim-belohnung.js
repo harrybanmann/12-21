@@ -83,7 +83,7 @@ function anschliessen() {
   addEventListener("click", (ev) => {
     const b = ev.composedPath()[0].closest?.("button");
     if (!b) return;
-    if ((b.id === "login-holen" && /abholen/.test(b.textContent)) || b.id === "zurueck-knopf") truhe(...mitte());
+    if ((b.id === "login-holen" && /abholen|Claim/.test(b.textContent)) || b.id === "zurueck-knopf") truhe(...mitte());
   }, true);
 
   const bei = (id, tun) => {

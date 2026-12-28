@@ -53,7 +53,10 @@ export const grossZu = (art) => $("gross").dataset.art === art && zu();
 function zeigen(art, { ebenen, oben, titel, teile, knoepfe, warte = 0 }) {
   const f = $("gross"), buehne = neu("div", "gf-buehne"), feld = neu("div", "gf-feld"), reihe = neu("div", "gf-knoepfe");
   const kopf = neu("h2", "gf-titel");
-  titel.split(" ").forEach((w, i) => {
+  kopf.textContent = titel; // übersetzt den ganzen Titel, einzelne Wörter fände sprache.js nicht
+  const woerter = kopf.textContent.split(" ");
+  kopf.textContent = "";
+  woerter.forEach((w, i) => {
     const s = neu("span", "", w);
     s.style.setProperty("--i", i);
     kopf.append(...(i ? [" "] : []), s); // Wort für Wort, zum Vorlesen bleibt es ein Satz

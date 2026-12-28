@@ -1,3 +1,4 @@
+import { sprache, spracheMerken, t as uebersetzt } from "./sprache.js?v=182"; // zuerst: übersetzt alles, was danach angezeigt wird
 import { zahl, btc, dauer } from "./format.js?v=182";
 import * as speicher from "./speicher.js?v=182";
 import { storyLeben } from "./story-leben.js?v=182";
@@ -2496,7 +2497,7 @@ function geschichteZeigen(nr = 0) {
   $("geschichte-weiter").focus();
 }
 // Geführter Einstieg (js/einstieg.js). Reihenfolge = Vorrang, wenn mehrere Schritte dran sind.
-const knopfIn = (titel, wahl = "#info-knoepfe button") => ($("info").hidden ? null : $("info-titel").textContent === titel ? document.querySelector(wahl) : false);
+const knopfIn = (titel, wahl = "#info-knoepfe button") => ($("info").hidden ? null : $("info-titel").textContent === uebersetzt(titel) ? document.querySelector(wahl) : false);
 // Weg zu einer Seite: erst der Knopf unten, dann der Reiter darüber, dann die Stelle auf der Seite
 function wegZu(gruppe, reiter, stelle) {
   if (offenerReiter === reiter) return stelle?.();
@@ -2673,7 +2674,7 @@ function neuigkeitenZeigen() {
   sichern();
   infoZeigen(() => {
     const box = el("div", "neuigkeiten");
-    for (const n of daten.neuigkeiten) {
+    for (const n of sprache === "en" ? daten.neuigkeiten.slice(0, 1) : daten.neuigkeiten) { // Englisch: nur die aktuelle ist übersetzt
       const l = el("ul");
       l.append(...n.punkte.map((p) => el("li", "", p)));
       box.append(el("h3", "", "Version " + n.version), l);
@@ -2689,7 +2690,7 @@ function syndikatZeigen() {
 }
 // Nur Spielwerte, nichts Persönliches
 const statusText = () =>
-  "[12:21] Version " + $("version").textContent + " | Zeitalter " + zeitalter().nummer + " | Level " + seite().kampf.stufe + " | Spieler-Level " + seite().level + " | Mech Evo " + bauteile.evo() + " | Zeitreisen " + zeitreisen() + " | Sprache de";
+  "[12:21] Version " + $("version").textContent + " | Zeitalter " + zeitalter().nummer + " | Level " + seite().kampf.stufe + " | Spieler-Level " + seite().level + " | Mech Evo " + bauteile.evo() + " | Zeitreisen " + zeitreisen() + " | Sprache " + sprache;
 const FEEDBACK_MAIL = "1221game.hblabs@gmail.com";
 function feedbackZeigen() {
   const text = statusText();
@@ -2697,7 +2698,7 @@ function feedbackZeigen() {
     titel: "Feedback / Bug melden",
     zeilen: ["Schreib uns, was passiert ist, an:", el("b", "", FEEDBACK_MAIL), "Dieser Text hilft uns beim Suchen. Es stehen nur Spielwerte darin:", text],
     knoepfe: [
-      { text: "E-Mail schreiben", aktion: () => (location.href = "mailto:" + FEEDBACK_MAIL + "?subject=" + encodeURIComponent("12:21 Feedback") + "&body=" + encodeURIComponent("Was ist passiert?\n\n\n" + text)) },
+      { text: "E-Mail schreiben", aktion: () => (location.href = "mailto:" + FEEDBACK_MAIL + "?subject=" + encodeURIComponent("12:21 Feedback") + "&body=" + encodeURIComponent(uebersetzt("Was ist passiert?") + "\n\n\n" + text)) },
       { text: "Adresse kopieren", still: true, bleibt: true, aktion: (b) => kopieren(b, FEEDBACK_MAIL) },
       { text: "Text kopieren", bleibt: true, aktion: (b) => kopieren(b, text, "Kopieren geht hier nicht. Mach bitte ein Bildschirmfoto.") },
       navigator.share && { text: "Teilen", still: true, aktion: () => navigator.share({ text }).catch(() => {}) },
@@ -3024,7 +3025,7 @@ const fern = []; // was auf Servern liegt: { name, da(), loeschen() }, gefüllt 
 const neuFragen = () =>
   allesLoeschen({
     fern, rangliste: !!ranglisteImProfil, el, zeigen: infoZeigen, offen: (b) => infoBauen === b && !$("info").hidden, schliessen: infoZu, neu: neuAnfangen, melden: kurzMeldung, mail: FEEDBACK_MAIL,
-    mailen: () => (location.href = "mailto:" + FEEDBACK_MAIL + "?subject=" + encodeURIComponent("12:21 Ranglisten-Eintrag löschen") + "&body=" + encodeURIComponent("Bitte löscht meinen Eintrag in der Rangliste.\n\nMein Spielname: " + (stand.gemeinsam.figur.name || "") + "\nMeine Kampfkraft ungefähr: ")),
+    mailen: () => (location.href = "mailto:" + FEEDBACK_MAIL + "?subject=" + encodeURIComponent(uebersetzt("12:21 Ranglisten-Eintrag löschen")) + "&body=" + encodeURIComponent("Bitte löscht meinen Eintrag in der Rangliste.\n\nMein Spielname: " + (stand.gemeinsam.figur.name || "") + "\nMeine Kampfkraft ungefähr: ")),
   });
 // 300 Startgeld bei neuem Spiel (Balancing 24.12.2026): sonst ist minutenlang nichts kaufbar.
 function mitStartgeld(neu) {
@@ -3809,6 +3810,13 @@ function knoepfeVerbinden() {
   const effekteWahl = $("effekte-wahl");
   effekteWahl.value = window.EFFEKTE;
   effekteWahl.addEventListener("change", () => effekteSetzen(effekteWahl.value));
+  const spracheWahl = $("sprache-wahl");
+  spracheWahl.value = sprache;
+  spracheWahl.addEventListener("change", () => {
+    sichern();
+    spracheMerken(spracheWahl.value);
+    location.reload();
+  });
   const wetterWahl = $("wetter-wahl");
   wetterWahl.value = window.WETTER_STUFE;
   wetterWahl.addEventListener("change", () => wetterSetzen(wetterWahl.value));

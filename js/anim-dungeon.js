@@ -4,7 +4,7 @@ import { effekt, aus } from "./anim.js?v=182";
 import { nachGegnern } from "./buehne.js?v=182";
 
 // Welche Stelle steht in der Leiste? "" = kein Dungeon
-export const stelle = (text) => (/Wächter/.test(text || "") ? "w" : (/Kammer (\d+)/.exec(text || "") || [])[1] || "");
+export const stelle = (text) => (/Wächter|Guardian/.test(text || "") ? "w" : (/(?:Kammer|Chamber) (\d+)/.exec(text || "") || [])[1] || "");
 
 let ort = "", gang = null, glut = null;
 const bildVon = (name) => Object.assign(new Image(), { src: "bilder/effekte/" + name + ".webp" });

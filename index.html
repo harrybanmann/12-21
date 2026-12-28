@@ -53,6 +53,7 @@
   <link rel="stylesheet" href="css/holo-b.css?v=182">
   <!-- tests/laden.test.mjs prüft, dass hier alle Module und Daten stehen -->
   <link rel="modulepreload" href="js/main.js?v=182">
+  <link rel="modulepreload" href="js/sprache.js?v=182">
   <link rel="modulepreload" href="js/format.js?v=182">
   <link rel="modulepreload" href="js/speicher.js?v=182">
   <link rel="modulepreload" href="js/schild.js?v=182">
@@ -230,6 +231,7 @@
       </section>
       <section class="tafel">
         <h3>Anzeige</h3>
+        <label class="schalter">Sprache / Language <select id="sprache-wahl" class="knopf klein"><option value="de">Deutsch</option><option value="en">English</option></select></label>
         <label class="schalter"><input id="zahlen-schalter" type="checkbox"> Schadenszahlen im Kampf</label>
         <label class="schalter">Effekte <select id="effekte-wahl" class="knopf klein"><option value="voll">Voll</option><option value="sparsam">Sparsam</option><option value="aus">Aus</option></select></label>
         <label class="schalter">Wetter-Effekte <select id="wetter-wahl" class="knopf klein"><option value="keine">Keine</option><option value="selten">Selten</option><option value="wenig">Wenig</option><option value="viel">Viel</option></select></label>

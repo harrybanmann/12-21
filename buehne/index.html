@@ -18,7 +18,7 @@ body[data-heil='2'] #stim{opacity:.9}body[data-heil='3'] #stim{opacity:.8}body[d
 <script src="animation.js?v=183"></script>
 <script>window.WETTER=window.WETTER||'zufall'</script><script src="wetter.js?v=183"></script><script src="himmel.js?v=183"></script>
 <script>window.LEUCHTEN=false /* Harry 26.12.: „Der mech soll nicht leuchten“ */</script><script src="leuchten.js?v=183"></script>
-<script src="kino.js?v=183"></script>
+<script src="kino.js?v=183"></script><script src="hoehle.js?v=183"></script>
 <script>
 (function(){
 const cv=document.getElementById('sc'),cx_=cv.getContext('2d');let cx=cx_;
@@ -219,7 +219,7 @@ function mechTreffer(){lampe();mechLebt(cv.width/CW);schildMal()}
 // Unsichtbare Straße je Zeitalter, gemessen in den 5 Bildern jeder Welt: [Bildspalte 0–1, Höhe in % des 2560x1920-Bildes]. Häuser und Bäume enden darüber (bei 80–82), hohe Büsche im Vordergrund beginnen darunter; wo sie bis 86 hochreichen, steigt die Linie an. Läuft am Bildende glatt in den Anfang.
 const FAHRT={1:[[0,87],[.2,87.5],[.5,87],[.66,85.2],[.8,86.8]],2:[[0,87],[.2,87.4],[.53,85.4],[.8,87.2]],3:[[0,86.6],[.25,87.8],[.5,86.6],[.75,87.8]],4:[[0,87.6],[.28,86.6],[.55,87.6],[.8,86.8]],5:[[0,87],[.3,88],[.6,86.6],[.85,87.8]],6:[[0,87.2],[.25,87.8],[.56,85.2],[.8,87.4]],7:[[0,86.8],[.25,87.6],[.55,85.2],[.8,87.2]],8:[[0,86.8],[.25,87.4],[.55,88],[.8,87]],9:[[0,87],[.25,87.8],[.5,86.6],[.75,87.6]],10:[[0,87],[.28,87.8],[.55,86],[.8,87.6]],11:[[0,87.2],[.25,87.6],[.56,84.9],[.85,87.4]],12:[[0,87],[.28,87.4],[.43,86.8],[.7,87.6]]};
 // Hoehe der Fahrbahn in Buehnenpunkten an Buehnenstelle x; undefined ohne breites Bild
-const weg=x=>{const p=window.WEIT&&FAHRT[window.ZA];if(!p)return;const u=((((window.KAMX??740)+x*1080/CW)/1280)%1+1)%1;let i=p.length-1;while(i&&p[i][0]>u)i--;const[a,b]=p[i],[c,d]=p[i+1]||[1,p[0][1]],v=(1-Math.cos(PI*(u-a)/(c-a)))/2;return(.445+.005*(b+(d-b)*v))*CW*16/9-6} // Landschaft: halb so groß, Oberkante bei 44,5 % (WELT, WELTY)
+const weg=x=>{if(window.HOEHLE?.an)return HOEHLE.boden(CW);const p=window.WEIT&&FAHRT[window.ZA];if(!p)return;const u=((((window.KAMX??740)+x*1080/CW)/1280)%1+1)%1;let i=p.length-1;while(i&&p[i][0]>u)i--;const[a,b]=p[i],[c,d]=p[i+1]||[1,p[0][1]],v=(1-Math.cos(PI*(u-a)/(c-a)))/2;return(.445+.005*(b+(d-b)*v))*CW*16/9-6} // Landschaft: halb so groß, Oberkante bei 44,5 % (WELT, WELTY)
 let BODEN0=GYb // Grundlinie laut Layout (setBoden), ohne Strasse
 // Schlangenlinie (Harry 26.12.: „benutzt mehr die Strecke“): Versatz nach hinten haengt am gefahrenen Weg, der Mech faehrt dabei immer nach rechts
 // Kurve: meist nach vorn/unten (+80), kaum nach oben (-43) (Harry 26.12.); Neigung nur waehrend der Fahrt
@@ -1987,6 +1987,7 @@ function zielSchild(t,m){if(ZS.sch<.03||window.EFFEKTE==='aus')return;const a=ZS
 function draw(){
  window.KINO&&KINO.pruefen();
  cx.clearRect(0,0,CW,CH);
+ window.HOEHLE&&HOEHLE.malen(cx,CW);
  for(const c of SC){const a=Math.max(0,.5*(1-c.age/90));cx.globalAlpha=a;cx.fillStyle='#0f0d0b';cx.beginPath();cx.ellipse(c.x,c.y,34*c.z,9*c.z,0,0,PI*2);cx.fill();cx.globalAlpha=1}
  // Rauch hinter dem Körper
  for(const p of PF){if(p.age<0)continue;const u=p.age/p.life,sz=p.sz*(1+u*1.5)*S*1.5*(p.flat?1.5:1),a=(p.dark?.7:.55)*(1-u)*(u<.1?u/.1:1),im=p.k?trail(p.k):p.dark?SOFTD[(p.sz|0)%2]:SOFT[(p.sz|0)%3];cx.globalAlpha=a;cx.drawImage(im,p.x-sz/2,p.y-sz/2*(p.flat?.55:1),sz,sz*(p.flat?.6:1));
@@ -2046,7 +2047,7 @@ function sicher(f,dt){try{f(dt)}catch(e){KAPUTT=1;AIR=0;HXY=null;cx=cx_;BFEHLER(
 // Nach einem Fehler vor dem nächsten Bild die Leinwand zurücksetzen: halb offene save(), clip() und Deckkraft wären sonst noch da
 function flicken(){if(!KAPUTT)return;KAPUTT=0;cv.width=cv.width;cx.setTransform(cv.width/CW,0,0,cv.width/CW,0,0)}
 // Hinter einem Menü nur 20-mal je Sekunde nachsehen: sonst weckt die Schleife das Handy bei jedem Bild umsonst (Akku)
-function loop(now){if(window.NURMENUE){KLS=TM+15;last=now;return void setTimeout(requestAnimationFrame,50,loop)}requestAnimationFrame(loop);if(now-last<takt())return;const dt=Math.min(3,(now-last)/70);if(now-last>1000)KLS=TM+15;last=now;for(let i=window.TEMPO||1;i>0;i--)sicher(step,dt);sicher(sparen);flicken();sicher(draw);if(!KAPUTT)sicher(zahlen,dt);sicher(melden)}
+function loop(now){if(window.NURMENUE){KLS=TM+15;last=now;return void setTimeout(requestAnimationFrame,50,loop)}requestAnimationFrame(loop);if(now-last<takt())return;const dt=Math.min(3,(now-last)/70);if(now-last>1000)KLS=TM+15;last=now;for(let i=window.TEMPO||1;i>0;i--)sicher(step,dt);sicher(sparen);flicken();sicher(draw);if(window.HOEHLE)sicher(()=>HOEHLE.eingang(cx,CW));if(!KAPUTT)sicher(zahlen,dt);sicher(melden)}
 requestAnimationFrame(loop);
 function setDrive(v){drive=v&&!TOD}
 window.setBoden=y=>{const d=y*CW/1783-BODEN0;if(!d)return;BODEN0+=d;PT+=d;GYb+=d;GY+=d;for(const c of CS){c.y+=d;c.gy+=d}for(const t of TRUEMMER){t.y+=d;t.ty+=d}for(const L of [SC,DB,DU,PF,LB,IE,DL,BM,RN,EX,GL,WS,BU,RK,SP,HI,HK,GKN])L.length=0};
@@ -2077,7 +2078,7 @@ function kommt(g,za){
  FOES.sort((a,b)=>a.y-b.y)}
 // Am Boden gleichmaessig nebeneinander zwischen Mech und rechtem Rand; kurze Reichweite vorne. Flieger getrennt darueber.
 // TASK-213: Dungeon-Kammer als dunkler Innenraum mit Fackellicht, Kammer-Anzeige und kurzem Übergang
-let DG='';function dungeonBild(d){window.WAECHTER=!!(d&&d.waechter);const k=d?d.nummer+'|'+d.kammer:'';if(k===DG)return;DG=k;if(d&&d.kammer===1&&!TOD)PL=P0,VOR=0; /* hinter der Schwarzblende */
+let DG='';function dungeonBild(d){window.WAECHTER=!!(d&&d.waechter);const k=d?d.nummer+'|'+d.kammer:'';if(k===DG)return;DG=k;window.HOEHLE&&HOEHLE.setzen(d?d.nummer:0,d&&d.kammer===1);if(d&&d.kammer===1&&!TOD)PL=P0,VOR=0; /* hinter der Schwarzblende */
  let e=document.getElementById('dg');if(!e){const st=document.createElement('style');st.textContent='#dg{position:fixed;inset:0;pointer-events:none;z-index:5}#dg[hidden]{display:none}#dg i{position:absolute;inset:0;background:radial-gradient(60% 34% at 12% 62%,#ff9a3c40,#0000),radial-gradient(60% 34% at 88% 62%,#ff9a3c40,#0000),radial-gradient(90% 60% at 50% 70%,#0000 40%,#05060a99),linear-gradient(#030610d9,#0406108c 45%,#06080f00 62%);animation:dgf 2.3s infinite}#dg.neon i{background:radial-gradient(60% 34% at 12% 62%,#06b6d440,#0000),radial-gradient(60% 34% at 88% 62%,#a855f740,#0000),radial-gradient(90% 60% at 50% 70%,#0000 40%,#05060a99),linear-gradient(#030610d9,#0406108c 45%,#06080f00 62%)}#dg u{position:absolute;inset:0;background:#000;opacity:0}#dg.auf u{animation:dgauf .7s ease-out}@keyframes dgf{50%{filter:brightness(1.18)}}@keyframes dgauf{0%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion:reduce){#dg i,#dg u{animation:none!important}}';document.head.append(st);
   e=document.createElement('div');e.id='dg';e.innerHTML='<i></i><u></u>';document.body.append(e)}
  e.hidden=!d;if(!d)return;e.classList.toggle('neon',d.nummer>9);e.classList.remove('auf');void e.offsetWidth;if(d.kammer===1)e.classList.add('auf')}
@@ -2166,7 +2167,7 @@ var HLB={},HLK='';function hausLicht(){var k=z+'|'+s,L=window.HAUSLICHT&&HAUSLIC
 function kamStellen(){window.KAMX=KAM;var x=window.WEIT?(740-KAM)/1080:0;weit.children[1].style.transform=weit.children[3].style.transform=weit.children[4].style.transform=x?'translateX('+x*(window.ENDLOS?21.095:42.19)+'%)':''}
 // Kam ein Hintergrund erst beim zweiten Versuch (js/bild-neu.js), braucht das CSS eine neue Adresse, sonst bleibt es leer
 function weitProbe(q){q.forEach(function(x){var i=new Image(),weg=0;i.onerror=function(){weg=1};i.onload=function(){if(weg){WNEU='#'+Date.now();weitStellen()}};i.src=x})}
-function weitStellen(){/* Harry 26.12.: Portal statt Himmels-Riss in allen Welten. Endlos-Bild ohne Strasse in allen 60 Welten, von Harry abgenommen (26.12.) */window.OHNERISS=window.RANDRISS=true;window.ENDLOS=true;var u=window.ENDLOS?['img/z'+('0'+z).slice(-2)+'-s'+s+'-loop.webp?v=2','tz/m'+('0'+z).slice(-2)+'-'+s+'-loop.webp?v=2']:WEITE[z+'|'+s],t=ZT[zt],hi=weit.children[0].style,la=weit.children[1].style,ri=weit.children[2];window.WEIT=!!u;weit.hidden=!u;document.getElementById('view').classList.toggle('scrollt',!!u);
+function weitStellen(){/* Harry 26.12.: Portal statt Himmels-Riss in allen Welten. Endlos-Bild ohne Strasse in allen 60 Welten, von Harry abgenommen (26.12.) */window.OHNERISS=true;window.RANDRISS=!window.HOEHLE?.an;window.ENDLOS=true;var u=window.ENDLOS?['img/z'+('0'+z).slice(-2)+'-s'+s+'-loop.webp?v=2','tz/m'+('0'+z).slice(-2)+'-'+s+'-loop.webp?v=2']:WEITE[z+'|'+s],t=ZT[zt],hi=weit.children[0].style,la=weit.children[1].style,ri=weit.children[2];window.WEIT=!!u;weit.hidden=!u;document.getElementById('view').classList.toggle('scrollt',!!u);
  if(WKEY!==z+'|'+s){WKEY=z+'|'+s;KAM=740}
  if(u&&weit.dataset.p!==u[0]+t[0]){weit.dataset.p=u[0]+t[0];weitProbe([u[0],u[1],'tz/'+t[0]+'.jpg'])}
  if(u){var tag=false;weit.style.backgroundColor=tag?'':t[4];hi.display=tag?'none':'';ri.hidden=!!window.OHNERISS||tag||t[0]=='boss'||s>4;if(!tag){hi.height=100-(100-(HO[z]+6)/20.48)*(u&&window.ENDLOS?WELT:1)+'%';hi.backgroundImage='url(tz/'+t[0]+'.jpg'+WNEU+')';hi.backgroundPosition=t[5]+' 100%';if(!ri.hidden)ri.src='tz/riss'+s+'.webp'}
@@ -2175,7 +2176,7 @@ function weitStellen(){/* Harry 26.12.: Portal statt Himmels-Riss in allen Welte
  if(u){const lu=weit.children[3].style;lu.width=la.width;lu.display=window.ENDLOS?'':'none';lu.backgroundImage=la.backgroundImage;lu.backgroundColor=la.backgroundColor;lu.filter=la.filter;lu.top='91%';lu.height='9%';lu.backgroundSize='50% 1111.111%';lu.backgroundPosition='0 100%';lu.backgroundRepeat='repeat-x';lu.backgroundBlendMode='multiply';lu.webkitMaskImage=lu.maskImage='linear-gradient(transparent,#000 44.444%)'}
  hausLicht();if(window.rsDa)kamStellen()}
 // d in Buehnen-Einheiten (1340 breit). Am Ende des Bildes: kurz abdunkeln und vorne wieder anfangen
-window.kamera=function(d){if(KAMW)return;if(window.WEIT)window.huelsenSchieben(d);KAM+=d*1080/2680;/* 2680 = CW der Bühne, hier in eigenem Skript */if(window.ENDLOS)KAM%=2560;else if(KAM>=1480){KAM=1480;KAMW=1;weit.children[1].style.opacity=.1;setTimeout(function(){KAM=0;kamStellen();weit.children[1].style.opacity='';KAMW=0},380)}kamStellen()};
+window.kamera=function(d){if(KAMW)return;window.HOEHLE&&HOEHLE.fahren(d,2680);if(window.WEIT)window.huelsenSchieben(d);KAM+=d*1080/2680;/* 2680 = CW der Bühne, hier in eigenem Skript */if(window.ENDLOS)KAM%=2560;else if(KAM>=1480){KAM=1480;KAMW=1;weit.children[1].style.opacity=.1;setTimeout(function(){KAM=0;kamStellen();weit.children[1].style.opacity='';KAMW=0},380)}kamStellen()};
 window.SZENE=function(a,b,c){var D=document.body.dataset;D.wetter=a;D.heil=b;D.zeit=c;if(window.WEIT!==undefined&&a==z&&b==s&&c==zt)return;z=a;s=b;zt=c;draw()};
 if(parent===window)draw(); // im Spiel meldet stand() die Welt, sonst lüde jeder Start zuerst Zeitalter 1
 // Zeitriss lebt: Kanten pulsieren, Licht laeuft durch die Aeste, Energie im Spalt, kleine Blitze, Funken werden angesaugt

@@ -1,4 +1,4 @@
-// Dungeons (Animations-Chat 2): beim Betreten faehrt die Sicht durch den gemalten Bunker-Gang.
+// Dungeons (Animations-Chat 2): beim Betreten faehrt die Sicht durch den gemalten Bunker-Gang. Nur noch, solange ein Dungeon keine Hoehle hat (buehne/hoehle.js).
 // Liest nur die Leiste #dungeon-leiste; Fackellicht und Kammer-Anzeige macht die Buehne.
 import { effekt, aus } from "./anim.js?v=183";
 import { nachGegnern } from "./buehne.js?v=183";
@@ -38,7 +38,7 @@ function pruefen() {
   const betreten = !ort;
   ort = neu;
   // Nur beim Betreten: vor jeder Kammer verdeckte der Gang den Kampf (Harry 26.12.: „keine Gegner im Dungeon“)
-  if (ort && betreten && !aus()) gangLauf(ort === "w");
+  if (ort && betreten && !aus() && !document.getElementById("buehne")?.contentWindow?.HOEHLE?.hat(+leiste.dataset.nr)) gangLauf(ort === "w");
 }
 if (typeof document !== "undefined") {
   nachGegnern.then(laden); // vorab, damit schon der erste Gang ein Bild hat

@@ -115,7 +115,7 @@ void main(){vec2 p=vec2(${LINKS}+v.x*${BREIT},v.y)*K,u=(p-D.zw)/D.xy;
   const weg = () => { A.hidden = F.hidden = true; };
   // t Sekunden, za 1-12, zt Tageszeit 0-4, w = Kasten mit dem Standbild
   window.himmelMalen = (t, za, zt, w) => {
-    const boss = zt === BOSS, fps = window.HIMMEL_STEHT || document.body.classList.contains('turm') ? 0 : takt(window.EFFEKTE, boss);
+    const boss = zt === BOSS, fps = window.HOEHLE?.an || window.HIMMEL_STEHT || document.body.classList.contains('turm') ? 0 : takt(window.EFFEKTE, boss);
     if (!fps || G === false) return weg();
     if (t - vor < 0.97 / fps) return;
     const dt = Math.min(0.1, t - vor); vor = t;

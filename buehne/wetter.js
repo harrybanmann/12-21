@@ -104,7 +104,7 @@
   function malen(dt, wind, z) {
     const wahl = window.WETTER, arten = (window.WETTER_ALLE ? ARTEN : FREI)[z], E = window.EFFEKTE;
     const stufe = STUFEN[window.WETTER_STUFE === undefined ? 'selten' : window.WETTER_STUFE];
-    if (!stufe || !wahl || !arten || E === 'aus' || matchMedia('(prefers-reduced-motion: reduce)').matches) return leer();
+    if (window.HOEHLE?.an || !stufe || !wahl || !arten || E === 'aus' || matchMedia('(prefers-reduced-motion: reduce)').matches) return leer();
     const vorher = st.art;
     st = weiter(st, dt, arten, wahl, window.WETTER_TEMPO || 1, stufe.pause);
     if (st.art !== vorher) (teile = []), (nass = []);

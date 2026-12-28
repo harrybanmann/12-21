@@ -183,7 +183,7 @@ body.ruht #kino>*{animation-play-state:paused}
     // Farbe: der Filter der Welt wird nur erweitert, es kommt keine Ebene dazu
     farbe = nacht ? w.nacht : w.tag;
   }
-  const an = () => window.KINO_AN !== false && window.EFFEKTE !== 'aus'; // Einstellung „Effekte aus“ schaltet ihn ab
+  const an = () => !window.HOEHLE?.an && window.KINO_AN !== false && window.EFFEKTE !== 'aus'; // Einstellung „Effekte aus“ schaltet ihn ab
   let muendung = 0, muendungOrt = null;
   // passt die Schicht noch zur Welt?
   function schichten() {

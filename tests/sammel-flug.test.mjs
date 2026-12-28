@@ -5,3 +5,10 @@ test('Drohne kommt an, ohne Sprung und ohne Überschwingen, auch bei Zielwechsel
   assert.ok(da,`nicht da bei Eile ${eile}, dt ${dt.toFixed(3)}: ${JSON.stringify(p)}`)}});
 test('wählt die dichteste Stelle',()=>{const x=bestesZiel([{x:50},{x:300},{x:310},{x:320}],40,30);assert.ok(Math.abs(x-310)<1);assert.equal(bestesZiel([],0,30),null)});
 test('jede der zwölf Drohnen wird gleich hoch',()=>{for(let n=0;n<12;n++){const k=drohnenMass(n,10);assert.ok(k>.2&&k<.3,`Stufe ${n+1}: ${k}`)}});
+
+// Die Drohne malt schon, bevor der Spielstand geladen ist: dann einfaches Tempo statt Fehler
+const { readFileSync: lesen } = await import("node:fs");
+const main = lesen(new URL("../js/main.js", import.meta.url), "utf8");
+const tempo = (stand) => new Function("stand", "spielTempo", "return (" + main.match(/sammler, tempo: (\(\) => .*?), fenster:/)[1] + ")()")(stand, () => stand.gemeinsam.einstellungen.tempo);
+assert.equal(tempo(undefined), 1);
+assert.equal(tempo({ gemeinsam: { einstellungen: { tempo: 2 } } }), 2);

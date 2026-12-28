@@ -2118,7 +2118,7 @@ function sammlerBildSetzen() {
 $("arena").append(sammler);
 drohneMalen(sammler);
 const buehnenFenster = () => document.getElementById("buehne")?.contentWindow;
-const flug = sammelFlug({ arena: $("arena"), sammler, tempo: () => spielTempo(), fenster: () => { const w = buehnenFenster(); if (w && !w.GELDFANG) w.GELDFANG = (stueck) => flug.gefangen(stueck); return w; } });
+const flug = sammelFlug({ arena: $("arena"), sammler, tempo: () => (stand ? spielTempo() : 1), fenster: () => { const w = buehnenFenster(); if (w && !w.GELDFANG) w.GELDFANG = (stueck) => flug.gefangen(stueck); return w; } });
 
 // Wechselt das Zeitalter sofort und gibt das Sieg-Fenster zurück: Wer aufruft, bestimmt, wann es aufgeht.
 function aufsteigen(boss) {

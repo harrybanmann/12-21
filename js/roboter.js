@@ -198,11 +198,11 @@ function schein(g, x, y, r, farbe, deck) {
 // Lampe zuckt nur etwa alle 50 Sekunden zweimal ganz kurz (Harry 26.12.: Flackern nervt)
 export const zuckt = (t) => (t %= 50) > 49 && (t < 49.07 || (t > 49.16 && t < 49.22));
 
-export function roboterStarten(flaeche, nr) {
+export function roboterStarten(flaeche, nr, datei) {
   const raum = RAEUME[nr], c = neu(G, G), g = c.getContext("2d");
   c.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
   flaeche.append(c);
-  const hinten = bild("raum-" + String(nr + 1).padStart(2, "0")), leute = neueRoboter(raum), teile = [];
+  const hinten = bild(datei || "raum-" + String(nr + 1).padStart(2, "0")), leute = neueRoboter(raum), teile = [];
   const lx = raum.lampe[0] * P, ly = raum.lampe[1] * P;
   // Rechteck aus dem Raumbild (Prozent) als eigene kleine Tafel, auf Wunsch rund ausgeschnitten
   const tafeln = {};

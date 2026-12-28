@@ -7,6 +7,7 @@ import { ZIEL_UPDATES } from "./zieldrohne.js?v=196";
 import { SCHILD_STUFEN } from "./schild.js?v=196";
 import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=196";
 import { blitzen, zaehlen } from "./tipp.js?v=196";
+import { stufenBild, bildHolen } from "./stufenbild.js?v=196";
 import { gleiten } from "./bedienung.js?v=196";
 import { fehlen } from "./antwort.js?v=196";
 import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=196";
@@ -515,6 +516,19 @@ export function mechSeite(fenster, api) {
     if (!malt) malen();
     const w = api.werte(), e = bt.evo(), l = bt.level(wahl), plan = bt.plan(...auftrag()), name = BAUTEILE[wahl];
     dreh(api.ansicht());
+    // Halle der Kommandozentrale je Evo (js/stufenbild.js). Ohne Stufenbild bleibt das heutige aus css/zentrale.css.
+    // Beim ersten Mal und bei geschlossener Seite direkt setzen (lädt erst, wenn man sie sieht), sonst vorladen und überblenden (CSS)
+    const HALLE = "bilder/ui/werkstatt.webp", ws = stufenBild(HALLE, e), bu = q("#buehne");
+    if (ws !== (bu.dataset.bild || HALLE)) {
+      const zeigen = (p) => {
+        if (p !== (bu.dataset.bild || HALLE)) return;
+        bu.classList.toggle("stufe", p !== HALLE);
+        p === HALLE ? bu.style.removeProperty("--werkstatt") : bu.style.setProperty("--werkstatt", 'url("' + new URL(p, document.baseURI) + '")');
+      };
+      const direkt = !bu.dataset.bild || !bu.offsetParent || ws === HALLE;
+      bu.dataset.bild = ws;
+      direkt ? zeigen(ws) : bildHolen(ws, zeigen);
+    }
     zaehlen(q("#dps"), w.dps, zahl);
     zaehlen(q("#kk2"), w.kraft, zahl);
     platzStand(w, e);

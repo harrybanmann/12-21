@@ -2,6 +2,7 @@
 // Stufe n gibt es ab Zeitalter n, Preis 6 × Tech-Preis. Bleibt bei Zeitreisen.
 import { oberwelt } from "./oberwelt.js?v=196";
 import { roboterStarten } from "./roboter.js?v=196";
+import { stufenBild, bildHolen } from "./stufenbild.js?v=196";
 import { querschnittLeben } from "./bunker-leben.js?v=196";
 
 // Oberwelt: Geschütz und Mauer, je 12 Stufen (Zahlen Vorschlag Bau-Chat, Balancing offen).
@@ -116,12 +117,26 @@ export function bunkerSeite(wurzel, bunker, api) {
     gezeigt = u;
   };
   // Antippen öffnet den Raum; dort laufen Roboter und dort wird ausgebaut.
+  const raumBild = (i) => stufenBild("bilder/bunker/raum-" + MODULE[i][0].slice(0, 2) + ".webp", api.stand()[i]);
   const raum = (i) => {
     offen = i;
-    const nr = MODULE[i][0].slice(0, 2);
-    ansicht.innerHTML = '<div class="raum" style="background-image:url(bilder/bunker/raum-' + nr + '.webp)">' + (i ? "" : FAMILIE) + '</div><div class="wehr"><button type="button" class="bunker-modul" data-i="' + i + '"><b>' + MODULE[i][1] + ' ausbauen</b><span></span><i></i><em></em></button><button type="button" class="bunker-modul zurueck"><b>← Alle Räume</b></button></div>';
-    ansicht.querySelector(".bunker-modul").addEventListener("click", () => bunker.kaufen(i) && (api.gekauft(), zeichnen()));
-    roboterStarten(ansicht.querySelector(".raum"), i); // Raum lebt, jeder Roboter hat eine Aufgabe
+    const pfad = raumBild(i), alt = ansicht.querySelector(".raum");
+    ansicht.innerHTML = '<div class="raum" data-bild="' + pfad + '" style="background-image:url(' + pfad + ')">' + (i ? "" : FAMILIE) + '</div><div class="wehr"><button type="button" class="bunker-modul" data-i="' + i + '"><b>' + MODULE[i][1] + ' ausbauen</b><span></span><i></i><em></em></button><button type="button" class="bunker-modul zurueck"><b>← Alle Räume</b></button></div>';
+    ansicht.querySelector(".bunker-modul").addEventListener("click", () => {
+      if (!bunker.kaufen(i)) return;
+      api.gekauft();
+      zeichnen();
+      // Neue Stufe, neues Bild: erst laden, dann den Raum neu aufbauen (das alte Bild blendet darüber aus)
+      const neu = raumBild(i);
+      if (neu !== ansicht.querySelector(".raum").dataset.bild) bildHolen(neu, () => offen === i && raum(i));
+    });
+    const flaeche = ansicht.querySelector(".raum");
+    roboterStarten(flaeche, i, pfad.slice(pfad.lastIndexOf("/") + 1, -5)); // Raum lebt, jeder Roboter hat eine Aufgabe
+    if (alt && alt.dataset.bild !== pfad && window.EFFEKTE !== "aus" && alt.animate) {
+      alt.style.cssText += ";position:absolute;inset:0;width:100%;height:100%;margin:0";
+      flaeche.append(alt);
+      alt.animate({ opacity: [1, 0] }, 600).onfinish = () => alt.remove();
+    }
     ansicht.querySelector(".zurueck").addEventListener("click", () => ((offen = -1), zeichnen()));
     zeichnen();
   };

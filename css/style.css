@@ -1663,7 +1663,8 @@ html body .bunker-raster .bunker-modul:nth-child(1).bild::after{animation-delay:
 html body .bunker-raster .bunker-modul b{font:700 12px/1.1 Rajdhani,Inter,sans-serif;text-transform:uppercase}
 html body .bunker-raster .bunker-modul span{font-size:10px;color:#cfd9ea}
 html body .bunker-raster .bunker-modul em{font-size:11px;margin:0;line-height:1.1}
-html body .bunker-raster .bunker-modul.bild::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0d4a5e26,#03101b8c),var(--raum) center/112% 112% no-repeat;filter:brightness(var(--hell))}
+html body .bunker-raster .bunker-modul.bild::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0d4a5e26,#03101b8c),var(--raum) center/112% 112% no-repeat;filter:brightness(var(--hell));transition:background-image .6s}
+html[data-effekte=aus] body .bunker-raster .bunker-modul.bild::before{transition:none}
 html body .bunker-raster .bunker-modul.bild::after{content:"";position:absolute;left:30%;top:0;width:40%;height:70%;z-index:-1;mix-blend-mode:screen;background:radial-gradient(closest-side,#ffd27a66,#0000);animation:lampe 47s linear infinite}
 @keyframes lampe{0%,98.4%,98.8%,99.2%,100%{opacity:.8}50%{opacity:.72}98.6%,99%{opacity:.5}}
 html body .bunker-raster .bunker-modul.bereit{box-shadow:inset 0 0 9px #3fe8ffbb}

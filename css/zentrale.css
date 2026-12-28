@@ -7,6 +7,10 @@
 /* Bilder von Grafik 1: 1080 breit gemalt, hier mal 0,375. Alles hängt am unteren Rand, bei wenig Höhe fällt oben die Decke weg. */
 .uhtml #ausruestung-bereich #buehne{flex:1 1 0;min-height:0;height:auto;position:relative;overflow:hidden;background:url(../bilder/zentrale/hintergrund.webp?v=196) 0 calc(100% + 22px)/405px auto no-repeat,var(--z-halle)}
 .uhtml #ausruestung-bereich.offen #buehne{flex:0 0 43%}
+/* Halle je Mech-Evo (js/stufenbild.js): Stufenbilder sind 1215 x 810, sie füllen die Bühne von unten. Weich überblenden, bei „Effekte aus“ ohne. */
+.uhtml #ausruestung-bereich #buehne{transition:background-image .6s}
+.uhtml #ausruestung-bereich #buehne.stufe{background:var(--werkstatt) center bottom/cover no-repeat,var(--z-halle)}
+:host([data-effekte=aus]) #ausruestung-bereich #buehne{transition:none}
 #plattform{position:absolute;z-index:0;left:76px;bottom:17px;width:285px;height:121px;background:url(../bilder/zentrale/plattform.webp?v=196) center/100% 100%}
 /* Die Ketten liegen auf der Linie 58 unter der Plattform-Oberkante (Mitte der Fläche), also 80 über dem Bühnenrand, und mittig bei 218.
    --ku, --kx, --kw kommen je Evo aus KETTE in js/zentrale.js. Der Schatten hängt an der Plattform und fährt so mit der Hebebühne. */

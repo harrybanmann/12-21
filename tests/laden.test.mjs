@@ -1,7 +1,7 @@
 // Ladeweg: vollständige Vorab-Liste, eine Versionsnummer überall, höchstens ein Neuladen nach einem Update
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { versionPruefen } from "../js/version.js";
+import { versionBeiRueckkehr, versionPruefen } from "../js/version.js";
 const lies = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8"), html = lies("index.html");
 const V = /js\/main\.js\?v=(\w+)/.exec(html)[1];
 
@@ -32,6 +32,17 @@ assert.equal(await lauf('src="js/main.js?v=6"'), true);
 assert.equal(await lauf('src="js/main.js?v=6"'), false); // Cache bleibt alt: keine Endlosschleife
 assert.equal(await versionPruefen({ holen: async () => { throw new Error("offline"); }, merk, neuLaden: () => geladen++, seite: "/", meine: "5" }), false);
 assert.equal(geladen, 1);
+// Offene App: beim Zurückkommen wieder prüfen, aber höchstens alle 10 Minuten
+{
+  let n = 0;
+  const t = Date.now(), p = () => ++n;
+  versionBeiRueckkehr(t + 5 * 60000, p);
+  assert.equal(n, 0);
+  versionBeiRueckkehr(t + 11 * 60000, p);
+  versionBeiRueckkehr(t + 12 * 60000, p);
+  assert.equal(n, 1);
+  assert.match(readFileSync(new URL("../js/main.js", import.meta.url), "utf8"), /else tick\(\), versionBeiRueckkehr\(\)/);
+}
 
 // Datenschutz: kein fremder Server außer Supabase (Rangliste, Sicherung), Schriften liegen im Spiel
 for (const n of ["index.html", "buehne/index.html", ...["js", "css", "buehne"].flatMap((o) => readdirSync(new URL("../" + o, import.meta.url)).filter((f) => /\.(js|css)$/.test(f)).map((f) => o + "/" + f))])

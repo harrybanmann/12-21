@@ -51,6 +51,16 @@ const d = neu({ platz });
 await d.beitreten(" Spieler  Eins ", 3);
 assert.deepEqual(rufe.at(-1).body, { id: "u1", name: "Spieler Eins", power: 50, avatar: 3 });
 await Promise.all([d.senden(), d.liste()]);
+// iPhones vor iOS 16 haben kein AbortSignal.timeout: Senden geht trotzdem
+{
+  const alt = AbortSignal.timeout;
+  AbortSignal.timeout = undefined;
+  try {
+    assert.equal(await d.senden(), true);
+  } finally {
+    AbortSignal.timeout = alt;
+  }
+}
 assert.equal(rufe.filter((r) => r.url.includes("signup")).length, 1);
 ich = { power: 9, probe: true };
 const vorher = rufe.length;

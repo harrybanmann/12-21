@@ -1,7 +1,7 @@
 // Online-Spielstand (Harry 27.12.2026) über das Supabase der Rangliste, ohne Bibliothek. Freiwillig.
 // Der Stand auf dem Gerät führt immer: ohne Netz oder Server geht das Spiel normal weiter, hier wird nie etwas still ersetzt.
 // Der Code verlässt das Gerät nie, der Server bekommt nur einen Hash davon. Keine Verbindung zum Namen in der Rangliste.
-import { ZUGANG } from "./rangliste.js?v=181";
+import { ZUGANG, frist } from "./rangliste.js?v=181";
 import { halten } from "./bedienung.js?v=181";
 import { kopieren, speichernZeigen, wackeln } from "./antwort.js?v=181";
 import { ausText, kappen, VERSION } from "./speicher.js?v=181";
@@ -98,7 +98,7 @@ export function onlineDienst({ zugang = ZUGANG, frei = FREI, platz = globalThis.
       headers: { apikey: zugang.key, "Content-Type": "application/json" },
       body: text,
       keepalive: groesse(text) < 60000, // beim Verlassen der Seite zu Ende senden; der Browser erlaubt dafür höchstens 64 KB
-      signal: AbortSignal.timeout(10000),
+      signal: frist(10000),
     });
     if (!antwort.ok) throw new Error("Online " + antwort.status);
     const daten = await antwort.json();

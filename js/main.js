@@ -42,7 +42,7 @@ import { permaSystem } from "./perma.js?v=181";
 import { G } from "./gemini.js?v=181";
 import { drohneMalen } from "./drohne-bild.js?v=181";
 import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachStart } from "./buehne.js?v=181";
-import { versionPruefen } from "./version.js?v=181";
+import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=181";
 
 const $ = (id) => document.getElementById(id);
 
@@ -3845,7 +3845,7 @@ function knoepfeVerbinden() {
   // Beim Verlassen sofort speichern, beim Zurückkommen sofort nachrechnen.
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) sichern();
-    else tick();
+    else tick(), versionBeiRueckkehr(); // lädt bei neuer Version neu, pagehide speichert vorher
   });
   window.addEventListener("pagehide", sichern);
   speicherWache();

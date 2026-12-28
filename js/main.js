@@ -33,7 +33,7 @@ import { teileSystem } from "./teile.js?v=183";
 import * as grafik from "./grafik.js?v=183";
 import { haushaltSystem } from "./haushalt.js?v=183";
 import { abhaken, dran, vonVorn, zeigen as einstiegZeigen } from "./einstieg.js?v=183";
-import { auftrittOffen, auftrittZeigen, bossRat, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=183";
+import { auftrittOffen, auftrittZeigen, bossRat, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZuenden, ueberSchritt, ueberErstesMal, UEBER, ziele, zielZeigen } from "./neu.js?v=183";
 import { aufstiegZeigen, bossNiederlageZeigen, geschafftZeigen, grossZu, zeitreiseErgebnis } from "./gross.js?v=183";
 import { bunkerSystem, bunkerSeite } from "./bunker.js?v=183";
 import { farmSystem } from "./farm.js?v=183";
@@ -252,7 +252,6 @@ const mechSchaden = () => (1 + bauteile.anteil(0)) * (1 + bauteile.muniSchaden()
 // Haustiere sind pausiert (FRAGE-095): Daten bleiben im Spielstand, wirken aber nicht.
 const KEIN_TIER = { schaden: 0, leben: 0, schadenProzent: 0, lebenProzent: 0 };
 const tierBonus = () => (frei("tiere") ? tiere.bonus() : KEIN_TIER);
-const skillAuto = () => stand.gemeinsam.einstellungen.skillAuto !== false;
 function schaden() {
   const tb = tierBonus();
   const grund = daten.einstellungen.kampf.grundSchaden + summe("schaden") + tb.schaden;
@@ -440,10 +439,13 @@ function tick() {
     drohneSchritt(sekunden);
     tempoMerken(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
-    let rest = (kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
+    const steht = kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden;
+    if (!steht && !document.hidden) schubStarten();
+    let rest = (steht ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
     do {
       const d = Math.min(0.3, rest);
       seitSieg += d;
+      ueberSchritt(d * 1000);
       kampf.schritt(d);
       rest -= d;
     } while (rest > 1e-9);
@@ -756,7 +758,6 @@ function kampfZeichnen() {
   $("spieler-balken").style.width = (100 * z.spielerLeben) / z.maxLeben + "%";
   schreib("spieler-leben", zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben)));
 
-  ueberZeigen($("arena"), () => ton.spielen("fund"), () => kurzMeldung("Überladung bereit! Tippe rechts auf 🔥: 6 Sekunden doppelt so schnelle Waffen."));
   const beute = Math.max(0, ...z.gegner.filter((g) => !g.boss && !g.zwischen).map((g) => g.beute || 0));
   if (beute) goldZeigen($("arena"), (c) => !!buehneFenster?.GOLDBILD?.(c, zeitalter().nummer), () => goldLohn(beute));
   // Der Vorschau-Chip „Evo n ▶“ gehört nur in den Kampf.
@@ -1851,7 +1852,7 @@ function aufgaben() {
   if (gegnerDaten().boss.endboss && s.endbossBesiegt) liste.push({ kopf: "Zeitalter-Boss", text: "Endboss besiegt. Du kannst ihn weiter herausfordern.", fertig: true });
   else if (fehlt === null) liste.push({ kopf: "Zeitalter-Boss", text: "Das nächste Zeitalter kommt später." });
   else if (s.kampf.stufe < maxStufe) liste.push({ kopf: "Zeitalter-Boss", text: "Level " + s.kampf.stufe + " von 100. Auf Level 100 wartet der Boss von Zeitalter " + nr + "." });
-  else liste.push({ kopf: "Zeitalter-Boss", text: fehlt.length ? "Boss wartet. Dafür fehlt noch: " + fehlt.join(", ") + "." : "Boss bereit: tippe auf den Boss-Knopf.", neu: !fehlt.length });
+  else liste.push({ kopf: "Zeitalter-Boss", text: fehlt.length ? "Boss wartet. Dafür fehlt noch: " + fehlt.join(", ") + "." : "Boss bereit: Tippe im Kampf auf „Boss herausfordern“.", neu: !fehlt.length });
   // 2. Dungeon des Zeitalters
   if (frei("dungeons")) {
     const d = offeneDungeons().find((x) => x.zeitalter === zeitalter().id);
@@ -1976,7 +1977,7 @@ function kampfEreignis(name, gegner) {
     // Erst den Mech fallen sehen, dann das Fenster. Nur wenn der Boss dann noch wartet (nicht nach Dungeon, Turm, Level-Wahl, Zeitalter-Wechsel oder neuem Spielstand)
     const passt = () => kampf.zustand(true).bossWartet && !kampf.imDungeon();
     const wege = [rat, ...liste.filter((z) => z.fenster !== rat.fenster)].map((z) => ({ text: z.text, aktion: () => zumAusbau(z.gruppe, z.fenster, z.teil) }));
-    const kurzText = (gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und fordere den Boss heraus.";
+    const kurzText = (gegner.zeitUm ? "Die 30 Sekunden sind um." : gegner.name + " war zu stark.") + " Zurück auf Level 99. Rüste auf und tippe dann auf „Boss herausfordern“.";
     // Nicht über ein offenes Menü legen, dort reicht die Meldung
     const zeigen = () => (document.querySelector(".fenster:not([hidden])") ? kurzMeldung(kurzText) : bossNiederlageZeigen(gemerkt, { evo: aussehenEvo(), wege, rat: bossRat(gegner, sek) }));
     if (neuAn("boss")) setTimeout(() => passt() && zeigen(), gegner.zeitUm ? 0 : 1500);
@@ -2542,7 +2543,7 @@ const EINSTIEG = [
     ziel: () => knopfIn("Aufgaben-Liste", ".ziel-liste.tag button") ?? imKampfBild(() => $("anzeige")?.shadowRoot.querySelector("#ziele-knopf"))(),
   },
   {
-    id: "boss", text: "Der Boss wartet. Jetzt bist du stark genug, tippe hier.",
+    id: "boss", text: "Der Boss wartet. Du bist stark genug: Tippe auf „Boss herausfordern“. Nur den Boss startest du selbst.",
     stand: () => stand.gemeinsam.statistik.bosse,
     bereit: () => { const z = kampf.zustand(true); return z.bossWartet && !z.bossSchwach; },
     ziel: imKampfBild(() => $("anzeige")?.shadowRoot.querySelector("#herausfordern")),
@@ -2552,7 +2553,7 @@ const EINSTIEG = [
     text: () => "Das ist ein neues Zeitalter. Die Gegner sind stärker und es gibt anderes Geld." + (frei("dungeons") ? "" : " Ab Zeitalter 3 kommen die Dungeons dazu."),
   },
   { id: "dungeons", text: "Die Dungeons sind offen. Dort kämpfst du um Baupläne.", bereit: () => frei("dungeons"), ziel: imKampfBild(() => document.querySelector('#reiter [data-reiter="dungeon-fenster"]')) },
-  { id: "energie", text: "Tippe auf den Blitz. Mit Energie läuft der Kampf ein paar Minuten doppelt so schnell.", bereit: () => tempoRest() <= 0 && stand.gemeinsam.energie.wert >= daten.einstellungen.energie.tempo.kosten, ziel: imKampfBild(() => $("energie-chip")) },
+  { id: "energie", weiter: true, text: "Oben links lädt deine Energie. Ist genug da, startet der Energie-Schub von selbst: Der Kampf läuft ein paar Minuten doppelt so schnell.", bereit: () => tempoRest() > 0, ziel: imKampfBild(() => $("energie-chip")) },
 ];
 let hinweisAb = 0;
 let btcVorher = 0; // Zugänge je Tick zählen für „Bitcoin insgesamt“
@@ -3099,6 +3100,15 @@ function energieKnopf(restSek, anwenden) {
     },
   };
 }
+// Der Energie-Schub startet im Kampf von selbst, sobald genug Energie da ist (Harry 28.12.2026: keine Knöpfe im Kampf)
+function schubStarten() {
+  const e = daten.einstellungen.energie, en = stand.gemeinsam.energie;
+  if (tempoRest() > 0 || en.wert < e.tempo.kosten) return;
+  en.wert -= e.tempo.kosten;
+  en.tempoBis = Date.now() + tempoDauer() * 1000;
+  tagZaehlen("energie", 1);
+  sichern();
+}
 function energieInfo() {
   infoZeigen(() => {
     const e = daten.einstellungen.energie;
@@ -3109,21 +3119,9 @@ function energieInfo() {
       bild: grafik.symbolBild("blitz"),
       zeilen: [
         "Alle " + zahl(Math.round(energieTakt() / 6000) / 10) + " Minuten kommt 1 Energie dazu, höchstens " + e.max + ".",
-        marken([[tempoRest() > 0 ? "Energie-Schub noch " + dauer(Math.ceil(tempoRest())) : "Kein Energie-Schub"], [naechste === null ? "voll" : "nächste in " + dauer(naechste)]]),
+        marken([[tempoRest() > 0 ? "Energie-Schub noch " + dauer(Math.ceil(tempoRest())) : "Energie-Schub lädt"], [naechste === null ? "voll" : "nächste in " + dauer(naechste)]]),
+        "Der Energie-Schub startet von selbst, sobald genug Energie da ist (⚡ " + e.tempo.kosten + ").",
         "Energie-Schub: " + dauer(tempoDauer()) + " lang läuft der Kampf ×" + e.tempo.faktor + ", zusätzlich zum Tempo-Knopf oben rechts. Er wirkt nur, solange das Spiel offen ist, und die Zeit läuft auch in der Pause ab.",
-      ],
-      knoepfe: [
-        {
-          text: tempoRest() > 0 ? "Läuft schon" : "Energie-Schub starten · ⚡ " + e.tempo.kosten,
-          aus: tempoRest() > 0 || (en.wert < e.tempo.kosten && fehlen(e.tempo.kosten, en.wert) + " Energie"),
-          aktion: () => {
-            en.wert -= e.tempo.kosten;
-            en.tempoBis = Date.now() + tempoDauer() * 1000;
-            tagZaehlen("energie", 1);
-            anzeigeAktualisieren();
-            sichern();
-          },
-        },
       ],
     };
   });
@@ -3885,7 +3883,7 @@ function knoepfeVerbinden() {
   $("sicherung-knopf").addEventListener("click", () => sicherungInfo());
   $("energie-chip").addEventListener("click", () => {
     energieInfo();
-    einstiegErledigt("energie"); // Hinweis befolgt, auch ohne den Schub zu starten
+    einstiegErledigt("energie");
   });
   $("aufstieg-balken").addEventListener("click", bossTippen);
   for (const knopf of document.querySelectorAll("[data-schliessen]")) {
@@ -4029,7 +4027,11 @@ async function start() {
     einstellungen: () => daten.einstellungen,
     lauf: () => daten.einstellungen.kampf.lauf,
     tempo: angriffsTempo,
-    heiss: () => (neuAn("ueberladung") && ueberStand().heiss ? 2 : 1),
+    heiss: (lohnt) => {
+      if (!neuAn("ueberladung")) return 1;
+      if (lohnt && ueberZuenden() && ueberErstesMal()) kurzMeldung("Überladung! 6 Sekunden lang schießen deine Waffen doppelt so schnell. Sie zündet von selbst.");
+      return ueberStand().heiss ? 2 : 1;
+    },
     kampfWerte,
     wellen: () => daten.einstellungen.kampf.wellen,
     gutschreiben: (m) => gutschreiben(m * eventMal() * beuteBonus() * tempoFaktor() * (Date.now() < goldDoppeltBis ? 2 : 1)),
@@ -4166,18 +4168,14 @@ async function start() {
       const f = upgradeFortschritt();
       return f.max ? f.hat / f.max : 0;
     },
-    auto: skillAuto,
-    autoSetzen: (an) => (stand.gemeinsam.einstellungen.skillAuto = an),
     skills: () =>
       (frei("faehigkeiten") ? faehigkeiten.feuernd() : []).map((i) => {
         const w = faehigkeiten.werte(i);
-        return { key: i, name: faehigkeiten.fusion(i)?.name || w.name, bild: grafik.faehigkeitBild(w), rest: faehigkeiten.rest(i) };
+        return { key: i, bild: grafik.faehigkeitBild(w), rest: faehigkeiten.rest(i) };
       }),
-    skillTippen: (key, name) => {
-      const r = faehigkeiten.rest(key);
-      if (skillAuto()) return kurzMeldung(name + ": läuft automatisch");
-      if (r.anteil > 0) return kurzMeldung(name + ": wird gerade gebaut");
-      faehigkeiten.ausloesen(key);
+    ueberladung: () => {
+      const s = ueberStand();
+      return neuAn("ueberladung") ? { heiss: s.heiss, voll: s.heiss ? s.rest / UEBER.heiss : 1 - s.rest / UEBER.laden } : null;
     },
   });
   mechZeichnen = mechSeite($("mech-fenster"), {
@@ -4248,7 +4246,6 @@ async function start() {
     bezahlen,
     grundSchaden: () => schaden() * (1 + summe("rakete")),
     // Mech: Kühl-System kürzt die Abklingzeit, Getriebe gibt Schadens-Fähigkeiten (Raketen) mehr Takt, Energie-Magazin verlängert die Wirkung.
-    auto: skillAuto,
     takt: (art) => (1 + (art === "schaden" ? bauteile.anteil(7) : 0)) / (1 + bauteile.anteil(9)),
     dauer: () => 1 + bauteile.anteil(8),
   });

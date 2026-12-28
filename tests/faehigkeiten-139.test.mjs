@@ -47,7 +47,7 @@ const lauf = (nr, sekunden, ziele, mehr) => {
   const x = leer(), g = system(x, mehr);
   g.raketen().stufe[nr] = 0;
   g.raketen().an = [nr];
-  const treffer = ziele.map(() => 0), z = ziele.map((o, i) => ({ leben: 1, i, ...o }));
+  const treffer = ziele.map(() => 0), z = ziele.map((o, i) => ({ leben: 1e6, i, ...o }));
   let da = false, heil = 0;
   const kampf = { ziele: () => (da ? z : []), treffen: (m, was, ziel) => (treffer[ziel.i] += m), heilen: (a) => (heil += a), zeigen() {} };
   for (let t = 0; t < 30; t += 0.5) g.schritt(0.5, kampf);
@@ -66,18 +66,10 @@ assert.equal(lauf(7, 1, [{}]).g.schutzFaktor(), 0);
 assert.ok(Math.abs(lauf(6, 1, [{}]).g.schutzFaktor() - 0.6) < 1e-9);
 assert.equal(lauf(6, 5, [{}]).g.schutzFaktor(), 1);
 assert.equal(lauf(10, 1, [{}]).g.schadenFaktor(), 1.25);
-assert.deepEqual(lauf(0, 5, [{}], { auto: () => false }).treffer, [0]);
-{
-  // Auto aus: ein Tipp löst genau einmal aus
-  const g = system(leer(), { auto: () => false });
-  let summe = 0;
-  const kampf = { ziele: () => [{ leben: 1 }], treffen: (m) => (summe += m), heilen() {}, zeigen() {} };
-  g.schritt(9, kampf);
-  g.ausloesen(0);
-  g.schritt(0.5, kampf);
-  g.schritt(9, kampf);
-  assert.equal(summe, 300);
-}
+// Ohne Knöpfe (Harry 28.12.2026): Raketen feuern immer von allein, nur nicht, wenn der nächste Schuss ohnehin alles besiegt
+assert.deepEqual(lauf(0, 5, [{ leben: 60 }, { leben: 40 }]).treffer, [0, 0]);
+assert.deepEqual(lauf(0, 1, [{ leben: 60 }, { leben: 41 }]).treffer, [300, 150]);
+assert.ok(Math.abs(lauf(9, 1, [{ leben: 1 }]).heil - 0.12) < 1e-9, "Reparatur wartet nicht");
 
 // Alte Fähigkeiten: umgerechnet, alte Sammlung bleibt, Speichern und Laden ändert nichts mehr
 const st = neuerStand("steinzeit"), seite = st.seiten.gut;

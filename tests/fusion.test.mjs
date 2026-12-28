@@ -16,7 +16,7 @@ for (const i of [0, 2]) f.raketen().stufe[i] = 0;
 f.raketen().an = [0, 2];
 assert.deepEqual(f.feuernd(), [0]);
 assert.equal(f.fusion(2).name, "Napalm-Rakete");
-const ziele = [{ leben: 1 }, { leben: 1 }], schaden = [0, 0];
+const ziele = [{ leben: 1e6 }, { leben: 1e6 }], schaden = [0, 0];
 const kampf = { ziele: () => ziele, treffen: (m, _, g) => (schaden[ziele.indexOf(g)] += m), heilen() {}, zeigen() {} };
 for (let t = 0; t < 5; t += 0.5) f.schritt(0.5, kampf);
 assert.deepEqual(schaden.map(Math.round), [800, 400]); // 2 Stück × 400, Nachbar halb, alles als Brand

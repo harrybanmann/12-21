@@ -116,8 +116,6 @@ html body .zurueck-teil :is(.wert-bild, .bild-teil) { flex: none; width: 40px; h
 #kurzmeldung { white-space: pre-line; }
 #profil-avatare { margin: 0 0 8px; }
 #max-kaufen { width: 100%; margin: 0 0 8px; }
-/* breiter als hoch: der Überladungs-Knopf bleibt im Spielfeld (480 px Mitte) */
-#neu-ueber { right: max(8px, calc(50vw - 232px)) !important; }
 #profil-avatare { grid-template-columns: repeat(6, 1fr); }
 #profil-avatare .rang-bild { height: 40px; }
 /* unter dem Überladungs-Ring, nicht darauf */

@@ -11,7 +11,7 @@ const lauf = (werkstatt) => {
   f.raketen().an = [0];
   for (let i = 0; i < werkstatt; i++) assert.ok(f.werkstattKaufen());
   let n = 0;
-  const kampf = { ziele: () => [{ leben: 1 }], treffen: () => n++, heilen() {}, zeigen() {} };
+  const kampf = { ziele: () => [{ leben: 1e6 }], treffen: () => n++, heilen() {}, zeigen() {} };
   for (let t = 0; t < 3600; t += 0.5) f.schritt(0.5, kampf);
   return { n, f, seite };
 };

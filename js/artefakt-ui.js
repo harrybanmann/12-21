@@ -668,33 +668,36 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=183"><link rel="stylesheet" href="css/holo-b.css?v=183"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=183"><link rel="stylesheet" href="css/holo-b.css?v=183"><link rel="stylesheet" href="css/mech-anzeige.css?v=183"><div class="uhtml kampf" hidden><div id="spiel" data-art="linie">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +
     '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div><div class="bal" id="wutleiste"><i id="wutbalken"></i></div><div id="wuttext"></div></div>' +
     '<button id="herausfordern" class="h" type="button" hidden>Boss herausfordern</button>' +
     '<button id="weiter" class="h" type="button" hidden>Level bleibt stehen<br><b>Antippen: weiter</b></button>' +
-    '<div id="verlust" aria-hidden="true"></div><div id="leben"><div><b class="h" id="lebenevo"></b><span id="lebenzahl"></span></div><div id="schildbal" hidden><i></i></div><div class="bal"><i></i><u></u></div><div id="evoseg">' + "<s></s>".repeat(12) + '</div></div>' +
-    '<div id="muni-anzeige"><span id="muniname"></span><span id="munisym"></span></div>' +
-    '<div id="skills"><button id="auto" class="h" type="button">Auto<br><span id="autotext"></span></button></div></div></div>';
+    '<div id="verlust" aria-hidden="true"></div>' +
+    // Mech-Anzeige ohne Knöpfe (css/mech-anzeige.css): Raketen und Überladung lösen von allein aus, die Zeichen zeigen nur, was lädt
+    '<div id="ma"><b id="ma-evo"><span>Evo </span><em></em></b><div id="ma-ring" aria-hidden="true"><u></u><u></u><u></u></div><i class="ma-sy l"></i><div id="ma-zahl"><b></b><small></small></div><div id="ma-z" aria-hidden="true"></div>' +
+    '<div id="ma-muni"><span></span><i class="mz"></i></div><i class="ma-sy s"></i><div class="ma-t"><span>Schild </span><em></em></div><div class="ma-u"></div><div class="ma-b s"><i></i></div><div class="ma-b l"><i></i></div><div class="ma-b e"><i></i></div><div id="ma-seg" aria-hidden="true">' + "<s></s>".repeat(12) + "</div></div></div></div>";
   let lebenVorher = 1, evoVorher = 0, verlust = 0, verlustBis = 0;
   const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
-  q("link").addEventListener("load", () => (tafel.hidden = false));
+  [...schatten.querySelectorAll("link")].at(-1).addEventListener("load", () => (tafel.hidden = false));
   new ResizeObserver(() => requestAnimationFrame(() => {
     const f = szene.clientWidth / 405;
     if (!f) return;
     const hoch = szene.clientHeight / f + 90;
     tafel.style.zoom = f;
     tafel.style.height = q("#spiel").style.height = hoch + "px";
-    q("#spiel").style.setProperty("--mech", hoch - 98 + "px");
+    q("#spiel").style.setProperty("--tipp", Math.max(44, 44 / f) + "px"); // 44 echte Pixel, auch auf schmalen Handys
+    // Mitte des Mechs in der Bühne: 37 % ihrer Breite
+    q("#spiel").style.setProperty("--mx", (szene.clientWidth / 2 - 0.13 * Math.max(szene.clientWidth, (szene.clientHeight * 9) / 16)) / f + "px");
   })).observe(szene);
   q("#ziele-knopf").addEventListener("click", api.ziele);
   q("#herausfordern").addEventListener("click", api.boss);
   q("#weiter").addEventListener("click", api.levelWeiter);
   q("#tempo").addEventListener("click", api.tempoWechseln);
-  q("#auto").addEventListener("click", () => (api.autoSetzen(!api.auto()), api.geaendert()));
   let gezeigt = "";
+  const vorrat = {};
   return (z) => {
     const ko = z.kosmos, m = z.spielerLeben / z.maxLeben, evo = bt.evo();
     txt(q("#zielzahl"), ko ? "Bestes " + ko.beste : z.lebend + "/" + z.gesamt);
@@ -723,18 +726,21 @@ export function kampfAnzeige(szene, api) {
       txt(q("#wuttext"), naht ? "Schwerer Treffer kommt!" : "Wut: bei voll schlägt er doppelt zu");
       q("#boss-knopf").classList.toggle("naht", naht);
     }
-    txt(q("#lebenevo"), "Evo " + evo);
-    txt(q("#lebenzahl"), zahl(Math.ceil(z.spielerLeben)) + " / " + zahl(Math.ceil(z.maxLeben)));
-    for (const b of ["i", "u"]) q("#leben .bal " + b).style.width = m * 100 + "%";
-    q("#leben").classList.toggle("not", m < 0.25);
-    const sb = q("#schildbal");
-    sb.hidden = !z.schild;
-    if (z.schild) {
-      sb.firstChild.style.width = z.schild.voll * 100 + "%";
-      sb.classList.toggle("laedt", z.schild.laedt);
-    }
-    // Heilen: Lichtlauf. Evo-Aufstieg: kurzes Aufleuchten. 12 Abschnitte = Teile auf Level 12.
-    const anstoss = (k) => { const l = q("#leben"); l.classList.remove(k); void l.offsetWidth; l.classList.add(k); };
+    const ma = q("#ma"), max = " / " + zahl(Math.ceil(z.maxLeben)), ue = api.ueberladung();
+    txt(q("#ma-evo em"), String(evo));
+    txt(q("#ma-zahl b"), zahl(Math.ceil(z.spielerLeben)));
+    txt(q("#ma-zahl small"), max.length > 8 ? "" : max); // riesige Zahlen: nur das aktuelle Leben
+    ma.style.setProperty("--m", m);
+    ma.style.setProperty("--s", z.schild ? z.schild.voll : 0);
+    ma.style.setProperty("--e", ue ? ue.voll : 0);
+    ma.classList.toggle("not", m < 0.25);
+    ma.classList.toggle("heiss", !!ue?.heiss);
+    for (const e of ["#ma-ring u:nth-child(1)", ".ma-b.s", ".ma-sy.s", ".ma-t"]) q(e).hidden = !z.schild;
+    for (const e of ["#ma-ring u:nth-child(3)", ".ma-b.e", ".ma-u"]) q(e).hidden = !ue;
+    if (z.schild) txt(q(".ma-t em"), Math.round(z.schild.voll * 100) + " %");
+    if (ue) txt(q(".ma-u"), "🔥 " + Math.round(ue.voll * 100) + " %");
+    // Heilen und Evo-Aufstieg: kurzes Aufleuchten. 12 Abschnitte = Teile auf Level 12.
+    const anstoss = (k, l = ma) => { l.classList.remove(k); void l.offsetWidth; l.classList.add(k); };
     if (m > lebenVorher + 0.04) anstoss("heilt");
     // Boss-Kampf: verlorenes Leben als Zahl über dem Balken; Treffer kurz hintereinander zählen zusammen
     const jetzt = performance.now(), weg = z.boss ? lebenVorher - m : 0;
@@ -742,38 +748,31 @@ export function kampfAnzeige(szene, api) {
     if (weg > 0) (verlust += weg), (verlustBis = jetzt + 700);
     txt(q("#verlust"), verlust >= 0.01 ? "−" + Math.round(verlust * 100) + " % Leben" : "");
     q("#verlust").classList.toggle("schwer", verlust >= 0.15);
-    if (evoVorher && evo > evoVorher) anstoss("auf");
+    if (evoVorher && evo > evoVorher) anstoss("heilt");
     lebenVorher = m;
     evoVorher = evo;
     const voll = Array.from({ length: 12 }, (_, i) => bt.level(i)).filter((l) => l >= 12).length;
-    q("#evoseg").childNodes.forEach((e, i) => { e.className = evo >= 12 || i < voll ? "voll" : i === voll ? "naechst" : ""; });
-    txt(q("#muniname"), z.nachladen > 0 ? "…" : String(z.muni));
-    const sym = q("#munisym");
-    const n = bt.muniOffen(); // wirkt nur, was Evo erreicht und Bauplan hat
-    if (sym.childElementCount !== n) sym.innerHTML = Array.from({ length: n }, (_, i) => `<i class="mz${i === n - 1 ? " neu" : ""}" style="background-position-x:${-22 * i}px" title="${MUNITION[i].name}"></i>`).join("");
-    const skills = api.skills(), auto = api.auto(), k = skills.map((s) => s.key).join();
-    q("#auto").hidden = !skills.length;
-    q("#auto").setAttribute("aria-pressed", auto);
-    txt(q("#autotext"), auto ? "an" : "aus");
+    q("#ma-seg").childNodes.forEach((e, i) => { e.className = evo >= 12 || i < voll ? "voll" : i === voll ? "naechst" : ""; });
+    txt(q("#ma-muni span"), z.nachladen > 0 ? "…" : String(z.muni));
+    q("#ma-muni i").style.backgroundPositionX = -22 * (bt.muniOffen() - 1) + "px"; // wirkt nur, was Evo erreicht und Bauplan hat
+    const skills = api.skills(), k = skills.map((s) => s.key).join(), zeichen = q("#ma-z");
     if (k !== gezeigt) {
       gezeigt = k;
-      q("#skills").querySelectorAll(".sk").forEach((b) => b.remove());
-      for (const s of skills) {
-        const b = document.createElement("button");
-        b.className = "sk";
-        b.type = "button";
-        b.setAttribute("aria-label", s.name);
-        b.innerHTML = '<span class="bild"></span><i></i><em></em>';
-        b.firstChild.style.backgroundImage = s.bild;
-        b.addEventListener("click", () => api.skillTippen(s.key, s.name));
-        q("#auto").before(b);
-      }
+      zeichen.replaceChildren(...skills.map((s) => {
+        const e = document.createElement("i");
+        e.innerHTML = "<u></u><u></u>";
+        e.onanimationend = () => e.classList.remove("los"); // sonst leuchtet es beim Zurückkommen in den Kampf noch einmal
+        for (const u of e.children) u.style.backgroundImage = s.bild;
+        return e;
+      }));
     }
-    q("#skills").querySelectorAll(".sk").forEach((b, i) => {
-      const r = skills[i].rest;
-      b.classList.toggle("an", !r.passiv && r.anteil === 0);
-      b.children[1].style.height = r.anteil * 100 + "%";
-      txt(b.lastChild, r.vorrat + "/" + r.lager);
+    skills.forEach(({ key, rest }, i) => {
+      const e = zeichen.children[i];
+      e.style.setProperty("--r", rest.anteil);
+      // Ausgelöst: Vorrat sinkt oder das Laden beginnt von vorn (fertig und im selben Moment abgefeuert)
+      const v = rest.vorrat - rest.anteil;
+      if (v < vorrat[key]) anstoss("los", e);
+      vorrat[key] = v;
     });
   };
 }

@@ -7,7 +7,7 @@ export const NEU = [
   ["ziel", "Nächstes Ziel", "Eine schmale Zeile im Kampf zeigt, was du gerade ausbauen kannst. Mit × ausblenden, hier wieder einschalten."],
   ["saetze", "Raketen-Auswahl", "3 Speicherplätze für deine angelegten Raketen, mit einem Tipp wechseln."],
   ["medaillen", "Boss-Medaillen", "Gold, Silber oder Bronze je Zeitalter, je schneller der Boss fällt. Nur Ehre."],
-  ["ueberladung", "Überladung", "Knopf im Kampf lädt sich in 90 Sekunden auf. Antippen: 6 Sekunden doppelt so schnelle Waffen."],
+  ["ueberladung", "Überladung", "Lädt sich in 90 Sekunden auf und zündet von selbst: 6 Sekunden doppelt so schnelle Waffen."],
   ["gold", "Seltener Gegner", "NEW: Ab und zu taucht ein goldener Gegner auf. Der Mech schießt ihn selbst ab: Geld, doppeltes Geld oder volle Raketen, bis zu den ersten Dungeons auch ein Bauplan."],
   ["sound", "Sound je Waffe", "Jeder Mech-Schuss ist zu hören, ab Evo 2 klingt jede Waffe anders."],
   ["album", "Mech-Album", "Knopf hier unten: alle 12 Mechs und die schon freigeschalteten Story-Bilder."],
@@ -31,41 +31,29 @@ export function neuSchalten(id, an) {
   }
 }
 
-// Überladung: 90 s laden, 6 s doppelt so schnell. Nicht gespeichert, nach dem Neuladen lädt sie von vorn.
+// Überladung: 90 s laden, 6 s doppelt so schnell. Zählt in Kampf-Zeit (Tempo-Knopf und Energie-Schub inbegriffen), steht der Kampf, lädt sie nicht
+// (Balancing 28.12.2026). Nicht gespeichert, nach dem Neuladen lädt sie von vorn.
 export const UEBER = { laden: 90000, heiss: 6000 };
-let ladeAb = Date.now(), heissBis = 0;
-export const ueberStand = (jetzt = Date.now()) => ({ heiss: jetzt < heissBis, rest: Math.max(0, (jetzt < heissBis ? heissBis : ladeAb + UEBER.laden) - jetzt) });
-export function ueberZuenden(jetzt = Date.now()) {
-  if (jetzt < heissBis || jetzt < ladeAb + UEBER.laden) return false;
-  heissBis = jetzt + UEBER.heiss;
-  ladeAb = heissBis;
+let geladen = 0, heissRest = 0;
+export const ueberStand = () => ({ heiss: heissRest > 0, rest: heissRest > 0 ? heissRest : UEBER.laden - geladen });
+export function ueberSchritt(ms) {
+  geladen = Math.min(UEBER.laden, geladen + Math.max(0, ms - heissRest));
+  heissRest = Math.max(0, heissRest - ms);
+}
+export function ueberZuenden() {
+  if (heissRest > 0 || geladen < UEBER.laden) return false;
+  heissRest = UEBER.heiss;
+  geladen = 0;
+  return true;
+}
+// Nur beim allerersten Mal, und nur wenn der Kampf zu sehen ist
+export function ueberErstesMal() {
+  if (lesen("the-game-ueber-hinweis", 0) || document.querySelector(".fenster:not([hidden])")) return false;
+  merken("the-game-ueber-hinweis", 1);
   return true;
 }
 // Feuertempo-Zuschlag während der Überladung: (1 + t) wird verdoppelt
 export const ueberTempo = (t) => (neuAn("ueberladung") && ueberStand().heiss ? 1 + 2 * t : t);
-export function ueberZeigen(ort, gezuendet, erstesMal) {
-  let k = document.getElementById("neu-ueber");
-  if (!neuAn("ueberladung")) return void k?.remove();
-  if (!k) {
-    k = document.createElement("button");
-    k.type = "button";
-    k.id = "neu-ueber";
-    k.onclick = () => ueberZuenden() && (gezuendet?.(), ueberZeigen(ort, gezuendet, erstesMal));
-    ort.append(k);
-  }
-  const s = ueberStand(), bereit = !s.heiss && !s.rest;
-  k.classList.toggle("bereit", bereit);
-  k.classList.toggle("heiss", s.heiss);
-  k.style.setProperty("--voll", s.heiss ? 100 : Math.round(100 - (100 * s.rest) / UEBER.laden));
-  const text = bereit ? "🔥" : String(Math.ceil(s.rest / 1000));
-  if (k.textContent !== text) k.textContent = text;
-  k.setAttribute("aria-label", "Überladung" + (bereit ? " bereit" : ""));
-  // Hinweis nur beim allerersten Mal, und nur wenn der Kampf zu sehen ist
-  if (bereit && erstesMal && !lesen("the-game-ueber-hinweis", 0) && !document.querySelector(".fenster:not([hidden])")) {
-    merken("the-game-ueber-hinweis", 1);
-    erstesMal();
-  }
-}
 
 // Goldener Gegner: der erste frühestens nach 1 Minute, dann höchstens alle 5 Minuten; 7 s im Bild, 3 Treffer
 // Punkt 17 (Balancing 25.12.): alle 3 bis 6 Minuten, bleibt 12 Sekunden, der Mech schießt ihn selbst ab (nicht antippen).

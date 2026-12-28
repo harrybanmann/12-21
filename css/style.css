@@ -1275,7 +1275,6 @@ body.im-kosmos #szene, body.im-kosmos #szene.mit-welt { background: url("../bild
 body.im-kosmos #szene #welt { display: none; }
 body.im-kosmos #stufe-text::before { content: ""; display: inline-block; width: 18px; height: 21px; margin-right: 5px; vertical-align: -5px; background: url("../bilder/gemini/endlos-turm/stockwerk-abzeichen.webp?v=183") center / contain no-repeat; }
 body.im-kosmos #stufe-text.turm-waechter::before { width: 26px; background-image: url("../bilder/gemini/endlos-turm/waechter-krone.webp?v=183"); }
-body.im-kosmos #spieler-box::before { content: ""; position: absolute; left: 50%; bottom: -8px; width: 96px; height: 34px; transform: translateX(-50%); background: url("../bilder/gemini/endlos-turm/boden-rune.webp?v=183") center / contain no-repeat; z-index: -1; pointer-events: none; }
 .reiter-knopf[data-reiter="kosmos-buehne"]::before { content: ""; display: inline-block; width: 1.5em; height: 1.5em; margin-right: 4px; vertical-align: middle; background: url("../bilder/gemini/endlos-turm/turm-knopf.webp?v=183") center / contain no-repeat; }
 body #kopf #chip-held { position: relative; z-index: 0; }
 body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: center; font-size: 12px; }
@@ -1825,19 +1824,11 @@ html body #evo-chip{position:fixed;right:8px;left:auto;width:auto;margin:0;paddi
 html[data-effekte=aus] *,html[data-effekte=aus] *::before,html[data-effekte=aus] *::after{animation-iteration-count:1!important}
 #sprache-wahl,#effekte-wahl,#wetter-wahl{min-height:44px;margin-left:auto}
 
-/* NEW Überladung: runder Knopf rechts, der Ring zeigt die Ladung */
-#neu-ueber{position:fixed;right:8px;top:calc(var(--rand-oben) + 136px);z-index:6;width:48px;height:48px;border-radius:50%;pointer-events:auto;border:0;padding:0;font:800 15px/1 Inter,sans-serif;color:#d6fbff;background:radial-gradient(#07222e 0 56%,#0000 58%),conic-gradient(#4fe6fa calc(var(--voll)*1%),#1d3a44 0)}
-#neu-ueber::after{content:"Überladung";position:absolute;top:100%;right:0;margin-top:3px;font:700 11px/1 Inter,sans-serif;color:#d6fbff;text-shadow:0 1px 3px #000,0 0 3px #000}
-html[lang=en] #neu-ueber::after{content:"Overdrive"}
 /* Hauptleiste: fünf gleich breite Knöpfe in jeder Sprache, „Time Travel“ kleiner geschrieben (Harry 28.12.) */
 html body #leiste{grid-auto-columns:minmax(0,1fr)}
 html body #leiste .rund{min-width:0}
 html body #leiste .rund-name{white-space:nowrap}
 html[lang=en] body #leiste .rund:last-child .rund-name{font-size:11px;letter-spacing:0}
-#neu-ueber.bereit{font-size:24px;box-shadow:0 0 14px #4fe6fa;animation:ueber-puls 1.2s ease-in-out infinite}
-#neu-ueber.heiss{background:radial-gradient(#5a1a05 0 56%,#ff8a2a 58%);box-shadow:0 0 18px #ff8a2a}
-@keyframes ueber-puls{50%{transform:scale(1.08)}}
-@media (prefers-reduced-motion:reduce){#neu-ueber.bereit{animation:none}}
 
 /* NEW Goldener Gegner */
 #neu-gold{position:fixed;left:0;top:calc(var(--rand-oben) + 260px);z-index:6;pointer-events:auto;border:0;background:none;padding:8px;width:52px;touch-action:manipulation}

@@ -660,8 +660,8 @@ export function kampfSystem(api) {
     // Munitionskiste (Fehlerliste BAL-011, Harry 3.12.2026): nach dem letzten Schuss wird nachgeladen.
     if (muni === null || muni > w.magazin) muni = w.magazin;
     if (aussetzen > 0) aussetzen -= dt; // betäubt: so viele Sekunden lang kein Schuss
-    // Überladung: Waffen-Uhr und Nachladen laufen doppelt so schnell
-    const heiss = api.heiss ? api.heiss() : 1;
+    // Überladung: Waffen-Uhr und Nachladen laufen doppelt so schnell. Sie zündet von allein, sobald die Waffe schießt und noch genug zu tun ist.
+    const heiss = api.heiss ? api.heiss(inReichweite && nachladen <= 0 && aussetzen <= 0 && lebende().reduce((s, g) => s + g.leben, 0) > 2 * api.schaden()) : 1;
     if (nachladen > 0) {
       nachladen -= dt * heiss;
       spielerUhr = 0;

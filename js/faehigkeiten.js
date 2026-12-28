@@ -92,7 +92,6 @@ export function faehigkeitenSystem(api) {
   const bauzeit = (i) => Math.max(bauRoh(i), BAU_MIN * takt(i));
   const schub = (i) => bauzeit(i) / bauRoh(i);
   const lager = (i) => Math.min(plaetzeLager(), vorrat[i] ?? plaetzeLager());
-  const gewollt = new Set(); // von Hand ausgelöst
   const takt = (i) => (api.takt ? api.takt(d().aktiv[i].wert ? "schaden" : "") : 1);
   const an = (art) => zeit < (bis[art] || 0);
   const mark = () => (an("mark") ? 1 + staerke.mark : 1);
@@ -239,7 +238,8 @@ export function faehigkeitenSystem(api) {
         const laeuft = arten.filter((x) => x !== "heil");
         // Wirkung läuft noch oder nichts zu reparieren: Rakete aufheben
         if (laeuft.length ? laeuft.some(an) : arten.length && kampf.voll?.()) continue;
-        if (api.auto && !api.auto() && !gewollt.delete(i)) continue; // Auto aus: wartet auf den Tipp
+        // Fast alles besiegt: das erledigt der nächste Schuss, die Rakete bleibt für die nächsten Gegner
+        if (d().aktiv[i].wert && ziele.reduce((s, g) => s + g.leben, 0) <= api.grundSchaden()) continue;
         vorrat[i] = n - 1;
         letzte[i] = letzteRakete = zeit;
         starten(i, kampf, ziele);
@@ -266,7 +266,6 @@ export function faehigkeitenSystem(api) {
       r().werkstatt = s + 1;
       return true;
     },
-    ausloesen: (i) => void gewollt.add(i),
     flaeche: () => 0, // seit V139 trifft nur noch Raketen-Schaden mehrere Gegner
     schadenFaktor: mark,
     schutzFaktor: () => (an("stoer") ? 0 : (an("frost") ? 1 - staerke.frost : 1) * (an("nebel") ? 1 - staerke.nebel : 1)),

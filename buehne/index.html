@@ -224,7 +224,7 @@ let BODEN0=GYb // Grundlinie laut Layout (setBoden), ohne Strasse
 // Schlangenlinie (Harry 26.12.: „benutzt mehr die Strecke“): Versatz nach hinten haengt am gefahrenen Weg, der Mech faehrt dabei immer nach rechts
 // Kurve: meist nach vorn/unten (+80), kaum nach oben (-43) (Harry 26.12.); Neigung nur waehrend der Fahrt
 function bodenAuf(){const d=strasse(bx(240))-GYb;if(!d)return;PT+=d;GYb+=d;GY+=d} // wie setBoden, ohne die Effekte zu leeren; liegende Huelsen bleiben
-window.huelsenSchieben=d=>{for(const t of TRUEMMER){t.x-=d;t.tx-=d}TRUEMMER=TRUEMMER.filter(t=>t.x>-150||t.a<t.T);for(const c of CS){const a=weg(c.x);c.x-=d;const h=a===undefined?0:weg(c.x)-a;c.y+=h;c.gy+=h}}
+window.huelsenSchieben=d=>{for(const p of GS)if(!p.f&&!p.ab)p.x-=d;for(const t of TRUEMMER){t.x-=d;t.tx-=d}TRUEMMER=TRUEMMER.filter(t=>t.x>-150||t.a<t.T);for(const c of CS){const a=weg(c.x);c.x-=d;const h=a===undefined?0:weg(c.x)-a;c.y+=h;c.gy+=h}}
 function mechAufWeg(){const x=bx(240),a=weg(x-150),m=a===undefined?0:(weg(x+150)-a)/300;cx.save();cx.translate(x,GYb);const n=window.NEUFAHRT;cx.rotate(Math.atan(m)-(n?FE.x+(VD>.3?.006*Math.sin(KW*.045):0):0));cx.translate(-x+(n?FE.x*220:0),-GYb);mechTreffer();cx.restore();ladeBalken()}
 // Nachladen am Mech (FRAGE-204): kurzer Balken über dem Kopf, dazu Dampf aus den Läufen
 function ladeBalken(){if(!LADUNG||TOD||RUHE)return;const w=250*S,h=30*S,x=bx(225)-w/2,y=by(8);cx.save();cx.fillStyle='rgba(6,20,30,.85)';cx.fillRect(x-3,y-3,w+6,h+6);cx.fillStyle='#ffc94a';cx.fillRect(x,y,w*Math.min(1,LADUNG),h);cx.restore();
@@ -353,8 +353,51 @@ function kippen(dt){let Z=null;for(const k of ['lo','up']){const f=ZFIG();let w=
  if(Z){ARMZ=Z;ARMH=12}else if((ARMH-=dt)<0)ARMZ=null;armSchritt(dt,ARMZ)}
 // Ein Gegner nach dem anderen: das Ziel aus kampf.js; hat es noch keine Figur im Bild, der vorderste
 let ZG=null,ZL=null;const ZFIG=()=>{const A=alive(),f=ZG&&GF.get(ZG);return ZL=f&&A.includes(f)?f:ZL&&A.includes(ZL)?ZL:A.reduce((a,q)=>!a||q.x<a.x?q:a,0)};
-function foes(dt){const bz=bossZ();bossShots(dt);
- for(const f of FOES){f.hit=Math.max(0,f.hit-dt);if(f.hp<=0){if(!f.dead&&f.x<CW)klang(wer(f).replace('elite','gegner')+'-tod'+(!f.boss&&!f.kr&&(f.elite||f.s===3)?'-gross':''));if(!f.dead)PF.push({x:f.x,y:f.y-90,age:0,life:rnd(16,24),sz:rnd(50,70),vx:0,vy:-.6,dark:0});if(!f.dead&&!f.boss)foeTot(f);f.dead+=dt;if(f.boss)bossDie(f,dt);else totStep(f,dt);continue}if(f.sl>0)f.sl-=dt;if(f.boss)bossStep(f,f.sl>0?dt*.75:dt);if(f.stt>0){f.stt-=dt;if(f.st===5||f.st===10)f.hp-=.3*dt*TD();if(!f.boss&&(f.st===3||f.st===7))continue}if(unter(f)){f.war=1;continue}if(f.war){f.war=0;f.an=1;dirt(f.x,f.y,10);shards(f.x,f.y,8,'#5a4632',.8)}if(!f.boss)foeStep(f,f.sl>0?dt*.5:dt);f.t+=dt*.45;if(f.boss&&f.x>f.stop)f.x-=f.v*dt}
+// Fallendes Geld (Harry 28.12.): nur Bild, js/kampf.js hat den Betrag beim Sieg schon gutgeschrieben.
+// art: m Muenze (dreht um die eigene Achse), p Papier (segelt), b Barren (faellt schwer), s Stueck (kullert). Letzte Zahl: sichtbare Groesse, danach richtet sich der Bauplan
+const GELD=[0,['steinzeit','s',72,63],['muscheln','s',64,55],['bronzezeit','b',100,77],['muenzen','m',62,56],['rom','m',62,54],['mittelalter','m',58,53],['banken','p',96,64],['entdeckungen','p',104,65],['aktien','p',104,75],['industrie','m',64,56],['fiat','s',70,53],['digital','m',66,60]];
+const GSICHT={m:['vorn','hinten','kante','schraeg'],p:['vorn','hinten','gebogen'],b:['schraeg','seite'],s:['stueck']},GMAX=40,GIM={};let GS=[];
+const geldBild=(z,a)=>{const n=GELD[z][0]+'-'+a;let i=GIM[n];if(!i){i=GIM[n]=new Image();i.src='geld/geld-'+n+'.webp'}return i};
+const geldMenge=f=>WENIG||wenigFx()?0:Math.ceil((f.boss?26:f.elite||f.kr?7:4)*(window.EFFEKTE==='voll'?1:.6));
+// Vorab laden, sonst fehlt beim ersten besiegten Gegner das Geld
+function geldLaden(){const z=window.WAEHRUNG||window.ZA,G=GELD[z];if(G)for(const a of GSICHT[G[1]])geldBild(z,a);return G}
+function geldFall(f){const z=window.WAEHRUNG||window.ZA,G=geldLaden();if(!G)return;
+ for(let n=Math.min(geldMenge(f),GMAX-GS.length),i=0;i<n;i++){const w=f.boss?1:.6,x=f.x+rnd(-60,60)*w;
+  GS.push({z,k:G[1],g:G[2]*rnd(.9,1.12),x,y:f.y-(f.boss?rnd(180,380):f.s===2?0:rnd(70,130)),b:(f.s===2||f.boss?weg(x)??GYb:f.y)+rnd(4,46),vx:rnd(-13,13)*w*(G[1]==='p'?2.6:1)-(f.boss?3:0),vy:-rnd(12,f.boss?34:24),
+   d:rnd(0,6.28),vd:rnd(.55,1)*(Math.random()<.5?-1:1),r:rnd(-.4,.4),h:rnd(0,6.28),t:-i*(f.boss?.35:.25),l:0,w:rnd(5,9)+i*.45})}}
+const GHO=CW*16/9; // Hoehe des Bildes, siehe size()
+function geldOrt(){try{const o=window.GELDORT&&window.GELDORT(),c=cv.getBoundingClientRect();if(o&&c.width)return[(o[0]-c.x)*CW/c.width,(o[1]-c.y)*GHO/c.height]}catch{}return[CW*.72,120]}
+// Drohnen als Anteil der Mech-Hoehe (Harry 28.12.: „Die Drohne ist viel zu groß im Vergleich zum mech“). Alle zwoelf Mechs sind gleich hoch
+const DROHNEN_ANTEIL=1/3,drohneHoch=()=>.63*745*560/482/2*(window.DROHNEN_ANTEIL||DROHNEN_ANTEIL);
+// Sammel-Drohne (js/sammel-flug.js): was liegt, wo der Rucksack ist; SAUGER = [x, y, Umkreis] zieht Stuecke an. Alles in Pixeln des Bildes
+const pxOrt=(x,y)=>{const c=cv.getBoundingClientRect();return[c.x+x*c.width/CW,c.y+y*c.height/GHO]},buehneOrt=(x,y)=>{const c=cv.getBoundingClientRect();return[(x-c.x)*CW/c.width,(y-c.y)*GHO/c.height]};
+// plan: Bauplaene sind 1,3-mal so gross wie das Geld der Zeit (Harry 28.12.: „bisschen größer wie die Münzen“)
+window.GELDSTAND=()=>({drohne:drohneHoch()*cv.getBoundingClientRect().width/CW,plan:1.3*(GELD[window.WAEHRUNG||window.ZA]?.[3]||56)*cv.getBoundingClientRect().width/CW,rucksack:TOD?null:pxOrt(bx(70),by(40)),liegt:GS.filter(p=>p.l).map(p=>pxOrt(p.x,p.y)),fliegt:GS.some(p=>p.z2)});
+window.GELDAB=(last,ort)=>{const[x,y]=buehneOrt(...ort);last.forEach((s,i)=>GS.push({...s.p,x:x+rnd(-20,20),y,vx:0,vy:rnd(-6,2),b:1e9,t:-i*.5,l:0,f:0,z2:0,ab:1,d:rnd(0,6),r:rnd(-.5,.5),nr:i}))};
+function saugen(p,dt){if(p.ab){const Y=by(70);p.vy+=2.6*dt;p.y+=p.vy*dt;p.x+=(bx(70)-p.x)*Math.min(1,dt*.35);p.d+=.5*dt;if(p.y>Y){if(p.nr>2)return p.weg=1;const o=geldOrt();p.ab=0;p.f={u:-p.nr*.12,x:bx(70),y:by(30),zx:o[0],zy:o[1],q:rnd(-60,160)}}return 1}
+ if(p.z2){const s=window.SAUGER;if(!s){p.z2=0;p.l=1;p.y=p.b;return 1}const[X,Y]=buehneOrt(s[0],s[1]),dx=X-p.x,dy=Y-p.y,l=Math.hypot(dx,dy);p.z2+=dt;const v=Math.min(l,(8+p.z2*p.z2*3.2)*dt);p.n=Math.min(1,l/200);p.x+=dx/l*v;p.y+=dy/l*v;p.d+=.7*dt;if(l<34){p.weg=1;window.GELDFANG&&window.GELDFANG({bild:geldBild(p.z,GSICHT[p.k][0]),p:{z:p.z,k:p.k,g:p.g}})}return 1}
+ if(p.l&&window.SAUGER){const s=window.SAUGER,X=buehneOrt(s[0],s[1])[0],c=cv.getBoundingClientRect();if(Math.abs(p.x-X)<s[2]*CW/c.width){p.z2=.01;p.l=0;return 1}}}
+function geldStep(dt){for(const p of GS){if((p.t+=dt)<0||saugen(p,dt))continue;
+  if(p.f){p.f.u+=dt/9;p.d+=p.vd*dt*1.4;continue} // Flug zur Anzeige
+  if(p.l){if((p.l+=dt)>(window.GELDFANG?150:0)+p.w){const o=geldOrt();p.f={u:0,x:p.x,y:p.y,zx:o[0],zy:o[1],q:rnd(-260,120)};p.l=0}continue}
+  if(p.k==='p'){p.vy=Math.min(5.5,p.vy+1.5*dt);p.vx*=Math.pow(.9,dt);p.h+=dt*.42;p.d+=p.vd*dt*.45;p.x+=(p.vx+Math.cos(p.h)*(p.vy>0?6:0))*dt;p.r=Math.sin(p.h)*.38}
+  else{p.vy+=(p.k==='b'?3.4:2.5)*dt;p.x+=p.vx*dt;p.d+=p.vd*dt;if(p.k==='s')p.r+=p.vx*.022*dt;else if(p.k==='b')p.r*=Math.pow(.93,dt)}
+  p.y+=p.vy*dt;p.x=Math.max(40,Math.min(CW-40,p.x));
+  if(p.y>=p.b&&p.vy>0){p.y=p.b;const v=p.vy;p.vy*=-(p.k==='b'?.14:p.k==='p'?0:.38);p.vx*=.55;p.n=(p.n||0)+1;
+   if(p.k==='b'&&p.n===1)for(let j=0;j<3;j++)PF.push({x:p.x+rnd(-30,30),y:p.y,age:0,life:rnd(8,14),sz:rnd(16,28),vx:rnd(-2,2),vy:rnd(-.8,-.2),dark:0});
+   if(p.k==='p'||p.n>2||v<7){p.l=.01;p.vy=p.vx=0}}}
+ if(GS.some(p=>p.weg))GS=GS.filter(p=>!p.weg);if(GS.some(p=>p.f&&p.f.u>=1)){GS=GS.filter(p=>!(p.f&&p.f.u>=1));window.GELDDA&&window.GELDDA()}}
+function geldMalen(){for(const p of GS){if(p.t<0)continue;let x=p.x,y=p.y,z=1;
+  if(p.f){const q=Math.max(0,p.f.u),u=q*q*(3-2*q),v=1-u;x=v*v*p.f.x+2*v*u*(p.f.x+p.f.q)+u*u*p.f.zx;y=v*v*p.f.y+2*v*u*(p.f.y-500)+u*u*p.f.zy;z=1-.45*u}else if(p.z2)z=.4+.6*(p.n??1);else if(p.ab)z=Math.max(.4,Math.min(1,.4+p.t*.1)); // in der kleinen Drohne sind auch die Stuecke klein
+  const c=Math.cos(p.d),A=Math.abs(c),liegt=p.l>0;let a,sx=1,sy=1,r=p.r;
+  if(p.k==='m'){if(liegt){a='vorn';sy=.42;r=0}else if(A<.16)a='kante';else{a=c>0?'vorn':'hinten';sx=A}}
+  else if(p.k==='p'){if(liegt){a='vorn';sy=.5;r*=.4}else if(A<.45){a='gebogen';sy=.75}else{a=c>0?'vorn':'hinten';sy=A}}
+  else if(p.k==='b')a=liegt?'seite':'schraeg';else a='stueck';
+  const im=geldBild(p.z,a);if(!ok(im))continue;const w=p.g*z,h=w*im.naturalHeight/im.naturalWidth;
+  if(liegt){cx.globalAlpha=.3;cx.fillStyle='#000';cx.beginPath();cx.ellipse(x,y+2,w*.46,w*.12,0,0,6.29);cx.fill();cx.globalAlpha=1}
+  cx.save();cx.translate(x,y-(p.f?0:h*sy*.42));cx.rotate(r);cx.scale(sx,sy);cx.drawImage(im,-w/2,-h/2,w,h);cx.restore()}}
+function foes(dt){const bz=bossZ();bossShots(dt);geldStep(dt);
+ for(const f of FOES){f.hit=Math.max(0,f.hit-dt);if(f.hp<=0){if(!f.dead&&f.x<CW)klang(wer(f).replace('elite','gegner')+'-tod'+(!f.boss&&!f.kr&&(f.elite||f.s===3)?'-gross':''));if(!f.dead)PF.push({x:f.x,y:f.y-90,age:0,life:rnd(16,24),sz:rnd(50,70),vx:0,vy:-.6,dark:0});if(!f.dead&&!f.boss)foeTot(f);if(!f.geld&&(!f.boss||f.bang)){f.geld=1;geldFall(f)}f.dead+=dt;if(f.boss)bossDie(f,dt);else totStep(f,dt);continue}if(f.sl>0)f.sl-=dt;if(f.boss)bossStep(f,f.sl>0?dt*.75:dt);if(f.stt>0){f.stt-=dt;if(f.st===5||f.st===10)f.hp-=.3*dt*TD();if(!f.boss&&(f.st===3||f.st===7))continue}if(unter(f)){f.war=1;continue}if(f.war){f.war=0;f.an=1;dirt(f.x,f.y,10);shards(f.x,f.y,8,'#5a4632',.8)}if(!f.boss)foeStep(f,f.sl>0?dt*.5:dt);f.t+=dt*.45;if(f.boss&&f.x>f.stop)f.x-=f.v*dt}
  truemmerStep(dt);FOES=FOES.filter(f=>f.dead<(f.boss?f.bw?BENDE+4:72:f.kr?SCHEND:34))}
 function hurt(x,y,r,n){if(STILL)return;for(const f of FOES)if(f.hp>0&&(f.boss?Math.abs(f.x-x)<r+150:Math.hypot(f.x-x,(f.y-120-y)*.6)<r)){f.hp-=n*TD();f.hit=2;zahlRaus(f);if(f.boss&&n>7){f.big=4;f.kx=Math.min(40,(f.kx||0)+16)}}}
 // Boss bei Level 100, je Zeitalter einer. p.s Standbild, Masse ab Auge
@@ -1914,12 +1957,33 @@ function evMal(){for(const e of EV){if(e.t<0)continue;const u=Math.min(1,e.t/e.d
  else if(e.a==='n'){const y=e.y-(1-u)*1700,x=e.x+(u<1?Math.sin(e.t*.3)*30:0);cx.save();cx.globalAlpha=Math.min(1,(100-e.t)/12);if(u<1){cx.strokeStyle='#cfd8e3';cx.lineWidth=3;cx.beginPath();cx.moveTo(x-120,y-250);cx.lineTo(x-55,y-90);cx.moveTo(x+120,y-250);cx.lineTo(x+55,y-90);cx.stroke();cx.fillStyle='#d9542f';cx.beginPath();cx.ellipse(x,y-250,130,80,0,PI,0);cx.fill()}
   cx.fillStyle='#4a5563';cx.fillRect(x-62,y-95,124,95);cx.strokeStyle='#9aa7b8';cx.lineWidth=6;cx.strokeRect(x-62,y-95,124,95);cx.fillStyle='#ffc24a';cx.fillRect(x-62,y-58,124,18);radial(x,y-48,110,'rgba(255,200,80,.9)','rgba(255,160,0,0)',.35+.25*Math.sin(e.t));cx.restore()}
  else{const a=.45*(1-u)*(.6+.4*Math.sin(e.t*.8)),g=cx.createLinearGradient(CW,0,CW-420,0);g.addColorStop(0,'rgba(255,40,30,'+a+')');g.addColorStop(1,'rgba(255,40,30,0)');cx.fillStyle=g;cx.fillRect(CW-420,0,420,CH)}}}
-function zielDrohne(){if(!ZD||TOD)return;const t=window.EFFEKTE==='aus'?0:performance.now()/1000,x=bx(330),y=by(-330)+Math.sin(t*2.2)*8;
- const F=ZD.length&&ZFIG(); // dasselbe Ziel wie der Mech
- for(const f of F?[F]:[]){if(f.hp<=0||f.dead||f.x>CW-10)continue;const[X,Y]=f.boss?[f.x,f.y-BO[f.boss].u*.5]:foeP(f,0,-GD[f.za][f.s].h*.5),r=f.boss?80:46;
-  cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';for(const[w,c]of[[10,'rgba(255,40,40,.16)'],[3,'rgba(255,90,80,.85)']]){cx.lineWidth=w;cx.strokeStyle=c;cx.beginPath();cx.moveTo(x+62*Math.max(1,S),y+6);cx.lineTo(X,Y);cx.stroke()}
-  cx.globalCompositeOperation='source-over';cx.translate(X,Y);cx.rotate(t*.9);cx.strokeStyle='#ff5a4f';cx.lineWidth=5;cx.beginPath();cx.arc(0,0,r,0,PI*2);for(let i=0;i<4;i++){const a=i*PI/2,c=Math.cos(a),s=Math.sin(a);cx.moveTo(c*(r-16),s*(r-16));cx.lineTo(c*(r+18),s*(r+18))}cx.stroke();cx.restore()}
- if(ok(ZDI)){const w=190*Math.max(1,S),h=w*ZDI.naturalHeight/ZDI.naturalWidth;cx.drawImage(ZDI,x-w/2,y-h/2,w,h)}}
+// Ziel-Drohne: schwebt ruhig ueber dem Mech, dreht sich zum Ziel, Fadenkreuz wandert, der Laser kommt erst, wenn es sitzt
+const ZS={x:0,y:0,a:0,X:0,Y:0,r:46,f:null,an:0,t:0,sch:0};
+const ZHOCH=[122,132,120,136,138,144,147,151,147,156,159,160]; // sichtbare Hoehe je Stufe im 229x160-Bild
+const zOrt=f=>f.boss?[f.x,f.y+(btHoehe?btHoehe(f):0)-BO[f.boss].u*.65]:foeP(f,0,-GD[f.za][f.s].h*.5);
+function zKreuz(X,Y,r,t,a,klein){cx.save();cx.translate(X,Y);cx.rotate(t*.5);cx.globalAlpha=a;for(const[w,c]of[[9,'rgba(20,4,4,.55)'],[4.5,'#ff5a4f']]){cx.lineWidth=w;cx.strokeStyle=c;cx.beginPath();for(let i=0;i<4;i++){const q=i*PI/2;cx.moveTo(Math.cos(q+.3)*r,Math.sin(q+.3)*r);cx.arc(0,0,r,q+.3,q+PI/2-.3);if(!klein){cx.moveTo(Math.cos(q)*(r-14),Math.sin(q)*(r-14));cx.lineTo(Math.cos(q)*(r+14),Math.sin(q)*(r+14))}}cx.stroke()}cx.restore()}
+function zielDrohne(){if(!ZD||TOD){ZS.f=null;return}const aus=window.EFFEKTE==='aus',n=performance.now()/1000,dt=Math.min(.1,n-(ZS.t||n));ZS.t=n;const t=aus?0:n,k=q=>1-Math.exp(-q*dt),W=drohneHoch()*229/(ZHOCH[parseInt((ZDI.q||'').slice(-7))-1]||150),m=W/190;
+ const zx=bx(300),zy=by(-115)+Math.sin(t*1.5)*5;if(!ZS.x){ZS.x=zx;ZS.y=zy}ZS.x+=(zx-ZS.x)*k(5);ZS.y+=(zy-ZS.y)*k(5);
+ let F=ZD.length&&ZFIG();if(F&&(F.hp<=0||F.dead||F.x>CW-10))F=null;
+ if(F){const[X,Y]=zOrt(F),r=F.boss?80:46;if(ZS.f!==F){if(!ZS.f){ZS.X=X;ZS.Y=Y}ZS.f=F;ZS.an=0}
+  const q=k(ZS.an>.25?22:11);ZS.X+=(X-ZS.X)*q;ZS.Y+=(Y-ZS.Y)*q;ZS.r+=(r-ZS.r)*k(9);if(ZS.an>0||Math.hypot(X-ZS.X,Y-ZS.Y)<26)ZS.an=Math.min(1,ZS.an+dt*4)}
+ else{ZS.f=null;ZS.an=0}
+ const wz=F?Math.max(-.5,Math.min(.75,Math.atan2(ZS.Y-ZS.y,ZS.X-ZS.x))):0;ZS.a+=(wz-ZS.a)*k(7);
+ const c=Math.cos(ZS.a),s=Math.sin(ZS.a),LX=ZS.x+c*W*.29-s*W*.03,LY=ZS.y+s*W*.29+c*W*.03; // Linse vorne
+ if(F){for(const f of ZD)if(f!==F&&f.hp>0&&!f.dead&&f.x<CW-10){const[x,y]=zOrt(f);zKreuz(x,y,34,-t,.6,1)}
+  if(ZS.an>.3){const a=(ZS.an-.3)/.7;cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';for(const[w,q]of[[13,.13],[6,.35],[2.4,.95]]){cx.lineWidth=Math.max(2,w*m);cx.strokeStyle=w<3?'rgba(255,215,200,'+q*a+')':'rgba(255,60,48,'+q*a+')';cx.beginPath();cx.moveTo(LX,LY);cx.lineTo(ZS.X,ZS.Y);cx.stroke()}radial(LX,LY,24*m,'rgba(255,120,100,1)','rgba(255,40,30,0)',.8*a);radial(ZS.X,ZS.Y,30*m,'rgba(255,200,170,1)','rgba(255,50,40,0)',(.6+(aus?0:.15*Math.sin(t*9)))*a);cx.restore()}
+  zKreuz(ZS.X,ZS.Y,ZS.r*(1.55-.55*ZS.an),t,.95);zielExtras(F,t,LX,LY)}
+ ZS.sch+=((ZK.schild?1:0)-ZS.sch)*k(ZK.schild?9:2.5);zielSchild(t,m); // klingt weich aus, beim Boss bricht das Laden oft ab
+ if(ok(ZDI)){const h=W*ZDI.naturalHeight/ZDI.naturalWidth;cx.save();cx.translate(ZS.x,ZS.y);cx.rotate(ZS.a);cx.shadowColor='rgba(225,245,255,.8)';cx.shadowBlur=8*cv.width/CW;cx.drawImage(ZDI,-W/2,-h/2,W,h);cx.restore()}}
+// Drei Kampf-Upgrades: Schwachstelle = Riss-Marke am Ziel unter 30 % Leben (Balancing 28.12.), Stoersignal = kurze Wellen und Knistern, Schild-Hilfe = Strahl zum Mech
+// ZK kommt aus stand({zielkampf}): schwach = an, stoer = Zaehler der Impulse (jede Aenderung = ein Impuls), schild = laedt gerade auf
+let ZK={},ZI={n:null,t:-9};
+function zielExtras(F,t,LX,LY){const aus=window.EFFEKTE==='aus';
+ if(ZK.schwach&&F.hp<.3*F.mx&&ZS.an>.6){const q=ZS.r*.34,p=aus?1:.8+.2*Math.sin(t*5);cx.save();cx.translate(ZS.X,ZS.Y);cx.globalAlpha=p;cx.lineJoin='round';for(const[w,c]of[[9,'rgba(40,12,0,.8)'],[4,'#ffd24a']]){cx.lineWidth=w;cx.strokeStyle=c;cx.beginPath();cx.moveTo(-q*.3,-q*1.2);cx.lineTo(q*.25,-q*.4);cx.lineTo(-q*.25,q*.1);cx.lineTo(q*.3,q*1.2);cx.moveTo(q*.25,-q*.4);cx.lineTo(q,-q*.1);cx.moveTo(-q*.25,q*.1);cx.lineTo(-q*.9,q*.5);cx.stroke()}cx.restore()}
+ if(ZI.n===null||(ZK.stoer||0)<ZI.n)ZI.n=ZK.stoer||0;if((ZK.stoer||0)>ZI.n){ZI.n=ZK.stoer;if(t-ZI.t>3)ZI.t=t}
+ if(!aus){const u=t-ZI.t;if(u<.9){cx.save();cx.lineCap='round';const w=Math.atan2(ZS.Y-LY,ZS.X-LX),D=Math.hypot(ZS.X-LX,ZS.Y-LY);for(let i=0;i<3;i++){const v=u/.6-i*.16;if(v<=0||v>=1)continue;cx.globalAlpha=.8*(1-v*.5);cx.strokeStyle='#c78bff';cx.lineWidth=5;cx.beginPath();cx.arc(LX+Math.cos(w)*D*v,LY+Math.sin(w)*D*v,18+26*v,w-.8,w+.8);cx.stroke()}
+   if(u>.45){cx.globalAlpha=.9;cx.strokeStyle='#e3c4ff';cx.lineWidth=4;for(let j=0;j<3;j++){const a=rnd(0,6.28);let x=ZS.X+Math.cos(a)*ZS.r*.5,y=ZS.Y+Math.sin(a)*ZS.r*.5;cx.beginPath();cx.moveTo(x,y);for(let i=0;i<3;i++)cx.lineTo(x+=Math.cos(a)*14+rnd(-12,12),y+=Math.sin(a)*14+rnd(-12,12));cx.stroke()}}cx.restore()}}}
+function zielSchild(t,m){if(ZS.sch<.03||window.EFFEKTE==='aus')return;const a=ZS.sch*(.8+.2*Math.sin(t*6)),X=bx(235),Y=by(60);cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';for(const[w,q]of[[12,.14],[3,.75]]){cx.lineWidth=Math.max(2,w*m);cx.strokeStyle='rgba(110,225,255,'+q*a+')';cx.beginPath();cx.moveTo(ZS.x,ZS.y+40*m);cx.lineTo(X,Y);cx.stroke()}radial(X,Y,40*m,'rgba(150,235,255,1)','rgba(60,190,255,0)',.6*a);cx.restore()}
 function draw(){
  window.KINO&&KINO.pruefen();
  cx.clearRect(0,0,CW,CH);
@@ -1969,11 +2033,12 @@ function draw(){
  for(const b of BU)bullet(b);hintenBild();
  drawBS();
  for(const h of HI){if(WA[h.e]){wTreffer(h);continue}const im=MX['i'+h.e];if(!ok(im))continue;const u=h.age/5,w=(h.e===4||h.e===12?120:h.e===5||h.e===10||h.e===11?74:92)*(.55+.55*Math.sqrt(u));cx.save();cx.translate(h.x,h.y);cx.rotate(h.r);cx.globalAlpha=Math.min(1,(1-u)*1.8);cx.drawImage(im,-w/2,-w/2,w,w);cx.restore()}
- if(ok(IM.huelse))for(const c of CS){cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.scale(MK,MK);const hi=MX['h'+c.e];if(ok(hi)){const w=(MH[c.e]||28)*(c.gr||1),h=w*hi.naturalHeight/hi.naturalWidth;cx.drawImage(hi,-w/2,-h/2,w,h)}else cx.drawImage(IM.huelse,-15,-5,30,10);cx.restore()}}
+ if(ok(IM.huelse))for(const c of CS){cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.scale(MK,MK);const hi=MX['h'+c.e];if(ok(hi)){const w=(MH[c.e]||28)*(c.gr||1),h=w*hi.naturalHeight/hi.naturalWidth;cx.drawImage(hi,-w/2,-h/2,w,h)}else cx.drawImage(IM.huelse,-15,-5,30,10);cx.restore()}
+ geldMalen()}
 let last=performance.now();
 // Einstellung „Effekte“: voll = 60 Bilder, sparsam (Vorgabe) = 30 Bilder und weniger Teilchen, aus = nur Geschosse
 const takt=()=>window.EFFEKTE==='voll'?15:window.EFFEKTE==='aus'?48:30;
-function sparen(){const e=window.EFFEKTE;if(e==='voll')return;const n=e==='aus'?0:12;for(const a of [SP,PF,WS,DU,SC])if(a.length>n)a.splice(0,a.length-n);if(!n){FL.length=0;GL.length=0;WACK=0;cv.style.translate='';for(const f of FOES)f.hit=0}}
+function sparen(){const e=window.EFFEKTE;if(e==='voll')return;const n=e==='aus'?0:12;for(const a of [SP,PF,WS,DU,SC])if(a.length>n)a.splice(0,a.length-n);if(!n){GS.length=0;FL.length=0;GL.length=0;WACK=0;cv.style.translate='';for(const f of FOES)f.hit=0}}
 // Ein Fehler darf die Bühne nicht anhalten: jede Meldung einmal in die Konsole (höchstens 20), dann weiter
 const GEMELDET=new Set();let KAPUTT=0;
 window.BFEHLER=e=>{const t=String(e&&e.message||e);if(GEMELDET.size<20&&!GEMELDET.has(t)){GEMELDET.add(t);console.error('Bühne:',e)}};
@@ -2038,7 +2103,7 @@ window.BUEHNE={
   // Der Boss darf zu Ende explodieren, bevor die Welt wechselt
   if(FOES.some(f=>f.boss&&f.hp<=0&&f.dead<bossRest(f))&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;if(EVO!==evo){ladeEvo(evo);setMech(evo)}
   const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;HITQ=[];WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];SR.length=0;GF.clear();raeumen();schiffWeg(o.za)}
-  dungeonBild(o.dungeon);if(window.ZA!==o.za&&!TOD)PL=P0,VOR=0; /* neue Welt: er faehrt wieder vom Rand herein */window.ZA=o.za;window.BOSSZ=o.boss?o.za:0;window.SZENE&&SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
+  dungeonBild(o.dungeon);if(window.ZA!==o.za&&!TOD)PL=P0,VOR=0; /* neue Welt: er faehrt wieder vom Rand herein */ZK=o.zielkampf||{};window.ZA=o.za;window.WAEHRUNG=o.waehrung||o.za;geldLaden();window.BOSSZ=o.boss?o.za:0;window.SZENE&&SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
   window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;LADUNG=o.laden?Math.max(.02,o.ladung||0):0;on.rocket=!o.raketen;if(!TOD)MHP=Math.max(.01,o.leben);schildStand(o.schild);
   if(o.faehrt!==drive)setDrive(o.faehrt);
   // Starke Helden töten schneller, als Trümmer verschwinden: höchstens 8 gleichzeitig

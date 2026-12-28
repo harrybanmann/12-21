@@ -42,6 +42,7 @@ import { reittierSystem } from "./reittiere.js?v=181";
 import { permaSystem } from "./perma.js?v=181";
 import { G } from "./gemini.js?v=181";
 import { drohneMalen } from "./drohne-bild.js?v=181";
+import { sammelFlug } from "./sammel-flug.js?v=181";
 import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=181";
 import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=181";
 import "./ohne-netz.js?v=181";
@@ -1931,7 +1932,6 @@ function kampfEreignis(name, gegner) {
     teilZeigen(gegner, fund);
     fund.neu.forEach(() => beuteZeigen(gegner, grafik.bauplanBild("tech"), {}, "plan"));
     weltBeute(gegner);
-    waehrungZeigen(gegner);
     if (gegner.boss && frei("tiere") && Math.random() < tech.wert("bossEi")) {
       const extra = tiere.eiGeben(2.5, 0);
     }
@@ -2062,10 +2062,7 @@ function eiZeigen(gegner, farbe) {
   beuteZeigen(gegner, grafik.eiBild(farbe));
 }
 
-// Die Währung des Zeitalters fällt sichtbar, ohne Text (Harry 23.12.2026). Höchstens 6 zugleich (FRAGE-172), damit Platz für andere Beute bleibt.
-function waehrungZeigen(gegner) {
-  if ($("arena").querySelectorAll(".ei-beute.geld").length < 6) beuteZeigen(gegner, grafik.waehrungBild(zeitalter()), {}, "geld");
-}
+// Das Geld fällt in einzelnen Stücken auf der Bühne (geldFall in buehne/index.html, Harry 28.12.2026).
 
 // Etwas fällt sichtbar beim besiegten Gegner auf den Weg (Ei, Punkte, Schlüssel) und hüpft dann weg.
 function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
@@ -2092,13 +2089,11 @@ function beuteZeigen(gegner, bild, stil = {}, klasse = "") {
   // Baupläne bleiben 6 Sekunden leuchtend liegen, bevor die Drohne sie holt (Harry 23.12.2026)
   setTimeout(() => {
     ei.classList.add("holen");
-    sammeln();
   }, plan ? 7200 : 1200);
 }
 
 // Sammel-Drohne (TASK-208, FRAGE-163): holt Funde vom Boden und wirft sie in den Rucksack des Mechs.
 // Nur Anzeige: Gutgeschrieben ist der Fund schon beim Fallen.
-const warten = (ms) => new Promise((r) => setTimeout(r, ms));
 const drohnenBild = (nr) => `url("bilder/sammler/${nr}.webp")`;
 const sammler = el("div", "sammler");
 sammler.dataset.haltung = 0;
@@ -2109,57 +2104,8 @@ function sammlerBildSetzen() {
 }
 $("arena").append(sammler);
 drohneMalen(sammler);
-let sammlerX = 30, sammelt = false;
-// Greifer der Drohne sitzt 40 px rechts und 10 px über ihrer unteren linken Ecke
-// eile 1 = ruhiger Flug wie bisher (V149), mehr = es liegt viel oder der Kampf läuft schneller
-let eile = 1;
-async function sammlerFlug(x, y) {
-  const ms = Math.max(700, Math.abs(x - sammlerX) * 6) / eile;
-  const von = getComputedStyle(sammler).transform;
-  sammlerX = x;
-  sammler.style.transform = `translate(${x}px, ${-y}px)`;
-  // finished statt Zeitgeber: Auf langsamen Geräten greift sie sonst zu, bevor sie da ist
-  await sammler.animate([{ transform: von }, { transform: sammler.style.transform }], { duration: ms, easing: "ease-in-out" }).finished;
-}
-async function sammeln() {
-  if (sammelt) return;
-  sammelt = true;
-  const arena = $("arena");
-  let funde;
-  while ((funde = [...arena.querySelectorAll(":scope > .ei-beute.holen")]).length) {
-    funde.sort((a, b) => a.offsetLeft - b.offsetLeft);
-    eile = Math.min(4, spielTempo() * (1 + Math.max(0, funde.length - 3) / 4));
-    // Was dicht beieinander liegt, nimmt sie in einem Griff
-    const griffe = [];
-    for (const f of funde) {
-      const g = griffe.at(-1);
-      if (g && f.offsetLeft - g[0].offsetLeft <= 48) g.push(f);
-      else griffe.push([f]);
-    }
-    let n = 0;
-    for (const griff of griffe) {
-      sammler.dataset.haltung = 0;
-      await sammlerFlug(griff[0].offsetLeft + griff[0].offsetWidth / 2 - 40, 104);
-      sammler.dataset.haltung = 1;
-      for (const f of griff) {
-        f.classList.add("getragen");
-        // Kleiner Stapel im Greifer: je 3 nebeneinander, höchstens 3 Reihen
-        Object.assign(f.style, { left: 36 + (n % 3) * 7 + "px", bottom: -8 + Math.min(2, Math.floor(n / 3)) * 7 + "px" });
-        n++;
-        sammler.append(f);
-      }
-      await warten(350 / eile);
-    }
-    await sammlerFlug(-14, 168);
-    sammler.dataset.haltung = 0;
-    for (const f of funde) (f.style.animationDuration = 0.4 / eile + "s"), f.classList.add("abwurf");
-    await warten(420 / eile);
-    for (const f of funde) f.remove();
-  }
-  sammler.dataset.haltung = 0;
-  sammelt = false;
-  sammlerFlug(30, 188);
-}
+const buehnenFenster = () => document.getElementById("buehne")?.contentWindow;
+const flug = sammelFlug({ arena: $("arena"), sammler, tempo: () => spielTempo(), fenster: () => { const w = buehnenFenster(); if (w && !w.GELDFANG) w.GELDFANG = (stueck) => flug.gefangen(stueck); return w; } });
 
 // Wechselt das Zeitalter sofort und gibt das Sieg-Fenster zurück: Wer aufruft, bestimmt, wann es aufgeht.
 function aufsteigen(boss) {

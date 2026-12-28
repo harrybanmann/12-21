@@ -61,6 +61,12 @@ export function buehneZeigen(z, o) {
   w.TEMPO = o.spielTempo;
   w.RAKNAME = o.raketen; // Ton je Raketen-Typ
   w.OHNEZAHLEN = o.ohneZahlen;
+  // Fallendes Geld fliegt zur Anzeige oben
+  w.GELDORT ||= () => {
+    const r = document.querySelector("#chip-geld .stein").getBoundingClientRect(), f = rahmen.getBoundingClientRect();
+    return r.width ? [r.x + r.width / 2 - f.x, r.y + r.height / 2 - f.y] : null;
+  };
+  w.GELDDA ||= () => document.querySelector("#chip-geld .stein").animate([{ scale: 1 }, { scale: 1.25 }, { scale: 1 }], 180);
   w.EFFEKTE = window.EFFEKTE;
   w.WETTER_STUFE = window.WETTER_STUFE;
   const krit = new Set(z.effekte.filter((e) => e.was === "krit").map((e) => e.g));
@@ -81,6 +87,7 @@ export function buehneZeigen(z, o) {
   }
   b.stand({
     za: o.dungeon ? o.dungeon.nummer : o.za, // jeder Dungeon in seiner eigenen Welt (FRAGE-208)
+    waehrung: o.za, // im Dungeon bleibt es die eigene Währung
     evo: o.evo,
     heil: heilStufe(o.zeitreisen, o.befreit),
     zeit: tagesZeit(z.stufe, z.boss),

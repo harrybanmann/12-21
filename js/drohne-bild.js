@@ -96,13 +96,15 @@ function drohne(g, n, x, y, m, t, neigung, haltung) {
   g.imageSmoothingQuality = "high";
   g.translate(-B / 2, -H / 2);
   if (NEU[n]) {
-    g.drawImage(roh[n], haltung * B, 0, B, H, 0, 0, B, H);
+    g.drawImage(roh[n], 0, 0, B, H, 0, 0, B, H);
+    if (haltung > 0) { g.globalAlpha = haltung; g.drawImage(roh[n], B, 0, B, H, 0, 0, B, H); g.globalAlpha = 1; }
     antrieb(g, NEU[n], t);
     return g.restore();
   }
   const [l, r, halb, linse] = NABEN[n];
   const rb = rotoren[n], hoch = HOCH[n] || 0;
-  g.drawImage(drohnen[n][haltung], 0, 0);
+  g.drawImage(drohnen[n][0], 0, 0);
+  if (haltung > 0) { g.globalAlpha = haltung; g.drawImage(drohnen[n][1], 0, 0); g.globalAlpha = 1; } // Greifer schließt weich
   [l, r].forEach(([hx, hy], i) => {
     const y = hy - hoch;
     if (hoch) {
@@ -141,12 +143,6 @@ function strahl(g, x, y, unten, t, greift) {
   g.beginPath();
   g.moveTo(x - 3, y); g.lineTo(x + 3, y); g.lineTo(mitte + weit, unten); g.lineTo(mitte - weit, unten);
   g.fill();
-  if (!greift) return;
-  g.fillStyle = "rgba(255,240,180,.95)";
-  for (let i = 0; i < 6; i++) {
-    const u = (t * 1.6 + i / 6) % 1; // von unten nach oben, zur Mitte hin
-    g.fillRect(x + Math.sin(i * 2.4) * weit * (1 - u) - 1, unten - (unten - y) * u - 1, 2.5, 2.5);
-  }
 }
 const roh = [];
 function laden(n) {
@@ -163,7 +159,7 @@ export function drohneMalen(kasten) {
   c.style.cssText = `position:absolute;left:${-RX}px;top:${-RY}px;width:${W}px;height:${Hh}px;pointer-events:none`;
   kasten.append(c);
   const g = c.getContext("2d");
-  let spur = [], neigung = 0, vorher = 0, altX = null;
+  let haltung = 0, spur = [], neigung = 0, vorher = 0, altX = null;
   const bild = (jetzt) => {
     // Hinter Menü oder Story-Karte nicht malen (Akku); altX leer, sonst zöge sie danach eine Spur vom alten Platz
     if (window.VERDECKT) return (altX = null), void setTimeout(requestAnimationFrame, 50, bild);
@@ -174,6 +170,7 @@ export function drohneMalen(kasten) {
     const t = jetzt / 1000, dt = Math.min(0.05, t - vorher) || 0.016;
     vorher = t;
     const m = new DOMMatrix(getComputedStyle(kasten).transform), x = m.m41, y = m.m42;
+    const k = m.a || 1; // Drohne ist verkleinert: Wege in ihrem eigenen Mass
     const vx = altX === null ? 0 : (x - altX.x) / dt, vy = altX === null ? 0 : (y - altX.y) / dt;
     altX = { x, y };
     neigung += (Math.max(-0.3, Math.min(0.3, vx / 550)) - neigung) * Math.min(1, dt * 9);
@@ -186,12 +183,20 @@ export function drohneMalen(kasten) {
     for (let i = 1; i < spur.length; i++) {
       const a = spur[i - 1], b = spur[i], st = 1 - (t - b.t) / 0.28;
       g.strokeStyle = `rgba(70,215,255,${st * 0.65})`; g.lineWidth = 1 + st * 4.5;
-      g.beginPath(); g.moveTo(mx + a.x - x, my + a.y - y); g.lineTo(mx + b.x - x, my + b.y - y); g.stroke();
+      g.beginPath(); g.moveTo(mx + (a.x - x) / k, my + (a.y - y) / k); g.lineTo(mx + (b.x - x) / k, my + (b.y - y) / k); g.stroke();
     }
     g.globalCompositeOperation = "source-over";
-    const greift = kasten.dataset.haltung === "1";
+    const greift = kasten.dataset.strahl === "1";
+    haltung += ((kasten.dataset.haltung === "1" ? 1 : 0) - haltung) * Math.min(1, dt * 12);
     if (window.EFFEKTE !== "aus" && (greift || Math.hypot(vx, vy) < 30)) strahl(g, mx, my + 12, Hh, t, greift);
-    drohne(g, n, mx, my, 62 / B, t, neigung, greift ? 1 : 0);
+    drohne(g, n, mx, my, 62 / B, t, neigung, haltung < 0.02 ? 0 : haltung);
+    // Geld im Greifer hängt etwas nach
+    (kasten.last || []).forEach((s, i) => {
+      if (!s.bild.naturalWidth) return;
+      const h = 15 * (s.bild.naturalHeight / s.bild.naturalWidth);
+      g.save(); g.translate(mx, my); g.rotate(neigung * 1.5 + 0.05 * Math.sin(t * 5));
+      g.drawImage(s.bild, 1 + (i % 3) * 7, 17 - Math.floor(i / 3) * 5 + Math.sin(t * 4.5) * 2.7, 15, h); g.restore();
+    });
   };
   requestAnimationFrame(bild);
 }

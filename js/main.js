@@ -1219,6 +1219,7 @@ function heldInfo() {
     marken([["Evo " + bauteile.evo()], ["Level " + s.level + " · " + Math.floor((100 * s.xp) / xpBedarf(s.level)) + " %"], ["Stärke " + zahl(staerke())]]),
     marken(kernwerte().map(([name, wert]) => [name + " " + wert])),
   );
+  $("profil-erfolge").textContent = "Erfolge " + erfolge.anzahl() + "/144";
   fensterZeigen("profil-fenster");
   ranglisteImProfil?.();
 }
@@ -2638,7 +2639,7 @@ function statistikZeigen() {
       ["Schnellster Boss-Sieg", st.bossZeit ? st.bossZeit.toFixed(1).replace(".", ",") + " Sek." : "–"],
       ["Höchster kritischer Treffer", st.krit ? zahl(st.krit) : "–"],
       ["Zeitreisen", zahl(reisen)],
-      ["Bitcoin insgesamt", btc(st.btc)],
+      ...(st.btc || reisen || hoechstes() >= 12 ? [["Bitcoin insgesamt", btc(st.btc)]] : []), // Bitcoin gibt es erst in Zeitalter 12
       ["Höchstes Zeitalter", reisen || seite().endbossBesiegt ? "12, Boss besiegt" : hoechstes() + (zeitalter().nummer === hoechstes() ? ", Level " + kampf.weit() : "")],
       ["Abgewehrte Überfälle", zahl(st.abgewehrt)],
       ["Dungeon-Siege", zahl(st.dungeons)],
@@ -2647,7 +2648,7 @@ function statistikZeigen() {
       ["Login-Serie", stand.gemeinsam.login.serie + (stand.gemeinsam.login.serie === 1 ? " Tag" : " Tage")],
     ])
       liste.append(el("dt", "", name), el("dd", "", wert));
-    return { titel: "Statistik", zeilen: [liste, "Gegner, schnellster Boss, Treffer, Bitcoin und Truhen zählen seit Version 140."] };
+    return { titel: "Statistik", zeilen: [liste] };
   });
 }
 
@@ -3823,6 +3824,7 @@ function knoepfeVerbinden() {
   $("einstieg-knopf").addEventListener("click", einstiegNeu);
   $("max-kaufen").addEventListener("click", maxKaufen);
   $("profil-statistik").addEventListener("click", statistikZeigen);
+  $("profil-erfolge").addEventListener("click", erfolgeZeigen);
   $("statistik-knopf").addEventListener("click", statistikZeigen);
   ranglisteStarten();
   onlineStarten();

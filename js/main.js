@@ -1,5 +1,6 @@
 import { zahl, btc, dauer } from "./format.js?v=181";
 import * as speicher from "./speicher.js?v=181";
+import { storyLeben } from "./story-leben.js?v=181";
 import { fensterWache } from "./fenster.js?v=181";
 import { uhrFragen, uhrPruefen, uhrSchritt } from "./uhr.js?v=181";
 import { kampfSystem } from "./kampf.js?v=181";
@@ -2515,6 +2516,7 @@ function geschichteZeigen(nr = 0) {
     return;
   }
   $("geschichte").style.backgroundImage = "linear-gradient(#0a0d1300 35%, #0a0d13e6 72%), url(bilder/geschichte/" + (nr + 1) + ".webp)";
+  storyLeben($("geschichte"), String(nr + 1));
   $("geschichte-nr").textContent = nr + 1 + " / " + GESCHICHTE.length;
   $("geschichte-titel").textContent = karte[0];
   $("geschichte-text").textContent = karte[1];

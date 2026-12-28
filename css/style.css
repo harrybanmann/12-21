@@ -1795,6 +1795,15 @@ html body .neu-zeile .knopf{background:var(--eck) no-repeat,var(--glas-an)!impor
 :is(#geschichte,.neu-story)[style*="geschichte/z09-3.webp"]{--lx:74%;--ly:17%}
 :is(#geschichte,.neu-story)[style*="geschichte/z10-3.webp"]{--lx:73%;--ly:17%}
 
+/* Bewegte Story-Karten (js/story-leben.js): Ebenen und Effekte über dem normalen Bild, darüber wieder der dunkle Verlauf für den Text */
+:is(#geschichte,.neu-story)>.sl{display:block;max-width:none;position:absolute;inset:0;z-index:-1;overflow:hidden;container-type:size;pointer-events:none;opacity:0;transition:opacity .6s}
+:is(#geschichte,.neu-story).lebt>.sl{opacity:1}
+.sl::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0d1300 35%,#0a0d13f0 70%)}
+.sl>div{position:absolute;left:50%;top:50%;width:max(100cqw,56.25cqh);aspect-ratio:756/1344;transform:translate(-50%,-50%)}
+#geschichte .sl>div{top:0;transform:translateX(-50%)}
+.sl img,.sl canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+:is(#geschichte,.neu-story):is(.lebt,.ruht)::before,:is(#geschichte,.neu-story):is(.lebt,.ruht)::after{display:none}
+
 /* Perma-Kacheln: js/main.js setzt Gold als Inline-Farbe */
 html body .kachel[style*="rgb(184, 134, 46)"]{background:#1d7f92!important}
 

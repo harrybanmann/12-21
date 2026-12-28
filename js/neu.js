@@ -1,5 +1,6 @@
 // NEW-Funktionen zum Ausprobieren (Harry 24.12.2026). Jede ist einzeln abschaltbar, ändert keine Zahlen und nichts am Spielstand.
 // Gefällt eine nicht: ihren Eintrag hier und ihren Aufruf in main.js löschen.
+import { storyLeben } from "./story-leben.js?v=181";
 const SCHLUESSEL = "the-game-neu"; // nur die ausgeschalteten
 export const NEU = [
   ["boss", "Boss-Auswertung", "Nach einem verlorenen Boss steht da, wie knapp es war und was jetzt hilft."],
@@ -275,6 +276,7 @@ export function kartenZeigen(za, nr = 0) {
     offen.append(k);
   }
   document.body.append(offen);
+  storyLeben(offen, "z" + z + "-" + (nr + 1));
 }
 // Nur ein neu betretenes Zeitalter zeigt Karten. Wer schon weiter ist, bekommt die alten nicht nachgereicht.
 export function kartenPruefen(za) {

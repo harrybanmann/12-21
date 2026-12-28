@@ -446,7 +446,7 @@ function tick() {
       const d = Math.min(0.3, rest);
       seitSieg += d;
       ueberSchritt(d * 1000);
-      kampf.schritt(d);
+      if (!kammerOffen) kampf.schritt(d); // der Kampf draußen wartet, bis die Schatzkammer offen ist
       rest -= d;
     } while (rest > 1e-9);
     dungeonLeisteZeichnen();
@@ -765,7 +765,7 @@ function kampfZeichnen() {
   if (chip) chip.hidden = !schauEvo || (!!offenerReiter && offenerReiter !== "arena" && offenerReiter !== "kosmos-buehne") || !!document.querySelector(".fenster:not([hidden])");
 
   // Welt, Mech, Gegner und Bosse zeichnet die Bühne (buehne/index.html, Artefakt-Stand 22.12.2026).
-  buehneZeigen(z, {
+  buehneZeigen(kammerOffen ? { ...z, gegner: [] } : z, {
     marken: z.marken, // Ziel-Drohne: diese Gegner bekommen Laser und Fadenkreuz
     zieldrohne: zielDrohne.ausbau(),
     zielkampf: { schwach: zielDrohne.stufe(3), stoer: z.stoerung, schild: zielDrohne.schild() && z.schild && z.schild.laedt ? 1 : 0 },

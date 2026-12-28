@@ -12,6 +12,8 @@
       nacht: 'contrast(1.18) saturate(1.15)',
     },
   };
+  // Alle anderen Welten: Stimmung, Strahlen, Dunst und Schein, aber noch keine leuchtenden Fenster (die werden je Bild von Hand abgelesen)
+  const SONST = { tag: 'contrast(1.08) saturate(1.15) sepia(.1)', nacht: 'contrast(1.14) saturate(1.12)' };
   const B = 1280, H = 960, K = B / 2560;
   const leinwand = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   // Weichzeichnen ohne ctx.filter (fehlt in Safari): schrittweise verkleinern, dann groß ziehen
@@ -151,7 +153,7 @@
   }
   // Welt oder Tageszeit neu: Schichten bauen
   function bauen(name, nacht) {
-    const w = WELTEN[name], welt = wl(), bild = bilder[name];
+    const w = WELTEN[name] || SONST, welt = wl(), bild = bilder[name];
     ebene = Object.assign(document.createElement('div'), { id: 'kino', className: nacht ? 'nacht' : '' });
     ebene.innerHTML = '<div class="strahl"></div><div class="strahl"></div><div class="dunst"></div><div class="stimmung"></div>';
     const [s1, s2, d] = ebene.children;
@@ -159,11 +161,13 @@
     d.style.backgroundImage = url(dunst(nacht ? '255,190,130' : '255,232,196'));
     d.style.opacity = nacht ? 0.42 : 0.6;
     document.getElementById('stim').before(ebene); // vor der Welt, hinter Mech, Gegnern und Zahlen
-    weltEbene = document.createElement('div');
-    const a = welt.style, z = weltEbene.style;
-    for (const k of ['width', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat']) z[k] = a[k];
-    z.backgroundImage = url(weltLicht(bild, w, nacht));
-    welt.after(weltEbene);
+    if (w.fenster) {
+      weltEbene = document.createElement('div');
+      const a = welt.style, z = weltEbene.style;
+      for (const k of ['width', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat']) z[k] = a[k];
+      z.backgroundImage = url(weltLicht(bild, w, nacht));
+      welt.after(weltEbene);
+    }
     // Farbe: der Filter der Welt wird nur erweitert, es kommt keine Ebene dazu
     vorherFilter = [welt, document.querySelector('.weit .wu'), document.querySelector('.weit .wh')].map((e) => [e, e.style.filter]);
     for (const [e, f] of vorherFilter) e.style.filter = `${f} ${nacht ? w.nacht : w.tag}`;
@@ -173,12 +177,14 @@
   window.KINO = {
     // je Bild vor dem Zeichnen: passt die Schicht noch zur Welt?
     pruefen() {
-      const welt = wl(), D = document.body.dataset, name = /z\d+-s\d/.exec(welt?.style.backgroundImage)?.[0], nacht = D.zeit === '3', soll = an() && WELTEN[name] ? name + nacht : '';
+      const welt = wl(), D = document.body.dataset, name = /z\d+-s\d/.exec(welt?.style.backgroundImage)?.[0], nacht = D.zeit === '3', soll = an() && name ? name + nacht : '';
       if (soll !== da) {
         weg();
         if (!soll) return;
-        const b = (bilder[name] ||= Object.assign(new Image(), { src: `img/${name}-loop.webp` }));
-        if (!b.complete || !b.naturalWidth) return;
+        if (WELTEN[name]) {
+          const b = (bilder[name] ||= Object.assign(new Image(), { src: `img/${name}-loop.webp` }));
+          if (!b.complete || !b.naturalWidth) return;
+        }
         bauen(name, nacht);
         da = soll;
       }

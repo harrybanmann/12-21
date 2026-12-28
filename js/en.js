@@ -1576,6 +1576,11 @@ export default {
   "Geschafft. Schließe jetzt das Fenster.": "Done. Now close the window.",
 
   // neuigkeiten.json
+  "NEW: Der Kampf läuft ohne Knöpfe. Raketen, Überladung und Energie-Schub starten von selbst, das Cockpit zeigt dir alles": "NEW: The fight runs without buttons. Rockets, Overdrive and Energy Boost start on their own, and the cockpit shows you everything",
+  "NEW: Alle Dungeons sind jetzt Höhlen, jede mit eigenem Bild": "NEW: All dungeons are caves now, each with its own picture",
+  "NEW: Menüs und Knöpfe tragen die Farbe deines Mechs, die Schrift leuchtet in Neon": "NEW: Menus and buttons wear your Mech's color, and the text glows in neon",
+  "NEW: Jeder Mech hat seine eigene Schildfarbe": "NEW: Every Mech has its own Shield color",
+  "„Max kaufen“ kauft klüger: Die Waffe kommt früher dran": "“Buy max” buys smarter: your weapon comes first more often",
   "NEW: Schutzschild ab Zeitalter 2: fängt Treffer ab und lädt sich von selbst wieder auf (Mech, Reiter „Schild“)": "NEW: Shield, starting in Era 2: absorbs hits and recharges on its own (Mech, “Shield” tab)",
   "NEW: Alle 12 Bosse bewegen sich, schießen mit eigenen Waffen, halten Abstand und zerbrechen in Einzelteile": "NEW: All 12 bosses move, fire their own weapons, keep their distance and break into pieces",
   "NEW: Titelbild auf dem ersten Bildschirm": "NEW: Title art on the first screen",

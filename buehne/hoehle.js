@@ -13,7 +13,7 @@
   //   lampen     [x, y, Breite, Höhe] Feld mit blinkenden Lämpchen (lampenFarbe)
   //   kern       [x, y, Radius] drehender Energie-Kern mit Blitzen und Druckwellen (kernFarbe)
   //   rad        [x, y, Radius] gemaltes Rad, das sich langsam dreht
-  //   puls       Linien [[x, y], ...], auf denen Licht entlangläuft (pulsFarbe)
+  //   puls       Linien [[x, y], ...], auf denen Licht entlangläuft (pulsFarbe, pulsGross)
   //   dampf      [x, y, Richtung] Dampfstoß, Richtung -1 links, 0 hoch, 1 rechts
   //   funken     [x, y] Kabel sprüht ab und zu Funken
   //   tropfen    [x, y, Boden] Wassertropfen mit Ringen
@@ -45,7 +45,7 @@
       schatten: [[0.3, 0.5, 0.08], [0.8, 0.48, 0.07], [0.17, 0.6, 0.06], [0.42, 0.35, 0.06]],
       leuchtFarbe: '255,70,30',
       leucht: [[0.552, 0.5, 0.15], [0.55, 0.69, 0.1], [0.187, 0.21, 0.035], [0.44, 0.31, 0.03], [0.665, 0.32, 0.03], [0.72, 0.47, 0.03], [0.815, 0.148, 0.035]],
-      pulsFarbe: '255,120,50',
+      pulsFarbe: '255,120,50', pulsGross: 55,
       puls: [[[0.0469, 0.2], [0.05, 0.275], [0.0688, 0.3583], [0.0737, 0.3833], [0.055, 0.4333], [0.0656, 0.525]], [[0.2031, 0.0333], [0.1875, 0.0667], [0.1469, 0.0917], [0.1156, 0.1667], [0.0719, 0.2083]], [[0.3438, 0.2875], [0.3219, 0.3375], [0.3187, 0.375], [0.2938, 0.4083]], [[0.8438, 0.0167], [0.875, 0.0583], [0.9375, 0.075]], [[0.7688, 0.2042], [0.775, 0.2417], [0.7638, 0.3083]]],
       feuerFarbe: '255,95,40', fremdeFlamme: true,
       feuer: [[0.505, 0.546, 0.055], [0.555, 0.546, 0.075], [0.603, 0.546, 0.055]],
@@ -58,8 +58,8 @@
       },
     },
     3: { // geplünderte Höhle, das Gold liegt hinter der Tür (Harry 28.12.2026)
-      grund: '#0b0a08', start: 0.94, staub: '196,170,130', nebel: '176,160,136', tiere: 7, steine: '112,96,74',
-      pulsFarbe: '80,225,185',
+      grund: '#0b0a08', start: 0, staub: '196,170,130', nebel: '176,160,136', tiere: 7, steine: '112,96,74',
+      pulsFarbe: '80,225,185', pulsGross: 55,
       puls: [[[0.2, 0.15], [0.1562, 0.225], [0.15, 0.2667], [0.1281, 0.3167], [0.1062, 0.3667], [0.075, 0.425], [0.0563, 0.4667], [0.0063, 0.5]], [[0.2562, 0.2792], [0.275, 0.3167], [0.2906, 0.3667], [0.275, 0.4333], [0.2687, 0.4833], [0.25, 0.525]], [[0.6, 0.2417], [0.6031, 0.2833], [0.5938, 0.3], [0.6188, 0.3417]], [[0.6156, 0.4], [0.6062, 0.4583], [0.6312, 0.4917]], [[0.95, 0.3], [0.9563, 0.3583], [0.9531, 0.4333], [0.975, 0.4833], [0.9781, 0.5333]]],
       leuchtFarbe: '255,180,70',
       leucht: [[0.747, 0.262, 0.035], [0.684, 0.318, 0.03], [0.836, 0.313, 0.03], [0.866, 0.372, 0.035], [0.886, 0.461, 0.035], [0.748, 0.33, 0.05], [0.748, 0.59, 0.05], [0.7, 0.365, 0.025], [0.803, 0.355, 0.025], [0.698, 0.565, 0.025], [0.795, 0.575, 0.025], [0.74, 0.64, 0.05]],
@@ -89,7 +89,7 @@
       grund: '#120d06', start: 0.9, staub: '215,185,135', nebel: '205,175,125', tiere: 4, steine: '168,134,86',
       schatten: [[0.28, 0.5, 0.05], [0.45, 0.6, 0.05], [0.78, 0.6, 0.05]],
       rad: [0.55, 0.4467, 0.0852],
-      leucht: [[0.55, 0.4467, 0.13], [0.55, 0.4467, 0.05]],
+      leucht: [[0.55, 0.4467, 0.13]], pulsGross: 60,
       puls: [[[0.6519, 0.4467], [0.6469, 0.4886], [0.6324, 0.5265], [0.6099, 0.5566], [0.5815, 0.5759], [0.55, 0.5825], [0.5185, 0.5759], [0.4901, 0.5566], [0.4676, 0.5265], [0.4531, 0.4886], [0.4481, 0.4467], [0.4531, 0.4047], [0.4676, 0.3668], [0.4901, 0.3368], [0.5185, 0.3175], [0.55, 0.3108], [0.5815, 0.3175], [0.6099, 0.3368], [0.6324, 0.3668], [0.6469, 0.4047], [0.6519, 0.4467]]],
       feuerFarbe: '255,170,70', fremdeFlamme: true,
       feuer: [[0.2506, 0.5125, 0.032], [0.3744, 0.53, 0.026], [0.3869, 0.515, 0.03], [0.4, 0.53, 0.026], [0.7619, 0.53, 0.026], [0.7744, 0.515, 0.03], [0.7875, 0.53, 0.026]],
@@ -260,7 +260,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
     },
     augen(cx, liste, { k, t, X, Y, zu, laut }) {
       liste.forEach(([x, y], i) => {
-        const s = seitdem(t, i + 60, 8), auf = Math.min(1, s * 3, (3.2 - s) * 6) * (laut > 0 ? 0 : 1);
+        const s = seitdem(t, i + 60, 8), auf = Math.min(1, s * 3, (3.2 - s) * 6) * (laut > 0 || offen ? 0 : 1);
         if (auf <= 0 || !zu(x, 100)) return;
         const lid = Math.abs(s - 1.6) < 0.09 || Math.abs(s - 1.95) < 0.07 ? 0.1 : 1, w = 9 * Math.sin(s * 2.2);
         for (const d of [-34, 34]) {
@@ -382,6 +382,8 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
       liste.forEach(([x, y, r], i) => zu(x, r * B) && licht(cx, X(x), Y(y), r * B * (1 + 0.15 * Math.sin(t * 1.3 + i * 1.9)), k.leuchtFarbe || '70,225,245', 0.4 + 0.35 * Math.sin(t * 1.3 + i * 1.9)));
     },
     puls(cx, linien, { k, t, X, Y, zu, spar }) {
+      if (offen) return; // die offene Tür steht davor
+      const g = k.pulsGross || 95;
       cx.globalCompositeOperation = 'lighter';
       linien.forEach((l, i) => {
         if (!l.some(([x]) => zu(x, 80))) return;
@@ -389,7 +391,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
           const s = (anteil(t / 2.6 + i * 0.37) * 1.35 - j * (0.3 / n)) * (l.length - 1), q = Math.floor(s);
           if (s < 0 || q >= l.length - 1) continue;
           const [a, b] = [l[q], l[q + 1]], v = s - q;
-          licht(cx, X(a[0] + (b[0] - a[0]) * v), Y(a[1] + (b[1] - a[1]) * v), 95 - j * (50 / n), k.pulsFarbe || '90,235,255', 1 - j / n);
+          licht(cx, X(a[0] + (b[0] - a[0]) * v), Y(a[1] + (b[1] - a[1]) * v), g * (1 - (0.53 * j) / n), k.pulsFarbe || '90,235,255', 1 - j / n);
         }
       });
     },

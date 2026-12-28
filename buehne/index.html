@@ -98,12 +98,75 @@ function muniHit(b,f){zahlRaus(f);const T=TWERT(),e=b.e,R=Math.random(),kr=R<T.k
  if(e===6)for(const o of neben(f,420)){o.hp-=n*.35;o.hit=1;for(let i=0;i<2;i++)SP.push({x:b.x,y:b.y,px:b.x,py:b.y,vx:(o.x-f.x)/12+rnd(-2,2),vy:rnd(-5,1),life:9,max:9,col:'255,120,60'})}
  if(e===7&&TM>ARC){const o=neben(f,520)[0];if(o){ARC=TM+5;o.hp-=n*1.2;o.hit=1.5;const y=o.y-GD[o.za][o.s].h*.5;LB.push({air:1,x:b.x,y:b.y,a:Math.atan2(y-b.y,o.x-b.x),len:Math.hypot(o.x-b.x,y-b.y),age:0,seed:Math.random()*1000})}}
  if(e===12&&!f.boss&&f.hp>0&&f.hp<GHP[f.s]*.2){f.hp=0;GL.push({x:b.x,y:b.y,t:6,big:1,c:'255,70,110'})}}
+// Schutzschild am Mech (Harry 28.12.). Die Logik gibt nur stand.schild: 0 bis 1, ohne Zahl kein Schild. Sinkt = Treffer, 0 = Bruch, steigt = Aufladen
+// Die Hülle folgt der Form des Mechs: Umriss je Evo aus dem gemalten Bild gemessen, dünne Rohre zählen nicht mit
+const SHF=['','255,196,130','110,228,216','244,186,120','255,216,128','255,164,132','172,202,255','134,194,255','112,222,240','134,236,176','255,198,122','194,168,255','126,214,255'],SHW=620,SHH=530,SHQ=.8;
+let SHAN=null,SHV=0,SHL=0,SHP=0,SHG=0,SHB=null,SHZ=0,SHW1=[],SHT=null,SHC=null;
+let SHE=null; // gemeldeter Verlust, der noch auf seinen Einschlag wartet
+function schildStand(n){if(n==null||!isFinite(n)){SHAN=SHB=SHE=null;SHW1=[];return}
+ n=Math.max(0,Math.min(1,n));const a=SHAN;SHAN=n;if(a===null){SHV=n;return}
+ // Fängt der Schild alles ab, meldet das Spiel keinen Treffer: Hier feuert dann ein Gegner, Welle oder Bruch kommen mit dem Einschlag
+ if(n<a-1e-4){SHE={n,t:SHE?SHE.t:TM};if(!HITQ.length)HITQ.push({schild:1,t:TM})}else if(n>a+1e-4)SHL=12}
+function schildWelle(p,k){if(SHZ>0)return;SHZ=5;if(SHW1.length>3)SHW1.shift();SHW1.push({p,t:0,k})}
+function schildFolge(p){const n=SHE.n;SHE=null;if(n<=0){SHB={t:0,p};SHV=0;SHL=0;SHW1=[]}else{SHV=Math.min(SHV,n);schildWelle(p,.9)}}
+// true = der Schild hat den Treffer genommen, der Mech selbst blitzt nicht auf
+function schildTreffer(x,y,n,strahl){if(SHAN===null||!(SHAN>0||SHE||SHB&&SHB.t<3))return false;const p=[(x-PL)/S,(y-PT)/S];
+ if(SHE)schildFolge(p);else if(SHAN>0)schildWelle(p,strahl?.55:Math.min(1,.7+n*3));return true}
+function schildSchritt(dt){if(SHAN===null)return;if(TOD){SHB=SHE=null;SHW1=[]}SHZ-=dt;SHL-=dt;SHP=Math.max(0,SHP-dt/9);SHG+=dt;for(const w of SHW1)w.t+=dt/11;SHW1=SHW1.filter(w=>w.t<1);if(SHB&&(SHB.t+=dt)>14)SHB=null;
+ if(SHE){if(TM-SHE.t>7)schildFolge([rnd(330,430),rnd(110,330)])}
+ else if(SHV<SHAN){SHL=Math.max(SHL,1);SHV=Math.min(SHAN,SHV+Math.max(.004,(SHAN-SHV)*.3)*dt);if(SHV>.985){SHV=SHAN;if(SHAN>.985)SHP=1}}}
+const shTafel=()=>{const c=document.createElement('canvas');c.width=SHW*SHQ;c.height=SHH*SHQ;const g=c.getContext('2d');g.setTransform(SHQ,0,0,SHQ,60*SHQ,80*SHQ);return[c,g]};
+function schildBau(){const k=EVO+'|'+(window.ZA||1);if(SHT&&SHT.k===k&&(SHT.n>2||SHG<SHT.w))return SHT;if(!MOFF||!MOFF.width)return null;
+ const n=SHT&&SHT.k===k?SHT.n+1:0,B=62,H=53,c=document.createElement('canvas');c.width=B;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(MOFF,0,0,B,H);const d=g.getImageData(0,0,B,H).data;
+ let M=new Uint8Array(B*H);for(let i=0;i<B*H;i++)M[i]=d[i*4+3]>90?1:0;
+ const morph=(A,min)=>{const o=new Uint8Array(B*H);for(let y=0;y<H;y++)for(let x=0;x<B;x++){let v=min?1:0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){if(i*i+j*j>5)continue;const q=x+i<0||y+j<0||x+i>=B||y+j>=H?0:A[(y+j)*B+x+i];v=min?v&q:v|q}o[y*B+x]=v}return o};
+ M=morph(morph(M,true),false);let x0=B,x1=0,y0=H,y1=0,m=0;for(let y=0;y<H;y++)for(let x=0;x<B;x++)if(M[y*B+x]){m++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ if(m<150)return null; // Bild noch nicht geladen
+ const N=72,mx=(x0+x1)/2,my=(y0+y1)/2+2;let R=new Array(N).fill(0);
+ for(let y=0;y<H;y++)for(let x=0;x<B;x++)if(M[y*B+x]){const X=x+.5-mx,Y=y+.5-my,i=Math.round((Math.atan2(Y,X)/(2*PI)+1)*N)%N;R[i]=Math.max(R[i],Math.hypot(X,Y))}
+ R=R.map((_,i)=>Math.max(...[-3,-2,-1,0,1,2,3].map(j=>R[(i+j+N)%N])));for(let z=0;z<3;z++)R=R.map((_,i)=>(R[(i+N-2)%N]+2*R[(i+N-1)%N]+3*R[i]+2*R[(i+1)%N]+R[(i+2)%N])/9);
+ const W=2*PI/N,K=R.map((r,i)=>{let m=r;for(let a=1;a<34;a++)for(let b=1;a+b<35;b++){const p=R[(i-a+N)%N],q=R[(i+b)%N];m=Math.max(m,p*q*Math.sin((a+b)*W)/(p*Math.sin(a*W)+q*Math.sin(b*W)))}return m});R=R.map((r,i)=>r+(K[i]-r)*.6); // Taille halb ausgefüllt, sonst sieht die Hülle wie ein Stiefel aus
+ const P=R.map((r,i)=>{const a=i/N*2*PI,q=r*10+30;return[mx*10-60+Math.cos(a)*q,Math.min(438,my*10-80+Math.sin(a)*q)]}),f=SHF[window.ZA]||SHF[12],oben=Math.min(...P.map(p=>p[1]));
+ const pfad=new Path2D();P.forEach((p,i)=>{const q=P[(i+1)%N],X=(p[0]+q[0])/2,Y=(p[1]+q[1])/2;i?pfad.quadraticCurveTo(p[0],p[1],X,Y):pfad.moveTo((P[N-1][0]+p[0])/2,(P[N-1][1]+p[1])/2);if(!i)pfad.quadraticCurveTo(p[0],p[1],X,Y)});pfad.closePath();
+ // Rand: nach innen weich auslaufend, wie Licht auf Glas
+ const[rand,r]=shTafel();r.save();r.clip(pfad);for(const[b,a]of[[120,.05],[84,.07],[54,.1],[30,.16],[14,.3]]){r.lineWidth=b;r.strokeStyle='rgba('+f+','+a+')';r.stroke(pfad)}r.lineWidth=7;r.strokeStyle='rgba(240,252,255,.85)';r.stroke(pfad);r.restore();
+ // Wabenfeld
+ const[wabe,h]=shTafel(),Z=[],s=30;h.save();h.clip(pfad);h.lineWidth=3.5;for(let j=0;;j++){const Y=oben+j*s*1.5;if(Y>470)break;for(let i=0;i<14;i++){const X=-60+(i+(j&1)/2)*s*1.732;const q=new Path2D();for(let e=0;e<6;e++){const a=(e+.5)*PI/3;q.lineTo(X+Math.cos(a)*(s-2),Y+Math.sin(a)*(s-2))}q.closePath();
+   h.fillStyle='rgba('+f+','+(.1+.22*zuf(i,j+3))+')';h.fill(q);h.strokeStyle='rgba('+f+',.85)';h.stroke(q);if(r.isPointInPath(pfad,(X+60)*SHQ,(Y+80)*SHQ))Z.push([X,Y,zuf(i,j)])}}h.restore();
+ return SHT={k,n,w:SHG+25,P,pfad,f,oben,rand,wabe,Z,m:[mx*10-60,my*10-80]}}
+function schildMal(){if(SHAN===null||TOD||RUHE)return;const T=schildBau();if(!T)return;const voll=satt()&&!WENIG,g=cx,bild=(c,a)=>{if(a<=.004)return;g.globalAlpha=Math.min(1,a);g.drawImage(c,-60,-80,SHW,SHH)};
+ g.save();g.translate(PL,PT);g.scale(S,S);const laedt=SHL>0&&SHV<.985&&SHV>0;
+ if(laedt){ // füllt sich von unten, vorn läuft eine helle Kante
+  const y=440-(440-T.oben)*SHV;g.save();g.beginPath();g.rect(-80,y,680,500);g.clip();bild(T.rand,.6);bild(T.wabe,.24);g.restore();
+  g.save();g.clip(T.pfad);g.globalCompositeOperation='lighter';const l=g.createLinearGradient(0,y-8,0,y+46);l.addColorStop(0,'rgba('+T.f+',0)');l.addColorStop(.16,'rgba(235,252,255,.95)');l.addColorStop(1,'rgba('+T.f+',0)');g.globalAlpha=.8;g.fillStyle=l;g.fillRect(-80,y-8,680,54);g.restore()}
+ else if(SHV>0){ // ruhig: nur ein Hauch am Rand, ab und zu wandert ein Glanz darüber
+  bild(T.rand,.2+.12*SHV);const u=SHG%90/16;if(voll&&u<1&&!SHW1.length){g.save();g.clip(T.pfad);const X=-120+720*u,l=g.createLinearGradient(X,0,X+110,60);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(.5,'rgba(255,255,255,1)');l.addColorStop(1,'rgba(255,255,255,0)');g.globalAlpha=.2*Math.sin(u*PI);g.fillStyle=l;g.fillRect(-80,-100,700,560);g.restore()}}
+ if(SHP>0){bild(T.rand,SHP);bild(T.wabe,.4*SHP*SHP)}
+ // Treffer: die Waben leuchten als Welle um die Einschlagstelle auf
+ if(SHW1.length){if(!SHC)SHC=shTafel();const[c,q]=SHC;q.globalCompositeOperation='source-over';q.clearRect(-60,-80,SHW,SHH);
+  for(const w of SHW1){const u=voll?w.t:.35,R=60+330*Math.sqrt(u),a=(1-w.t)*w.k,G=q.createRadialGradient(...w.p,0,...w.p,R);G.addColorStop(0,'rgba(255,255,255,'+a*Math.max(0,.9-u*1.6)+')');G.addColorStop(.62,'rgba(255,255,255,'+a*.3+')');G.addColorStop(.86,'rgba(255,255,255,'+a+')');G.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=G;q.fillRect(-60,-80,SHW,SHH)}
+  q.globalCompositeOperation='source-in';q.drawImage(T.wabe,-60,-80,SHW,SHH);bild(c,1);g.globalCompositeOperation='lighter';bild(c,.7);
+  for(const w of SHW1)if(w.t<.4){const b=1-w.t/.4,R=46+60*w.t;g.globalAlpha=b*w.k;g.drawImage(rgs('rgba(250,255,255,1)','rgba('+T.f+',0)'),w.p[0]-R,w.p[1]-R,2*R,2*R)}
+  g.globalCompositeOperation='source-over';bild(T.rand,.55*Math.max(...SHW1.map(w=>(1-w.t)*w.k)))}
+ // Bruch: Aufblitzen, dann fliegen die Waben als Splitter weg
+ if(SHB){const t=SHB.t;if(t<4)bild(T.rand,1-t/4);if(!voll)bild(T.wabe,.7*(1-t/14));else{const e=1-Math.exp(-t/5);g.lineWidth=3;
+   for(const[x,y,z]of T.Z){const z2=z*7.3%1,X0=x-SHB.p[0]*.5-T.m[0]*.5,Y0=y-SHB.p[1]*.5-T.m[1]*.5,l=Math.hypot(X0,Y0)||1,v=(70+230*z)*e,X=x+X0/l*v,Y=Math.min(436,y+Y0/l*v-26*e+t*t*1.1*z2),r=(17+17*z2)*(1-t/26),d=z*6+t*(z2-.5)*.5;
+    if(Y>434&&t>5)continue;const k=1-.55*Math.abs(Math.sin(d*1.7)),c=Math.cos(d),n=Math.sin(d),b=t<1?[[1,0],[.5,.87],[-.5,.87],[-1,0],[-.5,-.87],[.5,-.87]]:[[1,-.1],[.1,.75],[-.85,.3],[-.35,-.7]]; // Splitter: unregelmäßig, kippen im Flug
+    g.beginPath();for(const[p,q]of b)g.lineTo(X+(p*c-q*n*k)*r,Y+(p*n+q*c*k)*r);g.closePath();const a=Math.min(1,1.4*(1-t/14))*(.45+.55*z);g.globalAlpha=a*.55;g.fillStyle='rgb('+T.f+')';g.fill();g.globalAlpha=a;g.strokeStyle='rgb(238,252,255)';g.stroke()}}}
+ g.restore();g.globalAlpha=1}
+// Gemaltes Schild-Modul vorn an der Wanne (Grafik 1): Die Linse leuchtet so hell, wie der Schild voll ist, und ist nach dem Bruch dunkel
+const SHM={};
+function schildModul(){if(SHAN===null||!EVO)return;const im=SHM[EVO]||(SHM[EVO]=Object.assign(new Image(),{src:'s/'+EVO+'/schildmodul.webp'}));if(!ok(im))return;
+ const w=56*S,h=w*im.naturalHeight/im.naturalWidth,x=bx(400),y=by(361),r=w*.18,R=w*.55;cx.save();cx.drawImage(im,x-w/2,y-h/2,w,h);
+ if(SHV<1){cx.globalAlpha=.75*(1-SHV);cx.fillStyle='#06121c';cx.beginPath();cx.arc(x,y,r,0,PI*2);cx.fill()}
+ cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(1,.4*SHV+.6*SHP);cx.drawImage(rgs('rgba(150,235,255,1)','rgba(60,190,255,0)'),x-R,y-R,2*R,2*R);cx.restore()}
 // Schaden am Mech; Ablenkung laesst den Treffer abprallen. n = Anteil am vollen Leben
 function mechSchaden(x,y,n,strahl){if(TOD)return;const T=TWERT();if(!strahl&&Math.random()<T.df){GL.push({x,y,t:5,c:'110,220,255'});for(let i=0;i<6;i++)SP.push({x,y,px:x,py:y,vx:rnd(2,10),vy:rnd(-9,3),life:8,max:8,col:'130,230,255'});mzahl(0);return}
+ if(schildTreffer(x,y,n,strahl))return;
  if(!strahl||MR.c<-8){MR.p=[x,y];MR.v+=Math.min(.05,.015+n*.35);if(MR.c<=0){MR.t=4;MR.c=9}
   for(let i=0;i<(n>.05?10:3);i++)SP.push({x,y,px:x,py:y,vx:rnd(1,12),vy:rnd(-11,2),life:rnd(6,13),max:13,g:.7,tr:1});if(n>.05)PF.push({x,y,age:0,life:rnd(18,28),sz:rnd(22,36),vx:rnd(-.2,.6),vy:rnd(-1.6,-.7),dark:1})}
  }
-function mechStep(dt,kampf){const q=Math.min(1,dt);MR.v+=(-MR.x*.45-MR.v*.5)*q;MR.x+=MR.v*q;MR.t=Math.max(0,MR.t-dt);MR.c-=dt;if(TOD)return;
+function mechStep(dt,kampf){schildSchritt(dt);const q=Math.min(1,dt);MR.v+=(-MR.x*.45-MR.v*.5)*q;MR.x+=MR.v*q;MR.t=Math.max(0,MR.t-dt);MR.c-=dt;if(TOD)return;
  MHP=Math.min(1,MHP+dt/14*(TWERT().rp+(kampf?0:.06)));
  if(PF.length<600&&Math.random()<dt*.09)PF.push({x:bx(78),y:by(262),age:0,life:rnd(16,24),sz:rnd(9,14),vx:rnd(-1.6,-.8),vy:rnd(-1.1,-.6)});
  if(MHP<.3&&PF.length<600&&Math.random()<dt*.35)PF.push({x:bx(rnd(130,300)),y:by(rnd(170,260)),age:0,life:rnd(26,40),sz:rnd(20,36),vx:rnd(-.4,.2),vy:rnd(-1.8,-.8),dark:1});
@@ -148,7 +211,7 @@ function mechLebt(q){const x0=PL-60*S,y0=PT-80*S,w=620*S,h=530*S,o=cx,a=Math.cei
 function lampe(){const L=window.LICHT||0;if(!L)return;const x=bx(338),y=by(250),X=x+780*S,g=cx.createLinearGradient(x,0,X,0);g.addColorStop(0,'rgba(255,236,190,'+.42*L+')');g.addColorStop(.5,'rgba(255,226,170,'+.16*L+')');g.addColorStop(1,'rgba(255,220,160,0)');
  cx.save();cx.globalCompositeOperation='lighter';for(const k of [1,.62]){cx.fillStyle=g;cx.beginPath();cx.moveTo(x,y-7*S);cx.lineTo(X,y-60*S*k);cx.lineTo(X,GYb+34*S*k);cx.lineTo(x,y+9*S);cx.fill()}
  cx.translate(x+430*S,GYb+8);cx.scale(1,.16);radial(0,0,360*S,'rgba(255,224,165,1)','rgba(255,200,120,0)',.5*L);cx.restore()}
-function mechTreffer(){lampe();mechLebt(cv.width/CW)}
+function mechTreffer(){lampe();mechLebt(cv.width/CW);schildMal()}
 // Strasse im breiten Bild als Punktlinie [x,y] in Bildpunkten (2560x1920), am Bild abgemessen (Fahrbahnmitte)
 // Unsichtbare Straße je Zeitalter, gemessen in den 5 Bildern jeder Welt: [Bildspalte 0–1, Höhe in % des 2560x1920-Bildes]. Häuser und Bäume enden darüber (bei 80–82), hohe Büsche im Vordergrund beginnen darunter; wo sie bis 86 hochreichen, steigt die Linie an. Läuft am Bildende glatt in den Anfang.
 const FAHRT={1:[[0,87],[.2,87.5],[.5,87],[.66,85.2],[.8,86.8]],2:[[0,87],[.2,87.4],[.53,85.4],[.8,87.2]],3:[[0,86.6],[.25,87.8],[.5,86.6],[.75,87.8]],4:[[0,87.6],[.28,86.6],[.55,87.6],[.8,86.8]],5:[[0,87],[.3,88],[.6,86.6],[.85,87.8]],6:[[0,87.2],[.25,87.8],[.56,85.2],[.8,87.4]],7:[[0,86.8],[.25,87.6],[.55,85.2],[.8,87.2]],8:[[0,86.8],[.25,87.4],[.55,88],[.8,87]],9:[[0,87],[.25,87.8],[.5,86.6],[.75,87.6]],10:[[0,87],[.28,87.8],[.55,86],[.8,87.6]],11:[[0,87.2],[.25,87.6],[.56,84.9],[.85,87.4]],12:[[0,87],[.28,87.4],[.43,86.8],[.7,87.6]]};
@@ -1659,7 +1722,7 @@ function fxPass(air){
 let RUHE=0,OHNE_ARM=0;function mechMal(){
  const A=armDa();if(A&&!OHNE_ARM)armMal(true);
  for(const k of A?[]:['up','lo']){const im=IM[(EVO?EVO+'-':'')+'gun-'+k],f=EVO?S/2:S;if(ok(im)){const o=rec(k),g=GUN[k];cx.save();cx.drawImage(im,bx(g[0]-o),by(g[1]),im.naturalWidth*f,im.naturalHeight*f);barrels(k,o);if(EVO)glut(k,o);cx.restore()}}
- const ti=SKIN&&IM['t'+SKIN+'b'+lid],bi=EVO?IM[EVO+(A?(lidA>.03?'-koerper-ohne-open':'-koerper-ohne'):lidA>.03?'-open':'-b0')]:ok(ti)?ti:IM['b'+lid];if(ok(bi)){const kb=EVO&&koerperOhne(bi);cx.drawImage(kb||bi,PL,PT,482*S,436*S);if(kb){kette();antennen(bi)}else if(window.MNEU&&MNEU[EVO])ketteNeu();if(window.LEUCHTEN&&window.leuchtStreifen)leuchtStreifen(cx,kb||bi,+EVO.slice(3),PL,PT,482*S,436*S,TM)}
+ const ti=SKIN&&IM['t'+SKIN+'b'+lid],bi=EVO?IM[EVO+(A?(lidA>.03?'-koerper-ohne-open':'-koerper-ohne'):lidA>.03?'-open':'-b0')]:ok(ti)?ti:IM['b'+lid];if(ok(bi)){const kb=EVO&&koerperOhne(bi);cx.drawImage(kb||bi,PL,PT,482*S,436*S);if(kb){kette();antennen(bi)}else if(window.MNEU&&MNEU[EVO])ketteNeu();if(window.LEUCHTEN&&window.leuchtStreifen)leuchtStreifen(cx,kb||bi,+EVO.slice(3),PL,PT,482*S,436*S,TM);schildModul()}
  if(EVO&&lidA>.03&&ok(IM[EVO+'-lid'])&&ok(IM[EVO+'-b0']))drawLid(lidA);
  // hintere Rohre liegen ueber dem Koerper und fahren beim Schuss in ihr Gehaeuse zurueck
  if(BKPROBE&&EVO&&BKA[+EVO.slice(3)]&&ok(IM[EVO+'-gun-bk']))bkWaffe(IM[EVO+'-gun-bk'],BKX[EVO]||153.4);

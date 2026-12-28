@@ -180,8 +180,10 @@ const MECH={
  evo12:{"MU":{"lo":[451.4,302.4],"up":[471.8,277.5]},"PORT":{"lo":[265.5,307.9],"up":[333.7,281.0]},"GUN":{"up":[376.5,270.9],"lo":[328.2,294.7]},"LAS":[196.3,269.4],"OPEN":[161.7,194.6],"FACE":[276,137,42,58],"HINGE":[116.4,211.1]},
  alt:{MU:{lo:[412,276],up:[457,252]},PORT:{lo:[335,262],up:[375,258]},GUN:{up:[392,243],lo:[332,266]},LAS:[222,208],OPEN:[158,142],FACE:[301,71,55,76]}};
 const KEYS=[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'evo'+n).concat('alt');
-function ladeEvo(e){if(IM[e+'-b0'])return;const n=+e.slice(3);for(const k of 'bfih'){const i=new Image();i.src='s/m'+n+'-'+k+'.webp';MX[k+n]=i}
- for(const k of ['b0','open','lid','gun-up','gun-lo','gun-bk','koerper-ohne','koerper-ohne-open',...['oberarm','lauf','unterarm','scheibe'].flatMap(t=>[t,t+'-hinten']),...(n>9?['lidtop']:[]),...(n===12?['halterung',...[0,1,2,3,4,5,6].map(i=>'sp'+i)]:[])]){const i=new Image();i.onload=()=>farbe1(e,k);i.src='s/'+e+'/'+k+'.webp';IM[e+'-'+k]=i}}
+// Mech-Bild; lädt es nicht, gilt es als „weg“ und das Spiel wartet nicht darauf. Neue Versuche macht js/bild-neu.js
+function mechBild(src,da){const i=new Image();i.onload=()=>{i.weg=0;da&&da()};i.onerror=()=>{if(i.weg===undefined)console.warn('Mech-Bild lädt nicht: '+src);i.weg=1};i.src=src;return i}
+function ladeEvo(e){if(IM[e+'-b0'])return;const n=+e.slice(3);for(const k of 'bfih')MX[k+n]=mechBild('s/m'+n+'-'+k+'.webp');
+ for(const k of ['b0','open','lid','gun-up','gun-lo','gun-bk','koerper-ohne','koerper-ohne-open',...['oberarm','lauf','unterarm','scheibe'].flatMap(t=>[t,t+'-hinten']),...(n>9?['lidtop']:[]),...(n===12?['halterung',...[0,1,2,3,4,5,6].map(i=>'sp'+i)]:[])])IM[e+'-'+k]=mechBild('s/'+e+'/'+k+'.webp',()=>farbe1(e,k))}
 const BKX={"evo4":165.1,"evo5":165.8,"evo6":164.6,"evo7":164.6,"evo8":156.9,"evo9":164.6,evo10:142.2,evo11:147.2,evo12:147.2,};let EVO='evo1',FACE,lidA=0,HINGE;
 // Alle 12 Stufen gleich groß (Harry 26.12.): Wurzel aus Breite × Höhe der Figur je Stufe, gemessen an evo*/b0.webp
 // (nur die Höhe anzugleichen machte Evo 1 sichtbar breiter als die anderen)
@@ -781,7 +783,7 @@ const KI={},KX=78,KY=374,KN=12,KH=108;
 const A1=[184.5,88,205,111],AT={evo1:[A1],evo2:[[197,68,217,102],[298,65,310,96]],evo3:[[197,69,217,102],[298,68,310,97]],evo4:[A1,[202,70,219,100]],evo5:[A1,[202.5,71,220,101]],evo6:[A1,[194,76,215,102]],evo7:[A1,[198,83,212,102]],evo8:[A1,[203,78,216,103]],evo9:[A1]};
 function stab(g,q,f){const[x,y,X,Y]=q,l=Math.hypot(X-x,Y-y),a=(x-X)/l,b=(y-Y)/l;g.beginPath();[[X-b*3.6,Y+a*3.6],[x+a*3-b*3.6,y+b*3+a*3.6],[x+a*3+b*3.6,y+b*3-a*3.6],[X+b*3.6,Y-a*3.6]].forEach((p,i)=>g[i?'lineTo':'moveTo'](f(p[0],0),f(p[1],1)));g.closePath()}
 function kBild(){if(window.MNEU&&MNEU[EVO])return 0; // Ketten stehen im Bild
- let i=KI[EVO];if(!i){const e=EVO;i=KI[e]=new Image();i.onload=()=>farbe1(e,'kette');i.src='s/'+EVO+'/kette.webp'}return ok(i)?i:0}
+ let i=KI[EVO];if(!i){const e=EVO;i=KI[e]=mechBild('s/'+e+'/kette.webp',()=>farbe1(e,'kette'))}return ok(i)?i:0}
 // Koerper ohne Kette und ohne Antennenspitzen; beides wird bewegt darueber gezeichnet
 function koerperOhne(im){const k=kBild();if(!k)return 0;if(KB.e!==EVO)KB={e:EVO};if(KB[im.src])return KB[im.src];
  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
@@ -1513,7 +1515,13 @@ let last=performance.now();
 // Einstellung „Effekte“: voll = 60 Bilder, sparsam (Vorgabe) = 30 Bilder und weniger Teilchen, aus = nur Geschosse
 const takt=()=>window.EFFEKTE==='voll'?15:window.EFFEKTE==='aus'?48:30;
 function sparen(){const e=window.EFFEKTE;if(e==='voll')return;const n=e==='aus'?0:12;for(const a of [SP,PF,WS,DU,SC])if(a.length>n)a.splice(0,a.length-n);if(!n){FL.length=0;GL.length=0;WACK=0;cv.style.translate='';for(const f of FOES)f.hit=0}}
-function loop(now){if(now-last<takt()){requestAnimationFrame(loop);return}const dt=Math.min(3,(now-last)/70);last=now;if(!window.NURMENUE){for(let i=window.TEMPO||1;i>0;i--)step(dt);sparen();draw();zahlen(dt);melden()}requestAnimationFrame(loop)}
+// Ein Fehler darf die Bühne nicht anhalten: jede Meldung einmal in die Konsole (höchstens 20), dann weiter
+const GEMELDET=new Set();let KAPUTT=0;
+window.BFEHLER=e=>{const t=String(e&&e.message||e);if(GEMELDET.size<20&&!GEMELDET.has(t)){GEMELDET.add(t);console.error('Bühne:',e)}};
+function sicher(f,dt){try{f(dt)}catch(e){KAPUTT=1;AIR=0;HXY=null;cx=cx_;BFEHLER(e)}}
+// Nach einem Fehler vor dem nächsten Bild die Leinwand zurücksetzen: halb offene save(), clip() und Deckkraft wären sonst noch da
+function flicken(){if(!KAPUTT)return;KAPUTT=0;cv.width=cv.width;cx.setTransform(cv.width/CW,0,0,cv.width/CW,0,0)}
+function loop(now){requestAnimationFrame(loop);if(now-last<takt())return;const dt=Math.min(3,(now-last)/70);last=now;if(!window.NURMENUE){for(let i=window.TEMPO||1;i>0;i--)sicher(step,dt);sicher(sparen);flicken();sicher(draw);if(!KAPUTT)sicher(zahlen,dt);sicher(melden)}}
 requestAnimationFrame(loop);
 function setDrive(v){drive=v&&!TOD}
 window.setBoden=y=>{const d=y*CW/1783-BODEN0;if(!d)return;BODEN0+=d;PT+=d;GYb+=d;GY+=d;for(const c of CS){c.y+=d;c.gy+=d}for(const t of TRUEMMER){t.y+=d;t.ty+=d}for(const L of [SC,DB,DU,PF,LB,IE,DL,BM,RN,EX,GL,WS,BU,RK,SP,HI,HK,GKN])L.length=0};
@@ -1564,7 +1572,7 @@ window.BUEHNE={
  farbe(p,a){FARBE=p?[p,a]:null;FNR++;for(const n in ROH)farbe1(ROH[n][0],ROH[n][1])},
  // o: za, evo, heil (1-5), zeit (0-4), turm, boss, gegner, leben (0-1), tempo, laden, faehrt
  stand(o){
-  LV=2*o.evo;ZG=o.ziel;MUNI=o.muniBild||0;if(MUNI&&!MX['b'+MUNI])for(const k of 'bfih'){const i=new Image();i.src='s/m'+MUNI+'-'+k+'.webp';MX[k+MUNI]=i}window.HORDE=!!(o.ereignis&&o.ereignis.art==='horde');
+  LV=2*o.evo;ZG=o.ziel;MUNI=o.muniBild||0;if(MUNI&&!MX['b'+MUNI])for(const k of 'bfih')MX[k+MUNI]=mechBild('s/m'+MUNI+'-'+k+'.webp');window.HORDE=!!(o.ereignis&&o.ereignis.art==='horde');
   const da=new Set(o.gegner);
   for(const[g,f]of GF){if(g.leben<=0){f.sterb??=TM;if(!f.boss&&TM-f.sterb<12)continue;f._hp=0;f.schiff=0;f.x=Math.min(f.x,f.kr?f.stop+300:sicht(f));GF.delete(g)}else if(!da.has(g)){FOES=FOES.filter(x=>x!==f);GF.delete(g)}else f._hp=f.mx*Math.max(.001,g.leben/g.maxLeben)}
   // Der Boss darf zu Ende explodieren, bevor die Welt wechselt
@@ -1587,7 +1595,7 @@ window.BUEHNE={
  // N = Nummer der gewählten Rakete; fliegt schon eine Salve, wartet sie (höchstens 4)
  salve(N){if(TOD)return;if(ph&&ph.n==='rocket'){if(QU.length<4)QU.push(N)}else los(N)},
  tod(){HITQ.length=0;QU.length=0;WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];SR.length=0;GF.clear();sterben()},
- fertig:nr=>EVO==='evo'+nr&&['b0','gun-up','gun-lo','gun-bk'].every(k=>ok(IM[EVO+'-'+k]))&&!!(window.MNEU&&MNEU[EVO]||kBild()),
+ fertig:nr=>EVO==='evo'+nr&&['b0','gun-up','gun-lo','gun-bk'].every(k=>ok(IM[EVO+'-'+k])||IM[EVO+'-'+k]?.weg)&&!!(window.MNEU&&MNEU[EVO]||kBild()||KI[EVO]?.weg), // „weg“ zählt als fertig, sonst wartet das ganze Spiel
  test:()=>({FOES,EVO,TOD,MHP,step,PL})
 };
 })();
@@ -1884,7 +1892,7 @@ function nachtlicht(t,dt,n){var E=NL[z],X=5.4,Y=9.6;if(nk!=z+'|'+s&&nladen())nba
   // Lichter spiegeln sich im Wasser
   var W=WE[z].w;W&&W.forEach(function(w){for(var i=0;i<9;i++){var x=(w[0]+(w[2]-w[0])*(.08+.84*nzufall(i+3)))*X,y=(w[1]+(w[3]-w[1])*(.25+.6*nzufall(i+40)))*Y;wa.save();wa.globalAlpha=.35+.35*Math.sin(t*1.9+i*2.2);wa.translate(x+Math.sin(t*1.4+i)*2,y);wa.scale(1,.16);fleck(wa,0,0,15,i%3?'rgba(255,195,100,.8)':'rgba(170,205,255,.8)');wa.restore()}})}
  wa.globalAlpha=1}
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(function lauf(n){document.body.dataset.effekte=window.EFFEKTE||'';if(!window.NURMENUE&&!(n-lauf.z<(window.EFFEKTE==='aus'?1000:window.EFFEKTE==='voll'?15:30))){lauf.z=n;/* Mit Endlos-Welt ist #tz nie zu sehen: weder laden noch zeichnen, nur das Mech-Licht setzen */if(window.WEIT)window.LICHT=zt==3?1:zt==2?.55:0;else if(window.WEIT===false){riss(n/1000);himmel(n/1000);welt(n/1000)}}requestAnimationFrame(lauf)})(performance.now());
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(function lauf(n){requestAnimationFrame(lauf);try{document.body.dataset.effekte=window.EFFEKTE||'';if(!window.NURMENUE&&!(n-lauf.z<(window.EFFEKTE==='aus'?1000:window.EFFEKTE==='voll'?15:30))){lauf.z=n;/* Mit Endlos-Welt ist #tz nie zu sehen: weder laden noch zeichnen, nur das Mech-Licht setzen */if(window.WEIT)window.LICHT=zt==3?1:zt==2?.55:0;else if(window.WEIT===false){riss(n/1000);himmel(n/1000);welt(n/1000)}}}catch(e){window.BFEHLER(e)}})(performance.now());
 window.RISS=riss;window.HIMMEL=himmel;window.WELT=welt;
 })();
 </script></html>

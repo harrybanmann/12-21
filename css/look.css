@@ -1,0 +1,109 @@
+/* Oberfläche aus Endzeit und Hologramm (Harry 28.12.2026): Rahmen und Knöpfe sind Blech in der Farbe des Mechs, Schrift ist Neon.
+   Farben und eingefärbte Bilder setzt js/look.js an die Seite. Geladen nach holo-b.css, auch in jedem Schatten-Bereich.
+   Zahlen, Überschriften, Knöpfe: --neon mit leichtem Leuchten. Längere Texte: --neon-text ohne Leuchten. */
+:root, :host, .uhtml, html body {
+  --htx: var(--neon-text) !important; --a-gold: var(--neon) !important; --kk: var(--stahl) !important; --a-rand: var(--stahl) !important; --border: var(--stahl) !important;
+  --tk: var(--neon) !important; --cy: var(--neon) !important; --gold: var(--neon) !important; --li: var(--stahl) !important; --ra: var(--stahl) !important; --accent: var(--neon) !important; --mu: var(--neon-text) !important;
+  --glas: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; --a-tafel: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; --bg-app: var(--stahl-tief) !important; --bg-card: var(--stahl-tief) !important;
+  --nl: 0 0 7px color-mix(in srgb, var(--neon) 55%, #0000), 0 1px 2px #000;
+}
+html body, .uhtml { color: var(--neon-text); }
+
+/* Blech: Ecken mit Schrauben bleiben gleich groß, nur die Mitte dehnt sich */
+html body .knopf, .uhtml .kn, html body .reiter-knopf, html body #reiter .reiter-knopf, .uhtml .mal, .uhtml .lk-feld,
+html body #leiste .rund, html body #leiste .rund.an, .uhtml #herausfordern, .uhtml #weiter, .uhtml #tempo, .uhtml .mit-boss #tempo {
+  background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; border: 7px solid var(--stahl) !important; border-image: var(--teil-kachel, none) 62 / 11px stretch !important; border-radius: 9px !important;
+  color: var(--neon) !important; text-shadow: var(--nl) !important; clip-path: none !important; filter: none !important; }
+html body .knopf, .uhtml .kn { border-image: var(--teil-knopf, none) 34 58 / 11px 19px stretch !important; }
+/* Reiter: für Blech mit Schrauben zu schmal, nur ein farbiger Rand */
+.uhtml .tab { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border: 2px solid var(--stahl) !important; border-radius: 7px !important; color: var(--neon) !important; text-shadow: none !important; }
+.uhtml #tabs .tab { font-size: 10.5px; }
+.uhtml :is(.mal, #tempo) { border-width: 4px !important; border-image-width: 6px !important; padding: 0 !important; }
+.uhtml .kn { padding: 0 3px !important; border-width: 5px !important; border-image-width: 9px 13px !important; }
+.uhtml #tkarte .mu { font-size: 11px; line-height: 12px; }
+.uhtml :is(#wellenbalken, #evobalken, #zielbalken), html body #kopf #chip-xp { background: var(--neon) !important; }
+.uhtml .kn::after { display: none !important; }
+
+/* Ausgewählt: Hologramm-Rand statt Blech */
+html body #reiter .reiter-knopf.an, html body .reiter-knopf.an, html body #leiste .rund.an, .uhtml .mal[aria-pressed=true], .uhtml .tab[aria-selected=true], .uhtml .lk-feld.wahl {
+  background: linear-gradient(color-mix(in srgb, var(--neon) 20%, #090e13), #090e13) !important; border-image: none !important; border-color: var(--neon) !important; border-width: 2px !important; box-shadow: 0 0 9px color-mix(in srgb, var(--neon) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--neon) 22%, #0000) !important; }
+/* Zu teuer oder gesperrt */
+.uhtml .kn:is(.arm, :disabled), html body .knopf:is(.matt, :disabled), html body button.grau, html body #leiste .rund.gesperrt { color: #a9b4be !important; text-shadow: none !important; filter: grayscale(.85) !important; opacity: 1 !important; }
+
+/* Hauptleiste mit den Zeichen aus dem Entwurf */
+html body #leiste { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border-top: 2px solid var(--stahl) !important; }
+html body #leiste .rund { padding: 0 !important; min-height: 50px; }
+html body #leiste .rund .rund-symbol { width: 26px; height: 26px; }
+html body #leiste .rund.an { margin: 2px; }
+html body #leiste .rund .rund-name, html body #leiste .rund.an .rund-name { color: inherit !important; text-shadow: inherit !important; }
+#leiste .rund[data-id=kampf] { --zeichen: url(../bilder/look/symbol-kampf.webp); }
+#leiste .rund[data-id=held] { --zeichen: url(../bilder/look/symbol-mech.webp); }
+#leiste .rund[data-id=fortschritt] { --zeichen: url(../bilder/look/symbol-tech.webp); }
+#leiste .rund[data-id=geld] { --zeichen: url(../bilder/look/symbol-geld.webp); }
+#leiste .rund[data-id=zeitreise] { --zeichen: url(../bilder/look/symbol-zeit.webp); }
+#leiste .rund.gesperrt { --zeichen: url(../bilder/look/symbol-zeit.webp); }
+html body #leiste .rund .rund-symbol { background: currentColor !important; -webkit-mask: var(--zeichen) center / contain no-repeat; mask: var(--zeichen) center / contain no-repeat; opacity: 1 !important; }
+
+/* Kopfzeile */
+html body #kopf { border-bottom: 2px solid var(--stahl) !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
+html body #kopf #chip-zeit { background: var(--stahl-tief) !important; box-shadow: inset 0 0 0 2px var(--stahl) !important; }
+html body #kopf :is(#chip-geld, #chip-geld.ohne-btc, .chip-bild) { border-color: var(--stahl) !important; }
+html body #kopf :is(#zeitalter-name, #zaehler-zahl, #chip-staerke, #chip-level), .uhtml :is(#zielwort, #zielrechts, #zielzahl, #stufe-text, .h, .go), html body :is(h2, h3, .zurueck-kopf b, #info-titel) { color: var(--neon) !important; text-shadow: var(--nl) !important; }
+html body #kopf #menue-knopf { color: var(--neon) !important; }
+
+/* Fenster und Karten */
+html body :is(#zurueck, .info-karte, #login .karte, #menue .karte, .fenster > .karte, .neu-fenster) { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; border: 12px solid var(--stahl) !important; border-image: var(--teil-schild, none) 58 / 22px stretch !important; border-radius: 12px !important; }
+html body :is(#beute-streifen, #boss-leben, #einfuehrung, #kurzmeldung, #hinweis, #event-band, #speicher-hinweis) { border: 2px solid var(--stahl) !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
+.uhtml :is(.pl, .kl, .mu12, #karte, #tkarte, #mkarte, #dkarte, #zkarte, .zl, .wt, #skarte, .zu1) { background-color: var(--stahl-tief) !important; border: 2px solid var(--stahl) !important; }
+.uhtml :is(.pl, .kl, .mu12, #karte, #tkarte, #mkarte, #dkarte, #zkarte, .zl, .wt) { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
+.uhtml :is(.pl.wahl, .kl.wahl, .mu12.wahl) { border-color: var(--neon) !important; }
+.uhtml :is(.pl > em, .pl .wert, .mu) { color: var(--neon-text) !important; }
+.uhtml #werte-zeile { background: var(--stahl-tief) !important; border-block: 1px solid var(--stahl) !important; }
+
+/* Ganze Seiten: schmaler Rand, sonst fehlt der Platz für den Inhalt */
+html body .fenster.seite:not(#_) > .karte { border-width: 6px !important; border-image-width: 9px !important; padding: 6px 4px !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
+.uhtml .tp { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border-color: var(--stahl) !important; }
+.uhtml .tlinien { stroke: var(--stahl) !important; }
+.uhtml .tlinien .an { stroke: var(--neon) !important; filter: none !important; }
+html body .neu-zeile:not(#_) .knopf { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border: 2px solid var(--neon) !important; border-image: none !important; color: var(--neon) !important; box-shadow: none !important; }
+html body #kurzmeldung:not(#_) { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border: 2px solid var(--stahl) !important; box-shadow: none !important; color: var(--neon-text) !important; }
+html body #speicher-hinweis:not(#_), .uhtml .pl.wahl { box-shadow: none !important; background: var(--stahl-tief) !important; }
+html body .bunker-modul em, html body .bunker-raster .bunker-modul em { color: var(--neon) !important; }
+html body .bunker-modul.bereit { border-color: var(--neon) !important; filter: none !important; box-shadow: none !important; }
+html body :is(#energie-chip, #ton-knopf, #test-knopf), .kampf :is(#ziele-knopf, #stufe) { background: var(--stahl-tief) !important; border-color: var(--stahl) !important; color: var(--neon) !important; }
+html body :is(.tafel, .kachel, .bunker-modul) { border-color: var(--stahl) !important; }
+html body .schalter input:checked { background: color-mix(in srgb, var(--neon) 70%, #000) !important; border-color: var(--neon) !important; }
+
+/* Cockpit im Kampf: Blech aus dem Entwurf, die Balken liegen in seinen Rinnen. Balken und Verhalten kommen aus mech-anzeige.css */
+.kampf #ma { --akzent: var(--neon); --rahmen: #0000; --knauf: #0000; --platte: #08111ae6; grid-template: 23px 16px 2px 8px 14px 14px / 1fr 64px 1fr; row-gap: 0; column-gap: 0; left: 5px; right: 5px; max-width: 395px; margin: 0 auto; }
+.kampf #ma::before { content: ""; position: absolute; inset: 0 0 14px; background: var(--teil-cockpit, none) center / 100% 100% no-repeat; z-index: -1; }
+.kampf #ma { isolation: isolate; }
+.kampf #ma-evo { grid-area: 1 / 2 / span 5; width: 64px; height: 64px; color: var(--stahl-schrift); text-shadow: none !important; }
+.kampf #ma-zahl { grid-area: 2 / 1; z-index: 2; padding: 0 7px; position: relative; justify-self: center; font-size: 12px; line-height: 16px; text-shadow: 0 0 3px #000, 0 1px 2px #000 !important; }
+.kampf #ma-zahl b { font-size: 15px; line-height: 16px; }
+.kampf .ma-t { grid-area: 2 / 3; z-index: 2; position: relative; justify-self: center; font-size: 12px; line-height: 16px; padding: 0 7px; text-shadow: 0 0 3px #000, 0 1px 2px #000 !important; }
+.kampf .ma-b.l { grid-area: 2 / 1; height: 16px; margin: 0 1px 0 32px; }
+.kampf .ma-b.s { grid-area: 2 / 3; height: 16px; margin: 0 32px 0 1px; }
+.kampf #ma-seg { grid-area: 4 / 1; margin: 0 6px 0 38px; }
+.kampf #ma-seg s { height: 6px; }
+.kampf .ma-b.e { grid-area: 4 / 3; height: 6px; margin: 0 38px 0 6px; }
+.kampf #ma-z { grid-area: 6 / 1; justify-self: center; }
+.kampf #ma-muni { grid-area: 6 / 3; justify-self: center; }
+
+/* Aussehen wählen */
+.uhtml #aussehen { overflow-y: auto; padding: 0 8px 12px; }
+.lk-info { margin: 8px 0 2px; font-size: 13px; line-height: 18px; }
+#aussehen h4 { margin: 10px 0 5px; font-size: 14px; }
+.lk-reihe { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.lk-feld { min-width: 0; height: 52px; display: grid; place-items: center; align-content: center; font: 700 12px/14px Rajdhani, sans-serif; }
+.lk-feld[hidden] { display: none !important; }
+#skins .lk-feld { height: 60px; padding: 0; }
+.lk-feld img { width: 100%; height: 28px; object-fit: contain; }
+.lk-mech { grid-column: span 2; }
+.lk-farbe i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: var(--f); box-shadow: inset 0 0 0 1px #fff5 !important; }
+[data-art=schildFarbe] .lk-farbe i { border-radius: 50%; background: none; border: 4px solid var(--f); box-shadow: none !important; }
+[data-art=schrift] .lk-farbe i { width: auto; background: none; box-shadow: none !important; color: var(--f); font: 700 15px/20px Rajdhani, sans-serif; text-shadow: 0 0 7px var(--f) !important; }
+.lk-zu { font-size: 18px; }
+button:focus-visible { outline: 2px solid var(--neon) !important; outline-offset: 2px; }
+html body #dungeon-liste .kachel:not(#_)::after { color: var(--neon); }
+html body #dungeon-liste .kachel-lv:not(#_) { color: var(--neon-text); }

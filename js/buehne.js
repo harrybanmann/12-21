@@ -93,6 +93,7 @@ export function buehneZeigen(z, o) {
     za: o.dungeon ? o.dungeon.nummer : o.za, // jeder Dungeon in seiner eigenen Welt (FRAGE-208)
     waehrung: o.za, // im Dungeon bleibt es die eigene Währung
     evo: o.evo,
+    schildFarbe: o.schildFarbe,
     heil: heilStufe(o.zeitreisen, o.befreit),
     zeit: tagesZeit(z.stufe, z.boss),
     turm: !!z.kosmos,

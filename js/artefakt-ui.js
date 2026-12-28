@@ -22,7 +22,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=183"><link rel="stylesheet" href="css/holo-b.css?v=183"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=183"><link rel="stylesheet" href="css/holo-b.css?v=183"><link rel="stylesheet" href="css/look.css?v=183"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -433,6 +433,10 @@ export function zeitreiseSeite(fenster, api) {
 
 // ---------- Mech ----------
 
+// Aussehen: drei Farben, getrennt wählbar. Gesperrt = ein Schloss ohne Bild, Name und Nummer.
+const LOOK = [["rahmen", "Rahmen"], ["schrift", "Schrift"], ["schildFarbe", "Schild"]];
+const SCHLOSS = '<button class="lk-feld lk-zu" type="button" aria-label="Gesperrt">🔒</button>';
+
 export function mechSeite(fenster, api) {
   const { bauteile: bt, drohne: dr, zahl } = api;
   const dez = (v) => (v < 0 ? "−" : "+") + String(Math.round(Math.abs(v) * 100) / 100).replace(".", ",") + " %";
@@ -449,14 +453,15 @@ export function mechSeite(fenster, api) {
       '<div id="mkarte"><div><span class="h" id="mname"></span><br><span class="mu" id="minfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="mbauen" type="button">Ausbauen<small id="mkosten"></small></button></div><button id="mbild" type="button" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #2b6c8f;background:#0d2236;color:inherit;font:inherit"></button></div>' +
       '<div class="seite" id="drohne"><div id="drohnen">' + Array.from({ length: DROHNEN }, (_, i) => `<div class="mu12 dr"><span class="kug" style="background-image:url(bilder/sammler/${i + 1}.webp)"></span><b>${api.qualitaet(i)}</b><span></span></div>`).join("") + "</div>" +
       '<div id="dkarte"><div><span class="h" id="dname"></span><br><span class="mu" id="dinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="dbauen" type="button">Ausbauen<small id="dkosten"></small></button></div></div>' +
-      '<div class="seite" id="aussehen"><div class="h" style="padding:6px 8px 0"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Dein Mech-Aussehen</div><div id="skins" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px">' + Array.from({ length: 12 }, (_, i) => `<button class="mu12 sk" type="button" style="height:64px"><img loading="lazy" alt="" src="bilder/album/mech-${i + 1}.webp" style="max-width:100%;height:40px;object-fit:contain"><b>Evo ${i + 1}</b></button>`).join("") + '</div></div>' +
+      '<div class="seite" id="aussehen"><p class="lk-info">Wähle, wie dein Mech aussieht. Menüs und Knöpfe bekommen seine Farbe. Deine Werte bleiben gleich.</p><h4 class="h">Mech</h4><div id="skins" class="lk-reihe">' + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld" type="button" hidden><img alt=""><b>Evo ${i + 1}</b></button>`).join("") + SCHLOSS + "</div>" +
+      LOOK.map(([art, name]) => `<h4 class="h">${name}</h4><div class="lk-reihe" role="group" data-art="${art}"><button class="lk-feld lk-mech" type="button">Wie mein Mech</button>` + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld lk-farbe" type="button" hidden><i>${art === "schrift" ? "12:21" : ""}</i></button>`).join("") + SCHLOSS + "</div>").join("") + "</div>" +
       '<div class="seite" id="werte"><dl></dl></div>' +
       '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an. Geld und Baupläne bringt die Sammel-Drohne</div>' +
       ZIEL_UPDATES.map(([, , bild], i) => '<button class="zu1" type="button" style="background:#0d2236 url(bilder/drohne/ziel-' + (bild || String(i + 1).padStart(2, "0")) + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid #2a6f8f;border-radius:8px;background:#0d2236;color:#dff6ff;font:inherit"><span></span><b></b></button>').join("") + "</div>" +
       '<div class="seite" id="schild"><p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="skarte"><i id="sbild" aria-hidden="true"></i><div><span class="h" id="sname"></span><br><span class="mu" id="sinfo"></span></div><button class="kn" id="sbauen" type="button">Ausbauen<small id="skosten"></small></button></div></div></section>',
   );
   const alle = (w) => [...q(".uhtml").querySelectorAll(w)];
-  const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), skins = alle(".sk");
+  const teile = alle(".pl"), reiter = alle(".tab"), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), skins = alle("#skins .lk-feld:not(.lk-zu)"), looks = alle("[data-art]").map((d) => ({ art: d.dataset.art, name: d.previousElementSibling.textContent, felder: [...d.querySelectorAll(".lk-feld:not(.lk-zu)")] })), schloesser = alle(".lk-zu");
   let tab = 0, wahl = 0, menge = 0, malt = false, mWahl = bt.muniOffen() - 1, mMenge = 1, dMenge = 1;
   // ×1 und ×12 bauen das gewählte Teil, MAX alle Teile (billige zuerst)
   const auftrag = () => (menge === 2 ? [null, 12] : [wahl, [1, 12][menge]]);
@@ -560,7 +565,24 @@ export function mechSeite(fenster, api) {
     q("#dbauen").classList.toggle("arm", !kann || api.guthaben() < dr.preis(1));
     dMengen.forEach((b, i) => b.setAttribute("aria-pressed", dMenge === [1, 12][i]));
     const sk = api.skin() || bt.evo();
-    skins.forEach((b, i) => ((b.hidden = i >= bt.evo()), b.classList.toggle("wahl", i + 1 === sk), b.setAttribute("aria-pressed", i + 1 === sk)));
+    skins.forEach((b, i) => {
+      b.hidden = i >= bt.evo();
+      if (!b.hidden && !b.firstChild.src) b.firstChild.src = `bilder/album/mech-${i + 1}.webp`; // gesperrte Mechs gar nicht erst laden
+      b.classList.toggle("wahl", i + 1 === sk);
+      b.setAttribute("aria-pressed", i + 1 === sk);
+    });
+    for (const { art, name, felder } of looks) {
+      const w = api.lookWahl(art);
+      felder.forEach((b, i) => {
+        b.hidden = i > bt.evo();
+        b.classList.toggle("wahl", i === w);
+        b.setAttribute("aria-pressed", i === w);
+        if (!i || b.hidden || b.ariaLabel) return;
+        b.ariaLabel = name + ": Evo " + i;
+        b.style.setProperty("--f", api.lookFarbe(art, i));
+      });
+    }
+    schloesser.forEach((b) => (b.hidden = bt.evo() >= 12)); // ein Schloss, damit niemand zählen kann, wie viele noch kommen
     zielKnoepfe.forEach((b, i) => {
       const zd = api.zielDrohne, s = zd.stufe(i), zu = s >= zd.max() || zd.gesperrt(i);
       txt(b.firstChild, ZIEL_UPDATES[i][0] + " " + s + "/12 · " + ZIEL_UPDATES[i][1](s || 1) + (s ? "" : " (ab Stufe 1)"));
@@ -602,6 +624,8 @@ export function mechSeite(fenster, api) {
   mMengen.forEach((b, i) => b.addEventListener("click", () => ((mMenge = [1, 12][i]), zeichnen())));
   dMengen.forEach((b, i) => b.addEventListener("click", () => ((dMenge = [1, 12][i]), zeichnen())));
   skins.forEach((b, i) => b.addEventListener("click", () => (api.skinSetzen(i + 1), blitzen(q("#mechbild")), zeichnen())));
+  for (const { art, felder } of looks) felder.forEach((b, i) => b.addEventListener("click", () => (api.lookSetzen(art, i), zeichnen())));
+  schloesser.forEach((b) => b.addEventListener("click", () => api.meldung("Noch gesperrt.")));
   q("#dbauen").addEventListener("click", () => {
     if (dr.fertig()) return api.meldung("Schon auf höchster Stufe");
     if (!dr.kaufbar(1)) return api.meldung("Der Bauplan der nächsten Drohne kommt vom Boss von Zeitalter " + (dr.nr() + 1));
@@ -668,7 +692,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=183"><link rel="stylesheet" href="css/holo-b.css?v=183"><link rel="stylesheet" href="css/mech-anzeige.css?v=183"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=183"><link rel="stylesheet" href="css/holo-b.css?v=183"><link rel="stylesheet" href="css/mech-anzeige.css?v=183"><link rel="stylesheet" href="css/look.css?v=183"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +
@@ -678,7 +702,7 @@ export function kampfAnzeige(szene, api) {
     '<div id="verlust" aria-hidden="true"></div>' +
     // Mech-Anzeige ohne Knöpfe (css/mech-anzeige.css): Raketen und Überladung lösen von allein aus, die Zeichen zeigen nur, was lädt
     '<div id="ma"><b id="ma-evo"><span>Evo </span><em></em></b><div id="ma-zahl"><b></b><small></small></div><div id="ma-z" aria-hidden="true"></div>' +
-    '<div id="ma-muni"><span></span><i class="mz"></i></div><div class="ma-t"><span>Schild </span><em></em></div><div class="ma-b s"><i></i></div><div class="ma-b l"><i></i></div><div class="ma-b e"><i></i></div><div id="ma-seg" aria-hidden="true">' + "<s></s>".repeat(12) + "</div></div></div></div>";
+    '<div id="ma-muni"><span></span><i class="mz"></i></div><div class="ma-t"><span>Schild </span><em></em></div><div class="ma-b s"><u></u><i></i></div><div class="ma-b l"><u></u><i></i></div><div class="ma-b e"><i></i></div><div id="ma-seg" aria-hidden="true">' + "<s></s>".repeat(12) + "</div></div></div></div>";
   let lebenVorher = 1, evoVorher = 0, verlust = 0, verlustBis = 0;
   const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
   [...schatten.querySelectorAll("link")].at(-1).addEventListener("load", () => (tafel.hidden = false));
@@ -695,8 +719,13 @@ export function kampfAnzeige(szene, api) {
   q("#herausfordern").addEventListener("click", api.boss);
   q("#weiter").addEventListener("click", api.levelWeiter);
   q("#tempo").addEventListener("click", api.tempoWechseln);
-  let gezeigt = "";
-  const vorrat = {};
+  let gezeigt = "", farbe = "", uhr = 0, schildVorher = 0;
+  const vorrat = {}, zahlen = {};
+  // Zahlen zählen weich zum neuen Wert; mit „Effekte aus“ springen sie
+  const zaehl = (n, soll, takt) => {
+    const alt = zahlen[n], neu = alt === undefined || !takt ? soll : alt + (soll - alt) * takt;
+    return Math.ceil((zahlen[n] = Math.abs(soll - neu) < Math.max(0.5, soll * 0.002) ? soll : neu));
+  };
   return (z) => {
     const ko = z.kosmos, m = z.spielerLeben / z.maxLeben, evo = bt.evo();
     txt(q("#zielzahl"), ko ? "Bestes " + ko.beste : z.lebend + "/" + z.gesamt);
@@ -727,7 +756,13 @@ export function kampfAnzeige(szene, api) {
     }
     const ma = q("#ma"), max = " / " + zahl(Math.ceil(z.maxLeben)), ue = api.ueberladung();
     txt(q("#ma-evo em"), String(evo));
-    txt(q("#ma-zahl b"), zahl(Math.ceil(z.spielerLeben)));
+    const nun = performance.now(), still = window.EFFEKTE === "aus", takt = still ? 0 : 1 - Math.exp(-Math.min(500, nun - uhr) / 160);
+    uhr = nun;
+    ma.classList.toggle("still", still);
+    txt(q("#ma-zahl b"), zahl(zaehl("leben", z.spielerLeben, takt)));
+    const ton = api.schildTon();
+    if (ton !== farbe) ma.style.setProperty("--sf", (farbe = ton));
+    ma.style.setProperty("--ton", Math.round(m > 0.6 ? 150 : m > 0.3 ? 32 + ((m - 0.3) / 0.3) * 118 : Math.max(0, (m - 0.1) / 0.2) * 32)); // Grün über Orange zu Rot
     txt(q("#ma-zahl small"), max.length > 8 ? "" : max); // riesige Zahlen: nur das aktuelle Leben
     ma.style.setProperty("--m", m);
     ma.style.setProperty("--s", z.schild ? z.schild.voll : 0);
@@ -736,10 +771,12 @@ export function kampfAnzeige(szene, api) {
     ma.classList.toggle("heiss", !!ue?.heiss);
     for (const e of [".ma-b.s", ".ma-t"]) q(e).hidden = !z.schild;
     q(".ma-b.e").hidden = !ue;
-    if (z.schild) txt(q(".ma-t em"), Math.round(z.schild.voll * 100) + " %");
+    if (z.schild) txt(q(".ma-t em"), zaehl("schild", z.schild.voll * 100, takt) + " %");
     // Heilen und Evo-Aufstieg: kurzes Aufleuchten. 12 Abschnitte = Teile auf Level 12.
     const anstoss = (k, l = ma) => { l.classList.remove(k); void l.offsetWidth; l.classList.add(k); };
     if (m > lebenVorher + 0.04) anstoss("heilt");
+    if (z.schild && !z.schild.voll && schildVorher > 0) anstoss("bruch");
+    schildVorher = z.schild ? z.schild.voll : 0;
     // Boss-Kampf: verlorenes Leben als Zahl über dem Balken; Treffer kurz hintereinander zählen zusammen
     const jetzt = performance.now(), weg = z.boss ? lebenVorher - m : 0;
     if (jetzt > verlustBis || !z.boss) verlust = 0;

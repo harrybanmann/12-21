@@ -16,6 +16,7 @@ import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeit
 import { drohnenSystem } from "./drohne.js?v=183";
 import { zielSystem } from "./zieldrohne.js?v=183";
 import { schildSystem } from "./schild.js?v=183";
+import { NEON_FARBEN, neonFarbe } from "./farben.js?v=183";
 import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=183";
 import { tonSystem, tonWerte } from "./ton.js?v=183";
 import { erfolgeSystem } from "./erfolge.js?v=183";
@@ -45,6 +46,7 @@ import { G } from "./gemini.js?v=183";
 import { drohneMalen } from "./drohne-bild.js?v=183";
 import { sammelFlug } from "./sammel-flug.js?v=183";
 import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=183";
+import { lookAnwenden, lookNr } from "./look.js?v=183";
 import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=183";
 import "./ohne-netz.js?v=183";
 
@@ -104,7 +106,7 @@ async function json(pfad) {
 }
 
 async function datenLaden() {
-  const [einstellungen, zeitalter, upgrades, gegner, waffenDaten, tierDaten, dungeonDaten, faehigkeitDaten, btcDaten, techDaten, haushaltDaten, farmDaten, reittierDaten, permaDaten, teileDaten, neuigkeiten] = await Promise.all([
+  const [einstellungen, zeitalter, upgrades, gegner, waffenDaten, tierDaten, dungeonDaten, faehigkeitDaten, btcDaten, techDaten, haushaltDaten, farmDaten, reittierDaten, permaDaten, teileDaten, neuigkeiten, look] = await Promise.all([
     json("data/einstellungen.json"),
     json("data/zeitalter.json"),
     json("data/upgrades.json"),
@@ -121,6 +123,7 @@ async function datenLaden() {
     json("data/perma.json"),
     json("data/teile.json"),
     json("data/neuigkeiten.json"),
+    json("data/look.json"),
   ]);
   return {
     einstellungen,
@@ -143,6 +146,7 @@ async function datenLaden() {
     teileKosten: teileDaten.teileKosten,
     teileAb: teileDaten.teileAb,
     neuigkeiten,
+    look,
   };
 }
 
@@ -764,6 +768,7 @@ function kampfZeichnen() {
   const chip = $("evo-chip");
   if (chip) chip.hidden = !schauEvo || (!!offenerReiter && offenerReiter !== "arena" && offenerReiter !== "kosmos-buehne") || !!document.querySelector(".fenster:not([hidden])");
 
+  lookAnwenden(daten.look, look());
   // Welt, Mech, Gegner und Bosse zeichnet die Bühne (buehne/index.html, Artefakt-Stand 22.12.2026).
   buehneZeigen(kammerOffen ? { ...z, gegner: [] } : z, {
     marken: z.marken, // Ziel-Drohne: diese Gegner bekommen Laser und Fadenkreuz
@@ -772,6 +777,7 @@ function kampfZeichnen() {
     za: zeitalter().nummer,
     dungeon: kampf.imDungeon() || kammerOffen,
     evo: aussehenEvo(),
+    schildFarbe: schildTon(),
     muniBild: stand.gemeinsam.figur.muniBild,
     raketen: daten.faehigkeiten.aktiv.map((a) => a.id),
     mitRaketen: frei("faehigkeiten") && faehigkeiten.aktive().length > 0,
@@ -2257,7 +2263,10 @@ const mechSkin = () => {
   const s = stand.gemeinsam.figur.skin;
   return s && s <= bauteile.evo() ? s : 0;
 };
+// Farben der Oberfläche: welcher der zwölf Töne gilt gerade für Rahmen und Schrift (Schild: schildTon)
+const look = () => Object.fromEntries(["rahmen", "schrift"].map((a) => [a, lookNr(stand.gemeinsam.figur[a], bauteile.evo(), mechSkin() || bauteile.evo())]));
 const aussehenEvo = () => schauEvo || mechSkin() || bauteile.evo();
+const schildTon = () => neonFarbe(stand.gemeinsam.figur.schildFarbe, bauteile.evo(), aussehenEvo()).farbe;
 function evoSchauen(n) {
   schauEvo = n === bauteile.evo() ? 0 : n;
   $("evo-aus").hidden = !schauEvo;
@@ -4048,6 +4057,7 @@ async function start() {
   sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.basisKosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen });
   zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), schildDa: () => schild.hatPlan(), schildStufe: () => schild.stufe(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen });
   schild = schildSystem({ stufe: () => stand.gemeinsam.schild, setzen: (n) => (stand.gemeinsam.schild = n), daten: () => daten.einstellungen.schild, schneller: () => zielDrohne.schild(), hoechstes: () => hoechstes(), guthaben, bezahlen });
+  lookAnwenden(daten.look, look()); // schon vor dem ersten Kampfbild, sonst sind die Menüs kurz farblos
   kampf = kampfSystem({
     zeitreisen, // für die Boss-Müdigkeit: nach einer Zeitreise gilt die zweite Regel
     schild: () => schild.werte(),
@@ -4197,6 +4207,7 @@ async function start() {
     },
     ...seitenApi,
     zeitalterNummer: () => zeitalter().nummer,
+    schildTon,
     ziele: aufgabenZeigen,
     zieleNeu: () => $("ziele-knopf").classList.contains("neu"),
     schluessel: () => dungeons.schluessel(),
@@ -4222,6 +4233,14 @@ async function start() {
     ansicht: aussehenEvo,
     malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(aussehenEvo()) && buehneFenster.MECHBILD(c),
     skin: mechSkin,
+    lookFarbe: (art, n) => (art === "rahmen" ? daten.look[n - 1] : NEON_FARBEN[n - 1].farbe),
+    lookWahl: (art) => (stand.gemeinsam.figur[art] <= bauteile.evo() ? stand.gemeinsam.figur[art] : 0),
+    lookSetzen: (art, n) => {
+      if (n > bauteile.evo()) return;
+      stand.gemeinsam.figur[art] = n;
+      lookAnwenden(daten.look, look());
+      sichern();
+    },
     muniBild: () => stand.gemeinsam.figur.muniBild,
     muniBildSetzen: (n) => {
       stand.gemeinsam.figur.muniBild = n;
@@ -4229,6 +4248,7 @@ async function start() {
     },
     skinSetzen: (n) => {
       stand.gemeinsam.figur.skin = n === bauteile.evo() ? 0 : n;
+      lookAnwenden(daten.look, look());
       sichern();
     },
     werte: () => {

@@ -66,7 +66,7 @@
 
 /* i.arm, nicht .arm: So heißen auch die grauen Ausbauen-Knöpfe. Greifarme: jedes Gelenk ist ein Punkt, das Bild hängt am Drehpunkt. Maße aus kommandozentrale-bilder/LIESMICH.md mal 0,27 */
 i.arm{position:absolute;z-index:3;left:48px;bottom:307px;width:0;height:0;pointer-events:none}
-i.arm.r{left:357px;scale:-1 1}
+i.arm.r{bottom:330px;left:357px;scale:-1 1}
 i.arm i{position:absolute;width:0;height:0;transform-origin:0 0}
 i.arm i:not(.teil)::before{content:"";position:absolute;background-size:100% 100%}
 i.arm i.sl{left:-44px;top:-15.3px;width:55.4px;height:33.7px}i.arm i.sl::before{inset:0;filter:drop-shadow(3px 6px 3px var(--z-boden));background-image:url(../bilder/zentrale/schulterlager.webp?v=199)}

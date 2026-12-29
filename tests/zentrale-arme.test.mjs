@@ -13,8 +13,8 @@ const HOCH = 414; // Höhe der Bühne; alles hängt am unteren Rand (css/zentral
 function buehne(evo) {
   const [u, x] = KETTE[evo], alle = {}, mech = Object.assign(e(), { offsetLeft: 218 - x * 224, offsetTop: HOCH - 80 + (1 - u) * 191 - 191, offsetWidth: 224, offsetHeight: 191 });
   const drohne = (ox, oy, w) => Object.assign(e(), { offsetWidth: w * 224, offsetHeight: w * 224 * 0.81, offsetLeft: mech.offsetLeft + (ox - w / 2) * 224, offsetTop: mech.offsetTop + oy * 191 - w * 0.405 * 224 });
-  const arm = (links) => Object.assign(e(), { offsetLeft: links, offsetTop: HOCH - 307, querySelector(w) { return (this[w] ??= e()); } });
-  Object.assign(alle, { "#mechbild": mech, "#zd-beute": drohne(0.071, 0.1, 0.169), "#zd-kampf": drohne(0.835, 0.166, 0.225), ".arm.l": arm(48), ".arm.r": arm(357) });
+  const arm = (links, unten = 307) => Object.assign(e(), { offsetLeft: links, offsetTop: HOCH - unten, querySelector(w) { return (this[w] ??= e()); } });
+  Object.assign(alle, { "#mechbild": mech, "#zd-beute": drohne(0.071, 0.1, 0.169), "#zd-kampf": drohne(0.835, 0.166, 0.225), ".arm.l": arm(48), ".arm.r": arm(357, 330) });
   for (const id of ["#zschweiss", "#zschweiss2", "#zhalle", "#zhalle2"]) alle[id] = Object.assign(e(), { hidden: true });
   return (id) => (alle[id] ??= e());
 }
@@ -35,6 +35,7 @@ function laufen(q, ms) {
     armTakt(q, (zeit += 16));
     ["l", "r"].forEach((s, n) => {
       stand(q, s).forEach((w, i) => assert.ok(Math.abs(w - vor[n][i]) < 20, `Sprung ${vor[n][i]} auf ${w}`));
+      if (s === "r" && !q("#zschweiss2").hidden) assert.ok(stand(q, s)[2] < 120, `Schweißarm zusammengeklappt: ${stand(q, s)[2]}`);
       assert.ok(stand(q, s)[2] >= 0, `Ellbogen falsch herum: ${stand(q, s)[2]}`);
       const licht = q(n ? "#zschweiss2" : "#zschweiss"), werk = q(".arm." + s).dataset.w;
       if (arbeit(q, s)) kontakt[s]++, kontakt.werk.add(s + werk);

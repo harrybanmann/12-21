@@ -25,11 +25,13 @@ function spitzeBei([tief, s, e, h, zange], { l, a }) {
   return [ARM * Math.cos(o) + UNTERARM * Math.cos(u) + l * Math.cos(g), tief + ARM * Math.sin(o) + UNTERARM * Math.sin(u) + l * Math.sin(g), s + e + h, tief, zange];
 }
 // Schulter so wenig wie möglich absenken, dann die Neigung, bei der der Arm den Punkt wirklich erreicht. dx, dy von der Schulter aus
-export function griff(dx, dy, { l, a } = WERKZEUG.l) {
+// Rechts steht der Mech nah an der Wand: Dort hält der Arm mehr Abstand (sonst klappt er zusammen) und greift dafür steiler von oben
+const GRIFF = { l: { nah: 55, neigungen: [35, 45, 25, 55, 15, 65] }, r: { nah: 112, neigungen: [35, 45, 55, 65, 75, 85, 25, 15] } };
+export function griff(dx, dy, { l, a } = WERKZEUG.l, { nah, neigungen } = GRIFF.l) {
   for (let tief = 0; tief < 320; tief += 4)
-    for (const neigung of [35, 45, 25, 55, 15, 65]) {
+    for (const neigung of neigungen) {
       const g = (neigung + a) / GRAD, weit = Math.hypot(dx - l * Math.cos(g), dy - tief - l * Math.sin(g));
-      if (weit > 55 && weit < 186) return { tief, neigung };
+      if (weit > nah && weit < 186) return { tief, neigung };
     }
   return null;
 }
@@ -171,7 +173,7 @@ function* einsatz(q, s, job, versatz, bringt) {
   if (d?.hidden) return;
   const x = (d ? d.offsetLeft + d.offsetWidth * (s === "l" ? 0.35 : 0.65) : m.offsetLeft + ort[0] * m.offsetWidth) + versatz[0];
   const y = (d ? d.offsetTop + d.offsetHeight * 0.4 : m.offsetTop + ort[1] * m.offsetHeight) + versatz[1];
-  const dx = s === "l" ? x - arm.offsetLeft : arm.offsetLeft - x, dy = y - arm.offsetTop, werkzeug = WERKZEUG[s], g = griff(dx, dy, werkzeug);
+  const dx = s === "l" ? x - arm.offsetLeft : arm.offsetLeft - x, dy = y - arm.offsetTop, werkzeug = WERKZEUG[s], g = griff(dx, dy, werkzeug, GRIFF[s]);
   if (!g) return;
   d?.classList.add("fest"); // die Drohne hält still, solange an ihr gearbeitet wird
   // Fahrziel mit der Spitze „zurueck“ Punkte vor dem Ziel, um (px, py) auf der Bühne verschoben

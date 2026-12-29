@@ -24,7 +24,8 @@ import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=207";
 import { tonSystem, tonWerte } from "./ton.js?v=207";
 import { erfolgeSystem } from "./erfolge.js?v=207";
 import { mechLevel } from "./statistik.js?v=207";
-import { onlineDienst, onlineSeite } from "./onlinestand.js?v=207";
+import { FREI as ONLINE_FREI, onlineDienst, onlineSeite } from "./onlinestand.js?v=207";
+import { VERANTWORTLICH, rechtBereit, rechtText } from "./recht.js?v=207";
 import { allesLoeschen } from "./loeschen.js?v=207";
 import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=207";
 import { bauplanSystem } from "./bauplaene.js?v=207";
@@ -3799,6 +3800,8 @@ function knoepfeVerbinden() {
   $("neuigkeiten-knopf").addEventListener("click", neuigkeitenZeigen);
   $("geschichte-knopf").addEventListener("click", () => geschichteZeigen());
   $("feedback-knopf").addEventListener("click", feedbackZeigen);
+  $("recht-knopf").hidden = !rechtBereit();
+  $("recht-knopf").addEventListener("click", () => infoZeigen(() => ({ titel: "Impressum & Datenschutz", zeilen: rechtText(VERANTWORTLICH, ONLINE_FREI), knoepfe: [{ text: "Schließen", still: true, zu: true, aktion: () => {} }] })));
   $("syndikat-knopf").addEventListener("click", syndikatZeigen);
   $("login-holen").addEventListener("click", loginHolen);
   $("login-zu").addEventListener("click", () => ($("login").hidden = true));

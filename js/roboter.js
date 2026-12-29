@@ -280,8 +280,7 @@ export const STUFEN = {
 // Stufe 3 steht nah am Grundraum, Stufe 9 ist auf Stufe 6 gemalt: nur eintragen, was im Bild anders liegt
 Object.assign(STUFEN, {
   "raum-01-09": { schirm: [[36.5, 37.5, 27, 15.5]] }, // Bildschirm an der Wand
-  "raum-02-03": { // blaue Pumpe rechts, ihr Rad dreht sich
-    rad: [...RAEUME[1].rad, [85.3, 75.3, 5.5, 5.5, 6]],
+  "raum-02-03": { // blaue Pumpe rechts
     leute: [[hau(54, 91, -1), schau(62, 89, 1), nimm(60, 93, 1), stell(86, 94, 1)]],
   },
   "raum-02-09": { schirm: [[89.5, 42.5, 10.5, 9.5]], blinken: [[22, 43, 10, 10], [34, 43, 13, 19], [48.5, 43, 13, 35]] }, // Akku-Wand
@@ -313,7 +312,9 @@ Object.assign(STUFEN, {
   "raum-11-09": STUFEN["raum-11-06"],
   "raum-12-09": { leute: [[schau(34, 88, 1), nimm(86, 92, 1), stell(14, 92, -1), schau(74, 92, 1)]] }, // runder Tisch mit Fuessen
 });
-export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...STUFEN[datei] });
+// Lüfter stehen still, bis ihre Mitte je Bild stimmt (Harry 29.12.2026: „Der Ventilator Sitz nicht richtig“). Räume 8, 9, 10, 12 und Raum 11 Stufe 12
+const RAD_STILL = (nr, datei) => [7, 8, 9, 11].includes(nr) || datei === "raum-11-12";
+export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...STUFEN[datei], ...(RAD_STILL(nr, datei) && { rad: [] }) });
 
 export function roboterStarten(flaeche, nr, datei) {
   const raum = raumVon(nr, datei), c = neu(G, G), g = c.getContext("2d");

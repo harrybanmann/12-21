@@ -1680,6 +1680,8 @@ function dungeonsZeichnen() {
   $("dungeon-auto").hidden = st < 2;
   $("dungeon-auto").textContent = "Auto: Stufe " + (st - 1);
   $("dungeon-auto").onclick = () => dungeonLauf("autoClear", wahl.zeitalter);
+  // Immer zeigen, welche Höhle „Betreten“ startet. Beim Öffnen wird das Fenster erst nach dem Zeichnen sichtbar, darum im nächsten Bild
+  requestAnimationFrame(() => box.querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest" }));
 }
 
 // ---------- Fähigkeiten ----------

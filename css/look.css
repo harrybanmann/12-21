@@ -178,7 +178,7 @@ html body .lk-haupt:not(#_):disabled, .uhtml .kn.lk-haupt:not(#_):is(.arm, .zu, 
 
 /* Dungeons */
 html body #dungeon-fenster.fenster.seite:not(#_) > .karte { display: flex; flex-direction: column; gap: 8px; padding: 6px 6px 8px !important; overflow: hidden; }
-html body #dungeon-liste.kachel-raster:not(#_) { flex: 1; min-height: 0; overflow-y: auto; align-content: start; gap: 10px; padding: 4px; }
+html body #dungeon-liste.kachel-raster:not(#_) { flex: 1; min-height: 0; overflow-y: auto; scroll-padding: 14px; align-content: start; gap: 10px; padding: 4px; }
 html body #dungeon-liste .kachel:not(#_) { position: relative; display: block; height: 104px; padding: 0; overflow: visible; box-sizing: border-box; border: 8px solid var(--stahl) !important; border-image: var(--teil-schild, none) 58 / 15px stretch !important; border-radius: 6px; box-shadow: none; background: var(--tor, none) center / cover no-repeat padding-box, #14110f padding-box !important; }
 html body #dungeon-liste .kachel-bild { display: none; }
 html body #dungeon-liste .kachel:not(#_) .kachel-lv { position: absolute; left: 50%; right: auto; top: -4px; bottom: auto; translate: -50% 0; padding: 2px 20px 3px; font: 700 14px/17px Rajdhani, Inter, sans-serif; text-transform: uppercase; color: var(--neon) !important; text-shadow: none; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%); background: linear-gradient(color-mix(in srgb, var(--neon) 30%, #090e13), #090e13) !important; }

@@ -707,7 +707,7 @@ export function mechSeite(fenster, api) {
   reiter.forEach((b, i) => b.addEventListener("click", () => oeffnen(i)));
   q("#wahlzu").addEventListener("click", () => oeffnen(-1));
   q("#buehne").addEventListener("click", (e) => {
-    if (tab !== 0) return;
+    if (tab !== 0 || ueberspringen()) return;
     const n = naechster(e.clientX, e.clientY, q("#mechbild").getBoundingClientRect());
     if (n >= 0) teile[n].click();
   });

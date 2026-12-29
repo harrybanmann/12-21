@@ -673,6 +673,40 @@
     return { pose: 'ab', dx, w, sq: 1, stumpf, pos, bild, flamme, sag: sag * Q, ecke, heck: [ecke[0] + A.heck[0] * 2, ecke[1] + A.heck[1] * 2] };
   }
   // Zeichnet in den Einheiten der Figur; bild(name, x, y) malt das gefärbte Bild und gibt seine Größe zurück
+  // Harry 29.12.2026 zu Stand 7: „ich hoffe der boss bewegt sich auch mehr im spiel“. Der gemalte Wächter lebt: er atmet,
+  // wiegt sich, hebt Schultern und beide Arme, droht alle paar Sekunden, lehnt sich beim Ausholen zurück und wirft sich in
+  // den Schuss. Das Bild wird dafür in Streifen verbogen, die Füße bleiben stehen. Maße in Bildpunkten der Vorlage.
+  // bieg: so weit wandert der Kopf (+ = weg vom Mech), brust: Brustkorb weitet sich, li/re: vorderer/hinterer Arm hebt sich
+  function leben(TM, j, hol, hit) {
+    const a = Math.sin(TM * 0.137), st = j >= 0, ruhe = st ? 0.35 : 1 - 0.6 * hol;
+    const dro = st || hol ? 0 : TM % 96 < 16 ? Math.sin(((TM % 96) / 16) * Math.PI) ** 2 : 0; // Drohgebärde alle 6,7 s
+    const zug = st ? Math.max(0, 1 - j / 3) : hol; // Ausholen; löst sich im Schuss in drei Bildern
+    const stoss = st ? Math.min(1, j / 3) * Math.exp(-j / 7) : 0, griff = st && j >= FLUG && j < FLUG + GRIFF ? 1 : 0;
+    const k = j - ENDE, rast = k >= 0 ? Math.exp(-k / 3) * Math.cos(k * 1.7) : 0;
+    return {
+      bieg: ruhe * (8 * Math.sin(TM * 0.05) + 4 * Math.sin(TM * 0.117 + 1)) + 20 * zug - 30 * stoss - griff * (7 + 2.5 * Math.sin(j * 2.5)) - 18 * dro + 9 * rast + (hit > 0 ? 4 : 0),
+      brust: 0.035 * a + 0.04 * dro,
+      li: ruhe * 0.035 * Math.sin(TM * 0.137 - 0.7) + 0.05 * zug + 0.08 * dro - 0.03 * stoss,
+      re: ruhe * 0.035 * Math.sin(TM * 0.137 + 1.4) + 0.08 * dro + 0.04 * stoss,
+      sq: 1 - 0.012 * a - 0.035 * zug - 0.03 * dro,
+    };
+  }
+  const brustkorb = (u) => Math.exp(-((u - 0.62) ** 2) / 0.03), armHub = (V, k) => 1 + (k < 0 ? V.li : V.re) * k * k;
+  // Wohin ein Punkt der Vorlage durch das Verbiegen wandert (für Kette und Funken am Stumpf)
+  function versatz(V, w, fy, x, y) {
+    const u = Math.max(0, (fy - y) / fy);
+    return [V.bieg * u ** 1.6 + (x - w / 2) * V.brust * brustkorb(u), (y - fy) * (armHub(V, (x - w / 2) / (w / 2)) - 1)];
+  }
+  let TAFEL = null;
+  // im (Bild oder gefärbte Tafel) doppelt groß ab (x, y): erst waagrechte Streifen (Biegen, Atmen), dann senkrechte (Arme, Schultern)
+  function verformt(cx, im, x, y, V, fy) {
+    const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, R = 48, T = (TAFEL ||= document.createElement('canvas'));
+    if (T.width !== w + 2 * R || T.height !== h) (T.width = w + 2 * R), (T.height = h);
+    const g = T.getContext('2d');
+    g.clearRect(0, 0, T.width, h);
+    for (let a = 0; a < h; a += 3) { const u = Math.max(0, (fy - a - 1.5) / fy), b = 1 + V.brust * brustkorb(u); g.drawImage(im, 0, a, w, 3, R + V.bieg * u ** 1.6 + (w / 2) * (1 - b), a, w * b, 3); }
+    for (let a = 0; a < T.width; a += 4) { const s = armHub(V, (a + 2 - R - w / 2) / (w / 2)); cx.drawImage(T, a, 0, 4, h, x + (a - R) * 2, y + fy * 2 * (1 - s), 8.4, h * 2 * s); }
+  }
   function arm(cx, F, f, m, TM, KG, radial, ton, bild) {
     let st = f.faust;
     if (st && (TM - st.ab) / BILD >= ENDE + RAST) st = f.faust = undefined;
@@ -682,10 +716,11 @@
     const v = F.qs[(f.wi || 0) % F.qs.length].v || 0, hol = st || !f.an ? 0 : Math.max(0, Math.min(1, ((f.q ? HOL - v + f.q.t : HOL - v - f.cd) * 70) / 600));
     const S = armStand(F, j, hol, st && [(st.x - f.x) / (KG * m) + F.mitte, F.hoch - 62 * Q]);
     const geht = f.x > f.stop + 6 ? Math.abs(Math.sin(f.gg || 0)) * 28 : 0; // Schritt beim Auftritt
-    const P = ARM[S.pose], fx = F.mitte + S.dx;
-    cx.save(); cx.translate(fx, F.hoch - geht); cx.rotate(S.w); cx.scale(1, S.sq);
-    bild(S.pose, -P.fuss[0] * 2, -P.fuss[1] * 2);
+    const P = ARM[S.pose], fx = F.mitte + S.dx, V = leben(TM, j, hol, f.hit);
+    cx.save(); cx.translate(fx, F.hoch - geht); cx.rotate(S.w); cx.scale(1, S.sq * V.sq);
+    bild(S.pose, -P.fuss[0] * 2, -P.fuss[1] * 2, V, P.fuss[1]);
     cx.restore();
+    if (S.pose === 'ab') { const d = versatz(V, bild('ab')[0] / 2, P.fuss[1], ...ARM.ab.stumpf); S.stumpf = [S.stumpf[0] + d[0] * 2, S.stumpf[1] + d[1] * 2]; } // die Kette hängt am verbogenen Körper
     if (S.rast !== undefined) return void funken(cx, radial, fx + (ARM.hol.rast[0] - ARM.hol.fuss[0]) * 2, F.hoch + (ARM.hol.rast[1] - ARM.hol.fuss[1]) * 2, S.rast, 16, 80 * Q);
     if (S.pose !== 'ab') return;
     kette(cx, S.stumpf, S.heck, S.sag);
@@ -700,7 +735,7 @@
     if (j >= FLUG && j < FLUG + 7) funken(cx, radial, S.pos[0] - 10 * Q, S.pos[1], (j - FLUG) / 7, 16, 70 * Q);
   }
   window.HWAECHTER = {
-    FIGUREN, haltung, armStand,
+    FIGUREN, haltung, armStand, leben, versatz,
     laden,
     // Nummer der Figur, wenn alles geladen ist, sonst 0
     bereit: (n) => { const F = laden(n); return F && Object.values(F.bilder).every(ok) ? n : 0; },
@@ -757,10 +792,11 @@
       const ton = f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.1)' : '';
       cx.save(); cx.translate(f.x, f.y); cx.scale(m, m); cx.translate(-F.mitte, -F.hoch);
       if (armZeigen(F)) {
-        arm(cx, F, f, m, TM, KG, radial, klang, (n, x, y) => {
+        arm(cx, F, f, m, TM, KG, radial, klang, (n, x, y, V, fy) => {
           const im = F.bilder['arm-' + n], bx = im.naturalWidth * 2, by = im.naturalHeight * 2;
           if (x === undefined) return [bx, by];
           cx.globalAlpha = ein;
+          if (V && ein >= 1 && dunkel <= 0.02 && window.EFFEKTE !== 'aus') return void verformt(cx, ton ? gefaerbt(im, ton) : im, x, y, V, fy); // erst wenn er ganz da ist: durchscheinende Streifen zeigten Nähte
           cx.drawImage(ton ? gefaerbt(im, ton) : im, x, y, bx, by);
           if (dunkel > 0.02) (cx.globalAlpha = dunkel * ein), cx.drawImage(gefaerbt(im, 'rgb(6,6,10)'), x, y, bx, by);
           cx.globalAlpha = 1;

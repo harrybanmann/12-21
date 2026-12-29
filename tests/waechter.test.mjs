@@ -123,4 +123,24 @@ assert.equal(new Set(stile).size, 48);
   assert.equal(S(36).pose, "hol"); nah(S(37).dx, Math.sin(1.7) * 10 * Q * Math.exp(-1 / 3)); assert.equal(S(44).rast, undefined);
   for (let j = 0, vor; j < 36; j += 0.1) { const s = S(j); if (vor && Math.floor(j) === Math.floor(j - 0.1)) assert.ok(Math.hypot(s.pos[0] - vor[0], s.pos[1] - vor[1]) < 40, "Arm springt bei Bild " + j); vor = s.pos; }
 }
+// Harry 29.12.2026 zu Stand 7: der ganze Wächter bewegt sich, auch wenn er nicht schießt. Körper und beide Arme, nie ein Sprung
+{
+  const L = W.leben, v = [];
+  for (let TM = 0; TM < 400; TM += 0.5) v.push(L(TM, -1, 0, 0));
+  const spanne = (k) => Math.max(...v.map((x) => x[k])) - Math.min(...v.map((x) => x[k]));
+  assert.ok(spanne("bieg") > 20, "der Körper wiegt sich sichtbar: " + spanne("bieg"));
+  assert.ok(spanne("li") > 0.08 && spanne("re") > 0.08, "beide Arme heben sich: " + spanne("li") + " " + spanne("re"));
+  assert.ok(spanne("brust") > 0.05 && spanne("sq") > 0.04, "er atmet");
+  assert.ok(v.some((x) => x.li * x.re < -0.0002), "die Arme laufen nicht im Gleichtakt");
+  for (let i = 1; i < v.length; i++) for (const k of ["bieg", "li", "re", "brust", "sq"]) assert.ok(Math.abs(v[i][k] - v[i - 1][k]) < (k === "bieg" ? 2.5 : 0.013), "Ruhe springt bei " + k + " " + i);
+  // Ausholen lehnt ihn zurück, der Schuss wirft ihn nach vorn; am Übergang kein Sprung
+  assert.ok(L(50, -1, 1, 0).bieg > 15 && L(50, 4, 0, 0).bieg < -12, "zurücklehnen, dann nach vorn");
+  nah([L(50, 0, 0, 0).bieg], [L(50, -1, 1, 0).bieg], 4);
+  let vor = L(50, 0, 0, 0);
+  for (let j = 0.5; j < 46; j += 0.5) { const x = L(50 + j, j, 0, 0); assert.ok(Math.abs(x.bieg - vor.bieg) < 9.5, "Schuss springt bei " + j + ": " + vor.bieg + " auf " + x.bieg); vor = x; }
+  // die Füße bleiben stehen, der Stumpf wandert mit dem Körper
+  nah(W.versatz({ bieg: 30, brust: 0.05, li: 0.06, re: 0.06 }, 400, 439, 120, 439), [0, 0], 0.01);
+  const d = W.versatz({ bieg: 30, brust: 0, li: 0.06, re: 0 }, 400, 439, 11, 157);
+  assert.ok(d[0] > 12 && d[1] < -12, "Stumpf wandert mit: " + d);
+}
 console.log("Kleine Höhlen-Gegner: alles grün");

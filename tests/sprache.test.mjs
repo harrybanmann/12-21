@@ -71,6 +71,7 @@ for (const [de, e] of [
   ["🖥 Frau & Tochter: „Papa! Ich habe deinen Mech mit den dicken Kanonen gemalt. Das Bild hängt jetzt direkt über meinem Bett!“", "🖥 Wife & daughter: “Daddy! I painted your Mech with the big cannons. The picture is hanging right above my bed now!”"],
   ["Boss-Medaillen: Gold, Silber oder Bronze je Zeitalter, je schneller der Boss fällt. Nur Ehre.", "Boss medals: Gold, silver or bronze for each era, depending on how fast the boss falls. Just for glory."],
   ["Strom 40 %", "Power 40%"],
+  ["+2 % weniger Stromkosten, −0,3 % Nachladezeit", "+2% lower power costs, −0.3% Reload time"], // Tech-Baum
   ["12:21", "12:21"],
   ["1,234", "1,234"],
   ["[12:21] Version 179 | Zeitalter 3", "[12:21] Version 179 | Zeitalter 3"],

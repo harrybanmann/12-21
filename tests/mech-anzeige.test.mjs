@@ -9,4 +9,7 @@ assert.ok(!/id="(skills|auto)"/.test(anzeige), "keine Fähigkeiten-Knöpfe, kein
 assert.ok(/#ma \{[^}]*pointer-events: none/.test(css));
 assert.ok(!/data-art/.test(anzeige + css), "nur noch das Cockpit");
 assert.ok(/--akzent:.*--rahmen:/.test(css), "Farben als Variablen");
+// Zahlen für Spieler mit Komma: jedes toFixed in einer Textzeile tauscht den Punkt
+for (const z of js.split("\n").filter((z) => /txt\(.*toFixed\(/.test(z)))
+  assert.equal(z.match(/toFixed\(/g).length, z.match(/toFixed\(\d\)\)?\.replace\("\.", ","\)/g)?.length, "Punkt statt Komma: " + z.trim().slice(0, 80));
 console.log("ok");

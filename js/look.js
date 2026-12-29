@@ -94,7 +94,8 @@ export function lookAnwenden(wahl) {
   const einsetzen = (teile) => {
     if (nr !== lauf) return;
     if (gezeigt !== rahmen) farben(), da.clear();
-    for (const t of ["reiter", "kopf"]) if (!GEMALT[rahmen]) stil.removeProperty("--teil-" + t);
+    // Ohne eigene Zusatzteile nehmen Kopfzeile und Reiter Schild und Knopf desselben Mechs
+    for (const [t, ersatz] of [["reiter", "knopf"], ["kopf", "schild"]]) if (!GEMALT[rahmen]) stil.setProperty("--teil-" + t, `var(--teil-${ersatz})`);
     for (const [t, b] of teile) da.set(t, b), stil.setProperty("--teil-" + t, `url("${b.src}")`);
   };
   // Ohne Netz bleibt das alte Aussehen (beim Start der einfache Rand aus css/look.css), nach 10 Sekunden der nächste Versuch

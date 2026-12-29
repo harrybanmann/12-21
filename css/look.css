@@ -493,3 +493,4 @@ html body #reiter:not(#_) { background: var(--grund-unten) !important; }
 .uhtml #tabs .tab:not(#_) { height: 44px; }
 .uhtml #tabs:not(#_) { height: 66px; }
 @media (max-height: 700px) { .uhtml #tabs:not(#_) { height: 58px; } .uhtml #tabs .tab:not(#_) { height: 42px; } }
+html body #reiter .reiter-knopf:not(#_), html body #reiter .reiter-knopf.an:not(#_) { border-inline-width: 3px !important; padding-inline: 2px !important; }

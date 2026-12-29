@@ -1185,7 +1185,10 @@ const bossFehltJetzt = () => (seite().kampf.bossWartet ? bossFehlt() : {});
 // Für die Boss-Hilfe (js/neu.js): was gerade ungenutzt und bezahlbar ist
 const hilfeDa = () => {
   const zahlbar = (i) => bunker.darf(i) && guthaben() >= bunker.preis(stand.gemeinsam.bunker[i]);
-  return { geschuetz: zahlbar(3), bunker: stand.gemeinsam.bunker.some((_, i) => zahlbar(i)), schluessel: frei("dungeons") && !bauplaene.dungeonVoll(tagHeute()) ? dungeons.schluessel() : 0, schild: bossFehlt().schild > 1, ziel: zielDrohne.baubar(guthaben()), mech: bauteile.baubar() > 0 };
+  const heute = tagHeute(), geholt = bauplaene.dungeonRest(heute) === 0;
+  // Nur wenn es dort noch Baupläne gibt. Sind alle gefunden, bringen die Höhlen bloß Geld
+  const hoehlen = !frei("dungeons") || (!geholt && bauplaene.dungeonNurGeld(heute)) ? "" : geholt ? "geholt" : dungeons.schluessel() > 0 ? "offen" : "keineSchluessel";
+  return { hoehlen, geschuetz: zahlbar(3), bunker: stand.gemeinsam.bunker.some((_, i) => zahlbar(i)), schluessel: frei("dungeons") && !bauplaene.dungeonVoll(heute) ? dungeons.schluessel() : 0, schild: bossFehlt().schild > 1, ziel: zielDrohne.baubar(guthaben()), mech: bauteile.baubar() > 0 };
 };
 function abzeichenZeichnen() {
   const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.baubar(t.id)).length;
@@ -2070,7 +2073,7 @@ function kampfEreignis(name, gegner) {
     const zeigen = () => {
       if (document.querySelector(".fenster:not([hidden])")) return kurzMeldung(kurz);
       const hilfe = bossHilfe(hilfeZa, tagHeute(), hilfeDa()); // merkt sich den Tag, darum erst hier
-      bossNiederlageZeigen(gemerkt, { evo: aussehenEvo(), wege: knoepfe(hilfe ? hilfe.wege : wege), rat: bossRat(gegner, sek), hinweis: (hilfe || hinweis)?.text });
+      bossNiederlageZeigen(gemerkt, { evo: aussehenEvo(), wege: knoepfe(hilfe?.wege.length ? hilfe.wege : wege), rat: bossRat(gegner, sek), hinweis: (hilfe || hinweis)?.text });
     };
     if (neuAn("boss")) setTimeout(() => passt() && zeigen(), gegner.zeitUm ? 0 : 1500);
     else kurzMeldung(kurz);

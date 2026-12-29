@@ -25,14 +25,31 @@ assert.equal(bossHilfe(4, 103, alles), null); // nach einem Sieg wieder von vorn
 lager["the-game-boss-hilfe"] = '{"4":"kaputt"}';
 assert.equal(bossHilfe(4, 104, alles), null);
 
+// Späte Bosse (ab 10): Höhlen zuerst. Schlüssel weg oder Tagesmenge geholt: sagen, wann es weitergeht. Frühe Bosse bleiben, wie sie waren
+const frisch = (za, da) => ((lager["the-game-boss-hilfe"] = JSON.stringify({ [za]: [3, 0] })), bossHilfe(za, 105, da));
+const offen = { ...alles, hoehlen: "offen" }, leer = { ...alles, schluessel: 0, hoehlen: "keineSchluessel" }, geholt = { ...alles, hoehlen: "geholt" };
+for (const da of [offen, leer, geholt]) assert.deepEqual(frisch(9, da), frisch(9, { ...da, hoehlen: undefined }));
+assert.equal(frisch(9, { hoehlen: "keineSchluessel" }), null);
+for (const za of [10, 11, 12]) {
+  assert.deepEqual(namen(frisch(za, offen)), ["dungeon-fenster", "bunker-fenster"]);
+  assert.match(frisch(za, offen).text, /Baupläne aus den Höhlen/);
+  for (const da of [leer, geholt]) {
+    assert.deepEqual(namen(frisch(za, da)), ["bunker-fenster", "mech-fenster6"]); // kein Knopf in Höhlen, die heute nichts bringen
+    assert.match(frisch(za, da).text, /0:00 Uhr/);
+  }
+  assert.deepEqual(frisch(za, { hoehlen: "keineSchluessel" }).wege, []);
+  assert.equal(bossHilfe(za, 105, leer), null); // weiter höchstens einmal am Tag
+  assert.deepEqual(frisch(za, { ...alles, hoehlen: "" }), frisch(9, alles)); // alle Baupläne gefunden: wie früher
+}
+
 // Alle Texte haben ein Englisch
-const texte = [];
+const texte = [offen, { ...offen, schluessel: 1 }, leer, geholt].flatMap((da) => [frisch(10, da).text, ...frisch(10, da).wege.map((w) => w.text)]);
 for (const da of [alles, { schild: true, ziel: true }, { bunker: true, mech: true }, { schluessel: 1 }]) {
   lager["the-game-boss-hilfe"] = '{"4":[3,0]}';
   const x = bossHilfe(4, 105, da);
   texte.push(x.text, ...x.wege.map((w) => w.text));
 }
-for (const t of texte) assert.doesNotMatch(String(en(t)), /[äöüß]|Schlüssel|ausbauen|einbauen/, t);
+for (const t of texte) assert.doesNotMatch(String(en(t)), /[äöüß]|Schlüssel|ausbauen|einbauen|Kopf hoch/, t);
 
 // Ziel-Drohne: nur wenn ein Update bezahlbar und nicht gesperrt ist
 const drohne = (stufen, schild) => zielSystem({ stand: () => stufen, hoechstes: () => 2, schildDa: () => true, schildStufe: () => schild, kosten: (n) => 10 * n, bezahlen: () => true });

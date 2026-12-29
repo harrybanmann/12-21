@@ -31,16 +31,16 @@ export function blitzen(b) {
 
 // Zahl läuft in 0,35 s zum neuen Wert, statt zu springen. dataset.wert ist immer der echte Wert.
 const DAUER = 350, laeufe = new WeakMap();
-export function zaehlen(e, wert, text) {
+export function zaehlen(e, wert, text, sofort) {
   const l = laeufe.get(e) || { jetzt: wert };
   laeufe.set(e, l);
-  if (e.dataset.wert === String(wert) && l.bild) return;
+  if (!sofort && e.dataset.wert === String(wert) && l.bild) return;
   e.dataset.wert = wert;
   const setze = (t) => e.textContent !== t && (e.textContent = t);
   // Über mehr als das Tausendfache (Zeitalter-Wechsel, Geschenk) wäre das Zählen nur Flimmern
   const riesig = Math.max(wert, l.jetzt) > 1000 * Math.min(wert, l.jetzt) + 1000;
   Object.assign(l, { von: l.jetzt, ziel: wert, start: performance.now() });
-  if (riesig || ruhig() || document.hidden || text(l.jetzt) === text(wert)) {
+  if (sofort || riesig || ruhig() || document.hidden || text(l.jetzt) === text(wert)) {
     cancelAnimationFrame(l.bild);
     Object.assign(l, { jetzt: wert, bild: 0 });
     return setze(text(wert));

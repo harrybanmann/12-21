@@ -473,7 +473,7 @@ export function mechSeite(fenster, api) {
   // Upgrades und Raketen zeichnet js/main.js im normalen Dokument, hier stehen sie nur an ihrem Platz
   for (const [name, elemente] of Object.entries(api.fremd)) for (const e of elemente) (e.slot = name), q(".uhtml").getRootNode().host.append(e);
   const teile = alle(".pl"), reiter = Array.from({ length: 9 }, (_, i) => q(`[data-nr="${i}"]`)), seiten = alle(".seite"), mengen = alle("#bk .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), skins = alle("#skins .lk-feld:not(.lk-zu)"), looks = alle("[data-art]").map((d) => ({ art: d.dataset.art, name: d.previousElementSibling.textContent, felder: [...d.querySelectorAll(".lk-feld:not(.lk-zu)")] })), schloesser = alle(".lk-zu");
-  let tab = -1, wahl = 0, menge = 0, malt = false, mWahl = bt.muniOffen() - 1, mMenge = 1, dMenge = 1;
+  let tab = -1, wahl = 0, gezeigt = -1, menge = 0, malt = false, mWahl = bt.muniOffen() - 1, mMenge = 1, dMenge = 1;
   // ×1 und ×12 bauen das gewählte Teil, MAX alle Teile (billige zuerst)
   const auftrag = () => (menge === 2 ? [null, 12] : [wahl, [1, 12][menge]]);
   const gesucht = (evo) => "Nächster Bauplan: " + api.bauplaene.fundort(bt.nummer(wahl, evo));
@@ -568,7 +568,8 @@ export function mechSeite(fenster, api) {
     txt(q("#kname"), max ? "Alle Bauteile" : name[0]);
     q("#kart").hidden = q(".bk-wert").hidden = q(".bk-stufen").hidden = max;
     txt(q("#kart"), name[1] + ", Stufe " + l);
-    zaehlen(q("#kwert"), bt.wert(wahl), dez);
+    zaehlen(q("#kwert"), bt.wert(wahl), dez, gezeigt !== wahl); // anderes Teil: springen, sonst sieht es wie ein Rückschritt aus
+    gezeigt = wahl;
     txt(q("#kneu"), sperre || l >= 12 ? "" : "› " + dez(bt.wert(wahl, bis)));
     [...q(".bk-stufen").children].forEach((s, i) => (s.className = i < l ? "an" : i < bis && !sperre ? "neu" : ""));
     txt(q("#kinfo"), max ? "Bis das Geld reicht, billige zuerst" : sperre ? gesucht(e) : l < 12 ? "" : e >= 12 ? "Fertig" : bt.hatPlan(wahl, e + 1) ? `Bauplan Evo ${e + 1} da` : gesucht(e + 1));

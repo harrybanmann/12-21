@@ -2556,12 +2556,10 @@ const HKNEU = (() => {
     bahn(b, u, x, y) { b.nr ??= FOLGE++ % salve; return [x, y + weg(u, b.nr, Math.sin(Math.PI * u))]; },
     hit(b, n) { spreng(b.x, b.y, q); knall(n, b.x, b.y); },
     knall(u) { blitz(q * 190, '255,200,120')(u); if (druck) for (const s of [0, 0.22]) { const k = Math.max(0, (u - s) / (1 - s)), W = 1 - (1 - k) ** 3; if (k) ring(210 * q * W, 210 * q * W, '225,240,255', 10 * (1 - k) + 1, 0.8 * (1 - k)); } } });
-  const faust = (s) => ({ d: 7, c: '255,150,60', v: 70, h: [40, 70],
-    ab(x, y) { for (let i = 0; i < 7; i++) dampf(x + 40 + i * 13, y + rnd(-9, 9), rnd(20, 32), rnd(2, 6), rnd(-0.6, 0.2), rnd(18, 30), i % 3 === 2); funke(x + 40, y, 10, 14); },
-    schuss: (u) => feuerstoss(u, 130, '255,170,70'),
+  const faust = (s) => ({ d: 7, c: '255,150,60', v: 70, h: [40, 70], ab() {}, schuss() {},
     mal(b) { (b.f.faust ||= {})[s] = { x: b.x, y: b.y, t: TM, flug: 1 }; }, flug() {},
-    hit(b, n) { (b.f.faust ||= {})[s] = { x: b.x, y: b.y, t: TM, flug: 0 }; spreng(b.x, b.y, 0.5); knall(n, b.x, b.y); },
-    knall: blitz(110, '255,200,120') });
+    hit(b) { (b.f.faust ||= {})[s] = { x: b.x, y: b.y, t: TM, flug: 0 }; },
+    knall() {} });
   // Flammenwerfer: Feuerballen, die auf dem Weg größer werden und verrauchen
   const flamme = ({ c, g = 1, v = 40 }) => ({ d: 7, c, v, h: [0, 0],
     ab() {}, schuss: (u) => feuerstoss(u, 105 * g, c, [[0, 1, 0.2]]),

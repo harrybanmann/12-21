@@ -635,10 +635,10 @@
   }
   // Abgeschossene Greifarme (Harrys „passt“, Stand 4 vom 29.12.2026): während des Angriffs steht statt der Einzelteile ein gemaltes Ganzbild da
   // (Wurfpose, dann Abschusspose mit Armstumpf) und der Unterarm fliegt an der Kette. Takte: am Mech zupacken (GRIFF), zurück, einrasten (RAST)
-  const GRIFF = 6, HEIM = 18, RAST = 9;
+  const GRIFF = 8, HEIM = 15, RAST = 7;
   // Bildpunkte in den arm-*.webp; 1 Bildpunkt = 2 Einheiten der Figur
   const ARM = { hol: { fuss: [247, 439] }, ab: { fuss: [204, 439], stumpf: [11, 157] }, offen: { vorn: [21, 48], heck: [233, 32] }, zu: { vorn: [20, 48], heck: [232, 32] } };
-  const armZeigen = (F, f, l) => F.arm && f.da && (Object.keys(f.faust || {}).length > 0 || (l > 0.15 && F.qs[(f.wi || 0) % F.qs.length].stil.startsWith('hfaust')));
+  const armZeigen = (F) => !!F.arm;
   function funken(cx, radial, x, y, u, n, weit) {
     cx.save(); cx.globalCompositeOperation = 'lighter'; cx.lineCap = 'round'; cx.strokeStyle = `rgba(255,${220 - 100 * u | 0},90,${1 - u})`; cx.lineWidth = 14 * (1 - u) + 3;
     for (let i = 0; i < n; i++) { const a = i * 2.4, r = weit * (0.25 + u) * (0.6 + ((i * 7) % 5) / 8), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r + 170 * u * u; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(px - Math.cos(a) * 62 * (1 - u), py - Math.sin(a) * 62 * (1 - u)); cx.stroke(); }
@@ -666,18 +666,20 @@
       if (u >= 1) { st.rast = TM; f.rk = 1.7; ton?.('gegner-treffer'); fl.push({ rast: 0 }); continue; }
       fl.push({ st, d, u });
     }
-    const flug = fl.find((a) => a.st), rast = fl.find((a) => a.rast !== undefined), auf = fl.length ? 0 : Math.min(1, l), stoss = flug ? Math.exp(-(TM - flug.st.ab) / 4) : 0;
+    const flug = fl.find((a) => a.st), rast = fl.find((a) => a.rast !== undefined), auf = fl.length ? 0 : sanft(Math.min(1, l)), stoss = flug ? Math.exp(-(TM - flug.st.ab) / 8) : 0;
+    const geht = f.x > f.stop + 6 ? Math.abs(Math.sin(f.gg || 0)) * 28 : 0; // Schritt beim Auftritt
     const P = flug ? ARM.ab : ARM.hol, fx = F.mitte + 100 * auf - 76 * stoss + (rast ? Math.sin(rast.rast * 16) * 34 * (1 - rast.rast) : 0), w = 0.17 * auf - 0.12 * stoss;
     const dreh = ([x, y]) => [fx + x * Math.cos(w) - y * Math.sin(w), F.hoch + x * Math.sin(w) + y * Math.cos(w)];
-    cx.save(); cx.translate(fx, F.hoch); cx.rotate(w); cx.scale(1, 1 - 0.06 * auf);
+    cx.save(); cx.translate(fx, F.hoch - geht); cx.rotate(w); cx.scale(1, 1 - 0.06 * auf);
     bild(flug ? 'ab' : 'hol', -P.fuss[0] * 2, -P.fuss[1] * 2);
     cx.restore();
     const stumpf = dreh([(ARM.ab.stumpf[0] - ARM.ab.fuss[0]) * 2, (ARM.ab.stumpf[1] - ARM.ab.fuss[1]) * 2]);
     for (const { st, d, u } of fl.filter((a) => a.st)) {
       const ziel = [(st.x - f.x) / (KG * m) + F.mitte, (st.y - f.y) / (KG * m) + F.hoch], k = st.flug ? Math.min(1, (TM - st.ab + 1) / 5) : 1 - sanft(Math.min(1, u));
-      const pos = [stumpf[0] + (ziel[0] - stumpf[0]) * k, stumpf[1] + (ziel[1] - stumpf[1]) * k];
-      const n = !st.flug && d >= 2 && u < 0.75 ? 'zu' : 'offen', A = ARM[n], x = pos[0] - A.vorn[0] * 2, y = pos[1] - A.vorn[1] * 2, heck = [x + A.heck[0] * 2, y + A.heck[1] * 2];
-      kette(cx, stumpf, heck, st.flug ? 24 : 24 + 80 * (1 - u));
+      const zittern = !st.flug && d < 4 && d % 2 >= 1 ? 9 : 0, bogen = Math.sin(Math.PI * Math.max(0, Math.min(1, k))) * (st.flug ? 116 : 73);
+      const pos = [stumpf[0] + (ziel[0] - stumpf[0]) * k + zittern, stumpf[1] + (ziel[1] - stumpf[1]) * k - bogen];
+      const n = !st.flug && d >= 2.5 && u < 0.75 ? 'zu' : 'offen', A = ARM[n], x = pos[0] - A.vorn[0] * 2, y = pos[1] - A.vorn[1] * 2, heck = [x + A.heck[0] * 2, y + A.heck[1] * 2];
+      kette(cx, stumpf, heck, st.flug ? 23 : u > 0 ? 100 * (1 - Math.min(1, u)) : 23 + Math.min(87, d * 17));
       const brems = !st.flug && u > 0.55 && u < 0.93;
       if (st.flug || brems) {
         cx.save(); cx.globalCompositeOperation = 'lighter';
@@ -688,7 +690,7 @@
       if (!st.flug && d < GRIFF) funken(cx, radial, pos[0] - 30, pos[1], d / GRIFF, 16, 200);
       if (TM - st.ab < 6) funken(cx, radial, ...stumpf, (TM - st.ab) / 6, 16, 230);
     }
-    if (rast) funken(cx, radial, ...dreh([(ARM.hol.fuss[0] - 190) * -2, -600]), rast.rast, 16, 230);
+    if (rast) funken(cx, radial, ...dreh([-330, -640]), rast.rast, 16, 230);
   }
   window.HWAECHTER = {
     FIGUREN, haltung,
@@ -746,7 +748,7 @@
       const F = FIGUREN[f.hw], m = mass(F), M = haltung(f), dunkel = Math.min(0.94, f.dk || 0), l = ladung(f), ein = Math.max(0, ((f.ein ?? 1) - 0.35) / 0.65); // die Augen zuerst
       const ton = f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.1)' : '';
       cx.save(); cx.translate(f.x, f.y); cx.scale(m, m); cx.translate(-F.mitte, -F.hoch);
-      if (armZeigen(F, f, l)) {
+      if (armZeigen(F)) {
         arm(cx, F, f, m, TM, KG, radial, klang, l, (n, x, y) => {
           const im = F.bilder['arm-' + n], bx = im.naturalWidth * 2, by = im.naturalHeight * 2;
           cx.globalAlpha = ein;

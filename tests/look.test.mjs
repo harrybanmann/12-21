@@ -12,6 +12,8 @@ assert.equal(lookNr(0, 5, 3), 3); // wie mein Mech
 assert.equal(lookNr(4, 5, 3), 4);
 assert.equal(lookNr(6, 5, 3), 3); // nicht freigespielt
 assert.equal(lookNr("4", 5, 3), 3);
+assert.equal(lookNr(17, 5, 3), 17); // Metall 5 mit Mech 5
+assert.equal(lookNr(18, 5, 3), 3); // Metall 6 noch nicht
 assert.equal(lookNr(0, 5, 0), 0); // Lampe des Mechs
 
 const hell = (h) => rgb(h).map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
@@ -22,7 +24,7 @@ const teile = JSON.parse(lies("js/look.js").match(/const TEILE = (\[.*?\])/)[1])
 const gemalt = Object.fromEntries([...lies("js/look.js").match(/const GEMALT = \{(.*?)\};/)[1].matchAll(/(\d+): (\[.*?\])/g)].map(([, nr, l]) => [nr, JSON.parse(l)]));
 for (const [nr, l] of Object.entries(gemalt)) for (const t of l) assert.ok(existsSync(new URL(`../bilder/look/metall/${nr}/${t}.webp`, import.meta.url)), `Teil fehlt: ${nr}/${t}`);
 for (const [, t] of css.matchAll(/--teil-([a-z]+)/g)) assert.ok(teile.includes(t) || Object.values(gemalt).flat().includes(t), "unbekanntes Teil " + t);
-for (let r = 1; r <= 12; r++) {
+for (let r = 1; r <= 24; r++) { // 13 bis 24: neutrale Metalle
   for (const t of teile) assert.ok(existsSync(new URL(`../bilder/look/metall/${r}/${t}.webp`, import.meta.url)), `Teil fehlt: ${r}/${t}`);
   const v = variablen({ rahmen: r, schrift: 0 }), boden = v["--grund-oben"].match(/#[0-9a-f]{6}/)[0]; // hellste Stelle des Bodens
   for (const t of ["--creme", "--leise", "--lampe"]) for (const grund of [boden, v["--stahl-dunkel"]]) assert.ok(kontrast(v[t], grund) >= 4.5, `${t} zu schwach, Evo ${r}`);

@@ -47,7 +47,7 @@ import { G } from "./gemini.js?v=199";
 import { drohneMalen } from "./drohne-bild.js?v=199";
 import { sammelFlug } from "./sammel-flug.js?v=199";
 import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=199";
-import { lookAnwenden, lookNr } from "./look.js?v=199";
+import { lookAnwenden, lookNr, METALLE, metallFarbe } from "./look.js?v=199";
 import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=199";
 import "./ohne-netz.js?v=199";
 
@@ -1626,7 +1626,7 @@ const dungeonLohn = (zId) => {
 };
 // Farbe des Blechs in den Einstellungen: nur Freigespieltes, dazu ein Schloss
 function lookWahlZeichnen() {
-  const figur = stand.gemeinsam.figur, evo = bauteile.evo(), box = $("look-wahl"), wahl = figur.rahmen <= evo ? figur.rahmen : 0;
+  const figur = stand.gemeinsam.figur, evo = bauteile.evo(), box = $("look-wahl"), wahl = lookNr(figur.rahmen, evo, 0);
   box.replaceChildren();
   for (let i = 0; i <= evo; i++) {
     const b = el("button", "lk-feld " + (i ? "lk-farbe" : "lk-mech") + (i === wahl ? " wahl" : ""), i ? "" : "Wie mein Mech");
@@ -1635,6 +1635,20 @@ function lookWahlZeichnen() {
     if (i) b.append(el("i")), b.setAttribute("aria-label", "Rahmen: Evo " + i), b.style.setProperty("--f", daten.look[i - 1]);
     b.onclick = () => {
       figur.rahmen = i;
+      lookAnwenden(look());
+      sichern();
+      lookWahlZeichnen();
+    };
+    box.append(b);
+  }
+  for (let i = 1; i <= evo; i++) {
+    const b = el("button", "lk-feld lk-farbe lk-metall" + (wahl === 12 + i ? " wahl" : ""), "");
+    b.type = "button";
+    b.setAttribute("aria-pressed", wahl === 12 + i);
+    b.append(el("i", "", METALLE[i - 1]));
+    b.style.setProperty("--f", metallFarbe(i));
+    b.onclick = () => {
+      figur.rahmen = 12 + i;
       lookAnwenden(look());
       sichern();
       lookWahlZeichnen();
@@ -4362,11 +4376,16 @@ async function start() {
     ansicht: aussehenEvo,
     malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(aussehenEvo()) && buehneFenster.MECHBILD(c),
     skin: mechSkin,
-    lookFarbe: (art, n) => (art === "rahmen" ? daten.look[n - 1] : NEON_FARBEN[n - 1].farbe),
-    lookWahl: (art) => (stand.gemeinsam.figur[art] <= bauteile.evo() ? stand.gemeinsam.figur[art] : 0),
+    lookFarbe: (art, n) => (art === "metall" ? metallFarbe(n) : art === "rahmen" ? daten.look[n - 1] : NEON_FARBEN[n - 1].farbe),
+    // „metall“ ist eine zweite Reihe für den Rahmen (13 bis 24). Steht dort eins, ist in der Farbreihe nichts gewählt
+    lookWahl: (art) => {
+      const w = lookNr(stand.gemeinsam.figur[art === "metall" ? "rahmen" : art], bauteile.evo(), 0);
+      return art === "metall" ? Math.max(0, w - 12) : w > 12 ? -1 : w;
+    },
     lookSetzen: (art, n) => {
-      if (n > bauteile.evo()) return;
-      stand.gemeinsam.figur[art] = n;
+      const figur = stand.gemeinsam.figur;
+      if (n > bauteile.evo() || (art === "metall" && !n && figur.rahmen <= 12)) return;
+      figur[art === "metall" ? "rahmen" : art] = art === "metall" && n ? 12 + n : n;
       lookAnwenden(look());
       sichern();
     },

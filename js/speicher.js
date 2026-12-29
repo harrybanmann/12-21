@@ -300,8 +300,8 @@ export function pruefen(stand) {
     avatar: Number.isInteger(fig.avatar) && fig.avatar >= 1 && fig.avatar <= 12 ? fig.avatar : 0, // 0 = eigener Mech
     titel: typeof fig.titel === "string" ? fig.titel.slice(0, 20) : "", // Kennung einer Erfolgs-Reihe, bleibt auf dem Gerät
     skin: Number.isInteger(fig.skin) && fig.skin >= 1 && fig.skin <= 12 ? fig.skin : 0, // nur Aussehen, 0 = eigene Evo
-    // Aussehen der Oberfläche, je 0 bis 12: 0 = wie der getragene Mech (js/look.js)
-    ...Object.fromEntries(["rahmen", "schrift"].map((k) => [k, Number.isInteger(fig[k]) && fig[k] >= 1 && fig[k] <= 12 ? fig[k] : 0])),
+    // Aussehen der Oberfläche, 0 = wie der getragene Mech, rahmen 13 bis 24 = neutrales Metall (js/look.js)
+    ...Object.fromEntries([["rahmen", 24], ["schrift", 12]].map(([k, bis]) => [k, Number.isInteger(fig[k]) && fig[k] >= 1 && fig[k] <= bis ? fig[k] : 0])),
     schildFarbe: Number.isInteger(fig.schildFarbe) && fig.schildFarbe >= 1 && fig.schildFarbe <= 12 ? fig.schildFarbe : 0, // nur Aussehen, 0 = passend zum Mech
     muniBild: Number.isInteger(fig.muniBild) && fig.muniBild >= 1 && fig.muniBild <= 12 ? fig.muniBild : 0, // nur Aussehen, 0 = wie Mech-Evo
     // Harry 29.11.2026: Gesicht wählbar, Start mit dem ersten Gesicht (-1 = kein Gesicht)

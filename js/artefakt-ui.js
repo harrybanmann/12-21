@@ -1,5 +1,6 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
+import { METALLE } from "./look.js?v=199";
 import { KNOTEN } from "./forschung.js?v=199";
 import { BAUTEILE, MUNITION } from "./bauteile.js?v=199";
 import { DROHNEN } from "./drohne.js?v=199";
@@ -441,8 +442,8 @@ export function zeitreiseSeite(fenster, api) {
 
 // ---------- Mech ----------
 
-// Aussehen: drei Farben, getrennt wählbar. Gesperrt = ein Schloss ohne Bild, Name und Nummer.
-const LOOK = [["rahmen", "Rahmen"], ["schrift", "Schrift"], ["schildFarbe", "Schild"]];
+// Aussehen: drei Farben und ein neutrales Metall, getrennt wählbar. Gesperrt = ein Schloss ohne Bild, Name und Nummer.
+const LOOK = [["rahmen", "Rahmen"], ["metall", "Metall"], ["schrift", "Schrift"], ["schildFarbe", "Schild"]];
 const SCHLOSS = '<button class="lk-feld lk-zu" type="button" aria-label="Gesperrt">🔒</button>';
 
 export function mechSeite(fenster, api) {
@@ -461,7 +462,7 @@ export function mechSeite(fenster, api) {
       '<div class="seite" id="drohne"><div id="drohnen">' + Array.from({ length: DROHNEN }, (_, i) => `<div class="mu12 dr"><span class="kug" style="background-image:url(bilder/sammler/${i + 1}.webp)"></span><b>${api.qualitaet(i)}</b><span></span></div>`).join("") + "</div>" +
       '<div id="dkarte"><div><span class="h" id="dname"></span><br><span class="mu" id="dinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="dbauen" type="button">Ausbauen<small id="dkosten"></small></button></div></div>' +
       '<div class="seite" id="aussehen"><video id="mechdreh" muted playsinline preload="none" aria-hidden="true"></video><p class="lk-info">Wähle, wie dein Mech aussieht. Menüs und Knöpfe bekommen seine Farbe. Deine Werte bleiben gleich.</p><h4 class="h">Mech</h4><div id="skins" class="lk-reihe">' + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld" type="button" hidden><img alt=""><b>Evo ${i + 1}</b></button>`).join("") + SCHLOSS + "</div>" +
-      LOOK.map(([art, name]) => `<h4 class="h">${name}</h4><div class="lk-reihe" role="group" data-art="${art}"><button class="lk-feld lk-mech" type="button">Wie mein Mech</button>` + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld lk-farbe" type="button" hidden><i>${art === "schrift" ? "12:21" : ""}</i></button>`).join("") + SCHLOSS + "</div>").join("") + "</div>" +
+      LOOK.map(([art, name]) => `<h4 class="h">${name}</h4><div class="lk-reihe" role="group" data-art="${art}"><button class="lk-feld lk-mech" type="button">${art === "metall" ? "Kein Metall" : "Wie mein Mech"}</button>` + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld lk-farbe${art === "metall" ? " lk-metall" : ""}" type="button" hidden><i>${art === "schrift" ? "12:21" : art === "metall" ? METALLE[i] : ""}</i></button>`).join("") + SCHLOSS + "</div>").join("") + "</div>" +
       '<div class="seite" id="werte"><dl></dl></div>' +
       '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an. Geld und Baupläne bringt die Sammel-Drohne</div>' +
       ZIEL_UPDATES.map(([, , bild], i) => '<button class="zu1" type="button" style="background:#0b0a09b0 url(bilder/drohne/ziel-' + (bild || String(i + 1).padStart(2, "0")) + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid var(--metall);border-radius:5px;color:var(--creme);font:inherit"><span></span><b></b></button>').join("") + "</div>" +
@@ -627,7 +628,7 @@ export function mechSeite(fenster, api) {
         b.classList.toggle("wahl", i === w);
         b.setAttribute("aria-pressed", i === w);
         if (!i || b.hidden || b.ariaLabel) return;
-        b.ariaLabel = name + ": Evo " + i;
+        b.ariaLabel = name + ": " + (art === "metall" ? METALLE[i - 1] : "Evo " + i);
         b.style.setProperty("--f", api.lookFarbe(art, i));
       });
     }

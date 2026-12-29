@@ -4,7 +4,7 @@ import { NEON_FARBEN } from "./farben.js?v=199";
 import { nachStart } from "./buehne.js?v=199";
 const TEILE = ["knopf", "kachel", "schild", "cockpit", "traeger", "rund", "griff", "schliessen", "rahmen", "balken"];
 // Gemalte Zusatzteile: bisher für Mech 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 und 12 da
-const GEMALT = { 1: ["reiter", "kopf"], 2: ["reiter", "kopf"], 3: ["reiter", "kopf"], 4: ["reiter", "kopf"], 5: ["reiter", "kopf"], 6: ["reiter", "kopf"], 7: ["reiter", "kopf"], 8: ["reiter", "kopf"], 9: ["reiter", "kopf"], 10: ["reiter", "kopf"], 11: ["reiter", "kopf"], 12: ["reiter", "kopf"] };
+const GEMALT = { 1: ["reiter", "kopf"], 2: ["reiter", "kopf"], 3: ["reiter", "kopf"], 4: ["reiter", "kopf"], 5: ["reiter", "kopf"], 6: ["reiter", "kopf"], 7: ["reiter", "kopf"], 8: ["reiter", "kopf"], 9: ["reiter", "kopf"], 10: ["reiter", "kopf"], 11: ["reiter", "kopf"], 12: ["reiter", "kopf"], 13: ["reiter", "kopf"], 14: ["reiter", "kopf"], 15: ["reiter", "kopf"], 16: ["reiter", "kopf"], 17: ["reiter", "kopf"], 18: ["reiter", "kopf"], 19: ["reiter", "kopf"], 20: ["reiter", "kopf"], 21: ["reiter", "kopf"], 22: ["reiter", "kopf"], 23: ["reiter", "kopf"], 24: ["reiter", "kopf"] };
 // Je Mech: Schrift, leise Schrift, Licht der Lampe, Kante, Bodenton
 const METALL = [
   ["#f6ead2", "#cdbfa6", "#ffbf5e", "#6d5a4a", "#37322c"], // Rost
@@ -19,15 +19,30 @@ const METALL = [
   ["#f5ead0", "#cbbf9f", "#7fd2ff", "#8a6a30", "#292b2f"], // Schwarz-Gold
   ["#f8e8da", "#d2bcae", "#ff9a55", "#6a4438", "#312826"], // Lava
   ["#faf4e8", "#d2c8b8", "#9ad8ff", "#8f8064", "#38342f"], // Perle
+  // 13 bis 24: neutrale Metalle, Metall n erst mit Mech n
+  ["#eceae6", "#bcb8b1", "#ffb45c", "#4a4440", "#262423"], // Gusseisen
+  ["#eef1f4", "#bdc5cd", "#bfe2ff", "#6f7881", "#2b2f33"], // Stahl
+  ["#f4f7f8", "#c6ced2", "#c4f0ff", "#9aa4a9", "#303437"], // Edelstahl
+  ["#f7f8f8", "#cdd1d2", "#d6ecff", "#b0b4b6", "#34373a"], // Aluminium
+  ["#fbeadc", "#d9bca6", "#ffc08a", "#8a5233", "#332620"], // Kupfer
+  ["#f7ecd6", "#d2c09c", "#ffd48a", "#7a5c2e", "#2f2a1e"], // Bronze
+  ["#fbf2d2", "#d8c998", "#ffe08a", "#a8893f", "#332e1f"], // Messing
+  ["#fff3cc", "#e0cb90", "#ffd766", "#b8912e", "#342c1a"], // Gold
+  ["#f6fbff", "#c5d4e0", "#a8e6ff", "#8fa3b3", "#262c33"], // Chrom
+  ["#f4efe8", "#c9bfb3", "#ffd2a8", "#837a70", "#302d2a"], // Titan
+  ["#e9ebee", "#b2b7bf", "#c9d6e6", "#565b63", "#212327"], // Wolfram
+  ["#eef0f2", "#b7bcc4", "#dfe6ee", "#4a4f57", "#202226"], // Carbon
 ];
 export const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c) => "#" + c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
-const mal = (h, t) => hex(rgb(h).map((x) => x * t));
+const mal = (h, t) => hex(rgb(h).map((x) => Math.min(255, x * t)));
 const verlauf = (h, a, b) => `linear-gradient(${mal(h, a)}, ${mal(h, b)})`;
 const hell = (h) => rgb(h).reduce((s, x, i) => s + (x / 255) ** 2.2 * [0.2126, 0.7152, 0.0722][i], 0);
 
 // Gewählt 1 bis 12 zählt nur, wenn der Mech schon freigespielt ist. 0 oder zu hoch = wie der getragene Mech.
-export const lookNr = (wahl, evo, getragen) => (Number.isInteger(wahl) && wahl >= 1 && wahl <= evo ? wahl : getragen);
+export const lookNr = (wahl, evo, getragen) => (Number.isInteger(wahl) && wahl >= 1 && (wahl > 12 ? wahl - 12 : wahl) <= evo ? wahl : getragen);
+export const METALLE = ["Gusseisen", "Stahl", "Edelstahl", "Aluminium", "Kupfer", "Bronze", "Messing", "Gold", "Chrom", "Titan", "Wolfram", "Carbon"];
+export const metallFarbe = (n) => verlauf(METALL[n + 11][3], 1.35, 0.7);
 
 // schrift 0 = Lampe des Mechs, sonst die gewählte Neonfarbe. Sie färbt nur Lampe, Auswahl und Balken, nie das Metall oder die Schrift.
 export function variablen({ rahmen, schrift }) {

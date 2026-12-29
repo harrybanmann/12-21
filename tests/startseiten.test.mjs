@@ -1,4 +1,4 @@
-// Startseiten im Wechsel (Harry 29.12.2026): jedes Mal eine andere, zuerst die leichteste, vorgeladen wird nur die gezeigte
+// Startseiten im Wechsel (Harry 29.12.2026): jedes Mal eine andere, vorgeladen wird nur die gezeigte
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import vm from "node:vm";
@@ -34,7 +34,7 @@ for (const quer of [false, true])
     }
     if (!quer) gewicht[n] = dateien.reduce((s, d) => s + statSync(pfad(d)).size, 0);
   }
-assert.equal(Object.entries(gewicht).sort((a, b) => a[1] - b[1])[0][0], reihe[0], "Die leichteste Seite steht zuerst " + JSON.stringify(gewicht));
+for (const n of reihe) assert.ok(gewicht[n] < 650e3, "Seite " + n + " ist zu schwer: " + gewicht[n]); // mehr bremst den Start
 // Bilder in den Stilen gibt es
 for (const n of ["", "-w", ...reihe.map((r) => "-" + r)]) for (const [, b] of lies(`css/startseite${n}.css`).matchAll(/url\(\.\.\/([^)]+)\)/g)) assert.ok(existsSync(pfad(b)), n + " " + b);
 console.log("ok startseiten", JSON.stringify(gewicht));

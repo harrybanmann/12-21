@@ -57,13 +57,15 @@
     // Startseite wählen (js/intro.js zeigt sie): jedes Mal die nächste, beim allerersten Start die leichteste. Vorgeladen wird nur, was sie braucht
     (function () {
       // Abgenommene Seiten der Reihe nach, so kommen erst alle dran und nie zweimal dieselbe. Neue Seite: hier eine Zeile mit ihren Bildern (@ = hoch oder quer)
-      var SEITEN = [
-        ["1", "1/himmel-@ 1/riss 1/ruinen-@"],
-        ["2", "2/halle-@ 2/links 2/rechts 2/mech-umriss 2/riegel 2/lampe"],
-        ["3", "3/hinten-@ 3/bank-@ 3/schild gemeinsam/mech-aus"],
-        ["5", "5/hinten-@ 5/ring 5/rad-1 5/rad-2 5/rad-3 5/rad-4"],
-        ["6", "mech/nacht mech/stadt mech/ebene mech/kreuzer mech/portal mech/mech"],
-      ], w = "gemeinsam/logo gemeinsam/logo-aus gemeinsam/rad-oben gemeinsam/rad-unten gemeinsam/schild";
+      // Die erste Zeile ist die Seite für den allerersten Start
+      var logo = " gemeinsam/logo gemeinsam/logo-aus gemeinsam/rad-oben gemeinsam/rad-unten", SEITEN = [
+        ["10", "mech/wand mech/kopf-dunkel mech/uhr10-dunkel mech/kopf mech/uhr10-hell mech/uhr10-an mech/riss"],
+        ["1", "1/himmel-@ 1/riss 1/ruinen-@" + logo],
+        ["2", "2/halle-@ 2/links 2/rechts 2/mech-umriss 2/riegel 2/lampe" + logo],
+        ["3", "3/hinten-@ 3/bank-@ 3/schild gemeinsam/mech-aus" + logo],
+        ["5", "5/hinten-@ 5/ring 5/rad-1 5/rad-2 5/rad-3 5/rad-4" + logo],
+        ["6", "mech/nacht mech/stadt mech/ebene mech/kreuzer mech/portal mech/mech" + logo],
+      ];
       try {
         if (localStorage.getItem("intro-aus") === "1" || Date.now() - (+localStorage.getItem("intro-zuletzt") || 0) <= 30 * 60 * 1000) return;
         var alt = localStorage.getItem("startseite");
@@ -81,7 +83,7 @@
       vor("preload", "css/startseite-" + nr + ".css?v=198", "style");
       vor("modulepreload", "js/startseite" + kern + ".js?v=198");
       vor("modulepreload", "js/startseite-" + nr + ".js?v=198");
-      (seite[1] + " " + w).split(" ").forEach(function (b) {
+      (seite[1] + " gemeinsam/schild").split(" ").forEach(function (b) {
         vor("preload", "bilder/startseiten/" + b.replace("@", innerWidth > innerHeight ? "quer" : "hoch") + ".webp", "image");
       });
     })();

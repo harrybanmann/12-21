@@ -1,4 +1,4 @@
-// Greifarme der Kommandozentrale: schnell dran, arbeiten zu zweit mit verschiedenen Werkzeugen, springen auch bei schnellem Antippen nicht
+// Greifarme der Kommandozentrale: schnell dran, arbeiten nacheinander mit verschiedenen Werkzeugen, springen auch bei schnellem Antippen nicht
 import assert from "node:assert/strict";
 globalThis.window = { EFFEKTE: "voll" };
 globalThis.matchMedia = () => ({ matches: false });
@@ -29,7 +29,7 @@ let zeit = 0;
 const RAUS = (q, s) => stand(q, s).some((w, i) => Math.abs(w - RUHE[i]) > 0.05);
 // Lässt die Zeit laufen und prüft bei jedem Bild: kein Sprung, die Spitze sitzt beim Schweißen und Schrauben am Licht
 function laufen(q, ms) {
-  const kontakt = { l: 0, r: 0, zugleich: 0, werk: new Set() };
+  const kontakt = { l: 0, r: 0, werk: new Set() };
   for (const bis = zeit + ms; zeit < bis; ) {
     const vor = ["l", "r"].map((s) => stand(q, s));
     armTakt(q, (zeit += 16));
@@ -42,7 +42,7 @@ function laufen(q, ms) {
       if (werk === "schweissen") assert.ok(weit < 0.7, `Zange neben der Naht: ${weit}`);
       if (werk === "schrauben") assert.ok(weit < 3.7, `Zange neben der Schraube: ${weit}`);
     });
-    if (RAUS(q, "l") && RAUS(q, "r")) kontakt.zugleich++;
+    assert.ok(!(RAUS(q, "l") && RAUS(q, "r")), "beide Arme zugleich unterwegs");
   }
   return kontakt;
 }
@@ -54,7 +54,7 @@ for (let evo = 1; evo <= 12; evo++) {
     armAuftrag(q, +nr);
     const da = {};
     for (let t = 0; t < 4000; t += 16) laufen(q, 16), ["l", "r"].forEach((s) => arbeit(q, s) && (da[s] ??= t));
-    for (const s in STELLEN[nr]) assert.ok(da[s] < 1400, `Evo ${evo}, Platz ${nr}, Arm ${s} erst nach ${da[s]} ms`);
+    for (const s in STELLEN[nr]) assert.ok(da[s] < 2600, `Evo ${evo}, Platz ${nr}, Arm ${s} erst nach ${da[s]} ms`);
     armAuftrag(q, -1);
     laufen(q, 900);
   }
@@ -68,7 +68,7 @@ assert.equal(ARBEITEN.length, 12);
 // Funken fallen und prallen am Boden ab, keiner fällt durch
 const bahn = funkenbahn(0, 0, -Math.PI / 2, 100, 40);
 assert.ok(bahn.every((p) => p[1] <= 40) && bahn.some((p, i) => i && p[1] < bahn[i - 1][1] && bahn[i - 1][1] === 40));
-// Ausbau am Mech: Das Teil ist in 1,1 s an seiner Stelle, die Arbeit nach 2 s vorbei, beide Arme zugleich. Auch mitten aus einem anderen Einsatz
+// Ausbau am Mech: Das Teil ist in 1,5 s an seiner Stelle, beide Arme nacheinander sind nach 3,7 s fertig. Auch mitten aus einem anderen Einsatz
 {
   window.EFFEKTE = "voll";
   const q = buehne(5), m = q("#mechbild"), alt = STELLEN[0];
@@ -79,14 +79,15 @@ assert.ok(bahn.every((p) => p[1] <= 40) && bahn.some((p, i) => i && p[1] < bahn[
     laufen(q, wartet);
     STELLEN[0] = stelle(p);
     armAuftrag(q, 0, true);
-    let t = 0;
+    laufen(q, 16); // erst dieser Takt räumt das Licht vom abgebrochenen Einsatz weg
+    let t = 16;
     const erster = Object.keys(STELLEN[0])[0], licht = q(erster === "l" ? "#zschweiss" : "#zschweiss2");
     while (!arbeit(q, erster) && t < 9000) laufen(q, 16), (t += 16);
-    assert.ok(t < 1200, `Teil ${i}: erst nach ${t} ms`);
+    assert.ok(t < 1500, `Teil ${i}: erst nach ${t} ms`);
     if (!licht.hidden) assert.ok(Math.abs(parseFloat(licht.style.left) - (m.offsetLeft + p[0] * 224)) < 14, `Teil ${i}: falscher Punkt`);
-    const k = laufen(q, 2150 - t);
-    assert.ok(!arbeit(q, erster), `Teil ${i}: arbeitet noch nach 2,1 s`);
-    assert.ok(k.zugleich > 30, "nur ein Arm");
+    const zweiter = erster === "l" ? "r" : "l", k = laufen(q, 3700 - t);
+    assert.ok(!arbeit(q, erster) && !arbeit(q, zweiter), `Teil ${i}: arbeitet noch nach 3,7 s`);
+    assert.ok(!(zweiter in STELLEN[0]) || k[zweiter] > 10, `Teil ${i}: der zweite Arm kommt nicht`);
     laufen(q, 2000);
   }
   STELLEN[0] = alt;

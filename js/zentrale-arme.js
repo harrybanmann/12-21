@@ -1,6 +1,6 @@
 // Kommandozentrale: die zwei Greifarme (Harry 29.12.2026: „schnell drehen und an dem Punkt wo sie hin müssen langsamer werden und schweißen“).
 // Schnell ausschwenken, weich abbremsen, dicht an der Stelle kriechen, dann arbeiten: schweißen, schrauben, schleifen, hämmern, prüfen.
-// Beide Arme gleichzeitig mit verschiedenen Werkzeugen. armTakt() läuft bei jedem gemalten Bild der Zentrale. Jede Bewegung beginnt
+// Einer nach dem anderen, nie beide zusammen (Harry 28.12.2026), jeder mit anderem Werkzeug. armTakt() läuft bei jedem gemalten Bild der Zentrale. Jede Bewegung beginnt
 // bei der Haltung, die der Arm gerade hat: Schnelles Antippen kann nichts springen lassen.
 import { einrasten } from "./zentrale-effekte.js?v=199";
 
@@ -27,7 +27,7 @@ export function griff(dx, dy) {
 // Wo die Arme an welchem Platz anfassen, als Anteil von #mechbild. Der erste Arm steht vorn. An den Drohnen arbeitet nur der nähere.
 export const STELLEN = { 0: { l: [0.34, 0.83], r: [0.64, 0.84] }, 1: { r: [0.53, 0.6], l: [0.46, 0.62] }, 8: { l: [0.2, 0.46], r: [0.26, 0.4] }, 6: { r: [0.58, 0.44], l: [0.44, 0.45] }, 7: { r: [0.66, 0.6], l: [0.54, 0.6] }, 2: { l: "#zd-beute" }, 5: { r: "#zd-kampf" } };
 
-export const DAUER = { greifen: 340, hin: 420, ran: 280, arbeit: 800, weg: 200, heim: 560, versatz: 260 };
+export const DAUER = { greifen: 300, hin: 340, ran: 220, arbeit: 520, weg: 120, heim: 360 };
 // Welche Arbeit zu welchem Teil passt (Reihenfolge wie BAUTEILE). Die zwei Arme nehmen nie dieselbe, und es wechselt bei jedem Mal
 export const ARBEITEN = [
   ["schweissen", "scannen", "schrauben"], ["scannen", "schrauben", "schweissen"], ["schweissen", "haemmern", "schleifen"], ["haemmern", "schrauben", "schleifen"],
@@ -46,8 +46,8 @@ const schwung = (u) => 1 - (1 - u) ** 4 * (1 + 4 * u);
 const weich = (u) => u * u * (3 - 2 * u);
 const HIN = [0, 0, 0.1, 0.18, 0], HEIM = [0.18, 0.12, 0.06, 0, 0], ZUGLEICH = [0, 0, 0, 0, 0];
 const SEITEN = ["l", "r"];
-const arme = { l: { h: [...RUHE], roll: 1, werk: "", lauf: null }, r: { h: [...RUHE], roll: 1, werk: "", lauf: null } };
-let uhr = 0, vorher = 0, aktiv = null, wunsch = null, ruheAb = 0, ruheArm = "l";
+const arme = { l: { h: [...RUHE], roll: 1, werk: "" }, r: { h: [...RUHE], roll: 1, werk: "" } };
+let uhr = 0, vorher = 0, lauf = null, aktiv = null, wunsch = null, ruheAb = 0, ruheArm = "l";
 const kind = (q, s, w) => q(".arm." + s).querySelector(w);
 const menge = () => (window.EFFEKTE === "voll" ? 1 : 0.5);
 
@@ -221,28 +221,25 @@ function* leerlauf(s) {
   yield* fahren(s, RUHE, 2200, { folge: HEIM, kurve: weich });
 }
 const draussen = (s) => arme[s].h.some((w, i) => Math.abs(w - RUHE[i]) > 0.01);
-const heimschicken = (q, s) => (aufraeumen(q, s), (arme[s].lauf = draussen(s) ? heim(s) : null));
+function* heimholen() {
+  for (const s of SEITEN) if (draussen(s)) yield* heim(s);
+}
 
-// Beide Arme zugleich, der zweite kurz danach, mit anderem Werkzeug und etwas daneben
-function losschicken(q, job) {
-  aktiv = job;
-  const werk = werkzeuge(job.bild, einsaetze++), beteiligt = Object.keys(STELLEN[job.nr]);
-  for (const s of SEITEN) if (!beteiligt.includes(s)) heimschicken(q, s);
-  beteiligt.forEach((s, i) => {
-    aufraeumen(q, s);
+// Erst der eine Arm, dann der andere. Wer von einem abgebrochenen Einsatz noch draußen ist, fährt vorher heim
+function* programm(q, job) {
+  const werk = werkzeuge(job.bild, einsaetze++);
+  for (const [i, s] of Object.keys(STELLEN[job.nr]).entries()) {
+    for (const a of SEITEN) if (a !== s && draussen(a)) yield* heim(a);
     const versatz = i && typeof STELLEN[job.nr][s] !== "string" ? [s === "l" ? -20 : 20, -12] : [0, 0];
-    arme[s].lauf = (function* () {
-      if (i) yield* warten(DAUER.versatz);
-      yield* einsatz(q, s, job, werk[i], versatz, job.teil && !i);
-      if (draussen(s)) yield* heim(s); // der neue Punkt ist nicht erreichbar
-    })();
-  });
+    yield* einsatz(q, s, job, werk[i], versatz, job.teil && !i);
+  }
+  yield* heimholen(); // ein neuer Punkt war nicht erreichbar
 }
 
 // nr = Platz oder -1 (Auswahl zu). teil: Es wurde gerade ausgebaut, der erste Arm bringt es mit. Gemerkt wird immer nur der letzte Wunsch.
 export function armAuftrag(q, nr, teil = false) {
   if (!STELLEN[nr]) {
-    if (aktiv) SEITEN.forEach((s) => heimschicken(q, s));
+    if (aktiv) SEITEN.forEach((s) => aufraeumen(q, s)), (lauf = heimholen());
     return void (aktiv = wunsch = null);
   }
   const neu = { nr, teil, ort: STELLEN[nr], bild: nr === 0 ? gewaehlt : -1 };
@@ -259,23 +256,26 @@ export function armTakt(q, jetzt) {
   uhr += Math.min(60, Math.max(0, jetzt - vorher)); // nach einer Pause der Seite geht es dort weiter, wo der Arm stand
   vorher = jetzt;
   if (ruhig) {
-    if (aktiv || SEITEN.some((s) => arme[s].lauf || draussen(s))) SEITEN.forEach((s) => aufraeumen(q, s));
-    for (const s of SEITEN) Object.assign(arme[s], { lauf: null, h: [...RUHE] });
-    aktiv = wunsch = null;
+    if (lauf || SEITEN.some(draussen)) SEITEN.forEach((s) => aufraeumen(q, s));
+    for (const s of SEITEN) arme[s].h = [...RUHE];
+    lauf = aktiv = wunsch = null;
   } else {
-    if (wunsch && (!aktiv || (!arme.l.lauf && !arme.r.lauf))) {
-      const job = wunsch;
-      wunsch = null;
-      losschicken(q, job);
-    }
-    for (const s of SEITEN) if (arme[s].lauf && arme[s].lauf.next().done) (arme[s].lauf = null), aufraeumen(q, s);
-    if (!arme.l.lauf && !arme.r.lauf) {
-      if (aktiv) (aktiv = null), (ruheAb = uhr + (window.EFFEKTE === "voll" ? 3500 : 8000));
-      else if (!wunsch && uhr >= ruheAb) {
-        arme[ruheArm].lauf = leerlauf(ruheArm);
-        ruheArm = ruheArm === "l" ? "r" : "l";
-        ruheAb = uhr + 9000;
+    if (wunsch) {
+      // sofort los, aus der Haltung, die die Arme gerade haben
+      if (!aktiv || !lauf) {
+        SEITEN.forEach((s) => aufraeumen(q, s));
+        (aktiv = wunsch), (wunsch = null), (lauf = programm(q, aktiv));
       }
+    }
+    if (lauf?.next().done) {
+      SEITEN.forEach((s) => aufraeumen(q, s));
+      lauf = null;
+      if (aktiv) (aktiv = null), (ruheAb = uhr + (window.EFFEKTE === "voll" ? 3500 : 8000));
+    }
+    if (!lauf && !wunsch && uhr >= ruheAb) {
+      lauf = leerlauf(ruheArm);
+      ruheArm = ruheArm === "l" ? "r" : "l";
+      ruheAb = uhr + 9000;
     }
   }
   for (const s of SEITEN) {

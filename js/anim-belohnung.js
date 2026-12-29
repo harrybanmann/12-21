@@ -77,6 +77,8 @@ export function medaille() {
   });
 }
 
+export const ERFOLG = /^(Erfolg|Achievement):|neue Erfolge|new achievements/;
+
 function anschliessen() {
   const $ = (id) => document.getElementById(id);
   const mitte = () => [innerWidth / 2, innerHeight * 0.42];
@@ -103,7 +105,7 @@ function anschliessen() {
   let meldung = "";
   bei("kurzmeldung", (el) => {
     const text = el.hidden ? "" : el.textContent;
-    if (text !== meldung && /^Erfolg:|neue Erfolge/.test(text)) medaille();
+    if (text !== meldung && ERFOLG.test(text)) medaille();
     meldung = text;
   });
   let zurueckDa = false;

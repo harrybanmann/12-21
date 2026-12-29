@@ -15,4 +15,15 @@ for (const n of [1.5e3, 2e12, 1e15, 3.25e18, 1e93]) assert.ok(Math.abs(zahlWert(
 // Effekte "aus": nichts wird gezeichnet (kein document noetig)
 window.EFFEKTE = "aus";
 effekt(1, () => assert.fail("darf nicht zeichnen"));
+// Effekte haengen am Knopftext: jede englische Fassung muss genauso erkannt werden wie die deutsche
+const { ZEITREISE, EINSAMMELN } = await import("../js/anim.js");
+const { ERFOLG } = await import("../js/anim-belohnung.js");
+const EN = (await import("../js/en.js")).default;
+for (const [de, en] of [["Zeitreise starten", "Start Time Travel"], ["Alles einsammeln", "Collect all"], ["Verkaufen", "Sell"], ["Tag {0} abholen", "Claim day {0}"]]) {
+  assert.equal(EN?.[de] ?? en, en, de);
+  const muster = de.startsWith("Zeitreise") ? ZEITREISE : EINSAMMELN;
+  assert.ok(muster.test(de) && muster.test(en), en);
+}
+for (const t of ["Erfolg: x", "Achievement: x", "2 neue Erfolge", "2 new achievements"]) assert.ok(ERFOLG.test(t), t);
+for (const t of ["Collection", "Collection (3)", "Collector Drone", "Selling closes it"]) assert.ok(!EINSAMMELN.test(t), t);
 console.log("anim ok");

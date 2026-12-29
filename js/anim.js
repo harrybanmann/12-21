@@ -9,6 +9,9 @@ export const aus = () => window.EFFEKTE === "aus" || matchMedia("(prefers-reduce
 // Harry 25.12.: nur gezeichnete Formen sehen billig aus. Diese Effekte bleiben aus, bis gemalte Bilder da sind.
 export const OHNE_BILD = false;
 // noch nicht von Harry abgenommen (Artefakt "12:21 Abnahme"): nur mit globalThis.ANIM_PROBE
+// Knopftexte auf Deutsch und Englisch: js/sprache.js uebersetzt schon beim Setzen
+export const ZEITREISE = /^(Zeitreise starten|Start Time Travel)/;
+export const EINSAMMELN = /einsammeln|abholen|verkaufen|^(Collect|Claim|Sell)\b/i;
 export const probe = () => globalThis.ANIM_PROBE === true;
 export const viel = (n) => Math.ceil(window.EFFEKTE === "sparsam" ? n / 2 : n);
 const zufall = (a, b) => a + Math.random() * (b - a);
@@ -263,7 +266,7 @@ function anschliessen() {
     const b = ev.composedPath()[0].closest?.("button"); // die Spiel-Seiten liegen im Shadow DOM
     if (!b) return;
     const text = b.textContent.trim();
-    if (text.startsWith("Zeitreise starten")) {
+    if (ZEITREISE.test(text)) {
       ton("jackpot");
       return zeitreise();
     }
@@ -272,7 +275,7 @@ function anschliessen() {
     setTimeout(() => {
       const nachher = zahlWert(geld);
       if (lager !== null) return b.textContent.trim() !== lager && kisten(b);
-      const einsammeln = /einsammeln|abholen|verkaufen/i.test(text);
+      const einsammeln = EINSAMMELN.test(text);
       if (einsammeln && sichtbar(chip)) geldFlug(x, y, chip);
       // spaet im Spiel aendert ein Kauf die gerundete Geld-Anzeige nicht: beim Forschen zaehlt der neue Preis
       else if (nachher < vorher || (b.id === "forschen" && b.textContent.trim() !== text)) {

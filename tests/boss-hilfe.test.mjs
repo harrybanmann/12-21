@@ -25,12 +25,12 @@ assert.equal(bossHilfe(4, 103, alles), null); // nach einem Sieg wieder von vorn
 lager["the-game-boss-hilfe"] = '{"4":"kaputt"}';
 assert.equal(bossHilfe(4, 104, alles), null);
 
-// Späte Bosse (ab 10): Höhlen zuerst. Schlüssel weg oder Tagesmenge geholt: sagen, wann es weitergeht. Frühe Bosse bleiben, wie sie waren
+// Späte Bosse (ab 7): Höhlen zuerst. Schlüssel weg oder Tagesmenge geholt: sagen, wann es weitergeht. Frühe Bosse bleiben, wie sie waren
 const frisch = (za, da) => ((lager["the-game-boss-hilfe"] = JSON.stringify({ [za]: [3, 0] })), bossHilfe(za, 105, da));
 const offen = { ...alles, hoehlen: "offen" }, leer = { ...alles, schluessel: 0, hoehlen: "keineSchluessel" }, geholt = { ...alles, hoehlen: "geholt" };
-for (const da of [offen, leer, geholt]) assert.deepEqual(frisch(9, da), frisch(9, { ...da, hoehlen: undefined }));
-assert.equal(frisch(9, { hoehlen: "keineSchluessel" }), null);
-for (const za of [10, 11, 12]) {
+for (const da of [offen, leer, geholt]) assert.deepEqual(frisch(6, da), frisch(6, { ...da, hoehlen: undefined }));
+assert.equal(frisch(6, { hoehlen: "keineSchluessel" }), null);
+for (const za of [7, 8, 9, 10, 11, 12]) {
   assert.deepEqual(namen(frisch(za, offen)), ["dungeon-fenster", "bunker-fenster"]);
   assert.match(frisch(za, offen).text, /Baupläne aus den Höhlen/);
   for (const da of [leer, geholt]) {
@@ -39,11 +39,11 @@ for (const za of [10, 11, 12]) {
   }
   assert.deepEqual(frisch(za, { hoehlen: "keineSchluessel" }).wege, []);
   assert.equal(bossHilfe(za, 105, leer), null); // weiter höchstens einmal am Tag
-  assert.deepEqual(frisch(za, { ...alles, hoehlen: "" }), frisch(9, alles)); // alle Baupläne gefunden: wie früher
+  assert.deepEqual(frisch(za, { ...alles, hoehlen: "" }), frisch(6, alles)); // alle Baupläne gefunden: wie früher
 }
 
 // Alle Texte haben ein Englisch
-const texte = [offen, { ...offen, schluessel: 1 }, leer, geholt].flatMap((da) => [frisch(10, da).text, ...frisch(10, da).wege.map((w) => w.text)]);
+const texte = [offen, { ...offen, schluessel: 1 }, leer, geholt].flatMap((da) => [frisch(7, da).text, ...frisch(7, da).wege.map((w) => w.text)]);
 for (const da of [alles, { schild: true, ziel: true }, { bunker: true, mech: true }, { schluessel: 1 }]) {
   lager["the-game-boss-hilfe"] = '{"4":[3,0]}';
   const x = bossHilfe(4, 105, da);

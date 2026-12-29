@@ -209,7 +209,7 @@ const merken = (k, x) => {
 // höchstens einmal je Boss und Tag. Gemerkt nur im Browser, nicht im Spielstand: { Zeitalter: [Niederlagen, Tag des letzten Hinweises] }
 const HILFE = "the-game-boss-hilfe", HILFE_AB = 3;
 // Ab diesem Boss bringt Geld kaum noch etwas, die Baupläne aus den Höhlen brechen die Wand (Balancing 29.12.2026): Höhlen zuerst
-const HILFE_HOEHLEN_AB = 10;
+const HILFE_HOEHLEN_AB = 7;
 const HOEHLEN_TEXT = {
   offen: "Kopf hoch! Baupläne aus den Höhlen machen dich jetzt am schnellsten stärker:",
   keineSchluessel: "Kopf hoch! Baupläne aus den Höhlen machen dich jetzt am schnellsten stärker. Um 0:00 Uhr gibt es 3 neue Schlüssel.",

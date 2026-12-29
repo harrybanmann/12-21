@@ -39,6 +39,11 @@ const feldVon = (ziel) => {
   for (let e = ziel; e; e = e.parentElement) if (e.assignedSlot) return e.assignedSlot.closest("#auswahl");
   return ziel.closest("#info .karte") || ziel.closest("#auswahl");
 };
+// Ziel in der unteren Leiste, Kommandozentrale offen: Kasten auf die Bühne statt über die untere Kachel-Reihe (Tester 29.12.2026, Tages-Truhe)
+const unterBuehne = (ziel) => {
+  const b = ziel.closest("#leiste") && document.querySelector("#mech-fenster:not([hidden]) .effekt-wirt")?.shadowRoot?.querySelector("#buehne")?.getBoundingClientRect();
+  return b && b.height ? { top: b.bottom, bottom: innerHeight } : null;
+};
 // Liegt die Mitte des Ziels offen, also nicht aus seiner Liste herausgerollt?
 const zuSehen = (ziel, r) => {
   const t = ziel.getRootNode().elementFromPoint?.(r.left + r.width / 2, r.top + r.height / 2);
@@ -69,5 +74,5 @@ export function zeigen(kasten, ziel) {
   // Im Kampf fester Platz (css/style.css, .kampfbild): darüber kommen kurze Meldungen, darunter liegen Lebensbalken und Raketen
   const oben = !document.querySelector(".fenster:not([hidden])");
   kasten.classList.toggle("kampfbild", oben);
-  kasten.style.top = oben ? "" : kastenOrt(r, innerHeight, kasten.offsetHeight, feldVon(ziel)?.getBoundingClientRect()) + "px";
+  kasten.style.top = oben ? "" : kastenOrt(r, innerHeight, kasten.offsetHeight, feldVon(ziel)?.getBoundingClientRect() ?? unterBuehne(ziel)) + "px";
 }

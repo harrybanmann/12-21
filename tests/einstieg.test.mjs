@@ -40,6 +40,9 @@ assert.equal(kastenOrt(knopf, 812, 90, { top: 200, bottom: 600 }), 98);
 assert.equal(kastenOrt(knopf, 812, 90, { top: 80, bottom: 600 }), 612);
 assert.equal(kastenOrt(knopf, 812, 90, { top: 40, bottom: 790 }), kastenOrt(knopf, 812, 90));
 assert.equal(kastenOrt({ top: 466, height: 60, bottom: 526 }, 390, 90), 288); // Ziel unter dem Bildrand: Kasten bleibt sichtbar
+// Ziel in der unteren Leiste, Kommandozentrale offen: Kasten sitzt auf der Bühne, die Kachel-Reihen darunter bleiben frei (Tester 29.12.2026)
+assert.equal(kastenOrt({ top: 700, height: 52, bottom: 752 }, 760, 90, { top: 430, bottom: 760 }), 328);
+assert.match(readFileSync(new URL("../js/einstieg.js", import.meta.url), "utf8"), /feldVon\(ziel\)\?\.getBoundingClientRect\(\) \?\? unterBuehne\(ziel\)/);
 // Kein Ziel (anderes Fenster offen): Kasten weg, kein Fehler im Takt
 for (const z of [null, undefined, false]) {
   const k = { hidden: false };

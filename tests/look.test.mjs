@@ -30,3 +30,11 @@ for (let r = 1; r <= 12; r++) {
 // Eigene Namen dürfen in den Spielseiten nicht schon anders belegt sein („--kante“ war dort ein Schatten, die Ränder verschwanden)
 for (const name of Object.keys(variablen({ rahmen: 1, schrift: 0 })))
   for (const datei of ["css/style.css", "css/artefakt-ui.css", "css/holo-b.css", "css/zentrale.css", "css/mech-anzeige.css"]) assert.ok(!new RegExp("(^|[;{\\s])" + name + "\\s*:").test(lies(datei)), `${name} ist in ${datei} schon belegt`);
+// Handy quer, Tech-Baum: Kopf und Baum rollen gemeinsam, die Forschen-Leiste liegt nie über den Knoten (Tester 29.12.2026)
+{
+  const quer = lies("css/look.css").split("@media (max-height: 560px) {")[1].split("\n}")[0];
+  assert.match(quer, /#toben \{[^}]*overflow-y: auto/);
+  assert.doesNotMatch(quer, /#tkarte[^}]*sticky/, "Leiste klebt nicht mehr über dem Baum");
+  assert.match(lies("css/artefakt-ui.css"), /#toben\{display:contents\}/, "hochkant bleibt alles wie es war");
+  assert.match(lies("js/artefakt-ui.js"), /<div id="toben"><div id="tkopf">[\s\S]*<\/div><\/div><\/div>" \+\n\s*'<div id="tkarte">/);
+}

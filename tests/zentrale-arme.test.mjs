@@ -107,6 +107,24 @@ assert.ok(bahn.every((p) => p[1] <= 40) && bahn.some((p, i) => i && p[1] < bahn[
   for (const s of ["l", "r"]) assert.deepEqual(stand(q, s), RUHE.slice(0, 4));
   assert.ok(!arbeit(q, "l") && !arbeit(q, "r"));
 }
+// Abbruch mitten im Schweißen: keine Naht bleibt liegen, die Drohne hält nicht weiter still
+{
+  window.EFFEKTE = "voll";
+  const q = buehne(5), naehte = [], fest = new Set();
+  document.createElement = () => { const el = e(); el.remove = () => (el.weg = true); Object.defineProperty(el, "className", { set: (k) => k === "ze-naht" && naehte.push(el) }); return el; };
+  for (const d of ["#zd-beute", "#zd-kampf"]) q(d).classList = { add: () => fest.add(d), remove: () => fest.delete(d), contains: () => fest.has(d) };
+  armTakt(q, (zeit += 16));
+  const nr = +Object.keys(STELLEN).find((n) => typeof STELLEN[n].r === "string");
+  assert.ok(Number.isInteger(nr), "Drohnen-Platz mit Schweißarm");
+  armAuftrag(q, nr);
+  for (let t = 0; t < 6000 && !(arbeit(q, "r") && naehte.length); t += 16) armTakt(q, (zeit += 16));
+  assert.ok(naehte.length && fest.size, "mitten im Schweißen an der Drohne");
+  armAuftrag(q, -1);
+  armTakt(q, (zeit += 16));
+  assert.ok(naehte.every((n) => n.weg), "Naht bleibt liegen");
+  assert.equal(fest.size, 0, "Drohne bleibt stehen");
+  document.createElement = e;
+}
 // „.arm“ ist auch die Klasse der grauen Knöpfe (zu wenig Geld): Die Regeln der Greifarme dürfen sie nicht treffen
 const { readFileSync } = await import("node:fs");
 assert.doesNotMatch(readFileSync(new URL("../css/zentrale.css", import.meta.url), "utf8"), /(^|[\s,}])\.arm[ .{]/m);

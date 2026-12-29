@@ -130,7 +130,7 @@ function licht(q, s, art, x = 0, y = 0, hell = 0) {
 function* arbeiten(q, s, art, am, x, y, boden) {
   const a = arme[s], start = uhr, dauer = DAUER.arbeit;
   let naechster = 0, naht = null;
-  if (art === "schweissen") naht = stueck(q, "ze-naht", x - 13, y);
+  if (art === "schweissen") naht = a.naht = stueck(q, "ze-naht", x - 13, y);
   while (uhr - start < dauer) {
     const t = uhr - start, u = t / dauer, rand = weich(Math.max(0, Math.min(1, t / 150, (dauer - t) / 150)));
     if (art === "schweissen") {
@@ -156,6 +156,7 @@ function* arbeiten(q, s, art, am, x, y, boden) {
   a.p = am(0);
   if (naht) {
     // Die Naht glüht nach: weiß, orange, dunkelrot, weg
+    a.naht = null; // ab jetzt räumt sie sich selbst weg
     naht.style.width = "26px";
     spielen(naht, [{ background: "#fff", boxShadow: "0 0 8px 3px #ffd36a" }, { background: "#ff9a2a", boxShadow: "0 0 6px 2px #ff6a00", offset: 0.35 }, { background: "#8a2b12", boxShadow: "0 0 2px #ff3a00", offset: 0.75 }, { background: "#8a2b12", opacity: 0 }], { duration: 1500 });
   }
@@ -165,6 +166,10 @@ const aufraeumen = (q, s) => {
   licht(q, s, "");
   arme[s].werk = "";
   kind(q, s, ".teil").style.opacity = 0;
+  // Abbruch mitten im Einsatz: halbe Naht weg, Drohne fliegt wieder
+  arme[s].naht?.remove();
+  arme[s].naht = null;
+  for (const d of ["#zd-beute", "#zd-kampf"]) q(d)?.classList.remove("fest");
 };
 
 // Ein Arm: (Teil holen) hinfahren, ansetzen, arbeiten, lösen, heim

@@ -1283,7 +1283,7 @@ const torKlinge=P=>{cx.beginPath();cx.moveTo(-500,-3000);cx.lineTo(P.x,-3000);cx
 const torGlut=(P,r)=>{const c=P.k?TORF[P.k][0]:'255,120,70';cx.save();cx.globalCompositeOperation='lighter';cx.translate(P.x+P.h*.05,P.y);cx.scale(.3,1);radial(0,0,r,'rgba('+c+',1)','rgba('+c+',0)',.7);cx.restore()};
 
 // Portale der Höhlen: b = Boden, f0 und f1 = Flieger, w = Wächter. Lauf und Ankunft der kleinen Gegner bleiben, wie sie sind; das Portal geht vorher auf und schneidet sie ab
-let HTOR={},TORVOR=[];const TORHOEHLEN=[1,2,3],TORWAECHTER=[1]; // Portale je Höhle erst nach Harrys „passt“, Wächter eigens
+let HTOR={},TORVOR=[];const TORHOEHLEN=[1,2,3,4,5,6,7,8,9,10,11,12],TORWAECHTER=[1]; // Portale je Höhle erst nach Harrys „passt“, Wächter eigens
 const torX=CW-215,torName=f=>f.hw<100?'w':f.s===2?'f'+Math.min(1,f.pl):'b',torRechts=f=>f.x+(GD[f.za][f.s].ox+GD[f.za][f.s].w)*KG,torFrei=(l=TORHOEHLEN)=>l.includes(+DG.split('|')[0]),torDrin=f=>!!f.hw&&torFrei(f.hw<100?TORWAECHTER:TORHOEHLEN)&&f.hp>0&&!f.dead&&f.x>f.stop+2&&torRechts(f)>(HTOR[torName(f)]?.x??torX)-6;
 function torPlatz(n,f){const k=+DG.split('|')[0];if(n==='w'){const o=GD[f.za][f.s],h=Math.max(1150,o.h*KG*1.75),x=Math.min(CW-70,f.stop+(o.ox+o.w)*KG+20);return{x,y:strasse(x)+40-h*.43,h,e:.66,s:20,k,a:0,v:1/16}}
  const h=n==='b'?640:560,y=n==='b'?strasse(torX)+30-h*.43:GYb-(n==='f0'?940:1370);return{x:torX,y,h,e:.72,s:21+['b','f0','f1'].indexOf(n),k,a:0,v:1/26}}
@@ -2483,7 +2483,7 @@ const HKAMPF = (() => {
   };
   return { einschlaege, zerspringen, fallen };
 })();
-// Moderne Waffen: je Höhle erst nach Harrys „passt“ (bisher kleine Gegner 1 bis 3). Sind alle abgenommen, ersetzt dieser Block den alten ganz
+// Moderne Waffen: je Höhle erst nach Harrys „passt“ (alle zwölf kleinen Gegner). Sind alle abgenommen, ersetzt dieser Block den alten ganz
 const HKNEU = (() => {
   const TAU = Math.PI * 2, voll = () => window.EFFEKTE === 'voll', aus = () => window.EFFEKTE === 'aus' || WENIG;
   const zahl = (s, i) => { const v = Math.sin(s * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); }; // fester Zufall je Einschlag
@@ -2609,7 +2609,7 @@ const HKNEU = (() => {
     druckrakete: rakete({ c: '215,232,255', w: 92, v: 36, huelle: ['#e4e8ee', '#ff8a2a'], trieb: [96, 9, '200,225,255'], rauch: [24, 14, 35], salve: 2, weg: (u, i, w) => (i ? 60 : -170) * w, q: 0.95, F: 160, druck: 1 }),
     flammenwerfer: flamme({ c: '255,130,35', g: 1.25, v: 46 }),
     haubitze: granate({ farbe: ['#3f4a34', '#7f9166', '#d8b24a'], g: 1.35, v: 34, bogen: 60, rauch: [16, 14, 27], q: 0.9, F: 210, stoss: 14, druck: 1 }), // 8
-    moerser: granate({ farbe: ['#23262b', '#5f7348', '#ffd45a'], g: 1, v: 26, bogen: 330, rauch: [11, 13, 24], q: 0.68, F: 120 }),
+    moerser8: granate({ farbe: ['#23262b', '#5f7348', '#ffd45a'], g: 1, v: 26, bogen: 330, rauch: [11, 13, 24], q: 0.68, F: 120 }),
     moerserschwer: granate({ farbe: ['#23262b', '#6d7f58', '#ff9a3a'], g: 1.45, v: 24, bogen: 430, rauch: [19, 14, 38, 1], q: 0.95, F: 190, stoss: 11, druck: 1 }),
     raeumrakete: rakete({ c: '255,180,80', w: 70, v: 42, huelle: ['#6d7f58', '#ffb03a'], trieb: [70, 7, '255,180,80'], rauch: [26, 13, 46, 1], weg: (u, i, w) => [-30, -130, -240][i] * w, q: 0.76, F: 130 }),
     bogenrakete: rakete({ c: '255,170,60', w: 64, v: 36, huelle: ['#8a744a', '#d8362c'], trieb: [58, 6, '255,170,60'], rauch: [16, 12, 40], salve: 2, weg: (u, i, w) => (i ? -330 : -230) * w, q: 0.66 }), // 9
@@ -2742,7 +2742,7 @@ const HKNEU = (() => {
   };
   return { einschlaege, zerspringen, fallen };
 })();
-const HMODERN = [101, 102, 103];
+const HMODERN = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112];
 const hKampf = {
   einschlaege() { HKAMPF.einschlaege(); HKNEU.einschlaege(); },
   zerspringen(f) { if (!HMODERN.includes(f.hw)) return HKAMPF.zerspringen(f); const da = new Set(TRUEMMER); HKNEU.zerspringen(f); for (const x of TRUEMMER) if (!da.has(x)) x.neu = 1; },

@@ -1,5 +1,5 @@
 /* Sieg und Niederlage als Blechschild an Ketten (Harry 28.12.2026: „passt“ zu ui-bildschirme). Geladen nach look.css.
-   Farben kommen aus js/look.js: --stahl, --neon, --neon-text, --teil-schild, --teil-rahmen, --teil-balken. Bewegt werden nur transform und opacity. */
+   Farben kommen aus js/look.js: --stahl, --lampe, --creme, --teil-kachel, --teil-rahmen, --teil-balken. Bewegt werden nur transform und opacity. */
 .gf-buehne > .gt { --ab: .3s; --an: calc(var(--ab) + .75s); position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 [data-art=aufstieg] .gt { --ab: 1.5s; }
 [data-art=aufstieg] .gf-feld { --titel: 2.6s; }
@@ -9,7 +9,7 @@
 .gt-kette.r { left: 84%; }
 
 .gt-sieg .gt-blech { margin-top: 26px; }
-.gt-sieg .gt-glas { border: 14px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 24px stretch; border-radius: 10px; padding: 14px 8px 12px; text-align: center; background: linear-gradient(color-mix(in srgb, var(--neon) 16%, #06121b), #050d14) padding-box; }
+.gt-sieg .gt-glas { border: 14px solid var(--stahl); border-image: var(--teil-kachel, none) 74 fill / 24px stretch; border-radius: 10px; padding: 14px 8px 12px; text-align: center; background: linear-gradient(color-mix(in srgb, var(--lampe) 16%, #06121b), #050d14) padding-box; }
 .gt-niederlage { top: 0 !important; }
 .gt-niederlage .gt-blech { width: min(78%, 310px); aspect-ratio: 760 / 472; margin-top: calc(env(safe-area-inset-top) - 26px); background: var(--teil-rahmen, none) center / 100% 100% no-repeat; animation: gt-fall .8s var(--ab) cubic-bezier(.3, 0, .5, 1) both, gt-kippen .5s calc(var(--ab) + 1.3s) cubic-bezier(.4, 0, .5, 1.6) both; }
 .gt-niederlage .gt-kette { left: 14.6%; bottom: calc(100% - 1px); width: 17px; margin-left: -8.5px; background-size: 17px 26.4px; }
@@ -29,9 +29,9 @@
 .gt-lampe, .gt-sockel { position: absolute; left: 50%; width: 52px; height: 13px; margin-left: -26px; box-sizing: border-box; border: 2px solid #0b0f13; border-radius: 3px 3px 8px 8px; background: linear-gradient(#fff4, #0006), var(--stahl); }
 .gt-lampe { top: 0; }
 .gt-sockel { bottom: 0; border-radius: 8px 8px 3px 3px; }
-.gt-kegel { position: absolute; inset: 12px 0; transform-origin: 50% 0; background: linear-gradient(color-mix(in srgb, var(--neon) 62%, #0000), #071019c7 40%, #071019e0 88%, color-mix(in srgb, var(--neon) 55%, #0000)); clip-path: polygon(30% 0, 70% 0, 100% 46%, 100% 90%, 76% 100%, 24% 100%, 0 90%, 0 46%); animation: gt-kegel .3s var(--t) ease-out both; }
+.gt-kegel { position: absolute; inset: 12px 0; transform-origin: 50% 0; background: linear-gradient(color-mix(in srgb, var(--lampe) 62%, #0000), #071019c7 40%, #071019e0 88%, color-mix(in srgb, var(--lampe) 55%, #0000)); clip-path: polygon(30% 0, 70% 0, 100% 46%, 100% 90%, 76% 100%, 24% 100%, 0 90%, 0 46%); animation: gt-kegel .3s var(--t) ease-out both; }
 .gt-strahl > :is(.gt-zeichen, b, small) { position: relative; animation: gt-holo .45s calc(var(--t) + .15s) ease-out both; }
-.gt-zeichen { display: block; width: 38px; height: 38px; background: var(--neon); -webkit-mask: var(--bild) center / contain no-repeat; mask: var(--bild) center / contain no-repeat; }
+.gt-zeichen { display: block; width: 38px; height: 38px; background: var(--lampe); -webkit-mask: var(--bild) center / contain no-repeat; mask: var(--bild) center / contain no-repeat; }
 .gt-zeichen.geld { --bild: url(../bilder/look/symbol-geld.webp); }
 .gt-zeichen.tech { --bild: url(../bilder/look/symbol-tech.webp); }
 .gt-zeichen.waffe { --bild: url(../bilder/look/symbol-waffe.webp); }
@@ -56,7 +56,7 @@
 [data-art=niederlage] .gf-knoepfe { display: grid; grid-template-columns: 1fr 1fr; }
 [data-art=niederlage] .gt-warn { grid-column: 1 / -1; }
 .gt-weg:nth-last-child(2):first-child { grid-column: 1 / -1; }
-.gt-weg { min-height: 88px; border: 9px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 15px stretch; border-radius: 8px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; font: 700 12.5px/14px Rajdhani, Inter, sans-serif; color: var(--neon); cursor: pointer; transition: transform .08s; }
+.gt-weg { min-height: 88px; border: 9px solid var(--stahl); border-image: var(--teil-kachel, none) 74 fill / 15px stretch; border-radius: 8px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; font: 700 12.5px/14px Rajdhani, Inter, sans-serif; color: var(--neon); cursor: pointer; transition: transform .08s; }
 .gt-weg .gt-zeichen { flex: none; width: 28px; height: 28px; }
 .gf-feld .gt-grund { color: var(--neon-text); font-weight: 600; }
 [data-art=niederlage] .gf-feld .gf-oben { color: #ff9a7a; }
@@ -103,8 +103,8 @@
 .ba-lampe::after { content: ""; position: absolute; inset: -26px; border-radius: 50%; background: radial-gradient(closest-side, #ff3a2acc, #0000); animation: ba-licht 1.1s ease-in-out infinite alternate; }
 .ba-lampe.r::after { animation-delay: -1.1s; }
 .ba-boss { flex: 0 1 46%; min-height: 0; width: 100%; background: 50% 100% / contain no-repeat; filter: drop-shadow(0 12px 10px #000a); animation: ba-boss .7s .35s cubic-bezier(.2, .8, .3, 1.1) both; }
-.ba-name { width: min(100%, 360px); box-sizing: border-box; min-height: 68px; display: grid; place-items: center; border: 13px solid var(--stahl); border-image: var(--teil-schild, none) 58 / 20px stretch; background: #070d13e6 padding-box; animation: gf-hoch .35s .75s both; }
-#neu-auftritt strong { font: 700 30px/30px Rajdhani, Inter, sans-serif; color: #b9f3ff; text-shadow: 0 0 8px #3fe8ff88; }
+.ba-name { width: min(100%, 360px); box-sizing: border-box; min-height: 68px; display: grid; place-items: center; border: 13px solid var(--stahl); border-image: var(--teil-kachel, none) 74 fill / 20px stretch; background: #070d13e6 padding-box; animation: gf-hoch .35s .75s both; }
+#neu-auftritt strong { font: 700 30px/30px Rajdhani, Inter, sans-serif; color: var(--creme); text-shadow: 0 1px 2px #000; }
 #neu-auftritt .gt-balken { --rest: 1; width: min(100%, 360px); margin: 0; animation: gf-hoch .35s .85s both; }
 #neu-auftritt .gt-balken i { animation: ba-fuell .8s 1s ease-out both; }
 #neu-auftritt .gt-warn { max-width: 360px; animation: gf-hoch .35s 1s both; }
@@ -115,3 +115,6 @@ html[data-effekte=aus] #neu-auftritt, html[data-effekte=aus] #neu-auftritt * { a
 @keyframes ba-licht { from { opacity: .35; } to { opacity: 1; } }
 @keyframes ba-boss { from { opacity: 0; transform: translateY(24px) scale(1.25); } }
 @keyframes ba-fuell { from { transform: scaleX(0); } }
+/* Ruhige Schrift auch in den großen Kampf-Fenstern */
+#gross .gf-feld p:not(#_) { color: var(--creme); }
+[data-art=niederlage] .gf-knoepfe .knopf:not(.gt-warn):not(#_) { padding-inline: 0; white-space: nowrap; font-size: min(15px, 3.9vw); }

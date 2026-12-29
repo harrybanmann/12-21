@@ -1,31 +1,32 @@
-// Aussehen: Farben je Mech, nur Freigespieltes wählbar, Neonschrift lesbar, Färben wie im Entwurf
+// Aussehen: Metall und Farben je Mech, nur Freigespieltes wählbar, alle Schriften lesbar, alle Teile vorhanden
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { NEON_FARBEN } from "../js/farben.js";
-import { faerben, lookNr, rgb, variablen } from "../js/look.js";
+import { lookNr, rgb, variablen } from "../js/look.js";
 const lies = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8"), farben = JSON.parse(lies("data/look.json"));
 assert.equal(farben.length, 12);
 for (const f of farben) assert.match(f, /^#[0-9a-f]{6}$/);
-assert.equal(new Set(NEON_FARBEN.map((f) => f.farbe)).size, 12, "zwölf verschiedene Schriftfarben");
+assert.equal(new Set(NEON_FARBEN.map((f) => f.farbe)).size, 12, "zwölf verschiedene Lampenfarben");
 
 assert.equal(lookNr(0, 5, 3), 3); // wie mein Mech
 assert.equal(lookNr(4, 5, 3), 4);
 assert.equal(lookNr(6, 5, 3), 3); // nicht freigespielt
 assert.equal(lookNr("4", 5, 3), 3);
+assert.equal(lookNr(0, 5, 0), 0); // Lampe des Mechs
 
 const hell = (h) => rgb(h).map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
 const kontrast = (a, b) => (Math.max(hell(a), hell(b)) + 0.05) / (Math.min(hell(a), hell(b)) + 0.05);
+// Alle Teile, die js/look.js lädt, liegen für jeden Mech bereit, und die Regeln benutzen keine anderen
+const teile = JSON.parse(lies("js/look.js").match(/const TEILE = (\[.*?\])/)[1]), css = lies("css/look.css") + lies("css/look-kampf.css");
+for (const [, t] of css.matchAll(/--teil-([a-z]+)/g)) assert.ok(teile.includes(t), "unbekanntes Teil " + t);
 for (let r = 1; r <= 12; r++) {
-  const v = variablen(farben, { rahmen: r, schrift: 1 });
-  assert.ok(kontrast(v["--stahl-schrift"], v["--stahl"]) >= 4.4, "Schrift auf Blech " + r);
+  for (const t of teile) assert.ok(existsSync(new URL(`../bilder/look/metall/${r}/${t}.webp`, import.meta.url)), `Teil fehlt: ${r}/${t}`);
+  const v = variablen({ rahmen: r, schrift: 0 }), boden = v["--grund-oben"].match(/#[0-9a-f]{6}/)[0]; // hellste Stelle des Bodens
+  for (const t of ["--creme", "--leise", "--lampe"]) for (const grund of [boden, v["--stahl-dunkel"]]) assert.ok(kontrast(v[t], grund) >= 4.5, `${t} zu schwach, Evo ${r}`);
+  assert.ok(kontrast(v["--stahl-schrift"], v["--stahl"]) >= 3, "große Schrift auf der Kante " + r);
+  assert.equal(variablen({ rahmen: r, schrift: 3 })["--lampe"], NEON_FARBEN[2].farbe); // gewählte Farbe färbt nur die Lampe
+  assert.equal(variablen({ rahmen: r, schrift: 3 })["--neon"], v["--creme"]);
 }
-let kleinster = 99;
-for (let r = 1; r <= 12; r++) for (let s = 1; s <= 12; s++) {
-  const v = variablen(farben, { rahmen: r, schrift: s });
-  for (const t of ["--neon", "--neon-text"]) kleinster = Math.min(kleinster, kontrast(v[t], v["--stahl-dunkel"]));
-}
-assert.ok(kleinster >= 4.5, "Schrift zu schwach: " + kleinster.toFixed(2));
-
-const d = faerben(new Uint8ClampedArray([176, 176, 176, 255, 88, 88, 88, 128, 255, 255, 255, 255]), [100, 50, 200]);
-assert.deepEqual([...d.slice(0, 8)], [100, 50, 200, 255, 50, 25, 100, 128]);
-assert.ok(d[8] > 100 && d[9] > 50 && d[10] > 200 && d[11] === 255);
+// Eigene Namen dürfen in den Spielseiten nicht schon anders belegt sein („--kante“ war dort ein Schatten, die Ränder verschwanden)
+for (const name of Object.keys(variablen({ rahmen: 1, schrift: 0 })))
+  for (const datei of ["css/style.css", "css/artefakt-ui.css", "css/holo-b.css", "css/zentrale.css", "css/mech-anzeige.css"]) assert.ok(!new RegExp("(^|[;{\\s])" + name + "\\s*:").test(lies(datei)), `${name} ist in ${datei} schon belegt`);

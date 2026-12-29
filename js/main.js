@@ -769,7 +769,7 @@ function kampfZeichnen() {
   const chip = $("evo-chip");
   if (chip) chip.hidden = !schauEvo || (!!offenerReiter && offenerReiter !== "arena" && offenerReiter !== "kosmos-buehne") || !!document.querySelector(".fenster:not([hidden])");
 
-  lookAnwenden(daten.look, look());
+  lookAnwenden(look());
   // Welt, Mech, Gegner und Bosse zeichnet die Bühne (buehne/index.html, Artefakt-Stand 22.12.2026).
   buehneZeigen(kammerOffen ? { ...z, gegner: [] } : z, {
     marken: z.marken, // Ziel-Drohne: diese Gegner bekommen Laser und Fadenkreuz
@@ -1630,7 +1630,7 @@ function lookWahlZeichnen() {
     if (i) b.append(el("i")), b.setAttribute("aria-label", "Rahmen: Evo " + i), b.style.setProperty("--f", daten.look[i - 1]);
     b.onclick = () => {
       figur.rahmen = i;
-      lookAnwenden(daten.look, look());
+      lookAnwenden(look());
       sichern();
       lookWahlZeichnen();
     };
@@ -2347,7 +2347,7 @@ const mechSkin = () => {
   return s && s <= bauteile.evo() ? s : 0;
 };
 // Farben der Oberfläche: welcher der zwölf Töne gilt gerade für Rahmen und Schrift (Schild: schildTon)
-const look = () => Object.fromEntries(["rahmen", "schrift"].map((a) => [a, lookNr(stand.gemeinsam.figur[a], bauteile.evo(), mechSkin() || bauteile.evo())]));
+const look = () => ({ rahmen: lookNr(stand.gemeinsam.figur.rahmen, bauteile.evo(), mechSkin() || bauteile.evo()), schrift: lookNr(stand.gemeinsam.figur.schrift, bauteile.evo(), 0) });
 const aussehenEvo = () => schauEvo || mechSkin() || bauteile.evo();
 const schildTon = () => neonFarbe(stand.gemeinsam.figur.schildFarbe, bauteile.evo(), aussehenEvo()).farbe;
 function evoSchauen(n) {
@@ -4163,7 +4163,7 @@ async function start() {
   sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.basisKosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen });
   zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), schildDa: () => schild.hatPlan(), schildStufe: () => schild.stufe(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen });
   schild = schildSystem({ stufe: () => stand.gemeinsam.schild, setzen: (n) => (stand.gemeinsam.schild = n), daten: () => daten.einstellungen.schild, schneller: () => zielDrohne.schild(), hoechstes: () => hoechstes(), guthaben, bezahlen });
-  lookAnwenden(daten.look, look()); // schon vor dem ersten Kampfbild, sonst sind die Menüs kurz farblos
+  lookAnwenden(look()); // schon vor dem ersten Kampfbild, sonst sind die Menüs kurz farblos
   kampf = kampfSystem({
     zeitreisen, // für die Boss-Müdigkeit: nach einer Zeitreise gilt die zweite Regel
     schild: () => schild.werte(),
@@ -4361,7 +4361,7 @@ async function start() {
     lookSetzen: (art, n) => {
       if (n > bauteile.evo()) return;
       stand.gemeinsam.figur[art] = n;
-      lookAnwenden(daten.look, look());
+      lookAnwenden(look());
       sichern();
     },
     muniBild: () => stand.gemeinsam.figur.muniBild,
@@ -4371,7 +4371,7 @@ async function start() {
     },
     skinSetzen: (n) => {
       stand.gemeinsam.figur.skin = n === bauteile.evo() ? 0 : n;
-      lookAnwenden(daten.look, look());
+      lookAnwenden(look());
       sichern();
     },
     werte: () => {

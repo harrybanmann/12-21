@@ -1,94 +1,79 @@
-// Aussehen der Oberfläche (Harry 28.12.2026): Rahmen, Schrift und Schild haben je zwölf Farben, eine je Mech.
-// Die Blechfarben stehen in data/look.json, die Neonfarben für Schrift und Schild in js/farben.js.
-// Hier werden die grauen Metallteile eingefärbt und als CSS-Variablen an die Seite gehängt. Sie wirken auch in den Schatten-Bereichen (css/look.css).
-import { NEON_FARBEN } from "./farben.js?v=196";
-import { nachStart } from "./buehne.js?v=196";
-const TEILE = ["knopf", "kachel", "schild", "cockpit", "rund", "griff", "schliessen", "rahmen", "balken"], DUNKEL = [9, 14, 19];
+// Aussehen der Oberfläche (Harry 29.12.2026, nach der Website): gemaltes Metall je Mech, cremefarbene Schrift, eine Lampe als einziger Glanz.
+// Die Teile liegen fertig in bilder/look/metall/<evo>/. Geladen werden nur die des gewählten Mechs. Als CSS-Variablen wirken sie auch in den Schatten-Bereichen (css/look.css).
+import { NEON_FARBEN } from "./farben.js?v=194";
+import { nachStart } from "./buehne.js?v=194";
+const TEILE = ["knopf", "kachel", "schild", "cockpit", "traeger", "rund", "griff", "schliessen", "rahmen", "balken"];
+// Je Mech: Schrift, leise Schrift, Licht der Lampe, Kante, Bodenton
+const METALL = [
+  ["#f6ead2", "#cdbfa6", "#ffbf5e", "#6d5a4a", "#37322c"], // Rost
+  ["#f1eeda", "#c3c6a8", "#a9e2f5", "#5d6844", "#30342a"], // Oliv
+  ["#f7e9dd", "#d3bcb2", "#ff8f7d", "#7a3a38", "#33292a"], // Rot
+  ["#efeaf6", "#c2bbd2", "#6fe9e2", "#5b4784", "#2c2a35"], // Violett
+  ["#eef0ee", "#b9c3d2", "#a8dcff", "#41639a", "#292e38"], // Blau
+  ["#f6ecd2", "#cfc19c", "#ffe3a6", "#7c6a43", "#353023"], // Wüste
+  ["#f3f0ea", "#c3c5c6", "#ffa552", "#7b8086", "#2e3032"], // Silber
+  ["#eef6f6", "#b3cbd4", "#9af2ff", "#4f8398", "#26323a"], // Eis
+  ["#f0f0dc", "#bfcaae", "#a2ff8c", "#557a3e", "#2b3228"], // Grün
+  ["#f5ead0", "#cbbf9f", "#7fd2ff", "#8a6a30", "#292b2f"], // Schwarz-Gold
+  ["#f8e8da", "#d2bcae", "#ff9a55", "#6a4438", "#312826"], // Lava
+  ["#faf4e8", "#d2c8b8", "#9ad8ff", "#8f8064", "#38342f"], // Perle
+];
 export const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c) => "#" + c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
-export const mische = (a, b, t) => hex(rgb(a).map((x, i) => x + (rgb(b)[i] - x) * t));
-
+const mal = (h, t) => hex(rgb(h).map((x) => x * t));
+const verlauf = (h, a, b) => `linear-gradient(${mal(h, a)}, ${mal(h, b)})`;
 const hell = (h) => rgb(h).reduce((s, x, i) => s + (x / 255) ** 2.2 * [0.2126, 0.7152, 0.0722][i], 0);
 
 // Gewählt 1 bis 12 zählt nur, wenn der Mech schon freigespielt ist. 0 oder zu hoch = wie der getragene Mech.
 export const lookNr = (wahl, evo, getragen) => (Number.isInteger(wahl) && wahl >= 1 && wahl <= evo ? wahl : getragen);
 
-// Graues Metall mal Farbe, helle Kanten laufen nach Weiß
-export function faerben(d, farbe) {
-  for (let i = 0; i < d.length; i += 4) {
-    const y = d[i] / 176;
-    for (let k = 0; k < 3; k++) d[i + k] = y < 1 ? farbe[k] * y : farbe[k] + (255 - farbe[k]) * Math.min(1, (y - 1) / 0.62) * 0.75;
-  }
-  return d;
-}
-
-const kontrast = (a, b) => (Math.max(hell(a), hell(b)) + 0.05) / (Math.min(hell(a), hell(b)) + 0.05);
-
-// Alle Farben als CSS-Variablen. Längere Texte sind ruhiger: die Neonfarbe halb nach Hellgrau gemischt.
-export function variablen(bleche, { rahmen, schrift }) {
-  const stahl = bleche[rahmen - 1], dunkel = mische(hex(DUNKEL), stahl, 0.17);
-  let neon = NEON_FARBEN[schrift - 1].farbe;
-  while (kontrast(neon, dunkel) < 5) neon = mische(neon, "#ffffff", 0.06); // Rubin, Violett und Saphir sind als Schrift sonst zu dunkel
+// schrift 0 = Lampe des Mechs, sonst die gewählte Neonfarbe. Sie färbt nur Lampe, Auswahl und Balken, nie das Metall oder die Schrift.
+export function variablen({ rahmen, schrift }) {
+  const [creme, leise, lampe, kante, boden] = METALL[rahmen - 1];
   return {
-    "--stahl": stahl,
-    "--stahl-dunkel": dunkel,
-    "--stahl-tief": mische(hex(DUNKEL), stahl, 0.08),
-    // Text direkt auf dem Blech: dunkel oder hell, was besser lesbar ist
-    "--stahl-schrift": hell(stahl) > 0.19 ? "#12161a" : "#f6f0e2",
-    "--neon": neon,
-    "--neon-text": mische(neon, "#e6edf3", 0.65),
+    "--creme": creme,
+    "--neon": creme,
+    "--neon-text": creme,
+    "--leise": leise,
+    "--lampe": schrift ? NEON_FARBEN[schrift - 1].farbe : lampe,
+    "--metall": kante,
+    "--stahl": kante,
+    "--stahl-dunkel": mal(boden, 0.6),
+    "--stahl-tief": mal(boden, 0.49),
+    // Text direkt auf der Kantenfarbe: dunkel oder hell, was besser lesbar ist
+    "--stahl-schrift": hell(kante) > 0.19 ? "#12161a" : "#fff8ea",
+    "--grund": verlauf(boden, 0.9, 0.6),
+    "--grund-oben": verlauf(boden, 1, 0.69),
+    "--grund-unten": verlauf(boden, 0.76, 0.49),
   };
 }
 
 // Beim Start sieht man nur diese Teile. Der Rest kommt, sobald die Bühne steht oder jemand ein Menü öffnet
-const SOFORT = ["knopf", "kachel", "schild", "cockpit"];
+const SOFORT = ["knopf", "kachel", "cockpit"];
 const spaeter = () => Promise.race([nachStart, new Promise((ok) => addEventListener("click", (e) => e.target.closest?.("#leiste, #kopf") && ok(), true))]);
 let rest;
 
-const bilder = {}, adressen = {};
-const bild = (n) =>
-  (bilder[n] ??= new Promise((ja, nein) => {
-    const b = new Image();
-    b.onload = () => ja(b);
-    b.onerror = () => (delete bilder[n], nein());
-    b.src = new URL("../bilder/look/" + n + ".webp" + new URL(import.meta.url).search, import.meta.url);
-  }));
+// Erst laden, dann einsetzen: So bleibt beim Wechsel des Mechs das alte Metall stehen, bis das neue da ist
+const laden = (evo, teil) =>
+  new Promise((ja, nein) => {
+    const b = new Image(), adresse = new URL(`../bilder/look/metall/${evo}/${teil}.webp${new URL(import.meta.url).search}`, import.meta.url).href;
+    b.onload = () => ja(adresse);
+    b.onerror = nein;
+    b.src = adresse;
+  });
 
-async function teilMalen(name, farbe) {
-  const [stahl, rost] = await Promise.all([bild(name + "-stahl"), bild(name + "-rost")]);
-  const c = document.createElement("canvas");
-  c.width = stahl.width;
-  c.height = stahl.height;
-  const g = c.getContext("2d", { willReadFrequently: true });
-  g.drawImage(stahl, 0, 0);
-  const p = g.getImageData(0, 0, c.width, c.height);
-  faerben(p.data, farbe);
-  g.putImageData(p, 0, 0);
-  g.drawImage(rost, 0, 0);
-  const b = await new Promise((ja) => c.toBlob(ja));
-  c.width = 0; // gibt den Speicher auf dem iPhone sofort frei
-  return URL.createObjectURL(b);
-}
-
-let jetzt = "", gemalt = 0;
+let jetzt = "", gezeigt = 0;
 // Darf bei jedem Bild aufgerufen werden: ohne neue Wahl passiert nichts.
-export function lookAnwenden(bleche, wahl) {
+export function lookAnwenden(wahl) {
   const { rahmen } = wahl, neu = rahmen + "/" + wahl.schrift, wurzel = document.documentElement;
   if (neu === jetzt) return;
   jetzt = neu;
-  for (const [k, v] of Object.entries(variablen(bleche, wahl))) wurzel.style.setProperty(k, v);
-  if (gemalt === rahmen) return;
-  gemalt = rahmen;
+  for (const [k, v] of Object.entries(variablen(wahl))) wurzel.style.setProperty(k, v);
+  if (gezeigt === rahmen) return;
+  gezeigt = rahmen;
   for (const t of TEILE)
-    (SOFORT.includes(t) ? Promise.resolve() : (rest ??= spaeter())).then(() => gemalt === rahmen && teilMalen(t, rgb(bleche[rahmen - 1]))).then(
-      (u) => {
-        if (!u) return;
-        if (gemalt !== rahmen) return URL.revokeObjectURL(u); // inzwischen eine andere Farbe gewählt
-        const alt = adressen[t];
-        adressen[t] = u;
-        wurzel.style.setProperty("--teil-" + t, `url("${u}")`);
-        if (alt) setTimeout(() => URL.revokeObjectURL(alt), 2000);
-      },
-      () => gemalt === rahmen && (gemalt = 0), // ohne Netz bleibt der einfache Rand aus css/look.css, die nächste Wahl versucht es neu
+    (SOFORT.includes(t) ? Promise.resolve() : (rest ??= spaeter())).then(() => gezeigt === rahmen && laden(rahmen, t)).then(
+      (u) => u && gezeigt === rahmen && wurzel.style.setProperty("--teil-" + t, `url("${u}")`),
+      () => gezeigt === rahmen && (gezeigt = 0), // ohne Netz bleibt der einfache Rand aus css/look.css, die nächste Wahl versucht es neu
     );
 }

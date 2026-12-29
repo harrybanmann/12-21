@@ -1,0 +1,33 @@
+#start .flaeche{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#start .schatten{background:radial-gradient(ellipse 80% 55% at 50% 36%,#0000 30%,#05060a9c),linear-gradient(#0000 72%,#05060ac0)}
+#start .tippen{bottom:calc(env(safe-area-inset-bottom,0px) + 12.5vh)}
+#start .logo{top:36%;--l:min(55vw,25vh,340px)}
+/* Trägerschild in Logo-Breiten: Das Logo sitzt genau in der Mulde */
+#start .haelfte{will-change:transform} #start .haelfte>*{position:absolute}
+#start .haelfte .platte{width:134%;height:134%;left:-17%;top:-17%;max-width:none} #start .haelfte .logo-aus{inset:0;width:100%;height:100%}
+#start .links{clip-path:inset(-20% 49.8% -20% -20%)} #start .rechts{clip-path:inset(-20% -20% -20% 49.8%)}
+#start .naht{left:49%;width:2%;top:-15%;height:130%;border-radius:9px;background:#ffd9a0;box-shadow:0 0 14px 4px #ff8a1e;transform-origin:50% 0;opacity:0}
+#start .mech{width:min(58vw,26vh);left:50%;translate:-50% 0;bottom:23vh}
+#start .bank{position:absolute;left:50%;bottom:0;width:max(100vw,60vh);translate:-50% 0}
+#start .haenger{position:absolute;left:50%;top:-2vh;width:0;height:0;transform:rotate(-3deg)}
+#start .haenger img{position:absolute;height:19vh;left:0;translate:-50% 0;max-width:none}
+#start .kegel{position:absolute;left:-60vh;width:120vh;top:14vh;height:75vh;background:radial-gradient(ellipse 48% 78% at 50% 0,#fff0c4a0,#ffcf7a3d 45%,#ffb54a00 75%);clip-path:polygon(47.5% 0,52.5% 0,88% 100%,12% 100%);mix-blend-mode:screen}
+#start .vorn .kegel{opacity:.22}
+#start.lebt .haenger,#start.auftritt .haenger{animation:pendel 3.6s ease-in-out infinite alternate}
+@keyframes pendel{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+#start .arm{position:absolute;width:0;height:0;top:0;left:0;transform-origin:0 0;will-change:transform}
+#start .arm i{position:absolute;width:0;height:0;transform-origin:0 0}
+#start .arm i::before{content:"";position:absolute;background-size:100% 100%}
+#start .oa::before{left:-22px;top:-22px;width:135px;height:53px;background-image:url(../bilder/startseiten/3/oberarm.webp)}
+#start .ua{left:100px;top:2px} #start .ua::before{left:-15px;top:-15px;width:117px;height:30px;background-image:url(../bilder/startseiten/3/unterarm.webp)}
+#start .gr{left:100px} #start .gr::before{left:-2px;top:-23px;width:73px;height:47px;background-image:url(../bilder/startseiten/3/greifer-koerper.webp)}
+#start .arm i:is(.bo,.bu){left:-2px;top:-23px;width:73px;height:47px;transform-origin:60.8% 13.2%} #start .arm i.bu{transform-origin:61.1% 86.8%}
+#start .arm i:is(.bo,.bu)::before{inset:0;background-image:url(../bilder/startseiten/3/greifer-backe-oben.webp)} #start .arm i.bu::before{background-image:url(../bilder/startseiten/3/greifer-backe-unten.webp)}
+#start .schein{background:radial-gradient(circle at 50% 36%,#ffb25a,#ff7a1000 55%);mix-blend-mode:screen;opacity:0}
+#start.lebt .gesicht{animation:zwinkern 5.2s linear infinite;transform-origin:50% 45%}
+@keyframes zwinkern{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+#start:not(.lebt):not(.auftritt) .arm{display:none}
+@media (orientation:landscape){
+  #start .logo{top:42%;--l:min(44vh,340px)} #start .mech{width:min(25vw,48vh);left:84%;bottom:19vh} #start .tippen{bottom:calc(env(safe-area-inset-bottom,0px) + 3vh)}
+  #start .bank{width:100vw;bottom:-11vw} #start .haenger img{height:20vh}
+}

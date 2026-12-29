@@ -1,0 +1,25 @@
+/* --t: Breite beider Torflügel, --my: Mitte der runden Mulde, --auf: wie weit das Tor offen steht */
+#start{--t:max(100vw,64vh);--my:45vh;--auf:calc(var(--t)*.31);--ly:25vh;background:#0c0a08}
+#start .flaeche{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#start .kamera{transform-origin:50% 60vh}
+#start .gegenlicht{background:radial-gradient(ellipse 60vh 46vh at 50% 60vh,#ffe9b8d0,#ffb45a55 45%,#ff8a2000 75%)}
+#start .mech{width:min(66vw,33vh);left:50%;translate:-50% 0;bottom:22vh}
+#start .fluegel{position:absolute;top:calc(var(--my) - var(--t)*.8854);width:calc(var(--t)/2);height:calc(var(--t)*1.7708);will-change:transform}
+#start .fluegel>img{width:100%;height:100%}
+#start .links{right:50%;transform:translateX(calc(var(--auf)*-1))} #start .rechts{left:50%;transform:translateX(var(--auf))}
+#start .wand{filter:brightness(.55)} #start .wand.rechts{right:calc(50% + var(--t)/2);left:auto;transform:none} #start .wand.links{left:calc(50% + var(--t)/2);right:auto;transform:none}
+#start .kante{position:absolute;top:0;bottom:0;width:9%;background:linear-gradient(90deg,#0000,#ffcf8a66 85%,#fff0cc)} #start .links .kante{right:0} #start .rechts .kante{left:0;transform:scaleX(-1)}
+#start .riegel{position:absolute;left:50%;width:calc(var(--t)*.72);margin-left:calc(var(--t)*-.36);visibility:hidden}
+#start .r1{top:calc(var(--my) - var(--t)*.43)} #start .r2{top:calc(var(--my) + var(--t)*.31)}
+#start .lampe{position:absolute;width:min(17vw,9vh);top:calc(env(safe-area-inset-top,0px) + 1vh);transform:scaleY(-1)} #start .lampe.a{left:3vw} #start .lampe.b{right:3vw}
+#start .dreh{position:absolute;width:0;height:0;top:calc(env(safe-area-inset-top,0px) + 7vh)} #start .dreh.a{left:calc(3vw + min(8.5vw,4.5vh))} #start .dreh.b{right:calc(3vw + min(8.5vw,4.5vh))}
+#start .dreh i{position:absolute;width:190vh;height:190vh;left:-95vh;top:-95vh;background:conic-gradient(#ff3a1c6b,#ff3a1c00 26deg,#ff3a1c00 154deg,#ff3a1c6b 180deg,#ff3a1c00 206deg,#ff3a1c00 334deg,#ff3a1c6b);-webkit-mask:radial-gradient(#000,#0000 62%);mask:radial-gradient(#000,#0000 62%);mix-blend-mode:screen;will-change:transform;transform:rotate(60deg)}
+#start .rot{position:absolute;width:44vh;height:44vh;margin:-22vh;background:radial-gradient(#ff5a35cc,#ff2a1055 22%,#ff200000 62%);mix-blend-mode:screen;opacity:.6}
+#start .dunkel{background:radial-gradient(ellipse 85% 65% at 50% 45%,#0000 40%,#050303b8),linear-gradient(#0000 74%,#050303d0)}
+#start .blende{background:#ffe7bb;opacity:0}
+#start .logo{top:var(--ly);--l:min(62vw,31vh,340px)}
+#start.lebt .gesicht{animation:zwinkern 5.2s linear infinite;transform-origin:50% 45%} #start .gesicht{filter:brightness(1.25)}
+#start .gschein{position:absolute;width:44%;aspect-ratio:1;left:35%;top:1%;background:radial-gradient(#4fe3ff58,#2ab8ff00 62%)}
+#start.lebt .gegenlicht{animation:schein 4.6s ease-in-out infinite}
+@keyframes zwinkern{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+@media (orientation:landscape){#start{--t:136vh;--my:44vh;--auf:calc(var(--t)*.36);--ly:24vh} #start .logo{--l:min(42vh,340px)} #start .mech{width:32vh;bottom:20vh} #start .lampe{width:13vh} #start .dreh.a{left:calc(3vw + 6.5vh)} #start .dreh.b{right:calc(3vw + 6.5vh)}}

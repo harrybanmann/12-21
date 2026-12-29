@@ -1,0 +1,54 @@
+.s06{--schein:#ff4a2caa;--hor:62cqh;--mb:min(40cqw,30cqh);background:#050714}
+.s06-welt{transform-origin:50% 40%;animation:s06-nah 3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes s06-nah{from{transform:scale(1.14)}}
+.s06-nacht{left:50%;top:0;height:78cqh;min-width:100%;transform:translateX(-50%);object-fit:cover}
+.s06-glut{left:-10%;right:-10%;top:30cqh;height:44cqh;background:radial-gradient(closest-side,#d2301f99,#5a122e55 60%,#0000);animation:s06-glut 4s ease-in-out infinite alternate}
+@keyframes s06-glut{from{opacity:.55}to{opacity:1}}
+/* Portale: gehen nacheinander auf und atmen danach */
+.s06-p{width:var(--b);height:calc(var(--b)*1.278);margin:calc(var(--b)*-.64) 0 0 calc(var(--b)*-.5);animation:s06-auf .9s cubic-bezier(.2,1.5,.4,1) var(--v) both}
+.s06-p img{width:100%;height:100%;transform:rotate(24deg);animation:s06-atem 2.6s ease-in-out infinite alternate}
+@keyframes s06-auf{from{transform:scale(0);opacity:0}}
+@keyframes s06-atem{from{transform:rotate(20deg) scale(.94);opacity:.85}to{transform:rotate(28deg) scale(1.06);opacity:1}}
+.s06-p1{--b:min(30cqw,24cqh);--v:.3s;left:17%;top:46cqh}
+.s06-p2{--b:min(22cqw,18cqh);--v:.75s;left:86%;top:44cqh}
+.s06-p3{--b:min(12cqw,10cqh);--v:1.15s;left:58%;top:52cqh}
+/* Kreuzer schieben sich herein und schweben */
+.s06-k{width:var(--b);height:calc(var(--b)*.398);animation:s06-kommt 3s cubic-bezier(.15,.7,.2,1) both}
+.s06-k img:not(.s06-strahl){width:100%;height:100%;filter:brightness(var(--h)) saturate(.9);animation:s06-schwebt var(--t) ease-in-out infinite alternate}
+@keyframes s06-kommt{from{transform:translateX(var(--x))}}
+@keyframes s06-schwebt{from{transform:translate(-1.2%,-3%)}to{transform:translate(1.2%,4%)}}
+.s06-k1{--b:min(74cqw,58cqh);--h:.62;--t:5s;--x:70cqw;right:-22cqw;top:42cqh}
+.s06-k2{--b:min(46cqw,36cqh);--h:.42;--t:6.5s;--x:-60cqw;left:-7cqw;top:47.5cqh}
+.s06-k3{--b:min(26cqw,20cqh);--h:.3;--t:8s;--x:40cqw;left:52cqw;top:43cqh}
+.s06-strahl{left:42%;top:78%;width:26cqh;height:44cqh;margin-left:-13cqh;transform-origin:50% 0;animation:s06-sucht 5s ease-in-out infinite alternate;mix-blend-mode:screen}
+.s06-k2 .s06-strahl{animation-duration:6.4s;animation-direction:alternate-reverse}
+@keyframes s06-sucht{from{transform:rotate(26deg)}to{transform:rotate(-14deg)}}
+.s06-stadt{--w:max(100cqw,54cqh);left:50%;top:calc(var(--hor) - 9cqh - var(--w)*.56);width:var(--w);transform:translateX(-50%);filter:brightness(.62) saturate(1.1)}
+.s06-ebene{left:50%;top:calc(var(--hor) + 2cqh - max(100cqw,60cqh)*.5251);width:max(100cqw,60cqh);transform:translateX(-50%);filter:brightness(.7)}
+.s06-fleck{left:50%;top:calc(79cqh - var(--mb)*.09);width:calc(var(--mb)*1.1);height:calc(var(--mb)*.16);margin-left:calc(var(--mb)*-.55);border-radius:50%;background:radial-gradient(closest-side,#000a,#0000)}
+.s06-mech{left:calc(50% - var(--mb)/2);top:calc(79cqh - var(--mb)*.8642);filter:drop-shadow(0 .4cqh .5cqh #000a)}
+/* Das Gesicht flackert an */
+.s06-mech .st-gesicht,.s06-mech .st-licht{animation:s06-an 1s linear 1.6s both}
+@keyframes s06-an{0%{opacity:0}12%{opacity:.9}18%{opacity:.1}34%{opacity:.7}40%{opacity:.2}60%{opacity:1}68%{opacity:.6}100%{opacity:1}}
+.s06-mech .st-gesicht img{animation:s06-blinzelt 4.6s linear 3s infinite}
+@keyframes s06-blinzelt{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.s06-funken i{bottom:-2%;width:4px;height:4px;border-radius:50%;background:#ff9a4a;box-shadow:0 0 6px 2px #ff5a1f88;animation:s06-funke var(--t) linear var(--d) infinite}
+@keyframes s06-funke{from{transform:translate(0,0);opacity:0}15%{opacity:1}to{transform:translate(calc(var(--w)*9cqw),-70cqh);opacity:0}}
+.s06-dunkel{left:0;right:0;top:0;height:46cqh;background:linear-gradient(#050714d0,#05071460 60%,#0000)}
+.s06 .st-logo{animation:s06-logo 1s cubic-bezier(.2,1.3,.4,1) 1.1s both}
+@keyframes s06-logo{from{transform:scale(1.7);opacity:0}}
+/* Übergang: ein Portal geht vor der Kamera auf und verschluckt das Bild */
+.s06-tor{left:50%;top:50%;width:60cqmax;height:76cqmax;margin:-38cqmax 0 0 -30cqmax;opacity:0}
+.s06-tor img{width:100%;height:100%}
+.s06.weg .s06-tor{animation:s06-schluckt 1.2s cubic-bezier(.6,0,.8,.4) forwards}
+@keyframes s06-schluckt{from{transform:scale(.02) rotate(24deg);opacity:1}to{transform:scale(3.4) rotate(70deg);opacity:1}}
+.s06-blitz{background:#fff3ea;opacity:0}
+.s06.weg .s06-blitz{animation:s06-weiss .5s ease-in .8s forwards}
+@keyframes s06-weiss{to{opacity:1}}
+@container (min-aspect-ratio:1/1){
+  .s06-dunkel{right:50%;height:100%;background:linear-gradient(90deg,#050714c0,#0000)}
+  .s06-mech{left:58cqw;top:calc(84cqh - var(--mb)*.8642)}.s06-fleck{left:calc(58cqw + var(--mb)/2);top:calc(84cqh - var(--mb)*.09)}.s06-nacht{height:100cqh}
+  .s06>*{--mb:40cqh;--hor:66cqh}
+  .s06-k1{--b:36cqw;top:10cqh;right:-7cqw}.s06-k2{--b:21cqw;left:44cqw;top:6cqh;--x:-60cqw}.s06-k3{left:69cqw;top:44cqh;--b:10cqw}
+  .s06-p1{left:52%;top:46cqh}.s06-p2{left:91%;top:58cqh}.s06-p3{left:73%;top:55cqh}
+}

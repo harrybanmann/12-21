@@ -1,0 +1,20 @@
+/* --w: Breite des Zifferblatts, --my: Höhe seiner Mitte; alle Teile rechnen von dort */
+#start{--w:min(94vw,56vh,640px);--my:39vh;background:#0b0806}
+#start .innen{will-change:transform;transform-origin:50% var(--my)}
+#start .flaeche{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#start .tiefe{background:radial-gradient(ellipse 90% 60% at 50% var(--my),#0000 25%,#070403b0),linear-gradient(#0000 62%,#070403d8)}
+#start .teil{position:absolute;left:50%;top:var(--my)}
+#start .zahn{position:absolute;aspect-ratio:1;translate:-50% -50%;will-change:transform}
+#start .fern{filter:brightness(.62)}
+#start .ring{width:var(--w);translate:-50% -50%}
+#start .zeiger{translate:-50% 0;will-change:transform}
+#start .gross{height:calc(var(--w)*.517);margin-top:calc(var(--w)*-.4698);transform-origin:50% 90.88%;transform:rotate(126deg)}
+#start .klein{height:calc(var(--w)*.461);margin-top:calc(var(--w)*-.3997);transform-origin:50% 86.7%;transform:rotate(10.5deg)}
+#start .logo{top:var(--my);--l:calc(var(--w)*.78)}
+#start .welle{width:var(--w);height:var(--w);translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#0000 60%,#ffd9964d 66%,#fff0cf 69%,#ff9d3a80 70.5%,#0000 71%);opacity:0}
+#start .sonne{background:linear-gradient(200deg,#ffce8a30,#0000 55%);opacity:.5}
+#start.lebt .sonne{animation:schein 6s ease-in-out infinite}
+#start.lebt .uhrwerk{animation:tick 1s linear infinite} #start .uhrwerk{position:absolute;left:50%;top:var(--my);width:0;height:0}
+#start .uhrwerk .teil{left:0;top:0}
+@keyframes tick{0%,88%,100%{transform:none}92%{transform:rotate(1.1deg)}96%{transform:rotate(-.4deg)}}
+@media (orientation:landscape){#start{--w:min(82vh,640px);--my:43vh}}

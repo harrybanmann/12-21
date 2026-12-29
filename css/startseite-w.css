@@ -1,0 +1,29 @@
+#start{position:fixed;inset:0;z-index:100000;overflow:hidden;background:#0a0d18;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#start img{display:block;pointer-events:none}
+#start .kamera,#start .voll{position:absolute;inset:0}
+#start .kamera{will-change:transform}
+#start canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* Bildebenen im Hochformat des Malers (756 x 1344), im Querformat zählt der Himmel */
+#start .szene{position:absolute;left:50%;top:0;--b:max(100vw,56.25vh);width:var(--b);height:calc(var(--b)*1.7778);margin-left:calc(var(--b)/-2)}
+#start .szene>*{position:absolute;inset:0;width:100%;height:100%}
+#start .logo{position:absolute;left:50%;width:var(--l);height:var(--l);margin:calc(var(--l)/-2) 0 0 calc(var(--l)/-2);--l:min(66vw,42vh,340px)}
+#start .logo>*{position:absolute;inset:0;width:100%;height:100%}
+#start .logo .rad{width:14.7%;height:14.7%;left:42.5%;inset-inline-end:auto;bottom:auto}
+#start .logo .oben{top:25.4%} #start .logo .unten{top:60.5%}
+#start .logo .punkt{clip-path:inset(45.6% 48.4% 44.6% 48.2%);opacity:0}
+#start .tippen{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);transform:translateX(-50%);width:max-content;max-width:92vw}
+#start .tafel{position:relative;padding:15px 34px;border:solid transparent;border-width:13px 14px;border-image:url(../bilder/startseiten/gemeinsam/schild.webp) 34 fill/22px;font:800 19px/1.1 "Plus Jakarta Sans",system-ui,sans-serif;color:#f6e9cf;text-shadow:0 2px 0 #1a120b,0 0 14px #ffb54766}
+#start .tafel::after{content:"";position:absolute;inset:-6px;border-radius:8px;box-shadow:0 0 26px 3px #ffae3d;opacity:.25}
+#start.lebt .tafel::after{animation:lampe 2.2s ease-in-out infinite}
+#start.lebt .rad{animation:dreh 14s linear infinite} #start.lebt .unten{animation-direction:reverse;animation-duration:9s}
+#start.lebt .punkt{animation:blink 2s steps(1) infinite}
+#start.lebt .logo-schein{animation:schein 3.4s ease-in-out infinite}
+#start:focus-visible .tafel{outline:3px solid #ffd58a;outline-offset:6px}
+#start .mech{position:absolute;aspect-ratio:596/560}
+#start .mech>img{position:absolute;width:100%}
+#start .mech .gesicht{width:14.1%;left:50.3%;top:19.6%}
+@keyframes lampe{50%{opacity:.75}} @keyframes dreh{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:1}} @keyframes schein{0%,100%{opacity:.55}50%{opacity:1}}
+@media (orientation:landscape) and (max-height:600px){
+  #start .logo{--l:min(60vh,340px)} #start .tippen{bottom:calc(env(safe-area-inset-bottom,0px) + 4vh)} #start .tafel{padding:7px 28px;font-size:17px}
+}

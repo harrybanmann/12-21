@@ -544,6 +544,7 @@ export default {
   // intro.js
   "Intro beim Start": "Intro at startup",
   "Tippen zum Starten": "Tap to start",
+  "12:21, tippen zum Starten": "12:21, tap to start",
   "HB Labs": "HB Labs",
 
   // kampf.js

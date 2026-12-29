@@ -1,0 +1,48 @@
+/* Gemeinsamer Teil aller Startseiten. Zustände am Kasten .st: auf (Auftritt), los (Schleife), weg (angetippt), still (Effekte aus).
+   Nur transform und opacity bewegen: Dahinter lädt das Spiel, alles andere ruckelt. */
+.st{position:fixed;inset:0;z-index:100000;overflow:hidden;contain:strict;container-type:size;background:#070b14;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:0;
+  --logo:min(68cqw,37cqh,360px)}
+.st *{pointer-events:none}
+.st :is(div,img,i,b,span){position:absolute;display:block}
+.st img{max-width:none}
+.st .voll{inset:0}
+.st .add{mix-blend-mode:screen}
+/* Vor dem Auftritt steht nur der Hintergrund. Alle Bewegungen beginnen erst mit „auf“ */
+.st:not(.auf,.los,.weg,.still) *,.st:not(.auf,.los,.weg,.still) *::before,.st:not(.auf,.los,.weg,.still) *::after{animation-play-state:paused!important}
+
+.st-logo{width:var(--logo);height:var(--logo);left:calc(50% - var(--logo)/2);top:calc(env(safe-area-inset-top,0px) + 6cqh)}
+.st-logo img{inset:0;width:100%;height:100%}
+.st-logo .st-rad{width:14.7%;height:14.7%;left:42.5%;animation:st-dreh 14s linear infinite}
+.st-logo .oben{top:25.4%}.st-logo .unten{top:60.5%;animation:st-dreh 9s linear infinite reverse}
+.st-logo .st-punkt{clip-path:inset(45.6% 48.4% 44.6% 48.2%);animation:st-blinkt 2s steps(1) infinite}
+@keyframes st-dreh{to{transform:rotate(360deg)}}
+@keyframes st-blinkt{0%,100%{opacity:0}50%{opacity:1}}
+.st-logo::before{content:"";position:absolute;inset:-28%;border-radius:50%;background:radial-gradient(closest-side,var(--schein,#ffb347aa),#0000);animation:st-schein 3.4s ease-in-out infinite alternate}
+@keyframes st-schein{from{opacity:.5;transform:scale(.94)}to{opacity:1;transform:scale(1.05)}}
+
+/* Schild und Schrift wie auf den Startseiten 1 bis 5 */
+.st-tipp{left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 6cqh);display:flex!important;justify-content:center;animation:st-tipp 2.2s ease-in-out infinite}
+.st-tipp span{position:relative;padding:15px 34px;border:solid transparent;border-width:13px 14px;border-image:url(../bilder/startseiten/gemeinsam/schild.webp) 34 fill/22px;font:800 19px/1.1 "Plus Jakarta Sans",system-ui,sans-serif;color:#f6e9cf;text-shadow:0 2px 0 #1a120b,0 0 14px #ffb54766;white-space:nowrap}
+.st-tipp span::after{content:"";position:absolute;inset:-6px;border-radius:8px;box-shadow:0 0 26px 3px #ffae3d;animation:st-lampe 2.2s ease-in-out infinite}
+@keyframes st-lampe{0%,100%{opacity:.25}50%{opacity:.75}}
+.st:focus-visible .st-tipp span{outline:3px solid #ffd58a;outline-offset:6px}
+/* Quer: Logo und Knopf links übereinander, die rechte Seite gehört dem Bild */
+@container (min-aspect-ratio:1/1){
+  .st-logo{--logo:min(58cqh,36cqw);left:calc(env(safe-area-inset-left,0px) + 25cqw - var(--logo)/2);top:8cqh}
+  .st-tipp{right:auto;left:calc(env(safe-area-inset-left,0px));width:50cqw;bottom:6cqh}.st-tipp span{padding:7px 28px;font-size:17px}
+}
+@keyframes st-tipp{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.st.weg .st-tipp{animation:st-gedrueckt .3s ease-out forwards}
+@keyframes st-gedrueckt{40%{transform:scale(.93);opacity:1}to{transform:scale(1.12);opacity:0}}
+
+/* Mech 1: Koerper 810 x 700, Kette läuft als 12 Bilder, Gesicht liegt auf dem Glas */
+.st-mech{width:var(--mb);height:calc(var(--mb)*.8642)}
+.st-mech>img{inset:0;width:100%;height:100%}
+.st-kette{left:.74%;top:83.3%;width:97.8%;height:15.43%;background:url(../bilder/startseiten/mech/kette.webp) 0 0/100% 1200%}
+.st-mech.faehrt .st-kette{animation:st-kette .5s steps(12) infinite}
+@keyframes st-kette{to{background-position:0 109.09%}}
+.st-gesicht{left:51.6%;top:11%;width:10.4%;height:16.6%;mix-blend-mode:screen}
+.st-gesicht img{inset:0;width:100%;height:100%}
+.st-licht{left:32%;top:-8%;width:50%;height:56%;background:radial-gradient(closest-side,#46beff66,#0000);mix-blend-mode:screen}
+
+.st.still *,.st.still *::before,.st.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}

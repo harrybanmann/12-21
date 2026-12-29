@@ -1,0 +1,16 @@
+/* Rissmitte liegt bei 50 % / 24,5 % der gemalten Ebene; quer rückt die Szene hoch, damit der Riss in der Mitte steht */
+#start{--ry:calc(var(--b)*.4356);--b:max(100vw,56.25vh);--hoch:5vh;--my:calc(var(--hoch) + var(--ry))}
+#start .szene{top:var(--hoch)}
+#start .logo{top:calc(var(--hoch) + var(--ry))}
+#start .achse{transform-origin:50% 24.5%}
+#start .flaeche{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#start .himmel{width:108%;left:-4%} #start .ruinen{object-position:50% 100%}
+#start .licht{background:radial-gradient(ellipse 80% 42% at 50% var(--my),#3fd2ff55,#1f6bff00)}
+#start .wetter{background:radial-gradient(circle at 50% var(--my),#9ff4ff,#3a6bd000 60%);opacity:0}
+#start .blende{background:#9ff4ff;opacity:0}
+#start.lebt .glut{animation:glut 2.6s ease-in-out infinite}
+#start .glut{opacity:0;mix-blend-mode:screen}
+#start.lebt .himmel{animation:wolken 40s ease-in-out infinite alternate}
+#start.lebt .rissbild{animation:atem 5s ease-in-out infinite;transform-origin:50% 24.5%}
+@keyframes glut{50%{opacity:.75}} @keyframes wolken{to{transform:translateX(3%)}} @keyframes atem{50%{transform:scale(1.025)}}
+@media (orientation:landscape){#start{--hoch:calc(43vh - var(--ry))}}

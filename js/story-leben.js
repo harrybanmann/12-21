@@ -486,11 +486,11 @@ function maler(unten, oben, karte, ordner) {
   };
 }
 
-// weg = Fahrstrecke in Mech-Punkten, danach drehen sich Ketten und Räder. Gibt true zurück, sobald der Mech wirklich zu sehen ist
-function mechMalen(c, weg = 0) {
+// weg = Fahrstrecke in Mech-Punkten, danach drehen sich Ketten und Räder. Mit pruefen: true, sobald der Mech wirklich zu sehen ist. Das Nachsehen bremst, deshalb nur vor dem Start
+function mechMalen(c, weg = 0, pruefen = false) {
   try {
     document.querySelector("iframe").contentWindow.MECHBILD(c, weg);
-    return weg !== 0 || c.getContext("2d").getImageData(c.width / 2, c.height * 0.7, 1, 1).data[3] > 0;
+    return !pruefen || c.getContext("2d").getImageData(c.width / 2, c.height * 0.7, 1, 1).data[3] > 0;
   } catch {
     return false;
   }
@@ -527,7 +527,7 @@ export async function storyLeben(box, name, ordner = "bilder/geschichte/leben/",
   try {
     await Promise.race([Promise.all([...feld.querySelectorAll("img")].map((b) => b.decode())), new Promise((_, zuLang) => setTimeout(zuLang, 5000))]);
     // Der Mech kommt lebendig aus der Kampf-Bühne. Ist sie nach 3 s nicht so weit, bleibt das gemalte Bild
-    for (let i = 0; mech && !mechMalen(mech); i++) {
+    for (let i = 0; mech && !mechMalen(mech, 0, true); i++) {
       if (i > 15 || !sl.isConnected) throw 0;
       await new Promise((r) => setTimeout(r, 200));
     }

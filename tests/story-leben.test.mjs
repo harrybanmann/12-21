@@ -78,4 +78,19 @@ assert.equal(await probe("voll", "z99-1"), "");
 assert.equal((window.EFFEKTE = "voll", lebendig()), true);
 wenig = true;
 assert.equal(await probe("voll", "z11-2"), "ruht");
+// Bildpunkte lesen bremst: nur beim Warten auf den Mech, nie beim Malen, auch nicht im Stand (weg 0, Prüfung 29.12., Fund 12)
+{
+  const quelle = readFileSync(new URL("../js/story-leben.js", import.meta.url), "utf8"), teil = quelle.match(/function mechMalen\([\s\S]*?\n}\n/)[0];
+  let gemalt = 0, gelesen = 0, deckung = 0;
+  const seite = { querySelector: () => ({ contentWindow: { MECHBILD: () => gemalt++ } }) };
+  const mechMalen = new Function("document", teil + "return mechMalen")(seite);
+  const c = { width: 612, height: 570, getContext: () => ({ getImageData: () => (gelesen++, { data: [0, 0, 0, deckung] }) }) };
+  mechMalen(c, 0), mechMalen(c, -80);
+  assert.deepEqual([gemalt, gelesen], [2, 0]);
+  assert.equal(mechMalen(c, 0, true), false);
+  deckung = 255;
+  assert.equal(mechMalen(c, 0, true), true);
+  assert.equal(gelesen, 2);
+  assert.match(quelle, /mech && !mechMalen\(mech, 0, true\)/); // ohne „pruefen“ würde nie gewartet
+}
 console.log("ok story-leben");

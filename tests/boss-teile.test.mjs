@@ -32,6 +32,6 @@ test("Sterben ist kurz: Knall vor der Hälfte, Welt wechselt nach höchstens 3,5
 });
 test("Das Zeitalter wechselt sofort, nur das Sieg-Fenster wartet auf den Boss", () => {
   const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8"), f = main.slice(main.indexOf("function aufsteigen("), main.indexOf("// Bucht eine Stufe"));
-  assert.equal(f.match(/return \(\) => /g).length, 2);
-  assert.ok(!f.includes("setTimeout") && /const fenster = aufsteigen\(gegner\);[\s\S]{0,400}?setTimeout\([\s\S]{0,200}?fenster[\s\S]{0,200}?3400\)/.test(main));
+  assert.equal(f.match(/return \(\w*\) => /g).length, 2);
+  assert.ok(!f.includes("setTimeout") && /const fenster = aufsteigen\(gegner\);[\s\S]{0,600}?setTimeout\([\s\S]{0,200}?fenster[\s\S]{0,200}?3400\)/.test(main));
 });

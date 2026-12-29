@@ -374,7 +374,33 @@ function xpGeben(menge) {
 // ---------- Zeit: aktiv und offline ----------
 
 let siegFenster = 0; // wartet das Sieg-Fenster noch auf die Boss-Explosion?
-const siegLaeuft = () => !!siegFenster || !$("hinweis").hidden || !$("gross").hidden; // Boss zerfällt noch oder sein Fenster ist offen
+let heimfahrt = null; // Harry 29.12.2026: nach dem Boss fährt der Mech in den Bunker, der Bunker reist durch die Zeit. Der Kampf ruht so lange
+// Liefert false, wenn die Bühne die Fahrt nicht zeigen kann; dann kommt das Fenster wie bisher
+function heimfahrtStarten(za, fertig) {
+  const b = buehneFenster?.BUEHNE;
+  let uhr = 0;
+  const tippen = () => Date.now() - start > 1500 && schluss(); // der Finger vom Kampf davor überspringt nicht
+  const wo = [window, buehneFenster];
+  const schluss = () => {
+    if (!heimfahrt) return;
+    heimfahrt = null;
+    clearTimeout(uhr);
+    for (const w of wo) w.removeEventListener("pointerdown", tippen, true);
+    document.body.classList.remove("heimfahrt");
+    $("anzeige")?.classList.remove("heimfahrt");
+    b.heimEnde();
+    fertig();
+  };
+  const start = Date.now();
+  heimfahrt = schluss;
+  if (!b?.heimfahrt?.(za, schluss)) return (heimfahrt = null), false;
+  uhr = setTimeout(schluss, 25000); // hinter einem Menü schläft die Bühne
+  for (const w of wo) w.addEventListener("pointerdown", tippen, true);
+  document.body.classList.add("heimfahrt");
+  $("anzeige")?.classList.add("heimfahrt"); // die Anzeige liegt im Schatten-Baum
+  return true;
+}
+const siegLaeuft = () => !!siegFenster || !!heimfahrt || !$("hinweis").hidden || !$("gross").hidden; // Boss zerfällt noch oder sein Fenster ist offen
 const storyPruefen = () => kartenGeladen() && !siegLaeuft() && kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
 const uhr = () => (stand.gemeinsam.uhr ||= uhrPruefen());
 let uhrErst = true;
@@ -444,7 +470,7 @@ function tick() {
     drohneSchritt(sekunden);
     tempoMerken(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
-    const steht = kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen || waechterAuftritt(); // offene Schatzkammer, Auftritt des Wächters: der Kampf wartet
+    const steht = heimfahrt || kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen || waechterAuftritt(); // offene Schatzkammer, Auftritt des Wächters: der Kampf wartet
     if (!steht && !document.hidden) schubStarten();
     let rest = (steht ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
     do {
@@ -764,7 +790,7 @@ function kampfZeichnen() {
   schreib("spieler-leben", zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben)));
 
   const beute = Math.max(0, ...z.gegner.filter((g) => !g.boss && !g.zwischen).map((g) => g.beute || 0));
-  if (beute) goldZeigen($("arena"), (c) => !!buehneFenster?.GOLDBILD?.(c, zeitalter().nummer), () => goldLohn(beute));
+  if (beute && !heimfahrt) goldZeigen($("arena"), (c) => !!buehneFenster?.GOLDBILD?.(c, zeitalter().nummer), () => goldLohn(beute));
   // Der Vorschau-Chip „Evo n ▶“ gehört nur in den Kampf.
   const chip = $("evo-chip");
   if (chip) chip.hidden = !schauEvo || (!!offenerReiter && offenerReiter !== "arena" && offenerReiter !== "kosmos-buehne") || !!document.querySelector(".fenster:not([hidden])");
@@ -2112,9 +2138,11 @@ function kampfEreignis(name, gegner) {
       // erst den Boss explodieren sehen; bis dahin auch keine Story-Karte
       // (nicht mehr nach einer Zeitreise oder mit einem anderen Spielstand, sonst verdeckt es deren Ergebnis)
       const s = seite(), reise = zeitreisen();
+      const passt = () => seite() === s && zeitreisen() === reise;
+      if (!gegner.endboss && heimfahrtStarten(zeitalter().nummer, () => passt() && fenster(true))) return;
       siegFenster = setTimeout(() => {
         siegFenster = 0;
-        if (seite() === s && zeitreisen() === reise) fenster();
+        if (passt()) fenster();
       }, 3400);
     }
   }
@@ -2275,8 +2303,8 @@ function aufsteigen(boss) {
   kampf.neuStarten();
   allesZeichnen();
   sichern();
-  return () => aufstiegZeigen({
-    za: neu.nummer, vorher: neu.nummer - 1, heil: heilStufe(zeitreisen(), false), name: neu.name, boss: boss.name, story: neu.story,
+  return (gereist) => aufstiegZeigen({
+    gereist, za: neu.nummer, vorher: neu.nummer - 1, heil: heilStufe(zeitreisen(), false), name: neu.name, boss: boss.name, story: neu.story,
     neues: [...(schild.hatPlan() && !schildVorher ? ["Bauplan Schutzschild. Baue ihn in der Kommandozentrale am Platz „Schild“."] : []), ...dazu.map((n) => f[n].name + ". " + freiText(n))],
     geld: { von: zahl(menge), vonName: alt.name, nach: zahl(getauscht), nachName: neu.waehrung.name },
     beute,
@@ -2487,7 +2515,7 @@ let loginGezeigt = 0; // Kalendertag, an dem das Fenster schon von selbst aufgin
 function loginAnbieten(jetzt) {
   const heute = tagHeute(jetzt);
   if (testModus || raffer || speichernGesperrt || stand.gemeinsam.einfuehrung === 0 || (einstiegOffen() && !stand.gemeinsam.einstieg.fertig.length) || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
-  if (!imKampf() || !$("zurueck").hidden || kampf.zustand().boss || document.querySelector(".fenster:not([hidden])")) return; // nichts unterbrechen
+  if (!imKampf() || !$("zurueck").hidden || kampf.zustand().boss || siegLaeuft() || document.querySelector(".fenster:not([hidden])")) return; // nichts unterbrechen
   loginGezeigt = heute;
   loginZeigen();
 }

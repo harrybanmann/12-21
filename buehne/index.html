@@ -238,7 +238,7 @@ const weg=x=>{if(window.HOEHLE?.an)return HOEHLE.boden(CW);const p=window.WEIT&&
 let BODEN0=GYb // Grundlinie laut Layout (setBoden), ohne Strasse
 // Schlangenlinie (Harry 26.12.: „benutzt mehr die Strecke“): Versatz nach hinten haengt am gefahrenen Weg, der Mech faehrt dabei immer nach rechts
 // Kurve: meist nach vorn/unten (+80), kaum nach oben (-43) (Harry 26.12.); Neigung nur waehrend der Fahrt
-function bodenAuf(){const d=strasse(bx(240))-GYb;if(!d)return;PT+=d;GYb+=d;GY+=d} // wie setBoden, ohne die Effekte zu leeren; liegende Huelsen bleiben
+function bodenAuf(){if(HEIM&&HEIM.phase!=='knall')return; /* Heimfahrt: Boden steht, sonst wandert der Mech mit der Schlangenlinie in der Höhe */const d=strasse(bx(240))-GYb;if(!d)return;PT+=d;GYb+=d;GY+=d} // wie setBoden, ohne die Effekte zu leeren; liegende Huelsen bleiben
 window.huelsenSchieben=d=>{for(const p of GS)if(!p.f&&!p.ab)p.x-=d;for(const t of TRUEMMER){t.x-=d;t.tx-=d}TRUEMMER=TRUEMMER.filter(t=>t.x>-150||t.a<t.T);for(const c of CS){const a=weg(c.x);c.x-=d;const h=a===undefined?0:weg(c.x)-a;c.y+=h;c.gy+=h}}
 function mechAufWeg(){vgMalen();const x=bx(240),a=weg(x-150),m=a===undefined?0:(weg(x+150)-a)/300;cx.save();cx.translate(x,GYb);const n=window.NEUFAHRT;cx.rotate(Math.atan(m)-(n?FE.x+(VD>.3?.006*Math.sin(KW*.045):0):0)+(VG?VG*.024*Math.sin(TM*.95):0)); /* leichtes Wippen um den Aufstandspunkt, kein Hüpfen */cx.translate(-x+(n?FE.x*220:0),-GYb);mechTreffer();cx.restore();ladeBalken()}
 // Nachladen am Mech (FRAGE-204): kurzer Balken über dem Kopf, dazu Dampf aus den Läufen
@@ -1413,20 +1413,20 @@ function federn(a,dt){if(!window.NEUFAHRT)return;const q=Math.min(1,dt);FE.v+=(-
 // Vollgas (Harry 29.12.2026): VG 0 bis 1 weich hoch und runter. Harry zu Stand 2: keine Schleifen und Punkte, sondern laufende Ketten, Staubwolken, Boden in Bewegung, leichtes Wippen
 let VG=0,VGZ=0,STAUB=[],STEINE=[];
 function vollgas(dt){const z=drive&&!TOD&&!window.HOEHLE?.an?VGZ:0;VG+=(z-VG)*Math.min(1,dt*(z?.08:.13));if(VG<.004&&!z)VG=0;if(!VG||!satt())return void(STAUB.length=STEINE.length=0);
- if(STAUB.length<60&&Math.random()<dt*VG*3.6)STAUB.push({x:bx(rnd(20,120)),y:GYb+rnd(-14,4),t:0,T:rnd(11,19),r:rnd(55,90),v:rnd(20,34)});
+ if(STAUB.length<60&&heimSicht()>=1&&Math.random()<dt*VG*3.6)STAUB.push({x:bx(rnd(20,120)),y:GYb+rnd(-14,4),t:0,T:rnd(11,19),r:rnd(55,90),v:rnd(20,34)});
  if(STEINE.length<9&&Math.random()<dt*VG*.8)STEINE.push({x:CW*1.1,y:GYb+rnd(50,170),r:rnd(24,46),v:rnd(80,110)});
  for(const s of STAUB){s.t+=dt;s.x-=s.v*dt;s.y-=2.2*dt}STAUB=STAUB.filter(s=>s.t<s.T);for(const s of STEINE)s.x-=s.v*dt;STEINE=STEINE.filter(s=>s.x>-CW*.2)}
 // Fahrspuren, rollende Steine und Staubwolken liegen hinter dem Mech
-function vgMalen(){if(!VG)return;cx.save();cx.lineCap='round';
+function vgMalen(){const VG_=VG*heimStaub();if(!VG_)return; /* Harry 29.12.2026 zu Stand 7: kein Staub, wenn der Mech schon im Riss ist */cx.save();cx.lineCap='round';
  // Kettenabdrücke: dicht gesetzte dunkle Stollen, die nach hinten wegziehen
- cx.lineCap='butt';cx.setLineDash([16,20]);cx.lineDashOffset=(TM*90)%36;cx.lineWidth=30;cx.strokeStyle='rgba(16,10,6,'+.6*VG+')';cx.beginPath();cx.moveTo(-CW*.2,GYb+14);cx.lineTo(bx(60),GYb+14);cx.stroke();cx.setLineDash([]);cx.lineCap='round';
+ cx.lineCap='butt';cx.setLineDash([16,20]);cx.lineDashOffset=(TM*90)%36;cx.lineWidth=30;cx.strokeStyle='rgba(16,10,6,'+.6*VG_+')';cx.beginPath();cx.moveTo(-CW*.2,GYb+14);cx.lineTo(bx(60),GYb+14);cx.stroke();cx.setLineDash([]);cx.lineCap='round';
  // Felsbrocken am Boden ziehen vorbei
- cx.globalAlpha=VG;for(const s of STEINE){const r=s.r,x=s.x,y=s.y;cx.fillStyle='#160f0a';cx.beginPath();cx.moveTo(x-r*1.7,y+r*.4);cx.lineTo(x-r,y-r*.8);cx.lineTo(x+r*.2,y-r);cx.lineTo(x+r*1.5,y-r*.2);cx.lineTo(x+r*1.8,y+r*.5);cx.closePath();cx.fill();cx.fillStyle='#6d543d';cx.beginPath();cx.moveTo(x-r,y-r*.8);cx.lineTo(x+r*.2,y-r);cx.lineTo(x+r*.7,y-r*.3);cx.lineTo(x-r*.5,y-r*.1);cx.closePath();cx.fill()}cx.globalAlpha=1;
- for(const s of STAUB){const u=s.t/s.T,r=s.r*(1+2.2*u),a=VG*(1-u)*.85;for(const[dx,dy,m]of[[0,0,1],[-r*.7,r*.2,.7],[r*.55,r*.25,.6]]){const x=s.x+dx,y=s.y-r*.45+dy,g=cx.createRadialGradient(x,y,0,x,y,r*m);g.addColorStop(0,'rgba(188,160,122,'+a+')');g.addColorStop(.65,'rgba(160,132,98,'+a*.7+')');g.addColorStop(1,'rgba(150,124,92,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*m,0,PI*2);cx.fill()}}
+ cx.globalAlpha=VG_;for(const s of STEINE){const r=s.r,x=s.x,y=s.y;cx.fillStyle='#160f0a';cx.beginPath();cx.moveTo(x-r*1.7,y+r*.4);cx.lineTo(x-r,y-r*.8);cx.lineTo(x+r*.2,y-r);cx.lineTo(x+r*1.5,y-r*.2);cx.lineTo(x+r*1.8,y+r*.5);cx.closePath();cx.fill();cx.fillStyle='#6d543d';cx.beginPath();cx.moveTo(x-r,y-r*.8);cx.lineTo(x+r*.2,y-r);cx.lineTo(x+r*.7,y-r*.3);cx.lineTo(x-r*.5,y-r*.1);cx.closePath();cx.fill()}cx.globalAlpha=1;
+ for(const s of STAUB){const u=s.t/s.T,r=s.r*(1+2.2*u),a=VG_*(1-u)*.85;for(const[dx,dy,m]of[[0,0,1],[-r*.7,r*.2,.7],[r*.55,r*.25,.6]]){const x=s.x+dx,y=s.y-r*.45+dy,g=cx.createRadialGradient(x,y,0,x,y,r*m);g.addColorStop(0,'rgba(188,160,122,'+a+')');g.addColorStop(.65,'rgba(160,132,98,'+a*.7+')');g.addColorStop(1,'rgba(150,124,92,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*m,0,PI*2);cx.fill()}}
  cx.restore()}
-function fahre(dt){vollgas(dt);if(window.WEIT){const g=()=>Math.max(VD,VOR/1.6),v0=g();VD=tempo_(drive?5.4*rf*(1+6*VG):0,dt);if(!drive&&VD<.05)VD=VZ=0;
+function fahre(dt){heimSchritt(dt);vollgas(dt);if(window.WEIT){const g=()=>Math.max(VD,VOR/1.6),v0=g();VD=tempo_(drive?5.4*rf*(1+6*VG):0,dt);if(HEIM)VD=VZ=HEIM.v||0;if(!drive&&VD<.05)VD=VZ=0;
  const halb=PMID-330,rest=TOD?0:(drive&&PL<halb+1?halb:PMID)-PL;VOR=rest>.5?Math.min(VOR+.22*dt,1+rest*.035,8.6):0;const s=Math.min(Math.max(0,rest),VOR*dt);PL+=s;federn(g()-v0,dt);
- if(VD||s){const d=Math.max(0,VD*dt*1.6-s);KW+=Math.min((d+s)/S,VG>.05?5*dt:7/(window.TEMPO||1)); /* Deckel: bei Vollgas rollt die Kette sichtbar vorwärts, gut 3 Glieder je Sekunde, bei jeder Bildrate */if(d)kamera(d);for(const f of FOES)if(f.hp<=0){f.x-=d;for(const t of f.tr||[])t.x-=d}}AN.v-=(g()-v0)*.07;return}
+ if(VD||s){const d=Math.max(0,VD*dt*1.6-s);KW+=Math.min((d+s)/S,VG>.05?5*dt:7/(window.TEMPO||1)); /* Deckel: bei Vollgas rollt die Kette sichtbar vorwärts, gut 3 Glieder je Sekunde, bei jeder Bildrate */if(d)kamera(d);if(HEIM&&HEIM.bx!==undefined)HEIM.bx-=d;for(const f of FOES)if(f.hp<=0){f.x-=d;for(const t of f.tr||[])t.x-=d}}AN.v-=(g()-v0)*.07;return}
  const z=drive?5.4*rf*Math.min(1,.2+(PMID-PL)/170):0,v0=VD;VD=tempo_(z,dt);if(!drive&&VD<.05)VD=VZ=0;federn(VD-v0,dt);
  if(VD){const q=PL;PL=Math.min(PMID,PL+VD*dt);KW+=(PL-q)/S;if(PL>=PMID-.5){PL=PMID;VD=0;if(drive)setDrive(false)}}AN.v-=(VD-v0)*.07}
 function schussAn(k){HZ[k]=Math.min(1,HZ[k]+IV()*.014);AN.v+=k==='bk'?.007:.012;koerperStoss(k==='bk'?.055:waffenArt()==='stoss'?.02:waffenArt()==='dreh'?.004:.011)}
@@ -2089,17 +2089,18 @@ function zielSchild(t,m){if(ZS.sch<.03||window.EFFEKTE==='aus')return;const a=ZS
 function draw(){
  window.KINO&&KINO.pruefen();
  cx.clearRect(0,0,CW,CH);
- const vs=VG&&satt()?1-.18*VG:1;if(vs<1){cx.save();cx.translate(CW*.36,GY);cx.scale(vs,vs);cx.translate(-CW*.36,-GY)}
+ const vs=VG&&!HEIM&&satt()?1-.18*VG:1; /* Heimfahrt ohne Kamerazoom: er träfe nur Mech und Riss, nicht die Welt dahinter, der Riss rutschte über den Boden */if(vs<1){cx.save();cx.translate(CW*.36,GY);cx.scale(vs,vs);cx.translate(-CW*.36,-GY)}
  window.HOEHLE&&HOEHLE.malen(cx,CW);
  for(const c of SC){const a=Math.max(0,.5*(1-c.age/90));cx.globalAlpha=a;cx.fillStyle='#0f0d0b';cx.beginPath();cx.ellipse(c.x,c.y,34*c.z,9*c.z,0,0,PI*2);cx.fill();cx.globalAlpha=1}
  // Rauch hinter dem Körper
- for(const p of PF){if(p.age<0)continue;const u=p.age/p.life,sz=p.sz*(1+u*1.5)*S*1.5*(p.flat?1.5:1),a=(p.dark?.7:.55)*(1-u)*(u<.1?u/.1:1),im=p.k?trail(p.k):p.dark?SOFTD[(p.sz|0)%2]:SOFT[(p.sz|0)%3];cx.globalAlpha=a;cx.drawImage(im,p.x-sz/2,p.y-sz/2*(p.flat?.55:1),sz,sz*(p.flat?.6:1));
+ const HS=heimStaub(),HC=heimSchnitt();
+ for(const p of PF){if(p.age<0)continue;const u=p.age/p.life,sz=p.sz*(1+u*1.5)*S*1.5*(p.flat?1.5:1),a=HS*(p.dark?.7:.55)*(1-u)*(u<.1?u/.1:1),im=p.k?trail(p.k):p.dark?SOFTD[(p.sz|0)%2]:SOFT[(p.sz|0)%3];cx.globalAlpha=a;cx.drawImage(im,p.x-sz/2,p.y-sz/2*(p.flat?.55:1),sz,sz*(p.flat?.6:1));
   if(p.hot&&u<.22){cx.globalCompositeOperation='lighter';cx.globalAlpha=.55*(1-u/.22);cx.drawImage(SOFTH,p.x-sz*.4,p.y-sz*.4,sz*.8,sz*.8);cx.globalCompositeOperation='source-over'}cx.globalAlpha=1}
  function dust(back){for(const d of DU){if(!!d.back!==back)continue;const im=IM[d.im];if(!ok(im))continue;const u=d.age/d.life,w=d.w1?d.w0+(d.w1-d.w0)*Math.sqrt(u):d.w0,h=w*im.naturalHeight/im.naturalWidth;
-  cx.globalAlpha=d.a0*(d.w1?(1-u)*(u<.12?u/.12:1):Math.min(1,(1-u)*3));cx.save();cx.translate(d.x,d.y);cx.rotate(d.rot);cx.drawImage(im,-w/2,-h*.6,w,h);cx.restore();cx.globalAlpha=1}}
- dust(true);
- truemmerMalen();holoBoden();if(TOD)todMal();else mechAufWeg();
- dust(false);
+  cx.globalAlpha=HS*d.a0*(d.w1?(1-u)*(u<.12?u/.12:1):Math.min(1,(1-u)*3));cx.save();cx.translate(d.x,d.y);cx.rotate(d.rot);cx.drawImage(im,-w/2,-h*.6,w,h);cx.restore();cx.globalAlpha=1}}
+ dust(true);if(HC)cx.restore();
+ truemmerMalen();holoBoden();heimTor(1);if(TOD)todMal();else heimMech();heimTor(0);
+ if(heimSchnitt()){dust(false);cx.restore()}else dust(false);
  window.KINO&&KINO.portale(cx,[[ptx(),unteny(),UH,RRA],[ptx(),RHY,330,RHA]]);randRiss();durchsPortal();drawLeben();zielDrohne();evMal();
  for(const l of LP){const w=(60+11*l.age)*S,a=1-l.age/6;cx.globalAlpha=a*.8;cx.drawImage(SOFT[0],bx(OPEN[0])-w/2,by(OPEN[1])-w*.6-9*l.age*S,w,w);cx.globalAlpha=1}
  // Raketen
@@ -2138,7 +2139,7 @@ function draw(){
  drawBS();
  for(const h of HI){if(WA[h.e]){wTreffer(h);continue}const im=MX['i'+h.e];if(!ok(im))continue;const u=h.age/5,w=(h.e===4||h.e===12?120:h.e===5||h.e===10||h.e===11?74:92)*(.55+.55*Math.sqrt(u));cx.save();cx.translate(h.x,h.y);cx.rotate(h.r);cx.globalAlpha=Math.min(1,(1-u)*1.8);cx.drawImage(im,-w/2,-w/2,w,w);cx.restore()}
  if(ok(IM.huelse))for(const c of CS){cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.scale(MK,MK);const hi=MX['h'+c.e];if(ok(hi)){const w=(MH[c.e]||28)*(c.gr||1),h=w*hi.naturalHeight/hi.naturalWidth;cx.drawImage(hi,-w/2,-h/2,w,h)}else cx.drawImage(IM.huelse,-15,-5,30,10);cx.restore()}
- geldMalen();if(vs<1)cx.restore()}
+ geldMalen();if(vs<1)cx.restore();heimBlitz()}
 let last=performance.now();
 // Einstellung „Effekte“: voll = 60 Bilder, sparsam (Vorgabe) = 30 Bilder und weniger Teilchen, aus = nur Geschosse
 const takt=()=>window.EFFEKTE==='voll'?15:window.EFFEKTE==='aus'?48:30;
@@ -2150,7 +2151,7 @@ function sicher(f,dt){try{f(dt)}catch(e){KAPUTT=1;AIR=0;HXY=null;cx=cx_;BFEHLER(
 // Nach einem Fehler vor dem nächsten Bild die Leinwand zurücksetzen: halb offene save(), clip() und Deckkraft wären sonst noch da
 function flicken(){if(!KAPUTT)return;KAPUTT=0;cv.width=cv.width;cx.setTransform(cv.width/CW,0,0,cv.width/CW,0,0)}
 // Hinter einem Menü nur 20-mal je Sekunde nachsehen: sonst weckt die Schleife das Handy bei jedem Bild umsonst (Akku)
-function loop(now){if(window.NURMENUE){KLS=TM+15;last=now;return void setTimeout(requestAnimationFrame,50,loop)}requestAnimationFrame(loop);if(now-last<takt())return;const dt=Math.min(3,(now-last)/70);if(now-last>1000)KLS=TM+15;last=now;for(let i=window.TEMPO||1;i>0;i--)sicher(step,dt);sicher(sparen);flicken();sicher(draw);window.VGKAMERA&&VGKAMERA(VG,GY/(CW*16/9)); /* VGKAMERA steht in einem anderen Skript, kennt GY nicht */if(window.HOEHLE)sicher(()=>{HOEHLE.vorn(cx,CW);HOEHLE.beute(cx,CW,bx(240),by(200));HOEHLE.eingang(cx,CW)});if(!KAPUTT)sicher(zahlen,dt);sicher(melden)}
+function loop(now){if(window.NURMENUE){KLS=TM+15;last=now;return void setTimeout(requestAnimationFrame,50,loop)}requestAnimationFrame(loop);if(now-last<takt())return;const dt=Math.min(3,(now-last)/70);if(now-last>1000)KLS=TM+15;last=now;for(let i=window.TEMPO||1;i>0;i--)sicher(step,dt);sicher(sparen);flicken();sicher(draw);window.VGKAMERA&&VGKAMERA(HEIM?0:VG,GY/(CW*16/9)); /* VGKAMERA steht in einem anderen Skript, kennt GY nicht */if(window.HOEHLE)sicher(()=>{HOEHLE.vorn(cx,CW);HOEHLE.beute(cx,CW,bx(240),by(200));HOEHLE.eingang(cx,CW)});if(!KAPUTT)sicher(zahlen,dt);sicher(melden)}
 requestAnimationFrame(loop);
 function setDrive(v){drive=v&&!TOD}
 window.setBoden=y=>{const d=y*CW/1783-BODEN0;if(!d)return;BODEN0+=d;PT+=d;GYb+=d;GY+=d;for(const c of CS){c.y+=d;c.gy+=d}for(const t of TRUEMMER){t.y+=d;t.ty+=d}for(const L of [SC,DB,DU,PF,LB,IE,DL,BM,RN,EX,GL,WS,BU,RK,SP,HI,HK,GKN])L.length=0};
@@ -2801,16 +2802,72 @@ const sicht=f=>f.boss?1e9:CW-170;
 // FRAGE-167: Jeder läuft so weit vor, wie seine Waffe reicht (0 Gewehr, 1 Panzerkanone, 2 Flieger, 3 schwerer Elite mit kurzen Läufen)
 const REICHWEITE=[1800,1950,1600,1700];
 if(window.ANIM){const a=ANIM({haltung,foeW,GD,FIM,ss});haltung=a.haltung;foeW=a.foeW}
+// Boss besiegt. Harry 29.12.2026 zu Stand 6 (Bunker-Garage): „der fährt in eine Garage vorwärts rein um dann durch die Garage durch zu fahren …
+// am besten in ein Portal“. Deshalb kein Gebäude mehr: vor dem Mech reißt der schräge helle Zeitriss auf, er gibt Vollgas, fährt ohne zu
+// bremsen hinein und verschwindet Stück für Stück darin. Heller Blitz, neue Zeit, er kommt aus demselben Riss wieder heraus und fährt davon.
+// Phasen: knall (Boss zerfällt), hin (Gas, Anlauf, hinein), riss (er ist drin, Blitz, Zeitalter wechselt), da (kommt heraus), raus (Riss bleibt zurück).
+// Der Mech steht dabei an seinem Platz, die WELT rollt wie bei jeder Fahrt (kamera). Der Riss hängt am Boden: H.bx wandert in fahre() um
+// genau dasselbe d wie die Welt, er rutscht also nie. Kein Kamerazoom, keine Schlangenlinie. H.bx = Mitte des Risses auf halber Höhe.
+let HEIM=null,LETZT=null;const RISSB=new Image();
+function heimLaden(){if(!RISSB.src)RISSB.src='tz/riss1-g.webp'}
+const HEIMV=60,TORH=1050,TORS=.36; // Welt-Punkte je Takt bei Vollgas (wie fahre: 5.4*7*1.6); Höhe des Risses in Mech-Einheiten; so schräg steht er (x je y)
+const heimHeck=()=>PL-90*S+TORH*S*TORS*.5,heimVorn=()=>VORN()+TORH*S*TORS*.5+30*S; // der Riss steht schräg, sein Fuß liegt TORH*TORS/2 links der Mitte: ist der Fuß am Heck vorbei, ist der Mech ganz drin (Stand 8 rechnete mit der Mitte, da stand der Staub noch 0,3 s); bei heimVorn berührt er ihn noch nicht
+// Wie viel vom Mech noch (hin) oder schon wieder (da) zu sehen ist: 1 ganz, 0 ganz im Riss. Sein Staub und Rauch gehen damit:
+// kein Staub, solange er weg ist (Harry zu Stand 7: „staub effekt wird angezeigt obwohl der mech schon weg ist“)
+function heimSicht(){const H=HEIM,p=H&&H.phase;if(!H||H.bx===undefined||p==='knall'||p==='raus')return 1;if(p==='riss')return 0;const u=Math.max(0,Math.min(1,(H.bx-heimHeck())/(heimVorn()-heimHeck())));return p==='hin'?u:1-u}
+// Staub und Rauch sind schon weg, wenn noch ein Drittel des Mechs zu sehen ist (Bau 1 zu Stand 8: nie länger als das letzte Stück Mech)
+const heimStaub=()=>gl01((heimSicht()-.33)/.5);
+function heimZustand(o){const H=HEIM;if(!H.neu)o={...H.alt,boss:H.phase==='knall'&&H.alt.boss,zeit:H.phase==='knall'?H.alt.zeit:3,gegner:H.phase==='knall'?H.alt.gegner:[]};else o={...o,boss:false,gegner:[]};
+ return{...o,leben:1,ereignis:null,zieldrohne:0,marken:[],laden:false,raketen:true,faehrt:drive,vollgas:VGZ>0}} // Fahrt und Gas bestimmt heimSchritt, der Spielstand schaltet sie nicht zwischendurch ab
+function heimEnde(){const H=HEIM;if(!H)return;HEIM=null;VGZ=0;PL=Math.min(PL,PMID);setDrive(false);H.fertig&&H.fertig()}
+function heimPhase(n){HEIM.phase=n;HEIM.t=0;(window.HEIMLOG||=[]).push(n+' '+Math.round(performance.now()))}
+function heimSchritt(dt){const H=HEIM;if(!H)return;H.t+=dt*.07;const weich=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)};VOR=0;H.v=0;let gas=0;
+ // rollen: so viele Welt-Punkte in diesem Schritt; fahre() schiebt Welt und Riss gemeinsam
+ const rollen=w=>{H.v=w/Math.max(dt,1e-6)/1.6;if(!drive)setDrive(true)};
+ if(H.phase==='knall'){if(H.t>.6&&!FOES.some(f=>f.boss&&f.hp<=0&&f.dead<bossRest(f))||H.t>5){heimPhase('hin');H.bx=heimVorn()+Math.max(2300,CW+300-heimVorn())}}
+ else if(H.phase==='hin'){gas=1;rollen(dt*(HEIMV*weich(H.t/1.4)+1));if(H.bx<=heimHeck())heimPhase('riss')} // Gas geben, Anlauf, ohne Bremsen hinein
+ else if(H.phase==='riss'){gas=1;rollen(dt*HEIMV);if(H.t>.3&&!H.neu){H.neu=true;window.ZA=H.za}if(H.t>.65){heimPhase('da');H.bx=heimVorn()}} // im Blitz wechselt die Zeit, der Riss steht wieder vor ihm
+ else if(H.phase==='da'){gas=1;rollen(dt*HEIMV);if(H.bx<=heimHeck())heimPhase('raus')}
+ else if(H.phase==='raus'){ // weiter mit Vollgas, der Riss bleibt zurück und rollt links aus dem Bild; dann ausrollen
+  if(H.bx+TORH*S>-40){gas=1;rollen(dt*HEIMV);H.weg=H.t}
+  else{const v=HEIMV*(1-weich((H.t-H.weg)/.8));if(v<1)return heimEnde();rollen(dt*v)}}
+ VGZ=gas;if(!H.v&&drive)setDrive(false);
+ const si=heimSicht();if(si<1){if(H.phase==='hin'){for(const p of PF)p.age+=dt*4;for(const d of DU)d.age+=dt*4}else PF.length=DU.length=0}} // beim Hineinfahren verfliegt, was liegt; solange er weg ist oder erst herauskommt, entsteht nichts
+// Licht: der Riss ist EIN Bild an EINER Stelle am Boden, darum nur Leuchten.
+// Mitte des Risses und wie weit er offen ist (wächst, während er von rechts ins Bild rollt)
+function heimTorLage(){const H=HEIM;if(!H||H.bx===undefined||H.phase==='knall')return null;if(H.phase==='riss'&&H.neu)return null;const h=TORH*S;return{x:H.bx,y:(H.y??=GYb)-h*.5,h,a:H.phase==='hin'?gl01((CW+h*.3-H.bx)/(CW*.3)):1}}
+// hinten: Riss und sein Schein hinter dem Mech. Sonst: die helle Kante, an der er verschwindet, liegt über ihm
+function heimTor(hinten){const l=heimTorLage();if(!l||l.a<=0||l.x>CW+l.h||l.x<-l.h)return;const{x,y,h,a}=l,puls=1+.06*Math.sin(TM*.9)+.03*Math.sin(TM*2.3),w=Math.atan(TORS);
+ cx.save();cx.translate(x,y);cx.rotate(w);cx.globalCompositeOperation='lighter';
+ if(hinten){
+  for(const[b,c,d]of[[.34,'rgba(40,120,255,',.5],[.2,'rgba(90,200,255,',.7],[.075,'rgba(235,250,255,',.95]]){const rx=h*b*a*puls,g=cx.createRadialGradient(0,0,0,0,0,h*.56);g.addColorStop(0,c+d*a+')');g.addColorStop(.55,c+d*.45*a+')');g.addColorStop(1,c+'0)');cx.fillStyle=g;cx.save();cx.scale(rx/(h*.56),1);cx.beginPath();cx.arc(0,0,h*.56,0,PI*2);cx.fill();cx.restore()}
+  // Blitze zucken aus dem Spalt
+  if(window.EFFEKTE!=='sparsam'||TM%2<1)for(let i=0;i<3;i++){let px=rnd(-h*.03,h*.03),py=rnd(-h*.45,h*.45);const r=i%2?1:-1;cx.beginPath();cx.moveTo(px,py);for(let j=0;j<5;j++){px+=r*rnd(h*.02,h*.07)*a;py+=rnd(-h*.05,h*.05);cx.lineTo(px,py)}cx.strokeStyle='rgba(70,170,255,.5)';cx.lineWidth=14*S;cx.stroke();cx.strokeStyle='#eafaff';cx.lineWidth=4*S;cx.stroke()}
+  // Funken werden hineingesogen
+  for(let i=0;i<16;i++){const u=(TM*.035+i*.137)%1,r=(i%2?1:-1)*h*(.42*(1-u)+.03),py=((i*397)%100/100-.5)*h*.8*(1-u*.5);cx.fillStyle='rgba(190,235,255,'+a*u+')';cx.fillRect(r,py,(10+14*(1-u))*S,5*S)}
+  if(RISSB.naturalWidth){const b=h*1.25*a; /* das Bild reißt unter 45 Grad, hier steht der Riss steiler */cx.rotate(-PI/4);cx.globalCompositeOperation='source-over';cx.globalAlpha=a;cx.drawImage(RISSB,-b/2,-b/2,b,b);cx.globalCompositeOperation='lighter';cx.drawImage(RISSB,-b/2,-b/2,b,b)}}
+ else{const g=cx.createLinearGradient(-h*.05,0,h*.05,0);g.addColorStop(0,'rgba(120,210,255,0)');g.addColorStop(.5,'rgba(235,250,255,'+.85*a+')');g.addColorStop(1,'rgba(120,210,255,0)');cx.fillStyle=g;cx.fillRect(-h*.05,-h*.5,h*.1,h)}
+ cx.restore()}
+// Der Mech verschwindet an der schrägen Kante des Risses (hin) und taucht an ihr wieder auf (da); dazwischen ist er drin
+// Schnitt an der schrägen Kante: was der Riss schon geschluckt (hin) oder noch nicht freigegeben hat (da), ist nicht zu sehen.
+// Gilt für den Mech UND für seinen Staub und Rauch (Bau 1 zu Stand 8: rechts vom Riss lag noch Kettenstaub). true = cx.save() ist offen
+function heimSchnitt(){const H=HEIM,p=H&&H.phase;if(p!=='hin'&&p!=='da'||H.bx===undefined)return false;const l=heimTorLage(),r=p==='hin'?-1:1,T=6000;cx.save();cx.beginPath();cx.moveTo(l.x+T*TORS,l.y-T);cx.lineTo(l.x-T*TORS,l.y+T);cx.lineTo(l.x-T*TORS+r*3*CW,l.y+T);cx.lineTo(l.x+T*TORS+r*3*CW,l.y-T);cx.clip();return true}
+function heimMech(){if(HEIM&&HEIM.phase==='riss')return;const c=heimSchnitt();mechAufWeg();if(c)cx.restore()}
+function heimBlitz(){const H=HEIM;if(!H)return;const a=H.phase==='riss'?gl01(H.t/.28):H.phase==='da'?1-gl01(H.t/.5):0;if(a>0){cx.globalAlpha=a*.92;cx.fillStyle='#e8f6ff';cx.fillRect(-CW,-CH,3*CW,3*CH);cx.globalAlpha=1}}
 window.BUEHNE={
+ // Heimfahrt nach dem Boss; fertig() kommt genau einmal. false: Bühne kann gerade nicht (Effekte aus, Höhle, noch nie gezeichnet)
+ heimfahrt(za,fertig){if(HEIM||!LETZT||window.EFFEKTE==='aus'||window.HOEHLE?.an||TOD)return false;heimLaden();HEIM={alt:LETZT,za,fertig,phase:'knall',t:0,faehrt:false,vg:false,neu:false};return true},
+ heimEnde,
  // p = Panzer, a = Akzent, je [r,g,b]; ohne p die Farben aus den Bildern
  farbe(p,a){FARBE=p?[p,a]:null;FNR++;for(const n in ROH)farbe1(ROH[n][0],ROH[n][1])},
  // o: za, evo, heil (1-5), zeit (0-4), turm, boss, gegner, leben (0-1), tempo, laden, faehrt
  stand(o){
+  if(o.boss)heimLaden();if(HEIM)o=heimZustand(o);
   LV=2*o.evo;ZG=o.ziel;MUNI=o.muniBild||0;if(MUNI&&!MX['b'+MUNI])for(const k of 'bfih')MX[k+MUNI]=mechBild('s/m'+MUNI+'-'+k+'.webp');window.HORDE=!!(o.ereignis&&o.ereignis.art==='horde');
   const da=new Set(o.gegner);
   for(const[g,f]of GF){if(g.leben<=0){f.sterb??=TM;if(!f.boss&&TM-f.sterb<(f.hw&&f.hw<100?4:12))continue;f._hp=0;f.schiff=0;f.x=Math.min(f.x,f.kr?f.stop+300:sicht(f));GF.delete(g)}else if(!da.has(g)){FOES=FOES.filter(x=>x!==f);GF.delete(g)}else f._hp=f.mx*Math.max(.001,g.leben/g.maxLeben)}
   // Der Boss darf zu Ende explodieren, bevor die Welt wechselt
-  if(FOES.some(f=>f.boss&&f.hp<=0&&f.dead<bossRest(f))&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;ladeEvo(evo);if(EVO!==evo)setMech(evo);
+  if(FOES.some(f=>f.boss&&f.hp<=0&&f.dead<bossRest(f))&&o.za+'|'+o.boss!==SK_)return;if(!HEIM)LETZT=o; /* erst was wirklich zu sehen ist: beim Boss-Sieg steht das Spiel schon im neuen Zeitalter */const evo='evo'+o.evo;ladeEvo(evo);if(EVO!==evo)setMech(evo);
   kBild();if(!IM.p1.src)setTimeout(raketenBilder); // Reihenfolge beim Start: Mech samt Kette, Welt (js/buehne.js), Raketen, Gegner
   const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;HITQ=[];WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];SR.length=0;HTOR={};GF.clear();raeumen();fremdeWeg(o.za);schiffWeg(o.za)}
   dungeonBild(o.dungeon);if(window.ZA!==o.za&&!TOD)PL=P0,VOR=0; /* neue Welt: er faehrt wieder vom Rand herein */ZK=o.zielkampf||{};window.ZA=o.za;window.WAEHRUNG=o.waehrung||o.za;geldLaden();window.BOSSZ=o.boss?o.za:0;window.SZENE&&SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);

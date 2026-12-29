@@ -15,7 +15,7 @@ const federn=()=>{},kamera=d=>{KAMERA+=d},rnd=(a,b)=>b;let RBX=CW-171-100;const 
 ${stueck("let MK=.74", "const CW=")}let PMID=1e4,PL=P0,PT=0,VOR=0;
 ${stueck("const VORN=", "\n")}\n${stueck("const MECHHOCH=", "\n")}\n${stueck("function mass()", "\n")}
 ${stueck("function tempo_", "\n")}\n${stueck("function fahre(dt)", "\n const z=drive")}}
-let VG=0,VGZ=0;const vollgas=dt=>{VG+=(VGZ-VG)*Math.min(1,dt*.1)};
+let VG=0,VGZ=0,HEIM=null;const heimSchritt=()=>{};const vollgas=dt=>{VG+=(VGZ-VG)*Math.min(1,dt*.1)};
 const unter=()=>false,drin=f=>window.RANDRISS&&!f.boss&&!f.raus,frei=()=>ptx()-90,\n${stueck(" haltGrenze=", "\n")}
 ${stueck("const REICHWEITE=", "\n")}\n${stueck("function verteilen()", "// Wer beschossen")}
 return{mass,fahre,verteilen,GF,VORN,mech(n){EVO='evo'+n;mass()},fahrt(v){drive=v},gas(v){VGZ=v},tot(v){TOD=v},get PL(){return PL},get KW(){return KW},get KAMERA(){return KAMERA},get PMID(){return PMID}}`);

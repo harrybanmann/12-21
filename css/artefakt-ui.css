@@ -66,8 +66,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .tr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;line-height:13px;color:var(--mu)}.tr i{width:22px;height:22px;background:url(../bilder/ui/geld-12.webp) 0 0/264px 22px no-repeat}
 .tr[aria-selected=true]{color:var(--gold);background:#3fe8ff1f;box-shadow:inset 0 -3px 0 var(--gold)}.tr.zu i{filter:grayscale(1) brightness(.45)}
 #tbaum{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;height:482px}
-.tp{position:relative;flex:0 0 370px;height:100%;overflow:hidden;scroll-snap-align:start;border-right:1px solid var(--li);background:radial-gradient(230px 260px at 50% 78%,#2b3b55,#0000),repeating-linear-gradient(90deg,#ffffff06 0 1px,#0000 1px 45px)}
-.tp:last-child{margin-right:35px}.tin{position:absolute;left:-17px;top:0;width:405px;height:100%}
+/* ein Baum füllt das ganze Feld, sonst ragt auf breiten iPhones der nächste herein (Harry 30.12.) */
+.tp{position:relative;flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:start;border-right:1px solid var(--li);background:radial-gradient(230px 260px at 50% 78%,#2b3b55,#0000),repeating-linear-gradient(90deg,#ffffff06 0 1px,#0000 1px 45px)}
+.tin{position:absolute;left:calc(50% - 202.5px);top:0;width:405px;height:100%}
 .tp.zu>.tin{opacity:.25;filter:grayscale(1)}
 .tp.zu::after{content:attr(data-zu);position:absolute;left:0;right:0;top:45%;text-align:center;font-size:15px;font-weight:700;text-shadow:0 1px 3px #000}
 .tlinien{position:absolute;left:0;top:0;width:405px;height:482px;stroke-width:4;stroke:#33415a}.tlinien .an{stroke:var(--gold)}

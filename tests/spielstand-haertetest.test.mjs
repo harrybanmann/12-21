@@ -30,13 +30,13 @@ const NIE = /^$/;
 
 // ---------- Alte Stände ----------
 const VERSIONEN = ["v120", "v138", "v150", "v165", "v172", "v173", "v174"];
-const WEG = /^(version|zuletztGespeichert)$|\.(schmiede|waffen|ruestung|schmuck|lager|sets)\.|\.btc\.|^gemeinsam\.mech\.lv/; // Ausrüstung gibt es nicht mehr (V130)
+const WEG = /^(version|zuletztGespeichert)$|\.(schmiede|waffen|ruestung|schmuck|lager|sets)\.|\.btc\.|^gemeinsam\.mech\.lv|\.bestTempo$/; // Ausrüstung gibt es nicht mehr (V130)
 const einmal = {};
 for (const v of VERSIONEN) {
   const text = lies("tests/staende/" + v + ".json").trim(), s = laden(text);
   assert.ok(s, v + " lädt");
   assert.equal(speicher.unlesbarerStand(), null, v);
-  gleich(JSON.parse(text), s, v === "v120" ? WEG : /^(version|zuletztGespeichert)$|^gemeinsam\.figur\.farbe/, v); // Mech-Farben gibt es nicht mehr (28.12.2026)
+  gleich(JSON.parse(text), s, v === "v120" ? WEG : /^(version|zuletztGespeichert)$|^gemeinsam\.figur\.farbe|\.bestTempo$/, v); // Mech-Farben gibt es nicht mehr (28.12.2026); bestTempo wird einmal auf das gemessene Tempo begrenzt (29.12.2026)
   assert.equal("farbe" in s.gemeinsam.figur, false, v);
   assert.equal(s.seiten.gut.btc.menge, { v120: 2, v173: 412345.678 }[v] ?? 1.5); // Händler-Kasse kommt dazu
   // Speichern und wieder laden ändert nichts mehr
@@ -115,7 +115,7 @@ for (const p of pfade)
     if (speicher.unlesbarerStand()) assert.equal(speicher.unlesbarText(), text, was + ": Original gesichert");
     // Die großen Dinge außerhalb des beschädigten Fachs sind alle noch da
     const fach = p.slice(0, p[0] === "seiten" ? 3 : 2).join(".");
-    const ab = { "gemeinsam.forschung": /^gemeinsam\.(forschung|bauplaene)/, "gemeinsam.zieldrohne": /^gemeinsam\.(zieldrohne|drohne\.alt)/, gemeinsam: /^gemeinsam/ }[fach] || new RegExp("^" + fach.replaceAll(".", "\\."));
+    const ab = { "gemeinsam.forschung": /^gemeinsam\.(forschung|bauplaene)/, "gemeinsam.zieldrohne": /^gemeinsam\.(zieldrohne|drohne\.alt)/, gemeinsam: /^gemeinsam/, "seiten.gut.kampf": /^seiten\.gut\.(kampf|bestTempo)/ }[fach] || new RegExp("^" + fach.replaceAll(".", "\\."));
     gleich(voll, n, ab, was);
     for (const [k, x] of Object.entries(flach(n))) assert.ok(typeof x !== "number" || Number.isFinite(x), was + ": " + k + " ist " + x);
     assert.doesNotThrow(() => tonWerte(n.gemeinsam.einstellungen.ton), was);

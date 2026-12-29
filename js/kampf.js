@@ -15,6 +15,7 @@ export function kampfSystem(api) {
   let seitWelle = 0;
   let beuteWelle = 0;
   let siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0, kopf: 0 }; // für die Offline-Beute
+  const TEMPO_SEKUNDEN = 300; // so lange wirkt eine Messung nach (Balancing 29.12.2026: bei 300 trifft das Mittel das echte Tempo auf 3 %)
   let traenkeDabei = 0;
   // Boss-Fähigkeiten (lösen automatisch aus, im Kampf als Hinweis sichtbar) und Tier-Angriff.
   let bossUhren = {};
@@ -299,6 +300,17 @@ export function kampfSystem(api) {
     api.ereignis("sieg", g);
   }
 
+  // Geld, Siege und Erfahrung je Sekunde, geglättet: daraus rechnet die Offline-Zeit (Geld und Beute).
+  // Jede Welle zählt nach ihrer Dauer, auch eine verlorene. Sonst käme offline mehr oder weniger als beim Spielen (TASK-199: 100 % wie aktiv).
+  function tempoMessen() {
+    const zeit = Math.max(1, seitWelle), a = 1 - Math.exp(-zeit / TEMPO_SEKUNDEN), erst = !(k().rate > 0);
+    const glatt = (bisher, neu) => (erst ? neu : (bisher || 0) + (neu - (bisher || 0)) * a);
+    k().rate = glatt(k().rate, beuteWelle / zeit);
+    const r = k().raten || {};
+    for (const [art, n] of Object.entries(siegeWelle)) r[art] = glatt(r[art], n / zeit);
+    k().raten = r;
+  }
+
   function welleGeschafft() {
     if (bossKampf) {
       const boss = gegner[0];
@@ -327,16 +339,7 @@ export function kampfSystem(api) {
       welleStellen("teil");
       return;
     }
-    // Geglätteter Ertrag pro Sekunde, wird für die Offline-Berechnung gebraucht.
-    const jetzt = beuteWelle / Math.max(1, seitWelle);
-    k().rate = k().rate > 0 ? k().rate * 0.7 + jetzt * 0.3 : jetzt;
-    // Gemessene Siege und Erfahrung pro Sekunde je Gegnerart, geglättet: daraus wird die Offline-Beute gewürfelt.
-    const r = k().raten || {};
-    for (const [art, n] of Object.entries(siegeWelle)) {
-      const neu = n / Math.max(1, seitWelle);
-      r[art] = r[art] > 0 ? r[art] * 0.7 + neu * 0.3 : neu;
-    }
-    k().raten = r;
+    tempoMessen();
     const vorher = k().stufe;
     if (k().halten) {
       // Farmen: dieses Level wird wiederholt, bis man es abschaltet.
@@ -387,6 +390,7 @@ export function kampfSystem(api) {
       bossZurueck(true);
       api.ereignis("bossNiederlage", { ...gegner[0], dauer: kampfZeit, begrenzt: trefferBegrenzt });
     } else {
+      tempoMessen(); // die verlorene Zeit zählt mit
       // Q44: zurück zum letzten 10er-Level. Fiel dort kein einziger Gegner, noch 10 tiefer, sonst gäbe es nie wieder Geld.
       const s = k().stufe, fest = s % 10 === 0 && lebende().length === gegner.length;
       k().weit = Math.max(k().weit || 1, s);

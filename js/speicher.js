@@ -42,6 +42,7 @@ export function neueSeite(startZeitalter) {
     upgrades: { _baender: 2 },
     gesamtVerdient: 0,
     bestTempo: 0,
+    tempoV: 1, // bestTempo gehört zum jetzigen Zeitalter (siehe pruefen)
     level: 1,
     xp: 0,
     kampf: { index: 0, rate: 0, raten: {}, stufe: 1, welle: 1 },
@@ -209,6 +210,10 @@ export function pruefen(stand) {
       letzter: Number.isFinite(hh.letzter) ? hh.letzter : 0,
     };
     seite.bestTempo = Math.max(0, Number(seite.bestTempo) || 0); // bestes Kampf-Tempo (Geld je Sekunde), zählt offline
+    // Einmal je Seite: Bis 29.12.2026 blieb das beste Tempo nach einem Aufstieg aus dem alten Zeitalter stehen und die Pause zahlte zu viel.
+    // Höchstens das jetzt gemessene Tempo bleibt. Geld, Level und Fortschritt ändern sich nicht.
+    if (!seite.tempoV) seite.bestTempo = Math.min(seite.bestTempo, seite.kampf.rate);
+    seite.tempoV = 1;
     const bt = seite.btc || {};
     // Händler entfallen (FRAGE-139): was in ihrer Kasse lag, gehört wieder dir.
     seite.btc = { menge: Math.max(0, Number(bt.menge) || 0) + Math.max(0, Number(bt.kasse) || 0) };

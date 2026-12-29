@@ -85,3 +85,19 @@ for (const nr of [3, 4, 6, 7, 8, 9, 11])
     assert.ok(arten.filter((a) => r[a]?.length || r[a]?.eck).length >= 2, datei + " bewegt sich zu wenig");
     for (const f of r.fluss || []) assert.ok(f.slice(2).every(([x, y]) => x >= 0 && x <= 100 && y >= 0 && y <= 100), datei + " Leitung außerhalb");
   }
+
+// Ein Bild kommt beim ersten Mal nicht an (Fund 29.12.2026: der ganze Raum blieb still): es wird erneut geholt, aber nicht endlos
+{
+  const { bild } = await import("../js/roboter.js"), warten = globalThis.setTimeout, pausen = [];
+  let geholt = 0;
+  globalThis.Image = class { set src(s) { geholt++; this.adresse = s; } };
+  globalThis.setTimeout = (f, ms) => { pausen.push(ms); f(); };
+  const i = bild("roboter-probe");
+  assert.equal(bild("roboter-probe"), i, "kein zweites Bild daneben");
+  for (let k = 0; k < 9; k++) i.onerror();
+  assert.deepEqual(pausen, [1000, 2000, 4000, 8000, 16000]);
+  assert.equal(geholt, 6);
+  assert.equal(i.adresse, "bilder/bunker/roboter-probe.webp");
+  globalThis.setTimeout = warten;
+  delete globalThis.Image;
+}

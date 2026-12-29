@@ -131,7 +131,15 @@ export function bandPunkt([a, b, c, d], u, quer) {
 
 const neu = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 const bilder = {}, fertig = {};
-const bild = (n) => (bilder[n] ??= Object.assign(new Image(), { src: "bilder/bunker/" + n + ".webp" }));
+// Ein verlorenes Bild wird noch fuenfmal geholt (nach 1, 2, 4, 8, 16 Sekunden), sonst fehlt es bis zum Neuladen der Seite
+export function bild(n) {
+  if (bilder[n]) return bilder[n];
+  const i = (bilder[n] = new Image()), src = "bilder/bunker/" + n + ".webp";
+  let mal = 0;
+  i.onerror = () => mal < 5 && setTimeout(() => (i.src = src), 1000 * 2 ** mal++);
+  i.src = src;
+  return i;
+}
 const da = (i) => i.complete && i.naturalWidth > 0;
 const POSEN = [1, 2, 3, 4, 5, 6].flatMap((n) => ["gehen-" + n, "tragen-" + n]).concat(SCHLAG.map(([n]) => n));
 export const posenDa = () => POSEN.map((n) => bild("roboter-" + n)).every(da);
@@ -662,13 +670,14 @@ export function roboterStarten(flaeche, nr, datei) {
     if (!c.offsetParent || jetzt - vorher < (leise ? 80 : 33)) return; // Akku: bei „aus“ nur etwa 12 Bilder je Sekunde
     const dt = Math.min(0.1, (jetzt - vorher) / 1000 || 0), t = ruhig ? 0 : jetzt / 1000;
     vorher = jetzt;
-    if (!posenDa() || !da(hinten)) return;
+    if (!da(hinten)) return;
+    const figuren = posenDa(); // fehlt noch eine Figur, lebt der Raum schon ohne Roboter
     g.clearRect(0, 0, G, G);
-    if (!ruhig) for (const r of leute) weiter(r, dt);
+    if (!ruhig && figuren) for (const r of leute) weiter(r, dt);
     maschinen(t);
     lichter(t);
     if (!ruhig && !leise) leben(t); // bei „Effekte aus“ bleibt der Raum ruhig
-    for (const r of [...leute].sort((a, b) => a.y - b.y)) {
+    for (const r of figuren ? [...leute].sort((a, b) => a.y - b.y) : []) {
       const name = probeBild(r), [hx, hy] = roboterMalen(g, name, r.x * P, r.y * P, G * (0.21 + (r.y - 90) * 0.002), r.blick, lx, raum.kalt);
       const schlag = name === "haemmern-4";
       if (schlag && !r.traf && !ruhig && !leise) {

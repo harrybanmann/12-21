@@ -1,6 +1,6 @@
 // Impressum und Datenschutz (Entwurf von Bau-Chat 2 vom 28.12.2026, nicht rechtlich geprüft).
-// ❗ HARRY FÜLLT: Name und Anschrift. Solange eines fehlt, bleibt der Knopf in den Einstellungen versteckt. Nie erfinden.
-export const VERANTWORTLICH = { name: "", anschrift: "" };
+// Angaben von Harry (29.12.2026), nur für diese Seite. Fehlt eine, bleibt der Knopf in den Einstellungen versteckt.
+export const VERANTWORTLICH = { name: "Harry Banmann", anschrift: "Ströbling 22, 72574 Bad Urach" };
 
 export const rechtBereit = (v = VERANTWORTLICH) => !!(v.name.trim() && v.anschrift.trim());
 
@@ -12,6 +12,7 @@ export function rechtText(v, online) {
     v.anschrift,
     "E-Mail: 1221game.hblabs@gmail.com",
     "Datenschutz",
+    "Verantwortlich ist, wer oben im Impressum steht.",
     "12:21 läuft ohne Konto, ohne Werbung und ohne Analyse-Werkzeuge. Schriften und Bilder liegen im Spiel selbst.",
     "Auf deinem Gerät: Dein Spielstand, dein Profil und deine Einstellungen liegen im Speicher deines Browsers.",
     "Beim Öffnen: Das Spiel liegt bei GitHub Pages (GitHub Inc., USA). Beim Laden sieht GitHub technisch deine IP-Adresse und kann sie zur Sicherheit speichern.",

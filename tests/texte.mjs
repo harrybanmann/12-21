@@ -43,6 +43,7 @@ function geh(n, f) {
   if (!n || typeof n !== "object") return;
   if (Array.isArray(n)) return n.forEach((x) => geh(x, f));
   if (!n.type || /^(Import|ExportAll)Declaration$/.test(n.type)) return;
+  if (n.type === "VariableDeclarator" && n.id.name === "VERANTWORTLICH") return; // Name und Anschrift werden nicht übersetzt
   if (n.type === "Property") return void (n.computed && geh(n.key, f), geh(n.value, f));
   if (n.type === "CallExpression" && /^(querySelector(All)?|closest|matches|matchMedia|getItem|setItem|warn|error|log|animate)$/.test(n.callee.property?.name || n.callee.name || "")) return geh(n.callee, f), geh(n.arguments.filter((a) => !lit(a)), f);
   if (lit(n) || n.type === "TemplateLiteral" || (plus(n) && teile(n).some((x) => typeof x === "string"))) {

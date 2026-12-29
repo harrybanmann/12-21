@@ -2299,6 +2299,7 @@ export default {
   "Impressum": "Legal notice",
   "E-Mail: 1221game.hblabs@gmail.com": "Email: 1221game.hblabs@gmail.com",
   "Datenschutz": "Privacy",
+  "Verantwortlich ist, wer oben im Impressum steht.": "The person named in the legal notice above is responsible.",
   "12:21 läuft ohne Konto, ohne Werbung und ohne Analyse-Werkzeuge. Schriften und Bilder liegen im Spiel selbst.": "12:21 runs without an account, without ads and without analytics tools. Fonts and images are part of the game itself.",
   "Auf deinem Gerät: Dein Spielstand, dein Profil und deine Einstellungen liegen im Speicher deines Browsers.": "On your device: Your save, your profile and your settings are stored in your browser.",
   "Beim Öffnen: Das Spiel liegt bei GitHub Pages (GitHub Inc., USA). Beim Laden sieht GitHub technisch deine IP-Adresse und kann sie zur Sicherheit speichern.": "When you open the game: It is hosted on GitHub Pages (GitHub Inc., USA). When it loads, GitHub technically sees your IP address and may store it for security.",

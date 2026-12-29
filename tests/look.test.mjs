@@ -43,3 +43,8 @@ for (const name of Object.keys(variablen({ rahmen: 1, schrift: 0 })))
   assert.match(lies("css/artefakt-ui.css"), /#toben\{display:contents\}/, "hochkant bleibt alles wie es war");
   assert.match(lies("js/artefakt-ui.js"), /<div id="toben"><div id="tkopf">[\s\S]*<\/div><\/div><\/div>" \+\n\s*'<div id="tkarte">/);
 }
+// Dunkle Metalle: Schließen-Knopf aufgehellt, alle anderen unverändert
+{
+  const { variablen } = await import("../js/look.js");
+  for (let r = 1; r <= 24; r++) assert.equal(variablen({ rahmen: r, schrift: 0 })["--x-hell"] !== "none", [13, 23, 24].includes(r), "Rahmen " + r);
+}

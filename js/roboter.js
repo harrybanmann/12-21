@@ -20,17 +20,17 @@ const GRUEN = "110,255,120", ROT = "255,70,50", WARM = "255,190,90", BLAU = "90,
 export const RAEUME = [
   { // 1 Quartier: Plan von Harry abgenommen (25.12.)
     lampe: [50, 33], licht: [[26.5, 39.5, 2.2, GRUEN, 1.6]],
-    dunst: [[45.6, 63.4], [54.6, 62.6]], luft: [[19, 41, 8, 9]], // Tee und Suppe dampfen, aus dem Lüfter zieht Luft
+    dunst: [[45.6, 63.4], [54.6, 62.6]], // Tee und Suppe dampfen
     leute: [[hau(30, 84, 1), O(47, 94, 1, 0), hau(64, 88, -1), nimm(75, 87, 1), O(47, 94, -1, 0), stell(24, 89, -1)]],
   },
   { // 2 Energie
-    lampe: [50, 36], rad: [[7.8, 73.8, 2.9, 3.4, 9]], beben: [0, 57, 47.5, 23], dampf: [[13, 42]],
-    fluss: [["255,205,100", 1, [17, 46], [30, 45.5], [52, 45.5], [55, 48], [57, 50]]], funken: [[88, 60, 4.5]], // Strom läuft durchs Rohr, am Trafo schlägt es über
+    lampe: [50, 36], rad: [[7.9, 74, 2.8, 2.8, 9]], beben: [0, 57, 47.5, 23], dampf: [[13, 42]],
+    fluss: [["255,205,100", 1, [17, 46], [30, 45.5], [52, 45.5], [55, 48], [57, 50]]], funken: [[92.5, 62.5, 4.5]], // Strom läuft durchs Rohr, am Trafo schlägt es über
     licht: [[26.3, 39.4, 2.2, GRUEN, 1.6], [75, 47.9, 2.6, GRUEN, 2.3], [70.5, 48.4, 3.5, GRUEN, 0.7]],
     leute: [[hau(54, 90, -1), schau(66, 88, 1), nimm(62, 87, 1), stell(86, 92, 1)]],
   },
   { // 3 Vorratslager
-    lampe: [50, 32.5], licht: [[26.5, 39.4, 2.2, GRUEN, 1.6]], tropfen: [[14, 76.5, 84]],
+    lampe: [50, 32.5], licht: [[26.5, 39.4, 2.2, GRUEN, 1.6]], tropfen: [[14.8, 79.6, 82]],
     leute: [[nimm(64, 87, 1), stell(27, 91, -1)], [hau(83, 93, 1), schau(46, 89, 1)]],
   },
   { // 4 Sicherheit
@@ -38,12 +38,12 @@ export const RAEUME = [
     leute: [[hau(50, 91, -1), nimm(57, 87, 1), stell(86, 92, 1), schau(66, 90, -1)]],
   },
   { // 5 Arbeitsplatz
-    lampe: [65, 36], rad: [[10, 56.4, 4.3, 4.1, 1.6]], kerze: [[70, 61.6]], licht: [[70.5, 55.6, 4, WARM, 0.3]],
+    lampe: [65, 36], rad: [[9.6, 56.6, 3.5, 3.75, 1.6]], davor: [[12.2, 57.2, 1.8, 3.8]], kerze: [[70, 61.6]], licht: [[70.5, 55.6, 4, WARM, 0.3]],
     band: { eck: [[38.7, 54.6], [45.8, 54.6], [35.3, 77], [23.6, 77]], brocken: [[27.3, 76.4], [28.2, 77.9], [33.8, 68.6], [31.8, 69.7]], auswurf: [41.6, 50.4, 54.5], kiste: [27, 87.4] },
     leute: [[hau(41, 92.5, -1), nimm(84, 91, 1), stell(12, 92.5, -1)], [schau(58, 90, -1), hau(80, 93, 1)]],
   },
   { // 6 Firma
-    lampe: [50, 34], kerze: [[67, 62.6]], licht: [[43, 57, 2.6, WARM, 1.1], [89.5, 57, 1.5, WARM, 0.9]],
+    lampe: [50, 34], kerze: [[67, 62.6]], licht: [[43, 57, 2.6, WARM, 1.1]],
     leute: [[hau(37, 92.5, -1), schau(46, 90, -1), nimm(84, 92, 1), stell(25, 94, -1)]],
   },
   { // 7 Tresor
@@ -51,26 +51,26 @@ export const RAEUME = [
     leute: [[nimm(78, 91, 1), stell(46, 92, -1), schau(56, 87, -1)]],
   },
   { // 8 Handels-Terminal
-    lampe: [50, 34], rad: [[13.8, 51, 1.9, 2.1, 8]], licht: [[33, 72.3, 2.6, GRUEN, 2]],
+    lampe: [50, 34], rad: [[14.1, 51, 2, 2, 8]], licht: [[33, 72.3, 2.6, GRUEN, 2]],
     schirm: [[31.5, 43.5, 11.5, 7], [30.6, 53.4, 11.6, 7.2], [44, 53.4, 12, 7.2], [57.8, 53.4, 11.4, 7.2], [57.6, 44.2, 10.8, 6.8], [44, 47.4, 5, 3.6], [51, 47.4, 5, 3.6], [6.5, 56, 9, 6], [17, 56, 9, 6], [18.8, 48.5, 6.2, 4.6]],
     leute: [[schau(36, 88, 1), nimm(88, 91, 1), stell(14, 92, -1)]],
   },
   { // 9 Mining-Rack
-    lampe: [50, 34], rad: [[23.5, 37, 3.3, 3.5, 8], [75.6, 37.4, 3.6, 3.8, -7], [36.8, 65.4, 2.4, 2.5, 13], [45, 65.4, 2.4, 2.5, -12], [63.8, 64.4, 2.6, 2.7, 12], [55.4, 72.6, 2.3, 2.4, 11], [45, 73, 2, 2.1, 13]],
+    lampe: [50, 34], rad: [[23.7, 37, 3.1, 3.1, 8], [76, 37.8, 3.75, 3.75, -7], [36.6, 65.8, 2.1, 2.1, 13], [45, 65.8, 2.1, 2.1, -12], [63.9, 64.2, 2.3, 2.3, 12], [55.6, 72.8, 2.55, 2.55, 11], [44.9, 73.1, 2.15, 2.15, 13]],
     blinken: [[22, 47.5, 7.5, 20], [73, 47.5, 7, 22], [33, 53.5, 14, 6], [52, 43.5, 15, 6]],
     leute: [[schau(40, 88, 1), nimm(88, 91, 1), stell(12, 92, -1)], [hau(66, 93, 1), schau(30, 90, -1)]],
   },
   { // 10 Missions-Zentrale
-    lampe: [50, 32.5], rad: [[73.1, 56.8, 2, 2.2, 10]], licht: [[41, 42, 5, WARM, 0.3], [58.5, 41.5, 5, WARM, 0.23], [41, 52.4, 4, WARM, 0.27], [7, 55.6, 1.8, WARM, 1.2], [6, 60, 1.8, WARM, 1.7]],
+    lampe: [50, 32.5], wirbel: [[73.1, 56.8, 2.3, 10]], // Tischlüfter: Flügel und Gitter sind eine Malschicht, darum dreht nur ein Schatten hinter dem Gitter licht: [[41, 42, 5, WARM, 0.3], [58.5, 41.5, 5, WARM, 0.23], [41, 52.4, 4, WARM, 0.27], [7, 55.6, 1.8, WARM, 1.2], [6, 60, 1.8, WARM, 1.7]],
     leute: [[nimm(86, 92, 1), stell(14, 92, -1), schau(24, 91, 1)]],
   },
   { // 11 Auto-Sammler
-    lampe: [50, 34], rad: [[23.8, 36.9, 2.9, 3.1, 8]], glanz: [[33, 84], [37, 73], [42, 90], [30, 86]],
+    lampe: [50, 34], rad: [[23.7, 37, 3.1, 3.1, 8]], glanz: [[33, 84], [37, 73], [42, 90], [30, 86]],
     licht: [[23.7, 83, 4, GRUEN, 1], [19, 75.3, 2.2, GRUEN, 1.6], [60.5, 42, 4, WARM, 0.3], [62.5, 53.5, 4, WARM, 0.24]],
     leute: [[hau(54, 92, 1), nimm(52, 90, -1), stell(86, 93, 1)], [schau(28, 93, -1), schau(46, 90, -1)]],
   },
   { // 12 Dungeon-Kommando
-    lampe: [50, 33.5], kalt: true, rad: [[77.5, 37, 3.1, 3.3, 8]], radar: [50, 48, 8.6],
+    lampe: [50, 33.5], kalt: true, rad: [[76.8, 37.2, 3.6, 3.6, 8]], radar: [50, 48, 8.6],
     kurve: [[71, 46.5, 11, 5], [76.3, 55.2, 4.6, 3.2]], zeilen: [[34, 41, 6, 13]], blinken: [[17, 55, 10, 9]], // Messkurven, Datenzeilen, Lampen am Pult
     schirm: [[32.6, 38.6, 34.6, 18.6], [17.6, 45.6, 11.4, 6.8], [70.6, 45.6, 12, 6.8], [7.5, 54.4, 7, 5.6], [76, 54.8, 5.2, 4], [31.6, 60.6, 8, 3], [47, 60.8, 6.4, 3.6]],
     licht: [[27, 55.6, 1.8, WARM, 1.3], [73, 62.6, 1.8, WARM, 1.9], [77, 62.6, 1.8, WARM, 1.1], [19.5, 62.6, 2, BLAU, 0.8]],
@@ -210,9 +210,9 @@ export const STUFEN = {
     licht: [[26.3, 39.4, 2.2, GRUEN, 1.6], [50, 68, 15, BLAU, 0.9], [57.5, 49.5, 7, BLAU, 1.9]],
     leute: [[hau(27, 93, 1), schau(73, 90, -1), nimm(84, 91, 1), stell(22, 92, -1)]],
   },
-  "raum-03-06": { tropfen: [[13.3, 74, 77]], leute: [[nimm(60, 88, 1), stell(32, 91, -1)], [hau(72, 94, 1), schau(46, 89, 1)]] }, // Leiter rechts, Gemuesekisten links
+  "raum-03-06": { tropfen: [[13.3, 76.5, 80]], leute: [[nimm(60, 88, 1), stell(32, 91, -1)], [hau(72, 94, 1), schau(46, 89, 1)]] }, // Leiter rechts, Gemuesekisten links
   "raum-03-12": { // Glas-Kuehlschrank, Tresortuer, Greifarm an der Decke
-    tropfen: [[18, 72, 76.5]], licht: [[26.5, 39.4, 2.2, GRUEN, 1.6], [56, 65, 7, BLAU, 0.5], [79.5, 54.5, 1.8, BLAU, 1.4], [72.3, 61, 1.5, GRUEN, 1.1]],
+    tropfen: [[18.7, 71.8, 75.6]], licht: [[26.5, 39.4, 2.2, GRUEN, 1.6], [56, 65, 7, BLAU, 0.5], [79.5, 54.5, 1.8, BLAU, 1.4], [72.3, 61, 1.5, GRUEN, 1.1]],
     leute: [[nimm(66, 88, 1), stell(27, 91, -1)], [hau(74, 94, 1), schau(46, 89, 1)]],
   },
   "raum-04-12": { // Kameras leuchten blau, Radar-Schirm rechts, Bodenplatte unter dem Geschuetz
@@ -221,11 +221,11 @@ export const STUFEN = {
     leute: [[hau(56, 92, -1), nimm(64, 86, 1), stell(86, 93, 1), schau(70, 90, -1)]],
   },
   "raum-05-06": { // zwei Baender, das Rad sitzt tiefer
-    rad: [[12.5, 67, 2.7, 5.2, 1.6]],
+    rad: [], davor: [], // das Schwungrad steht schräg im Bild und lässt sich nicht sauber drehen, die Bänder laufen
     band: { eck: [[35.5, 61.5], [43.5, 61.5], [35.5, 79], [23.5, 79]], brocken: [[27.4, 76.5], [30.3, 73.3], [32, 69.6], [34.5, 66.3]], auswurf: [37.5, 58.5, 62.5], kiste: [27.5, 88] },
   },
   "raum-05-12": { // Schmelzofen, Pruef-Tor, Goldbarren auf dem Band
-    rad: [], kerze: [[69.7, 61.6]], dampf: [[26.5, 47]],
+    rad: [], davor: [], kerze: [[69.7, 61.6]], dampf: [[26.5, 47]],
     licht: [[18, 50, 9, FEUER, 2.6], [42.5, 49, 6, BLAU, 1.3], [5, 65, 5, ROT, 1.7], [70.5, 55, 4, WARM, 0.3]],
     band: { eck: [[39.8, 55.5], [45.5, 55.5], [35.5, 79.5], [23.5, 79.5]], brocken: [[31.2, 74.5], [33, 71.4], [34.8, 68.2], [37.2, 63.8]], auswurf: [42, 49, 55], kiste: [29.5, 80] },
     leute: [[hau(44, 93, -1), nimm(84, 91, 1), stell(14, 93, -1)], [schau(58, 90, -1), hau(80, 93, 1)]],
@@ -252,11 +252,11 @@ export const STUFEN = {
     leute: [[schau(40, 91, 1), nimm(88, 92, 1), stell(14, 93, -1)]],
   },
   "raum-09-06": { // nur noch die zwei grossen Luefter, sechs Schraenke
-    rad: RAEUME[8].rad.slice(0, 2), blinken: [[21.5, 48, 8, 22], [32, 48, 8, 22], [42, 47, 8, 22], [52, 47, 8, 24], [62.5, 52, 8, 20], [73, 48, 8, 22]],
+    rad: [[23.6, 37.1, 3.85, 3.85, 8], [76.3, 37.4, 3.9, 3.9, -7]], blinken: [[21.5, 48, 8, 22], [32, 48, 8, 22], [42, 47, 8, 22], [52, 47, 8, 24], [62.5, 52, 8, 20], [73, 48, 8, 22]],
     leute: [[schau(40, 90, 1), nimm(88, 92, 1), stell(12, 93, -1)], [hau(62, 94, 1), schau(36, 91, -1)]],
   },
   "raum-09-12": { // Plasma-Saeule in der Mitte, Kuehltanks daneben
-    rad: [[23.5, 36.8, 2.9, 3.1, 8], [75.6, 37.4, 3.2, 3.4, -7]], blinken: [[21.5, 48, 8, 24], [70.5, 48, 9, 24], [90, 46, 9, 30]],
+    rad: [[23.7, 37, 3.3, 3.3, 8], [76, 37.8, 3.9, 3.9, -7]], blinken: [[21.5, 48, 8, 24], [70.5, 48, 9, 24], [90, 46, 9, 30]],
     licht: [[50, 57, 12, BLAU, 1.5], [50, 75.5, 3, BLAU, 2.2], [37, 68, 6, GRUEN, 0.6], [63, 68, 6, GRUEN, 0.7], [2.5, 72, 6, BLAU, 0.5]],
     leute: [[schau(27, 91, 1), nimm(88, 92, 1), stell(12, 93, -1)], [hau(62, 94, 1), schau(42, 93, -1)]],
   },
@@ -270,7 +270,7 @@ export const STUFEN = {
     leute: [[hau(48, 94, 1), nimm(50, 91, -1), stell(88, 94, 1)], [schau(24, 94, -1), schau(47, 92, -1)]],
   },
   "raum-11-12": { // Saugstrahl, Band, Drohnen in der Luft
-    rad: [[23.5, 37.6, 2.8, 3, 8]], schirm: [[44, 40, 11.5, 4]], glanz: [[34, 71.5], [31, 83.5], [34, 84.5], [38, 90.5], [30, 90], [76, 75.5]],
+    rad: [[23.7, 37, 3.15, 3.15, 8]], schirm: [[44, 40, 11.5, 4]], glanz: [[34, 71.5], [31, 83.5], [34, 84.5], [38, 90.5], [30, 90], [76, 75.5]],
     licht: [[37.5, 45, 9, BLAU, 0.9], [37.5, 63, 4, BLAU, 1.8], [8.5, 44, 3, BLAU, 2.4], [62, 41.5, 3, BLAU, 2.1], [73, 34, 2.5, BLAU, 2.6], [85, 34, 2.5, BLAU, 2.3], [23, 82, 4, BLAU, 1], [60.5, 71, 3, FEUER, 1.1]],
     leute: [[hau(48, 94, 1), nimm(50, 91, -1), stell(88, 94, 1)], [schau(24, 94, -1), schau(47, 92, -1)]],
   },
@@ -321,12 +321,22 @@ const STEHLAMPE = [93.5, 54.5, 7, WARM, 0.35];
 dazu("raum-01-06", { licht: [...RAEUME[0].licht, STEHLAMPE] });
 dazu("raum-01-09", { licht: [...RAEUME[0].licht, STEHLAMPE], holo: [[36.5, 37.5, 27, 15.5, "200,240,255", 0.6]] }); // Bildschirm flimmert
 dazu("raum-01-12", { licht: [...RAEUME[0].licht, STEHLAMPE, [77, 32, 4, WARM, 0.5]], schirm: [[0, 45, 4.5, 11]], holo: [[42, 37, 16, 20, "255,232,170", 0.25]] }); // Sonne im Fenster
-dazu("raum-02-03", { fluss: [["255,205,100", 1, [14, 52], [18, 49.5], [50, 49.5], [53, 52], [54, 58]]], funken: [[93.5, 61, 4.5]] });
-dazu("raum-02-06", { fluss: [], funken: [[93, 61.5, 4.5]], blinken: [[76, 47.5, 8, 5.5]] });
-dazu("raum-02-09", { fluss: [], funken: [[92, 61, 4.5]], kurve: [[90.5, 43.5, 9, 7.5]] });
+dazu("raum-02-03", { fluss: [["255,205,100", 1, [14, 52], [18, 49.5], [50, 49.5], [53, 52], [54, 58]]], funken: [[95, 62, 4.5]] });
+dazu("raum-02-06", { fluss: [], funken: [[94, 62.8, 4.5]], blinken: [[76, 47.5, 8, 5.5]] });
+dazu("raum-02-09", { fluss: [], funken: [[93.7, 62.8, 4.5]], kurve: [[90.5, 43.5, 9, 7.5]] });
 dazu("raum-02-12", { fluss: [], funken: [], ring: [[50, 68, 11.5, 12.5, "150,220,255", 1.6]], holo: [[53.5, 42, 8, 15]], kurve: [[68, 34, 18.5, 9, "150,230,255"]] }); // Reaktor
 dazu("raum-12-09", { blinken: [[17, 54, 8, 5]] });
 dazu("raum-12-12", { kurve: [[70.2, 46, 5, 4.5], [18, 46, 5, 4.5]], zeilen: [[34, 41, 5, 8]], blinken: [[20, 62, 12, 6]], holo: [[41.5, 47, 17, 13]], ring: [[50, 65.5, 4, 1.6, "150,230,255", 2.2]] }); // Gelände-Hologramm
+dazu("raum-03-03", { tropfen: [[13.3, 75.8, 78]] });
+dazu("raum-09-03", { blinken: [[22, 47.5, 7.5, 20], [73, 47.5, 7, 12], [33, 53.5, 14, 6], [52, 43.5, 15, 6]] }); // vor dem rechten Schrank steht jetzt ein Gestell
+dazu("raum-09-09", { blinken: [[21.5, 48, 8, 11], [32, 48, 8, 11], [42, 47, 8, 12], [52, 47, 8, 12], [62.5, 52, 8, 9], [73, 48, 8, 12]] }); // unten stehen Gestelle mit Schläuchen davor
+// Lüfter je Stufenbild einzeln vermessen: die Bilder sind neu gemalt und sitzen nicht pixelgleich
+dazu("raum-09-03", { rad: [[23.7, 37.4, 3.75, 3.75, 8], [76, 37.8, 3.75, 3.75, -7], [36.6, 65.8, 2.1, 2.1, 13], [44.9, 65.8, 2.1, 2.1, -12], [44.9, 73.1, 2.15, 2.15, 13]] }); // zwei Stellen ohne freien Lüfter gestrichen
+dazu("raum-10-03", { wirbel: [[73.2, 56.5, 2.3, 10]] });
+dazu("raum-10-06", { wirbel: [[73.2, 56.8, 2.3, 10]] });
+dazu("raum-10-09", { wirbel: [[73.4, 56.8, 2.3, 10]] });
+dazu("raum-10-12", { wirbel: [[73, 56.7, 2.3, 10]] });
+dazu("raum-12-09", { rad: [[76.7, 37.3, 3.6, 3.6, 8]] });
 export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...STUFEN[datei] });
 
 export function roboterStarten(flaeche, nr, datei) {
@@ -358,6 +368,11 @@ export function roboterStarten(flaeche, nr, datei) {
       g.drawImage(s, -s.width / 2, -s.height / 2);
       g.restore();
     });
+    for (const [x, y, r, v] of raum.wirbel || []) { // drei Flügel-Schatten kreisen, das gemalte Gitter bleibt stehen
+      g.fillStyle = "rgba(15,18,20,.3)";
+      for (let k = 0; k < 3; k++) g.beginPath(), g.moveTo(x * P, y * P), g.arc(x * P, y * P, r * P, t * v + k * 2.094, t * v + k * 2.094 + 0.9), g.fill();
+    }
+    (raum.davor || []).forEach(([x, y, b, h], i) => g.drawImage(ausschnitt("davor" + i, x, y, b, h), x * P, y * P)); // steht vor dem Rad und dreht nicht mit
     if (raum.band) {
       const { eck, auswurf, kiste, brocken: art } = raum.band;
       const stueck = (i, x, y, r) => g.drawImage(ausschnitt("b" + (i % art.length), art[i % art.length][0] - 0.8, art[i % art.length][1] - 0.8, 1.6, 1.6, true), x * P - r, y * P - r, r * 2, r * 2);
@@ -430,7 +445,7 @@ export function roboterStarten(flaeche, nr, datei) {
   }
   // Bewegung, die man wirklich sieht (Harry 29.12.2026: „schöne Animation“). Nur Licht auf dem, was schon gemalt ist:
   // kurve = Messkurve läuft über einen Bildschirm, zeilen = Daten rollen, fluss = Licht wandert durch ein Rohr,
-  // funken = Überschlag, holo = Streifen ziehen durch ein Hologramm, ring = Licht kreist, dunst = Dampf über Tasse, luft = Zug aus dem Lüfter
+  // funken = Überschlag, holo = Streifen ziehen durch ein Hologramm, ring = Licht kreist, dunst = Dampf über Tasse
   const wuerfel = (n) => ((n = Math.sin(n * 12.9898) * 43758.5453), n - Math.floor(n));
   function leben(t) {
     const hell = () => (g.globalCompositeOperation = "lighter");
@@ -490,19 +505,11 @@ export function roboterStarten(flaeche, nr, datei) {
         schein(g, (x + Math.cos(w) * rx) * P, (y + Math.sin(w) * ry) * P, 15 - (k % 3) * 3, farbe, 0.8 - (k % 3) * 0.25);
       }
     for (const [x, y] of raum.dunst || [])
-      for (let k = 0; k < 3; k++) {
-        const u = (t * 0.33 + k / 3) % 1;
-        hell(), (g.fillStyle = `rgba(255,246,228,${0.2 * Math.sin(u * Math.PI)})`);
-        g.beginPath(), g.arc(x * P + Math.sin(t * 1.6 + k * 2.1 + u * 5) * 5 * u, y * P - u * 36, 3 + u * 6, 0, 6.29), g.fill();
+      for (let k = 0; k < 4; k++) {
+        const u = (t * 0.3 + k / 4) % 1;
+        hell(), (g.fillStyle = `rgba(255,246,228,${0.42 * Math.sin(u * Math.PI)})`);
+        g.beginPath(), g.arc(x * P + Math.sin(t * 1.6 + k * 2.1 + u * 5) * 7 * u, y * P - u * 54, 4 + u * 9, 0, 6.29), g.fill();
       }
-    for (const [x, y, b, h] of raum.luft || []) {
-      hell(), (g.lineWidth = 1.6);
-      for (let k = 0; k < 5; k++) {
-        const u = (t * 0.55 + k / 5) % 1, lx2 = (x + wuerfel(k + 3) * b) * P + Math.sin(t * 2 + k) * 2;
-        g.strokeStyle = `rgba(235,245,250,${0.22 * Math.sin(u * Math.PI)})`;
-        g.beginPath(), g.moveTo(lx2, (y + u * h) * P), g.lineTo(lx2, (y + u * h + h * 0.22) * P), g.stroke();
-      }
-    }
     g.restore();
   }
   function teilchen(dt, leise) {

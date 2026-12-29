@@ -34,7 +34,7 @@ console.log("ok");
 
 // Bewegung, die man sieht (Harry 29.12.2026): Quartier, Energie und Kommandostand haben in jeder Stufe mindestens zwei davon, alles liegt im Bild
 {
-  const ARTEN = ["kurve", "zeilen", "fluss", "funken", "holo", "ring", "dunst", "luft", "blinken"];
+  const ARTEN = ["kurve", "zeilen", "fluss", "funken", "holo", "ring", "dunst", "blinken", "licht"];
   for (const nr of [1, 2, 12])
     for (const stufe of ["", "-03", "-06", "-09", "-12"]) {
       const datei = "raum-" + String(nr).padStart(2, "0") + stufe, raum = raumVon(nr - 1, datei);
@@ -47,4 +47,18 @@ console.log("ok");
           if (a === "fluss") assert.ok(e.length >= 4, "Weg braucht zwei Punkte");
         }
     }
+}
+
+// Lüfter und Räder (Harry 29.12.2026: „Der Ventilator sitzt nicht richtig“): jede Dreh-Stelle ist am Bild vermessen und rund,
+// kein Stufenbild erbt mehr blind die Stelle eines anderen Bildes mit anderem Lüfter
+{
+  for (let nr = 1; nr <= 12; nr++)
+    for (const stufe of ["", "-03", "-06", "-09", "-12"]) {
+      const datei = "raum-" + String(nr).padStart(2, "0") + stufe;
+      for (const [x, y, rx, ry] of raumVon(nr - 1, datei).rad || []) assert.ok(Math.abs(rx - ry) < 0.3 && rx <= 5.7 && x > rx && y > ry, datei + " Rad " + x + "," + y);
+    }
+  assert.equal(raumVon(8, "raum-09-03").rad.length, 5, "zwei Stellen ohne freien Lüfter sind gestrichen");
+  assert.deepEqual(raumVon(11, "raum-12").rad[0].slice(0, 2), [76.8, 37.2]);
+  assert.equal(raumVon(4, "raum-05-06").rad.length, 0);
+  assert.ok(raumVon(9, "raum-10-12").wirbel.length && !raumVon(9, "raum-10-12").rad);
 }

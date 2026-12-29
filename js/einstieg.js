@@ -34,6 +34,16 @@ const versteckt = () => {
   if (licht) licht.hidden = true;
   zuletzt = null;
 };
+// Fenster oder Auswahl, in der das Ziel liegt. Die Kacheln „Waffe und Werte“ stecken von außen in der Auswahl (slot), darum auch dort suchen.
+const feldVon = (ziel) => {
+  for (let e = ziel; e; e = e.parentElement) if (e.assignedSlot) return e.assignedSlot.closest("#auswahl");
+  return ziel.closest("#info .karte") || ziel.closest("#auswahl");
+};
+// Liegt die Mitte des Ziels offen, also nicht aus seiner Liste herausgerollt?
+const zuSehen = (ziel, r) => {
+  const t = ziel.getRootNode().elementFromPoint?.(r.left + r.width / 2, r.top + r.height / 2);
+  return !!t && (t === ziel || ziel.contains(t));
+};
 // Leuchtender Rahmen um das Ziel, der Rest wird leicht dunkler. Fängt keine Tipps ab.
 export function zeigen(kasten, ziel) {
   const r = ziel ? ziel.getBoundingClientRect() : null; // ziel ist auch mal false: anderes Fenster offen
@@ -49,7 +59,9 @@ export function zeigen(kasten, ziel) {
   }
   if (zuletzt !== ziel) {
     zuletzt = ziel;
-    if (r.top < 0 || r.bottom > innerHeight || ziel.closest(".karte") || ziel.getRootNode() !== document) ziel.scrollIntoView({ block: "nearest" });
+    // In der Kommandozentrale nur rollen, wenn das Ziel wirklich verdeckt ist: sonst rutscht die Liste bei jedem neuen Ziel
+    // unter dem Finger weg und der Tipp trifft ein anderes Teil (Tester 29.12.2026)
+    if (r.top < 0 || r.bottom > innerHeight || ziel.closest(".karte") || (ziel.getRootNode() !== document && !zuSehen(ziel, r))) ziel.scrollIntoView({ block: "nearest" });
     return zeigen(kasten, ziel);
   }
   licht.hidden = kasten.hidden = false;
@@ -57,5 +69,5 @@ export function zeigen(kasten, ziel) {
   // Im Kampf fester Platz (css/style.css, .kampfbild): darüber kommen kurze Meldungen, darunter liegen Lebensbalken und Raketen
   const oben = !document.querySelector(".fenster:not([hidden])");
   kasten.classList.toggle("kampfbild", oben);
-  kasten.style.top = oben ? "" : kastenOrt(r, innerHeight, kasten.offsetHeight, (ziel.closest("#info .karte") || ziel.closest("#auswahl"))?.getBoundingClientRect()) + "px";
+  kasten.style.top = oben ? "" : kastenOrt(r, innerHeight, kasten.offsetHeight, feldVon(ziel)?.getBoundingClientRect()) + "px";
 }

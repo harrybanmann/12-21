@@ -53,3 +53,12 @@ for (const s of [5, 9, 11, 99]) assert.ok(!kampf(s, 0).k.zustand().gegner.some((
   assert.match(s, /^const torX=.*\btorDrin=/m);
 }
 console.log("ok");
+
+{
+  // Prüfung 29.12.2026: Hornspitzen schwebten im Himmel, bevor das Portal offen war
+  const s = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8");
+  const klinge = s.match(/const torKlinge=P=>\{.*\};/)[0], bruch = +s.match(/BRUCH=([\d.]+)/)[1];
+  const breite = (a) => { let rx; const cx = new Proxy({}, { get: (_, n) => (...w) => { if (n === "ellipse") rx = w[2]; } }); new Function("cx", "GYb", "PI", "BRUCH", "P", klinge + "torKlinge(P)")(cx, 0, Math.PI, bruch, { x: 0, y: 0, h: 1750, e: 0.6, a }); return rx; };
+  assert.equal(breite(0.1), 0, "geschlossenes Portal zeigt nichts");
+  assert.ok(breite(0.7) > 0 && breite(0.7) < breite(1), "Ausschnitt wächst mit der Öffnung");
+}

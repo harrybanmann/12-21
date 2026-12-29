@@ -1280,7 +1280,8 @@ function tor(P){const{x,y,h,e,a,s,k,himmel}=P;if(a<.1)RB[s]=0;if(!(a>0))return;T
  for(let i=0;i<(himmel?4:2);i++){const n=Math.floor(t/.55+i*.37),q=t/.55+i*.37-n;if(q>.32||g<.5)continue;const w=zuf(n,i+31)*PI*2,r=1.35+.55*zuf(n,i+41),X=x+Math.cos(w)*rx,Y=y+Math.sin(w)*ry;bogen(X,Y,x+Math.cos(w+.25)*rx*r*1.5,y+Math.sin(w+.12)*ry*r,Math.floor(zuf(n,i)*9e4),k?c:'255,70,40',g*(1-q/.32));radial(X,Y,h*.07,'rgba('+tfarb('255,190,150')+',1)',ab,g*(1-q/.32))}
  cx.restore();cx.globalAlpha=1;TK=null}
 // Schnittkante: hinter der rechten Portalwand ist von der Figur nichts zu sehen
-const torKlinge=P=>{cx.beginPath();cx.moveTo(-500,-3000);cx.lineTo(P.x,-3000);cx.lineTo(P.x,P.y-P.h*.4);cx.ellipse(P.x,P.y,P.h*.14*P.e,P.h*.4,0,-PI/2,PI/2);cx.lineTo(P.x,GYb+3000);cx.lineTo(-500,GYb+3000);cx.closePath();cx.clip()};
+// Ausschnitt für alles, was herauskommt: wächst mit der Öffnung, sonst schwebt das Schiff schon vor dem Portal im Himmel
+const torKlinge=P=>{cx.beginPath();cx.moveTo(-500,-3000);cx.lineTo(P.x,-3000);cx.lineTo(P.x,P.y-P.h*.4);cx.ellipse(P.x,P.y,P.h*.14*P.e*Math.max(0,(P.a-BRUCH)/(1-BRUCH)),P.h*.4,0,-PI/2,PI/2);cx.lineTo(P.x,GYb+3000);cx.lineTo(-500,GYb+3000);cx.closePath();cx.clip()};
 // Glut dort, wo die Kante die Figur schneidet
 const torGlut=(P,r)=>{const c=P.k?TORF[P.k][0]:'255,120,70';cx.save();cx.globalCompositeOperation='lighter';cx.translate(P.x+P.h*.05,P.y);cx.scale(.3,1);radial(0,0,r,'rgba('+c+',1)','rgba('+c+',0)',.7);cx.restore()};
 

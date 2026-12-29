@@ -110,6 +110,7 @@ export function buehneZeigen(z, o) {
     laden: z.nachladen > 0,
     ladung: z.nachladen, // 0-1, Balken über dem Mech
     faehrt: z.heldLaeuft,
+    vollgas: z.vollgas,
     marken: o.marken || [], // Ziel-Drohne: Nummern in z.gegner
     zieldrohne: o.zieldrohne || 0, // Ausbau 1-12, 0 = aus
     zielkampf: o.zielkampf, // {schwach: Stufe, stoer: Zähler der Impulse, schild: 1 = lädt gerade mit Schild-Hilfe}

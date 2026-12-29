@@ -15,9 +15,10 @@ const federn=()=>{},kamera=d=>{KAMERA+=d},rnd=(a,b)=>b;let RBX=CW-171-100;const 
 ${stueck("let MK=.74", "const CW=")}let PMID=1e4,PL=P0,PT=0,VOR=0;
 ${stueck("const VORN=", "\n")}\n${stueck("const MECHHOCH=", "\n")}\n${stueck("function mass()", "\n")}
 ${stueck("function tempo_", "\n")}\n${stueck("function fahre(dt)", "\n const z=drive")}}
+let VG=0,VGZ=0;const vollgas=dt=>{VG+=(VGZ-VG)*Math.min(1,dt*.1)};
 const unter=()=>false,drin=f=>window.RANDRISS&&!f.boss&&!f.raus,frei=()=>ptx()-90,\n${stueck(" haltGrenze=", "\n")}
 ${stueck("const REICHWEITE=", "\n")}\n${stueck("function verteilen()", "// Wer beschossen")}
-return{mass,fahre,verteilen,GF,VORN,mech(n){EVO='evo'+n;mass()},fahrt(v){drive=v},tot(v){TOD=v},get PL(){return PL},get KW(){return KW},get KAMERA(){return KAMERA},get PMID(){return PMID}}`);
+return{mass,fahre,verteilen,GF,VORN,mech(n){EVO='evo'+n;mass()},fahrt(v){drive=v},gas(v){VGZ=v},tot(v){TOD=v},get PL(){return PL},get KW(){return KW},get KAMERA(){return KAMERA},get PMID(){return PMID}}`);
 for (let n = 1; n <= 12; n++) {
   const b = bau({ WEIT: true, NEUFAHRT: true, RANDRISS: true }, GD);
   b.mech(n);
@@ -64,5 +65,21 @@ for (const z in BO) assert.ok(CW - 12 - BO[z].p.s[2] - 1150 > 600, "Platz fuer B
   b.mech(1); b.tot({});
   for (let i = 0; i < 50; i++) b.fahre(1);
   assert.equal(b.PL, 40, "gefallener Mech faehrt nicht");
+}
+// Vollgas: schneller, aber derselbe Halteplatz, die Ketten nie mehr als ein halbes Glied je Schritt
+{
+  const b = bau({ WEIT: true, NEUFAHRT: true, RANDRISS: true }, GD), n = bau({ WEIT: true, NEUFAHRT: true, RANDRISS: true }, GD);
+  for (const x of [b, n]) (x.mech(1), x.fahrt(true));
+  b.gas(1);
+  let k = b.KW;
+  for (let i = 0; i < 60; i++) { b.fahre(0.8); n.fahre(0.8); assert.ok(b.KW >= k && b.KW - k <= 7.0001, "Kettenschritt " + (b.KW - k)); k = b.KW; }
+  assert.ok(b.KAMERA > 3 * n.KAMERA, "Welt zieht deutlich schneller: " + (b.KAMERA / n.KAMERA).toFixed(1));
+  b.gas(0); b.fahrt(false);
+  for (let i = 0; i < 200; i++) b.fahre(0.8);
+  const mitte = (b.PL + (b.VORN() - b.PMID) / 2) / CW;
+  assert.ok(mitte > 0.35 && mitte < 0.45, "nach Vollgas steht der Mech bei " + mitte);
+  const st = [b.PL, b.KW, b.KAMERA];
+  for (let i = 0; i < 50; i++) b.fahre(0.8);
+  assert.deepEqual([b.PL, b.KW, b.KAMERA], st, "steht nach Vollgas still");
 }
 console.log("fahrweg ok");

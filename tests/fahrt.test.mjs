@@ -23,7 +23,34 @@ for (const schaden of [1, 1e12]) {
     n++;
   }
   assert.ok(fahrten.length >= (schaden > 1 ? 4 : 1), "Fahrten: " + fahrten.length);
-  for (const f of fahrten) assert.ok(f > 4.9 && f < 5.6, "Fahrt " + f.toFixed(2) + " s");
+  for (const f of fahrten) assert.ok(f > 1.7 && f < 2.4, "Fahrt " + f.toFixed(2) + " s");
+  // Harry 29.12.2026: vor dem ersten Schuss steht der Mech lange genug für Portal und Herauslaufen
+  for (const s of stopps.slice(1)) if (schaden === 1e12) assert.ok(s >= 3, "Portal-Zeit nur " + s.toFixed(2) + " s");
   for (const s of stopps.slice(1)) assert.ok(s >= 0.9, "Stopp nur " + s.toFixed(2) + " s");
 }
 console.log("ok");
+// Vollgas (Harry 29.12.2026): alle 4 bis 6 Level, nie kurz vor dem Boss, die Fahrt dauert so lang wie jede andere
+{
+  const seite = { kampf: { stufe: 1, welle: 1, raten: {}, rate: 0 }, traenke: 0, dungeons: {} };
+  const k = kampfSystem({
+    seite: () => seite, seitenName: () => "gut", gegnerDaten: () => gegner.steinzeit, schaden: () => 1e15, maxLeben: () => 1e15, schlagZeit: () => 0.2,
+    einstellungen: () => einst, lauf: () => l, tempo: () => 0, wellen: () => einst.kampf.wellen, bossRegeln: () => einst.kampf.boss, zeitalterNummer: () => 1,
+    kampfWerte: () => ({ muni: {}, krit: 0, kritSchaden: 1, magazin: 1e9, nachladen: 0, ablenkung: 0, raub: 0, regeneration: 0, explosiv: 1 }),
+    gutschreiben() {}, xpGeben() {}, hinweis() {}, tierAngriff: () => null, trank: () => ({ bossMax: 0 }), ereignis() {},
+    faehigkeiten: () => ({ kampfStart() {}, schritt() {}, schadenFaktor: () => 1, schutzFaktor: () => 1, flaeche: () => 1 }),
+  });
+  const level = new Map(), dauer = {};
+  for (let i = 0; i < 40000 && !k.zustand(true).boss; i++) {
+    k.schritt(0.05);
+    const z = k.zustand(true);
+    if (z.heldLaeuft) dauer[z.stufe] = (dauer[z.stufe] || 0) + 0.05;
+    if (z.vollgas) level.set(z.stufe, (level.get(z.stufe) || 0) + 0.05);
+    assert.ok(!(z.vollgas && z.gegner.some((g) => g.leben > 0 && g.x <= 1.45)), "Vollgas, obwohl Gegner im Bild sind");
+  }
+  const da = [...level.keys()];
+  assert.ok(da.length >= 15 && da.length <= 25, "Vollgas-Fahrten: " + da.length);
+  da.slice(1).forEach((s, i) => assert.ok(s - da[i] >= 4 && s - da[i] <= 6, da[i] + " bis " + s));
+  assert.ok(Math.max(...da) < 99, "Vollgas kurz vor dem Boss");
+  for (const [s, d] of level) assert.ok(d > 1.2 && d < 3 && Math.abs(dauer[s] - dauer[s + 1]) < 0.3, "Level " + s + ": " + d.toFixed(2) + " s");
+}
+console.log("ok vollgas");

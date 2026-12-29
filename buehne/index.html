@@ -240,7 +240,7 @@ let BODEN0=GYb // Grundlinie laut Layout (setBoden), ohne Strasse
 // Kurve: meist nach vorn/unten (+80), kaum nach oben (-43) (Harry 26.12.); Neigung nur waehrend der Fahrt
 function bodenAuf(){const d=strasse(bx(240))-GYb;if(!d)return;PT+=d;GYb+=d;GY+=d} // wie setBoden, ohne die Effekte zu leeren; liegende Huelsen bleiben
 window.huelsenSchieben=d=>{for(const p of GS)if(!p.f&&!p.ab)p.x-=d;for(const t of TRUEMMER){t.x-=d;t.tx-=d}TRUEMMER=TRUEMMER.filter(t=>t.x>-150||t.a<t.T);for(const c of CS){const a=weg(c.x);c.x-=d;const h=a===undefined?0:weg(c.x)-a;c.y+=h;c.gy+=h}}
-function mechAufWeg(){const x=bx(240),a=weg(x-150),m=a===undefined?0:(weg(x+150)-a)/300;cx.save();cx.translate(x,GYb);const n=window.NEUFAHRT;cx.rotate(Math.atan(m)-(n?FE.x+(VD>.3?.006*Math.sin(KW*.045):0):0));cx.translate(-x+(n?FE.x*220:0),-GYb);mechTreffer();cx.restore();ladeBalken()}
+function mechAufWeg(){vgMalen();const x=bx(240),a=weg(x-150),m=a===undefined?0:(weg(x+150)-a)/300;cx.save();cx.translate(x,GYb);const n=window.NEUFAHRT;cx.rotate(Math.atan(m)-(n?FE.x+(VD>.3?.006*Math.sin(KW*.045):0):0)+(VG?VG*.024*Math.sin(TM*.95):0)); /* leichtes Wippen um den Aufstandspunkt, kein Hüpfen */cx.translate(-x+(n?FE.x*220:0),-GYb);mechTreffer();cx.restore();ladeBalken()}
 // Nachladen am Mech (FRAGE-204): kurzer Balken über dem Kopf, dazu Dampf aus den Läufen
 function ladeBalken(){if(!LADUNG||TOD||RUHE)return;const w=250*S,h=30*S,x=bx(225)-w/2,y=by(8);cx.save();cx.fillStyle='rgba(6,20,30,.85)';cx.fillRect(x-3,y-3,w+6,h+6);cx.fillStyle='#ffc94a';cx.fillRect(x,y,w*Math.min(1,LADUNG),h);cx.restore();
  if(window.EFFEKTE!=='aus'&&PF.length<500&&Math.random()<.3){const m=MU[Math.random()<.5?'lo':'up'];PF.push({x:bx(m[0]),y:by(m[1]),age:0,life:rnd(12,20),sz:rnd(14,24),vx:rnd(-.2,.5),vy:rnd(-1.6,-.8),dark:0})}}
@@ -311,7 +311,9 @@ Object.assign(GD,{"11a":[{"w":299,"h":321,"ox":-150,"oy":-320,"b":150,"x":0,"q":
 Object.assign(GD,{"12a":[{"w":262,"h":321,"ox":-131,"oy":-320,"b":131,"x":0,"q":{"m":[[-125,-162]],"c":"255,80,170"},"qs":[{"k":"kristall","n":3,"i":3,"z":0.65,"m":[[-125,-162]],"c":"255,80,170","d":0.03},{"k":"laser","n":4,"i":2.5,"z":0.65,"m":[[-125,-162]],"c":"255,60,45","d":0.0225}],"L":[]},{"w":395,"h":300,"ox":-198,"oy":-299,"b":198,"x":266,"q":{"m":[[-146,-235]],"c":"255,80,170"},"qs":[{"k":"void","n":1,"i":1,"z":0.6,"m":[[-146,-235]],"c":"255,80,170","d":0.045},{"k":"kristall","n":4,"i":3,"z":0.75,"m":[[-146,-235]],"c":"255,80,170","d":0.0112}],"L":[]},{"w":264,"h":241,"ox":-132,"oy":-240,"b":132,"x":665,"q":{"m":[[-111,-24]],"c":"255,80,170"},"qs":[{"k":"kristall","n":6,"i":1.8,"z":0.55,"m":[[-111,-24]],"c":"255,80,170","d":0.015},{"k":"bolzen","n":2,"i":5,"z":0.5,"m":[[-111,-24]],"c":"255,120,50","d":0.045}],"L":[]},{"w":385,"h":367,"ox":-192,"oy":-366,"b":192,"x":933,"q":{"m":[[-186,-156]],"c":"255,80,170"},"qs":[{"k":"strahl","n":2,"i":5,"z":0.75,"m":[[-186,-156]],"c":"255,60,45","d":0.045},{"k":"void","n":2,"i":9,"z":0.75,"m":[[-186,-156]],"c":"255,80,170","d":0.045}],"L":[]}],"12b":[{"w":302,"h":321,"ox":-151,"oy":-320,"b":151,"x":0,"q":{"m":[[-145,-144]],"c":"255,80,170"},"qs":[{"k":"kristall","n":3,"i":3,"z":0.65,"m":[[-145,-144]],"c":"255,80,170","d":0.03},{"k":"laser","n":4,"i":2.5,"z":0.65,"m":[[-145,-144]],"c":"255,60,45","d":0.0225}],"L":[]},{"w":416,"h":300,"ox":-208,"oy":-299,"b":208,"x":306,"q":{"m":[[-190,-234]],"c":"255,80,170"},"qs":[{"k":"void","n":1,"i":1,"z":0.6,"m":[[-190,-234]],"c":"255,80,170","d":0.045},{"k":"kristall","n":4,"i":3,"z":0.75,"m":[[-190,-234]],"c":"255,80,170","d":0.0112}],"L":[]},{"w":289,"h":241,"ox":-144,"oy":-240,"b":144,"x":726,"q":{"m":[[-126,-30]],"c":"255,80,170"},"qs":[{"k":"kristall","n":6,"i":1.8,"z":0.55,"m":[[-126,-30]],"c":"255,80,170","d":0.015},{"k":"bolzen","n":2,"i":5,"z":0.5,"m":[[-126,-30]],"c":"255,120,50","d":0.045}],"L":[]},{"w":336,"h":367,"ox":-168,"oy":-366,"b":168,"x":1019,"q":{"m":[[-162,-337]],"c":"255,80,170"},"qs":[{"k":"strahl","n":2,"i":5,"z":0.75,"m":[[-162,-337]],"c":"255,60,45","d":0.045},{"k":"void","n":2,"i":9,"z":0.75,"m":[[-162,-337]],"c":"255,80,170","d":0.045}],"L":[]}],"12e":[{"w":280,"h":347,"ox":-140,"oy":-346,"b":140,"x":0,"q":{"m":[[-134,-174]],"c":"255,80,170"},"qs":[{"k":"kristall","n":3,"i":3,"z":0.65,"m":[[-134,-174]],"c":"255,80,170","d":0.03},{"k":"laser","n":4,"i":2.5,"z":0.65,"m":[[-134,-174]],"c":"255,60,45","d":0.0225}],"L":[]},{"w":454,"h":321,"ox":-227,"oy":-320,"b":227,"x":284,"q":{"m":[[-207,-252]],"c":"255,80,170"},"qs":[{"k":"void","n":1,"i":1,"z":0.6,"m":[[-207,-252]],"c":"255,80,170","d":0.045},{"k":"kristall","n":4,"i":3,"z":0.75,"m":[[-207,-252]],"c":"255,80,170","d":0.0112}],"L":[]},{"w":274,"h":260,"ox":-137,"oy":-259,"b":137,"x":742,"q":{"m":[[-131,-25]],"c":"255,80,170"},"qs":[{"k":"kristall","n":6,"i":1.8,"z":0.55,"m":[[-131,-25]],"c":"255,80,170","d":0.015},{"k":"bolzen","n":2,"i":5,"z":0.5,"m":[[-131,-25]],"c":"255,120,50","d":0.045}],"L":[]},{"w":394,"h":396,"ox":-197,"oy":-395,"b":197,"x":1020,"q":{"m":[[-191,-159]],"c":"255,80,170"},"qs":[{"k":"strahl","n":2,"i":5,"z":0.75,"m":[[-191,-159]],"c":"255,60,45","d":0.045},{"k":"void","n":2,"i":9,"z":0.75,"m":[[-191,-159]],"c":"255,80,170","d":0.045}],"L":[]}],"12f":[{"w":314,"h":347,"ox":-157,"oy":-346,"b":157,"x":0,"q":{"m":[[-151,-150]],"c":"255,80,170"},"qs":[{"k":"kristall","n":3,"i":3,"z":0.65,"m":[[-151,-150]],"c":"255,80,170","d":0.03},{"k":"laser","n":4,"i":2.5,"z":0.65,"m":[[-151,-150]],"c":"255,60,45","d":0.0225}],"L":[]},{"w":428,"h":324,"ox":-214,"oy":-323,"b":214,"x":318,"q":{"m":[[-182,-254]],"c":"255,80,170"},"qs":[{"k":"void","n":1,"i":1,"z":0.6,"m":[[-182,-254]],"c":"255,80,170","d":0.045},{"k":"kristall","n":4,"i":3,"z":0.75,"m":[[-182,-254]],"c":"255,80,170","d":0.0112}],"L":[]},{"w":311,"h":260,"ox":-156,"oy":-259,"b":156,"x":750,"q":{"m":[[-136,-31]],"c":"255,80,170"},"qs":[{"k":"kristall","n":6,"i":1.8,"z":0.55,"m":[[-136,-31]],"c":"255,80,170","d":0.015},{"k":"bolzen","n":2,"i":5,"z":0.5,"m":[[-136,-31]],"c":"255,120,50","d":0.045}],"L":[]},{"w":443,"h":396,"ox":-222,"oy":-395,"b":222,"x":1065,"q":{"m":[[-216,-155]],"c":"255,80,170"},"qs":[{"k":"strahl","n":2,"i":5,"z":0.75,"m":[[-216,-155]],"c":"255,60,45","d":0.045},{"k":"void","n":2,"i":9,"z":0.75,"m":[[-216,-155]],"c":"255,80,170","d":0.045}],"L":[]}],"12g":[{"w":350,"h":347,"ox":-175,"oy":-346,"b":175,"x":0,"q":{"m":[[-169,-146]],"c":"255,80,170"},"qs":[{"k":"kristall","n":3,"i":3,"z":0.65,"m":[[-169,-146]],"c":"255,80,170","d":0.03},{"k":"laser","n":4,"i":2.5,"z":0.65,"m":[[-169,-146]],"c":"255,60,45","d":0.0225}],"L":[]},{"w":454,"h":306,"ox":-227,"oy":-305,"b":227,"x":354,"q":{"m":[[-203,-232]],"c":"255,80,170"},"qs":[{"k":"void","n":1,"i":1,"z":0.6,"m":[[-203,-232]],"c":"255,80,170","d":0.045},{"k":"kristall","n":4,"i":3,"z":0.75,"m":[[-203,-232]],"c":"255,80,170","d":0.0112}],"L":[]},{"w":324,"h":219,"ox":-162,"oy":-218,"b":162,"x":812,"q":{"m":[[-119,-24]],"c":"255,80,170"},"qs":[{"k":"kristall","n":6,"i":1.8,"z":0.55,"m":[[-119,-24]],"c":"255,80,170","d":0.015},{"k":"bolzen","n":2,"i":5,"z":0.5,"m":[[-119,-24]],"c":"255,120,50","d":0.045}],"L":[]},{"w":414,"h":396,"ox":-207,"oy":-395,"b":207,"x":1140,"q":{"m":[[-201,-362]],"c":"255,80,170"},"qs":[{"k":"strahl","n":2,"i":5,"z":0.75,"m":[[-201,-362]],"c":"255,60,45","d":0.045},{"k":"void","n":2,"i":9,"z":0.75,"m":[[-201,-362]],"c":"255,80,170","d":0.045}],"L":[]}]});Object.assign(TE,{"12a":[{"e":[16,-277],"c":null},{"e":[-25,-169],"c":null},{"e":[-58,-111],"c":null},{"e":[0,-297],"c":null}],"12b":[{"e":[15,-268],"c":null},{"e":[-53,-153],"c":null},{"e":[-70,-96],"c":null},{"e":[-32,-272],"c":null}],"12e":[{"e":[20,-293],"c":null},{"e":[-74,-164],"c":null},{"e":[-58,-149],"c":null},{"e":[-1,-303],"c":null}],"12f":[{"e":[26,-283],"c":null},{"e":[-48,-181],"c":null},{"e":[-74,-102],"c":null},{"e":[1,-316],"c":null}],"12g":[{"e":[17,-279],"c":null},{"e":[-54,-149],"c":null},{"e":[-63,-84],"c":null},{"e":[-37,-291],"c":null}]});
 // Nachtliste 15: Gräber unter der Erde sind kein Ziel
 const unter=f=>!!(f.quelle&&f.quelle.graebt>0);
-const alive=()=>FOES.filter(f=>f.hp>0&&f.x<CW-10&&!unter(f)&&!(f.kr&&f.po<SPF-10));
+// wer noch unsichtbar im Portal wartet, ist kein Ziel (Harry 29.12.2026: erst Gegner sehen, dann schießen)
+const zuSehen=f=>f.boss||!drin(f)&&f.schiff!==2;
+const alive=()=>FOES.filter(f=>f.hp>0&&f.x<CW-10&&!unter(f)&&!(f.kr&&f.po<SPF-10)&&zuSehen(f));
 // Nachtliste 18: die Kanonen kippen sichtbar zum Flieger (obere nimmt Flieger zuerst)
 const GA={lo:0,up:0};let MUNI=0;
 // Gelenkarm (Grafik 1, Probe Evo 4): Schulter s, Ellbogen e, Muendung m in Mech-Punkten; hintere Teile um d versetzt.
@@ -1086,7 +1088,7 @@ function welle(){const za=window.ZA||1,R=[0,1,3].sort(()=>Math.random()-.5),A=(s
 // Gang: 60 % des Schritts steht der Fuss fest am Boden (Weg = Koerperweg, kein Rutschen), 40 % schwingt er vor
 const weite=f=>f.hw?HWAECHTER.weite(f):f.s===0?34:f.za===1?34:f.za===8?28:44;
 function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);if(f.tw)torGang(f,dt);const o=GD[f.za][f.s],nah=VORN()+230,gang=f.gang??f.s;if(f.stop<nah)f.stop=nah;
- const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),(f.an?f.v:f.v*.8)*(f.hw>100&&f.x>CW-450?2.6:1)*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
+ const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),(f.an?f.v:f.v*.8)*(f.hw>100&&f.x>CW-450?2.6:1)*(f.los&&!f.raus?2.8:1) /* zügig aus dem Portal, damit er vor dem ersten Schuss ganz da ist */*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
  f.x-=Math.sign(d)*sp;if(Math.abs(f.x-f.stop)<30||f.x<CW-420||f.raus)f.an=1; /* schießt schon beim Näherkommen, der langsame Schwere sonst erst sehr spät */f.gg+=Math.sign(d)*Math.min(.9*dt,sp*(gang===1||gang===2?.03:.6*PI/(weite(f)*Math.max(.3,f.wk))));f.wk+=((geh?Math.min(1,.25+Math.abs(d)/120):0)-f.wk)*Math.min(1,dt*.25);
  f.nv+=(-f.nk*.35-f.nv*.4+(f.hit>1.8?.012:0))*Math.min(1,dt);f.nk+=f.nv*Math.min(1,dt);
  if(f.x<CW&&f.wk>.3){if(gang===1){if(geh&&TM>=KETT){KETT=TM+10;klang('gegner-kette')}}else if(gang!==2&&Math.floor(f.gg/PI)!==g0)klang('gegner-schritt')}
@@ -1303,7 +1305,7 @@ function randRiss(){if(!window.RANDRISS)return;
  for(const f of FOES){if(f.boss||f.raus)continue;const o=GD[f.za]?.[f.s];if(!o)continue;
   if(f.los&&f.x+o.ox+o.w<=frei()||f.dead||unter(f)){f.raus=true;continue}
   f.cd=Math.max(f.cd,8);if(!f.los)f.x=Math.max(f.x,ptx()-o.ox+120)} // wartet unsichtbar, bis er an der Reihe ist
- const da=fl=>!drive&&VD<2.5&&FOES.find(f=>f.hp>0&&drin(f)&&fliegt(f)===fl),jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/1000),an=(a,o)=>Math.max(0,Math.min(1,a+(o?dt/2:-dt/1.1)));RUHR=jetzt; // 2 s auf, 1,1 s zu, bei jeder Bildrate gleich
+ const da=fl=>!drive&&VD<2.5&&FOES.find(f=>f.hp>0&&drin(f)&&fliegt(f)===fl),jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/1000),an=(a,o)=>Math.max(0,Math.min(1,a+(o?dt*1.7:-dt/1.1)));RUHR=jetzt; // 0,6 s auf, 1,1 s zu, bei jeder Bildrate gleich
  const B=da(false),F=da(true),nb=B&&!PO.b.ab,nf=F&&!PO.f.ab,spaet=rnd(1100,1900);
  // Neue Welle: Stellen auswürfeln, das zweite Portal öffnet erst später; mal zuerst am Boden, mal zuerst am Himmel
  if(nb&&!RRA){RBX=CW-171-rnd(0,100);PO.b.ab=Math.max(jetzt,(PO.f.ab||0)+spaet)}
@@ -1408,9 +1410,23 @@ function federn(a,dt){if(!window.NEUFAHRT)return;const q=Math.min(1,dt);FE.v+=(-
  if(!drive&&VD>.3&&Math.random()<dt*VD*.22)PF.push({x:bx(rnd(395,440)),y:GYb+rnd(-6,6),age:0,life:rnd(12,20),sz:rnd(16,28),vx:rnd(.6,2.2),vy:rnd(-.8,-.2),dark:0});
  if(drive&&a>.03&&Math.random()<dt*.5)PF.push({x:bx(78),y:by(262),age:0,life:rnd(16,26),sz:rnd(16,26),vx:rnd(-2.6,-1.2),vy:rnd(-1.8,-.8),dark:1})}
 // Der Mech faehrt vom Rand zum Halteplatz und schiesst dabei. Die Welt rollt nur mit dem Rest, so bleibt sein Tempo auf der Strasse gleich. Auf der Reise nur bis zur Haelfte, den Rest faehrt er schiessend, sobald Gegner da sind. Dort angekommen steht er still.
-function fahre(dt){if(window.WEIT){const g=()=>Math.max(VD,VOR/1.6),v0=g();VD=tempo_(drive?5.4*rf:0,dt);if(!drive&&VD<.05)VD=VZ=0;
+// Vollgas (Harry 29.12.2026): VG 0 bis 1 weich hoch und runter. Harry zu Stand 2: keine Schleifen und Punkte, sondern laufende Ketten, Staubwolken, Boden in Bewegung, leichtes Wippen
+let VG=0,VGZ=0,STAUB=[],STEINE=[];
+function vollgas(dt){const z=drive&&!TOD&&!window.HOEHLE?.an?VGZ:0;VG+=(z-VG)*Math.min(1,dt*(z?.08:.13));if(VG<.004&&!z)VG=0;if(!VG||!satt())return void(STAUB.length=STEINE.length=0);
+ if(STAUB.length<60&&Math.random()<dt*VG*3.6)STAUB.push({x:bx(rnd(20,120)),y:GYb+rnd(-14,4),t:0,T:rnd(11,19),r:rnd(55,90),v:rnd(20,34)});
+ if(STEINE.length<9&&Math.random()<dt*VG*.8)STEINE.push({x:CW*1.1,y:GYb+rnd(50,170),r:rnd(24,46),v:rnd(80,110)});
+ for(const s of STAUB){s.t+=dt;s.x-=s.v*dt;s.y-=2.2*dt}STAUB=STAUB.filter(s=>s.t<s.T);for(const s of STEINE)s.x-=s.v*dt;STEINE=STEINE.filter(s=>s.x>-CW*.2)}
+// Fahrspuren, rollende Steine und Staubwolken liegen hinter dem Mech
+function vgMalen(){if(!VG)return;cx.save();cx.lineCap='round';
+ // Kettenabdrücke: dicht gesetzte dunkle Stollen, die nach hinten wegziehen
+ cx.lineCap='butt';cx.setLineDash([16,20]);cx.lineDashOffset=(TM*90)%36;cx.lineWidth=30;cx.strokeStyle='rgba(16,10,6,'+.6*VG+')';cx.beginPath();cx.moveTo(-CW*.2,GYb+14);cx.lineTo(bx(60),GYb+14);cx.stroke();cx.setLineDash([]);cx.lineCap='round';
+ // Felsbrocken am Boden ziehen vorbei
+ cx.globalAlpha=VG;for(const s of STEINE){const r=s.r,x=s.x,y=s.y;cx.fillStyle='#160f0a';cx.beginPath();cx.moveTo(x-r*1.7,y+r*.4);cx.lineTo(x-r,y-r*.8);cx.lineTo(x+r*.2,y-r);cx.lineTo(x+r*1.5,y-r*.2);cx.lineTo(x+r*1.8,y+r*.5);cx.closePath();cx.fill();cx.fillStyle='#6d543d';cx.beginPath();cx.moveTo(x-r,y-r*.8);cx.lineTo(x+r*.2,y-r);cx.lineTo(x+r*.7,y-r*.3);cx.lineTo(x-r*.5,y-r*.1);cx.closePath();cx.fill()}cx.globalAlpha=1;
+ for(const s of STAUB){const u=s.t/s.T,r=s.r*(1+2.2*u),a=VG*(1-u)*.85;for(const[dx,dy,m]of[[0,0,1],[-r*.7,r*.2,.7],[r*.55,r*.25,.6]]){const x=s.x+dx,y=s.y-r*.45+dy,g=cx.createRadialGradient(x,y,0,x,y,r*m);g.addColorStop(0,'rgba(188,160,122,'+a+')');g.addColorStop(.65,'rgba(160,132,98,'+a*.7+')');g.addColorStop(1,'rgba(150,124,92,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*m,0,PI*2);cx.fill()}}
+ cx.restore()}
+function fahre(dt){vollgas(dt);if(window.WEIT){const g=()=>Math.max(VD,VOR/1.6),v0=g();VD=tempo_(drive?5.4*rf*(1+6*VG):0,dt);if(!drive&&VD<.05)VD=VZ=0;
  const halb=PMID-330,rest=TOD?0:(drive&&PL<halb+1?halb:PMID)-PL;VOR=rest>.5?Math.min(VOR+.22*dt,1+rest*.035,8.6):0;const s=Math.min(Math.max(0,rest),VOR*dt);PL+=s;federn(g()-v0,dt);
- if(VD||s){const d=Math.max(0,VD*dt*1.6-s);KW+=(d+s)/S;if(d)kamera(d);for(const f of FOES)if(f.hp<=0){f.x-=d;for(const t of f.tr||[])t.x-=d}}AN.v-=(g()-v0)*.07;return}
+ if(VD||s){const d=Math.max(0,VD*dt*1.6-s);KW+=Math.min((d+s)/S,VG>.05?5*dt:7/(window.TEMPO||1)); /* Deckel: bei Vollgas rollt die Kette sichtbar vorwärts, gut 3 Glieder je Sekunde, bei jeder Bildrate */if(d)kamera(d);for(const f of FOES)if(f.hp<=0){f.x-=d;for(const t of f.tr||[])t.x-=d}}AN.v-=(g()-v0)*.07;return}
  const z=drive?5.4*rf*Math.min(1,.2+(PMID-PL)/170):0,v0=VD;VD=tempo_(z,dt);if(!drive&&VD<.05)VD=VZ=0;federn(VD-v0,dt);
  if(VD){const q=PL;PL=Math.min(PMID,PL+VD*dt);KW+=(PL-q)/S;if(PL>=PMID-.5){PL=PMID;VD=0;if(drive)setDrive(false)}}AN.v-=(VD-v0)*.07}
 function schussAn(k){HZ[k]=Math.min(1,HZ[k]+IV()*.014);AN.v+=k==='bk'?.007:.012;koerperStoss(k==='bk'?.055:waffenArt()==='stoss'?.02:waffenArt()==='dreh'?.004:.011)}
@@ -1620,7 +1636,7 @@ function drawLid(a){const Q=LID[EVO],[fl,fr,bl,br]=Q.p,t=Q.t,c=Math.cos(a),sn=Ma
  const e=O[0]-m11*fl[0]-m12*fl[1],f=O[1]-m21*fl[0]-m22*fl[1];
  cx.save();face([O,X,Z,Y]);cx.clip();cx.transform(m11,m21,m12,m22,bx(e)-m11*bx(0)-m12*by(0),by(f)-m21*bx(0)-m22*by(0));cx.drawImage(img,PL,PT,482*S,436*S);cx.restore();
  face([O,X,Z,Y]);if(sichtbar)spikes()}
-let HITQ=[];const istDa=f=>f.hp>0&&(f.boss?bossDa(f):!!f.an&&f.x<CW-60);
+let HITQ=[];const istDa=f=>f.hp>0&&(f.boss?bossDa(f):!!f.an&&f.x<CW-60&&zuSehen(f));
 function treffSchritt(){const w=HITQ[0];if(!w)return;
  if(w.ab===undefined){const l=FOES.filter(istDa);if(!l.length){if(TM-w.t>60)HITQ.shift();return}const f=l[Math.floor(Math.random()*l.length)];if(!f.boss&&!f.q){f.cd=rnd(60,105);f.q={i:0,t:0};f.wi??=0}w.ab=TM+4}
  else if(TM>=w.ab){HITQ.shift();if(w.schild)return;hit(w.gross);if(!window.OHNEZAHLEN)mzahl(w.menge,w.gross)}}
@@ -1816,7 +1832,7 @@ function exPass(air){
   cx.globalCompositeOperation='source-over'}
 }
 function fxPass(air){
- if(!air){let fl=0;for(const e of EX)if(e.age<3&&!e.air)fl+=(1-e.age/3)*.1;for(const n of RN)if(n.age<2&&!n.air)fl+=(1-n.age/2)*.12;if(fl>0){cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(.12,fl);cx.fillStyle='#ffb070';cx.fillRect(0,0,CW,CH);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}}
+ if(!air){let fl=0;for(const e of EX)if(e.age<3&&!e.air)fl+=(1-e.age/3)*.1;for(const n of RN)if(n.age<2&&!n.air)fl+=(1-n.age/2)*.12;if(fl>0){cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(.12,fl);cx.fillStyle='#ffb070';cx.fillRect(-CW,-CH,3*CW,3*CH);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}}
  for(const e of IE){if(!!e.f!==air)continue;if(air){koerper(e);continue}const im=IM['e'+e.k];if(!ok(im))continue;const a=e.age,k=e.k,left=e.life-a,cl=v=>Math.max(0,Math.min(1,v)),gr=a<3?(a/3)*1.18:a<6?1.18-.18*(a-3)/3:1,fade=cl(left/(k===7?3:e.life*.35));if(fade<=0)continue;
   let sx=1,sy=1,z=.35+.65*gr;
   if(k===2){sy=.45+.55*cl(a/9)+a*.006;sx=.8+.2*cl(a/9)}                       // Pilz steigt auf
@@ -2040,7 +2056,7 @@ function evMal(){for(const e of EV){if(e.t<0)continue;const u=Math.min(1,e.t/e.d
   cx.fillStyle='#2a1d16';cx.beginPath();cx.arc(x,y,24,0,PI*2);cx.fill();radial(x,y,70,'rgba(255,170,60,1)','rgba(255,60,0,0)',.8);cx.strokeStyle='rgba(255,80,40,'+(.3+.3*Math.sin(e.t*2))+')';cx.lineWidth=4;cx.beginPath();cx.ellipse(e.x,e.y,80,22,0,0,PI*2);cx.stroke()}
  else if(e.a==='n'){const y=e.y-(1-u)*1700,x=e.x+(u<1?Math.sin(e.t*.3)*30:0);cx.save();cx.globalAlpha=Math.min(1,(100-e.t)/12);if(u<1){cx.strokeStyle='#cfd8e3';cx.lineWidth=3;cx.beginPath();cx.moveTo(x-120,y-250);cx.lineTo(x-55,y-90);cx.moveTo(x+120,y-250);cx.lineTo(x+55,y-90);cx.stroke();cx.fillStyle='#d9542f';cx.beginPath();cx.ellipse(x,y-250,130,80,0,PI,0);cx.fill()}
   cx.fillStyle='#4a5563';cx.fillRect(x-62,y-95,124,95);cx.strokeStyle='#9aa7b8';cx.lineWidth=6;cx.strokeRect(x-62,y-95,124,95);cx.fillStyle='#ffc24a';cx.fillRect(x-62,y-58,124,18);radial(x,y-48,110,'rgba(255,200,80,.9)','rgba(255,160,0,0)',.35+.25*Math.sin(e.t));cx.restore()}
- else{const a=.45*(1-u)*(.6+.4*Math.sin(e.t*.8)),g=cx.createLinearGradient(CW,0,CW-420,0);g.addColorStop(0,'rgba(255,40,30,'+a+')');g.addColorStop(1,'rgba(255,40,30,0)');cx.fillStyle=g;cx.fillRect(CW-420,0,420,CH)}}}
+ else{const a=.45*(1-u)*(.6+.4*Math.sin(e.t*.8)),g=cx.createLinearGradient(CW,0,CW-420,0);g.addColorStop(0,'rgba(255,40,30,'+a+')');g.addColorStop(1,'rgba(255,40,30,0)');cx.fillStyle=g;cx.fillRect(CW-420,-CH,420+CW,3*CH)}}}
 // Ziel-Drohne: schwebt ruhig ueber dem Mech, dreht sich zum Ziel, Fadenkreuz wandert, der Laser kommt erst, wenn es sitzt
 const ZS={x:0,y:0,a:0,X:0,Y:0,r:46,f:null,an:0,t:0,sch:0};
 const ZHOCH=[122,132,120,136,138,144,147,151,147,156,159,160]; // sichtbare Hoehe je Stufe im 229x160-Bild
@@ -2071,6 +2087,7 @@ function zielSchild(t,m){if(ZS.sch<.03||window.EFFEKTE==='aus')return;const a=ZS
 function draw(){
  window.KINO&&KINO.pruefen();
  cx.clearRect(0,0,CW,CH);
+ const vs=VG&&satt()?1-.18*VG:1;if(vs<1){cx.save();cx.translate(CW*.36,GY);cx.scale(vs,vs);cx.translate(-CW*.36,-GY)}
  window.HOEHLE&&HOEHLE.malen(cx,CW);
  for(const c of SC){const a=Math.max(0,.5*(1-c.age/90));cx.globalAlpha=a;cx.fillStyle='#0f0d0b';cx.beginPath();cx.ellipse(c.x,c.y,34*c.z,9*c.z,0,0,PI*2);cx.fill();cx.globalAlpha=1}
  // Rauch hinter dem Körper
@@ -2119,7 +2136,7 @@ function draw(){
  drawBS();
  for(const h of HI){if(WA[h.e]){wTreffer(h);continue}const im=MX['i'+h.e];if(!ok(im))continue;const u=h.age/5,w=(h.e===4||h.e===12?120:h.e===5||h.e===10||h.e===11?74:92)*(.55+.55*Math.sqrt(u));cx.save();cx.translate(h.x,h.y);cx.rotate(h.r);cx.globalAlpha=Math.min(1,(1-u)*1.8);cx.drawImage(im,-w/2,-w/2,w,w);cx.restore()}
  if(ok(IM.huelse))for(const c of CS){cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.scale(MK,MK);const hi=MX['h'+c.e];if(ok(hi)){const w=(MH[c.e]||28)*(c.gr||1),h=w*hi.naturalHeight/hi.naturalWidth;cx.drawImage(hi,-w/2,-h/2,w,h)}else cx.drawImage(IM.huelse,-15,-5,30,10);cx.restore()}
- geldMalen()}
+ geldMalen();if(vs<1)cx.restore()}
 let last=performance.now();
 // Einstellung „Effekte“: voll = 60 Bilder, sparsam (Vorgabe) = 30 Bilder und weniger Teilchen, aus = nur Geschosse
 const takt=()=>window.EFFEKTE==='voll'?15:window.EFFEKTE==='aus'?48:30;
@@ -2131,7 +2148,7 @@ function sicher(f,dt){try{f(dt)}catch(e){KAPUTT=1;AIR=0;HXY=null;cx=cx_;BFEHLER(
 // Nach einem Fehler vor dem nächsten Bild die Leinwand zurücksetzen: halb offene save(), clip() und Deckkraft wären sonst noch da
 function flicken(){if(!KAPUTT)return;KAPUTT=0;cv.width=cv.width;cx.setTransform(cv.width/CW,0,0,cv.width/CW,0,0)}
 // Hinter einem Menü nur 20-mal je Sekunde nachsehen: sonst weckt die Schleife das Handy bei jedem Bild umsonst (Akku)
-function loop(now){if(window.NURMENUE){KLS=TM+15;last=now;return void setTimeout(requestAnimationFrame,50,loop)}requestAnimationFrame(loop);if(now-last<takt())return;const dt=Math.min(3,(now-last)/70);if(now-last>1000)KLS=TM+15;last=now;for(let i=window.TEMPO||1;i>0;i--)sicher(step,dt);sicher(sparen);flicken();sicher(draw);if(window.HOEHLE)sicher(()=>{HOEHLE.vorn(cx,CW);HOEHLE.beute(cx,CW,bx(240),by(200));HOEHLE.eingang(cx,CW)});if(!KAPUTT)sicher(zahlen,dt);sicher(melden)}
+function loop(now){if(window.NURMENUE){KLS=TM+15;last=now;return void setTimeout(requestAnimationFrame,50,loop)}requestAnimationFrame(loop);if(now-last<takt())return;const dt=Math.min(3,(now-last)/70);if(now-last>1000)KLS=TM+15;last=now;for(let i=window.TEMPO||1;i>0;i--)sicher(step,dt);sicher(sparen);flicken();sicher(draw);window.VGKAMERA&&VGKAMERA(VG,GY/(CW*16/9)); /* VGKAMERA steht in einem anderen Skript, kennt GY nicht */if(window.HOEHLE)sicher(()=>{HOEHLE.vorn(cx,CW);HOEHLE.beute(cx,CW,bx(240),by(200));HOEHLE.eingang(cx,CW)});if(!KAPUTT)sicher(zahlen,dt);sicher(melden)}
 requestAnimationFrame(loop);
 function setDrive(v){drive=v&&!TOD}
 window.setBoden=y=>{const d=y*CW/1783-BODEN0;if(!d)return;BODEN0+=d;PT+=d;GYb+=d;GY+=d;for(const c of CS){c.y+=d;c.gy+=d}for(const t of TRUEMMER){t.y+=d;t.ty+=d}for(const L of [SC,DB,DU,PF,LB,IE,DL,BM,RN,EX,GL,WS,BU,RK,SP,HI,HK,GKN])L.length=0};
@@ -2796,10 +2813,10 @@ window.BUEHNE={
   const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;HITQ=[];WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];SR.length=0;HTOR={};GF.clear();raeumen();schiffWeg(o.za)}
   dungeonBild(o.dungeon);if(window.ZA!==o.za&&!TOD)PL=P0,VOR=0; /* neue Welt: er faehrt wieder vom Rand herein */ZK=o.zielkampf||{};window.ZA=o.za;window.WAEHRUNG=o.waehrung||o.za;geldLaden();window.BOSSZ=o.boss?o.za:0;window.SZENE&&SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
   window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;LADUNG=o.laden?Math.max(.02,o.ladung||0):0;on.rocket=!o.raketen;if(!TOD)MHP=Math.max(.01,o.leben);if(o.schildFarbe)SHF=[1,3,5].map(i=>parseInt(o.schildFarbe.slice(i,i+2),16)).join();schildStand(o.schild);
-  if(o.faehrt!==drive)setDrive(o.faehrt);
+  if(o.faehrt!==drive)setDrive(o.faehrt);VGZ=o.vollgas?1:0;
   // Starke Helden töten schneller, als Trümmer verschwinden: höchstens 8 gleichzeitig
   const alt=FOES.filter(f=>f.hp<=0&&!f.boss);if(alt.length>8){const weg=new Set(alt.sort((a,b)=>b.dead-a.dead).slice(0,alt.length-8));FOES=FOES.filter(f=>!weg.has(f))}
-  if(!TOD)for(const g of o.gegner){if(GF.size>=(window.HORDE?8:5))break;if(g.leben>0&&!(g.x>(g.kreuzer?SPV:1.45))&&!GF.has(g)&&!(g.ausSchiff&&g.graebt>0))kommt(g,o.za)}
+  if(!TOD)for(const g of o.gegner){if(GF.size>=(window.HORDE?8:5))break;if(g.leben>0&&!(g.x>(g.kreuzer?SPV:(window.RANDRISS?2.1:1.45)))&&!GF.has(g)&&!(g.ausSchiff&&g.graebt>0))kommt(g,o.za)}
   TORVOR=DG&&torFrei()&&!window.WAECHTER?o.gegner.filter(g=>g.leben>0&&!GF.has(g)&&g.x<1.9).map((g,i,a)=>g.art==='fern'&&HWAECHTER.gang(100+ +DG.split('|')[0])===2?'f'+Math.min(1,a.slice(0,i).filter(q=>q.art==='fern').length):'b'):[]; // Höhle: Portal geht 1 s vor dem Gegner auf
   TORG=o.gegner.some(g=>g.ausSchiff&&g.leben>0&&g.graebt<1.3&&(g.graebt>0||GF.get(g)?.schiff));
   for(const f of FOES)if(f.boss)f.wu=o.wut||0;
@@ -2868,6 +2885,13 @@ function weitStellen(){/* Harry 26.12.: Portal statt Himmels-Riss in allen Welte
  hausLicht();if(window.rsDa)kamStellen()}
 // d in Buehnen-Einheiten (1340 breit). Am Ende des Bildes: kurz abdunkeln und vorne wieder anfangen
 window.kamera=function(d){if(KAMW)return;window.HOEHLE&&HOEHLE.fahren(d,2680);if(window.WEIT)window.huelsenSchieben(d);KAM+=d*1080/2680;/* 2680 = CW der Bühne, hier in eigenem Skript */if(window.ENDLOS)KAM%=2560;else if(KAM>=1480){KAM=1480;KAMW=1;weit.children[1].style.opacity=.1;setTimeout(function(){KAM=0;kamStellen();weit.children[1].style.opacity='';KAMW=0},380)}kamStellen()};
+// Vollgas: Kamera fährt zurück (Land und Bühne kleiner, unten fest), der Himmel deckt weiter bis oben
+var VGA=0;
+window.VGKAMERA=function(g,boden){if(window.EFFEKTE==='aus'||!window.WEIT)g=0;if(!g&&!VGA)return;VGA=g;var s=1-.18*g,sc=document.getElementById('sc'),
+ hi=weit.children[0].style,H=parseFloat(hi.height)/100||1,W=weit.offsetHeight,B=sc.offsetTop+sc.offsetHeight*boden-weit.offsetTop,q=Math.min(1,Math.max(0,B/W))||1,o='44.09% '+q*100+'%';
+ weit.style.transformOrigin=o;weit.style.scale=g?s:'';
+ hi.transformOrigin='44.09% '+q/H*100+'%';hi.scale=g?1/s+' '+1/s:'';
+ var u=weit.children[weit.children.length-2];if(u){u.style.transformOrigin='44.09% 0';u.style.scale=g?1/s+' '+1/s:''}};
 window.SZENE=function(a,b,c){var D=document.body.dataset;D.wetter=a;D.heil=b;D.zeit=c;if(window.WEIT!==undefined&&a==z&&b==s&&c==zt&&!(WALT&&!window.HOEHLE?.an))return;z=a;s=b;zt=c;draw()};
 if(parent===window)draw(); // im Spiel meldet stand() die Welt, sonst lüde jeder Start zuerst Zeitalter 1
 // Zeitriss lebt: Kanten pulsieren, Licht laeuft durch die Aeste, Energie im Spalt, kleine Blitze, Funken werden angesaugt

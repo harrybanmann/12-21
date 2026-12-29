@@ -49,5 +49,7 @@ for (const s of [5, 9, 11, 99]) assert.ok(!kampf(s, 0).k.zustand().gegner.some((
   assert.ok(Math.abs(z("SPS") * 0.07 - (vorher + 1.85)) < 0.15, "steht zu früh oder zu spät");
   assert.ok(Math.abs(z("SPF") * 0.07 - (vorher + 0.92)) < 0.15, "schießt zu früh oder zu spät");
   assert.ok(z("SPV") < l.startAbstand + l.tempo * l.fahrtSekunden, "Portal müsste vor der Fahrt aufgehen");
+  // Ein Kommentar davor ohne Zeilenumbruch hat torDrin schon einmal verschluckt
+  assert.match(s, /^const torX=.*\btorDrin=/m);
 }
 console.log("ok");

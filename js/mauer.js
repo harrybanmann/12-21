@@ -71,10 +71,11 @@ export function mauern(c, bild, boden) {
   // Vorher stand hinter jeder Mauer der Beton-Bunker aus Zeitalter 1.
   const vorn = document.createElement("canvas"), v = vorn.getContext("2d");
   let fuer = null;
-  function hinten(grund) {
+  function hinten(grund, ausbau) {
     const b = bilder();
     if (!b || !grund.complete || !grund.naturalWidth) return;
     ebene(b[0]);
+    if (ausbau && ausbau.complete && ausbau.naturalWidth) return void c.drawImage(ausbau, 0, 0, 640, 360);
     if (fuer !== grund) {
       (vorn.width = 1280), (vorn.height = 720); // leert die Fläche auch
       v.drawImage(b[2], 0, 0, 1280, 720);

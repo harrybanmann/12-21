@@ -22,6 +22,13 @@ export const feuerPause = (geschuetz, schnell) => (0.36 - 0.015 * geschuetz) * s
 // Mitte je Zeitalter.
 const MITTE_BIS = 12;
 export const mitteBild = (za) => "bilder/bunker/oberwelt-mitte-z" + zwei(Math.min(MITTE_BIS, Math.max(1, za))) + ".webp";
+// Harry 29.12.: Der Bunker selbst wird mit der Geschütz-Stufe besser. Neue Stufe: bunker-stufe-NN.webp ablegen und hier eintragen.
+export const AUSBAU = [6, 12];
+// Fehlt ein Stufenbild, gilt das nächstkleinere; darunter null = der Bunker des Zeitalters
+export const ausbauBild = (stufe) => {
+  const n = AUSBAU.findLast((s) => s <= stufe);
+  return n ? "bilder/bunker/bunker-stufe-" + zwei(n) + ".webp" : null;
+};
 export const wehrBild = (stufe) => Math.max(1, stufe);
 // Schussart je Turm-Stufe (so sehen die Rohre auf den Bildern aus); "+r" = dazu eine Rakete
 const ART = ["kugel", "kugel", "gatling", "kanone", "kanone", "gatling+r", "kanone+r", "schiene", "laser", "laser", "laser+r", "laser"]; // Harry 25.12.: Laser-Tuerme schiessen Strahlen, keine Kugeln
@@ -367,7 +374,9 @@ export function oberwelt(canvas, werte) {
     const grund = bild(mitteBild(w.za));
     c.clearRect(0, 0, 640, 360);
     if (grund.complete && grund.naturalWidth) c.drawImage(window.EFFEKTE === "aus" ? grund : umgebung(grund, Math.min(MITTE_BIS, w.za), t / 1000), 0, 0, 640, 360);
-    if (w.mauerStufe && wall) wall.hinten(grund);
+    const ausbau = ausbauBild(stufe(w)), bunker = ausbau && bild(ausbau);
+    if (w.mauerStufe && wall) wall.hinten(grund, bunker);
+    else if (bunker && bunker.complete && bunker.naturalWidth) c.drawImage(bunker, 0, 0, 640, 360);
     turmMalen(w);
     if (w.mauerStufe && wall) wall.malen();
     const blatt = bild("buehne/img/gegner3-z" + zwei(w.za) + ".webp");

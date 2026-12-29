@@ -481,3 +481,15 @@ html body #login-holen:not(#_) { font-size: min(20px, 4.9vw); }
 @media (max-height: 700px) and (orientation: portrait) { html body #login .lk-tafel:not(#_) { height: 42px; margin-top: 8px; } html body #login-text:not(#_) { margin: 4px 0; } html body #login-tage:not(#_):not(#_) { gap: 5px 8px; padding: 8px 6px 4px; } html body .login-tag:not(#_) { min-height: 58px; } html body #login-holen:not(#_) { margin-top: 6px; height: 46px; } }
 /* Helle Rahmen (Perle): lange Namen der Hauptleiste stehen auf eigenem dunklem Grund */
 html body #leiste .rund:not(#_) .rund-name { border-image: none; padding: 0 3px; border-radius: 3px; background: #0b0a0999; text-shadow: 0 1px 2px #000 !important; }
+
+/* Gemalte Oberfläche (Probe 29.12.2026): Kopfzeile, untere Leiste und Reiter aus gemaltem Metall statt flacher Kästen */
+html body #kopf:not(#_) { border: 0 !important; border-image: var(--teil-kopf, none) 74 fill / 5px 9px stretch !important; background: none !important; box-shadow: none !important; }
+html body #leiste:not(#_) { border: 6px solid #0000 !important; border-image: var(--teil-kopf, none) 74 fill / 16px 20px stretch !important; background: var(--grund-unten) !important; box-shadow: none !important; }
+html body #reiter:not(#_) { background: var(--grund-unten) !important; }
+.uhtml #tabs .tab:not(#_), .uhtml #tabs .tab[aria-selected=true]:not(#_), html body #reiter .reiter-knopf:not(#_), html body #reiter .reiter-knopf.an:not(#_) {
+  border: 6px solid #0000 !important; border-bottom-width: 0 !important; border-image: var(--teil-reiter, none) 56 56 0 fill / 13px 13px 0 stretch !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+.uhtml #tabs .tab:not([aria-selected=true]):not(#_) { filter: brightness(.72); }
+.uhtml #tabs .tab[aria-selected=true]:not(#_) { background: linear-gradient(0deg, #0000 40%, color-mix(in srgb, var(--lampe) 30%, #0000)) padding-box !important; box-shadow: inset 0 -3px 0 var(--lampe) !important; }
+.uhtml #tabs .tab:not(#_) { height: 44px; }
+.uhtml #tabs:not(#_) { height: 66px; }
+@media (max-height: 700px) { .uhtml #tabs:not(#_) { height: 58px; } .uhtml #tabs .tab:not(#_) { height: 42px; } }

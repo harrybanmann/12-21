@@ -3,6 +3,8 @@
 import { NEON_FARBEN } from "./farben.js?v=199";
 import { nachStart } from "./buehne.js?v=199";
 const TEILE = ["knopf", "kachel", "schild", "cockpit", "traeger", "rund", "griff", "schliessen", "rahmen", "balken"];
+// Gemalte Zusatzteile: erst für Mech 1 da
+const GEMALT = { 1: ["reiter", "kopf"] };
 // Je Mech: Schrift, leise Schrift, Licht der Lampe, Kante, Bodenton
 const METALL = [
   ["#f6ead2", "#cdbfa6", "#ffbf5e", "#6d5a4a", "#37322c"], // Rost
@@ -92,13 +94,14 @@ export function lookAnwenden(wahl) {
   const einsetzen = (teile) => {
     if (nr !== lauf) return;
     if (gezeigt !== rahmen) farben(), da.clear();
+    for (const t of ["reiter", "kopf"]) if (!GEMALT[rahmen]) stil.removeProperty("--teil-" + t);
     for (const [t, b] of teile) da.set(t, b), stil.setProperty("--teil-" + t, `url("${b.src}")`);
   };
   // Ohne Netz bleibt das alte Aussehen (beim Start der einfache Rand aus css/look.css), nach 10 Sekunden der nächste Versuch
   const nochmal = () => nr === lauf && setTimeout(() => nr === lauf && (jetzt = ""), 10000);
   const holen = (teile) => Promise.all(teile.map((t) => laden(rahmen, t))).then((teile) => (nr === lauf && wechsel ? vorzeichnen(teile) : teile)).then(einsetzen);
   if (!wechsel) farben();
-  const fehlt = TEILE.filter((t) => wechsel || !da.has(t));
+  const fehlt = TEILE.concat(GEMALT[rahmen] || []).filter((t) => wechsel || !da.has(t));
   if (wechsel && da.size > SOFORT.length) return void holen(fehlt).catch(nochmal);
   const zuerst = fehlt.filter((t) => SOFORT.includes(t) || restDarf), dann = fehlt.filter((t) => !zuerst.includes(t));
   // Beim allerersten Start erscheint jedes Teil, sobald es da ist

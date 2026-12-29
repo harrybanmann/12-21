@@ -343,6 +343,56 @@ dazu("raum-10-06", { wirbel: [[73.2, 56.8, 2.3, 10]] });
 dazu("raum-10-09", { wirbel: [[73.4, 56.8, 2.3, 10]] });
 dazu("raum-10-12", { wirbel: [[73, 56.7, 2.3, 10]] });
 dazu("raum-12-09", { rad: [[76.7, 37.3, 3.6, 3.6, 8]] });
+// Räume 3, 4 und 6 bis 9 (Abnahme 29.12.2026; 5, 10 und 11 passen noch nicht): je Bild zwei bis drei Bewegungen, die man sieht, nur auf Gemaltem
+const EIS = "150,225,255", ALARM = "255,80,60", HELL = "255,240,200";
+const rohr = (farbe, tempo, ...weg) => [farbe, tempo, ...weg];
+// 3 Vorratslager: Wasser steigt in den Standgläsern, Gläser glänzen
+const glas = (...x) => x.map((v) => rohr(EIS, 0.35, [v, 73.5], [v, 57]));
+const DOSEN = [[33, 54.5], [43, 48], [53, 57.5], [59, 48], [76, 55], [91, 45]];
+dazu("raum-03", { fluss: glas(5.9), glanz: DOSEN });
+dazu("raum-03-03", { fluss: glas(5.9, 13.4), glanz: DOSEN });
+dazu("raum-03-06", { fluss: glas(5.9, 14.3), glanz: [[34, 46], [46, 45], [53, 56], [58, 56], [72, 55], [90, 60]] });
+dazu("raum-03-09", { fluss: glas(5.9, 14.3), holo: [[88.5, 42, 11.5, 26, "225,150,255", 0.5]], blinken: [[26, 54, 3, 7]] }); // Pflanzlicht, Anzeige an der Kühltür
+dazu("raum-03-12", { fluss: glas(5.9, 14.3), holo: [[52, 55, 7.5, 18, EIS, 0.6]], blinken: [[38, 40, 6, 33]] }); // Glaskühlschrank, Lämpchen an den Regalen
+// 4 Sicherheit: die Alarmleuchte dreht sich, Strom läuft zu ihr, Monitore leben
+const RUNDUM = [63.7, 33.6, 3.2, 1.8, ALARM, 4.5], ZULEITUNG = rohr(ALARM, 0.8, [31, 33.8], [61, 33.8]);
+dazu("raum-04", { ring: [RUNDUM], fluss: [ZULEITUNG] });
+dazu("raum-04-03", { ring: [RUNDUM], fluss: [ZULEITUNG] });
+dazu("raum-04-06", { ring: [RUNDUM], fluss: [ZULEITUNG], kurve: [[5.5, 41, 6, 5, EIS]] });
+dazu("raum-04-09", { ring: [RUNDUM], fluss: [ZULEITUNG, rohr(ALARM, 1.6, [40, 42.3], [92, 36.8])], zeilen: [[4.5, 40.5, 7, 5]] });
+dazu("raum-04-12", { ring: [RUNDUM], radar: [77.2, 50.2, 5.6], zeilen: [[80.5, 45, 4.5, 9]], holo: [[1, 39, 4.5, 8]] });
+// 6 Firma: die Funktürme und Stecknadeln auf der Karte blitzen auf, Funkgerät blinkt (keine Linien darüber, Harry-Abnahme 29.12.2026)
+const TUERME = [[20.3, 42.3], [27.7, 47.3], [40.6, 41.3], [18.6, 53], [33.5, 52.5]];
+const NADELN = [[20.2, 42], [28, 47], [40.5, 41.5], [40.5, 47.8], [24.5, 54.5], [33, 51.5]];
+const FUNKGERAET = [36, 58, 10, 6];
+dazu("raum-06", { glanz: TUERME, blinken: [FUNKGERAET] });
+dazu("raum-06-03", { glanz: TUERME, blinken: [FUNKGERAET, [58, 59, 13, 6]] });
+dazu("raum-06-06", { glanz: NADELN, blinken: [FUNKGERAET] });
+dazu("raum-06-09", { glanz: NADELN, blinken: [FUNKGERAET], kurve: [[47.3, 47.3, 5.6, 3.4]], zeilen: [[56.5, 40, 11, 7]] });
+dazu("raum-06-12", { holo: [[56, 52, 21, 12]], ring: [[65.5, 66.5, 4.6, 1.5, EIS, 2.4]], zeilen: [[5, 41.5, 9.5, 6.5], [46.5, 42, 10, 6]], blinken: [FUNKGERAET] });
+// 7 Tresor: Licht kreist auf dem Handrad, Zählmaschine rechnet, Laser pulsen
+const handrad = (y) => [31, y, 3.4, 4, HELL, 1.3];
+dazu("raum-07", { ring: [handrad(57.3)] });
+dazu("raum-07-03", { ring: [handrad(57.3)] });
+dazu("raum-07-06", { ring: [handrad(56.6)], zeilen: [[77.5, 55, 6, 2.6, "150,255,160"]], blinken: [[77, 57.5, 10, 4]] });
+dazu("raum-07-09", { ring: [handrad(56.6)], zeilen: [[77.5, 55, 6, 2.6, "150,255,160"]], fluss: [rohr(ALARM, 1.5, [20.3, 34], [63, 57.5], [68.8, 68.3], [38.5, 76.5]), rohr(ALARM, 1.5, [75.3, 33.8], [37.8, 63.5])] });
+dazu("raum-07-12", { holo: [[41.5, 33, 17, 16], [70.5, 47, 9, 15, HELL, 0.6]], ring: [[50, 39.3, 10, 9.6, EIS, 1.5]], fluss: [rohr(ALARM, 1.3, [40.8, 48], [59, 63.5]), rohr(ALARM, 1.3, [59, 48], [40.8, 63.5])] });
+// 8 Handels-Terminal: Kurse laufen über die Schirme, Rechner blinken
+const RECHNER = [31.3, 68.5, 4, 9];
+const KURVEN = [[32, 44, 10.5, 6, "120,255,160"], [44.8, 54, 10.6, 6, "120,255,160", 1.3], [58.5, 44.8, 9.4, 5.6, "255,110,90", 0.8]];
+const DATEN = [[31.5, 54, 10, 6], [58.8, 54, 9.6, 6]];
+dazu("raum-08", { kurve: KURVEN, zeilen: DATEN, blinken: [RECHNER] });
+dazu("raum-08-03", { kurve: KURVEN, zeilen: [...DATEN, [7, 38, 11, 7]], blinken: [RECHNER] });
+dazu("raum-08-06", { kurve: [...KURVEN, [37.5, 26.3, 23, 2.2, "120,255,160", 1.6]], zeilen: DATEN, blinken: [RECHNER] });
+dazu("raum-08-09", { kurve: [[38, 26.3, 23, 2.2, "120,255,160", 1.6], [18.8, 62.2, 4.4, 2.6]], blinken: [[33, 41, 34, 13], RECHNER], zeilen: [[33, 41, 7, 8]] }); // Weltkarte
+dazu("raum-08-12", { kurve: [KURVEN[0], KURVEN[2]], zeilen: DATEN, blinken: [[67.5, 39, 21, 12]], ring: [[50, 92, 29, 5.5, EIS, 1.2]] }); // Lichtkreis am Boden
+// 9 Mining-Rack: Lüfter und Lampen laufen schon; dazu Strom in den Kabeln, Kühlwasser, Plasma
+const KABEL = [rohr("120,255,150", 0.7, [11, 83.3], [50, 83.3]), rohr("120,255,150", 0.7, [87, 83.3], [50, 83.3])];
+dazu("raum-09", { fluss: KABEL });
+dazu("raum-09-03", { fluss: KABEL });
+dazu("raum-09-06", { fluss: KABEL });
+dazu("raum-09-09", { fluss: [rohr(EIS, 0.8, [13, 87.8], [48, 87.8]), rohr(EIS, 0.8, [86, 87.8], [60, 87.8])], ring: [[60, 39.5, 4, 4.3, ALARM, 0.8]] }); // Kühlkreis, Manometer
+dazu("raum-09-12", { holo: [[46, 46, 8, 25, EIS, 1.6]], ring: [[50, 58, 6.5, 2.2, EIS, 3]], fluss: [rohr("120,255,190", 0.7, [62, 55], [62.5, 45], [87, 43.8], [99, 41])] });
 export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...STUFEN[datei] });
 
 export function roboterStarten(flaeche, nr, datei) {

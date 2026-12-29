@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { RAEUME, STUFEN, raumVon, neueRoboter, probeBild, weiter, zuckt, bandPunkt } from "../js/roboter.js";
 
 assert.equal(RAEUME.length, 12);
-// Stufenbilder: Name passt zu einem Raum, eigene Stellen ersetzen nur, was genannt ist
+// Stufenbilder (auch das Grundbild): Name passt zu einem Raum, eigene Stellen ersetzen nur, was genannt ist
 const stufen = Object.keys(STUFEN).map((datei) => [raumVon(+datei.slice(5, 7) - 1, datei), datei]);
-for (const [raum, datei] of stufen) assert.ok(/^raum-(0[1-9]|1[0-2])-(03|06|09|12)$/.test(datei) && raum.lampe && raum.leute.length, datei);
+for (const [raum, datei] of stufen) assert.ok(/^raum-(0[1-9]|1[0-2])(-(03|06|09|12))?$/.test(datei) && raum.lampe && raum.leute.length, datei);
 assert.equal(raumVon(1, "raum-02-12").beben, null);
 assert.equal(raumVon(1, "raum-02-06").beben, RAEUME[1].beben, "ohne Eintrag gilt der Grundraum");
 assert.deepEqual(raumVon(2, "raum-03-06").lampe, RAEUME[2].lampe);
@@ -75,4 +75,13 @@ for (let nr = 1; nr <= 12; nr++)
       for (let i = 0; i < 6; i++) weiter(r, 0.05);
       assert.notEqual(probeBild(r) + r.x + "," + r.y, vorher, datei + " steht am Anfang still");
     }
+  }
+
+// Abgenommene Räume (29.12.2026): jede Stufe hat mindestens zwei sichtbare Bewegungen, alle Zahlen im Bild
+for (const nr of [3, 4, 6, 7, 8, 9])
+  for (const stufe of ["", "-03", "-06", "-09", "-12"]) {
+    const datei = "raum-" + String(nr).padStart(2, "0") + stufe, r = raumVon(nr - 1, datei);
+    const arten = ["kurve", "zeilen", "fluss", "funken", "holo", "ring", "dunst", "blinken", "glanz", "radar", "rad", "wirbel", "band", "kerze", "schirm"];
+    assert.ok(arten.filter((a) => r[a]?.length || r[a]?.eck).length >= 2, datei + " bewegt sich zu wenig");
+    for (const f of r.fluss || []) assert.ok(f.slice(2).every(([x, y]) => x >= 0 && x <= 100 && y >= 0 && y <= 100), datei + " Leitung außerhalb");
   }

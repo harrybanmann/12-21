@@ -2122,3 +2122,7 @@ button[data-stand=fehler]>i{display:none}
 /* Kommandozentrale: erst die Raketen-Plätze und ihre Auswahl, darunter das Speichern */
 #faehigkeiten-box:not([hidden]){display:flex;flex-direction:column}
 #faehigkeiten-box>:is(#raketen-plaetze,#passive-plaetze,#combo-zeile,#raketen-wahl,#passive-wahl){order:-1}
+
+/* Titelbild auf dem Start-Bildschirm (js/intro.js). Spielt man die Mutter, sitzt sie auch dort am Pult */
+#intro.titelbild { background: url(../bilder/ui/titel.webp) 72% 50% / cover no-repeat; }
+html[data-pilot="mutter"] #intro.titelbild { background-image: url(../bilder/ui/titel-pilotin.webp); }

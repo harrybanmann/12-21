@@ -54,6 +54,11 @@ export const BILDER = {
   "bilder/familie/vater-stehend.webp": "bilder/familie/mutter-stehend.webp",
   "bilder/geschichte/z01-3.webp": "bilder/geschichte/z01-3-pilotin.webp",
   "bilder/geschichte/z03-3.webp": "bilder/geschichte/z03-3-pilotin.webp",
+  "bilder/geschichte/z09-3.webp": "bilder/geschichte/z09-3-pilotin.webp",
+  "bilder/geschichte/z10-3.webp": "bilder/geschichte/z10-3-pilotin.webp",
+  "bilder/geschichte/z11-3.webp": "bilder/geschichte/z11-3-pilotin.webp",
+  "bilder/geschichte/z12-1.webp": "bilder/geschichte/z12-1-pilotin.webp",
+  "bilder/geschichte/z12-3.webp": "bilder/geschichte/z12-3-pilotin.webp",
   "bilder/zentrale/vater-pult.webp": "bilder/zentrale/mutter-pult.webp",
 };
 export const alsPilot = (text) => (wer === "mutter" && MUTTER[text]) || text;

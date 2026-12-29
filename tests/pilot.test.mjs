@@ -68,7 +68,7 @@ for (const [vater, mutter] of Object.entries(BILDER)) {
   // Am Pult gehören zu jedem Bild zwei Tipp-Stellungen (mechSeite in js/artefakt-ui.js hängt -tipp und -tipp-2 an)
   if (vater.includes("-pult")) for (const b of [vater, mutter]) for (const art of ["-tipp", "-tipp-2"]) assert.ok(existsSync(hier(b.replace(".webp", art + ".webp"))), "Tipp-Bild fehlt: " + b + " " + art);
 }
-assert.equal(pilotBild("bilder/geschichte/z09-3.webp"), "bilder/geschichte/z09-3.webp", "ohne eigenes Bild bleibt das vorhandene");
+assert.equal(pilotBild("bilder/geschichte/z08-3.webp"), "bilder/geschichte/z08-3.webp", "ohne eigenes Bild bleibt das vorhandene");
 assert.equal(alsPilot("Weiter"), "Weiter");
 assert.match(funkspruch(1), /^Ehemann: „Hallo, mein Schatz/);
 assert.match(funkspruch(2), /^Tochter: „Mama!/);
@@ -87,6 +87,9 @@ assert.match(funkspruch(2), /Papa!/);
 for (const datei of ["index.html", "sw.js"]) {
   if (existsSync(hier(datei))) assert.ok(!/mutter-(stehend|hockend)|-pilotin/.test(lesen(datei)), datei + " lädt Bilder der Mutter vor");
 }
+// Titelbild: Der Start-Bildschirm entsteht, bevor der Spielstand gelesen ist. Deshalb wählt das CSS über data-pilot.
+assert.match(lesen("css/style.css"), /html\[data-pilot="mutter"\] #intro\.titelbild \{ background-image: url\(\.\.\/bilder\/ui\/titel-pilotin\.webp\)/);
+assert.ok(existsSync(hier("bilder/ui/titel-pilotin.webp")));
 // Die Frage baut ihre Karten erst, wenn sie gebraucht wird
 assert.ok(!lesen("index.html").includes("pilot-frage"));
 assert.ok(lesen("index.html").includes('id="pilot-wahl"'), "Einstellung fehlt");

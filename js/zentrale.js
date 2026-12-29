@@ -5,10 +5,10 @@
 import { andocken, KONTAKT } from "./zentrale-effekte.js?v=197";
 import { armArbeitet, armAuftrag } from "./zentrale-arme.js?v=197";
 export const PLAETZE = [
-  { nr: 0, name: "Bauteile", ziel: [0.478, 0.834], satz: "Hier baue ich ihn aus. Fang beim Rumpf an." },
+  { nr: 0, name: "Bauteile", ziel: [0.478, 0.834], satz: "Hier baue ich ihn aus. Fang mit einem Teil an, das leuchtet." },
   { nr: 1, name: "Munition", ziel: [0.5, 0.611], satz: "Neue Munition. Die alte wirkt schwächer weiter." },
   { nr: 8, name: "Raketen", ziel: [0.203, 0.462], satz: "Such dir aus, was in den Rucksack kommt." },
-  { nr: 6, name: "Schild", ziel: [0.582, 0.442], satz: "Der Schild fängt Treffer ab, bevor es ans Leben geht." },
+  { nr: 6, name: "Schild", ziel: [0.582, 0.442], satz: "Ohne Schild geht jeder Treffer direkt ans Leben." },
   { nr: 2, name: "Sammel-Drohne", ziel: null, satz: "Sie holt Geld und Baupläne vom Boden." },
   { nr: 5, name: "Ziel-Drohne", ziel: null, satz: "Sie zeigt dem Mech, wen er zuerst treffen soll." },
   { nr: 7, name: "Waffe und Werte", ziel: [0.723, 0.6] },

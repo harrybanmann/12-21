@@ -127,6 +127,6 @@ assert.deepEqual([doppelt.dungeonRest(5), doppelt.dungeonNurGeld(5), plaene(dopp
 // Beute-Streifen: viele Namen kurz, das Geld steht immer dabei
 const text1 = Function("anzeige", "hoechstes", "faehigkeiten", "teile", "geldGrund", "zahl", "waehrung", main.match(/const kurzeListe = .*\nconst planText = .*\n/)[0] + "return planText")(
   () => ({ name: "Krit" }), () => 12, { werte: () => ({ name: "Laser", seltenheit: { name: "Selten" } }) }, { alle: () => [{ id: "a", name: "Feder" }] }, () => "", String, () => ({ name: "Denar" }));
-assert.equal(text1({ neu: [[0, 1]], skills: [1], teile: ["a"], geld: 5 }), "Bauplan Krit (Tech, Zeitalter 1), Bauplan Laser (Selten), Bauplan Feder, +5 Denar");
-assert.equal(text1({ neu: [[0, 1], [0, 2]], skills: [1, 2, 3], teile: ["a"], geld: 5 }), "Bauplan Krit (Tech, Zeitalter 1), Bauplan Krit (Tech, Zeitalter 1), Bauplan Laser (Selten), 3 weitere Baupläne, +5 Denar");
+assert.equal(text1({ neu: [[0, 1]], skills: [1], teile: ["a"], geld: 5 }), "Bauplan „Krit“ (Tech, Zeitalter 1), Bauplan Laser (Selten), Bauplan Feder, +5 Denar");
+assert.equal(text1({ neu: [[0, 1], [0, 2]], skills: [1, 2, 3], teile: ["a"], geld: 5 }), "Bauplan „Krit“ (Tech, Zeitalter 1), Bauplan „Krit“ (Tech, Zeitalter 1), Bauplan Laser (Selten), 3 weitere Baupläne, +5 Denar");
 console.log("bauplan-quellen ok");

@@ -2139,7 +2139,7 @@ const geldGrund = (r) => {
 };
 // Mit Bonus bringt ein Sieg bis zu 20 Baupläne, alle Namen passen nicht in den Streifen
 const kurzeListe = (l) => (l.length > 4 ? [...l.slice(0, 3), l.length - 3 + " weitere Baupläne"] : l);
-const planText = (r) => kurzeListe(r.neu.map(([z, k]) => "Bauplan " + anzeige(k, hoechstes()).name + " (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.teile.map((id) => "Bauplan " + teile.alle().find((t) => t.id === id).name))).concat(r.geld ? geldGrund(r) + "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
+const planText = (r) => kurzeListe(r.neu.map(([z, k]) => "Bauplan „" + anzeige(k, hoechstes()).name + "“ (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.teile.map((id) => "Bauplan " + teile.alle().find((t) => t.id === id).name))).concat(r.geld ? geldGrund(r) + "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
 // Karten für den Bauplan-Moment. Tech-Baupläne haben keine Qualität, dort steht der Baum.
 function planKarten(r) {
   const knopf = (id) => () => $("leiste").querySelector(`[data-id="${id}"]`);
@@ -2647,7 +2647,8 @@ const EINSTIEG = [
   einstiegUpgrade("waffe", "keule", "Kaufe eine stärkere Waffe. Dann macht dein Mech mehr Schaden."),
   einstiegUpgrade("ausdauer", "fell", "Kaufe mehr Ausdauer. Dann hält dein Mech länger durch."),
   {
-    id: "bauteil", text: "Öffne die Kommandozentrale und baue ein Teil aus. So wird dein Mech stärker.",
+    // Wer schon in der Kommandozentrale steht, soll sie nicht mehr „öffnen“ (Tester 29.12.2026)
+    id: "bauteil", text: () => (offenerReiter === "mech-fenster" ? "Baue ein Teil aus. So wird dein Mech stärker." : "Öffne die Kommandozentrale und baue ein Teil aus. So wird dein Mech stärker."),
     stand: () => mechLevel(stand.gemeinsam.mech), bereit: () => bauteile.baubar() > 0,
     ziel: () => ($("info").hidden ? anPlatz(0, (s) => (s(".pl.up.wahl") ? s("#bauen") : s(".pl.up"))) : false),
   },

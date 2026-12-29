@@ -20,7 +20,8 @@ export function dran(schritte, e, aktuell) {
 }
 // Von vorn: Was schon da ist, zählt nicht als erledigt
 export const vonVorn = (schritte) => ({ fertig: [], basis: Object.fromEntries(schritte.filter((s) => s.stand).map((s) => [s.id, s.stand()])) });
-// Kasten über oder unter das Ziel, nie darauf. Liegt das Ziel in einem Fenster (feld), dann daneben, damit dessen Text lesbar bleibt.
+// Kasten über oder unter das Ziel, nie darauf. Liegt das Ziel in einem Fenster oder in der Auswahl der Kommandozentrale (feld),
+// dann daneben, damit dessen Text und die anderen Knöpfe frei bleiben (Tester 29.12.2026: Kasten lag über Titel und Bauteil-Reihen).
 export const kastenOrt = (r, hoehe, kasten, feld, rand = 12) => {
   if (feld && feld.top - rand - kasten >= rand) return feld.top - rand - kasten;
   if (feld && feld.bottom + rand + kasten <= hoehe - rand) return feld.bottom + rand;
@@ -56,5 +57,5 @@ export function zeigen(kasten, ziel) {
   // Im Kampf fester Platz (css/style.css, .kampfbild): darüber kommen kurze Meldungen, darunter liegen Lebensbalken und Raketen
   const oben = !document.querySelector(".fenster:not([hidden])");
   kasten.classList.toggle("kampfbild", oben);
-  kasten.style.top = oben ? "" : kastenOrt(r, innerHeight, kasten.offsetHeight, ziel.closest("#info .karte")?.getBoundingClientRect()) + "px";
+  kasten.style.top = oben ? "" : kastenOrt(r, innerHeight, kasten.offsetHeight, (ziel.closest("#info .karte") || ziel.closest("#auswahl"))?.getBoundingClientRect()) + "px";
 }

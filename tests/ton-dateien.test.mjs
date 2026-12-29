@@ -4,11 +4,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { DATEIEN, MUSIK, musikStueck } from "../js/ton.js";
 
 test("Musik passt zur Szene", () => {
-  assert.equal(musikStueck(), "kampf1");
-  assert.equal(musikStueck({ zeitalter: 6 }), "kampf1");
-  assert.equal(musikStueck({ zeitalter: 7 }), "kampf2");
-  assert.equal(musikStueck({ zeitalter: 7, boss: true }), "boss");
-  assert.equal(musikStueck({ zeitalter: 7, boss: true, bunker: true }), "bunker");
+  assert.equal(musikStueck(), "kampf3");
+  assert.equal(musikStueck({ boss: true }), "boss2");
+  assert.equal(musikStueck({ boss: true, bunker: true }), "bunker");
 });
 test("jede Tondatei ist da, alles zusammen höchstens 5 MB", () => {
   const ordner = new URL("../ton/", import.meta.url);

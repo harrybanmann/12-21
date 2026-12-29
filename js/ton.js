@@ -1,4 +1,4 @@
-// Töne und Musik (Q39, Q71): im Browser erzeugt, dazu Dateien aus ton/ (alle CC0, Liste in ton/DANKE.md). Fehlt eine Datei, spielt der alte Ton. Musik anderer Apps läuft weiter („ambient“).
+// Töne und Musik (Q39, Q71): im Browser erzeugt, dazu Dateien aus ton/ (Herkunft und Lizenzen in ton/DANKE.md). Fehlt eine Datei, spielt der alte Ton. Musik anderer Apps läuft weiter („ambient“).
 export const TON_START = { fx: 50, musik: 25, fxAus: false, musikAus: false, aus: false, vibration: true };
 const regler = (x, std) => (Number.isFinite(x) ? Math.min(100, Math.max(0, Math.round(x))) : std);
 // Aus dem Spielstand, fehlende oder kaputte Werte werden ersetzt
@@ -48,8 +48,8 @@ export const DATEIEN = {
 };
 // Musik aus Dateien: [Anfang, Schleife von, Schleife bis] in Sekunden. Vor und hinter der Schleife liegen 0,2 s Zugabe,
 // damit der Vorlauf der AAC-Dateien keine Lücke macht.
-export const MUSIK = { kampf1: [0.2, 0.2, 48.807596], kampf2: [0.2, 0.2, 80.759433], boss: [0.2, 18.2, 82.2], bunker: [0.2, 0.2, 55.057143] };
-export const musikStueck = ({ zeitalter = 1, boss = false, bunker = false } = {}) => (bunker ? "bunker" : boss ? "boss" : zeitalter > 6 ? "kampf2" : "kampf1");
+export const MUSIK = { kampf3: [0.2, 0.2, 88.2], boss2: [0.2, 0.2, 72.2], bunker: [0.2, 0.2, 55.057143] };
+export const musikStueck = ({ boss = false, bunker = false } = {}) => (bunker ? "bunker" : boss ? "boss2" : "kampf3");
 const BLENDE = 1.2; // Sekunden
 
 // Musik: 4 Takte zu je 8 Achteln in a-Moll, Bass und gebrochene Akkorde
@@ -237,7 +237,7 @@ export function tonSystem(werte, pfad) {
   setInterval(musikSchritt, 150);
   return {
     setzen: () => (wecken(), setzen()),
-    // Welche Musik gerade passt: { zeitalter, boss, bunker }
+    // Welche Musik gerade passt: { boss, bunker }
     szene: (s) => (wunsch = s && musikStueck(s)),
     // Läuft der Ton und ist die Datei da? (für die Hörprobe)
     bereit: (name) => ctx?.state === "running" && (!pfad || (DATEIEN[name] ? DATEIEN[name].slice(1).every((x) => puffer[x] || fehler[x]) : !!(gruppen || fehler.kampf))),

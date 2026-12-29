@@ -1,12 +1,9 @@
 # Danke für Musik und Geräusche
 
-Alle Dateien stehen unter CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.de), auf den Originalseiten geprüft am 28.12.2026. Eine Nennung ist freiwillig. Alle Stücke sind gekürzt, leiser gemacht und in AAC umgewandelt.
+Alle Dateien außer der Musik für Kampf und Boss stehen unter CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.de), auf den Originalseiten geprüft am 28.12.2026. Eine Nennung ist freiwillig. Alle Stücke sind gekürzt, leiser gemacht und in AAC umgewandelt.
 
 | Im Spiel | Name | Urheber | Lizenz | Link |
 |---|---|---|---|---|
-| Musik Kampf, Zeitalter 1 bis 6 | Friendly Talk On a Robotic Battlefield (Looped) | illin | CC0 | https://opengameart.org/content/friendly-talk-on-a-robotic-battlefield-looped |
-| Musik Kampf, Zeitalter 7 bis 12 | Black Diamond | Joth | CC0 | https://opengameart.org/content/black-diamond |
-| Musik Boss | OMW to beat the big bad | Fupi | CC0 | https://opengameart.org/content/omw-to-beat-the-big-bad |
 | Musik Bunker | Near and Far | Joth | CC0 | https://opengameart.org/content/near-and-far |
 | Rakete | 50 CC0 Sci-Fi SFX (rocket_01) | rubberduck | CC0 | https://opengameart.org/content/50-cc0-sci-fi-sfx |
 | Boss-Auftritt | Short alarm | yd | CC0 | https://opengameart.org/content/short-alarm |
@@ -20,3 +17,14 @@ Alle Dateien stehen unter CC0 1.0 (https://creativecommons.org/publicdomain/zero
 | Münzen | 12 Coin Sound Effects (3, 7, 8, 11) | StarNinjas | CC0 | https://opengameart.org/content/12-coin-sound-effects |
 | Laser, Einschläge, Explosionen, Flammen, Gift, Energie | Sci-Fi Sounds (1.0) | Kenney (www.kenney.nl) | CC0 | https://opengameart.org/content/sci-fi-sounds |
 | Eis, Störung, Reparatur | Interface Sounds (1.0) | Kenney (www.kenney.nl) | CC0 | https://opengameart.org/content/interface-sounds |
+
+## Musik für Kampf und Boss: mit KI erzeugt
+
+`kampf3.m4a` und `boss2.m4a` hat Google Gemini am 29.12.2026 für 12:21 erzeugt, über Harrys eigenes Konto. Für das Spiel sind sie gekürzt, zur Schleife geschnitten, leiser gemacht und in AAC umgewandelt.
+
+Nutzungsregeln, auf den offiziellen Seiten gelesen am 29.12.2026:
+
+- Google erhebt keinen Anspruch auf das Eigentum an erzeugten Inhalten (Nutzungsbedingungen, gültig ab 30.07.2026): https://policies.google.com/terms
+- Ein Verbot, die Musik zu veröffentlichen oder damit Geld zu verdienen, steht dort nicht. Eine ausdrückliche Erlaubnis dafür steht dort auch nicht.
+- Nicht als von Menschen gemacht ausgeben und keine Rechte anderer verletzen (Regeln für generative KI, Fassung vom 17.12.2024 und neue Fassung ab 05.01.2027): https://policies.google.com/terms/generative-ai/use-policy
+- Jedes Stück trägt ein unhörbares Wasserzeichen von Google, das es als KI-Musik erkennbar macht: https://support.google.com/gemini/answer/16901237

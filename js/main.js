@@ -2568,7 +2568,7 @@ function tonZeichnen() {
 let bossVorher = false;
 function kampfToene(z) {
   ton.stillen(!!raffer);
-  ton.szene({ zeitalter: zeitalter().nummer, boss: z.boss, bunker: !$("bunker-fenster").hidden });
+  ton.szene({ boss: z.boss, bunker: !$("bunker-fenster").hidden });
   if (z.boss && !bossVorher) {
     ton.spielen("boss");
     const boss = gegnerDaten().boss;

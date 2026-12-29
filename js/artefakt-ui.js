@@ -325,9 +325,9 @@ export function miningSeite(fenster, api) {
   function zeichnen() {
     // Strompreise liegen oft unter 1, zahl() würde sie auf 0 runden.
     const preisText = (x) => (x >= 100 ? zahl(x) : x.toLocaleString("de-DE", { maximumSignificantDigits: 3 }));
-    const re = farm.rechnerListe(), strom = farm.energieListe(), z = kinder(q("#mzeile")).map((e) => e.lastElementChild);
+    const re = farm.rechnerListe(), strom = farm.energieListe(), kosten = farm.stromProStunde(), z = kinder(q("#mzeile")).map((e) => e.lastElementChild);
     txt(z[0], farm.allesVerteilt() ? "alle 21 Mio. ₿ voll" : api.btc(farm.btcProStunde()) + " ₿ / Std.");
-    txt(z[1], farm.allesVerteilt() ? "aus" : farm.stromFehlt() ? "Geld fehlt" : "−" + zahl(farm.stromProStunde()) + " / Std.");
+    txt(z[1], farm.allesVerteilt() ? "aus" : farm.stromFehlt() ? "Geld fehlt" : kosten > 0 ? "−" + preisText(kosten) + " / Std." : "0 / Std.");
     txt(z[2], farm.anzahlRechner() + " / " + farm.plaetze());
     const jetzt = re.map((r) => r.anzahl).join();
     if (jetzt !== raum) {

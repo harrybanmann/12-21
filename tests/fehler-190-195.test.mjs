@@ -143,4 +143,14 @@ for (const offen of [false, true]) {
   st.za = 2;
   assert.ok(fo.moeglich());
 }
+// ---------- Tester 29.12.: Turm-Meldung nie über Fenstern, Strom ohne Rechner nicht „−0“ ----------
+{
+  const lies = (d) => readFileSync(new URL("../js/" + d, import.meta.url), "utf8");
+  const zweig = lies("main.js").match(/if \(name === "kosmosWelle"\) \{([\s\S]*?)return;/)[1];
+  const lauf = (fenster) => { let n = 0; new Function("gegner", "document", "kurzMeldung", "daten", zweig)({ welle: 30, mult: 1 }, { querySelector: () => fenster }, () => n++, { einstellungen: {} }); return n; };
+  assert.deepEqual([lauf(null), lauf({})], [1, 0]);
+  const ui = lies("artefakt-ui.js"), preis = ui.match(/const preisText = (.*);/)[1], strom = ui.match(/"Geld fehlt" : (kosten .*\/ Std\.")\);/)[1];
+  const text = (kosten) => new Function("kosten", "zahl", "const preisText = " + preis + "; return " + strom)(kosten, (x) => "" + Math.round(x));
+  assert.deepEqual([text(0), text(0.25), text(500)], ["0 / Std.", "−0,25 / Std.", "−500 / Std."]);
+}
 console.log("ok");

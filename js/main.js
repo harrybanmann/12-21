@@ -2056,7 +2056,7 @@ function kampfEreignis(name, gegner) {
     return;
   }
   if (name === "kosmosWelle") {
-    if (gegner.welle % 10 === 0) kurzMeldung("Endlos-Turm: Stockwerk " + gegner.welle + " geschafft! Geld jetzt ×" + Math.min(2, gegner.mult + (daten.einstellungen.kosmos?.multJeWelle || 0.02)).toFixed(2).replace(".", ","));
+    if (gegner.welle % 10 === 0 && !document.querySelector(".fenster:not([hidden])")) kurzMeldung("Endlos-Turm: Stockwerk " + gegner.welle + " geschafft! Geld jetzt ×" + Math.min(2, gegner.mult + (daten.einstellungen.kosmos?.multJeWelle || 0.02)).toFixed(2).replace(".", ","));
     return;
   }
   if (name === "kosmosNiederlage") {

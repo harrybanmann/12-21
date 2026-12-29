@@ -31,7 +31,10 @@ assert.equal(pilotPruefen(null), "vater");
 
 // Gleiche Werte: Außer dem einen Feld unterscheidet die Stände nichts, und kein Rechen-Modul kennt die Wahl
 {
+  const uhr = Date.now, t = uhr();
+  Date.now = () => t; // sonst liegt manchmal 1 ms zwischen beiden Ständen
   const a = neuerStand("steinzeit"), b = neuerStand("steinzeit");
+  Date.now = uhr;
   b.gemeinsam.pilot = "mutter";
   a.zuletztGespeichert = b.zuletztGespeichert = 0;
   delete a.gemeinsam.pilot;

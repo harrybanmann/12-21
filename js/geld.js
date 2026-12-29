@@ -76,6 +76,8 @@ export function umtauschen(seite, altId, neuId, kurs) {
   seite.waehrungen[neuId] = (seite.waehrungen[neuId] || 0) + getauscht;
   if (seite.haushalt) seite.haushalt.schulden = (seite.haushalt.schulden || 0) * kurs;
   for (const p of (seite.trading && seite.trading.positionen) || []) p.einsatz *= kurs;
+  // Das beste Kampf-Tempo ist in der alten Währung gemessen. Ohne das zahlte die Pause nach dem Aufstieg das Tempo vom Ende des alten Zeitalters (Tester 29.12.2026: 5- bis 18-mal so viel wie aktiv).
+  if (altId !== neuId) seite.bestTempo = 0;
   return getauscht;
 }
 

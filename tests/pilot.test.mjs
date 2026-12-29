@@ -66,7 +66,7 @@ for (const [vater, mutter] of Object.entries(BILDER)) {
   assert.equal(pilotBild(vater), mutter);
   assert.ok(existsSync(hier(vater)) && existsSync(hier(mutter)), "Bild fehlt: " + mutter);
   // Am Pult gehören zu jedem Bild zwei Tipp-Stellungen (mechSeite in js/artefakt-ui.js hängt -tipp und -tipp-2 an)
-  if (vater.includes("-pult")) for (const b of [vater, mutter]) for (const art of ["-tipp", "-tipp-2"]) assert.ok(existsSync(hier(b.replace(".webp", art + ".webp"))), "Tipp-Bild fehlt: " + b + " " + art);
+  if (vater.includes("/zentrale/")) for (const b of [vater, mutter]) for (const art of ["-tipp", "-tipp-2"]) assert.ok(existsSync(hier(b.replace(".webp", art + ".webp"))), "Tipp-Bild fehlt: " + b + " " + art);
 }
 assert.equal(pilotBild("bilder/geschichte/z08-3.webp"), "bilder/geschichte/z08-3.webp", "ohne eigenes Bild bleibt das vorhandene");
 assert.equal(alsPilot("Weiter"), "Weiter");

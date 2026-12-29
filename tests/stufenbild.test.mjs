@@ -21,11 +21,11 @@ assert.equal(stufenBild(R, 9, da), "bilder/bunker/raum-03-06.webp");
 assert.equal(stufenBild("bilder/bunker/raum-04.webp", 9, da), "bilder/bunker/raum-04.webp"); // anderer Raum bleibt beim heutigen
 
 // Die echte Liste: jeder Eintrag hat eine Datei, und jede Stufe von Werkstatt und 12 Räumen führt zu einer vorhandenen Datei
-const ordner = (n) => (n.startsWith("werkstatt-") ? "bilder/ui/" : "bilder/bunker/");
+const ordner = (n) => (n.startsWith("werkstatt-") ? "bilder/ui/" : n.startsWith("pult-") ? "bilder/zentrale/" : "bilder/bunker/");
 for (const n of DA) {
-  assert.match(n, /^(werkstatt|raum-(0[1-9]|1[0-2]))-(0[1-9]|1[0-2])$/, n);
+  assert.match(n, /^(werkstatt|pult|raum-(0[1-9]|1[0-2]))-(0[1-9]|1[0-2])$/, n);
   assert.ok(existsSync(new URL("../" + ordner(n) + n + ".webp", import.meta.url)), "Datei fehlt: " + n);
 }
-const heute = [W, ...Array.from({ length: 12 }, (_, i) => "bilder/bunker/raum-" + String(i + 1).padStart(2, "0") + ".webp")];
+const heute = [W, "bilder/zentrale/pult.webp", ...Array.from({ length: 12 }, (_, i) => "bilder/bunker/raum-" + String(i + 1).padStart(2, "0") + ".webp")];
 for (const h of heute) for (let s = 0; s <= 12; s++) assert.ok(existsSync(new URL("../" + stufenBild(h, s), import.meta.url)), h + " Stufe " + s);
 console.log("stufenbild: ok");

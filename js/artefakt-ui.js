@@ -450,7 +450,7 @@ export function mechSeite(fenster, api) {
   const q = seiteBauen(
     fenster,
     '<link rel="stylesheet" href="css/zentrale.css?v=197"><link rel="stylesheet" href="css/zentrale-effekte.css?v=197"><link rel="stylesheet" href="css/zentrale-holo.css?v=197"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
-      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '</div>' + platzHtml() +
+      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="pultbild" alt=""><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '</div>' + platzHtml() +
       '<div id="auswahl" hidden><div id="wahlkopf"><b class="h" id="wahltitel"></b><button id="wahlzu" type="button" aria-label="Auswahl schließen">✕</button></div><p id="vatersatz" hidden></p>' +
       '<div class="seite" id="bauteile"><div id="raster">' + BAUTEILE.map((b, i) => `<button class="pl" type="button"><i style="background-position:${-38 * i}px 0"></i><span>${b[0]}</span><em></em><small>${b[1]}</small><b></b></button>`).join("") + "</div>" +
       '<div id="karte"><div><span class="h" id="kname"></span><br><span class="mu" id="kinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="bauen" type="button">Ausbauen<small id="kosten"></small></button></div>' +
@@ -530,10 +530,19 @@ export function mechSeite(fenster, api) {
       bu.dataset.bild = ws;
       direkt ? zeigen(ws) : bildHolen(ws, zeigen);
     }
+    // Das Pult wächst mit der Halle (Harry 29.12.2026: „neue Halle aber immer das selbe pullt“): eigenes Bild je Evo, unter der Figur.
+    // Erst laden, dann tauschen, sonst steht die Figur kurz ohne Pult da.
+    const PULT = "bilder/zentrale/pult.webp", ps = stufenBild(PULT, e), pb = q("#pultbild");
+    if (ps !== pb.dataset.bild) {
+      const erstes = !pb.dataset.bild;
+      pb.dataset.bild = ps;
+      erstes ? (pb.src = ps) : bildHolen(ps, (p) => p === pb.dataset.bild && (pb.src = p));
+    }
+    q("#pult").hidden = ps !== PULT; // Bildschirm und Lämpchen sitzen nur beim heutigen Pult an diesen Stellen (Grafik 1, 29.12.2026)
     // Am Pult steht, wer gewählt ist (js/pilot.js); geladen werden nur dessen drei Bilder: Ruhe und zwei Tipp-Stellungen, gleiche Namen mit -tipp und -tipp-2
-    const pult = pilotBild("bilder/zentrale/vater-pult.webp").slice(0, -5);
+    const figur = pilotBild("bilder/zentrale/vater.webp").slice(0, -5);
     [["#vater", ""], ["#vatertipp", "-tipp"], ["#vatertipp2", "-tipp-2"]].forEach(([wo, art]) => {
-      const b = q(wo), datei = pult + art + ".webp";
+      const b = q(wo), datei = figur + art + ".webp";
       if (b.getAttribute("src") !== datei) b.src = datei;
     });
     zaehlen(q("#dps"), w.dps, zahl);

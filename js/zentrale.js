@@ -21,7 +21,7 @@ const ruhig = () => window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-mot
 export const titelVon = (nr) => platz(nr)?.name || NEBEN[nr];
 
 // Orte in Punkten des jeweiligen Bildes (Pult 127 × 187, Hebebühne 285 × 121), abgelesen aus den Bildern von Grafik 1
-// Stellen im Bild „Vater samt Pult“ (bilder/zentrale/vater-pult.webp, 581 x 900 mal 0,188): ein Bildschirm, die roten Hebel, rote Lämpchen, eine rote Taste
+// Stellen im Bild des Pults (bilder/zentrale/pult.webp, 581 x 900 mal 0,188): ein Bildschirm, die roten Hebel, rote Lämpchen, eine rote Taste
 const MONITORE = [[85, 61, 6, 10]];
 const LEDS = [[69, 70], [77, 73], [63, 77, 1]];
 const LAMPEN = [[16, 80], [86, 104], [198, 104], [268, 80]];

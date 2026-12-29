@@ -57,7 +57,7 @@ assert.equal(n, 2);
 await new Promise((r) => setTimeout(r, 500));
 assert.equal(n, 2, "kein zweiter Tausch nach dem Überspringen");
 for (const x of Object.values(teile)) for (const { o } of x.bewegt) assert.ok(o.duration + (o.delay || 0) <= 1300, o.duration);
-// Vater samt Pult ist ein Bild (Harry 28.12.): Ruhe-Bild, Tipp-Bild und die Lämpchen darauf liegen deckungsgleich, sonst springt die Hand
+// Figur und Pult sind zwei Bilder (Harry 29.12.: das Pult wächst mit der Halle): Pult, Ruhe-Bild, Tipp-Bild und die Lämpchen liegen deckungsgleich, sonst springt die Hand
 const mass = (id) => Object.fromEntries([...css.match(new RegExp(id + "\\{[^}]*"))[0].matchAll(/(left|bottom|width|height|top):(-?\d+)px/g)].map((m) => [m[1], +m[2]]));
 const vater = mass("#vater");
 assert.deepEqual(mass("#vatertipp"), vater);
@@ -77,6 +77,14 @@ assert.ok(css.includes("#vatertipp2,#vatertipp{"), "zweites Tipp-Bild liegt gena
   assert.equal((css.match(/animation:zhand2? 13s step-end infinite/g) || []).length, 2);
 }
 assert.deepEqual(mass("#pult"), vater);
+assert.ok(/q\("#pult"\)\.hidden = ps !== PULT/.test(lies("js/artefakt-ui.js")), "Flimmern nur am heutigen Pult");
+assert.ok(!/#pult\{[^}]*display/.test(lies("css/zentrale.css")), "hidden muss am Pult wirken");
+assert.deepEqual(mass("#pultbild"), vater);
+// Die Hände liegen auf den Tasten: das Pult-Bild steht im Aufbau vor der Figur, bei gleicher Ebene also darunter
+{
+  const ui = readFileSync(new URL("../js/artefakt-ui.js", import.meta.url), "utf8"), z = (id) => +css.match(new RegExp(id + "\\{[^}]*z-index:(\\d+)"))[1];
+  assert.ok(ui.includes('<img id="pultbild" alt=""><img id="vater" alt="">') && z("#pultbild") === z("#vater"), "Pult unter der Figur");
+}
 assert.ok(Math.abs(vater.width / vater.height - 581 / 900) < 0.01, "Seitenverhältnis des Bildes");
 assert.ok(!css.includes("steuerpult") && !buehneHtml.includes("steuerpult"), "das alte Pult ist weg");
 // Das Leuchten sitzt auf den Tasten unter der tippenden Hand (Bilder unterscheiden sich in 200 bis 307 / 381 bis 454 von 581 x 900, Tasten bis 375)

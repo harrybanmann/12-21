@@ -1,4 +1,4 @@
-import { LOGO, funken } from "./startseite-w.js?v=198";
+import { LOGO, funken } from "./startseite-w.js?v=199";
 const B = "bilder/startseiten/5/";
 
 // Räder greifen wirklich ineinander: gleiche Zahnbreite, Abstand und Drehlage aus der Zähnezahl der Bilder

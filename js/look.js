@@ -1,7 +1,7 @@
 // Aussehen der Oberfläche (Harry 29.12.2026, nach der Website): gemaltes Metall je Mech, cremefarbene Schrift, eine Lampe als einziger Glanz.
 // Die Teile liegen fertig in bilder/look/metall/<evo>/. Geladen werden nur die des gewählten Mechs. Als CSS-Variablen wirken sie auch in den Schatten-Bereichen (css/look.css).
-import { NEON_FARBEN } from "./farben.js?v=198";
-import { nachStart } from "./buehne.js?v=198";
+import { NEON_FARBEN } from "./farben.js?v=199";
+import { nachStart } from "./buehne.js?v=199";
 const TEILE = ["knopf", "kachel", "schild", "cockpit", "traeger", "rund", "griff", "schliessen", "rahmen", "balken"];
 // Je Mech: Schrift, leise Schrift, Licht der Lampe, Kante, Bodenton
 const METALL = [

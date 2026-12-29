@@ -1,7 +1,7 @@
 // Kommandozentrale: die zwei Greifarme (Harry 28.12.2026: „langsamer und schöner … einer nach dem anderem und nicht bei zusammen“).
 // Ein Arm fährt ruhig zum Teil am Mech, arbeitet dort, fährt zurück, erst dann kommt der andere. armTakt() läuft bei jedem
 // gemalten Bild der Zentrale. Jede Bewegung beginnt bei der Haltung, die der Arm gerade hat: Schnelles Antippen kann nichts springen lassen.
-import { einrasten, KONTAKT } from "./zentrale-effekte.js?v=198";
+import { einrasten, KONTAKT } from "./zentrale-effekte.js?v=199";
 
 // Oberarm und Unterarm je 100 lang, bis zur Spitze des mittleren Fingers noch 71 (greifer-koerper.webp, 272 Punkte mal 0,268)
 export const ARM = 100, GREIFER = 71;

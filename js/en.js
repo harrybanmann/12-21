@@ -2247,4 +2247,6 @@ export default {
   "Vor späten Bossen sagt dir das Spiel, wenn sich zuerst die Höhlen lohnen": "Before late bosses the game tells you when the caves are worth doing first",
   "Geld für die Zeit ohne dich wird genauer berechnet": "Money earned while you are away is calculated more accurately",
   "Fehler behoben: Die Bauteile-Liste rutscht nicht mehr unter dem Finger weg, der Tipp-Kasten verdeckt keine Teile mehr": "Fixed: the parts list no longer slips away under your finger, and the tip box no longer covers parts",
+  "NEW: Sechs neue Startseiten. Bei jedem Start siehst du eine andere": "NEW: Six new title screens. You see a different one every time you start",
+  "Lüfter in einigen Bunker-Räumen stehen still, bis sie richtig sitzen": "Fans in some bunker rooms stand still until they sit right",
 };

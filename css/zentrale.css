@@ -129,4 +129,8 @@ i.arm .teil{left:46px;top:-14px;height:28px;opacity:0}
 /* Querformat am Handy: Die Bühne behält ihre Höhe (Mech, Pult und Vater ganz sichtbar), dafür rollt die Seite */
 @media (max-height:520px){.uhtml.einzeln>#ausruestung-bereich{overflow-y:auto}.uhtml #ausruestung-bereich:is(.offen,:not(.offen)) #buehne{flex:0 0 262px}
 /* Auswahl offen: Sie steht unter der Bühne statt darüber, sonst sieht man vom Mech nur die Ketten und die Greifarme gar nicht */
-.offen #plaetze{display:none}#auswahl{position:relative;inset:auto;height:auto;flex:none;overflow:visible}}
+.offen #plaetze{display:none}#auswahl{position:relative;inset:auto;height:auto;flex:none;overflow:visible}
+/* Pfeil am unteren Rand: ohne ihn verrät nichts, dass unter dem Bild die Kacheln liegen (Spiel-Tester 29.12.) */
+.uhtml.einzeln>#ausruestung-bereich::after{content:"▼";position:sticky;bottom:6px;flex:none;align-self:center;margin-top:-30px;width:58px;height:30px;border-radius:15px;background:var(--z-boden);border:1px solid var(--z-rand);color:var(--z-weiss);font-size:13px;line-height:28px;text-align:center;pointer-events:none;z-index:9}
+@supports (animation-timeline:scroll()){.uhtml.einzeln>#ausruestung-bereich::after{animation:zpfeil-weg linear both;animation-timeline:scroll(nearest);animation-range:0 60px}}}
+@keyframes zpfeil-weg{to{opacity:0}}

@@ -22,6 +22,8 @@ if (neben) {
 }
 
 if (faellig) {
+  // Der Spielstand wird erst nach diesem Bild gelesen: ohne diese Zeile blitzt kurz das Bild mit dem Vater auf
+  if (/"pilot":"mutter"/.test(lies("the-game-spielstand"))) document.documentElement.setAttribute("data-pilot", "mutter");
   const s = document.createElement("div");
   s.id = "intro";
   s.className = "titelbild"; // Bild in css/style.css, je nachdem, wer am Steuerpult sitzt

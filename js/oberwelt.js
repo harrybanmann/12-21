@@ -367,7 +367,7 @@ export function oberwelt(canvas, werte) {
     const grund = bild(mitteBild(w.za));
     c.clearRect(0, 0, 640, 360);
     if (grund.complete && grund.naturalWidth) c.drawImage(window.EFFEKTE === "aus" ? grund : umgebung(grund, Math.min(MITTE_BIS, w.za), t / 1000), 0, 0, 640, 360);
-    if (w.mauerStufe && wall) wall.hinten();
+    if (w.mauerStufe && wall) wall.hinten(grund);
     turmMalen(w);
     if (w.mauerStufe && wall) wall.malen();
     const blatt = bild("buehne/img/gegner3-z" + zwei(w.za) + ".webp");

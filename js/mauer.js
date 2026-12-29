@@ -1,7 +1,7 @@
 // Mauer links und rechts vom Bunker (Harry 25.12.): Treffer nur als Funken.
 // Harry 26.12.: „die Mauer sollte dauerhaft bleiben und nicht neu auftauchen“: steht sofort, nimmt keinen Schaden, kein Einsturz.
 // Mauer als geschlossenes Viereck um den Bunker (Harry 25.12.), ganz ruhig. Bilder je Stufe: mauer-ring-NN-hinten/-vorne.webp (1280x720),
-// dazu bunker-vorn-zNN.webp, weil der Bunker ins Hintergrundbild gemalt ist. Zeichnen: hinten(), dann Turm, dann malen().
+// dazu bunker-vorn-z01.webp als Umriss, weil der Bunker ins Hintergrundbild gemalt ist. Zeichnen: hinten(), dann Turm, dann malen().
 export const RING = 210; // aeussere Ecke, Abstand von der Bildmitte (640x360)
 const HOCH = 105; // Wandhoehe, fuer Funken
 const R = Math.random;
@@ -67,11 +67,22 @@ export function mauern(c, bild, boden) {
     if (m.blitz > 0) (t.fillStyle = "rgba(255,255,255," + m.blitz * 2.5 + ")"), t.fillRect(0, 0, 1280, 720);
     c.drawImage(tafel, 0, 0, 640, 360);
   }
-  function hinten() {
+  // Der Bunker ist ins Hintergrundbild gemalt: aus dem Bild des Zeitalters ausschneiden, bunker-vorn-z01 gibt nur den Umriss vor.
+  // Vorher stand hinter jeder Mauer der Beton-Bunker aus Zeitalter 1.
+  const vorn = document.createElement("canvas"), v = vorn.getContext("2d");
+  let fuer = null;
+  function hinten(grund) {
     const b = bilder();
-    if (!b) return;
+    if (!b || !grund.complete || !grund.naturalWidth) return;
     ebene(b[0]);
-    c.drawImage(b[2], 0, 0, 640, 360);
+    if (fuer !== grund) {
+      (vorn.width = 1280), (vorn.height = 720); // leert die Fläche auch
+      v.drawImage(b[2], 0, 0, 1280, 720);
+      v.globalCompositeOperation = "source-in";
+      v.drawImage(grund, 0, 0, 1280, 720);
+      fuer = grund;
+    }
+    c.drawImage(vorn, 0, 0, 640, 360);
   }
   function malen() {
     const b = bilder();

@@ -14,7 +14,8 @@
 .zh-linien{position:absolute;left:4px;bottom:70px;width:96px;height:82px;overflow:visible;fill:none;stroke:var(--zh);stroke-width:.9;opacity:.95}
 .zh-linien path{opacity:.4}.zh-linien .zh-teil{opacity:.8;stroke-width:1.2}.zh-linien .kuppel{opacity:.35;stroke-dasharray:3 2}
 .zh-linien path.an{opacity:1;filter:drop-shadow(0 0 2px var(--zh));stroke:color-mix(in srgb,var(--zh) 45%,#fff);stroke-width:1.7}.zh-linien .kuppel.an{stroke-dasharray:none;stroke-width:2.6;filter:drop-shadow(0 0 3px var(--zh))}
-.zh-wert{position:absolute;left:-6px;right:-6px;bottom:154px;height:17px;display:flex;justify-content:center;align-items:baseline;gap:5px;white-space:nowrap;font:700 16px/17px Rajdhani,Inter,sans-serif;color:#fff;text-shadow:0 0 6px var(--zh),0 1px 2px #000}
+/* Lange Zeilen wachsen nach rechts: links ist der Bildrand nur 4 Punkte weg */
+.zh-wert{position:absolute;left:-6px;min-width:116px;width:max-content;bottom:154px;height:17px;display:flex;justify-content:center;align-items:baseline;gap:5px;white-space:nowrap;font:700 16px/17px Rajdhani,Inter,sans-serif;color:#fff;text-shadow:0 0 6px var(--zh),0 1px 2px #000}
 .zh-wert small{font-size:13px;color:color-mix(in srgb,var(--zh) 60%,#fff)}
 .zh-scan{position:absolute;left:6px;bottom:70px;width:92px;height:9px;opacity:0;background:linear-gradient(#0000,color-mix(in srgb,var(--zh) 70%,#fff),#0000)}
 @media (prefers-reduced-motion:no-preference){

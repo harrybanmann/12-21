@@ -198,8 +198,125 @@ function schein(g, x, y, r, farbe, deck) {
 // Lampe zuckt nur etwa alle 50 Sekunden zweimal ganz kurz (Harry 26.12.: Flackern nervt)
 export const zuckt = (t) => (t %= 50) > 49 && (t < 49.07 || (t > 49.16 && t < 49.22));
 
+// Stufenbilder (Raum ab Level 6 und 12) haben andere Moebel: eigene Stellen je Bild, der Rest gilt vom Grundraum weiter
+// (Entscheidung 29.12.2026: Stellen im Code setzen statt neu malen). Wo sich im Bild nichts drehen laesst, lebt Licht oder ein Bildschirm.
+const FEUER = "255,120,40", LILA = "200,120,255", KURSE = [[9.5, 26.3, 20, 2.6], [37.5, 26.3, 25, 2.6], [67.5, 26.3, 23.5, 2.6]];
+export const STUFEN = {
+  "raum-02-12": { // Ring-Reaktor in der Mitte, Rechner an der Wand, alter Motor steht kleiner links
+    rad: [], beben: null, schirm: [[67.8, 33.8, 19.6, 10.2]], blinken: [[8.5, 46, 9, 22], [19, 46, 9.5, 22], [30.5, 46, 8.5, 24], [41, 46, 8.5, 16]],
+    licht: [[26.3, 39.4, 2.2, GRUEN, 1.6], [50, 68, 15, BLAU, 0.9], [57.5, 49.5, 7, BLAU, 1.9]],
+    leute: [[hau(27, 93, 1), schau(73, 90, -1), nimm(84, 91, 1), stell(22, 92, -1)]],
+  },
+  "raum-03-06": { tropfen: [[13.3, 74, 77]], leute: [[nimm(60, 88, 1), stell(32, 91, -1)], [hau(72, 94, 1), schau(46, 89, 1)]] }, // Leiter rechts, Gemuesekisten links
+  "raum-03-12": { // Glas-Kuehlschrank, Tresortuer, Greifarm an der Decke
+    tropfen: [[18, 72, 76.5]], licht: [[26.5, 39.4, 2.2, GRUEN, 1.6], [56, 65, 7, BLAU, 0.5], [79.5, 54.5, 1.8, BLAU, 1.4], [72.3, 61, 1.5, GRUEN, 1.1]],
+    leute: [[nimm(66, 88, 1), stell(27, 91, -1)], [hau(74, 94, 1), schau(46, 89, 1)]],
+  },
+  "raum-04-12": { // Kameras leuchten blau, Radar-Schirm rechts, Bodenplatte unter dem Geschuetz
+    schirm: [[68.5, 43.5, 17.5, 12.5]],
+    licht: [[26.5, 43.5, 2, BLAU, 1.4], [38, 44, 2, BLAU, 1.4], [63.5, 33.5, 11, ROT, 0.55], [50, 71.5, 4, BLAU, 0.8], [62.5, 67.5, 4, BLAU, 0.6], [8, 62, 4, BLAU, 0.7], [39, 49.3, 3, BLAU, 1.1]],
+    leute: [[hau(56, 92, -1), nimm(64, 86, 1), stell(86, 93, 1), schau(70, 90, -1)]],
+  },
+  "raum-05-06": { // zwei Baender, das Rad sitzt tiefer
+    rad: [[12.5, 67, 2.7, 5.2, 1.6]],
+    band: { eck: [[35.5, 61.5], [43.5, 61.5], [35.5, 79], [23.5, 79]], brocken: [[27.4, 76.5], [30.3, 73.3], [32, 69.6], [34.5, 66.3]], auswurf: [37.5, 58.5, 62.5], kiste: [27.5, 88] },
+  },
+  "raum-05-12": { // Schmelzofen, Pruef-Tor, Goldbarren auf dem Band
+    rad: [], kerze: [[69.7, 61.6]], dampf: [[26.5, 47]],
+    licht: [[18, 50, 9, FEUER, 2.6], [42.5, 49, 6, BLAU, 1.3], [5, 65, 5, ROT, 1.7], [70.5, 55, 4, WARM, 0.3]],
+    band: { eck: [[39.8, 55.5], [45.5, 55.5], [35.5, 79.5], [23.5, 79.5]], brocken: [[31.2, 74.5], [33, 71.4], [34.8, 68.2], [37.2, 63.8]], auswurf: [42, 49, 55], kiste: [29.5, 80] },
+    leute: [[hau(44, 93, -1), nimm(84, 91, 1), stell(14, 93, -1)], [schau(58, 90, -1), hau(80, 93, 1)]],
+  },
+  "raum-06-06": { leute: [[hau(42, 93, 1), schau(44, 88, -1), nimm(86, 92, 1), stell(36, 94, -1)]] }, // Hubwagen links unten
+  "raum-06-12": { // Drohnen am Boden, Gelaende-Hologramm auf dem Tisch, zwei Bildschirme
+    kerze: [], schirm: [[4, 41.5, 11, 8], [45.5, 42, 11.5, 7.5]],
+    licht: [[65.5, 66.5, 5, BLAU, 1.2], [66, 58, 10, BLAU, 0.5], [36.5, 88.5, 4, BLAU, 0.9], [96, 89.5, 4, BLAU, 1.1], [43, 57, 2.6, WARM, 1.1], [40.5, 61.3, 2, BLAU, 0.8]],
+    leute: [[hau(47, 94, 1), schau(47, 89, -1), nimm(85, 92, 1), stell(24, 94, -1)]],
+  },
+  "raum-07-06": { // Saecke auf Paletten vorn
+    glanz: [[21, 76.5], [27, 78.5], [34.5, 76], [74.5, 79], [81.5, 78], [72, 61.5], [8, 70], [62, 72], [90, 70], [94, 77]],
+    leute: [[nimm(60, 93, 1), stell(46, 92, -1), schau(52, 86, -1)]],
+  },
+  "raum-07-12": { // Bitcoin-Hologramm, rote Alarmlampen, Muenze in der Vitrine
+    glanz: [[11, 79.5], [13, 80.5], [92, 79], [62, 72], [9, 62], [90, 70], [75.5, 55.5]],
+    licht: [[15, 37.5, 6, ROT, 1.2], [79.5, 37.5, 6, ROT, 1.2], [6.5, 52, 4, ROT, 0.9], [50, 39.5, 11, BLAU, 0.7], [50, 77.5, 5, BLAU, 1.4], [75.5, 55.5, 6, WARM, 0.5], [88.5, 57, 6, BLAU, 0.4]],
+    leute: [[nimm(74, 91, 1), stell(36, 92, -1), schau(28, 89, 1)]],
+  },
+  "raum-08-06": { dampf: [[81.5, 61]], schirm: [...RAEUME[7].schirm, ...KURSE] }, // Kaffee dampft, Kurs-Leiste unter der Decke
+  "raum-08-12": { // runder Tisch mit Fuessen, Weltkarte, kein Luefter mehr
+    rad: [], dampf: [[88, 56]], schirm: [...RAEUME[7].schirm.slice(0, 9), [65.5, 36.5, 24.5, 15.5], ...KURSE],
+    licht: [[40.5, 72.5, 5, BLAU, 0.8], [70, 73, 5, BLAU, 0.6], [27, 63.5, 4, BLAU, 1], [74, 62, 4, WARM, 0.5], [33, 77, 2.6, BLAU, 2]],
+    leute: [[schau(40, 91, 1), nimm(88, 92, 1), stell(14, 93, -1)]],
+  },
+  "raum-09-06": { // nur noch die zwei grossen Luefter, sechs Schraenke
+    rad: RAEUME[8].rad.slice(0, 2), blinken: [[21.5, 48, 8, 22], [32, 48, 8, 22], [42, 47, 8, 22], [52, 47, 8, 24], [62.5, 52, 8, 20], [73, 48, 8, 22]],
+    leute: [[schau(40, 90, 1), nimm(88, 92, 1), stell(12, 93, -1)], [hau(62, 94, 1), schau(36, 91, -1)]],
+  },
+  "raum-09-12": { // Plasma-Saeule in der Mitte, Kuehltanks daneben
+    rad: [[23.5, 36.8, 2.9, 3.1, 8], [75.6, 37.4, 3.2, 3.4, -7]], blinken: [[21.5, 48, 8, 24], [70.5, 48, 9, 24], [90, 46, 9, 30]],
+    licht: [[50, 57, 12, BLAU, 1.5], [50, 75.5, 3, BLAU, 2.2], [37, 68, 6, GRUEN, 0.6], [63, 68, 6, GRUEN, 0.7], [2.5, 72, 6, BLAU, 0.5]],
+    leute: [[schau(27, 91, 1), nimm(88, 92, 1), stell(12, 93, -1)], [hau(62, 94, 1), schau(42, 93, -1)]],
+  },
+  "raum-10-06": { radar: [50, 49.8, 6], licht: [[41.5, 52.6, 4, WARM, 0.27], [7, 55.6, 1.8, WARM, 1.2], [6, 60, 1.8, WARM, 1.7]] }, // Radar-Roehre an der Wand
+  "raum-10-12": { // Erdkugel-Hologramm, Bildschirm-Wand, lila Reaktor
+    licht: [[50, 56, 10, BLAU, 0.8], [50, 66.5, 4, BLAU, 1.6], [84.5, 53.5, 7, LILA, 1.3], [7, 55.6, 1.8, WARM, 1.2], [6, 60, 1.8, WARM, 1.7]],
+    schirm: [[31.5, 38, 9.5, 6.5], [59.5, 38, 9.5, 6.5], [31.5, 45.5, 9.5, 7], [59.5, 45.5, 9.5, 7], [31.5, 53.5, 9.5, 6.5], [59.5, 53.5, 9.5, 6.5], [70, 41, 7, 4.5], [70, 47.5, 6, 5]],
+  },
+  "raum-11-06": { // Drohne haengt, wo der Luefter war; Ketten-Roboter auf der Ladeplatte
+    rad: [], licht: [...RAEUME[10].licht, [1.5, 45.5, 3, GRUEN, 1.3]], glanz: [[33, 72.5], [36, 71.5], [31, 83.5], [34, 84.5], [38, 90.5], [30, 90]],
+    leute: [[hau(48, 94, 1), nimm(50, 91, -1), stell(88, 94, 1)], [schau(24, 94, -1), schau(47, 92, -1)]],
+  },
+  "raum-11-12": { // Saugstrahl, Band, Drohnen in der Luft
+    rad: [[23.5, 37.6, 2.8, 3, 8]], schirm: [[44, 40, 11.5, 4]], glanz: [[34, 71.5], [31, 83.5], [34, 84.5], [38, 90.5], [30, 90], [76, 75.5]],
+    licht: [[37.5, 45, 9, BLAU, 0.9], [37.5, 63, 4, BLAU, 1.8], [8.5, 44, 3, BLAU, 2.4], [62, 41.5, 3, BLAU, 2.1], [73, 34, 2.5, BLAU, 2.6], [85, 34, 2.5, BLAU, 2.3], [23, 82, 4, BLAU, 1], [60.5, 71, 3, FEUER, 1.1]],
+    leute: [[hau(48, 94, 1), nimm(50, 91, -1), stell(88, 94, 1)], [schau(24, 94, -1), schau(47, 92, -1)]],
+  },
+  "raum-12-12": { // runde Konsole mit Fuessen, Gelaende-Hologramm, mehr Bildschirme
+    schirm: [[32.6, 38.6, 34.6, 18.6], [17.6, 45, 5.6, 5.6], [24.5, 45, 5.6, 5.6], [70, 45, 5.6, 5.6], [76.5, 45, 6, 5.6], [16.5, 54, 7, 6], [24.5, 53.5, 7, 6.5], [68.5, 54, 7, 6.5], [76.5, 54.5, 7, 6.5], [7.5, 54.4, 7, 5.6]],
+    licht: [[50, 53, 9, BLAU, 0.7], [50, 65.5, 4, BLAU, 1.5], [53.5, 77.5, 2, BLAU, 1.1], [19, 78.5, 1.5, BLAU, 0.9], [81.5, 78.5, 1.5, BLAU, 0.9]],
+    leute: [[schau(38, 91, 1), nimm(88, 92, 1), stell(10, 92, -1), schau(72, 92, -1)]],
+  },
+};
+// Stufe 3 steht nah am Grundraum, Stufe 9 ist auf Stufe 6 gemalt: nur eintragen, was im Bild anders liegt
+Object.assign(STUFEN, {
+  "raum-01-09": { schirm: [[36.5, 37.5, 27, 15.5]] }, // Bildschirm an der Wand
+  "raum-02-03": { // blaue Pumpe rechts, ihr Rad dreht sich
+    rad: [...RAEUME[1].rad, [85.3, 75.3, 5.5, 5.5, 6]],
+    leute: [[hau(54, 91, -1), schau(62, 89, 1), nimm(60, 93, 1), stell(86, 94, 1)]],
+  },
+  "raum-02-09": { schirm: [[89.5, 42.5, 10.5, 9.5]], blinken: [[22, 43, 10, 10], [34, 43, 13, 19], [48.5, 43, 13, 35]] }, // Akku-Wand
+  "raum-03-09": { ...STUFEN["raum-03-06"], licht: [...RAEUME[2].licht, [95, 52, 8, LILA, 0.4]] }, // Pflanzlicht rechts
+  "raum-04-09": { schirm: [[3.5, 39.5, 8.5, 7]] },
+  "raum-05-09": { ...STUFEN["raum-05-06"], licht: [...RAEUME[4].licht, [32, 48, 7, BLAU, 1.3]] }, // Pruef-Tor ueber dem Band
+  "raum-06-03": { // Funkgeraet auf dem Tisch statt Laterne, Kisten und Seil links
+    kerze: [], licht: [...RAEUME[5].licht, [66, 62, 2.6, WARM, 1.1]],
+    leute: [[hau(42, 90, 1), schau(46, 87, -1), nimm(84, 93, 1), stell(48, 94, -1)]],
+  },
+  "raum-06-09": { // Tischlampe statt Laterne, drei Bildschirme
+    ...STUFEN["raum-06-06"], kerze: [], schirm: [[46.5, 39.5, 7.5, 6], [55.5, 39, 13, 8.5], [47, 47, 6, 4]], licht: [...RAEUME[5].licht, [61.5, 55.5, 4, WARM, 0.3]],
+  },
+  "raum-07-03": { // Goldwagen links, Saecke rechts
+    glanz: [[4, 74], [8, 80], [27, 78], [30, 75], [62, 72], [66, 75], [75, 76], [78, 80.5], [88, 65], [95, 75]],
+    leute: [[nimm(58, 93, 1), stell(46, 92, -1), schau(50, 86, -1)]],
+  },
+  "raum-07-09": { ...STUFEN["raum-07-06"], licht: [[19, 37.5, 5, ROT, 1.2], [80, 37.5, 5, ROT, 1.2], [3.5, 32, 4, ROT, 0.9]] }, // Alarmlampen
+  "raum-08-09": { // Weltkarte und Konsole statt der vielen Bildschirme
+    dampf: [], schirm: [[31, 37, 38.5, 19.5], ...KURSE],
+    licht: [[30, 63, 3, BLAU, 0.9], [52, 61.5, 3, BLAU, 0.7], [72, 62.5, 3, BLAU, 1.1], [33, 72.3, 2.6, GRUEN, 2]],
+  },
+  "raum-09-09": { ...STUFEN["raum-09-06"], licht: [[14, 77, 4, BLAU, 0.8], [85.5, 73, 3, BLAU, 1], [41, 72.5, 3, BLAU, 1.4], [58, 77, 3, BLAU, 1.2]] }, // Wasserkuehlung
+  "raum-10-09": { ...STUFEN["raum-10-06"], licht: [...STUFEN["raum-10-06"].licht, [50, 69.5, 12, BLAU, 0.5]] }, // Leuchttisch
+  "raum-11-03": { // zweiter Roboter steht gemalt rechts, Ladeplatte daneben
+    licht: [...RAEUME[10].licht, [98, 57.5, 3, GRUEN, 1.1], [93, 84.5, 4, FEUER, 0.9]],
+    leute: [[hau(50, 93, -1), nimm(50, 90, 1), stell(84, 94, 1)], [schau(28, 93, -1), schau(46, 90, -1)]],
+  },
+  "raum-11-09": STUFEN["raum-11-06"],
+  "raum-12-09": { leute: [[schau(34, 88, 1), nimm(86, 92, 1), stell(14, 92, -1), schau(74, 92, 1)]] }, // runder Tisch mit Fuessen
+});
+export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...STUFEN[datei] });
+
 export function roboterStarten(flaeche, nr, datei) {
-  const raum = RAEUME[nr], c = neu(G, G), g = c.getContext("2d");
+  const raum = raumVon(nr, datei), c = neu(G, G), g = c.getContext("2d");
   c.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
   flaeche.append(c);
   const hinten = bild(datei || "raum-" + String(nr + 1).padStart(2, "0")), leute = neueRoboter(raum), teile = [];

@@ -2,7 +2,7 @@
 // DA nennt jedes vorhandene Stufenbild ohne Ordner und Endung. Es liegt neben dem heutigen Bild:
 // "werkstatt-06" = bilder/ui/werkstatt-06.webp, "raum-03-06" = bilder/bunker/raum-03-06.webp (Raum 3, Stufe 6).
 // Was hier nicht steht, wird nie geladen. Neues Bild: Datei ablegen, Name hier eintragen (tests/stufenbild.test.mjs prüft beides).
-export const DA = ["raum-01-06", "raum-01-12"];
+export const DA = ["raum-01-03", "raum-01-06", "raum-01-09", "raum-01-12", "raum-02-03", "raum-02-06", "raum-02-09", "raum-02-12", "raum-03-03", "raum-03-06", "raum-03-09", "raum-03-12", "raum-04-03", "raum-04-06", "raum-04-09", "raum-04-12", "raum-05-03", "raum-05-06", "raum-05-09", "raum-05-12", "raum-06-03", "raum-06-06", "raum-06-09", "raum-06-12", "raum-07-03", "raum-07-06", "raum-07-09", "raum-07-12", "raum-08-03", "raum-08-06", "raum-08-09", "raum-08-12", "raum-09-03", "raum-09-06", "raum-09-09", "raum-09-12", "raum-10-03", "raum-10-06", "raum-10-09", "raum-10-12", "raum-11-03", "raum-11-06", "raum-11-09", "raum-11-12", "raum-12-03", "raum-12-06", "raum-12-09", "raum-12-12"];
 
 // Fehlt die Stufe, gilt die nächstkleinere vorhandene, zuletzt das heutige Bild.
 export function stufenBild(heute, stufe, da = DA) {

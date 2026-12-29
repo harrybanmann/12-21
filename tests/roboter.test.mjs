@@ -1,16 +1,22 @@
 // Bunker-Roboter: in jedem Raum laeuft jeder seinen Plan im Kreis, Lampe zuckt selten
 import assert from "node:assert/strict";
-import { RAEUME, neueRoboter, probeBild, weiter, zuckt, bandPunkt } from "../js/roboter.js";
+import { RAEUME, STUFEN, raumVon, neueRoboter, probeBild, weiter, zuckt, bandPunkt } from "../js/roboter.js";
 
 assert.equal(RAEUME.length, 12);
-RAEUME.forEach((raum, nr) => {
+// Stufenbilder: Name passt zu einem Raum, eigene Stellen ersetzen nur, was genannt ist
+const stufen = Object.keys(STUFEN).map((datei) => [raumVon(+datei.slice(5, 7) - 1, datei), datei]);
+for (const [raum, datei] of stufen) assert.ok(/^raum-(0[1-9]|1[0-2])-(03|06|09|12)$/.test(datei) && raum.lampe && raum.leute.length, datei);
+assert.equal(raumVon(1, "raum-02-12").beben, null);
+assert.equal(raumVon(1, "raum-02-06").beben, RAEUME[1].beben, "ohne Eintrag gilt der Grundraum");
+assert.deepEqual(raumVon(2, "raum-03-06").lampe, RAEUME[2].lampe);
+[...RAEUME.map((raum, nr) => [raum, nr + 1]), ...stufen].forEach(([raum, nr]) => {
   const leute = neueRoboter(raum), orte = leute.map(() => new Set());
   for (let i = 0; i < 4000; i++) leute.forEach((r, n) => {
     weiter(r, 0.05);
     orte[n].add(r.ort);
-    assert.ok(r.x >= 0 && r.x <= 100 && r.y >= 80 && r.y <= 94.5, "auf dem Boden, Raum " + (nr + 1));
+    assert.ok(r.x >= 0 && r.x <= 100 && r.y >= 80 && r.y <= 94.5, "auf dem Boden, Raum " + nr);
   });
-  leute.forEach((r, n) => assert.equal(orte[n].size, r.plan.length, "Raum " + (nr + 1)));
+  leute.forEach((r, n) => assert.equal(orte[n].size, r.plan.length, "Raum " + nr));
   // Kiste: erst nehmen, dann stellen
   for (const plan of raum.leute) assert.equal(plan.filter((s) => s.nimmt).length, plan.filter((s) => s.legt).length);
 });

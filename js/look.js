@@ -1,7 +1,7 @@
 // Aussehen der Oberfläche (Harry 29.12.2026, nach der Website): gemaltes Metall je Mech, cremefarbene Schrift, eine Lampe als einziger Glanz.
 // Die Teile liegen fertig in bilder/look/metall/<evo>/. Geladen werden nur die des gewählten Mechs. Als CSS-Variablen wirken sie auch in den Schatten-Bereichen (css/look.css).
-import { NEON_FARBEN } from "./farben.js?v=194";
-import { nachStart } from "./buehne.js?v=194";
+import { NEON_FARBEN } from "./farben.js?v=196";
+import { nachStart } from "./buehne.js?v=196";
 const TEILE = ["knopf", "kachel", "schild", "cockpit", "traeger", "rund", "griff", "schliessen", "rahmen", "balken"];
 // Je Mech: Schrift, leise Schrift, Licht der Lampe, Kante, Bodenton
 const METALL = [
@@ -50,30 +50,58 @@ export function variablen({ rahmen, schrift }) {
 
 // Beim Start sieht man nur diese Teile. Der Rest kommt, sobald die Bühne steht oder jemand ein Menü öffnet
 const SOFORT = ["knopf", "kachel", "cockpit"];
-const spaeter = () => Promise.race([nachStart, new Promise((ok) => addEventListener("click", (e) => e.target.closest?.("#leiste, #kopf") && ok(), true))]);
-let rest;
+let restDarf = false, rest;
+const spaeter = () => (rest ??= Promise.race([nachStart, new Promise((ok) => addEventListener("click", (e) => e.target.closest?.("#leiste, #kopf") && ok(), true))]).then(() => (restDarf = true)));
 
-// Erst laden, dann einsetzen: So bleibt beim Wechsel des Mechs das alte Metall stehen, bis das neue da ist
-const laden = (evo, teil) =>
-  new Promise((ja, nein) => {
-    const b = new Image(), adresse = new URL(`../bilder/look/metall/${evo}/${teil}.webp${new URL(import.meta.url).search}`, import.meta.url).href;
-    b.onload = () => ja(adresse);
-    b.onerror = nein;
-    b.src = adresse;
-  });
+let jetzt = "", gezeigt = 0, lauf = 0, unterwegs = [];
+const da = new Map(); // Teil -> Bild des gezeigten Mechs. Das Bild wird festgehalten, damit der Browser es nicht neu entpackt
+const laden = async (evo, teil) => {
+  const b = new Image();
+  unterwegs.push(b);
+  b.src = new URL(`../bilder/look/metall/${evo}/${teil}.webp${new URL(import.meta.url).search}`, import.meta.url).href;
+  await b.decode();
+  return [teil, b];
+};
 
-let jetzt = "", gezeigt = 0;
+// Ein geladenes Bild fehlt als CSS-Hintergrund trotzdem noch ein Bild lang. Darum wird es vor dem Wechsel einmal unsichtbar klein gezeichnet
+let probe;
+const vorzeichnen = async (teile) => {
+  if (!probe) {
+    probe = document.createElement("i");
+    probe.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1";
+    document.body.append(probe);
+  }
+  probe.style.backgroundImage = teile.map(([, b]) => `url("${b.src}")`).join();
+  for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+  return teile;
+};
+
 // Darf bei jedem Bild aufgerufen werden: ohne neue Wahl passiert nichts.
+// Wechselt der Mech, bleibt das alte Aussehen ganz stehen, bis alle neuen Teile da sind. Farben und Metall wechseln dann in einem Zug.
 export function lookAnwenden(wahl) {
-  const { rahmen } = wahl, neu = rahmen + "/" + wahl.schrift, wurzel = document.documentElement;
+  const { rahmen } = wahl, neu = rahmen + "/" + wahl.schrift, stil = document.documentElement.style;
   if (neu === jetzt) return;
   jetzt = neu;
-  for (const [k, v] of Object.entries(variablen(wahl))) wurzel.style.setProperty(k, v);
-  if (gezeigt === rahmen) return;
-  gezeigt = rahmen;
-  for (const t of TEILE)
-    (SOFORT.includes(t) ? Promise.resolve() : (rest ??= spaeter())).then(() => gezeigt === rahmen && laden(rahmen, t)).then(
-      (u) => u && gezeigt === rahmen && wurzel.style.setProperty("--teil-" + t, `url("${u}")`),
-      () => gezeigt === rahmen && (gezeigt = 0), // ohne Netz bleibt der einfache Rand aus css/look.css, die nächste Wahl versucht es neu
-    );
+  const nr = ++lauf, wechsel = gezeigt && gezeigt !== rahmen;
+  for (const b of unterwegs) if (!b.complete) b.src = ""; // was noch zu einer alten Wahl lädt, bricht ab
+  unterwegs = [];
+  const farben = () => {
+    for (const [k, v] of Object.entries(variablen(wahl))) stil.setProperty(k, v);
+    gezeigt = rahmen;
+  };
+  const einsetzen = (teile) => {
+    if (nr !== lauf) return;
+    if (gezeigt !== rahmen) farben(), da.clear();
+    for (const [t, b] of teile) da.set(t, b), stil.setProperty("--teil-" + t, `url("${b.src}")`);
+  };
+  // Ohne Netz bleibt das alte Aussehen (beim Start der einfache Rand aus css/look.css), nach 10 Sekunden der nächste Versuch
+  const nochmal = () => nr === lauf && setTimeout(() => nr === lauf && (jetzt = ""), 10000);
+  const holen = (teile) => Promise.all(teile.map((t) => laden(rahmen, t))).then((teile) => (nr === lauf && wechsel ? vorzeichnen(teile) : teile)).then(einsetzen);
+  if (!wechsel) farben();
+  const fehlt = TEILE.filter((t) => wechsel || !da.has(t));
+  if (wechsel && da.size > SOFORT.length) return void holen(fehlt).catch(nochmal);
+  const zuerst = fehlt.filter((t) => SOFORT.includes(t) || restDarf), dann = fehlt.filter((t) => !zuerst.includes(t));
+  // Beim allerersten Start erscheint jedes Teil, sobald es da ist
+  const erst = wechsel ? holen(zuerst) : Promise.all(zuerst.map((t) => holen([t])));
+  erst.then(() => dann.length && spaeter().then(() => nr === lauf && holen(dann))).catch(nochmal);
 }

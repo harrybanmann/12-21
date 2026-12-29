@@ -1,0 +1,45 @@
+// Bewegung der normalen Gegner (buehne/gegner.js): Daten passen zu den Figuren, Füße rutschen nicht, Haltung bleibt ohne Schuss ruhig
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const lies = (p) => readFileSync(new URL("../buehne/" + p, import.meta.url), "utf8");
+const fenster = {};
+new Function("window", lies("gegner.js"))(fenster);
+const G = fenster.GEGNER, html = lies("index.html");
+const zeilen = html.split("\n"), a = zeilen.findIndex((z) => z.startsWith("const GD={")), e = zeilen.findIndex((z, i) => i > a && z.startsWith('Object.assign(GD,{"1a"'));
+const GD = new Function(zeilen.slice(a, e + 1).join("\n") + "\nreturn GD")();
+const drin = (v, x, y) => { let r = false; for (let i = 0, j = v.length - 2; i < v.length; j = i, i += 2) if (v[i + 1] > y !== v[j + 1] > y && x < (v[j] - v[i]) * (y - v[i + 1]) / (v[j + 1] - v[i + 1]) + v[i]) r = !r; return r; };
+
+for (const [k, d] of Object.entries(G.BEW)) {
+  const [za, s] = k.split("|"), o = GD[za][s];
+  for (const q of [...(d.J || []), ...(d.T || [])]) for (let i = 0; i < q.v.length; i += 2)
+    assert.ok(q.v[i] > o.ox - 6 && q.v[i] < o.ox + o.w + 6 && q.v[i + 1] > o.oy - 6 && q.v[i + 1] < 6, `${k}: Umriss liegt neben dem Bild`);
+  for (const q of d.J || []) {
+    const [, hy, , ky, ax, ay] = q.p;
+    assert.ok(hy < ky && ky < ay && ay < 0, `${k}: Hüfte, Knie, Knöchel stehen nicht untereinander`);
+    assert.ok(drin(q.v, ax, ay), `${k}: Knöchel liegt nicht im Bein`);
+    assert.ok(q.cut < ay, `${k}: Schnitt liegt unter dem Knöchel`);
+  }
+  if (d.J) { assert.ok(d.D > 0 && d.hub > 0, `${k}: Schrittweite fehlt`); assert.equal(new Set(d.J.map((q) => q.f)).size, d.J.length, `${k}: zwei Beine im gleichen Takt`); assert.equal(G.weite({ za, s: +s }), d.D * .75, `${k}: Fuß rutscht`); }
+}
+// Zeitalter 1 ist das Muster: jede der 24 Figuren bewegt sich
+for (const za of ["1", "1a", "1b", "1e", "1f", "1g"]) for (let s = 0; s < 4; s++) assert.ok(G.BEW[za + "|" + s], `${za}|${s} fehlt`);
+// Andere Figuren, Wächter, Bosse und der Kreuzer bleiben beim alten Weg
+for (const f of [{ za: "2a", s: 0 }, { za: "1a", s: 0, hw: 101 }, { za: 1, s: 3, boss: 1 }, { za: 1, s: 2, kr: 1 }]) assert.equal(G.daten(f), undefined);
+// Rückstoß: die Mündung geht nur beim Schuss zurück, nicht mehr als angegeben
+const M = G({ foeW: (h, x, y) => [x, y], haltung: () => ({ a: 0, by: 0, oy: 0, l: 0, w: 1, p: 0 }), ss: (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); } });
+for (const [k, d] of Object.entries(G.BEW)) if (d.R) {
+  const [za, s] = k.split("|"), f = { za, s: +s, t: 0 }, [x, y] = d.R;
+  assert.deepEqual(M.foeW(M.haltung(f), x, y), [x, y]);
+  const q = M.foeW(M.haltung({ ...f, ru: 1 }), x, y), w = Math.hypot(q[0] - x, q[1] - y);
+  assert.ok(w > 5 && w <= d.R[5] + .01, `${k}: Rückstoß ${w}`);
+}
+// Alle 12 Zeitalter: jeder normale Gegner federt beim Schuss zurück, ohne Schuss bleibt die Haltung; Wächter, Bosse und Kreuzer unverändert
+const M2 = G({ foeW: (h, x, y) => [x, y], haltung: () => ({ a: 0, by: 0, ox: 0, oy: 0, k: 0, l: 0, w: 0, p: 0, F: 7 }), ss: () => 0 });
+for (const za in GD) { if (za === "kr") continue; for (let s = 0; s < 4; s++) {
+  const ruhe = M2.haltung({ za, s, t: 0 }), schuss = M2.haltung({ za, s, t: 0, ru: 1 });
+  assert.equal(ruhe.a, 0, `${za}|${s}: Haltung ohne Schuss`);
+  assert.ok(schuss.a > .02 && (s === 2 ? schuss.ox > 10 : schuss.k > 20), `${za}|${s}: kein Rückstoß`);
+  if (!G.BEW[za + "|" + s]) assert.equal(schuss.F, 7, `${za}|${s}: Flügelschlag bleibt`);
+} }
+for (const x of [{ hw: 101 }, { boss: 1 }, { kr: 1 }]) assert.equal(M2.haltung({ za: "2", s: 0, t: 0, ru: 1, ...x }).a, 0);
+console.log("Bewegung der Gegner: alles grün");

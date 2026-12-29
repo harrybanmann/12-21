@@ -16,6 +16,7 @@ body[data-heil='2'] #stim{opacity:.9}body[data-heil='3'] #stim{opacity:.8}body[d
 <script src="../js/bild-neu.js?v=200"></script>
 <script src="hauslicht.js?v=200"></script>
 <script src="animation.js?v=200"></script>
+<script src="gegner.js?v=200"></script>
 <script>window.WETTER=window.WETTER||'zufall'</script><script src="wetter.js?v=200"></script><script src="himmel.js?v=200"></script>
 <script>window.LEUCHTEN=false /* Harry 26.12.: „Der mech soll nicht leuchten“ */</script><script src="leuchten.js?v=200"></script>
 <script src="kino.js?v=200"></script>
@@ -753,7 +754,7 @@ function railMal(r){const p=bossP(r.f,r.m[0],r.m[1]),x=bx(r.to[0]),y=by(r.to[1])
 const wM=(f,w)=>f.mm&&f.mm[BO[f.boss].w.indexOf(w)]||w.m;
 function bossFeuer(f,w,i){if(TOD&&TOD.t>=TB)return;if(f.mm)w={...w,m:wM(f,w)};if(f.kr)return schRakete(f,w,i);klang((f.boss?'boss'+f.boss:'gegner')+'-schuss-'+w.k);const o=BO[f.boss]||w,mi=i%w.m.length,m=bossP(f,w.m[mi][0],w.m[mi][1]),z=w.z||1,k=w.k,c=w.stil?STIL[w.stil].c:w.c||o.c,x=m[0],y=m[1];if(w.stil)STIL[w.stil].ab(x,y,f);
  f.kx=Math.min(48,(f.kx||0)+({schuss:3,laser:3,stachel:5,lenk:6,brand:4,kristall:5,stein:z>2?44:6,rakete:9,strahl:16,blitz:12,bolzen:8}[k]||24)*(z>1&&k!=='stein'?1.4:1));
- if(!f.boss)f.kx=Math.min(9,f.kx); // Gegner zucken nur kurz zurück, sonst sieht es aus wie Boxen
+ if(!f.boss){f.kx=Math.min(9,f.kx);f.ru=1} // Gegner zucken nur kurz zurück, sonst sieht es aus wie Boxen
  ruck(f,w.m[mi],{schuss:.035,laser:.04,stachel:.05,lenk:.05,brand:.04,kristall:.05,stein:z>2?.3:.05,rakete:.06,torpedo:.1,strahl:.14,blitz:.12,bolzen:.09}[k]||.26,{schuss:7,laser:6,stachel:8,lenk:8,brand:6,kristall:8,stein:z>2?34:8,rakete:9,strahl:12,blitz:9,bolzen:14}[k]||40);
  f.fx=(f.fx||[]).filter(e=>e.t>0);f.fx.push({m:w.m[mi],t:k==='schuss'?1.6:3.4,mx:k==='schuss'?1.6:3.4,k,z,c,stil:w.stil,r:rnd(-.2,.2)});
  const to=[rnd(330,400),rnd(180,330)];
@@ -1086,9 +1087,9 @@ function welle(){const za=window.ZA||1,R=[0,1,3].sort(()=>Math.random()-.5),A=(s
  R.forEach((s,i)=>A(s,1150+i*225+rnd(-15,15),GYb+(s===0?rnd(24,36):s===3?rnd(4,12):rnd(-10,0)),i));
  A(2,rnd(1200,1330),GYb-rnd(385,430),0);if(Math.random()<.5)A(2,rnd(1480,1600),GYb-rnd(430,500),1);FOES.sort((a,b)=>a.y-b.y)}
 // Gang: 60 % des Schritts steht der Fuss fest am Boden (Weg = Koerperweg, kein Rutschen), 40 % schwingt er vor
-const weite=f=>f.hw?HWAECHTER.weite(f):f.s===0?34:f.za===1?34:f.za===8?28:44;
-function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);if(f.tw)torGang(f,dt);const o=GD[f.za][f.s],nah=VORN()+230,gang=f.gang??f.s;if(f.stop<nah)f.stop=nah;
- const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),(f.an?f.v:f.v*.8)*(f.hw>100&&f.x>CW-450?2.6:1)*(f.los&&!f.raus?2.8:1) /* zügig aus dem Portal, damit er vor dem ersten Schuss ganz da ist */*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
+const weite=f=>f.hw?HWAECHTER.weite(f):GEGNER.weite(f)||f.s===0?34:f.za===1?34:f.za===8?28:44;
+function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);if(f.ru)f.ru*=Math.pow(.78,dt);if(f.tw)torGang(f,dt);const o=GD[f.za][f.s],nah=VORN()+230,gang=f.gang??f.s;if(f.stop<nah)f.stop=nah;if(fest(f))f.stop=f.x; // aus Portal, Schiff oder Grab gekommen: bleibt stehen
+ const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),(f.an?f.v:f.v*.8)*(f.hw>100&&f.x>CW-450?2.6:1)*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
  f.x-=Math.sign(d)*sp;if(Math.abs(f.x-f.stop)<30||f.x<CW-420||f.raus)f.an=1; /* schießt schon beim Näherkommen, der langsame Schwere sonst erst sehr spät */f.gg+=Math.sign(d)*Math.min(.9*dt,sp*(gang===1||gang===2?.03:.6*PI/(weite(f)*Math.max(.3,f.wk))));f.wk+=((geh?Math.min(1,.25+Math.abs(d)/120):0)-f.wk)*Math.min(1,dt*.25);
  f.nv+=(-f.nk*.35-f.nv*.4+(f.hit>1.8?.012:0))*Math.min(1,dt);f.nk+=f.nv*Math.min(1,dt);
  if(f.x<CW&&f.wk>.3){if(gang===1){if(geh&&TM>=KETT){KETT=TM+10;klang('gegner-kette')}}else if(gang!==2&&Math.floor(f.gg/PI)!==g0)klang('gegner-schritt')}
@@ -1179,9 +1180,10 @@ function foeMesh(f,h){const o=GD[f.za][f.s],st=f.stt>0?f.st:0,ton=FTON[st]||(f.h
  try{if(!FGL){FGL=glStart();if(FGL.c){FGL.X={};FGL.c.addEventListener('webglcontextlost',()=>{FGL=null})}}const B=FGL,g=B.g;if(!g)throw 0;const N=GN2,q=Math.ceil(FGR*cv.width/CW);if(B.c.width!==q)B.c.width=B.c.height=q;
   if(B.za!==f.za){for(const i in B.X)g.deleteTexture(B.X[i]);B.X={};B.za=f.za}
   g.viewport(0,0,q,q);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform2f(B.s,FGR,FGR);g.uniform4fv(B.f,ton);g.uniform1f(B.h,f.kx*.004);
-  for(const b of [...(o.L||[]),o]){const n=f.s+'|'+(b===o?'k':b.x+'_'+b.y),bh=b===o?0:beinH(h,b);
-  if(!B.X[n]){g.bindTexture(g.TEXTURE_2D,B.X[n]=g.createTexture());g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,schicht(f,b));for(const [a,b] of [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,a,b)}else g.bindTexture(g.TEXTURE_2D,B.X[n]);
-  let i=0;for(let y=0;y<=N;y++)for(let x=0;x<=N;x++){const vx=b.ox+x/N*b.w,vy=b.oy+y/N*b.h,p=bh?beinW(bh,vx,vy):foeW(h,vx,vy);B.V[i++]=p[0]-o.ox+FR;B.V[i++]=p[1]-o.oy+FR}
+  const E=GEG.schichten(f,h,o,FIM[f.za]);
+  for(const b of E||[...(o.L||[]),o]){const n=f.s+'|'+(E?b.id:b===o?'k':b.x+'_'+b.y),bh=E||b===o?0:beinH(h,b);
+  if(!B.X[n]){g.bindTexture(g.TEXTURE_2D,B.X[n]=g.createTexture());g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,E?b.bild():schicht(f,b));for(const [a,b] of [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,a,b)}else g.bindTexture(g.TEXTURE_2D,B.X[n]);
+  let i=0;for(let y=0;y<=N;y++)for(let x=0;x<=N;x++){const vx=b.ox+x/N*b.w,vy=b.oy+y/N*b.h,p=E?b.punkt(vx,vy):bh?beinW(bh,vx,vy):foeW(h,vx,vy);B.V[i++]=p[0]-o.ox+FR;B.V[i++]=p[1]-o.oy+FR}
   g.bindBuffer(g.ARRAY_BUFFER,B.pb);g.bufferData(g.ARRAY_BUFFER,B.V,g.DYNAMIC_DRAW);g.drawElements(g.TRIANGLES,B.n,g.UNSIGNED_SHORT,0)}
   cx.drawImage(B.c,o.ox-FR,o.oy-FR,FGR,FGR)}catch(e){cx.drawImage(zelle(f),o.ox+h.ox,o.oy+h.oy+h.by)}}
 const satt=()=>window.EFFEKTE!=='aus';
@@ -1193,7 +1195,6 @@ function holoBoden(){// kein Leuchten und keine Platte unter dem Mech (Harry 26.
   cx.globalCompositeOperation='lighter';radial(f.x,f.y-o.h*.45*KG,o.h*.8*KG,'rgba('+c+',.7)','rgba('+c+',0)',.26);cx.globalCompositeOperation='source-over';if(f.s!==2)holoPlatte(f.x,f.y,b*.95*KG,c,.7)}}
 const strasse=x=>(weg(x)??BODEN0-6)+6;
 // Rote Portale (Harry 26.12.: „Das untere Portal so wie das obere aber noch besser animiert“): unten und im Himmel derselbe Wirbel
-let RRA=0,RHA=0,RHX=0,RHY=0,RBX=0;const PO={b:{},f:{}};const RH=new Image(),pfx=()=>CW-414,ptx=()=>RBX||CW-171,fliegt=f=>f.s===2,UH=470,unteny=()=>strasse(ptx())+36-UH*.44;
 const zurueck=u=>1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2); // Aufgehen mit leichtem Überschwingen
 // Wirbel als Shader (Harry 26.12.: „Die Animation vom Portal müssen besser werden“): dunkle Tiefe, drehende Arme, lodernder Rand
 const PW=300,PH=440;let PGL,PCV,PUt,PUo,PUk;
@@ -1235,9 +1236,9 @@ function aufbruch(x,y,h,a,seed){const c=Math.min(1,a/BRUCH),nach=Math.max(0,(a-B
  if(nach){cx.globalCompositeOperation='lighter';for(let i=0;i<20;i++){const w=zuf(i,seed+5)*PI*2,r0=.2+.8*zuf(i,seed+6),v=h*(.25+.55*zuf(i,seed+7)),u=1-(1-nach)*(1-nach),px=x+Math.cos(w)*(rx*r0+v*u),py=y+Math.sin(w)*(ry*r0+v*.7*u)+h*.45*nach*nach,l=h*(.03+.05*zuf(i,seed+8))*(1-nach);
   cx.globalAlpha=Math.min(1,(1-nach)*2.2);cx.strokeStyle=tfarb(i%3?'#ff6a40':'#ffd9c0');cx.lineWidth=1+3*(1-nach);cx.beginPath();cx.moveTo(px,py);cx.lineTo(px-Math.cos(w)*l,py-Math.sin(w)*l*.8-h*.09*nach*l/(h*.05));cx.stroke()}}
  cx.restore();cx.globalAlpha=1}
-const RB={};let RUHR=0;
+const RB={};
 function wirbel(x,y,h,a,seed){if(!a){RB[seed]=0;return}
- const auf=a>=(RB['a'+seed]||0);RB['a'+seed]=a;aufbruch(x,y,h,a,seed);if(a<=BRUCH)return;
+ const auf=a>=(RB['a'+seed]||0);RB['a'+seed]=a;if(auf||seed<30)aufbruch(x,y,h,a,seed);if(a<=BRUCH)return;
  if(auf&&!RB[seed]&&window.EFFEKTE!=='aus'){RB[seed]=1;wackle(5);for(let i=0;i<34;i++){const w=rnd(0,PI*2),v=rnd(8,26);SP.push({x,y:y+rnd(-h*.3,h*.3),px:x,py:y,vx:Math.cos(w)*v,vy:Math.sin(w)*v,life:rnd(9,22),max:22,g:.5,...(TK?{col:tfarb('255,170,140')}:{tr:1})})}if(!seed)for(let i=0;i<14;i++)PF.push({x:x+rnd(-150,150),y:GYb+rnd(-6,10),age:0,life:rnd(18,30),sz:rnd(30,60),vx:rnd(-5,5),vy:rnd(-1.6,-.3),dark:i%2})}
  a=(a-BRUCH)/(1-BRUCH);const t=performance.now()/1000+seed,sy=zurueck(Math.min(1,a*1.5)),sx=Math.max(.04,zurueck(Math.max(0,a*1.7-.7))),rx=h*.27*sx,ry=h*.43*sy,c=pbild(t,1);
  cx.save();cx.translate(x,y);cx.scale(.62*sx,1);radial(0,0,h*.78,tfarb('rgba(255,40,20,1)'),tfarb('rgba(120,0,0,0)'),a*(.34+.08*Math.sin(t*3.1)));cx.restore();
@@ -1298,29 +1299,28 @@ function torGang(f,dt){const T=f.tw,v=T.uhr;if(v>42)return;T.uhr+=dt;const u=Mat
 function torFiguren(){const H=Object.values(HTOR);if(!H.length)return drawFoes();for(const P of H)tor(P);
  for(const n in HTOR){const P=HTOR[n],F=FOES.filter(f=>torDrin(f)&&torName(f)===n);if(!F.length)continue;cx.save();torKlinge(P);drawFoes(f=>F.includes(f));cx.restore();if(P.a>.6)for(const f of F)if(f.x+GD[f.za][f.s].ox*KG<P.x)torGlut(P,GD[f.za][f.s].h*KG*.7)}
  drawFoes(f=>!torDrin(f))}
-// Harry 26.12.: „Die sollen komplett aus den Portalen kommen und die schließen sich wieder“
-// Drin = noch nicht ganz heraus: nur links der Portalmitte zu sehen, ohne Balken und Ring, schießt nicht
-const drin=f=>window.RANDRISS&&!f.boss&&!f.raus&&!f.dead&&!unter(f),frei=()=>ptx()-90,
- haltGrenze=(f,x)=>{const o=window.RANDRISS&&f.s!==2&&GD[f.za]?.[f.s];return o?Math.min(x,frei()-10-o.ox-o.w):x};
-function randRiss(){if(!window.RANDRISS)return;
- for(const f of FOES){if(f.boss||f.raus)continue;const o=GD[f.za]?.[f.s];if(!o)continue;
-  if(f.los&&f.x+o.ox+o.w<=frei()||f.dead||unter(f)){f.raus=true;continue}
-  f.cd=Math.max(f.cd,8);if(!f.los)f.x=Math.max(f.x,ptx()-o.ox+120)} // wartet unsichtbar, bis er an der Reihe ist
- const da=fl=>!drive&&VD<2.5&&FOES.find(f=>f.hp>0&&drin(f)&&fliegt(f)===fl),jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/1000),an=(a,o)=>Math.max(0,Math.min(1,a+(o?dt*1.7:-dt/1.1)));RUHR=jetzt; // 0,6 s auf, 1,1 s zu, bei jeder Bildrate gleich
- const B=da(false),F=da(true),nb=B&&!PO.b.ab,nf=F&&!PO.f.ab,spaet=rnd(1100,1900);
- // Neue Welle: Stellen auswürfeln, das zweite Portal öffnet erst später; mal zuerst am Boden, mal zuerst am Himmel
- if(nb&&!RRA){RBX=CW-171-rnd(0,100);PO.b.ab=Math.max(jetzt,(PO.f.ab||0)+spaet)}
- if(nf&&!RHA){do RHX=CW*rnd(.42,.76);while(Math.abs(RHX-(PO.x||0))<260);PO.x=RHX;RHY=GYb-rnd(1050,1750);PO.f.ab=Math.max(jetzt,(nb?0:PO.b.ab||0)+spaet)}
- if(nb&&nf&&PO.b.ab&&PO.f.ab){const z=Math.random()<.5;PO.b.ab=jetzt+(z?0:spaet);PO.f.ab=jetzt+(z?spaet:0)}
- RRA=an(RRA,B&&PO.b.ab&&jetzt>=PO.b.ab);RHA=an(RHA,F&&PO.f.ab&&jetzt>=PO.f.ab);if(!B)PO.b.ab=0;if(!F)PO.f.ab=0;
- // einer nach dem anderen
- for(const[P,a,fl]of[[PO.b,RRA,false],[PO.f,RHA,true]]){if(a<.95||jetzt<(P.nr||0))continue;const f=FOES.find(f=>f.hp>0&&!f.los&&drin(f)&&fliegt(f)===fl&&ok(FIM[f.za]));if(!f)continue;P.nr=jetzt+rnd(550,950);f.los=1;
-  if(fl){const o=GD[f.za][f.s];Object.assign(f,{raus:true,schiff:2,tor:1,ft:0,sk:.2,zy:f.y,fx0:RHX,fy0:RHY-(o.oy+o.h/2)*KG*.2,x:RHX,y:RHY})}}
- wirbel(RHX,RHY,430,RHA,3);wirbel(ptx(),unteny(),UH,RRA,0)}
-function durchsPortal(){if(!window.RANDRISS)return torFiguren();for(const[fl,a,x,y,h]of[[false,RRA,ptx(),unteny(),UH],[true,RHA,RHX,RHY,430]]){
- cx.save();cx.beginPath();cx.moveTo(-500,-2000);cx.lineTo(x,-2000);cx.ellipse(x,y,h*.14,h*.4,0,-PI/2,PI/2);cx.lineTo(x,y+4000);cx.lineTo(-500,y+4000);cx.clip();drawFoes(f=>fliegt(f)===fl&&drin(f));cx.restore();
- if(a){cx.save();cx.globalCompositeOperation='lighter';cx.translate(x+h*.04,y);cx.scale(.16,1);radial(0,0,h*.42,'rgba(255,110,60,1)','rgba(150,0,0,0)',a*.42);cx.restore()}
- drawFoes(f=>fliegt(f)===fl&&!drin(f))}}
+// Oberwelt (Harry 30.12.: „einfach portale aufgehen dann sparen wir uns bei viele die lauf bewegungen“): jeder Gegner hat sein eigenes Portal vor dem Mech,
+// tritt an seinem Platz heraus und bleibt dort. pt = { uhr, x, y, h, a: wie weit offen, e: wie weit heraus, s: eigene Zahl für den Wirbel }, Zeiten in Sekunden
+const PAUF=.6,PRAUS=.42,PZU=.7;let RUHR=0,PNR=0,PZAHL=0;
+const fest=f=>f.pt||window.RANDRISS&&f.raus&&!f.boss&&f.x<CW-170; // steht im Bild und bleibt da
+const drin=f=>window.RANDRISS&&!f.boss&&!f.raus&&!f.dead&&!unter(f);
+// Platz mit dem meisten Abstand zu allen, die schon stehen; der erste kommt etwa in die Mitte
+function ptPlatz(f){const o=GD[f.za][f.s],flug=f.s===2,von=VORN()+(flug?200:270)-o.ox*KG,bis=FOES.some(q=>q.boss)?von+240:CW-30-(o.ox+o.w)*KG,da=FOES.filter(q=>q!==f&&(q.pt||q.ort)&&!q.dead&&q.hp>0&&(q.s===2)===flug);let x=von,gut=-1;
+ for(let i=0;i<=8;i++){const X=von+(bis-von)*i/8,g=(da.length?Math.min(...da.map(q=>Math.abs((q.ort||q.x)-X))):400-Math.abs(X-(von+bis)/2))+rnd(0,50);if(g>gut)gut=g,x=X}return x}
+function randRiss(){const jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/1000);RUHR=jetzt;if(!window.RANDRISS)return;
+ for(const f of FOES){if(f.boss||f.kr||f.schiff)continue;const o=GD[f.za]?.[f.s];if(!o)continue;
+  if(!f.pt){if(f.raus)continue;if(f.dead||unter(f)){f.raus=true;if(!f.dead)f.ort=ptPlatz(f);continue} // Gräber: der Hügel bekommt auch einen freien Platzf.cd=Math.max(f.cd,8);
+   if(drive||VD>=2.5||jetzt<PNR||f.hp<=0||!ok(FIM[f.za]))continue; // erst wenn der Mech steht, einer kurz nach dem anderen
+   PNR=jetzt+rnd(260,480);f.x=ptPlatz(f);f.wk=0;if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;const h=Math.max(400,o.h*KG*1.55,o.w*KG*1.8);f.pt={uhr:0,x:f.x+(o.ox+o.w/2)*KG,y:f.y+(o.oy+o.h/2)*KG,h,a:0,e:0,s:30+PZAHL++%40}}
+  const P=f.pt;if(P.uhr>9)continue;P.uhr+=dt;const u=P.uhr-PAUF;const z=Math.max(0,u-PRAUS)/PZU;P.a=u<0?P.uhr/PAUF:z<1?1-(1-BRUCH)*z:0;P.e=Math.max(0,Math.min(1,(u+.08)/PRAUS));
+  if(!f.raus&&(P.e>=.7||f.dead)){f.raus=true;f.an=1;f.cd=rnd(9,20);if(!f.dead&&window.EFFEKTE!=='aus'){const y=f.s===2?P.y+P.h*.2:f.y;wackle(f.s===1||f.s===3?5:2);for(let i=0;i<(f.s===2?5:12);i++)PF.push({x:f.x+rnd(-1.1,1.1)*o.b*KG,y:y+rnd(-6,10),age:0,life:rnd(14,26),sz:rnd(22,44),vx:rnd(-5,5),vy:rnd(-1.4,-.2),flat:f.s!==2})}}
+  wirbel(P.x,P.y,P.h,P.a,P.s);if(!P.a&&u>0)P.uhr=10}}
+function durchsPortal(){if(!window.RANDRISS)return torFiguren();
+ for(const flug of[false,true])for(const f of[...FOES]){if((f.s===2)!==flug||drin(f)&&!(f.pt?.e>0))continue;const P=f.pt;if(!P||P.e>=1||f.dead){drawFoes(q=>q===f);continue}
+  // aus der Tiefe nach vorn: klein in der Mitte, dann groß mit leichtem Überschwingen; anfangs nur im Loch zu sehen
+  const e=P.e,k=.22+.78*zurueck(e);cx.save();if(e<.6){cx.beginPath();cx.ellipse(P.x,P.y,P.h*(.24+.5*e),P.h*(.39+.5*e),0,0,PI*2);cx.clip()}
+  cx.translate(P.x,P.y);cx.scale(k,k);cx.translate(-P.x,-P.y);drawFoes(q=>q===f);cx.restore();
+  cx.save();cx.globalCompositeOperation='lighter';cx.translate(P.x,P.y);cx.scale(.62,1);radial(0,0,P.h*.5*(.6+.6*e),'rgba(255,150,95,1)','rgba(190,20,5,0)',.95*(1-e)*(1-e));cx.restore()}}
 function drawFoes(nur){let blitz_=null;if(window.NEUTOD)for(const f of FOES)teileFuer(f.za,f.s); // alle Teile vorab, sonst Dreiecke beim ersten Tod
  for(const f of FOES){if(nur&&!nur(f))continue;if(f.boss){drawBoss(f);continue}if(f.kr){schiffMalen(f);continue}if(f.dy!==undefined&&!f.dead&&!f.schiff)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;cx.save();cx.translate(f.x,f.y);cx.scale(KG*(f.sk||1),KG*(f.sk||1));cx.translate(-f.x,-f.y);try{if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
  const A=f.auf<1&&!f.dead;if(A){f.auf=Math.min(1,f.auf+.05);huegel(f);cx.save();cx.beginPath();cx.rect(0,0,CW,f.y+24);cx.clip();cx.translate(0,(1-f.auf)**2*o.h)} // auftauchen
@@ -1329,7 +1329,7 @@ function drawFoes(nur){let blitz_=null;if(window.NEUTOD)for(const f of FOES)teil
  if(f.hw){cx.fillStyle='rgba(0,0,0,.34)';cx.beginPath();cx.ellipse(f.x,fl?f.y+(GYb+16-f.y)/KG:f.y-2,o.b*(fl?.6:1.05),f.hw>100?fl?8:12:17,0,0,PI*2);cx.fill();HWAECHTER.malen(cx,f,radial,TM,KG,klang);blitz_=f;if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);continue}
  const h=haltung(f),e=TE[f.za][f.s].e,c=o.q.c;
  cx.fillStyle='rgba(0,0,0,'+(fl?.15:.28)+')';cx.beginPath();cx.ellipse(f.x+h.ox+(o.L?h.c*.6:0),fl?f.y+(GYb+16-f.y)/KG:f.y-2,o.b*(fl?.55:.85),fl?8:13,0,0,PI*2);cx.fill();
- cx.save();cx.translate(f.x+(st===3?rnd(-4,4):0),f.y);foeMesh(f,h);
+ cx.save();cx.translate(f.x+(st===3?rnd(-4,4):0),f.y);foeMesh(f,h);GEG.fahrwerk(cx,f,h,o,FIM[f.za]);
  cx.globalCompositeOperation='lighter';const q=foeW(h,e[0],e[1]),r=(f.s===3?32:22)*(1+h.l*.3);radial(q[0],q[1],r,'rgba(255,70,40,1)','rgba(255,20,0,0)',.28+.1*S(f.t*.9)+.25*h.l); // Auge glimmt, vor dem Schuss heller
  if(h.l)for(const m of o.q.m){const p=foeW(h,m[0],m[1]);radial(p[0],p[1],(f.s===3?46:30)*h.l,'rgba('+c+',1)','rgba('+c+',0)',h.l*.8);radial(p[0],p[1],12*h.l,'rgba(255,255,240,1)','rgba('+c+',0)',h.l)}
  cx.restore();blitz_=f;cx.globalCompositeOperation='source-over';if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);
@@ -2027,7 +2027,7 @@ function schKamBild(){const c=SCHR[SCHZ-1][2];if(KAMF[c])return KAMF[c];const k=
 function schKamMalen(w,H,tot){if(!ok(SCHKI)||!SCHR[SCHZ-1])return;cx.globalCompositeOperation='source-over';const im=schKamBild(),B=w*.095,s=B/KAMB[0][2],h0=KAMB[0][3];KAM.forEach((k,j)=>{const[a,b]=SCHR[SCHZ-1][j],o=tot?0:k.o*k.o*(3-2*k.o),X=(a-.5)*w-B/2,Y=(b-.5)*H-h0*s/2,mal=([x,y,W,h,p=0,q=0],z=1)=>cx.drawImage(im,x,y,W,h,X+p*s,Y+q*s,W*s,h*s*z);if(!o)return mal(KAMB[1]);
   mal(KAMB[0]);cx.globalCompositeOperation='lighter';radial(X+B*.29,Y+h0*s*.54,B*.4,'rgba(255,150,60,1)','rgba(255,60,10,0)',.6*o);cx.globalCompositeOperation='source-over';mal(KAMB[2],1-1.6*o)});cx.globalCompositeOperation='lighter'}
 // Sturz aus dem Tor: erst fallen lassen, dann im Bogen auf den Platz vor dem Mech
-function schiffFlug(f,dt){f.t+=dt;f.ft=Math.min(1,f.ft+dt/(f.s===2?26:20));const u=f.ft,e=u*u*(3-2*u),m=1-e,qx=f.fx0-(f.tor?260:120),qy=f.fy0+(f.tor?90:420),zy=f.s===2?f.zy:strasse(f.stop)+f.dy;f.x=m*m*f.fx0+2*m*e*qx+e*e*f.stop;f.y=m*m*f.fy0+2*m*e*qy+e*e*zy;f.sk=.25+.75*Math.min(1,u*1.25);f.nk=-.35*Math.sin(u*PI)*(f.s===2?1:.4);
+function schiffFlug(f,dt){f.t+=dt;f.ft=Math.min(1,f.ft+dt/(f.s===2?26:20));const u=f.ft,e=u*u*(3-2*u),m=1-e,qx=f.fx0-120,qy=f.fy0+420,zy=f.s===2?f.zy:strasse(f.stop)+f.dy;f.x=m*m*f.fx0+2*m*e*qx+e*e*f.stop;f.y=m*m*f.fy0+2*m*e*qy+e*e*zy;f.sk=.25+.75*Math.min(1,u*1.25);f.nk=-.35*Math.sin(u*PI)*(f.s===2?1:.4);
  if(PF.length<500&&Math.random()<dt*1.6)PF.push({x:f.x+20*f.sk,y:f.y-60*f.sk,age:0,life:rnd(5,9),sz:rnd(14,26)*f.sk+6,vx:rnd(0,1.5),vy:rnd(-1.4,-.3),hot:1});
  if(u>=1){f.schiff=0;f.sk=1;f.nk=0;f.an=1;f.x=f.stop;f.y=zy;f.cd=rnd(5,14);if(f.s!==2)for(let i=0;i<7;i++)PF.push({x:f.x+rnd(-70,70),y:f.y+rnd(-6,6),age:0,life:rnd(14,24),sz:rnd(26,46),vx:rnd(-3,3),vy:rnd(-1.2,-.3),flat:1})}}
 function schiffMalen(f){if(!ok(SCHI))return;const tot=f.hp<=0;const P=schPortalP(f);tor(P);if(tot&&f.dead>=SCHBR){schTruemmer(f);return}
@@ -2102,7 +2102,7 @@ function draw(){
  dust(true);if(HC)cx.restore();
  truemmerMalen();holoBoden();heimTor(1);if(TOD)todMal();else heimMech();heimTor(0);
  if(heimSchnitt()){dust(false);cx.restore()}else dust(false);
- window.KINO&&KINO.portale(cx,[[ptx(),unteny(),UH,RRA],[ptx(),RHY,330,RHA]]);randRiss();durchsPortal();drawLeben();zielDrohne();evMal();
+ window.KINO&&KINO.portale(cx,FOES.filter(f=>f.pt&&f.pt.uhr<9).map(({pt:P})=>[P.x,P.y,P.h,P.a]));randRiss();durchsPortal();drawLeben();zielDrohne();evMal();
  for(const l of LP){const w=(60+11*l.age)*S,a=1-l.age/6;cx.globalAlpha=a*.8;cx.drawImage(SOFT[0],bx(OPEN[0])-w/2,by(OPEN[1])-w*.6-9*l.age*S,w,w);cx.globalAlpha=1}
  // Raketen
  for(const d of DL){const u=1-d.t/d.max;if(d.k===9){const im=IM.p9;if(ok(im)){const w=66,h=w*im.naturalHeight/im.naturalWidth;cx.drawImage(im,d.x-w/2,d.y+12-h,w,h)}const on=Math.sin(u*u*40)>0;if(on){cx.globalCompositeOperation='lighter';radial(d.x,d.y+12-22,26+u*20,'rgba(255,60,40,1)','rgba(255,0,0,0)',.9);cx.globalCompositeOperation='source-over'}}
@@ -2797,12 +2797,13 @@ function verteilen(){const alle=[...GF.values()].filter(f=>!f.boss&&!f.kr),boss=
   von=VORN()+(flug?240:boss?320:440), // Abstand zum Mech: Feuergefecht statt Nahkampf (Harry 27.12.)
  bis=flug?CW-380:boss?von+240:r.some(f=>f.hw>100)?CW-420:CW-170; // kleine Höhlen-Gegner kämpfen gut im Bild
   r.forEach((f,i)=>{f.stop=r.length<2?Math.min(boss?bis:CW-170,REICHWEITE[f.s]):von+i*(bis-von)/(r.length-1);const o=GD[f.za]?.[f.s];if(o)f.stop=Math.min(f.stop,CW-12-o.ox-o.w); // breite Fahrzeuge nicht am Rand abschneiden
-   f.stop=haltGrenze(f,f.stop);f.rein=Math.max(f.stop,haltGrenze(f,CW-(f.hw>100?450:250)-(r.length-1-i)*240))})}}
+   f.rein=Math.max(f.stop,CW-(f.hw>100?450:250)-(r.length-1-i)*240)})}}
 // Wer beschossen wird, muss zu sehen sein (Harry 23.12.2026: „Gegner sind unsichtbar“)
 const sicht=f=>f.boss?1e9:CW-170;
 // FRAGE-167: Jeder läuft so weit vor, wie seine Waffe reicht (0 Gewehr, 1 Panzerkanone, 2 Flieger, 3 schwerer Elite mit kurzen Läufen)
 const REICHWEITE=[1800,1950,1600,1700];
 if(window.ANIM){const a=ANIM({haltung,foeW,GD,FIM,ss});haltung=a.haltung;foeW=a.foeW}
+const GEG=GEGNER({haltung,foeW,beinH,beinW,ss});haltung=GEG.haltung;foeW=GEG.foeW;
 // Boss besiegt. Harry 29.12.2026 zu Stand 6 (Bunker-Garage): „der fährt in eine Garage vorwärts rein um dann durch die Garage durch zu fahren …
 // am besten in ein Portal“. Deshalb kein Gebäude mehr: vor dem Mech reißt der schräge helle Zeitriss auf, er gibt Vollgas, fährt ohne zu
 // bremsen hinein und verschwindet Stück für Stück darin. Heller Blitz, neue Zeit, er kommt aus demselben Riss wieder heraus und fährt davon.
@@ -2881,10 +2882,10 @@ window.BUEHNE={
   TORG=o.gegner.some(g=>g.ausSchiff&&g.leben>0&&g.graebt<1.3&&(g.graebt>0||GF.get(g)?.schiff));
   for(const f of FOES)if(f.boss)f.wu=o.wut||0;
   verteilen();ereignis(o.ereignis);
-  for(const f of FOES)if(unter(f))f.x=Math.max(f.stop,f.x-12); // Graeber: der Huegel wandert von rechts herein
+  for(const f of FOES)if(unter(f))f.x=Math.max(f.ort||f.stop,f.x-12); // Graeber: der Huegel wandert von rechts herein
   ZD=o.zieldrohne?(o.marken||[]).map(i=>GF.get(o.gegner[i])).filter(Boolean):null;
   if(ZD){const q='s/zieldrohne/'+String(Math.min(12,+o.zieldrohne)).padStart(2,'0')+'.webp';if(ZDI.q!==q)ZDI.src=ZDI.q=q}
-  for(const[g,f]of GF)if(g.x<=1.02&&!f.boss&&!f.kr&&!f.schiff&&f.x>f.rein)f.x=Math.max(f.rein,f.x-4)},
+  for(const[g,f]of GF)if(g.x<=1.02&&!f.boss&&!f.kr&&!f.schiff&&!fest(f)&&f.x>f.rein)f.x=Math.max(f.rein,f.x-4)},
  schaden(g,menge,krit){const f=GF.get(g);if(!f||f.x>CW-10)return;if(!window.OHNEZAHLEN)WART.push({f,v:menge,k:krit,t:TM});f.hit=krit?2:1.5},
  treffer(menge,gross){if(TOD)return;const S=window.STAT||(window.STAT={alle:0,ohne:0,offen:0});S.alle++;if(!FOES.some(istDa))S.ohne++;if(HITQ.length<6)HITQ.push({menge,gross,t:TM});if(gross&&window.HOEHLE)HOEHLE.treffer(bx(240))},
  // N = Nummer der gewählten Rakete; fliegt schon eine Salve, wartet sie (höchstens 4)

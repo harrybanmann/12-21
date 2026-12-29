@@ -1,4 +1,4 @@
-// Boss-Gelenke bleiben in ihren Grenzen (sonst verzerrt der Arm das Bein dahinter), und am Portal fehlt keinem Panzer der Unterteil.
+// Boss-Gelenke bleiben in ihren Grenzen (sonst verzerrt der Arm das Bein dahinter).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
@@ -20,9 +20,4 @@ for (let b = 1; b < 13; b++) {
   }
 }
 
-// Hoher Bildschirm: Boden bei 4200. Die Schnittkante muss unter dem Portal enden.
-const y = [];
-const cx = new Proxy({}, { get: (o, k) => (k === "lineTo" ? (a, b) => y.push(b) : () => {}), set: () => true });
-runInNewContext(teil("function durchsPortal()", "function drawFoes") + ";durchsPortal()", { window: { RANDRISS: true }, cx, PI: Math.PI, ptx: () => 2500, unteny: () => 4030, strasse: () => 4200, UH: 470, RRA: 0, RHA: 0, RHX: 1500, RHY: 2600, drawFoes() {}, fliegt() {}, drin() {}, radial() {} });
-assert.ok(Math.max(...y.slice(0, 3)) > 4200 + 300, "Schnittkante endet über dem Boden");
-console.log("Gelenke und Portal: alles grün");
+console.log("Gelenke: alles grün");

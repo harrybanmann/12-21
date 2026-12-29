@@ -3,7 +3,7 @@
 // aufleuchten, ein Tipp auf den Mech wählt das Teil dort. Preise und Werte kommen weiter aus js/bauteile.js.
 // Aussehen und Bewegung stehen in css/bauteil-ansicht.css und css/teil-bild.css.
 import { BAUTEILE } from "./bauteile.js?v=197";
-import { STELLEN } from "./zentrale-arme.js?v=197";
+import { STELLEN, teilMerken } from "./zentrale-arme.js?v=197";
 import { teilBild } from "./teil-bild.js?v=197";
 import { ruhig } from "./tipp.js?v=197";
 
@@ -59,6 +59,7 @@ export const stelle = (p) => (p[0] < 0.45 ? { l: p, r: p } : { r: p, l: p });
 export function gebaut(q, teil, gewinn) {
   const p = PUNKTE[teil], m = q("#mechbild");
   STELLEN[0] = stelle(p);
+  teilMerken(teil);
   leuchten(q, teil);
   if (ruhig()) return;
   const kurz = (klasse, text, bilder, dauer) => {

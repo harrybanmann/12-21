@@ -1325,7 +1325,7 @@ function drawFoes(nur){let blitz_=null;if(window.NEUTOD)for(const f of FOES)teil
  const A=f.auf<1&&!f.dead;if(A){f.auf=Math.min(1,f.auf+.05);huegel(f);cx.save();cx.beginPath();cx.rect(0,0,CW,f.y+24);cx.clip();cx.translate(0,(1-f.auf)**2*o.h)} // auftauchen
  if(f.dead&&f.neu)continue;
  if(f.dead){const a=Math.max(0,Math.min(1,(34-f.dead)/12)),im=zelle(f);for(const t of f.tr||[]){cx.save();cx.globalAlpha=a;cx.translate(t.x,t.y);cx.rotate(t.r);cx.beginPath();t.p.forEach((q,i)=>i?cx.lineTo(q[0]-t.mx,q[1]-t.my):cx.moveTo(q[0]-t.mx,q[1]-t.my));cx.clip();cx.drawImage(im,-t.mx,-t.my);cx.restore()}if(f.dead<16&&satt()){const u=1-f.dead/16;cx.save();cx.globalCompositeOperation='lighter';cx.translate(f.x,f.y-o.h*.45);cx.scale(.32+.3*(1-u),1.7);radial(0,0,o.h*.95,'rgba(150,245,255,1)','rgba(30,150,255,0)',u*.85);cx.restore()}continue}
- if(f.hw){cx.fillStyle='rgba(0,0,0,.34)';cx.beginPath();cx.ellipse(f.x,fl?f.y+(GYb+16-f.y)/KG:f.y-2,o.b*(fl?.6:1.05),f.hw>100?fl?8:12:17,0,0,PI*2);cx.fill();HWAECHTER.malen(cx,f,radial);blitz_=f;if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);continue}
+ if(f.hw){cx.fillStyle='rgba(0,0,0,.34)';cx.beginPath();cx.ellipse(f.x,fl?f.y+(GYb+16-f.y)/KG:f.y-2,o.b*(fl?.6:1.05),f.hw>100?fl?8:12:17,0,0,PI*2);cx.fill();HWAECHTER.malen(cx,f,radial,TM,KG,klang);blitz_=f;if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);continue}
  const h=haltung(f),e=TE[f.za][f.s].e,c=o.q.c;
  cx.fillStyle='rgba(0,0,0,'+(fl?.15:.28)+')';cx.beginPath();cx.ellipse(f.x+h.ox+(o.L?h.c*.6:0),fl?f.y+(GYb+16-f.y)/KG:f.y-2,o.b*(fl?.55:.85),fl?8:13,0,0,PI*2);cx.fill();
  cx.save();cx.translate(f.x+(st===3?rnd(-4,4):0),f.y);foeMesh(f,h);

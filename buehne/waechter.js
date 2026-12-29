@@ -13,7 +13,7 @@
   //   qs       Angriffe wie in GD, m = [[Teil, [x, y]]], v = Ausholen in Takten, hol und los = { Teil: Drehung } beim Ausholen und beim Schuss; spin dreht ein Rad, stoss = { Teil: Punkte } nach hinten beim Schuss (minus: nach vorn)
   const FIGUREN = {
     1: {
-      name: 'knochenbrecher', gross: 1.35, hoch: 878, breit: 900, mitte: 540, schritt: 70, hub: 40,
+      name: 'knochenbrecher', arm: 1, gross: 1.35, hoch: 878, breit: 900, mitte: 540, schritt: 70, hub: 40,
       auge: [['kopf', [418, 191], 42, '255,120,30']],
       teile: [
         { n: 'armH', b: 'oberarm', an: 'torso', g: [352, 262], p: [128, 81], r: -0.4, fern: 1 },
@@ -35,8 +35,9 @@
       ],
       bruell: { armV: 0.3, armH: 0.3, obenV: 0.4, untenV: -0.4, obenH: 0.4, untenH: -0.4 },
       qs: [
-        { k: 'cluster', stil: 'hschaedel', n: 1, i: 1, v: 6, z: 1.1, d: 0.045, c: '255,120,40', m: [['uarmV', [500, 560]]], hol: { armV: 0.3, uarmV: 0.5, obenV: 0.1, untenV: 0.25, torso: 0.05 }, los: { armV: -0.35, uarmV: -0.4, obenV: 0.5, untenV: -0.4, torso: -0.08 } },
-        { k: 'rakete', stil: 'hzahn', n: 3, i: 5, v: 4, z: 0.8, d: 0.015, c: '255,150,60', m: [['uarmH', [60, 500]]], hol: { uarmH: 0.12, obenH: 0.45, untenH: -0.45 }, los: { uarmH: 0.2, obenH: -0.3, untenH: 0.3 } },
+        // Harry 29.12.2026: keine Raketen aus den Armen. „Der sollt lieber seine Greifarme abschießen und die kommen wieder zurück zum Boss“
+        { k: 'rakete', stil: 'hfaustV', n: 1, i: 1, v: 6, z: 1, d: 0.045, c: '255,150,60', m: [['uarmV', [500, 560]]] },
+        { k: 'rakete', stil: 'hfaustH', n: 1, i: 1, v: 6, z: 1, d: 0.045, c: '255,150,60', m: [['uarmH', [60, 500]]] },
       ],
     },
     2: {
@@ -628,8 +629,66 @@
         rest = rest.filter((q) => !jetzt.includes(q));
       }
       for (const q of F.teile) for (const b of namen(q)) F.bilder[b] ||= Object.assign(new Image(), { src: `waechter/${F.name}/${b}.webp` });
+      if (F.arm) for (const n of ['hol', 'ab', 'offen', 'zu']) F.bilder['arm-' + n] = Object.assign(new Image(), { src: `waechter/${F.name}/arm-${n}.webp` });
     }
     return F;
+  }
+  // Abgeschossene Greifarme (Harrys „passt“, Stand 4 vom 29.12.2026): während des Angriffs steht statt der Einzelteile ein gemaltes Ganzbild da
+  // (Wurfpose, dann Abschusspose mit Armstumpf) und der Unterarm fliegt an der Kette. Takte: am Mech zupacken (GRIFF), zurück, einrasten (RAST)
+  const GRIFF = 6, HEIM = 18, RAST = 9;
+  // Bildpunkte in den arm-*.webp; 1 Bildpunkt = 2 Einheiten der Figur
+  const ARM = { hol: { fuss: [247, 439] }, ab: { fuss: [204, 439], stumpf: [11, 157] }, offen: { vorn: [21, 48], heck: [233, 32] }, zu: { vorn: [20, 48], heck: [232, 32] } };
+  const armZeigen = (F, f, l) => F.arm && f.da && (Object.keys(f.faust || {}).length > 0 || (l > 0.15 && F.qs[(f.wi || 0) % F.qs.length].stil.startsWith('hfaust')));
+  function funken(cx, radial, x, y, u, n, weit) {
+    cx.save(); cx.globalCompositeOperation = 'lighter'; cx.lineCap = 'round'; cx.strokeStyle = `rgba(255,${220 - 100 * u | 0},90,${1 - u})`; cx.lineWidth = 14 * (1 - u) + 3;
+    for (let i = 0; i < n; i++) { const a = i * 2.4, r = weit * (0.25 + u) * (0.6 + ((i * 7) % 5) / 8), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r + 170 * u * u; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(px - Math.cos(a) * 62 * (1 - u), py - Math.sin(a) * 62 * (1 - u)); cx.stroke(); }
+    radial(x, y, 130 * (1 - u) + 24, 'rgba(255,220,150,1)', 'rgba(255,90,0,0)', 0.8 * (1 - u)); cx.restore();
+  }
+  function kette(cx, p, q, sag) {
+    const n = Math.max(2, Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 49)), an = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t + 2 * t * (1 - t) * sag];
+    for (let i = 0; i < n; i++) {
+      const a = an(i / n), b = an((i + 1) / n);
+      cx.beginPath();
+      if (i % 2) cx.moveTo(...a), cx.lineTo(...b);
+      else cx.ellipse((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 38, 20, Math.atan2(b[1] - a[1], b[0] - a[0]), 0, 7);
+      cx.strokeStyle = '#1e1a18'; cx.lineWidth = i % 2 ? 23 : 17; cx.stroke(); cx.strokeStyle = '#968c80'; cx.lineWidth = i % 2 ? 11 : 8; cx.stroke();
+    }
+  }
+  // Zeichnet in den Einheiten der Figur; l = Aufladung (Ausholen), bild(name) liefert das gefärbte Bild
+  function arm(cx, F, f, m, TM, KG, radial, ton, l, bild) {
+    const fl = [], sanft = (u) => u * u * (3 - 2 * u);
+    for (const s in f.faust || {}) {
+      const st = f.faust[s];
+      if (st.rast !== undefined) { if (TM - st.rast >= RAST) delete f.faust[s]; else fl.push({ rast: (TM - st.rast) / RAST }); continue; }
+      if (st.ab === undefined) (st.ab = TM), ton?.('gegner-kette');
+      if (st.flug && TM - st.t > 4) (st.flug = 0), (st.t = TM); // Geschoss ohne Treffer verschwunden
+      const d = st.flug ? 0 : TM - st.t, u = Math.max(0, (d - GRIFF) / HEIM);
+      if (u >= 1) { st.rast = TM; f.rk = 1.7; ton?.('gegner-treffer'); fl.push({ rast: 0 }); continue; }
+      fl.push({ st, d, u });
+    }
+    const flug = fl.find((a) => a.st), rast = fl.find((a) => a.rast !== undefined), auf = fl.length ? 0 : Math.min(1, l), stoss = flug ? Math.exp(-(TM - flug.st.ab) / 4) : 0;
+    const P = flug ? ARM.ab : ARM.hol, fx = F.mitte + 100 * auf - 76 * stoss + (rast ? Math.sin(rast.rast * 16) * 34 * (1 - rast.rast) : 0), w = 0.17 * auf - 0.12 * stoss;
+    const dreh = ([x, y]) => [fx + x * Math.cos(w) - y * Math.sin(w), F.hoch + x * Math.sin(w) + y * Math.cos(w)];
+    cx.save(); cx.translate(fx, F.hoch); cx.rotate(w); cx.scale(1, 1 - 0.06 * auf);
+    bild(flug ? 'ab' : 'hol', -P.fuss[0] * 2, -P.fuss[1] * 2);
+    cx.restore();
+    const stumpf = dreh([(ARM.ab.stumpf[0] - ARM.ab.fuss[0]) * 2, (ARM.ab.stumpf[1] - ARM.ab.fuss[1]) * 2]);
+    for (const { st, d, u } of fl.filter((a) => a.st)) {
+      const ziel = [(st.x - f.x) / (KG * m) + F.mitte, (st.y - f.y) / (KG * m) + F.hoch], k = st.flug ? Math.min(1, (TM - st.ab + 1) / 5) : 1 - sanft(Math.min(1, u));
+      const pos = [stumpf[0] + (ziel[0] - stumpf[0]) * k, stumpf[1] + (ziel[1] - stumpf[1]) * k];
+      const n = !st.flug && d >= 2 && u < 0.75 ? 'zu' : 'offen', A = ARM[n], x = pos[0] - A.vorn[0] * 2, y = pos[1] - A.vorn[1] * 2, heck = [x + A.heck[0] * 2, y + A.heck[1] * 2];
+      kette(cx, stumpf, heck, st.flug ? 24 : 24 + 80 * (1 - u));
+      const brems = !st.flug && u > 0.55 && u < 0.93;
+      if (st.flug || brems) {
+        cx.save(); cx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 5; i++) radial(st.flug ? heck[0] + 30 + i * 50 : heck[0] - 200 - i * 45, heck[1] + (st.flug ? 0 : 100 + i * 8), 72 - i * 10 + Math.random() * 10, i ? 'rgba(255,150,50,1)' : 'rgba(255,245,200,1)', 'rgba(255,60,0,0)', 0.9 - i * 0.13);
+        cx.restore();
+      }
+      bild(n, x, y);
+      if (!st.flug && d < GRIFF) funken(cx, radial, pos[0] - 30, pos[1], d / GRIFF, 16, 200);
+      if (TM - st.ab < 6) funken(cx, radial, ...stumpf, (TM - st.ab) / 6, 16, 230);
+    }
+    if (rast) funken(cx, radial, ...dreh([(ARM.hol.fuss[0] - 190) * -2, -600]), rast.rast, 16, 230);
   }
   window.HWAECHTER = {
     FIGUREN, haltung,
@@ -683,10 +742,21 @@
         hz[q.n] = (hz[q.n] || 0) + (ziel - (hz[q.n] || 0)) * Math.min(1, dt * (f.rk > 0.5 ? 0.8 : 0.3));
       }
     },
-    malen(cx, f, radial) {
+    malen(cx, f, radial, TM, KG, klang) {
       const F = FIGUREN[f.hw], m = mass(F), M = haltung(f), dunkel = Math.min(0.94, f.dk || 0), l = ladung(f), ein = Math.max(0, ((f.ein ?? 1) - 0.35) / 0.65); // die Augen zuerst
       const ton = f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.1)' : '';
       cx.save(); cx.translate(f.x, f.y); cx.scale(m, m); cx.translate(-F.mitte, -F.hoch);
+      if (armZeigen(F, f, l)) {
+        arm(cx, F, f, m, TM, KG, radial, klang, l, (n, x, y) => {
+          const im = F.bilder['arm-' + n], bx = im.naturalWidth * 2, by = im.naturalHeight * 2;
+          cx.globalAlpha = ein;
+          cx.drawImage(ton ? gefaerbt(im, ton) : im, x, y, bx, by);
+          if (dunkel > 0.02) (cx.globalAlpha = dunkel * ein), cx.drawImage(gefaerbt(im, 'rgb(6,6,10)'), x, y, bx, by);
+          cx.globalAlpha = 1;
+        });
+        cx.restore(); cx.globalAlpha = 1;
+        return;
+      }
       for (const q of F.teile) {
         const im = blatt(F, q, f);
         cx.save(); cx.transform(...M[q.n]); cx.translate(...q.g); cx.rotate(q.r || 0); cx.scale((q.k || 1) * (q.spiegel ? -1 : 1), q.k || 1);

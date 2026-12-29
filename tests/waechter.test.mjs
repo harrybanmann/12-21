@@ -103,7 +103,7 @@ assert.equal(new Set(stile).size, 24);
 const todArt = buehne.slice(buehne.indexOf("const TOD_ART"));
 for (let n = 1; n <= 12; n++) {
   const F = W.figur(n);
-  for (const { stil } of F.qs) { assert.ok(stil, F.name + " schießt ohne eigene Munition"); stile.push(stil); if (stil[0] === "h") assert.ok(buehne.includes(`\n    ${stil.slice(1)}: { c: '`), stil); }
+  for (const { stil } of F.qs) { assert.ok(stil, F.name + " schießt ohne eigene Munition"); stile.push(stil); if (stil[0] === "h") assert.ok(buehne.includes(`\n    ${stil.slice(1)}: { c: '`) || buehne.includes(`\n    ${stil.slice(1)}: faust(`), stil); }
   const tod = todArt.match(new RegExp(`\\n    ${n}: \\{ (.*) \\},`))[1];
   assert.match(tod, /knall: '\w+'/);
   for (const [, t] of tod.matchAll(/'([a-zA-Z0-9-]+)'/g)) assert.ok(F.teile.some((q) => q.n === t) || buehne.includes(`${t}: () =>`) || buehne.includes(`\n    ${t}: { c: '`), F.name + " " + t);

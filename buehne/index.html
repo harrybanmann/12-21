@@ -562,7 +562,7 @@ function neuFlug(b,dt){const z=b.z||1,w=q=>Math.random()<dt*q*(b.stil?bR(b.f.bos
  else if((b.k==='kristall'||b.k==='disk')&&w(.5))SP.push({x:b.x,y:b.y,vx:rnd(0,3),vy:rnd(-1.5,1.5),life:9,max:9,col:b.c});
  else if(b.k==='void'&&w(2)){const a=rnd(0,PI*2),r=rnd(60,105)*z;SP.push({x:b.x+Math.cos(a)*r,y:b.y+Math.sin(a)*r,vx:-Math.cos(a)*r/8-b.v*.8,vy:-Math.sin(a)*r/8,life:8,max:8,col:b.c})}
  if(b.k==='cluster'&&b.u>.52){b.dead=1;GL.push({x:b.x,y:b.y,t:5,big:1,c:b.c});sp(b,10,'255,210,120',9,9,10);for(let j=0;j<3;j++)rauch(b,40*z);
-  for(let j=0;j<4;j++)BS.push({k:'splitter',x:b.x,y:b.y,sx:b.x,sy:b.y,to:[b.to[0]+(j-1.5)*26,rnd(170,340)],u:0,h:(j-1.5)*46,v:BV.splitter*rnd(.85,1.1),stil:b.stil&&(STIL[b.stil].bricht||(b.stil==='schrott'?'schraube':'felssplitter')),c:b.c,z:z*.7,r:0,vr:0,a:PI,f:b.f,m:b.m,s:rnd(0,6),d:b.d/4})}}
+  for(let j=0;j<4;j++)BS.push({k:'splitter',x:b.x,y:b.y,sx:b.x,sy:b.y,to:[b.to[0]+(j-1.5)*26,rnd(170,340)],u:0,h:(j-1.5)*46,v:BV.splitter*rnd(.85,1.1),stil:b.stil&&(b.stil==='schrott'?'schraube':'felssplitter'),c:b.c,z:z*.7,r:0,vr:0,a:PI,f:b.f,m:b.m,s:rnd(0,6),d:b.d/4})}}
 function neuHit(b,q){const x=b.x,y=b.y,k=b.k,z=b.z||1,s=z<1?.2:q?.6:.32;
  if(k==='lenk'||k==='bombe'||k==='cluster'||k==='splitter'){AIR=1;boom(x,y,k==='splitter'?.14:k==='lenk'?.18:s);AIR=0;hit(q)}
  else if(k==='brand'){for(let j=0;j<9;j++)SP.push({x:x+rnd(-24,24),y:y+rnd(-14,14),vx:rnd(-2,2),vy:rnd(-5,-1),life:rnd(16,30),max:30,em:1});rauch(b,38*z,1)}
@@ -1164,7 +1164,9 @@ let TRUEMMER=[];
 function truemmerStep(dt){for(const t of TRUEMMER){if(t.wurf){t.a+=dt;HKAMPF.fallen(t,dt);continue}const lag=t.a>=t.T;t.a+=dt;if(lag)continue;if(t.a>=t.T){t.x=t.tx;t.y=t.ty;continue}t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy+=.95*dt;t.r+=t.vr*dt}TRUEMMER=TRUEMMER.filter(t=>t.a<t.T+(t.L||12))}
 function truemmerMalen(){for(const t of TRUEMMER){cx.save();cx.globalAlpha=Math.max(0,Math.min(1,(t.T+(t.L||12)-t.a)/8));cx.translate(t.x,t.y);cx.rotate(t.r);cx.scale(KG*(t.k||1),KG*(t.k||1));cx.drawImage(t.im,-t.im.width/2,-t.im.height/2);cx.restore()}}
 const WEISS=new Map();function weiss(im){let c=WEISS.get(im);if(!c){c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);WEISS.set(im,c)}return c}
-function foeTot(f){if(f.kr){wackle(4);return}if(f.hw){f.neu=1;wackle(f.hw<100?8:f.elite?4:1.6);if(f.hw<100)dirt(f.x,f.y,18);HKAMPF.zerspringen(f);return}f.neu=!!window.NEUTOD&&!f.boss&&!!ganzTeile(f);if(f.neu){wackle(f.elite?4:1.6);zerlegen(f);return}wackle(f.elite?4:1.6);const o=GD[f.za][f.s],N=4,P=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)P.push([o.w*(i+(i&&i<N?rnd(-.32,.32):0))/N,o.h*(j+(j&&j<N?rnd(-.32,.32):0))/N]);f.tr=[];
+function foeTot(f){if(f.kr){wackle(4);return}if(f.hw>100){f.neu=1;wackle(f.elite?4:1.6);HKAMPF.zerspringen(f);return}if(f.hw){f.neu=1;const h=GD[f.za][3].h*KG;AIR=1;for(const[x,y,q]of[[0,.5,2.6],[-150,.35,1.2],[140,.7,1.2],[-40,.85,1]])boom(f.x+x,f.y-h*y,q);AIR=0;wackle(8);dirt(f.x,f.y,18);
+ // Hüllen und Glieder fallen einzeln, bleiben kurz liegen und verblassen
+ for(const t of HWAECHTER.truemmer(f)){const x=f.x+t.x*KG,y=f.y+t.y*KG,T=rnd(18,32),tx=Math.max(60,Math.min(CW-60,x+(x-f.x)*rnd(.6,1.5)+rnd(-90,90))),ty=strasse(tx)+rnd(-30,30);TRUEMMER.push({im:t.im,k:t.k,x,y,tx,ty,T,L:rnd(26,40),a:0,vx:(tx-x)/T,vy:(ty-y)/T-.475*T,r:t.r,vr:rnd(-.16,.16)})}return}f.neu=!!window.NEUTOD&&!f.boss&&!!ganzTeile(f);if(f.neu){wackle(f.elite?4:1.6);zerlegen(f);return}wackle(f.elite?4:1.6);const o=GD[f.za][f.s],N=4,P=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)P.push([o.w*(i+(i&&i<N?rnd(-.32,.32):0))/N,o.h*(j+(j&&j<N?rnd(-.32,.32):0))/N]);f.tr=[];
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,p=[P[a],P[a+1],P[a+N+2],P[a+N+1]],mx=p.reduce((s,q)=>s+q[0],0)/4,my=p.reduce((s,q)=>s+q[1],0)/4;f.tr.push({p,mx,my,x:f.x+o.ox+mx,y:f.y+o.oy+my,vx:(mx-o.w/2)*.055+rnd(-3,5),vy:(my-o.h/2)*.04-rnd(3,11),r:0,vr:rnd(-.16,.16)})}
  AIR=1;boom(f.x,f.y-o.h*.45,f.s===3?.75:.45);AIR=0;for(let i=0;i<14;i++)SP.push({x:f.x+rnd(-50,50),y:f.y-o.h*rnd(.2,.7),vx:rnd(-7,9),vy:rnd(-11,-2),life:rnd(18,34),max:34,em:1})}
 function totStep(f,dt){if(f.kr)return schSinkt(f,dt);const wx=x=>f.x+(x-f.x)*KG,wy=y=>f.y+(y-f.y)*KG,unten=y=>f.y+(y-f.y)/KG; // Teile werden um KG verkleinert gemalt
@@ -2083,7 +2085,7 @@ function gefaerbt(im,e,k){const w=im.naturalWidth,h=im.naturalHeight,c=document.
   const m=Math.max(0,Math.min(1,(l-25)/31))*.9,L=Math.min(1.6,l/hell);if(m)for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-m)+m*(L<1?P[j]*L:P[j]+(255-P[j])*(L-1)*.9)}
  g.putImageData(B,0,0);return Object.assign(c,{complete:true,naturalWidth:w,naturalHeight:h,src:e+k+FNR})}
 function farbe1(e,k){const n=e+'-'+k,o=k==='kette'?KI:IM,s=k==='kette'?e:n;ROH[n]=ROH[n]||[e,k,o[s]];o[s]=FARBE?gefaerbt(ROH[n][2],e,k):ROH[n][2];KB={};KTn=''}
-// Harry 28.12.2026: jeder Höhlen-Gegner hat eigene Munition und zerspringt in seine eigenen Teile, die Wächter wuchtiger.
+// Harry 28.12.2026: jeder kleine Höhlen-Gegner hat eigene Munition und zerspringt in seine eigenen Teile.
 // Schaden, Takt und Zahl der Schüsse stehen in waechter.js (qs); hier nur Aussehen, Flugbahn, Spur, Mündung und Einschlag.
 const HKAMPF = (() => {
   const TAU = Math.PI * 2, G = 1.15, voll = () => window.EFFEKTE === 'voll', aus = () => window.EFFEKTE === 'aus' || WENIG;
@@ -2107,12 +2109,6 @@ const HKAMPF = (() => {
   const huelse = (c, streif, L = 1) => { fp([-34 * L, -12, 10, -12, 26, -8, 40, 0, 26, 8, 10, 12, -34 * L, 12], c, '#15181d', 3.5); cx.fillStyle = streif; cx.fillRect(-32 * L, -11, 11, 22); cx.fillStyle = 'rgba(255,255,255,.5)'; cx.fillRect(-16 * L, -8, 28 * L, 4); };
   const flamme = (h, b, c) => { cx.fillStyle = c; cx.beginPath(); cx.moveTo(-b, 0); cx.quadraticCurveTo(-b * 0.9, -h * 0.5, 0, -h); cx.quadraticCurveTo(b * 0.9, -h * 0.5, b, 0); cx.quadraticCurveTo(0, b * 0.8, -b, 0); cx.fill(); };
   const strahlen = (n, r, R, c, w, d = 0) => { cx.lineCap = 'round'; for (let i = 0; i < n; i++) { const a = d + (i / n) * TAU; linie([[Math.cos(a) * r, Math.sin(a) * r], [Math.cos(a) * R, Math.sin(a) * R]], c, w); } cx.lineCap = 'butt'; };
-
-  const zahn = (R) => { // gebogener Reißzahn mit dunkler Wurzel
-    const form = () => { cx.beginPath(); cx.moveTo(-R, -R * 0.5); cx.quadraticCurveTo(R * 0.5, -R * 0.75, R * 1.25, R * 0.55); cx.quadraticCurveTo(R * 0.2, R * 0.15, -R, R * 0.45); cx.closePath(); };
-    form(); cx.fillStyle = '#f6eed8'; cx.fill(); fp([-R, -R * 0.5, -R * 0.45, -R * 0.55, -R * 0.4, R * 0.28, -R, R * 0.45], '#b98a4a'); form(); cx.strokeStyle = '#2b2519'; cx.lineWidth = Math.max(3, R * 0.16); cx.stroke(); };
-  const knochen = (k) => { cx.fillStyle = '#efe6cf'; cx.strokeStyle = '#2b2519'; cx.lineWidth = 4; cx.save(); cx.scale(k, k); cx.beginPath(); cx.rect(-20, -5, 40, 10); for (const x of [-22, 22]) for (const y of [-7, 7]) cx.moveTo(x + 8, y), cx.arc(x, y, 8, 0, TAU); cx.stroke(); cx.fill(); cx.restore(); };
-  const schlacke = (R) => { fp([-R, -R * 0.3, -R * 0.2, -R, R * 0.9, -R * 0.4, R * 0.7, R * 0.7, -R * 0.5, R * 0.9], '#ff7a1e', '#2a1008', Math.max(3, R * 0.22)); fp([-R * 0.4, -R * 0.2, R * 0.3, -R * 0.4, R * 0.2, R * 0.3], '#ffe27a'); };
 
   // mal: Geschoss (Flug nach +x), flug: merkt die Spur, vor: malt sie, bahn: Flugbahn, knall(u, s): Einschlag, muendung(u): Abschuss
   const NEUE = {
@@ -2198,155 +2194,27 @@ const HKAMPF = (() => {
       strahl(r, L, u) { cx.globalAlpha = 1 - u; for (let i = 1; i < 6; i++) { cx.save(); cx.translate((L * i) / 6, (zahl(r.s, i) - 0.5) * 90); cx.rotate(zahl(r.s, i + 9)); chip(12); cx.restore(); } },
       knall(u, s) { cx.globalAlpha = 1 - u; for (let i = 0; i < 4; i++) { cx.save(); cx.rotate((i * TAU) / 4); const L = 40 + 90 * Math.min(1, u * 2.5); linie([[20, 0], [L * 0.6, 0], [L * 0.6, 26], [L, 26]], '#5af0f0', 7); kreis(L, 26, 9, '#d8ffff'); cx.restore(); } spritz(u, s, menge(9), 130, (i) => { cx.fillStyle = i % 2 ? '#5af0f0' : '#d8ffff'; cx.fillRect(-8, -8, 16, 16); }); },
       muendung(u) { cx.globalAlpha = u; const R = 60 * (1.3 - u * 0.4); cx.strokeStyle = '#5af0f0'; cx.lineWidth = 8; cx.strokeRect(-R, -R, R * 2, R * 2); cx.fillStyle = '#d8ffff'; cx.fillRect(-20 * u, -20 * u, 40 * u, 40 * u); } },
-    // ---- Die zwölf Wächter: je zwei Angriffe, schwerer als bei den kleinen ----
-    // 1 Knochenbrecher: Schädelbombe, platzt in Zähne; aus der Zange fliegen einzelne Reißzähne
-    schaedel: { c: '255,235,200', v: 26, h: [150, 230], bricht: 'hzahn',
-      mal(b) { cx.rotate(-b.a + b.u * 5); kreis(0, -5, 31, '#efe6cf', '#2b2519', 5); fp([-19, 18, 19, 18, 15, 38, -15, 38], '#efe6cf', '#2b2519', 5); for (const v of [-12, 12]) kreis(v, -4, 9, '#ff7a1e', '#2b2519', 5); fp([0, 6, 5, 15, -5, 15], '#2b2519'); for (const v of [-7, 0, 7]) linie([[v, 24], [v, 37]], '#2b2519', 3); },
-      flug: merken(8), vor: (b) => entlang(b, (u) => kreis(0, 0, 10 + 12 * (1 - u), 'rgba(226,214,186,' + 0.45 * u + ')')),
-      knall(u, s) { wolke(u, 110, '#d9cfb8', 0.8); spritz(u, s, menge(9), 170, (i) => (i % 2 ? zahn(20) : knochen(1.2))); if (u < 0.4) { cx.globalAlpha = 1 - u * 2.5; fp(zackS(9, 100, 44), '#fff3d2'); } },
-      muendung(u) { wolke(1 - u, 90, '#e8ddc2', 0.9); } },
-    zahn: { c: '255,235,200', v: 38, h: [20, 160],
-      mal(b) { cx.rotate(b.u * 22 + b.s); zahn(33); },
-      flug: merken(6), vor: (b) => band(b, 'rgb(236,226,200)', 11),
-      knall(u, s) { cx.globalAlpha = 1 - u; for (const v of [-22, 0, 22]) linie([[v - 26 * (1 - u), -44], [v + 26 * (1 - u), 44]], '#fff3d2', 8 * (1 - u) + 1); spritz(u, s, menge(5), 100, () => zahn(11)); },
-      muendung(u) { cx.globalAlpha = u; fp(zackS(5, 66 * (1.3 - u * 0.3), 18), '#f3e8c8'); } },
-    // 2 Ofenschlund: glutflüssige Lavatropfen; der Hammer schlägt glühende Stahlblöcke los, die in Schlacke zerspringen
-    lava: { c: '255,110,30', v: 27, h: [40, 90],
-      mal(b) { feuerS(6, 90, 28, '255,90,20'); cx.beginPath(); for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU, q = 29 + 4 * Math.sin(i * 2.4 + b.u * 50) - (Math.cos(a) < 0 ? 14 * Math.cos(a) : 0); cx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q * (Math.cos(a) < 0 ? 0.8 : 1)); } cx.closePath(); cx.fillStyle = '#ff6a14'; cx.fill(); cx.strokeStyle = '#5a1a08'; cx.lineWidth = 5; cx.stroke(); kreis(5, -3, 15, '#ffd45a'); kreis(14, -9, 5, '#fff3c8'); for (const [x, y, q] of [[-26, -8, 7], [-20, 11, 5], [-38, 2, 4]]) kreis(x, y, q, '#8a2408'); },
-      flug: merken(9), vor: (b) => entlang(b, (u, i) => { if (i % 2) kreis(0, 26 * (1 - u), 5 + 5 * u, '#ff8a1e', '#5a1a08', 2); }),
-      knall(u, s) { const q = Math.min(1, u * 3); cx.globalAlpha = Math.min(1, (1 - u) * 2); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + s, R = (50 + 40 * zahl(s, i)) * q; linie([[0, 0], [Math.cos(a) * R, Math.sin(a) * R + 40 * u * u]], '#ff5a14', 20 * (1 - u) + 2); kreis(Math.cos(a) * R, Math.sin(a) * R + 40 * u * u, 13 * (1 - u) + 2, '#ffb03a'); } kreis(0, 0, 36 * (1 - u), '#ffe27a'); },
-      muendung(u) { feuerS(0, 150 * (1.3 - u * 0.5), 46 * u, '255,90,20'); kreis(-14, 0, 24 * u, '#ffe27a'); } },
-    stahlblock: { c: '255,140,50', v: 26, h: [160, 240], bricht: 'hschlacke',
-      mal(b) { licht(0, 0, 62, '255,120,30', 0.7); cx.rotate(b.u * 9 + b.s); fp([-34, -14, -24, -24, 34, -24, 34, 14, 24, 24, -34, 24], '#ff8a2a', '#3a1206', 5); fp([-34, -14, 24, -14, 24, 24, -34, 24], '#ffb84a', '#3a1206', 4); fp([-24, -4, 14, -4, 14, 4, -24, 4], '#fff0b0'); },
-      flug: merken(8), vor: (b) => entlang(b, (u, i) => fp([-6, -3, 6, 0, -6, 3], i % 2 ? '#ffd45a' : '#ff7a1e')),
-      knall(u, s) { cx.globalAlpha = 1 - u; strahlen(12, 20 + 60 * u, 60 + 130 * u, '#ffd45a', 8 * (1 - u) + 1, s); spritz(u, s, menge(8), 150, () => schlacke(12)); },
-      muendung(u) { cx.globalAlpha = u; strahlen(9, 16, 100 * (1.3 - u * 0.4), '#ffd45a', 9, 0.3); kreis(0, 0, 26 * u, '#fff'); } },
-    schlacke: { c: '255,140,50', v: 36, mal(b) { cx.rotate(b.u * 14 + b.s); schlacke(20); }, flug: merken(5), vor: (b) => band(b, 'rgb(255,130,40)', 12),
-      knall(u, s) { spritz(u, s, menge(5), 100, () => schlacke(8)); cx.globalAlpha = 1 - u; kreis(0, 0, 18 + 34 * u, 0, '#ff8a2a', 8 * (1 - u) + 1); }, muendung() {} },
-    // 3 Münzzähler: zu den Münzen kommt der schwere Goldbarren
-    goldbarren: { c: '255,215,90', v: 28, h: [90, 150],
-      mal(b) { cx.rotate(b.u * 8 + b.s); fp([-40, 18, -28, -16, 28, -16, 40, 18], '#e8b030', '#4a300a', 5); fp([-28, -16, -20, -26, 36, -26, 28, -16], '#ffe48a', '#4a300a', 4); fp([28, -16, 36, -26, 48, 6, 40, 18], '#b07a18', '#4a300a', 4); fp([-20, -6, 20, -6, 24, 8, -24, 8], '#ffd75a', '#8a5c12', 3); },
-      flug: merken(9), vor: (b) => entlang(b, (u, i) => { if (i % 2 === 0) fp(zackS(4, 6 + 14 * u, 4), '#ffe48a'); }),
-      knall(u, s) { if (u < 0.6) { cx.globalAlpha = 1 - u / 0.6; fp(zackS(10, 80 + 80 * u, 26), '#fff3b8', '#f0c244', 4); } spritz(u, s, menge(12), 190, (i) => (i % 3 ? muenze(13, u * 16 + i) : fp([-15, 7, -10, -7, 10, -7, 15, 7], '#f0c244', '#4a300a', 3))); },
-      muendung(u) { cx.globalAlpha = u; fp(zackS(8, 90 * (1.4 - u * 0.4), 26), '#ffd75a'); kreis(0, 0, 24, '#fff'); } },
-    // 4 Schildträger: Schrotgarben; der Schild stößt blaue Druckwellen ab
-    schrot: { c: '170,210,255', v: 52, h: [0, 0],
-      mal(b) { for (const [x, y] of [[10, 0], [-14, -15], [-10, 14], [-34, 3]]) { linie([[x - 40, y], [x, y]], 'rgba(170,210,255,.6)', 6); kreis(x, y, 8, '#dfe8f2', '#1b2a44', 3); } },
-      flug() {},
-      knall(u, s) { cx.globalAlpha = 1 - u; for (let i = 0; i < 5; i++) { const x = 90 * (zahl(s, i) - 0.5), y = 110 * (zahl(s, i + 9) - 0.5); kreis(x, y, 8 + 18 * u, 0, '#eaf4ff', 6 * (1 - u) + 1); kreis(x, y, 6 * (1 - u), '#fff'); } },
-      muendung(u, z, r) { cx.globalAlpha = u; cx.rotate(r); for (const v of [-0.6, -0.3, 0, 0.3, 0.6]) { cx.save(); cx.rotate(v); fp([0, -8, -90 * (1.2 - u * 0.3), 0, 0, 8], v % 0.6 ? '#a9ceff' : '#fff'); cx.restore(); } } },
-    schildwelle: { c: '120,180,255', v: 30, h: [0, 0],
-      mal(b) { const g = 0.7 + b.u * 0.7; for (const [x, a, w] of [[0, 1, 15], [-26, 0.55, 10], [-48, 0.28, 6]]) { cx.globalAlpha = a; cx.beginPath(); cx.ellipse(x, 0, 28 * g, 74 * g, 0, -1.25, 1.25); cx.strokeStyle = '#4d8fe0'; cx.lineWidth = w; cx.stroke(); cx.strokeStyle = '#e6f2ff'; cx.lineWidth = w * 0.35; cx.stroke(); } cx.globalAlpha = 1; },
-      flug() {},
-      knall(u) { cx.globalAlpha = 1 - u; for (const q of [1, 0.65]) { cx.beginPath(); cx.ellipse(0, 0, (30 + 60 * u) * q, (60 + 110 * u) * q, 0, 0, TAU); cx.strokeStyle = q < 1 ? '#fff' : '#4d8fe0'; cx.lineWidth = 14 * (1 - u) + 1; cx.stroke(); } },
-      muendung(u) { cx.globalAlpha = u; cx.beginPath(); cx.ellipse(0, 0, 30, 100 * (1.3 - u * 0.4), 0, 0, TAU); cx.fillStyle = 'rgba(120,180,255,.5)'; cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 8; cx.stroke(); } },
-    // 5 Runenspinne: wirbelnde Leuchtnetze; durch den Runenring fährt ein Strahl mit Sechseck-Ringen
-    netz: { c: '90,235,225', v: 32, h: [0, 0],
-      mal(b) { const g = 0.6 + 0.6 * Math.min(1, b.u * 2); cx.rotate(b.u * 7 + b.s); cx.scale(g, g); strahlen(8, 0, 46, '#c8fff9', 4); for (const R of [16, 30, 43]) fp(eck(8, R), 0, '#5aebe1', 5); kreis(0, 0, 7, '#fff'); },
-      flug: merken(7), vor: (b) => band(b, 'rgb(90,235,225)', 6),
-      knall(u, s) { cx.globalAlpha = Math.min(1, (1 - u) * 1.8); cx.rotate(s); const R = 95 * Math.min(1, u * 4); strahlen(8, 0, R, '#c8fff9', 5); for (const q of [0.35, 0.65, 0.95]) fp(eck(8, R * q), 0, '#5aebe1', 6); },
-      muendung(u) { cx.globalAlpha = u; for (const q of [1, 0.55]) fp(eck(8, 80 * q * (1.3 - u * 0.4)), 0, '#5aebe1', 7); } },
-    runenstrahl: { c: '90,235,225', mal() {}, flug() {},
-      strahl(r, L, u) { const a = Math.min(1, u * 7) * Math.min(1, (1 - u) * 4); cx.globalAlpha = a; for (let i = 0; i < 5; i++) { const x = (((i + r.t * 0.35) % 5) / 5) * L; cx.save(); cx.translate(x, 0); cx.scale(0.45, 1); fp(eck(6, 46, 0.5), 0, '#5aebe1', 9); fp(eck(6, 34, 0.5), 0, '#eafffc', 4); cx.restore(); } cx.translate(L, 0); cx.rotate(r.t * 0.2); fp(eck(6, 80), 0, '#5aebe1', 9); fp(eck(6, 52, 0.5), 0, '#eafffc', 5); },
-      knall(u, s) { cx.globalAlpha = 1 - u; cx.rotate(s + u); for (const q of [1, 0.7, 0.4]) fp(eck(6, (40 + 120 * u) * q, q), 0, '#5aebe1', 12 * (1 - u) + 1); },
-      muendung(u) { cx.globalAlpha = u; fp(eck(6, 90 * (1.4 - u * 0.5), u), 0, '#c8fff9', 9); } },
-    // 6 Dampfross: zum Schrott kommen glühende Nieten mit Dampffahne
-    dampf: { c: '255,215,150', v: 44, h: [0, 20],
-      mal() { fp([-26, -9, 6, -9, 6, 9, -26, 9], '#c9792c', '#15181d', 4); cx.beginPath(); cx.arc(6, 0, 17, -Math.PI / 2, Math.PI / 2); cx.closePath(); cx.fillStyle = '#ffcf7a'; cx.fill(); cx.strokeStyle = '#15181d'; cx.lineWidth = 4; cx.stroke(); },
-      flug: merken(7), vor: (b) => entlang(b, (u) => kreis(0, -14 * (1 - u), 7 + 15 * (1 - u), 'rgba(238,240,242,' + 0.5 * u + ')')),
-      knall(u, s) { wolke(u, 90, '#eef0f2', 0.75); cx.globalAlpha = 1 - u; strahlen(6, 14 + 30 * u, 40 + 60 * u, '#ffcf7a', 6 * (1 - u) + 1, s); },
-      muendung(u) { wolke(1 - u, 70, '#eef0f2', 0.8); feuerS(0, 70, 18 * u, '255,190,90'); } },
-    // 7 Sägen-Affe: zum Sägeblatt kommt Motorfeuer, blaue Kerne mit Flammenzungen
-    motorfeuer: { c: '255,120,40', v: 32, h: [8, 45],
-      mal(b) { cx.save(); cx.rotate(-Math.PI / 2); for (const [x, h] of [[-15, 70], [15, 66], [0, 96]]) { cx.save(); cx.translate(x, 6); flamme(h + 16 * zahl(Math.floor(b.u * 70), x), 17, x ? '#ff4a14' : '#ff9a2a'); cx.restore(); } cx.restore(); cx.save(); cx.rotate(-Math.PI / 2); cx.translate(0, 14); flamme(62, 13, '#3aa0ff'); flamme(34, 7, '#e6f6ff'); cx.restore(); },
-      flug: merken(7), vor: (b) => entlang(b, (u, i) => kreis(0, -20 * (1 - u), 8 + 14 * (1 - u), 'rgba(30,28,32,' + 0.4 * u + ')')),
-      knall(u, s) { const q = Math.sin(Math.min(1, u + 0.12) * Math.PI); for (let i = 0; i < 7; i++) { cx.save(); cx.rotate((i / 7) * TAU + s); cx.globalAlpha = Math.min(1, (1 - u) * 2); flamme(105 * q, 20, i % 2 ? '#ff4a14' : '#ffb03a'); cx.restore(); } kreis(0, 0, 30 * (1 - u), '#8ad0ff'); },
-      muendung(u) { feuerS(0, 140 * (1.3 - u * 0.4), 34 * u, '255,90,20'); feuerS(0, 70, 18 * u, '90,170,255'); } },
-    // 8 Bunkerpanzer: dicke Mörsergranaten im Steilflug; vom Räumschild fliegen Sandsäcke
-    moerser: { c: '255,190,80', v: 25, h: [330, 430],
-      mal(b) { for (const v of [-1, 1]) fp([-30, v * 6, -54, v * 25, -46, v * 6], '#4a5a3a', '#10140c', 4); fp([-52, -5, -28, -5, -28, 5, -52, 5], '#8d9098', '#10140c', 3); cx.beginPath(); cx.ellipse(4, 0, 38, 25, 0, 0, TAU); cx.fillStyle = '#5f7348'; cx.fill(); cx.strokeStyle = '#10140c'; cx.lineWidth = 5; cx.stroke(); cx.fillStyle = '#ffd23a'; cx.fillRect(8, -24, 9, 48); fp([34, -10, 52, 0, 34, 10], '#c3c9d0', '#10140c', 4); },
-      flug: merken(9), vor: (b) => entlang(b, (u) => kreis(0, 0, 8 + 14 * (1 - u), 'rgba(80,84,76,' + 0.5 * u + ')')),
-      knall(u, s) { const q = Math.sin(Math.min(1, u + 0.1) * Math.PI); for (const [x, h] of [[-50, 90], [50, 84], [0, 170]]) { cx.save(); cx.translate(x * (0.5 + u), 40); cx.globalAlpha = 1 - u; flamme(h * q, 38, '#6b5a40'); flamme(h * 0.6 * q, 24, '#ffb03a'); cx.restore(); } spritz(u, s, menge(8), 170, () => fp([-8, -6, 7, -8, 9, 5, -6, 8], '#4a4036', '#17120c', 3)); },
-      muendung(u) { wolke(1 - u, 100, '#7d8274', 0.9); kreis(0, 0, 34 * u, '#ffd45a'); } },
-    sandsack: { c: '222,196,140', v: 30, h: [40, 170],
-      mal(b) { cx.rotate(b.u * 9 + b.s); cx.beginPath(); cx.ellipse(0, 0, 37, 22, 0, 0, TAU); cx.fillStyle = '#c2ab7c'; cx.fill(); cx.strokeStyle = '#2f2614'; cx.lineWidth = 5; cx.stroke(); fp([30, -7, 48, -15, 48, 13, 30, 7], '#c2ab7c', '#2f2614', 4); linie([[-22, -8], [18, -10]], '#e2d1a6', 5); linie([[-12, 9], [12, 9]], '#8d7a50', 3); },
-      flug: merken(8), vor: (b) => entlang(b, (u, i) => { for (let k = 0; k < 3; k++) kreis(zahl(i, k) * 26 - 13, 26 * (1 - u) + zahl(i, k + 5) * 18, 4, '#dcc48c'); }),
-      knall(u, s) { wolke(u, 135, '#d9c08a', 0.85); spritz(u, s, menge(14), 150, (i) => kreis(0, 0, 4 + (i % 3) * 2, '#efdba8')); spritz(u, s + 3, 4, 110, () => fp([-13, -7, 11, -10, 14, 6, -9, 9], '#a8925f', '#2f2614', 3)); },
-      muendung(u) { wolke(1 - u, 110, '#d9c08a', 0.9); } },
-    // 9 Riesenrohr: seine gemalte Riesengranate mit Druckwelle; dazu Leuchtspur in Warnfarben
-    riesengranate: { c: '255,170,70', v: 30, h: [40, 70],
-      mal() { feuerS(-42, 90, 20, '255,150,50'); const im = HWAECHTER.figur(9).bilder?.granate; if (im?.complete && im.naturalWidth) { const w = 108, h = (w * im.naturalHeight) / im.naturalWidth; cx.scale(-1, 1); cx.drawImage(im, -w / 2, -h / 2, w, h); cx.scale(-1, 1); } else huelse('#c98a35', '#3a3f47', 1.6); cx.globalAlpha = 0.8; cx.beginPath(); cx.ellipse(54, 0, 9, 38, 0, -1.5, 1.5); cx.strokeStyle = '#fff3d8'; cx.lineWidth = 5; cx.stroke(); cx.globalAlpha = 1; },
-      flug: merken(10), vor: (b) => entlang(b, (u) => kreis(0, 0, 12 + 22 * (1 - u), 'rgba(70,66,64,' + 0.5 * u + ')')),
-      knall(u, s) { cx.globalAlpha = 1 - u; kreis(0, 0, 50 + 150 * u, 0, '#fff3d8', 16 * (1 - u) + 1); fp(zackS(12, 60 + 80 * u, 34 + 50 * u), '#ffb03a', '#7a2a08', 5); kreis(0, 0, 50 * (1 - u), '#fff'); spritz(u, s, menge(9), 210, (i) => fp([-16, -5, 14, -7, 16, 5, -12, 8], i % 2 ? '#c98a35' : '#3a3f47', '#15181d', 3)); },
-      muendung(u, z, r) { cx.globalAlpha = u; cx.rotate(r); fp([0, -30, -70, -80, -66, -24, -170, 0, -66, 24, -70, 80, 0, 30], '#ffb03a', '#7a2a08', 5); fp([0, -18, -110, 0, 0, 18], '#fff3c8'); } },
-    warnspur: { c: '255,190,40', v: 54, h: [0, 0],
-      mal() { for (let i = 0; i < 5; i++) fp([-92 + i * 20, -6, -80 + i * 20, -6, -74 + i * 20, 6, -86 + i * 20, 6], i % 2 ? '#15181d' : '#ffc21e'); fp([8, -9, 26, -8, 42, 0, 26, 8, 8, 9], '#ff8a1e', '#15181d', 4); },
-      flug() {},
-      knall(u, s) { cx.globalAlpha = 1 - u; cx.rotate(s); for (let i = 0; i < 6; i++) { cx.rotate(TAU / 6); fp([20 + 60 * u, -9, 60 + 60 * u, 0, 20 + 60 * u, 9], i % 2 ? '#15181d' : '#ffc21e'); } kreis(0, 0, 16 * (1 - u), '#fff'); },
-      muendung(u, z, r) { cx.globalAlpha = u; cx.rotate(r); fp([0, -14, -50, -30, -44, -9, -96, 0, -44, 9, -50, 30, 0, 14], '#ffc21e'); } },
-    // 10 Prüfauge: roter Prüfrahmen, der über das Ziel fährt; dazu Klumpen aus der Schmelze
-    pruefrahmen: { c: '255,60,45', v: 48, h: [0, 0],
-      mal(b) { cx.rotate(-b.a); const R = 36; cx.fillStyle = 'rgba(255,60,45,.22)'; cx.fillRect(-R, -R, 2 * R, 2 * R); for (const x of [-1, 1]) for (const y of [-1, 1]) linie([[x * R, y * R * 0.35], [x * R, y * R], [x * R * 0.35, y * R]], '#ff3c2d', 9); const y = R * Math.sin(b.u * 40); linie([[-R, y], [R, y]], '#ffe3de', 6); },
-      flug: merken(5), vor: (b) => entlang(b, (u) => { cx.strokeStyle = 'rgba(255,60,45,' + 0.4 * u + ')'; cx.lineWidth = 3; cx.strokeRect(-20, -20, 40, 40); }),
-      knall(u) { const R = 100 - 50 * Math.min(1, u * 3); cx.globalAlpha = Math.min(1, (1 - u) * 2); for (const x of [-1, 1]) for (const y of [-1, 1]) linie([[x * R, y * R * 0.4], [x * R, y * R], [x * R * 0.4, y * R]], '#ff3c2d', 10); if (u > 0.3) { linie([[-34, -34], [34, 34]], '#ff3c2d', 13); linie([[34, -34], [-34, 34]], '#ff3c2d', 13); } },
-      muendung(u) { cx.globalAlpha = u; const R = 60 * (1.4 - u * 0.5); cx.strokeStyle = '#ff3c2d'; cx.lineWidth = 9; cx.strokeRect(-R, -R, 2 * R, 2 * R); kreis(0, 0, 20 * u, '#fff'); } },
-    schmelze: { c: '255,120,30', v: 26, h: [90, 150],
-      mal(b) { licht(0, 0, 74, '255,110,30', 0.7); cx.rotate(b.u * 8 + b.s); fp([-34, -8, -20, -32, 12, -34, 36, -10, 30, 22, 2, 36, -28, 24], '#33363c', '#0d0f12', 5); for (const P of [[[-28, -4], [-8, 2], [-2, -28]], [[-8, 2], [6, 32]], [[-8, 2], [16, -4], [32, 8]]]) { linie(P, '#ff6a14', 10); linie(P, '#ffe27a', 4); } },
-      flug: merken(9), vor: (b) => entlang(b, (u, i) => kreis(zahl(b.s, i) * 16 - 8, 16 * (1 - u), 4 + 6 * u, i % 2 ? '#ff6a14' : '#ffd45a')),
-      knall(u, s) { cx.globalAlpha = 1 - u; kreis(0, 0, 34 + 70 * u, 'rgba(255,110,20,.5)', '#ffd45a', 9 * (1 - u) + 1); spritz(u, s, menge(12), 170, (i) => (i % 2 ? fp([-12, -6, 6, -12, 13, 4, -4, 11], '#33363c', '#ff6a14', 4) : kreis(0, 0, 9, '#ffd45a', '#ff6a14', 4))); },
-      muendung(u) { feuerS(0, 110, 50 * u, '255,110,30'); kreis(0, 0, 34 * u, '#ffe27a'); } },
-    // 11 Frostuhr: vereistes Zifferblatt mit rasenden Zeigern; der Zeitstrahl trägt Minutenstriche
-    zifferblatt: { c: '150,225,255', v: 28, h: [20, 60],
-      mal(b) { cx.rotate(-b.a); for (let i = 0; i < 6; i++) { cx.save(); cx.rotate((i / 6) * TAU + b.u * 4); cx.translate(38, 0); splitterEis(17); cx.restore(); } kreis(0, 0, 36, '#eaf8ff', '#2f7698', 7); strahlen(12, 25, 31, '#2f7698', 4); cx.lineCap = 'round'; linie([[0, 0], [Math.cos(b.u * 40) * 24, Math.sin(b.u * 40) * 24]], '#15303f', 6); linie([[0, 0], [Math.cos(b.u * 9) * 16, Math.sin(b.u * 9) * 16]], '#15303f', 8); cx.lineCap = 'butt'; kreis(0, 0, 5, '#15303f'); },
-      flug: merken(10), vor: (b) => entlang(b, (u, i) => { if (i % 3 === 0) { kreis(0, 0, 10 + 20 * u, 0, 'rgba(200,240,255,' + 0.8 * u + ')', 4); } }),
-      knall(u, s) { const w = Math.min(1, u * 4); cx.globalAlpha = Math.min(1, (1 - u) * 2); kreis(0, 0, 90 * w, 'rgba(200,240,255,.35)', '#bfeeff', 9); strahlen(12, 66 * w, 84 * w, '#fff', 7, s); for (let i = 0; i < 12; i++) { cx.save(); cx.rotate(s + (i / 12) * TAU); cx.translate((95 + 50 * u) * w, 0); splitterEis(i % 3 ? 17 : 34); cx.restore(); } cx.lineCap = 'round'; for (const [v, R] of [[9, 58], [2.5, 38]]) linie([[0, 0], [Math.cos(s + u * v) * R * w, Math.sin(s + u * v) * R * w]], '#2f7698', 9); cx.lineCap = 'butt'; },
-      muendung(u) { cx.globalAlpha = u; strahlen(12, 40, 95 * (1.3 - u * 0.4), '#dff7ff', 7); kreis(0, 0, 34 * u, '#fff', '#8fdcf5', 6); } },
-    zeitstrahl: { c: '140,225,255', mal() {}, flug() {},
-      strahl(r, L, u) { const a = Math.min(1, u * 7) * Math.min(1, (1 - u) * 4); cx.globalAlpha = a; for (let i = 0; i * 44 < L; i++) { const h = i % 5 ? 15 : 34, x = (i * 44 + r.t * 9) % L; linie([[x, -h], [x, h]], i % 5 ? '#bfeeff' : '#fff', i % 5 ? 4 : 7); } for (let i = 0; i < 4; i++) { cx.save(); cx.translate((L * (i + 0.5)) / 4, (i % 2 ? 1 : -1) * 34); cx.rotate(r.t * 0.3 + i); strahlen(3, -15, 15, '#eafaff', 5); cx.restore(); } cx.translate(L, 0); kreis(0, 0, 66, 'rgba(200,240,255,.3)', '#dff7ff', 7); cx.rotate(-r.t * 0.5); linie([[0, 0], [54, 0]], '#2f7698', 9); },
-      knall(u, s) { NEUE.zifferblatt.knall(u, s); }, muendung(u) { NEUE.zifferblatt.muendung(u); } },
-    // 12 Reaktorhüter: Reaktorkerne mit kreisenden Teilchen; der Strahl schiebt Datenblöcke vor sich her
-    kern: { c: '90,235,255', v: 46, h: [0, 0],
-      mal(b) { for (let i = 0; i < 2; i++) { cx.save(); cx.rotate(i ? 0.9 : -0.9); cx.beginPath(); cx.ellipse(0, 0, 42, 15, 0, 0, TAU); cx.strokeStyle = '#5af0f0'; cx.lineWidth = 5; cx.stroke(); const a = b.u * 60 + i * 2; kreis(Math.cos(a) * 42, Math.sin(a) * 15, 7, '#fff', '#12606a', 3); cx.restore(); } kreis(0, 0, 17, '#d8ffff', '#12606a', 5); },
-      flug: merken(6), vor: (b) => band(b, 'rgb(90,240,240)', 9),
-      knall(u, s) { cx.globalAlpha = 1 - u; cx.rotate(s); for (let i = 0; i < 3; i++) { cx.save(); cx.rotate((i * Math.PI) / 3); cx.beginPath(); cx.ellipse(0, 0, 40 + 90 * u, 14 + 26 * u, 0, 0, TAU); cx.strokeStyle = '#5af0f0'; cx.lineWidth = 9 * (1 - u) + 1; cx.stroke(); kreis(40 + 90 * u, 0, 9, '#fff'); cx.restore(); } kreis(0, 0, 32 * (1 - u), '#fff'); },
-      muendung(u) { cx.globalAlpha = u; for (const w of [-0.8, 0.8]) { cx.beginPath(); cx.ellipse(0, 0, 75 * (1.3 - u * 0.4), 24, w, 0, TAU); cx.strokeStyle = '#5af0f0'; cx.lineWidth = 7; cx.stroke(); } kreis(0, 0, 22 * u, '#fff'); } },
-    datenstrahl: { c: '90,235,255', mal() {}, flug() {},
-      strahl(r, L, u) { const a = Math.min(1, u * 7) * Math.min(1, (1 - u) * 4); cx.globalAlpha = a; for (let i = 0; i < 7; i++) { const x = (((i + r.t * 0.45) % 7) / 7) * L, R = i % 2 ? 17 : 25; cx.save(); cx.translate(x, 0); cx.rotate(r.t * 0.12 + i); cx.fillStyle = 'rgba(18,49,58,.75)'; cx.fillRect(-R, -R, 2 * R, 2 * R); cx.strokeStyle = '#8affff'; cx.lineWidth = 6; cx.strokeRect(-R, -R, 2 * R, 2 * R); cx.restore(); } cx.translate(L, 0); cx.strokeStyle = '#d8ffff'; for (const R of [44, 74]) { cx.save(); cx.rotate(r.t * (R > 50 ? 0.12 : -0.2)); cx.lineWidth = 8; cx.strokeRect(-R, -R, 2 * R, 2 * R); cx.restore(); } },
-      knall(u, s) { NEUE.kern.knall(u, s); }, muendung(u) { NEUE.kern.muendung(u); } },
   };
   const fadenkreuz = (R, w) => { cx.save(); cx.rotate(w); kreis(0, 0, R, 0, '#ff3c2d', 7); kreis(0, 0, R * 0.5, 0, '#ffb3aa', 4); strahlen(4, R * 0.7, R * 1.35, '#ff3c2d', 7); cx.restore(); kreis(0, 0, 8, '#fff'); };
 
   // Einschläge: reine Bilder über der Zeit, damit sie auch bei „Sparsam“ vollständig zu sehen sind
   let EIN = [];
-  const DAUER = 11, knall = (stil, x, y, k, spaeter = 0) => { if (!aus()) EIN.push({ stil, x, y, k, t: TM + spaeter, s: Math.random() * 9 }); if (EIN.length > 24) EIN.shift(); };
+  const DAUER = 11, knall = (stil, x, y, k) => { if (!aus()) EIN.push({ stil, x, y, k, t: TM, s: Math.random() * 9 }); if (EIN.length > 24) EIN.shift(); };
   for (const n in NEUE) {
     const S = NEUE[n], mal = S.mal, muendung = S.muendung;
     STIL['h' + n] = { ...S, allein: 1, ab() {},
-      mal(b) { const q = (G * GGR * 0.7 * (/schuss|laser|splitter/.test(b.k) ? 1 : 1.3) * (b.f.hw < 100 ? 1.35 : 1)) / ggr(b.k) / (b.z || 1); cx.scale(q, q); mal(b); }, // schwerer Schuss größer
-      hit(b) { knall(n, b.x, b.y, (/schuss|laser|splitter/.test(b.k) ? 0.85 : 1.35) * (b.f.hw < 100 ? 1.25 : 1)); },
+      mal(b) { const q = (G * GGR * 0.7 * (/schuss|laser/.test(b.k) ? 1 : 1.3)) / ggr(b.k) / (b.z || 1); cx.scale(q, q); mal(b); }, // schwerer Schuss größer
+      hit(b) { knall(n, b.x, b.y, b.k === 'schuss' || b.k === 'laser' ? 0.85 : 1.35); },
       muendung(u, z, r) { if (aus()) return; cx.scale(z * G * 1.7, z * G * 1.7); muendung(u, z, r); } };
     if (S.vor) STIL['h' + n].vor = (b) => { cx.save(); cx.translate(b.x, b.y); cx.scale(1 / ggr(b.k), 1 / ggr(b.k)); cx.translate(-b.x, -b.y); S.vor(b); cx.restore(); cx.globalAlpha = 1; }; // Spur in Bühnen-Punkten
   }
   const einschlaege = () => {
-    EIN = EIN.filter((e) => TM - e.t < DAUER && e.t - TM < 20);
-    for (const e of EIN) { if (TM < e.t) continue; cx.save(); cx.translate(e.x, e.y); cx.scale(e.k, e.k); NEUE[e.stil].knall(Math.max(0.02, (TM - e.t) / DAUER), e.s); cx.restore(); cx.globalAlpha = 1; }
+    EIN = EIN.filter((e) => TM - e.t < DAUER && TM >= e.t);
+    for (const e of EIN) { cx.save(); cx.translate(e.x, e.y); cx.scale(e.k, e.k); NEUE[e.stil].knall(Math.max(0.02, (TM - e.t) / DAUER), e.s); cx.restore(); cx.globalAlpha = 1; }
   };
 
   // Sterben: hoch = fliegt weit hinauf, rollt = rollt davon, schwirrt = Rotor segelt, weg = kein festes Teil (Flamme), bricht: so viele Stücke gibt der Rumpf. klein: Krümel und ihre Zahl
-  // Wächter zusätzlich: rumpf = dieses Teil bricht, knall = eigener Einschlag als Todesknall
   const TOD_ART = {
-    1: { rumpf: 'torso', bricht: 2, knall: 'schaedel', hoch: ['kopf'], klein: ['zahn', 14], prall: 0.42 },
-    2: { rumpf: 'kessel', bricht: 3, knall: 'lava', hoch: ['kopf', 'schornstein'], klein: ['schlacke', 16], prall: 0.25 },
-    3: { rumpf: 'kasten', bricht: 3, knall: 'goldbarren', rollt: ['handrad', 'zahnrad'], hoch: ['kopf'], klein: ['muenze', 26], prall: 0.5 },
-    4: { rumpf: 'torso', bricht: 2, knall: 'schildwelle', hoch: ['schild'], klein: ['schraube', 12], prall: 0.4 },
-    5: { rumpf: 'rumpf', bricht: 3, knall: 'runenstrahl', schwirrt: ['ring'], hoch: ['kopf'], klein: ['rune', 12], prall: 0.45, weit: 1.3 },
-    6: { rumpf: 'kessel', bricht: 3, knall: 'dampf', rollt: ['radH1', 'radH2', 'radH3', 'rad1', 'rad2', 'rad3'], hoch: ['kopf', 'schornstein'], klein: ['schraube', 12], prall: 0.4 },
-    7: { rumpf: 'torso', bricht: 2, knall: 'motorfeuer', rollt: ['saegeH', 'saegeV', 'reifen'], hoch: ['kopf'], klein: ['schraube', 12], prall: 0.55, weit: 1.2 },
-    8: { rumpf: 'block', bricht: 3, knall: 'moerser', hoch: ['kuppel', 'tuer'], klein: ['sand', 16], prall: 0.2 },
-    9: { rumpf: 'wagen', bricht: 2, knall: 'riesengranate', hoch: ['rohr', 'kopf'], klein: ['stahl', 14], prall: 0.35, weit: 1.2 },
-    10: { rumpf: 'rumpf', bricht: 3, knall: 'schmelze', rollt: ['rad', 'felge'], hoch: ['kamera1', 'kamera2', 'kamera3'], klein: ['schlacke', 14], prall: 0.35 },
-    11: { rumpf: 'rumpf', bricht: 2, knall: 'zifferblatt', rollt: ['taschenuhr', 'ring1', 'ring2', 'ring3'], hoch: ['kopf'], klein: ['eis', 20], prall: 0.35 },
-    12: { rumpf: 'torso', bricht: 2, knall: 'kern', hoch: ['kopf', 'ruecken'], klein: ['chip', 18], prall: 0.45, weit: 1.15 },
     101: { hoch: ['kopf'], klein: ['knochen', 6], prall: 0.45 },
     102: { bricht: 3, weg: /^feuer/, hoch: ['rohr'], klein: ['kohle', 9], prall: 0.3 },
     103: { bricht: 3, hoch: ['rohr'], klein: ['muenze', 14], prall: 0.55 },
@@ -2360,7 +2228,7 @@ const HKAMPF = (() => {
     111: { bricht: 3, rollt: ['zahnrad'], klein: ['eis', 11], prall: 0.3 },
     112: { bricht: 3, hoch: ['rohr'], klein: ['chip', 10], prall: 0.5, weit: 1.3 },
   };
-  const KR = {}, krumen = { knochen: () => knochen(1), zahn: () => zahn(26), schlacke: () => schlacke(23), sand: () => fp([-22, -10, 16, -16, 22, 8, -16, 14], '#a8925f', '#2f2614', 4), stahl: () => fp([-24, -9, 20, -13, 25, 7, -14, 13], '#6c727b', '#15181d', 4), kohle: () => { fp([-18, -9, -6, -19, 12, -15, 20, 2, 9, 17, -10, 17, -20, 6], '#2a1a16', '#0f0806', 4); linie([[-12, -4], [0, 2], [10, -6]], '#ff8a2a', 5); }, muenze: () => muenze(20, 0.5), schraube: () => { fp([-9, -15, 9, -15, 15, 0, 9, 15, -9, 15, -15, 0], '#a9b0b8', '#1d2126', 4); kreis(0, 0, 6, '#1d2126'); }, rune: () => fp(eck(3, 24), '#1f8f8a', '#5aebe1', 5), gummi: () => { cx.beginPath(); cx.arc(0, 22, 32, -2.3, -0.85); cx.strokeStyle = '#0c0d10'; cx.lineWidth = 20; cx.stroke(); cx.strokeStyle = '#34363b'; cx.lineWidth = 11; cx.stroke(); }, beton: () => block(22), kugel: () => kugel(17), eis: () => splitterEis(27), chip: () => chip(14) };
+  const KR = {}, krumen = { knochen: () => { cx.fillStyle = '#efe6cf'; cx.strokeStyle = '#2b2519'; cx.lineWidth = 4; cx.beginPath(); cx.rect(-20, -5, 40, 10); for (const x of [-22, 22]) for (const y of [-7, 7]) cx.moveTo(x + 8, y), cx.arc(x, y, 8, 0, TAU); cx.stroke(); cx.fill(); }, kohle: () => { fp([-18, -9, -6, -19, 12, -15, 20, 2, 9, 17, -10, 17, -20, 6], '#2a1a16', '#0f0806', 4); linie([[-12, -4], [0, 2], [10, -6]], '#ff8a2a', 5); }, muenze: () => muenze(20, 0.5), schraube: () => { fp([-9, -15, 9, -15, 15, 0, 9, 15, -9, 15, -15, 0], '#a9b0b8', '#1d2126', 4); kreis(0, 0, 6, '#1d2126'); }, rune: () => fp(eck(3, 24), '#1f8f8a', '#5aebe1', 5), gummi: () => { cx.beginPath(); cx.arc(0, 22, 32, -2.3, -0.85); cx.strokeStyle = '#0c0d10'; cx.lineWidth = 20; cx.stroke(); cx.strokeStyle = '#34363b'; cx.lineWidth = 11; cx.stroke(); }, beton: () => block(22), kugel: () => kugel(17), eis: () => splitterEis(27), chip: () => chip(14) };
   // Große Hüllen brechen in gezackte Stücke mit dunkler Bruchkante, quer zur langen Seite
   const BRUCH = new Map(), brechen = (im, n) => {
     if (BRUCH.has(im)) return BRUCH.get(im);
@@ -2378,44 +2246,37 @@ const HKAMPF = (() => {
     return S;
   };
   const krume = (n) => { if (!KR[n]) { const c = document.createElement('canvas'), alt = cx; c.width = c.height = 72; cx = c.getContext('2d'); cx.translate(36, 36); try { krumen[n](); } finally { cx = alt; } KR[n] = c; } return KR[n]; };
-  const flach = (t) => Math.round((t.r - t.lang) / Math.PI) * Math.PI + t.lang;
   const zerspringen = (f) => {
-    const A = TOD_ART[f.hw], still = aus(), gross = f.hw < 100, stark = gross ? 1.2 : f.elite ? 1.2 : 1, T = HWAECHTER.truemmer(f), N = HWAECHTER.figur(f.hw);
-    const mitte = f.y + (T.reduce((s, t) => s + t.y, 0) / T.length) * KG, stil = A.knall || N.qs[0].stil.slice(1);
-    if (!still) { 
-      AIR = 1; if (gross) for (const [x, y, q] of [[0, 0, 2.2], [-150, -60, 1], [140, 60, 1]]) boom(f.x + x, mitte + y, q); else boom(f.x, mitte, 0.6 * stark); AIR = 0;
-      knall(stil, f.x, mitte, gross ? 3.8 : 2.1 * stark);
-      if (gross) for (const [x, y, t] of [[-190, 110, 4], [170, -130, 7], [-60, -210, 10]]) knall(stil, f.x + x, mitte + y, 1.9, t); // Wächter: Nachknaller
-    }
+    const A = TOD_ART[f.hw], still = aus(), stark = f.elite ? 1.2 : 1, T = HWAECHTER.truemmer(f), N = HWAECHTER.figur(f.hw);
+    const mitte = f.y + (T.reduce((s, t) => s + t.y, 0) / T.length) * KG, stil = N.qs[0].stil.slice(1);
+    if (!still) { AIR = 1; boom(f.x, mitte, 0.6 * stark); AIR = 0; knall(stil, f.x, mitte, 2.1 * stark); }
     const wurf = (im, k, x, y, r, art) => {
-      const seite = (x - f.x) / 80, w = (A.weit || 1) * stark, L = art === 'krume' ? rnd(12, 20) : gross ? rnd(24, 32) : rnd(20, 28), h = Math.min(im.width, im.height) * k * KG * 0.42;
-      const t = { im, k, x, y, r, wurf: 1, art, prall: A.prall, a: 0, ruht: gross ? 44 : 34, T: 90, L, n: 0, h, tief: rnd(-22, 30),
+      const seite = (x - f.x) / 80, w = (A.weit || 1) * stark, L = art === 'krume' ? rnd(12, 20) : rnd(20, 28), h = Math.min(im.width, im.height) * k * KG * 0.42;
+      const t = { im, k, x, y, r, wurf: 1, art, prall: A.prall, a: 0, T: 90, L, n: 0, h, tief: rnd(-22, 30),
         vx: (seite * 9 + rnd(-7, 7)) * w, vy: (art === 'hoch' ? -rnd(30, 36) : art === 'schwirrt' ? -rnd(19, 24) : -rnd(12, 23)) * Math.sqrt(w), vr: art === 'schwirrt' ? 0.9 : rnd(-0.32, 0.32) };
       if (art === 'rollt') t.vx = (seite < 0 ? -1 : 1) * rnd(9, 15) * w;
-      if (gross) { // nicht auf den Mech; lange Teile kippen am Ende flach auf die Seite
-        if (t.vx < 0) t.vx *= 0.6; t.wand = Math.min(x, VORN() + 90 + t.h); const q = im.width / im.height; if (q > 1.6 || q < 0.62) t.lang = q > 1 ? 0 : Math.PI / 2; if (still && t.lang !== undefined) t.r = flach(t); }
       if (still) (t.y = strasse(x) - h + t.tief), (t.T = 0), (t.liegt = 1);
       TRUEMMER.push(t);
     };
-    T.forEach((t, i) => { const n = N.teile[i].n; if (A.weg?.test(n)) return; const art = ['hoch', 'rollt', 'schwirrt'].find((q) => A[q]?.includes(n)) || ''; if (n !== (A.rumpf || 'rumpf') || !A.bricht) return wurf(t.im, t.k, f.x + t.x * KG, f.y + t.y * KG, t.r, art);
+    T.forEach((t, i) => { const n = N.teile[i].n; if (A.weg?.test(n)) return; const art = ['hoch', 'rollt', 'schwirrt'].find((q) => A[q]?.includes(n)) || ''; if (n !== 'rumpf' || !A.bricht) return wurf(t.im, t.k, f.x + t.x * KG, f.y + t.y * KG, t.r, art);
       for (const b of brechen(t.im, A.bricht)) { const c = Math.cos(t.r) * t.k, s = Math.sin(t.r) * t.k; wurf(b.im, t.k, f.x + (t.x + b.x * c - b.y * s) * KG, f.y + (t.y + b.x * s + b.y * c) * KG, t.r, art); } });
     const [n, zahlK] = A.klein;
-    for (let i = still ? zahlK : voll() ? 0 : Math.floor(zahlK / 2); i < zahlK; i++) wurf(krume(n), (rnd(0.8, 1.25) * (gross ? 1.5 : 1)) / KG, f.x + rnd(-50, 50) * (gross ? 2.5 : 1), mitte + rnd(-50, 50) * (gross ? 2.5 : 1), rnd(0, 6), 'krume');
+    for (let i = still ? zahlK : voll() ? 0 : Math.floor(zahlK / 2); i < zahlK; i++) wurf(krume(n), rnd(0.8, 1.25) / KG, f.x + rnd(-50, 50), mitte + rnd(-50, 50), rnd(0, 6), 'krume');
     if (TRUEMMER.length > 150) TRUEMMER.splice(0, TRUEMMER.length - 150);
   };
   // Fliegen, aufprallen, liegen bleiben; danach blendet truemmerMalen die Teile aus
   const fallen = (t, dt) => {
-    if (t.liegt) { if (t.lang !== undefined && !aus()) t.r += (flach(t) - t.r) * Math.min(1, 0.3 * dt); return; }
+    if (t.liegt) return;
     const segelt = t.art === 'schwirrt' && !t.n;
     t.x += t.vx * dt; t.y += t.vy * dt; t.vy += (segelt ? 1.1 : 1.9) * dt; t.r += t.vr * dt;
-    const wand = t.wand ?? 40; if (t.x < wand || t.x > CW - 40) (t.vx *= -0.5), (t.x = Math.max(wand, Math.min(CW - 40, t.x)));
+    if (t.x < 40 || t.x > CW - 40) (t.vx *= -0.5), (t.x = Math.max(40, Math.min(CW - 40, t.x)));
     const g = strasse(t.x) + t.tief - t.h;
     if (t.y < g || t.vy < 0) return;
     t.y = g;
-    if (t.vy > 7 && t.n < 4 && t.a < t.ruht) { // danach ruht alles
-      t.vy *= -t.prall; t.vx *= 0.75; t.vr *= -0.6; if (!t.n++ && t.art !== 'krume' && PF.length < 200) PF.push({ x: t.x, y: g + t.h, age: 0, life: 14, sz: t.ruht > 40 ? 60 : 34, vx: 0, vy: -0.5 }); return; }
+    if (t.vy > 7 && t.n < 4 && t.a < 34) { // danach ruht alles
+      t.vy *= -t.prall; t.vx *= 0.75; t.vr *= -0.6; if (!t.n++ && t.art !== 'krume' && PF.length < 200) PF.push({ x: t.x, y: g + t.h, age: 0, life: 14, sz: 34, vx: 0, vy: -0.5 }); return; }
     t.vy = 0;
-    if (t.art === 'rollt' && Math.abs(t.vx) > 1.5 && t.a < t.ruht) { t.vx *= Math.pow(0.95, dt); t.vr = t.vx / Math.max(20, t.h * 1.1); return; }
+    if (t.art === 'rollt' && Math.abs(t.vx) > 1.5 && t.a < 34) { t.vx *= Math.pow(0.95, dt); t.vr = t.vx / Math.max(20, t.h * 1.1); return; }
     t.liegt = 1; t.T = t.a;
   };
   return { einschlaege, zerspringen, fallen };

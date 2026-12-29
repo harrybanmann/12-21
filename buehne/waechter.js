@@ -35,8 +35,8 @@
       ],
       bruell: { armV: 0.3, armH: 0.3, obenV: 0.4, untenV: -0.4, obenH: 0.4, untenH: -0.4 },
       qs: [
-        { k: 'cluster', stil: 'hschaedel', n: 1, i: 1, v: 6, z: 1.1, d: 0.045, c: '255,120,40', m: [['uarmV', [500, 560]]], hol: { armV: 0.3, uarmV: 0.5, obenV: 0.1, untenV: 0.25, torso: 0.05 }, los: { armV: -0.35, uarmV: -0.4, obenV: 0.5, untenV: -0.4, torso: -0.08 } },
-        { k: 'rakete', stil: 'hzahn', n: 3, i: 5, v: 4, z: 0.8, d: 0.015, c: '255,150,60', m: [['uarmH', [60, 500]]], hol: { uarmH: 0.12, obenH: 0.45, untenH: -0.45 }, los: { uarmH: 0.2, obenH: -0.3, untenH: 0.3 } },
+        { k: 'cluster', stil: 'brocken', n: 1, i: 1, v: 6, z: 1.1, d: 0.045, c: '255,120,40', m: [['uarmV', [500, 560]]], hol: { armV: 0.3, uarmV: 0.5, obenV: 0.1, untenV: 0.25, torso: 0.05 }, los: { armV: -0.35, uarmV: -0.4, obenV: 0.5, untenV: -0.4, torso: -0.08 } },
+        { k: 'rakete', stil: 'fels', n: 3, i: 5, v: 4, z: 0.8, d: 0.015, c: '255,150,60', m: [['uarmH', [60, 500]]], hol: { uarmH: 0.12, obenH: 0.45, untenH: -0.45 }, los: { uarmH: 0.2, obenH: -0.3, untenH: 0.3 } },
       ],
     },
     2: {
@@ -61,8 +61,8 @@
       ],
       bruell: { armH: 0.3, uarmH: 0.4, kanone: 0.35 },
       qs: [
-        { k: 'granate', stil: 'hlava', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,120,50', m: [['kanone', [680, 544]]], hol: { armV: 0.1, kanone: 0.42 }, los: { kanone: 0.2 }, stoss: { kanone: 22 } },
-        { k: 'cluster', stil: 'hstahlblock', n: 1, i: 1, v: 7, z: 1.2, d: 0.09, c: '255,110,40', m: [['hammer', [70, 600]]], hol: { armH: 0.45, uarmH: 0.75, kessel: 0.05 }, los: { armH: -0.1, uarmH: -0.35, kessel: -0.08 } },
+        { k: 'granate', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,120,50', m: [['kanone', [680, 544]]], hol: { armV: 0.1, kanone: 0.42 }, los: { kanone: 0.2 }, stoss: { kanone: 22 } },
+        { k: 'cluster', stil: 'brocken', n: 1, i: 1, v: 7, z: 1.2, d: 0.09, c: '255,110,40', m: [['hammer', [70, 600]]], hol: { armH: 0.45, uarmH: 0.75, kessel: 0.05 }, los: { armH: -0.1, uarmH: -0.35, kessel: -0.08 } },
       ],
     },
     3: {
@@ -86,7 +86,7 @@
       bruell: { arm: 0.5, obenA: 0.4, untenA: -0.4 },
       qs: [
         { k: 'schuss', stil: 'muenze', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.0075, c: '255,215,90', spin: 1, m: [['rohr1', [112, 293]], ['rohr2', [112, 377]]], los: { kasten: 0.012 }, stoss: { rohr1: 26, rohr2: 26 } },
-        { k: 'granate', stil: 'hgoldbarren', n: 1, i: 1, v: 6, z: 0.9, d: 0.045, c: '255,190,80', spin: 0.4, m: [['arm', [40, 560]]], hol: { arm: 0.6, obenA: -0.15, untenA: 0.15 }, los: { arm: -0.3, obenA: 0.5, untenA: -0.5 } },
+        { k: 'granate', n: 1, i: 1, v: 6, z: 0.9, d: 0.045, c: '255,190,80', spin: 0.4, m: [['arm', [40, 560]]], hol: { arm: 0.6, obenA: -0.15, untenA: 0.15 }, los: { arm: -0.3, obenA: 0.5, untenA: -0.5 } },
       ],
     },
     4: {
@@ -108,8 +108,8 @@
       ],
       bruell: { armV: 0.2, uarmV: -0.12, gewehr: 0.12 },
       qs: [
-        { k: 'schuss', stil: 'hschrot', n: 10, i: 2, v: 5, z: 0.9, d: 0.0132, c: '255,215,90', m: [['gewehr', [6, 45]]], hol: { gewehr: 0.03 }, los: { gewehr: 0.06 }, stoss: { gewehr: 24 } },
-        { k: 'rakete', stil: 'hschildwelle', n: 3, i: 5, v: 7, z: 0.9, d: 0.044, c: '255,215,90', m: [['schild', [160, 840]]], hol: { armV: -0.22, uarmV: 0.27, torso: 0.05 }, los: { armV: 0.3, uarmV: -0.32, torso: -0.08 }, stoss: { torso: -40 } },
+        { k: 'schuss', n: 10, i: 2, v: 5, z: 0.9, d: 0.0132, c: '255,215,90', m: [['gewehr', [6, 45]]], hol: { gewehr: 0.03 }, los: { gewehr: 0.06 }, stoss: { gewehr: 24 } },
+        { k: 'rakete', stil: 'fels', n: 3, i: 5, v: 7, z: 0.9, d: 0.044, c: '255,215,90', m: [['schild', [160, 840]]], hol: { armV: -0.22, uarmV: 0.27, torso: 0.05 }, los: { armV: 0.3, uarmV: -0.32, torso: -0.08 }, stoss: { torso: -40 } },
       ],
     },
     5: {
@@ -145,8 +145,8 @@
       ],
       bruell: { strahler: 0.25, rumpf: 0.06 },
       qs: [
-        { k: 'laser', stil: 'hnetz', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '90,235,225', m: [['strahler', [6, 294]]], hol: { strahler: 0.08 }, los: { strahler: 0.1 }, stoss: { strahler: 20 } },
-        { k: 'strahl', stil: 'hrunenstrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '90,235,225', m: [['ring', [465, 66]]], hol: { rumpf: 0.07 }, los: { rumpf: -0.05 } },
+        { k: 'laser', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '90,235,225', m: [['strahler', [6, 294]]], hol: { strahler: 0.08 }, los: { strahler: 0.1 }, stoss: { strahler: 20 } },
+        { k: 'strahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '90,235,225', m: [['ring', [465, 66]]], hol: { rumpf: 0.07 }, los: { rumpf: -0.05 } },
       ],
     },
     6: {
@@ -170,7 +170,7 @@
       ],
       bruell: { kiefer: -0.35, bohrer: 0.12, bohrerH: 0.12 },
       qs: [
-        { k: 'schuss', stil: 'hdampf', n: 10, i: 2, v: 5, z: 0.9, d: 0.0045, c: '255,215,90', m: [['kanone', [420, 300]]], hol: { kanone: 0.03 }, los: { kanone: 0.03, kiefer: -0.08 }, stoss: { kanone: 18 } },
+        { k: 'schuss', n: 10, i: 2, v: 5, z: 0.9, d: 0.0045, c: '255,215,90', m: [['kanone', [420, 300]]], hol: { kanone: 0.03 }, los: { kanone: 0.03, kiefer: -0.08 }, stoss: { kanone: 18 } },
         { k: 'cluster', stil: 'schrott', n: 1, i: 1, v: 7, z: 1, d: 0.045, c: '255,160,70', m: [['bohrer', [85, 474]]], hol: { bohrer: 0.16, bohrerH: 0.1, kiefer: -0.35, kopf: 0.08 }, los: { bohrer: -0.06, kiefer: 0.05 }, stoss: { bohrer: -80, bohrerH: -50, kessel: -30 } },
       ],
     },
@@ -198,7 +198,7 @@
       bruell: { kiefer: -0.3, torso: 0.05 },
       qs: [
         { k: 'saege', stil: 'saegeblatt', n: 2, i: 7, v: 6, z: 1, d: 0.066, c: '255,180,80', spin: 1, m: [['armVu', [300, 670]], ['armHu', [10, 619]]], hol: { torso: 0.04 }, los: { torso: -0.06 }, stoss: { torso: -30 } },
-        { k: 'brand', stil: 'hmotorfeuer', n: 6, i: 2.5, v: 6, z: 0.9, d: 0.022, c: '255,150,60', m: [['kopf', [130, 330]]], hol: { kiefer: -0.35, kopf: 0.16, torso: 0.05 }, los: { kiefer: -0.25, kopf: -0.08 } },
+        { k: 'brand', n: 6, i: 2.5, v: 6, z: 0.9, d: 0.022, c: '255,150,60', m: [['kopf', [130, 330]]], hol: { kiefer: -0.35, kopf: 0.16, torso: 0.05 }, los: { kiefer: -0.25, kopf: -0.08 } },
       ],
     },
     8: {
@@ -219,8 +219,8 @@
       ],
       bruell: { raeumschild: 0.18, moerser1: 0.2, moerser2: 0.2 },
       qs: [
-        { k: 'granate', stil: 'hmoerser', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,190,80', m: [['moerser1', [325, 22]], ['moerser2', [388, 22]]], hol: { moerser1: 0.14, moerser2: 0.14 }, los: { kuppel: 0.02, block: 0.02 }, stoss: { moerser1: 22, moerser2: 22 } },
-        { k: 'rakete', stil: 'hsandsack', n: 3, i: 5, v: 7, z: 1, d: 0.03, c: '255,190,80', m: [['raeumschild', [40, 420]]], hol: { raeumschild: 0.22 }, los: { raeumschild: -0.04, block: -0.02 }, stoss: { block: -50 } },
+        { k: 'granate', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,190,80', m: [['moerser1', [325, 22]], ['moerser2', [388, 22]]], hol: { moerser1: 0.14, moerser2: 0.14 }, los: { kuppel: 0.02, block: 0.02 }, stoss: { moerser1: 22, moerser2: 22 } },
+        { k: 'rakete', stil: 'fels', n: 3, i: 5, v: 7, z: 1, d: 0.03, c: '255,190,80', m: [['raeumschild', [40, 420]]], hol: { raeumschild: 0.22 }, los: { raeumschild: -0.04, block: -0.02 }, stoss: { block: -50 } },
       ],
     },
     9: {
@@ -242,8 +242,8 @@
       ],
       bruell: { rohr: 0.08, kran: -0.1 },
       qs: [
-        { k: 'granate', stil: 'hriesengranate', n: 1, i: 1, v: 8, z: 1.4, d: 0.09, c: '255,170,70', m: [['rohr', [22, 219]]], hol: { rohr: 0.05, kran: -0.12 }, los: { wagen: 0.03, rohr: 0.05 }, stoss: { rohr: 60, wagen: 14 } },
-        { k: 'schuss', stil: 'hwarnspur', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '255,215,90', m: [['rohr', [430, 179]], ['rohr', [418, 309]]], hol: { kopf: 0.06 }, stoss: { rohr: 8 } },
+        { k: 'granate', n: 1, i: 1, v: 8, z: 1.4, d: 0.09, c: '255,170,70', m: [['rohr', [22, 219]]], hol: { rohr: 0.05, kran: -0.12 }, los: { wagen: 0.03, rohr: 0.05 }, stoss: { rohr: 60, wagen: 14 } },
+        { k: 'schuss', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '255,215,90', m: [['rohr', [430, 179]], ['rohr', [418, 309]]], hol: { kopf: 0.06 }, stoss: { rohr: 8 } },
       ],
     },
     10: {
@@ -273,8 +273,8 @@
       ],
       bruell: { kamera1: 0.2, kamera2: -0.15, kamera3: 0.2, backeO: 0.25, backeU: -0.25 },
       qs: [
-        { k: 'laser', stil: 'hpruefrahmen', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '255,70,60', m: [['laser', [6, 554]]], hol: { uarmH: 0.22, laser: -0.1 }, los: { uarmH: 0.1 } },
-        { k: 'magma', stil: 'hschmelze', n: 1, i: 1, v: 7, z: 1, d: 0.045, c: '255,120,30', m: [['rumpf', [340, 404]]], hol: { rumpf: 0.07, armV: 0.25, backeO: 0.25, backeU: -0.25 }, los: { rumpf: -0.06 } },
+        { k: 'laser', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '255,70,60', m: [['laser', [6, 554]]], hol: { uarmH: 0.22, laser: -0.1 }, los: { uarmH: 0.1 } },
+        { k: 'magma', n: 1, i: 1, v: 7, z: 1, d: 0.045, c: '255,120,30', m: [['rumpf', [340, 404]]], hol: { rumpf: 0.07, armV: 0.25, backeO: 0.25, backeU: -0.25 }, los: { rumpf: -0.06 } },
       ],
     },
     11: {
@@ -303,8 +303,8 @@
       ],
       bruell: { armV: 0.3, uarmV: 0.6, kanone: 0.12, platte1: -0.6, platte3: 0.6 },
       qs: [
-        { k: 'frost', stil: 'hzifferblatt', n: 1, i: 1, v: 6, z: 1.1, d: 0.045, c: '140,225,255', m: [['kanone', [18, 504]]], hol: { kanone: 0.07 }, los: { kanone: 0.1 }, stoss: { kanone: 30 } },
-        { k: 'strahl', stil: 'hzeitstrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '140,225,255', m: [['taschenuhr', [535, 331]]], hol: { armV: -0.25, uarmV: 0.35, kopf: 0.06, platte1: -0.8, platte3: 0.8 }, los: { rumpf: -0.05 } },
+        { k: 'frost', n: 1, i: 1, v: 6, z: 1.1, d: 0.045, c: '140,225,255', m: [['kanone', [18, 504]]], hol: { kanone: 0.07 }, los: { kanone: 0.1 }, stoss: { kanone: 30 } },
+        { k: 'strahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '140,225,255', m: [['taschenuhr', [535, 331]]], hol: { armV: -0.25, uarmV: 0.35, kopf: 0.06, platte1: -0.8, platte3: 0.8 }, los: { rumpf: -0.05 } },
       ],
     },
     12: {
@@ -331,8 +331,8 @@
       ],
       bruell: { armV: 0.35, uarmV: 0.4, armH: 0.25, greifarm: 0.5, werkzeug: 0.4 },
       qs: [
-        { k: 'laser', stil: 'hkern', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '90,235,255', m: [['gewehrH', [14, 334]], ['gewehrV', [407, 442]]], hol: { armV: 0.1, uarmV: 0.4 }, los: { uarmV: 0.12, uarmH: 0.08 } },
-        { k: 'strahl', stil: 'hdatenstrahl', n: 1, i: 1, v: 8, z: 0.9, d: 0.09, c: '90,235,255', m: [['torso', [360, 234]]], hol: { torso: 0.07, armV: -0.3, armH: 0.35, greifarm: 0.4, werkzeug: 0.4 }, los: { torso: -0.06 } },
+        { k: 'laser', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '90,235,255', m: [['gewehrH', [14, 334]], ['gewehrV', [407, 442]]], hol: { armV: 0.1, uarmV: 0.4 }, los: { uarmV: 0.12, uarmH: 0.08 } },
+        { k: 'strahl', n: 1, i: 1, v: 8, z: 0.9, d: 0.09, c: '90,235,255', m: [['torso', [360, 234]]], hol: { torso: 0.07, armV: -0.3, armH: 0.35, greifarm: 0.4, werkzeug: 0.4 }, los: { torso: -0.06 } },
       ],
     },
   };

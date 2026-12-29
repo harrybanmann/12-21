@@ -1,6 +1,6 @@
 /* Kommando-Zentrale (js/zentrale.js, mechSeite in js/artefakt-ui.js). Lädt nach artefakt-ui.css; Maße in Entwurfs-Punkten bei 405 Breite. */
 /* Alle Farben der Zentrale an einer Stelle: Die neue Oberfläche tauscht nur diese Werte. */
-.uhtml{--z-boden:#000c;--z-boden-2:#0006;--z-boden-0:#0000;--z-holo-hell:#e8fbff;--z-text:#e8eef4;--z-text-leise:#9fb0c0;--z-strahl-0:#7fe6ff00;--z-holo:#7fd6e6;--z-rand:#2b3d50;--z-blatt:#0a121c;--z-funke-hell:#fff3cc;--z-weiss:#fff;--z-blitz:#ffe3a0b3;--z-funke:#ffb84d;--z-blitz-0:#ffb04a00;--z-funke-0:#ff9d3c00;--z-punkt:#e0312e;--z-schein:#d8f8ff99;--z-zu:#c9d6e2;--z-vater:#c98a2b;--z-ring:#bff6ff;--z-neu:#a98a2e;--z-strahl:#7fe6ffcc;--z-schein-2:#7fe6ff40;--z-blatt-rand:#3fb8cc;--z-trenner:#243444;--z-halle:#1c1e1c;--z-kachel:#14212ff2;--z-satz:#14212f;--z-kachel-2:#0e1824f2;--z-knopf:#0e1824e6;--z-schild:#0b1520d9;--z-licht:#ffe9b0;--z-licht-0:#ffe9b000;--z-led:#7ff4ff;--z-led-warn:#ff5a4d;--z-dampf:#d8e4ea;--z-dampf-0:#d8e4ea00;--z-kabel:#2c353f;--z-arm-1:#bfe8ff;--z-arm-2:#5ab4ff88;--z-arm-3:#ffb03a;--z-arm-4:#ffd36a;--z-arm-5:#ff7a1a66;--z-arm-6:#6fbfff99;--z-arm-7:#3a7ad044;--z-arm-8:#ffb45a88;--z-arm-9:#d0601a3d;--z-arm-10:#4dffa066;--z-arm-11:#1fa05a2b;--z-arm-12:#3f8cff00;--z-arm-13:#9fd4ff;--z-arm-14:#7dffb0;--z-arm-15:#eafff2;--z-arm-16:#2dff8a88;--z-arm-17:#3d4650;--z-arm-18:#c98a3a;--z-arm-19:#9fe0ff;--z-arm-20:#000;--z-arm-21:#d8dee6;--z-arm-22:#4a5260;--z-arm-23:#8b929c;--z-arm-24:#4a515c;--z-arm-25:#2b3038;--z-arm-26:#5b636f;--z-arm-27:#c9d0d9;--z-arm-28:#6a727e;--z-arm-29:#2dff8a;--z-arm-30:#1d2a33;--z-arm-31:#2dff8a99}
+.uhtml{--z-stahl-dunkel:#23282e;--z-stahl:#59626c;--z-stahl-hell:#8b959f;--z-niet:#c3ccd4;--z-boden:#000c;--z-boden-2:#0006;--z-boden-0:#0000;--z-holo-hell:#e8fbff;--z-text:#e8eef4;--z-text-leise:#9fb0c0;--z-strahl-0:#7fe6ff00;--z-holo:#7fd6e6;--z-rand:#2b3d50;--z-blatt:#0a121c;--z-funke-hell:#fff3cc;--z-weiss:#fff;--z-blitz:#ffe3a0b3;--z-funke:#ffb84d;--z-blitz-0:#ffb04a00;--z-funke-0:#ff9d3c00;--z-punkt:#e0312e;--z-schein:#d8f8ff99;--z-zu:#c9d6e2;--z-vater:#c98a2b;--z-ring:#bff6ff;--z-neu:#a98a2e;--z-strahl:#7fe6ffcc;--z-schein-2:#7fe6ff40;--z-blatt-rand:#3fb8cc;--z-trenner:#243444;--z-halle:#1c1e1c;--z-kachel:#14212ff2;--z-satz:#14212f;--z-kachel-2:#0e1824f2;--z-knopf:#0e1824e6;--z-schild:#0b1520d9;--z-licht:#ffe9b0;--z-licht-0:#ffe9b000;--z-led:#7ff4ff;--z-led-warn:#ff5a4d;--z-dampf:#d8e4ea;--z-dampf-0:#d8e4ea00;--z-kabel:#2c353f;--z-arm-1:#bfe8ff;--z-arm-2:#5ab4ff88;--z-arm-3:#ffb03a;--z-arm-4:#ffd36a;--z-arm-5:#ff7a1a66;--z-arm-6:#6fbfff99;--z-arm-7:#3a7ad044;--z-arm-8:#ffb45a88;--z-arm-9:#d0601a3d;--z-arm-10:#4dffa066;--z-arm-11:#1fa05a2b;--z-arm-12:#3f8cff00;--z-arm-13:#9fd4ff;--z-arm-14:#7dffb0;--z-arm-15:#eafff2;--z-arm-16:#2dff8a88;--z-arm-17:#3d4650;--z-arm-18:#c98a3a;--z-arm-19:#9fe0ff;--z-arm-20:#000;--z-arm-21:#d8dee6;--z-arm-22:#4a5260;--z-arm-23:#8b929c;--z-arm-24:#4a515c;--z-arm-25:#2b3038;--z-arm-26:#5b636f;--z-arm-27:#c9d0d9;--z-arm-28:#6a727e;--z-arm-29:#2dff8a;--z-arm-30:#1d2a33;--z-arm-31:#2dff8a99}
 .uhtml.einzeln>#ausruestung-bereich{display:flex!important;flex-direction:column;height:var(--platz,560px);padding:0;overflow:hidden;overscroll-behavior:contain}
 .uhtml #ausruestung-bereich #werte-zeile{flex:none;height:44px;padding-right:0}
 #wertknopf{height:44px;padding:0 10px;color:var(--z-holo)}#wertknopf small{display:none}
@@ -65,11 +65,11 @@
 .uhtml #ausruestung-bereich #mechdreh.an{display:block;opacity:1}
 
 /* i.arm, nicht .arm: So heißen auch die grauen Ausbauen-Knöpfe. Greifarme: jedes Gelenk ist ein Punkt, das Bild hängt am Drehpunkt. Maße aus kommandozentrale-bilder/LIESMICH.md mal 0,27 */
-i.arm{position:absolute;z-index:3;left:26px;bottom:307px;width:0;height:0;pointer-events:none}
-i.arm.r{left:379px;scale:-1 1}
+i.arm{position:absolute;z-index:3;left:48px;bottom:307px;width:0;height:0;pointer-events:none}
+i.arm.r{left:357px;scale:-1 1}
 i.arm i{position:absolute;width:0;height:0;transform-origin:0 0}
 i.arm i:not(.teil)::before{content:"";position:absolute;background-size:100% 100%}
-i.arm i.sl{left:-52.7px;top:-18.4px;width:66.4px;height:40.4px}i.arm i.sl::before{inset:0;background-image:url(../bilder/zentrale/schulterlager.webp?v=199)}
+i.arm i.sl{left:-44px;top:-15.3px;width:55.4px;height:33.7px}i.arm i.sl::before{inset:0;filter:drop-shadow(3px 6px 3px var(--z-boden));background-image:url(../bilder/zentrale/schulterlager.webp?v=199)}
 .oa{transform:rotate(-62deg)}.oa::before{left:-22.9px;top:-23.1px;width:136.7px;height:54.5px;transform-origin:22.9px 23.1px;rotate:-.93deg;background-image:url(../bilder/zentrale/oberarm.webp?v=199)!important}
 .ua{left:100px;top:0;z-index:1;transform:rotate(74deg)}.ua::before{left:-16.2px;top:-16.4px;width:126.1px;height:33.1px;clip-path:inset(0 9% 0 0);background-image:url(../bilder/zentrale/unterarm.webp?v=199)!important}
 .gr{left:91.4px;top:0;transform:rotate(62deg)}.gr::before{left:2.9px;top:-20.7px;width:46px;height:40.8px;z-index:1;background-image:url(../bilder/zentrale/greifer-koerper.webp?v=199)!important}
@@ -132,8 +132,9 @@ i.arm.r i:is(.bo,.bu,.teil){display:none}i.arm.r .gr::before{left:2.5px;top:-11.
 /* Querformat am Handy: Die Bühne behält ihre Höhe (Mech, Pult und Vater ganz sichtbar), dafür rollt die Seite */
 @media (max-height:520px){.uhtml.einzeln>#ausruestung-bereich{overflow-y:auto}.uhtml #ausruestung-bereich:is(.offen,:not(.offen)) #buehne{flex:0 0 262px}
 /* Auswahl offen: Sie steht unter der Bühne statt darüber, sonst sieht man vom Mech nur die Ketten und die Greifarme gar nicht */
-.offen #plaetze{display:none}#auswahl{position:relative;inset:auto;height:auto;flex:none;overflow:visible}
-/* Pfeil am unteren Rand: ohne ihn verrät nichts, dass unter dem Bild die Kacheln liegen (Spiel-Tester 29.12.) */
-.uhtml.einzeln>#ausruestung-bereich::after{content:"▼";position:sticky;bottom:6px;flex:none;align-self:center;margin-top:-30px;width:58px;height:30px;border-radius:15px;background:var(--z-boden);border:1px solid var(--z-rand);color:var(--z-weiss);font-size:13px;line-height:28px;text-align:center;pointer-events:none;z-index:9}
-@supports (animation-timeline:scroll()){.uhtml.einzeln>#ausruestung-bereich::after{animation:zpfeil-weg linear both;animation-timeline:scroll(nearest);animation-range:0 60px}}}
-@keyframes zpfeil-weg{to{opacity:0}}
+.offen #plaetze{display:none}#auswahl{position:relative;inset:auto;height:auto;flex:none;overflow:visible}}
+
+i.zschiene{position:absolute;z-index:2;left:0;bottom:6px;width:11px;height:348px;pointer-events:none;border:solid var(--z-stahl-dunkel);border-width:1px 2px 1px 0;border-radius:0 3px 3px 0;background:radial-gradient(circle 3px at 50% 50%,var(--z-niet) 45%,var(--z-stahl-dunkel) 50% 90%,var(--z-boden-0)) 0 0/100% 34px,linear-gradient(90deg,var(--z-stahl-dunkel),var(--z-stahl-hell) 30%,var(--z-stahl) 60%,var(--z-stahl-dunkel));box-shadow:4px 3px 7px var(--z-boden)}
+i.zschiene::before,i.zschiene::after{content:"";position:absolute;left:0;top:-7px;width:17px;height:10px;border:1px solid var(--z-stahl-dunkel);border-radius:0 4px 4px 0;background:radial-gradient(circle 3px at 11px 50%,var(--z-niet) 45%,var(--z-boden-0) 60%),linear-gradient(var(--z-stahl-hell),var(--z-stahl))}
+i.zschiene::after{top:auto;bottom:-7px}
+i.zschiene.r{left:auto;right:0;scale:-1 1}

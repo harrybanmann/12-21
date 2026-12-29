@@ -10,7 +10,7 @@ export const ARM = 100, UNTERARM = 91.4;
 export const WERKZEUG = { l: { l: 72, a: 0 }, r: { l: 72.7, a: 9.35 } };
 export const ARBEIT = { l: "schrauben", r: "schweissen" };
 // Haltung in Ruhe: [Schlitten nach unten, Oberarm, Unterarm, Handgelenk, Zange zu]. Winkel jeweils zum Teil davor, in Grad
-export const RUHE = [0, -62, 74, 62, -8];
+export const RUHE = [0, -82, 125, 42, -8];
 const GRAD = 180 / Math.PI;
 export function armWinkel(dx, dy, neigung, { l, a }) {
   const g = (neigung + a) / GRAD, hx = dx - l * Math.cos(g), hy = dy - l * Math.sin(g);
@@ -50,15 +50,24 @@ let uhr = 0, vorher = 0, lauf = null, aktiv = null, wunsch = null, ruheAb = 0, r
 const kind = (q, s, w) => q(".arm." + s).querySelector(w);
 const menge = () => (window.EFFEKTE === "voll" ? 1 : 0.5);
 
-// Die Spitze fährt in einem flachen Bogen zum Ziel und schwingt kurz nach. Weiter Weg, mehr Zeit
-function* fahren(s, ziel, { dauer, bogen = 0.12, nach = true } = {}) {
-  const a = arme[s], von = [...a.p], start = uhr, dx = ziel[0] - von[0], dy = ziel[1] - von[1], weg = Math.hypot(dx, dy);
+// Handgelenk von der Schulter aus als [Abstand, Richtung]. So führt der Weg im Bogen um die Schulter herum, nie durch sie hindurch:
+// Kein Gelenk reißt herum
+function polar([x, y, neigung, tief], { l, a }) {
+  const g = (neigung + a) / GRAD, hx = x - l * Math.cos(g), hy = y - tief - l * Math.sin(g);
+  return [Math.hypot(hx, hy), Math.atan2(hy, hx)];
+}
+// Weich zum Ziel und kurz nachschwingen. Weiter Weg, mehr Zeit
+function* fahren(s, ziel, { dauer, nach = true } = {}) {
+  const a = arme[s], werkzeug = WERKZEUG[s], von = [...a.p], start = uhr, dx = ziel[0] - von[0], dy = ziel[1] - von[1], weg = Math.hypot(dx, dy);
+  const [r0, w0] = polar(von, werkzeug), [r1, w1] = polar(ziel, werkzeug);
   dauer ??= 240 + weg * 1.1;
   for (let u = 0; u < 1; ) {
     u = Math.min(1, (uhr - start) / dauer);
-    const k = weich(u);
-    a.p = von.map((w, i) => w + (ziel[i] - w) * k);
-    a.p[1] -= weg * bogen * Math.sin(Math.PI * k);
+    const k = weich(u), p = von.map((w, i) => w + (ziel[i] - w) * k);
+    const r = r0 + (r1 - r0) * k, w = w0 + (w1 - w0) * k, g = (p[2] + werkzeug.a) / GRAD;
+    p[0] = r * Math.cos(w) + werkzeug.l * Math.cos(g);
+    p[1] = p[3] + r * Math.sin(w) + werkzeug.l * Math.sin(g);
+    a.p = p;
     yield;
   }
   if (!nach || weg < 20) return;
@@ -73,7 +82,7 @@ function* fahren(s, ziel, { dauer, bogen = 0.12, nach = true } = {}) {
 function* warten(dauer) {
   for (const ende = uhr + dauer; uhr < ende; ) yield;
 }
-const heim = (s) => fahren(s, RUHEZIEL[s], { bogen: 0.08 });
+const heim = (s) => fahren(s, RUHEZIEL[s], {});
 
 // ---------- Effekte: alles hängt an der Bühne und räumt sich selbst weg ----------
 function stueck(q, klasse, x, y) {
@@ -176,35 +185,35 @@ function* einsatz(q, s, job, versatz, bringt) {
     // Zur Ablage neben dem eigenen Sockel, zupacken: Das Teil hängt sichtbar in der Zange
     const last = kind(q, s, ".teil"), von = job.bild >= 0 ? q("#regal")?.children?.[job.bild]?.firstChild : q(`[data-nr="${nr}"] .pb`);
     const ablage = spitzeBei([70, 28, 62, 20, -30], werkzeug);
-    yield* fahren(s, ablage, { dauer: 300, bogen: -0.05, nach: false });
+    yield* fahren(s, ablage, { dauer: 300, nach: false });
     last.replaceChildren?.();
     if (job.bild >= 0 && von?.cloneNode) last.append(von.cloneNode(true)), (last.style.background = "none"), (last.style.width = "34px");
     else if (von) (last.style.background = von.style.background), (last.style.width = von.offsetWidth + "px");
     last.style.opacity = 1;
     yield* fahren(s, [...ablage.slice(0, 4), -16], { dauer: 100 });
     yield* fahren(s, am(26));
-    yield* fahren(s, am(0), { dauer: 180, bogen: 0, nach: false });
+    yield* fahren(s, am(0), { dauer: 180, nach: false });
     last.style.opacity = 0;
     einrasten({ buehne: q("#buehne"), mech: m, x, y, starten: (e, b, o) => ((e.animate(b, o).onfinish = () => e.classList.contains("weg") && e.remove())) });
   } else {
     yield* fahren(s, am(24));
-    yield* fahren(s, am(0), { dauer: 170, bogen: 0, nach: false });
+    yield* fahren(s, am(0), { dauer: 170, nach: false });
   }
   arme[s].werk = werk;
   yield* warten(60);
   yield* arbeiten(q, s, werk, am, x, y, m.offsetTop + m.offsetHeight - 6);
   arme[s].werk = "";
-  yield* fahren(s, am(22), { dauer: 150, bogen: 0, nach: false });
+  yield* fahren(s, am(22), { dauer: 150, nach: false });
   d?.classList.remove("fest");
   yield* heim(s);
 }
 // Ohne Auftrag bewegt sich ab und zu ein Arm ein wenig, immer abwechselnd
 function* leerlauf(s) {
-  const wink = spitzeBei([6, -54, 82, 48, RUHE[4]], WERKZEUG[s]);
-  yield* fahren(s, wink, { dauer: 2200, bogen: 0, nach: false });
+  const wink = spitzeBei([6, -76, 119, 46, RUHE[4]], WERKZEUG[s]);
+  yield* fahren(s, wink, { dauer: 2200, nach: false });
   yield* fahren(s, [...wink.slice(0, 4), 8], { dauer: 500 });
   yield* fahren(s, wink, { dauer: 600 });
-  yield* fahren(s, RUHEZIEL[s], { dauer: 2200, bogen: 0, nach: false });
+  yield* fahren(s, RUHEZIEL[s], { dauer: 2200, nach: false });
 }
 const draussen = (s) => arme[s].p.some((w, i) => Math.abs(w - RUHEZIEL[s][i]) > 0.01);
 function* heimholen() {

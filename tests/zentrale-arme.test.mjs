@@ -14,7 +14,7 @@ function buehne(evo) {
   const [u, x] = KETTE[evo], alle = {}, mech = Object.assign(e(), { offsetLeft: 218 - x * 224, offsetTop: HOCH - 80 + (1 - u) * 191 - 191, offsetWidth: 224, offsetHeight: 191 });
   const drohne = (ox, oy, w) => Object.assign(e(), { offsetWidth: w * 224, offsetHeight: w * 224 * 0.81, offsetLeft: mech.offsetLeft + (ox - w / 2) * 224, offsetTop: mech.offsetTop + oy * 191 - w * 0.405 * 224 });
   const arm = (links) => Object.assign(e(), { offsetLeft: links, offsetTop: HOCH - 307, querySelector(w) { return (this[w] ??= e()); } });
-  Object.assign(alle, { "#mechbild": mech, "#zd-beute": drohne(0.071, 0.1, 0.169), "#zd-kampf": drohne(0.835, 0.166, 0.225), ".arm.l": arm(26), ".arm.r": arm(379) });
+  Object.assign(alle, { "#mechbild": mech, "#zd-beute": drohne(0.071, 0.1, 0.169), "#zd-kampf": drohne(0.835, 0.166, 0.225), ".arm.l": arm(48), ".arm.r": arm(357) });
   for (const id of ["#zschweiss", "#zschweiss2", "#zhalle", "#zhalle2"]) alle[id] = Object.assign(e(), { hidden: true });
   return (id) => (alle[id] ??= e());
 }

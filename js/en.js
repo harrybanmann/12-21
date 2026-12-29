@@ -2239,4 +2239,11 @@ export default {
   "Wer sitzt am Steuerpult?": "Who sits at the controls?",
   "Die Mutter": "The mother",
   "Der Vater": "The father",
+  "NEW: Die Werkstatt wächst mit: Jeder der zwölf Mechs hat seine eigene Halle und sein eigenes Steuerpult": "NEW: The workshop grows with you: each of the twelve mechs has its own hall and its own control desk",
+  "NEW: Der Bunker sieht mit jeder Geschütz-Stufe anders aus, ab Stufe 3 schießen feste Waffen mit": "NEW: The bunker looks different with every turret level, and from level 3 fixed weapons fire too",
+  "NEW: Alle zwölf Bunker-Räume verändern sich mit Stufe 3, 6, 9 und 12": "NEW: All twelve bunker rooms change at levels 3, 6, 9 and 12",
+  "NEW: Neu gemalte Metallrahmen, zum Beispiel für das Niederlage-Schild": "NEW: Newly painted metal frames, for example on the defeat sign",
+  "Vor späten Bossen sagt dir das Spiel, wenn sich zuerst die Höhlen lohnen": "Before late bosses the game tells you when the caves are worth doing first",
+  "Geld für die Zeit ohne dich wird genauer berechnet": "Money earned while you are away is calculated more accurately",
+  "Fehler behoben: Die Bauteile-Liste rutscht nicht mehr unter dem Finger weg, der Tipp-Kasten verdeckt keine Teile mehr": "Fixed: the parts list no longer slips away under your finger, and the tip box no longer covers parts",
 };

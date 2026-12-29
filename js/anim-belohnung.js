@@ -6,6 +6,9 @@ export const levelWert = (text) => +(/Lv\s*(\d+)/.exec(text || "") || [0, 0])[1]
 const klemm = (x) => Math.min(1, Math.max(0, x));
 const federn = (p) => 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2;
 
+// Story-Karte oder Fenster offen (die Reiter-Seiten zählen nicht): Banner und Medaille nicht darüber malen
+const verdeckt = () => !!document.querySelector(".fenster:not(.seite):not([hidden])");
+
 // Truhe (gemalt: zu, halb, offen): springt herein, duckt sich, stoesst auf; Licht steigt
 let kiste = null;
 const laden = () => (kiste ||= streifen("08-truhe-zu-halb-offen-3x360x360", 3));
@@ -46,7 +49,7 @@ export function truhe(x, y) {
 export function levelAuf(stufe) {
   const bild = ladenEmblem();
   effekt(1.6, (g, u, w, h) => {
-    if (!da(bild)) return;
+    if (verdeckt() || !da(bild)) return;
     g.globalAlpha = klemm((1 - u) / 0.25);
     g.translate(w / 2, h * 0.26);
     feld(bild, Math.min(bild.n - 1, Math.floor((u / 0.5) * bild.n)), -105, -105, 210, 210);
@@ -64,7 +67,7 @@ export function levelAuf(stufe) {
 export function medaille() {
   const bild = ladenMedaille();
   effekt(2.2, (g, u, w) => {
-    if (!da(bild)) return;
+    if (verdeckt() || !da(bild)) return;
     const rein = federn(klemm(u / 0.22)), pendel = Math.sin(u * 22) * 0.5 * (1 - klemm(u / 0.7));
     const glanz = (u - 0.4) / 0.4;
     g.globalAlpha = klemm((1 - u) / 0.2);

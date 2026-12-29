@@ -18,7 +18,10 @@ const hell = (h) => rgb(h).map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x +
 const kontrast = (a, b) => (Math.max(hell(a), hell(b)) + 0.05) / (Math.min(hell(a), hell(b)) + 0.05);
 // Alle Teile, die js/look.js lädt, liegen für jeden Mech bereit, und die Regeln benutzen keine anderen
 const teile = JSON.parse(lies("js/look.js").match(/const TEILE = (\[.*?\])/)[1]), css = lies("css/look.css") + lies("css/look-kampf.css");
-for (const [, t] of css.matchAll(/--teil-([a-z]+)/g)) assert.ok(teile.includes(t), "unbekanntes Teil " + t);
+// Gemalte Zusatzteile gibt es erst für einen Teil der Mechs
+const gemalt = Object.fromEntries([...lies("js/look.js").match(/const GEMALT = \{(.*?)\};/)[1].matchAll(/(\d+): (\[.*?\])/g)].map(([, nr, l]) => [nr, JSON.parse(l)]));
+for (const [nr, l] of Object.entries(gemalt)) for (const t of l) assert.ok(existsSync(new URL(`../bilder/look/metall/${nr}/${t}.webp`, import.meta.url)), `Teil fehlt: ${nr}/${t}`);
+for (const [, t] of css.matchAll(/--teil-([a-z]+)/g)) assert.ok(teile.includes(t) || Object.values(gemalt).flat().includes(t), "unbekanntes Teil " + t);
 for (let r = 1; r <= 12; r++) {
   for (const t of teile) assert.ok(existsSync(new URL(`../bilder/look/metall/${r}/${t}.webp`, import.meta.url)), `Teil fehlt: ${r}/${t}`);
   const v = variablen({ rahmen: r, schrift: 0 }), boden = v["--grund-oben"].match(/#[0-9a-f]{6}/)[0]; // hellste Stelle des Bodens

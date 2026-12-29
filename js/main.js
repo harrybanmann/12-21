@@ -1563,7 +1563,7 @@ function dungeonLauf(art, zId, geladen) {
   const start = kampf.dungeon({ ...werte, waechter: daten.dungeons.sets[werte.nummer - 1].waechter }, (gewonnen) => {
     const leiste = document.getElementById("dungeon-leiste");
     if (leiste) leiste.style.visibility = "hidden"; // bleibt bis zum Ergebnis stehen: solange gelten die Knöpfe der Welt nicht
-    const ergebnis = () => (leiste?.remove(), dungeonErgebnis(gewonnen ? dungeons.sieg(zId) : { text: gewonnen === null ? DUNGEON_AUS : "Stufe " + stufeVorher + " war zu stark. Der Schlüssel bleibt dir." }, () => dungeonLauf(art, zId)));
+    const ergebnis = () => (leiste?.remove(), ($("kurzmeldung").hidden = true), dungeonErgebnis(gewonnen ? dungeons.sieg(zId) : { text: gewonnen === null ? DUNGEON_AUS : "Stufe " + stufeVorher + " war zu stark. Der Schlüssel bleibt dir." }, () => dungeonLauf(art, zId)));
     const b = buehnenFenster(), pause = b?.HOEHLE?.kammer(werte.nummer) ? 2800 : b?.HWAECHTER?.bereit(werte.nummer) ? 2300 : 0;
     if (!gewonnen || !pause) return ergebnis();
     // Schlüssel und Beute werden erst danach gebucht: Wer jetzt schließt, verliert nichts

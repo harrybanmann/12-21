@@ -2105,7 +2105,11 @@ button[data-stand=fehler]>i{display:none}
 @keyframes antwort-kreis{to{rotate:1turn}}
 @media (prefers-reduced-motion:reduce){button[data-stand=laeuft]>i{animation:none}}
 /* Handy quer: Energie, Zeitraffer und Ton nebeneinander, sonst liegen sie über dem Mech */
-@media (orientation: landscape) and (max-height: 500px) { #ton-knopf { top: 0; left: 84px; } #test-knopf { top: 0; left: 124px; } html body #boss-leben { width: auto; margin: 4px 64px 0 200px; } }
+@media (orientation: landscape) and (max-height: 500px) { #ton-knopf { top: 0; left: 84px; } #test-knopf { top: 0; left: 124px; }
+  /* In der Höhle steht „Verlassen“ über der Reiter-Zeile, die dort nichts tut, und der Satz des Wächters unten: so bleiben Kampf und Lebensbalken frei */
+  html body #dungeon-leiste:not(#_) { top: auto !important; bottom: calc(var(--rand-unten) + 58px); width: min(472px, 96vw) !important; }
+  body:has(#dungeon-leiste) #kurzmeldung { top: auto; bottom: calc(var(--rand-unten) + 10px); max-width: min(460px, 96vw); }
+}
 /* Kommandozentrale: erst die Raketen-Plätze und ihre Auswahl, darunter das Speichern */
 #faehigkeiten-box:not([hidden]){display:flex;flex-direction:column}
 #faehigkeiten-box>:is(#raketen-plaetze,#passive-plaetze,#combo-zeile,#raketen-wahl,#passive-wahl){order:-1}

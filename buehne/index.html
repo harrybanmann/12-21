@@ -1283,13 +1283,13 @@ const torKlinge=P=>{cx.beginPath();cx.moveTo(-500,-3000);cx.lineTo(P.x,-3000);cx
 const torGlut=(P,r)=>{const c=P.k?TORF[P.k][0]:'255,120,70';cx.save();cx.globalCompositeOperation='lighter';cx.translate(P.x+P.h*.05,P.y);cx.scale(.3,1);radial(0,0,r,'rgba('+c+',1)','rgba('+c+',0)',.7);cx.restore()};
 
 // Portale der Höhlen: b = Boden, f0 und f1 = Flieger, w = Wächter. Lauf und Ankunft der kleinen Gegner bleiben, wie sie sind; das Portal geht vorher auf und schneidet sie ab
-let HTOR={},TORVOR=[];const torX=CW-215,torName=f=>f.hw<100?'w':f.s===2?'f'+Math.min(1,f.pl):'b',torRechts=f=>f.x+(GD[f.za][f.s].ox+GD[f.za][f.s].w)*KG,torDrin=f=>!!f.hw&&f.hp>0&&!f.dead&&f.x>f.stop+2&&torRechts(f)>(HTOR[torName(f)]?.x??torX)-6;
+let HTOR={},TORVOR=[];const TORHOEHLEN=[1]; // Portale je Höhle erst nach Harrys „passt“const torX=CW-215,torName=f=>f.hw<100?'w':f.s===2?'f'+Math.min(1,f.pl):'b',torRechts=f=>f.x+(GD[f.za][f.s].ox+GD[f.za][f.s].w)*KG,torFrei=()=>TORHOEHLEN.includes(+DG.split('|')[0]),torDrin=f=>torFrei()&&!!f.hw&&f.hp>0&&!f.dead&&f.x>f.stop+2&&torRechts(f)>(HTOR[torName(f)]?.x??torX)-6;
 function torPlatz(n,f){const k=+DG.split('|')[0];if(n==='w'){const o=GD[f.za][f.s],h=Math.max(1150,o.h*KG*1.75),x=Math.min(CW-70,f.stop+(o.ox+o.w)*KG+20);return{x,y:strasse(x)+40-h*.43,h,e:.66,s:20,k,a:0,v:1/16}}
  const h=n==='b'?640:560,y=n==='b'?strasse(torX)+30-h*.43:GYb-(n==='f0'?940:1370);return{x:torX,y,h,e:.72,s:21+['b','f0','f1'].indexOf(n),k,a:0,v:1/26}}
 function torSchritt(dt){if(!DG){HTOR={};return}const da={};for(const n of TORVOR)da[n]=null;for(const f of FOES)if(torDrin(f))da[torName(f)]=f;for(const n in da)HTOR[n]||=torPlatz(n,da[n]);
  for(const n in HTOR){const P=HTOR[n];P.a+=n in da?dt*P.v:-dt/20;if(P.a>1)P.a=1;if(P.a<=0)delete HTOR[n]}}
 // Wächter: erst reißt das Portal auf, dann schiebt er sich heraus; fertig, bevor der Kampf beginnt (tw.bis = erster Schuss wie bisher)
-function torAuftritt(f){if(wenigFx())return;const P=HTOR.w=torPlatz('w',f),o=GD[f.za][f.s];f.tw={von:P.x+P.h*.14*P.e-o.ox*KG+20,bis:51,uhr:0};f.x=f.tw.von}
+function torAuftritt(f){if(wenigFx()||!torFrei())return;const P=HTOR.w=torPlatz('w',f),o=GD[f.za][f.s];f.tw={von:P.x+P.h*.14*P.e-o.ox*KG+20,bis:51,uhr:0};f.x=f.tw.von}
 function torGang(f,dt){const T=f.tw,v=T.uhr;if(v>42)return;T.uhr+=dt;const u=Math.max(0,Math.min(1,(T.uhr-9)/33)),e=u*u*(3-2*u);f.x=f.stop+(T.von-f.stop)*(1-e);f.v=T.uhr>42?26:0;if(v<7&&T.uhr>=7)wackle(8)}
 function torFiguren(){const H=Object.values(HTOR);if(!H.length)return drawFoes();for(const P of H)tor(P);
  for(const n in HTOR){const P=HTOR[n],F=FOES.filter(f=>torDrin(f)&&torName(f)===n);if(!F.length)continue;cx.save();torKlinge(P);drawFoes(f=>F.includes(f));cx.restore();if(P.a>.6)for(const f of F)if(f.x+GD[f.za][f.s].ox*KG<P.x)torGlut(P,GD[f.za][f.s].h*KG*.7)}
@@ -2534,7 +2534,7 @@ window.BUEHNE={
   // Starke Helden töten schneller, als Trümmer verschwinden: höchstens 8 gleichzeitig
   const alt=FOES.filter(f=>f.hp<=0&&!f.boss);if(alt.length>8){const weg=new Set(alt.sort((a,b)=>b.dead-a.dead).slice(0,alt.length-8));FOES=FOES.filter(f=>!weg.has(f))}
   if(!TOD)for(const g of o.gegner){if(GF.size>=(window.HORDE?8:5))break;if(g.leben>0&&!(g.x>(g.kreuzer?SPV:1.45))&&!GF.has(g)&&!(g.ausSchiff&&g.graebt>0))kommt(g,o.za)}
-  TORVOR=DG&&!window.WAECHTER?o.gegner.filter(g=>g.leben>0&&!GF.has(g)&&g.x<1.9).map((g,i,a)=>g.art==='fern'&&HWAECHTER.gang(100+ +DG.split('|')[0])===2?'f'+Math.min(1,a.slice(0,i).filter(q=>q.art==='fern').length):'b'):[]; // Höhle: Portal geht 1 s vor dem Gegner auf
+  TORVOR=DG&&torFrei()&&!window.WAECHTER?o.gegner.filter(g=>g.leben>0&&!GF.has(g)&&g.x<1.9).map((g,i,a)=>g.art==='fern'&&HWAECHTER.gang(100+ +DG.split('|')[0])===2?'f'+Math.min(1,a.slice(0,i).filter(q=>q.art==='fern').length):'b'):[]; // Höhle: Portal geht 1 s vor dem Gegner auf
   TORG=o.gegner.some(g=>g.ausSchiff&&g.leben>0&&g.graebt<1.3&&(g.graebt>0||GF.get(g)?.schiff));
   for(const f of FOES)if(f.boss)f.wu=o.wut||0;
   verteilen();ereignis(o.ereignis);

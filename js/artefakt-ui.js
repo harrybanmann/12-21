@@ -215,7 +215,7 @@ export function haushaltSeite(fenster, api) {
   return zeichnen;
 }
 
-const AKTIEN = ["Feuerstein", "Mammut Milch", "Muschel & S.", "Banana Bank", "Kuhfladen", "Bronze-Bros", "Krösus Gold", "MoonCoin"];
+const AKTIEN = ["Feuerstein", "Mammutmilch", "Muschel & S.", "Banana Bank", "Kuhfladen", "Bronze-Bros", "Krösus Gold", "MoonCoin"];
 
 export function tradingSeite(fenster, api) {
   const { farm, zahl } = api;
@@ -856,7 +856,7 @@ export function kampfAnzeige(szene, api) {
       q("#wutbalken").style.width = z.bossWut * 100 + "%";
       const naht = g.boss && z.bossWut > 0.75;
       q("#wuttext").hidden = !g.boss;
-      txt(q("#wuttext"), naht ? "Schwerer Treffer kommt!" : "Wut: bei voll schlägt er doppelt zu");
+      txt(q("#wuttext"), naht ? "Schwerer Treffer kommt!" : "Wut: Ist sie voll, schlägt er doppelt zu");
       q("#boss-knopf").classList.toggle("naht", naht);
     }
     const ma = q("#ma"), max = " / " + zahl(Math.ceil(z.maxLeben)), ue = api.ueberladung();

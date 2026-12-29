@@ -10,7 +10,7 @@ export const NEU = [
   ["medaillen", "Boss-Medaillen", "Gold, Silber oder Bronze je Zeitalter, je schneller der Boss fällt. Nur Ehre."],
   ["ueberladung", "Überladung", "Lädt sich in 90 Sekunden auf und zündet von selbst: 6 Sekunden doppelt so schnelle Waffen."],
   ["gold", "Seltener Gegner", "NEW: Ab und zu taucht ein goldener Gegner auf. Der Mech schießt ihn selbst ab: Geld, doppeltes Geld oder volle Raketen, bis zu den ersten Dungeons auch ein Bauplan."],
-  ["sound", "Sound je Waffe", "Jeder Mech-Schuss ist zu hören, ab Evo 2 klingt jede Waffe anders."],
+  ["sound", "Ton je Waffe", "Jeder Mech-Schuss ist zu hören, ab Evo 2 klingt jede Waffe anders."],
   ["album", "Mech-Album", "Knopf hier unten: alle 12 Mechs und die schon freigeschalteten Story-Bilder."],
   ["auftritt", "Boss-Auftritt", "Vor dem Boss wird das Bild dunkel und sein Name erscheint groß. Antippen überspringt."],
   ["karten", "Story-Karten", "Beim ersten Betreten eines Zeitalters kurze Karten mit Bild. Der Kampf wartet."],

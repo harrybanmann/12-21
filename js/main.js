@@ -2833,7 +2833,7 @@ function neuigkeitenZeigen() {
 function syndikatZeigen() {
   infoZeigen(() => ({
     titel: "🔒 Syndikat · Kommt bald",
-    zeilen: ["Dieses Syndikat-/Zukunfts-Modul wird in einem kommenden Update freigeschaltet.", "Geplant: Syndikate gründen, gemeinsame Zeitrisse, eine Bitcoin-Kasse, wöchentliche Groß-Bosse und Bestenlisten."],
+    zeilen: ["Das Syndikat kommt in einem späteren Update.", "Geplant: Syndikate gründen, gemeinsame Zeitrisse, eine Bitcoin-Kasse, wöchentliche Groß-Bosse und Bestenlisten."],
   }));
 }
 // Nur Spielwerte, nichts Persönliches

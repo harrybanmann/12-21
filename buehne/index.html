@@ -2556,9 +2556,11 @@ const HKNEU = (() => {
     bahn(b, u, x, y) { b.nr ??= FOLGE++ % salve; return [x, y + weg(u, b.nr, Math.sin(Math.PI * u))]; },
     hit(b, n) { spreng(b.x, b.y, q); knall(n, b.x, b.y); },
     knall(u) { blitz(q * 190, '255,200,120')(u); if (druck) for (const s of [0, 0.22]) { const k = Math.max(0, (u - s) / (1 - s)), W = 1 - (1 - k) ** 3; if (k) ring(210 * q * W, 210 * q * W, '225,240,255', 10 * (1 - k) + 1, 0.8 * (1 - k)); } } });
-  const faust = (s) => ({ d: 7, c: '255,150,60', v: 70, h: [40, 70], ab() {}, schuss() {},
-    mal(b) { (b.f.faust ||= {})[s] = { x: b.x, y: b.y, t: TM, flug: 1 }; }, flug() {},
-    hit(b) { (b.f.faust ||= {})[s] = { x: b.x, y: b.y, t: TM, flug: 0 }; },
+  // Greifarm des Wächters: das Geschoss ist unsichtbar und trägt nur den Schaden. Der Arm läuft nach seiner Zeitleiste (waechter.js, 9 Filmbilder Flug = 540 ms),
+  // deshalb kommt das Geschoss genau dann an. Ein Arm, zwei Angriffe: ein neuer Schuss beginnt erst, wenn der Arm wieder dran ist
+  const faust = () => ({ d: 7, c: '255,150,60', v: 70, h: [40, 70], ab() {}, schuss() {},
+    mal(b) { if (b.arm) return; b.arm = 1; b.v = Math.max(200, Math.hypot(bx(b.to[0]) - b.sx, by(b.to[1]) - b.sy)) / (540 / 70); b.f.faust = { ab: TM, x: bx(365) }; klang('gegner-kette'); }, flug() {},
+    hit() {},
     knall() {} });
   // Flammenwerfer: Feuerballen, die auf dem Weg größer werden und verrauchen
   const flamme = ({ c, g = 1, v = 40 }) => ({ d: 7, c, v, h: [0, 0],
@@ -2596,8 +2598,8 @@ const HKNEU = (() => {
     werfer40: granate({}),
     lenkrakete: rakete({ weg: facher([-250, -90, 70]) }),
     // Greifarm als Geschoss (Wächter 1): die Bühne fliegt nur die Bahn, gemalt wird der echte Unterarm in waechter.js
-    faustV: faust('V'),
-    faustH: faust('H'),
+    faustV: faust(),
+    faustH: faust(),
     streurakete: rakete({ c: '255,150,60', w: 108, v: 26, h: [190, 240], trieb: [88, 10, '255,160,60'], rauch: [27, 15, 50], salve: 1, q: 1, F: 190, stoss: 10, bricht: 'hstreukopf' }),
     streukopf: rakete({ c: '255,190,90', w: 34, v: 40, huelle: ['#aeb6bf', '#3a3f47'], trieb: [46, 4, '255,190,90'], rauch: [11, 11, 22], salve: 1, q: 0.42 }),
     flammenrohr: flamme({ c: '255,140,40', g: 0.8 }), // 2

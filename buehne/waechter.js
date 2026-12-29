@@ -635,9 +635,11 @@
   }
   // Abgeschossene Greifarme (Harrys „passt“, Stand 4 vom 29.12.2026): während des Angriffs steht statt der Einzelteile ein gemaltes Ganzbild da
   // (Wurfpose, dann Abschusspose mit Armstumpf) und der Unterarm fliegt an der Kette. Takte: am Mech zupacken (GRIFF), zurück, einrasten (RAST)
-  const GRIFF = 8, HEIM = 15, RAST = 7;
-  // Bildpunkte in den arm-*.webp; 1 Bildpunkt = 2 Einheiten der Figur
-  const ARM = { hol: { fuss: [247, 439] }, ab: { fuss: [204, 439], stumpf: [11, 157] }, offen: { vorn: [21, 48], heck: [233, 32] }, zu: { vorn: [20, 48], heck: [232, 32] } };
+  // Zeitleiste des abgenommenen Films (uebergabe-waechter-arm/m.py): Filmbilder zu 60 ms, 1 Takt der Bühne = 70 ms; Maße in Filmpunkten mal Q.
+  // Der Arm folgt nur der Uhr ab dem Abschuss, nie dem Geschoss: Flug 9 Bilder, Griff 9, Rückweg 18, Einrasten 8. HOL: Ausholen 10 Bilder, dann 6 halten
+  const Q = 2.867, BILD = 6 / 7, FLUG = 9, GRIFF = 9, HEIM = 18, RAST = 8, ENDE = FLUG + GRIFF + HEIM, HOL = 16 * BILD;
+  // Bildpunkte in den arm-*.webp; 1 Bildpunkt = 2 Einheiten der Figur. rast = Ellbogen, an dem der Unterarm einrastet
+  const ARM = { hol: { fuss: [247, 439], rast: [122, 149] }, ab: { fuss: [204, 439], stumpf: [11, 157] }, offen: { vorn: [21, 48], heck: [233, 32] }, zu: { vorn: [20, 48], heck: [232, 32] } };
   const armZeigen = (F) => !!F.arm;
   function funken(cx, radial, x, y, u, n, weit) {
     cx.save(); cx.globalCompositeOperation = 'lighter'; cx.lineCap = 'round'; cx.strokeStyle = `rgba(255,${220 - 100 * u | 0},90,${1 - u})`; cx.lineWidth = 14 * (1 - u) + 3;
@@ -654,46 +656,51 @@
       cx.strokeStyle = '#1e1a18'; cx.lineWidth = i % 2 ? 23 : 17; cx.stroke(); cx.strokeStyle = '#968c80'; cx.lineWidth = i % 2 ? 11 : 8; cx.stroke();
     }
   }
-  // Zeichnet in den Einheiten der Figur; l = Aufladung (Ausholen), bild(name) liefert das gefärbte Bild
-  function arm(cx, F, f, m, TM, KG, radial, ton, l, bild) {
-    const fl = [], sanft = (u) => u * u * (3 - 2 * u);
-    for (const s in f.faust || {}) {
-      const st = f.faust[s];
-      if (st.rast !== undefined) { if (TM - st.rast >= RAST) delete f.faust[s]; else fl.push({ rast: (TM - st.rast) / RAST }); continue; }
-      if (st.ab === undefined) (st.ab = TM), ton?.('gegner-kette');
-      if (st.flug && TM - st.t > 4) (st.flug = 0), (st.t = TM); // Geschoss ohne Treffer verschwunden
-      const d = st.flug ? 0 : TM - st.t, u = Math.max(0, (d - GRIFF) / HEIM);
-      if (u >= 1) { st.rast = TM; f.rk = 1.7; ton?.('gegner-treffer'); fl.push({ rast: 0 }); continue; }
-      fl.push({ st, d, u });
-    }
-    const flug = fl.find((a) => a.st), rast = fl.find((a) => a.rast !== undefined), auf = fl.length ? 0 : sanft(Math.min(1, l)), stoss = flug ? Math.exp(-(TM - flug.st.ab) / 8) : 0;
+  // Stand des Arms zum Filmbild j ab Abschuss (j < 0: steht oder holt aus, hol = 0..1). Alles in Einheiten der Figur, ziel = Griffpunkt am Mech.
+  // Eigene Funktion ohne Zeichnen, damit tests/waechter.test.mjs sie gegen die Werte aus m.py prüft
+  function armStand(F, j, hol, ziel) {
+    const sanft = (u) => u * u * (3 - 2 * u), misch = (a, b, u) => a + (b - a) * u;
+    if (!(j >= 0) || j >= ENDE + RAST) return { pose: 'hol', dx: 34 * Q * sanft(hol), w: 0.1745 * sanft(hol), sq: 1 - 0.06 * sanft(hol) };
+    if (j >= ENDE) { const k = j - ENDE; return { pose: 'hol', dx: Math.sin(k * 1.7) * 10 * Q * Math.exp(-k / 3), w: 0, sq: 1, rast: k / RAST }; }
+    const ab = Math.exp(-j / 9), dx = -26 * Q * ab, w = -0.1222 * ab, fx = F.mitte + dx;
+    const sx = (ARM.ab.stumpf[0] - ARM.ab.fuss[0]) * 2, sy = (ARM.ab.stumpf[1] - ARM.ab.fuss[1]) * 2;
+    const stumpf = [fx + sx * Math.cos(w) - sy * Math.sin(w), F.hoch + sx * Math.sin(w) + sy * Math.cos(w)], a0 = [stumpf[0] - 95 * Q, stumpf[1]];
+    let pos, bild = 'offen', flamme = 0, sag;
+    if (j < FLUG) { const u = Math.min(1, (j + 1) / FLUG); pos = [misch(a0[0], ziel[0], u ** 1.4), misch(a0[1], ziel[1], u) - 40 * Q * Math.sin(Math.PI * u)]; flamme = 1; sag = 8; }
+    else if (j < FLUG + GRIFF) { pos = [ziel[0] + (Math.floor(j) % 2 && j < 13 ? 3 * Q : 0), ziel[1]]; if (j >= 11) bild = 'zu'; sag = 8 + Math.min(30, (j - FLUG) * 6); }
+    else { const u = sanft((j - FLUG - GRIFF) / HEIM); pos = [misch(ziel[0], a0[0], u), misch(ziel[1], a0[1], u) - 25 * Q * Math.sin(Math.PI * u)]; if (u < 0.75) bild = 'zu'; if (u > 0.55 && u < 0.93) flamme = -1; sag = 34 * (1 - u); }
+    const A = ARM[bild], ecke = [pos[0] - A.vorn[0] * 2, pos[1] - A.vorn[1] * 2];
+    return { pose: 'ab', dx, w, sq: 1, stumpf, pos, bild, flamme, sag: sag * Q, ecke, heck: [ecke[0] + A.heck[0] * 2, ecke[1] + A.heck[1] * 2] };
+  }
+  // Zeichnet in den Einheiten der Figur; bild(name, x, y) malt das gefärbte Bild und gibt seine Größe zurück
+  function arm(cx, F, f, m, TM, KG, radial, ton, bild) {
+    let st = f.faust;
+    if (st && (TM - st.ab) / BILD >= ENDE + RAST) st = f.faust = undefined;
+    const j = st ? (TM - st.ab) / BILD : -1;
+    if (st && j >= ENDE && !st.rast) (st.rast = 1), ton?.('gegner-treffer');
+    // Ausholen: die letzten Takte vor dem Schuss (f.cd läuft ab, dann wartet f.q noch v Takte)
+    const v = F.qs[(f.wi || 0) % F.qs.length].v || 0, hol = st || !f.an ? 0 : Math.max(0, Math.min(1, ((f.q ? HOL - v + f.q.t : HOL - v - f.cd) * 70) / 600));
+    const S = armStand(F, j, hol, st && [(st.x - f.x) / (KG * m) + F.mitte, F.hoch - 62 * Q]);
     const geht = f.x > f.stop + 6 ? Math.abs(Math.sin(f.gg || 0)) * 28 : 0; // Schritt beim Auftritt
-    const P = flug ? ARM.ab : ARM.hol, fx = F.mitte + 100 * auf - 76 * stoss + (rast ? Math.sin(rast.rast * 16) * 34 * (1 - rast.rast) : 0), w = 0.17 * auf - 0.12 * stoss;
-    const dreh = ([x, y]) => [fx + x * Math.cos(w) - y * Math.sin(w), F.hoch + x * Math.sin(w) + y * Math.cos(w)];
-    cx.save(); cx.translate(fx, F.hoch - geht); cx.rotate(w); cx.scale(1, 1 - 0.06 * auf);
-    bild(flug ? 'ab' : 'hol', -P.fuss[0] * 2, -P.fuss[1] * 2);
+    const P = ARM[S.pose], fx = F.mitte + S.dx;
+    cx.save(); cx.translate(fx, F.hoch - geht); cx.rotate(S.w); cx.scale(1, S.sq);
+    bild(S.pose, -P.fuss[0] * 2, -P.fuss[1] * 2);
     cx.restore();
-    const stumpf = dreh([(ARM.ab.stumpf[0] - ARM.ab.fuss[0]) * 2, (ARM.ab.stumpf[1] - ARM.ab.fuss[1]) * 2]);
-    for (const { st, d, u } of fl.filter((a) => a.st)) {
-      const ziel = [(st.x - f.x) / (KG * m) + F.mitte, (st.y - f.y) / (KG * m) + F.hoch], k = st.flug ? Math.min(1, (TM - st.ab + 1) / 5) : 1 - sanft(Math.min(1, u));
-      const zittern = !st.flug && d < 4 && d % 2 >= 1 ? 9 : 0, bogen = Math.sin(Math.PI * Math.max(0, Math.min(1, k))) * (st.flug ? 116 : 73);
-      const pos = [stumpf[0] + (ziel[0] - stumpf[0]) * k + zittern, stumpf[1] + (ziel[1] - stumpf[1]) * k - bogen];
-      const n = !st.flug && d >= 2.5 && u < 0.75 ? 'zu' : 'offen', A = ARM[n], x = pos[0] - A.vorn[0] * 2, y = pos[1] - A.vorn[1] * 2, heck = [x + A.heck[0] * 2, y + A.heck[1] * 2];
-      kette(cx, stumpf, heck, st.flug ? 23 : u > 0 ? 100 * (1 - Math.min(1, u)) : 23 + Math.min(87, d * 17));
-      const brems = !st.flug && u > 0.55 && u < 0.93;
-      if (st.flug || brems) {
-        cx.save(); cx.globalCompositeOperation = 'lighter';
-        for (let i = 0; i < 5; i++) radial(st.flug ? heck[0] + 30 + i * 50 : heck[0] - 200 - i * 45, heck[1] + (st.flug ? 0 : 100 + i * 8), 72 - i * 10 + Math.random() * 10, i ? 'rgba(255,150,50,1)' : 'rgba(255,245,200,1)', 'rgba(255,60,0,0)', 0.9 - i * 0.13);
-        cx.restore();
-      }
-      bild(n, x, y);
-      if (!st.flug && d < GRIFF) funken(cx, radial, pos[0] - 30, pos[1], d / GRIFF, 16, 200);
-      if (TM - st.ab < 6) funken(cx, radial, ...stumpf, (TM - st.ab) / 6, 16, 230);
+    if (S.rast !== undefined) return void funken(cx, radial, fx + (ARM.hol.rast[0] - ARM.hol.fuss[0]) * 2, F.hoch + (ARM.hol.rast[1] - ARM.hol.fuss[1]) * 2, S.rast, 16, 80 * Q);
+    if (S.pose !== 'ab') return;
+    kette(cx, S.stumpf, S.heck, S.sag);
+    if (S.flamme) {
+      const [bw, bh] = bild(S.bild), x0 = S.flamme > 0 ? S.heck[0] : S.ecke[0] + bw * 0.45, y0 = S.flamme > 0 ? S.heck[1] : S.ecke[1] + bh * 0.75;
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 5; i++) radial(x0 + S.flamme * (10 + i * 17) * Q + (Math.random() * 6 - 3) * Q, y0 + (S.flamme > 0 ? 0 : (4 + i * 3) * Q), (24 - i * 3.5) * Q, i ? 'rgba(255,150,50,1)' : 'rgba(255,245,200,1)', 'rgba(255,60,0,0)', 0.9 - i * 0.13);
+      cx.restore();
     }
-    if (rast) funken(cx, radial, ...dreh([-330, -640]), rast.rast, 16, 230);
+    bild(S.bild, ...S.ecke);
+    if (j < 6) { funken(cx, radial, ...S.stumpf, j / 6, 16, 80 * Q); cx.save(); cx.globalCompositeOperation = 'lighter'; radial(S.stumpf[0] - 20 * Q, S.stumpf[1], (60 * (1 - j / 6) + 10) * Q, 'rgba(255,230,170,1)', 'rgba(255,120,0,0)', 1 - j / 6); cx.restore(); }
+    if (j >= FLUG && j < FLUG + 7) funken(cx, radial, S.pos[0] - 10 * Q, S.pos[1], (j - FLUG) / 7, 16, 70 * Q);
   }
   window.HWAECHTER = {
-    FIGUREN, haltung,
+    FIGUREN, haltung, armStand,
     laden,
     // Nummer der Figur, wenn alles geladen ist, sonst 0
     bereit: (n) => { const F = laden(n); return F && Object.values(F.bilder).every(ok) ? n : 0; },
@@ -737,6 +744,7 @@
       if (!f.da && fern < 0.05) (f.da = 1), (f.br = 1), (f.cd = Math.max(f.cd, f.tw ? f.tw.bis - f.tw.uhr : 24)), gebruell?.(f);
       f.ein = Math.min(1, (f.ein ?? 1) + dt / 14);
       f.br = Math.max(0, (f.br || 0) - dt / 26);
+      if (f.faust) f.cd = Math.max(f.cd, HOL); // erst wenn der Arm wieder dran ist, holt er neu aus
       f.rk = (f.rk || 0) * Math.pow(0.8, dt);
       f.dreh = (f.dreh || 0) + dt * (0.03 + 0.35 * aus * (w.spin || 0));
       for (const q of F.teile) {
@@ -749,8 +757,9 @@
       const ton = f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.1)' : '';
       cx.save(); cx.translate(f.x, f.y); cx.scale(m, m); cx.translate(-F.mitte, -F.hoch);
       if (armZeigen(F)) {
-        arm(cx, F, f, m, TM, KG, radial, klang, l, (n, x, y) => {
+        arm(cx, F, f, m, TM, KG, radial, klang, (n, x, y) => {
           const im = F.bilder['arm-' + n], bx = im.naturalWidth * 2, by = im.naturalHeight * 2;
+          if (x === undefined) return [bx, by];
           cx.globalAlpha = ein;
           cx.drawImage(ton ? gefaerbt(im, ton) : im, x, y, bx, by);
           if (dunkel > 0.02) (cx.globalAlpha = dunkel * ein), cx.drawImage(gefaerbt(im, 'rgb(6,6,10)'), x, y, bx, by);

@@ -109,4 +109,18 @@ for (let n = 1; n <= 12; n++) {
   for (const [, t] of tod.matchAll(/'([a-zA-Z0-9-]+)'/g)) assert.ok(F.teile.some((q) => q.n === t) || buehne.includes(`${t}: () =>`) || buehne.includes(`\n    ${t}: { c: '`), F.name + " " + t);
 }
 assert.equal(new Set(stile).size, 48);
+// Greifarm des ersten Wächters: Zeitleiste wie im abgenommenen Film (m.py): Flug 9 Bilder, Griff 9, Rückweg 18, Einrasten 8; Maße in Filmpunkten mal 2,867
+{
+  const F = W.figur(1), Q = 2.867, ziel = [F.mitte - 645 * Q, F.hoch - 62 * Q], nah = (a, b, t = 0.6) => assert.ok(Math.abs(a - b) < t, a + " statt " + b);
+  const S = (j) => W.armStand(F, j, 0, ziel);
+  assert.equal(W.armStand(F, -1, 0).pose, "hol"); nah(W.armStand(F, -1, 1).w, 0.1745, 0.001); nah(W.armStand(F, -1, 1).dx, 34 * Q);
+  nah(S(0).dx, -26 * Q); nah(S(0).w, -0.1222, 0.001); nah(S(9).dx, -26 * Q / Math.E);
+  nah(S(8).pos[0], ziel[0]); nah(S(8).pos[1], ziel[1]); assert.equal(S(3).flamme, 1); nah(S(3).sag, 8 * Q);
+  nah(S(3.5).pos[1], S(3.5).stumpf[1] + (ziel[1] - S(3.5).stumpf[1]) * 0.5 - 40 * Q); // Scheitel des Bogens
+  assert.equal(S(10).bild, "offen"); assert.equal(S(11).bild, "zu"); nah(S(11).pos[0], ziel[0] + 3 * Q); nah(S(12).pos[0], ziel[0]); nah(S(14).sag, 38 * Q); nah(S(17).sag, 38 * Q);
+  nah(S(27).pos[1], (ziel[1] + S(27).stumpf[1]) / 2 - 25 * Q); assert.equal(S(27).bild, "zu"); assert.equal(S(30).flamme, -1); assert.equal(S(34).bild, "offen"); assert.equal(S(35).flamme, 0);
+  nah(S(35.99).pos[0], S(35.99).stumpf[0] - 95 * Q, 2); nah(S(35.99).sag, 0, 1);
+  assert.equal(S(36).pose, "hol"); nah(S(37).dx, Math.sin(1.7) * 10 * Q * Math.exp(-1 / 3)); assert.equal(S(44).rast, undefined);
+  for (let j = 0, vor; j < 36; j += 0.1) { const s = S(j); if (vor && Math.floor(j) === Math.floor(j - 0.1)) assert.ok(Math.hypot(s.pos[0] - vor[0], s.pos[1] - vor[1]) < 40, "Arm springt bei Bild " + j); vor = s.pos; }
+}
 console.log("Kleine Höhlen-Gegner: alles grün");

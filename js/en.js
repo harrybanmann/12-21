@@ -1627,6 +1627,7 @@ export default {
   "NEW: Menüs und Knöpfe aus gemaltem Metall, für jeden der zwölf Mechs ein eigenes": "NEW: Menus and buttons made of painted metal, a different one for each of the twelve Mechs",
   "NEW: Alle Gegner und Wächter in den Höhlen schießen mit eigener Munition und zerspringen in Einzelteile": "NEW: All enemies and guardians in the caves fire their own ammo and break into pieces",
   "NEW: Mit Stufe 6 und 12 sehen das Bunker-Quartier und der Bunker hinter der Mauer besser aus": "NEW: At level 6 and 12, the bunker quarters and the bunker behind the wall look better",
+  "NEW: Neue Musik für den Kampf und den Boss": "NEW: New music for battles and bosses",
   "Handy quer: Der Höhlen-Kampf wird nicht mehr verdeckt": "Phone sideways: the cave battle is no longer covered",
   "Bei langsamem Internet startet das Spiel etwas schneller": "The game starts a little faster on slow connections",
   "Die Aufgabe mit den Elite-Gegnern ist jetzt auch vor dem Boss schaffbar": "The elite enemy task can now be completed while waiting for the boss",

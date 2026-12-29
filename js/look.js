@@ -3,8 +3,8 @@
 import { NEON_FARBEN } from "./farben.js?v=199";
 import { nachStart } from "./buehne.js?v=199";
 const TEILE = ["knopf", "kachel", "schild", "cockpit", "traeger", "rund", "griff", "schliessen", "rahmen", "balken"];
-// Gemalte Zusatzteile: bisher für Mech 1 und 6 da
-const GEMALT = { 1: ["reiter", "kopf"], 6: ["reiter", "kopf"] };
+// Gemalte Zusatzteile: bisher für Mech 1, 2 und 6 da
+const GEMALT = { 1: ["reiter", "kopf"], 2: ["reiter", "kopf"], 6: ["reiter", "kopf"] };
 // Je Mech: Schrift, leise Schrift, Licht der Lampe, Kante, Bodenton
 const METALL = [
   ["#f6ead2", "#cdbfa6", "#ffbf5e", "#6d5a4a", "#37322c"], // Rost

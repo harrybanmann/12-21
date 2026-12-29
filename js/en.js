@@ -2267,6 +2267,12 @@ export default {
   "Vor späten Bossen sagt dir das Spiel, wenn sich zuerst die Höhlen lohnen": "Before late bosses the game tells you when the caves are worth doing first",
   "Geld für die Zeit ohne dich wird genauer berechnet": "Money earned while you are away is calculated more accurately",
   "Fehler behoben: Die Bauteile-Liste rutscht nicht mehr unter dem Finger weg, der Tipp-Kasten verdeckt keine Teile mehr": "Fixed: the parts list no longer slips away under your finger, and the tip box no longer covers parts",
+  "NEW: Bauteile einbauen ist jetzt zu sehen: Zwei gemalte Greifarme holen das Teil und schrauben, schweißen und prüfen am Mech": "NEW: You can now watch parts being built in: two painted gripper arms fetch the part, then bolt, weld and check it on the Mech",
+  "NEW: Mit Vollgas fährt der Mech sichtbar schneller, mit laufenden Ketten und Staub": "NEW: At full throttle the Mech visibly drives faster, with moving tracks and dust",
+  "NEW: In den Höhlen kommen die kleinen Gegner durch farbige Portale und tragen moderne Waffen": "NEW: In the caves, the small enemies come through coloured portals and carry modern weapons",
+  "NEW: Der Wächter der ersten Höhle bewegt sich jetzt ganz und schießt seinen Greifarm an der Kette": "NEW: The guardian of the first cave now moves its whole body and fires its gripper arm on a chain",
+  "NEW: Zwölf weitere Metalle für Menüs und Knöpfe unter Aussehen": "NEW: Twelve more metals for menus and buttons under Looks",
+  "Lange Spiele brauchen weniger Speicher, und bei schlechtem Internet bleiben Menüs nicht mehr leer": "Long sessions use less memory, and menus no longer stay empty on a bad connection",
   "NEW: Sechs neue Startseiten. Bei jedem Start siehst du eine andere": "NEW: Six new title screens. You see a different one every time you start",
   "Lüfter in einigen Bunker-Räumen stehen still, bis sie richtig sitzen": "Fans in some bunker rooms stand still until they sit right",
 };

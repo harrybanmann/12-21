@@ -1105,7 +1105,7 @@ function zumAusbau(gruppeId, fensterId, nummer, reiter) {
   const drohne = mech && !teil && seite.querySelector(".dr.up");
   // Ebenso der Schutzschild
   const schildKnopf = mech && !teil && !drohne && seite.querySelector("#sbauen:not(.arm)");
-  if (mech) mechZeichnen.oeffnen(drohne ? 2 : schildKnopf ? 6 : 0);
+  if (mech) mechZeichnen.oeffnen(drohne ? 2 : schildKnopf ? 6 : !teil && werteBezahlbar() ? 7 : 0);
   if (schildKnopf) return schildKnopf.scrollIntoView({ block: "nearest" });
   if (drohne) teil = drohne;
   if (!teil) return;
@@ -1190,10 +1190,12 @@ const hilfeDa = () => {
   const hoehlen = !frei("dungeons") || (!geholt && bauplaene.dungeonNurGeld(heute)) ? "" : geholt ? "geholt" : dungeons.schluessel() > 0 ? "offen" : "keineSchluessel";
   return { hoehlen, geschuetz: zahlbar(3), bunker: stand.gemeinsam.bunker.some((_, i) => zahlbar(i)), schluessel: frei("dungeons") && !bauplaene.dungeonVoll(heute) ? dungeons.schluessel() : 0, schild: bossFehlt().schild > 1, ziel: zielDrohne.baubar(guthaben()), mech: bauteile.baubar() > 0 };
 };
+// Waffe und Werte (Reiter 7 der Kommandozentrale) zählen beim MECH-Zeichen mit, sonst sagt minutenlang nichts, dass wieder etwas geht
+const werteBezahlbar = () => upgradesHier().some((u) => stufe(u) < capOf(u) && guthaben() >= kosten(u));
 function abzeichenZeichnen() {
   const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.baubar(t.id)).length;
   const n = {
-    held: bauteile.baubar() + (sammelDrohne.kaufbar(1) && guthaben() >= sammelDrohne.preis(1) ? 1 : 0) + (schild.baubar() ? 1 : 0),
+    held: bauteile.baubar() + (sammelDrohne.kaufbar(1) && guthaben() >= sammelDrohne.preis(1) ? 1 : 0) + (schild.baubar() ? 1 : 0) + (werteBezahlbar() ? 1 : 0),
     fortschritt: frei("tech") ? forschung.moeglich() : 0,
     geld: (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
@@ -4339,7 +4341,7 @@ async function start() {
   mechZeichnen = mechSeite($("mech-fenster"), {
     ...seitenApi,
     fremd: { waffe: [$("max-kaufen"), $("upgrades")], raketen: [$("faehigkeiten-box")] },
-    waffe: () => ({ stufe: stufe(daten.upgrades.find((u) => u.wirkung === "schaden")), bezahlbar: upgradesHier().some((u) => stufe(u) < capOf(u) && guthaben() >= kosten(u)) }),
+    waffe: () => ({ stufe: stufe(daten.upgrades.find((u) => u.wirkung === "schaden")), bezahlbar: werteBezahlbar() }),
     raketen: () => {
       if (!frei("faehigkeiten")) return { offen: false, anzahl: 0 };
       const an = faehigkeiten.aktive(), i = raketeBillig(), w = i === undefined ? null : faehigkeiten.werte(i);

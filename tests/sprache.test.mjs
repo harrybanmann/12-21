@@ -10,7 +10,7 @@ const t = uebersetzer(en);
 const texte = JSON.parse(execFileSync(process.execPath, ["--expose-internals", fileURLToPath(new URL("./texte.mjs", import.meta.url))], { encoding: "utf8", maxBuffer: 1e8 }));
 assert.ok(texte.length > 1700);
 // Schriftarten, Kennungen, Pfade: keine Anzeige
-const TECHNIK = /^HEAD$|^12:21-online|^\d+ |^#|system-ui|Rajdhani|^[a-z]+[A-Z]\w*$|^[\w-]+\/[\w{]|^(KMBT|EM|BUTTON|IMG|Enter|NONE|POST|SHA-256|Text|de-DE)$|^(sb_|\/|resolution|Bearer|application|var\(|linear-gradient|scaleX|[a-z]+\+r|0123)|contain$|no-repeat|^(scaleY|inset|radial-gradient)\(|^50% |^ ?src="|^<img |[Tt]ap to start$|^Message to Mech|^Camera \d|^polygon\(|@gmail|rest\/v1/;
+const TECHNIK = /^HEAD$|^&neu$|^12:21-online|^\d+ |^#|system-ui|Rajdhani|^[a-z]+[A-Z]\w*$|^[\w-]+\/[\w{]|^(KMBT|EM|BUTTON|IMG|Enter|NONE|POST|SHA-256|Text|de-DE)$|^(sb_|\/|resolution|Bearer|application|var\(|linear-gradient|scaleX|[a-z]+\+r|0123)|contain$|no-repeat|^(scaleY|inset|radial-gradient)\(|^50% |^ ?src="|^<img |[Tt]ap to start$|^Message to Mech|^Camera \d|^polygon\(|@gmail|rest\/v1/;
 assert.deepEqual(texte.filter(([k]) => !(k in en) && !TECHNIK.test(k)).map(([k, ort]) => ort + ": " + k), [], "Diese Texte fehlen in js/en.js");
 
 const loecher = (s) => (s.match(/\{\w+\}/g) || []).sort().join();

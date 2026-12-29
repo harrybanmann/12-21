@@ -22,6 +22,13 @@ import "./intro.js?v=199";
 // Preis im Knopf; reicht das Geld nicht einmal für eine Stufe, steht dort, wie viel fehlt
 const preisOder = (api, eine, alle = eine) => (api.guthaben() < eine ? fehlen(eine, api.guthaben()) : api.zahl(alle));
 
+// Tafel erst mit fertigem Aussehen zeigen. Lädt eine CSS-Datei nicht (schlechtes Netz): einmal neu anfordern, nach 4 Sekunden trotzdem zeigen
+function zeigenWennGeladen(schatten, tafel, letzte) {
+  const links = [...schatten.querySelectorAll("link")], zeigen = () => (tafel.hidden = false);
+  links.at(letzte ? -1 : 0).addEventListener("load", zeigen);
+  for (const l of links) l.addEventListener("error", () => (l.href += "&neu"), { once: true });
+  setTimeout(zeigen, 4000);
+}
 function seiteBauen(fenster, html) {
   const karte = fenster.querySelector(".karte");
   karte.classList.add("artefakt");
@@ -32,7 +39,7 @@ function seiteBauen(fenster, html) {
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=199"><link rel="stylesheet" href="css/holo-b.css?v=199"><link rel="stylesheet" href="css/look.css?v=199"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
-  schatten.querySelector("link").addEventListener("load", () => (tafel.hidden = false));
+  zeigenWennGeladen(schatten, tafel);
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
   new ResizeObserver(() => requestAnimationFrame(() => {
     if (!karte.clientWidth) return;
@@ -830,7 +837,7 @@ export function kampfAnzeige(szene, api) {
     '<div id="ma-muni"><span></span><i class="mz"></i></div><div class="ma-t"><span>Schild </span><em></em></div><div class="ma-b s"><u></u><i></i></div><div class="ma-b l"><u></u><i></i></div><div class="ma-b e"><i></i></div><div id="ma-seg" aria-hidden="true">' + "<s></s>".repeat(12) + "</div></div></div></div>";
   let lebenVorher = 1, evoVorher = 0, verlust = 0, verlustBis = 0;
   const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
-  [...schatten.querySelectorAll("link")].at(-1).addEventListener("load", () => (tafel.hidden = false));
+  zeigenWennGeladen(schatten, tafel, true);
   new ResizeObserver(() => requestAnimationFrame(() => {
     const f = Math.min(szene.clientWidth / 405, Math.max(0.9, szene.clientHeight / 330)); // Querformat: nicht mit der Breite mitwachsen, sonst deckt die Anzeige den Kampf zu
     if (!szene.clientWidth) return;

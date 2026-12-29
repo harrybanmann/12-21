@@ -465,8 +465,6 @@ export default {
 
   // farm.js
   "Alle 21 Mio. ₿ geschürft, Rechner ruhen.": "All 21M ₿ mined, the rigs are resting.",
-  "Bitcoin hat sich erholt und steht höher als vor dem Crash.": "Bitcoin has recovered and is higher than before the crash.",
-  "Bitcoin-Crash: −{0} %! Gute Zeit zum Nachkaufen.": "Bitcoin crash: −{0}%! A good time to buy the dip.",
   "Schon gekauft.": "Already bought.",
   "Zu wenig Geld.": "Not enough money.",
   "Noch gesperrt.": "Still locked.",

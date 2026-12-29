@@ -1,12 +1,11 @@
 // Trading (erfundene Werte, Long/Short ohne Hebel, Dividenden) und Mining Farm (Rechner schürfen BTC).
-// Dazu der BTC-Markt: BTC wird mit der Zeit mehr wert, ab und zu ein Crash (30–50 %) für etwa einen Tag.
+// Der BTC-Kurs steht in js/handel.js; das alte Feld btcMarkt bleibt nur im Spielstand liegen.
 // Alles läuft nach echter Zeit, also auch im Hintergrund und offline (mit Grenzen).
 
 export function farmSystem(api) {
   const d = () => api.daten();
   const tr = () => api.seite().trading;
   const fa = () => api.seite().farm;
-  const mk = () => api.seite().btcMarkt;
 
   // ---------- Trading ----------
   const offeneWerte = () => d().trading.werte.filter((w) => api.zeitalterNummer() >= w.ab);
@@ -70,26 +69,6 @@ export function farmSystem(api) {
     (api.ertrag ? api.ertrag() : 1) * leistung().hash * d().farm.btcJeHashProStunde * rest();
   const teilKosten = (id) => Math.ceil(d().farm.teilKosten.grund * Math.pow(d().farm.teilKosten.faktor, teilStufe(id)));
   const rechnerPreis = (r) => Math.ceil(r.preis * (1 - Math.min(0.6, api.tech("farmRabatt"))));
-
-  // ---------- BTC-Markt ----------
-  function marktSchritt(stunden) {
-    const m = mk();
-    const c = d().btcMarkt;
-    const jetzt = api.jetzt();
-    if (m.crashBis && jetzt >= m.crashBis) {
-      m.faktor = m.vorCrash * c.erholung;
-      m.crashBis = 0;
-      if (api.btcOffen()) api.meldung("Bitcoin hat sich erholt und steht höher als vor dem Crash.");
-    }
-    m.faktor *= Math.pow(1 + c.wachstumProTag, stunden / 24);
-    if (!m.crashBis && Math.random() < 1 - Math.pow(1 - c.crashChanceProStunde, stunden)) {
-      const tiefe = c.crashTiefe[0] + Math.random() * (c.crashTiefe[1] - c.crashTiefe[0]);
-      m.vorCrash = m.faktor;
-      m.faktor *= 1 - tiefe;
-      m.crashBis = jetzt + c.crashStunden * 3600000;
-      if (api.btcOffen()) api.meldung("Bitcoin-Crash: −" + Math.round(tiefe * 100) + " %! Gute Zeit zum Nachkaufen.");
-    }
-  }
 
   return {
     // Trading
@@ -174,11 +153,8 @@ export function farmSystem(api) {
       fa().teile[id] = teilStufe(id) + 1;
       return null;
     },
-    // BTC-Markt
-    marktFaktor: () => mk().faktor,
     stromFehlt: () => !!fa().stromFehlt,
-    imCrash: () => !!mk().crashBis,
-    // Zeit: Kurse, Dividenden, Mining, Strom, Markt
+    // Zeit: Kurse, Dividenden, Mining, Strom
     schritt(jetzt) {
       const nachrichten = [];
       // Trading-Kurse (höchstens 200 Schritte nachholen)
@@ -213,10 +189,6 @@ export function farmSystem(api) {
         api.btcGeben(btcProStunde() * (stundenFa + api.eventStunden(alt, alt + stundenFa * 3600000)) * (strom > 0 ? bezahlt / strom : 1));
         fa().stromFehlt = bezahlt < strom;
       }
-      // BTC-Markt
-      const stundenMk = Math.max(0, (jetzt - (mk().letzter || jetzt)) / 3600000);
-      mk().letzter = jetzt;
-      if (stundenMk > 0) marktSchritt(stundenMk);
       return nachrichten;
     },
   };

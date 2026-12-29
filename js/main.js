@@ -598,7 +598,7 @@ function anzeigeAktualisieren() {
   $("zaehler-btc").hidden = !btcDa;
   // Harry 1.12.2026: Bitcoin gibt es nur in Zeitalter 12. Vorher zeigt der Geld-Zähler die Währung des Zeitalters, nicht die ₿-Münze.
   $("chip-geld").classList.toggle("ohne-btc", !btcDa);
-  if (btcDa) schreib("zaehler-btc", "₿ " + btc(s.btc.menge) + (farm.imCrash() ? " 📉" : ""));
+  if (btcDa) schreib("zaehler-btc", "₿ " + btc(s.btc.menge));
   zaehlen($("chip-staerke"), staerke(), (n) => "⚔ " + zahl(n));
   schreib("chip-level", "Lv " + s.level);
   schreib("energie-chip", tempoRest() > 0 ? Math.floor(tempoRest() / 60) + ":" + String(Math.floor(tempoRest() % 60)).padStart(2, "0") : String(stand.gemeinsam.energie.wert)); // Blitz steckt im Gemini-Bild (3.12.2026)
@@ -4140,15 +4140,20 @@ function ranglisteStarten() {
   setInterval(senden, 10 * 60 * 1000);
 }
 
+function ladeFehler(fehler) {
+  const neu = el("button", "knopf", "Neu laden");
+  neu.addEventListener("click", () => location.reload());
+  $("lade-fehler").replaceChildren("Das Spiel konnte nicht geladen werden: " + fehler.message, neu);
+  $("lade-fehler").hidden = false;
+}
+
 async function start() {
   versionPruefen();
   const buehneDa = new Promise((ok) => buehneStarten($("szene"), ok)); // lädt neben den Daten
   try {
     daten = geldDaten(await datenLaden());
   } catch (fehler) {
-    $("lade-fehler").textContent = "Das Spiel konnte nicht geladen werden: " + fehler.message;
-    $("lade-fehler").hidden = false;
-    return;
+    return ladeFehler(fehler);
   }
   buehneDa.then((b) => {
     buehneFenster = b;
@@ -4298,7 +4303,6 @@ async function start() {
       const b = seite().btc;
       b.menge += Math.max(0, Math.min(menge, daten.bitcoin.maxBtc - b.menge));
     },
-    meldung: (text) => kurzMeldung(text),
   });
   // Seiten aus dem Artefakt (Harry 22.12.2026): zeichnen nur, gerechnet wird in den Systemen oben.
   const seitenApi = {
@@ -4482,9 +4486,14 @@ async function start() {
   knoepfeVerbinden();
   neuBeginnen();
   allesZeichnen();
-  tick();
   setInterval(tick, 150);
   $("lade-fehler").hidden = true; // bei langsamem Netz lag die Meldung sonst für immer über dem fertigen Spiel
+  try {
+    tick();
+  } catch (fehler) { // melden statt still stehen bleiben; klappt es eine Sekunde später, geht die Meldung wieder weg
+    ladeFehler(fehler);
+    setTimeout(() => (tick(), ($("lade-fehler").hidden = true)), 1000);
+  }
   if (altErsetzt) {
     sichern();
     umbauHinweis();

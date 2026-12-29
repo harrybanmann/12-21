@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Harry (Trading-Chat, 15.11.2026): erfundene Werte mit witzigen Namen, ruhig = kleine Schwankung und sichere Auszahlung, wild = große Schwankung; Zufalls-Nachrichten; neue Werte mit den Zeitaltern; Long/Short ohne Hebel, schließen wann man will; gehaltene Aktien zahlen aus; Chart alle paar Sekunden. Farm: Rechner alter Laptop → Büro-PC → Gaming-PC → Grafikkarten-Rig → Server-Rack → Spezial-Miner; Netzteil, Kühlung, Internet, Regale; Strom kostet, später Solar → Wasserkraft → Superkraftwerk per Tech-Baum; Offline-Ertrag höchstens 8 Std.; BTC steigt mit Crashs 30–50 % für etwa einen Tag. Einsatz/Strom in der Währung des Zeitalters (Bau-Korrekturen 7). Zahlen und Namen sind Vorschläge.",
+  "_hinweis": "Harry (Trading-Chat, 15.11.2026): erfundene Werte mit witzigen Namen, ruhig = kleine Schwankung und sichere Auszahlung, wild = große Schwankung; Zufalls-Nachrichten; neue Werte mit den Zeitaltern; Long/Short ohne Hebel, schließen wann man will; gehaltene Aktien zahlen aus; Chart alle paar Sekunden. Farm: Rechner alter Laptop → Büro-PC → Gaming-PC → Grafikkarten-Rig → Server-Rack → Spezial-Miner; Netzteil, Kühlung, Internet, Regale; Strom kostet, später Solar → Wasserkraft → Superkraftwerk per Tech-Baum; Offline-Ertrag höchstens 8 Std.; Einsatz/Strom in der Währung des Zeitalters (Bau-Korrekturen 7). Zahlen und Namen sind Vorschläge.",
   "trading": {
     "sekundenProSchritt": 3,
     "verlauf": 60,
@@ -175,15 +175,5 @@
         "preisJeWattStunde": 0
       }
     ]
-  },
-  "btcMarkt": {
-    "wachstumProTag": 0.02,
-    "crashChanceProStunde": 0.014,
-    "crashTiefe": [
-      0.3,
-      0.5
-    ],
-    "crashStunden": 24,
-    "erholung": 1.05
   }
 }

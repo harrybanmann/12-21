@@ -98,7 +98,7 @@ function farm(geld, offen) {
 for (const offen of [false, true]) {
   const x = farm(1e12, offen);
   for (let t = 1; t < 2000; t++) (x.jetzt = 1 + t * 3600000), x.f.schritt(x.jetzt);
-  assert.equal(x.meldungen.length > 0, offen);
+  assert.equal(x.meldungen.length, 0); // seit 29.12. keine Crash-Meldungen mehr, der Kurs steht in handel.js
 }
 
 // ---------- 192: Zeitreise ----------

@@ -753,16 +753,16 @@ function bossFeuer(f,w,i){if(TOD&&TOD.t>=TB)return;if(f.mm)w={...w,m:wM(f,w)};if
  f.kx=Math.min(48,(f.kx||0)+({schuss:3,laser:3,stachel:5,lenk:6,brand:4,kristall:5,stein:z>2?44:6,rakete:9,strahl:16,blitz:12,bolzen:8}[k]||24)*(z>1&&k!=='stein'?1.4:1));
  if(!f.boss)f.kx=Math.min(9,f.kx); // Gegner zucken nur kurz zurück, sonst sieht es aus wie Boxen
  ruck(f,w.m[mi],{schuss:.035,laser:.04,stachel:.05,lenk:.05,brand:.04,kristall:.05,stein:z>2?.3:.05,rakete:.06,torpedo:.1,strahl:.14,blitz:.12,bolzen:.09}[k]||.26,{schuss:7,laser:6,stachel:8,lenk:8,brand:6,kristall:8,stein:z>2?34:8,rakete:9,strahl:12,blitz:9,bolzen:14}[k]||40);
- f.fx=(f.fx||[]).filter(e=>e.t>0);f.fx.push({m:w.m[mi],t:k==='schuss'?1.6:3.4,mx:k==='schuss'?1.6:3.4,k,z,c,stil:w.stil,r:rnd(-.2,.2)});
+ f.fx=(f.fx||[]).filter(e=>e.t>0);f.fx.push({m:w.m[mi],t:k==='schuss'?1.6:3.4,mx:k==='schuss'?1.6:3.4,k,z,c,r:rnd(-.2,.2)});
  const to=[rnd(330,400),rnd(180,330)];
  if(k==='strahl'||k==='blitz'||k==='rail'){BR.push({f,m:w.m[mi],k,c,to,z,stil:w.stil,d:w.d,t:0,max:k==='strahl'?13:k==='rail'?6:4.5,s:Math.random()*1e4});return}
  const h={rakete:rnd(150,330),torpedo:rnd(30,70),stein:z>2?200:rnd(20,70),kugel:rnd(50,90),magma:rnd(90,150)}[k]||(NEU[k]?.h?rnd(...NEU[k].h):0);
- BS.push({k,stil:w.stil,x,y,sx:x,sy:y,to,u:0,h:STIL[w.stil]?.h?rnd(...STIL[w.stil].h):h,v:(STIL[w.stil]?.v||BV[k])*rnd(.94,1.06),c,z,r:rnd(0,6),vr:rnd(-.35,.35),a:PI,f,m:w.m[mi],s:Math.random()*6,d:w.d});
+ BS.push({k,stil:w.stil,x,y,sx:x,sy:y,to,u:0,h,v:BV[k]*rnd(.94,1.06),c,z,r:rnd(0,6),vr:rnd(-.35,.35),a:PI,f,m:w.m[mi],s:Math.random()*6,d:w.d});
  if(k==='rakete'||k==='torpedo')for(let j=0;j<4;j++)smokeB(f,x+rnd(0,34),y+rnd(-10,10),rnd(24,40));
  else if(k!=='schuss'&&!BE[k])for(let j=0;j<3;j++)smokeB(f,x-rnd(0,30),y+rnd(-8,8),rnd(24,42)*z);
  for(let j=0;j<(k==='schuss'?2:9);j++)SP.push({x,y,px:x,py:y,vx:rnd(-17,-4),vy:rnd(-6,6),life:rnd(5,11),max:11,g:.3,...(BE[k]?{col:c}:{tr:1})})}
 function bossHit(b){const x=b.x,y=b.y,k=b.k,q=(b.z||1)>1.4;HXY=[x,y];mechSchaden(x,y,b.d);if(b.stil)STIL[b.stil].hit(b);
- GL.push({x,y,t:q?6:4,big:q||k!=='schuss'&&k!=='laser',c:b.c});if(b.stil&&STIL[b.stil].allein)return;if(NEU[k])return neuHit(b,q);
+ GL.push({x,y,t:q?6:4,big:q||k!=='schuss'&&k!=='laser',c:b.c});if(NEU[k])return neuHit(b,q);
  if(k==='granate'||k==='rakete'||k==='torpedo'||k==='kugel'){AIR=1;boom(x,y,b.z<1?.2:k==='torpedo'||q?.6:.32);AIR=0;hit(q||k==='torpedo'&&!(b.z<1))}
  else if(k==='stein'){shards(x,y+20,q?18:3,0,q?1.1:.6);for(let j=0;j<(q?6:1);j++)PF.push({x:x+rnd(-20,20),y:y+rnd(-20,20),age:0,life:rnd(12,20),sz:rnd(30,50)*(q?1.6:.8),vx:rnd(-1,1),vy:rnd(-1,0)});if(q)hit(true)}
  else if(k==='magma'){for(let j=0;j<16;j++)SP.push({x,y,vx:rnd(-6,8),vy:rnd(-9,1),life:rnd(12,24),max:24,g:.6,col:j%2?'255,120,20':'255,210,90'});for(let j=0;j<8;j++)SP.push({x:x+rnd(-20,20),y,vx:rnd(-1,1),vy:rnd(-4,-1),life:rnd(18,32),max:32,em:1});hit(false)}
@@ -770,7 +770,7 @@ function bossHit(b){const x=b.x,y=b.y,k=b.k,q=(b.z||1)>1.4;HXY=[x,y];mechSchaden
  for(let j=0;j<(k==='schuss'?5:12);j++)SP.push({x,y,px:x,py:y,vx:rnd(-3,9),vy:rnd(-9,4),life:rnd(6,12),max:12,g:.6,...(BE[k]?{col:b.c}:{tr:1})})}
 function bossShots(dt){for(const b of BF){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt}BF=BF.filter(b=>b.age<b.life);
  schRakStep(dt);for(const b of BS){const tx=bx(b.to[0]),ty=by(b.to[1]);b.u+=b.v*dt/Math.max(200,Math.hypot(tx-b.sx,ty-b.sy))*(b.k==='rakete'||b.k==='torpedo'?.55+1.1*b.u:1);b.r+=b.vr*dt;
-  const u=Math.min(1,b.u),wob=b.k==='torpedo'?12*Math.sin(u*14+b.s):b.k==='lenk'?230*u*Math.sin(u*8+b.s):0,ox=b.x,oy=b.y;b.x=b.sx+(tx-b.sx)*u;b.y=b.sy+(ty-b.sy)*u-b.h*4*u*(1-u)+wob*(1-u);if(b.stil&&STIL[b.stil].bahn)[b.x,b.y]=STIL[b.stil].bahn(b,u,b.x,b.y);if(b.x!==ox)b.a=Math.atan2(b.y-oy,b.x-ox);
+  const u=Math.min(1,b.u),wob=b.k==='torpedo'?12*Math.sin(u*14+b.s):b.k==='lenk'?230*u*Math.sin(u*8+b.s):0,ox=b.x,oy=b.y;b.x=b.sx+(tx-b.sx)*u;b.y=b.sy+(ty-b.sy)*u-b.h*4*u*(1-u)+wob*(1-u);if(b.x!==ox)b.a=Math.atan2(b.y-oy,b.x-ox);
   const tail=Math.cos(b.a)*30,ty2=Math.sin(b.a)*30;
   if(!b.stil&&PF.length<600&&Math.random()<dt*({rakete:.9,torpedo:.9,granate:.6,kugel:.5}[b.k]||0))PF.push({x:b.x-tail,y:b.y-ty2,age:0,life:rnd(12,20),sz:rnd(16,26)*(b.z||1),vx:rnd(-.3,.3),vy:rnd(-.5,0)});
   if(NEU[b.k]||b.stil){neuFlug(b,dt);if(b.dead)continue}
@@ -779,7 +779,7 @@ function bossShots(dt){for(const b of BF){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt}BF
   if(u>=1){b.dead=1;bossHit(b)}}BS=BS.filter(b=>!b.dead);HXY=null;
  for(const r of BR){r.t+=dt;if(r.f.hp<=0)r.t=99;else mechSchaden(bx(r.to[0]),by(r.to[1]),r.d/r.max*dt,1);if(r.t<99&&Math.random()<dt*1.5){const x=bx(r.to[0]),y=by(r.to[1]);SP.push({x,y,px:x,py:y,vx:rnd(0,11),vy:rnd(-9,5),life:rnd(5,11),max:11,g:.4,col:r.c});if(Math.random()<.2)PF.push({x,y,age:0,life:rnd(10,16),sz:rnd(24,40),vx:.4,vy:-1,dark:1})}}
  BR=BR.filter(r=>r.t<r.max)}
-function mFlash(f){for(const e of f.fx||[]){e.t-=0;if(e.t<=0)continue;const u=e.t/e.mx,p=bossP(f,e.m[0],e.m[1]),s=(e.k==='schuss'?.55:1)*(e.z>1?1.4:Math.min(1,e.z))*(f.boss?1:GGR);if(e.stil&&STIL[e.stil].muendung){cx.save();cx.translate(p[0],p[1]);STIL[e.stil].muendung(u,e.z,e.r);cx.restore();cx.globalAlpha=1;continue}radial(p[0]-8,p[1],80*s,'rgba('+e.c+',1)','rgba('+e.c+',0)',.7*u);
+function mFlash(f){for(const e of f.fx||[]){e.t-=0;if(e.t<=0)continue;const u=e.t/e.mx,p=bossP(f,e.m[0],e.m[1]),s=(e.k==='schuss'?.55:1)*(e.z>1?1.4:Math.min(1,e.z))*(f.boss?1:GGR);radial(p[0]-8,p[1],80*s,'rgba('+e.c+',1)','rgba('+e.c+',0)',.7*u);
   if(BE[e.k]){radial(p[0],p[1],42*s*(1.3-u*.3),'rgba(255,255,255,1)','rgba('+e.c+',0)',u);continue}
   cx.save();cx.translate(p[0],p[1]);cx.rotate(e.r);cx.globalAlpha=Math.min(1,u*1.4);for(const [L,H,c] of [[95,24,e.c],[62,13,'255,240,190']]){cx.fillStyle='rgba('+c+',.9)';cx.beginPath();cx.moveTo(6,-H*.4*s);cx.lineTo(-L*.35*s,-H*s);cx.lineTo(-L*.3*s,-H*.35*s);cx.lineTo(-L*s,0);cx.lineTo(-L*.3*s,H*.35*s);cx.lineTo(-L*.35*s,H*s);cx.lineTo(6,H*.4*s);cx.fill()}cx.restore();cx.globalAlpha=1}}
 function rak(L,H,body,tip){cx.fillStyle='#2b2f36';cx.beginPath();cx.moveTo(-L*.5,-H);cx.lineTo(-L*.28,-H*.4);cx.lineTo(-L*.28,H*.4);cx.lineTo(-L*.5,H);cx.fill();cx.fillStyle=body;cx.strokeStyle='#15181d';cx.lineWidth=2.5;cx.beginPath();cx.rect(-L*.45,-H*.5,L*.68,H);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(-L*.42,-H*.36,L*.62,H*.2);cx.fillStyle=tip;cx.beginPath();cx.moveTo(L*.23,-H*.5);cx.quadraticCurveTo(L*.42,-H*.4,L*.55,0);cx.quadraticCurveTo(L*.42,H*.4,L*.23,H*.5);cx.closePath();cx.fill();cx.stroke()}
@@ -1076,7 +1076,7 @@ function drawBoss(f){const o=BO[f.boss],tot=f.hp<=0,y=bossY(f),tc=BTC[f.boss]||o
   return;const w=420,t=y-(o.p.s[1]<-60?-o.p.s[1]:0)-54,l=f.x-w/2;cx.fillStyle='#12161d';cx.fillRect(l-5,t-5,w+10,30);cx.fillStyle='#4a1d1d';cx.fillRect(l,t,w,20);cx.fillStyle='#ffd9a0';cx.fillRect(l,t,w*Math.max(0,(f.lag??f.mx)/f.mx),20);cx.fillStyle='#e0402f';cx.fillRect(l,t,w*Math.max(0,f.hp/f.mx),20);cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(l,t,w*Math.max(0,f.hp/f.mx),6)}}
 function drawBF(){for(const b of BF){const u=b.age/b.life,z=b.sz*(1+u*1.6);cx.globalAlpha=.75*(1-u)*Math.min(1,u*8);cx.drawImage(SOFTD[(b.sz|0)%2],b.x-z/2,b.y-z/2,z,z);cx.globalAlpha=1;if(b.hot&&u<.45){cx.globalCompositeOperation='lighter';radial(b.x,b.y,z*.55,'rgba(255,190,80,1)','rgba(255,70,0,0)',.9*(1-u/.45));cx.globalCompositeOperation='source-over'}}}
 const GGR=1.9,ggr=k=>/rakete|torpedo|cluster|bombe|void|ring|magma/.test(k)?1.25:GGR; // Schüsse der normalen Gegner größer, im verkleinerten Bild sonst nicht zu sehen (Harry 27.12.)
-function drawBS(){for(const f of FOES)if(f.bang){if(f.bt)btMalen(f,bossAl(f),1);if(f.te)teileMalen(f,bossAl(f),1)}schRakMalen();for(const b of BS){if(!b.f||b.f.boss||b.k==='harpune'){drawGeschoss(b);continue}cx.save();cx.translate(b.x,b.y);cx.scale(ggr(b.k),ggr(b.k));cx.translate(-b.x,-b.y);drawGeschoss(b);cx.restore()}HKAMPF.einschlaege();cx.globalCompositeOperation='lighter';for(const r of BR)drawBR(r);
+function drawBS(){for(const f of FOES)if(f.bang){if(f.bt)btMalen(f,bossAl(f),1);if(f.te)teileMalen(f,bossAl(f),1)}schRakMalen();for(const b of BS){if(!b.f||b.f.boss||b.k==='harpune'){drawGeschoss(b);continue}cx.save();cx.translate(b.x,b.y);cx.scale(ggr(b.k),ggr(b.k));cx.translate(-b.x,-b.y);drawGeschoss(b);cx.restore()}cx.globalCompositeOperation='lighter';for(const r of BR)drawBR(r);
  for(const f of FOES)if(f.fl>0){radial(f.x,f.y-BO[f.boss].u*.5,900,'rgba(255,250,230,1)','rgba(255,170,70,0)',Math.min(.7,f.fl/8))}
  cx.globalCompositeOperation='source-over'}
 // Fernkaempfer: Bodengegner stehen am rechten Rand, Flieger darueber. Kommt der Mech naeher, weichen sie zurueck
@@ -1161,10 +1161,10 @@ function zerlegen(f){const o=GD[f.za][f.s],cx0=o.w/2,cy0=o.h/2;f.aus=0;const gan
  f.tr=[];if(TRUEMMER.length>150)TRUEMMER.splice(0,TRUEMMER.length-150)}
 // Liegende Teile verblassen nach 12 Bildern, nichts bleibt liegen (Harry 27.12.)
 let TRUEMMER=[];
-function truemmerStep(dt){for(const t of TRUEMMER){if(t.wurf){t.a+=dt;HKAMPF.fallen(t,dt);continue}const lag=t.a>=t.T;t.a+=dt;if(lag)continue;if(t.a>=t.T){t.x=t.tx;t.y=t.ty;continue}t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy+=.95*dt;t.r+=t.vr*dt}TRUEMMER=TRUEMMER.filter(t=>t.a<t.T+(t.L||12))}
+function truemmerStep(dt){for(const t of TRUEMMER){const lag=t.a>=t.T;t.a+=dt;if(lag)continue;if(t.a>=t.T){t.x=t.tx;t.y=t.ty;continue}t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy+=.95*dt;t.r+=t.vr*dt}TRUEMMER=TRUEMMER.filter(t=>t.a<t.T+(t.L||12))}
 function truemmerMalen(){for(const t of TRUEMMER){cx.save();cx.globalAlpha=Math.max(0,Math.min(1,(t.T+(t.L||12)-t.a)/8));cx.translate(t.x,t.y);cx.rotate(t.r);cx.scale(KG*(t.k||1),KG*(t.k||1));cx.drawImage(t.im,-t.im.width/2,-t.im.height/2);cx.restore()}}
 const WEISS=new Map();function weiss(im){let c=WEISS.get(im);if(!c){c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);WEISS.set(im,c)}return c}
-function foeTot(f){if(f.kr){wackle(4);return}if(f.hw>100){f.neu=1;wackle(f.elite?4:1.6);HKAMPF.zerspringen(f);return}if(f.hw){f.neu=1;const h=GD[f.za][3].h*KG;AIR=1;for(const[x,y,q]of[[0,.5,2.6],[-150,.35,1.2],[140,.7,1.2],[-40,.85,1]])boom(f.x+x,f.y-h*y,q);AIR=0;wackle(8);dirt(f.x,f.y,18);
+function foeTot(f){if(f.kr){wackle(4);return}if(f.hw){f.neu=1;const h=GD[f.za][3].h*KG,kl=f.hw>100;AIR=1;for(const[x,y,q]of kl?[[0,.5,f.s===3?.75:.5]]:[[0,.5,2.6],[-150,.35,1.2],[140,.7,1.2],[-40,.85,1]])boom(f.x+x,f.y-h*y,q);AIR=0;wackle(kl?f.elite?4:1.6:8);kl||dirt(f.x,f.y,18);
  // Hüllen und Glieder fallen einzeln, bleiben kurz liegen und verblassen
  for(const t of HWAECHTER.truemmer(f)){const x=f.x+t.x*KG,y=f.y+t.y*KG,T=rnd(18,32),tx=Math.max(60,Math.min(CW-60,x+(x-f.x)*rnd(.6,1.5)+rnd(-90,90))),ty=strasse(tx)+rnd(-30,30);TRUEMMER.push({im:t.im,k:t.k,x,y,tx,ty,T,L:rnd(26,40),a:0,vx:(tx-x)/T,vy:(ty-y)/T-.475*T,r:t.r,vr:rnd(-.16,.16)})}return}f.neu=!!window.NEUTOD&&!f.boss&&!!ganzTeile(f);if(f.neu){wackle(f.elite?4:1.6);zerlegen(f);return}wackle(f.elite?4:1.6);const o=GD[f.za][f.s],N=4,P=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)P.push([o.w*(i+(i&&i<N?rnd(-.32,.32):0))/N,o.h*(j+(j&&j<N?rnd(-.32,.32):0))/N]);f.tr=[];
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,p=[P[a],P[a+1],P[a+N+2],P[a+N+1]],mx=p.reduce((s,q)=>s+q[0],0)/4,my=p.reduce((s,q)=>s+q[1],0)/4;f.tr.push({p,mx,my,x:f.x+o.ox+mx,y:f.y+o.oy+my,vx:(mx-o.w/2)*.055+rnd(-3,5),vy:(my-o.h/2)*.04-rnd(3,11),r:0,vr:rnd(-.16,.16)})}
@@ -2085,202 +2085,6 @@ function gefaerbt(im,e,k){const w=im.naturalWidth,h=im.naturalHeight,c=document.
   const m=Math.max(0,Math.min(1,(l-25)/31))*.9,L=Math.min(1.6,l/hell);if(m)for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-m)+m*(L<1?P[j]*L:P[j]+(255-P[j])*(L-1)*.9)}
  g.putImageData(B,0,0);return Object.assign(c,{complete:true,naturalWidth:w,naturalHeight:h,src:e+k+FNR})}
 function farbe1(e,k){const n=e+'-'+k,o=k==='kette'?KI:IM,s=k==='kette'?e:n;ROH[n]=ROH[n]||[e,k,o[s]];o[s]=FARBE?gefaerbt(ROH[n][2],e,k):ROH[n][2];KB={};KTn=''}
-// Harry 28.12.2026: jeder kleine Höhlen-Gegner hat eigene Munition und zerspringt in seine eigenen Teile.
-// Schaden, Takt und Zahl der Schüsse stehen in waechter.js (qs); hier nur Aussehen, Flugbahn, Spur, Mündung und Einschlag.
-const HKAMPF = (() => {
-  const TAU = Math.PI * 2, G = 1.15, voll = () => window.EFFEKTE === 'voll', aus = () => window.EFFEKTE === 'aus' || WENIG;
-  const zahl = (s, i) => { const v = Math.sin(s * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); }; // fester Zufall je Einschlag
-  const linie = (P, f, w) => { cx.beginPath(); P.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](p[0], p[1])); cx.strokeStyle = f; cx.lineWidth = w; cx.stroke(); };
-  const eck = (n, R, d = 0) => { const P = []; for (let i = 0; i < n; i++) P.push(Math.cos(d + (i / n) * TAU) * R, Math.sin(d + (i / n) * TAU) * R); return P; };
-  // Spur: die letzten Orte des Geschosses, jede Munition malt sie anders
-  const merken = (n) => (b) => { if (aus()) return; (b.sp ||= []).push([b.x, b.y, b.a, b.r]); if (b.sp.length > n) b.sp.shift(); };
-  const entlang = (b, male) => { const P = b.sp || []; cx.save(); P.forEach((p, i) => { const u = (i + 1) / P.length; cx.save(); cx.translate(p[0], p[1]); cx.globalAlpha = u; cx.scale(1.4, 1.4); male(u, i, p); cx.restore(); }); cx.restore(); cx.globalAlpha = 1; };
-  const band = (b, c, w) => { const P = b.sp || []; cx.save(); cx.lineCap = 'round'; for (let i = 1; i < P.length; i++) { cx.globalAlpha = (i / P.length) * 0.75; linie([P[i - 1], P[i]], c, w * (i / P.length)); } cx.restore(); };
-  // Brocken, die nach dem Einschlag im Bogen wegfliegen (u = 0 bis 1)
-  const spritz = (u, s, n, w, male) => { for (let i = 0; i < n; i++) { const a = -Math.PI * (0.05 + 0.9 * zahl(s, i)), v = w * (0.55 + 0.6 * zahl(s, i + 40)); cx.save(); cx.translate(Math.cos(a) * v * u, Math.sin(a) * v * u + 190 * u * u); cx.rotate(u * 9 * (zahl(s, i + 80) - 0.5)); cx.globalAlpha = Math.min(1, (1 - u) * 2.5); male(i); cx.restore(); } };
-  const menge = (n) => (voll() ? n : Math.ceil(n * 0.6));
-  const wolke = (u, r, c, a = 0.6) => { for (let i = 0; i < 5; i++) { const w = i * 1.256 + 0.4; cx.globalAlpha = a * (1 - u); cx.fillStyle = c; cx.beginPath(); cx.arc(Math.cos(w) * r * 0.6 * u, Math.sin(w) * r * 0.45 * u - 20 * u, r * (0.28 + 0.32 * u), 0, TAU); cx.fill(); } cx.globalAlpha = 1; };
-  const reifen = (R, w) => { cx.save(); cx.rotate(w); kreis(0, 0, R, '#26272b', '#0c0d10', 4); for (let i = 0; i < 12; i++) { cx.rotate(TAU / 12); cx.fillStyle = '#0c0d10'; cx.fillRect(R - 5, -4, 9, 8); } kreis(0, 0, R * 0.52, '#8d949d', '#15181d', 4); for (let i = 0; i < 5; i++) { cx.rotate(TAU / 5); kreis(R * 0.3, 0, R * 0.09, '#2b2f36'); } kreis(0, 0, R * 0.12, '#d8362c'); cx.restore(); };
-  const block = (R) => { fp([-R, -R * 0.7, R * 0.75, -R * 0.85, R, R * 0.55, R * 0.3, R * 0.85, -R * 0.85, R * 0.7], '#a3a69f', '#2a2c29', 4); fp([-R, -R * 0.7, R * 0.75, -R * 0.85, R * 0.55, -R * 0.45, -R * 0.75, -R * 0.35], '#c9ccc4'); };
-  const chip = (R) => { cx.fillStyle = '#d8b24a'; for (const v of [-0.55, 0, 0.55]) { cx.fillRect(v * R - R * 0.12, -R * 1.4, R * 0.24, R * 2.8); cx.fillRect(-R * 1.4, v * R - R * 0.12, R * 2.8, R * 0.24); } cx.fillStyle = '#12313a'; cx.fillRect(-R, -R, R * 2, R * 2); cx.strokeStyle = '#5af0f0'; cx.lineWidth = Math.max(2, R * 0.14); cx.strokeRect(-R, -R, R * 2, R * 2); cx.fillStyle = '#5af0f0'; cx.fillRect(-R * 0.4, -R * 0.4, R * 0.8, R * 0.8); };
-  const muenze = (R, q) => { cx.beginPath(); cx.ellipse(0, 0, R * Math.max(0.2, Math.abs(Math.cos(q))), R, 0, 0, TAU); cx.fillStyle = '#f0c244'; cx.fill(); cx.strokeStyle = '#4a300a'; cx.lineWidth = 3; cx.stroke(); };
-  const kugel = (R) => { kreis(0, 0, R, '#3d4249', '#101215', 4); cx.fillStyle = 'rgba(255,255,255,.55)'; cx.beginPath(); cx.ellipse(-R * 0.3, -R * 0.4, R * 0.3, R * 0.18, -0.6, 0, TAU); cx.fill(); };
-  const splitterEis = (R) => fp([-R, 0, -R * 0.2, -R * 0.4, R, 0, -R * 0.2, R * 0.4], '#dff7ff', '#3f86a8', 3);
-  const huelse = (c, streif, L = 1) => { fp([-34 * L, -12, 10, -12, 26, -8, 40, 0, 26, 8, 10, 12, -34 * L, 12], c, '#15181d', 3.5); cx.fillStyle = streif; cx.fillRect(-32 * L, -11, 11, 22); cx.fillStyle = 'rgba(255,255,255,.5)'; cx.fillRect(-16 * L, -8, 28 * L, 4); };
-  const flamme = (h, b, c) => { cx.fillStyle = c; cx.beginPath(); cx.moveTo(-b, 0); cx.quadraticCurveTo(-b * 0.9, -h * 0.5, 0, -h); cx.quadraticCurveTo(b * 0.9, -h * 0.5, b, 0); cx.quadraticCurveTo(0, b * 0.8, -b, 0); cx.fill(); };
-  const strahlen = (n, r, R, c, w, d = 0) => { cx.lineCap = 'round'; for (let i = 0; i < n; i++) { const a = d + (i / n) * TAU; linie([[Math.cos(a) * r, Math.sin(a) * r], [Math.cos(a) * R, Math.sin(a) * R]], c, w); } cx.lineCap = 'butt'; };
-
-  // mal: Geschoss (Flug nach +x), flug: merkt die Spur, vor: malt sie, bahn: Flugbahn, knall(u, s): Einschlag, muendung(u): Abschuss
-  const NEUE = {
-    // 1 Knochenwicht: kurze knochenweiße Patrone mit Schädelgesicht, trudelt leicht, helle Staubringe
-    knochen: { c: '255,235,200', v: 34, h: [30, 70],
-      mal() { huelse('#efe6cf', '#c98a35', 0.6); for (const v of [-5, 5]) kreis(9, v, 4.5, '#15181d'); fp([18, -3, 24, 0, 18, 3], '#15181d'); }, // zwei Augen wie ein Schädel
-      flug: merken(9), bahn: (b, u, x, y) => [x, y + Math.sin(u * 22 + b.s) * 9 * (1 - u)],
-      vor: (b) => entlang(b, (u, i) => { if (i % 2) kreis(0, 0, 8 + 20 * (1 - u), 0, 'rgba(240,230,205,' + 0.8 * u + ')', 5 * u); }),
-      knall(u, s) { wolke(u, 70, '#d9cfb8'); spritz(u, s, menge(8), 130, () => { cx.fillStyle = '#efe6cf'; cx.strokeStyle = '#2b2519'; cx.lineWidth = 3; cx.beginPath(); cx.rect(-14, -4, 28, 8); for (const x of [-15, 15]) for (const y of [-5, 5]) cx.moveTo(x + 6, y), cx.arc(x, y, 6, 0, TAU); cx.stroke(); cx.fill(); }); },
-      muendung(u) { cx.globalAlpha = u; for (const v of [-0.5, 0, 0.5]) { cx.save(); cx.rotate(v); fp([0, -13, -100 * (1.2 - u * 0.4), 0, 0, 13], v ? '#e8ddc2' : '#fff'); cx.restore(); } } },
-    // 2 Glutkarren: glühende Kohle, hüpft in Wellen, Flammenschweif und Stichflamme
-    glut: { c: '255,120,40', v: 28, h: [10, 40],
-      mal(b) { feuerS(-4, 120, 26, '255,90,20'); licht(0, 0, 46, '255,120,30', 0.8); cx.rotate(b.u * 14); fp([-22, -10, -8, -23, 14, -19, 24, 0, 13, 20, -10, 22, -24, 8], '#2a1a16', '#0f0806', 4); linie([[-16, -6], [-2, 2], [4, -12]], '#ffb03a', 5); linie([[-2, 2], [8, 12], [16, 4]], '#ff6a1a', 5); },
-      flug: merken(8), bahn: (b, u, x, y) => [x, y - Math.abs(Math.sin(u * Math.PI * 3)) * 85 * (1 - u * 0.6)],
-      vor: (b) => entlang(b, (u, i) => { kreis(zahl(b.s, i) * 14 - 7, zahl(b.s, i + 9) * 22 - 6, 4 + 6 * u, i % 2 ? '#ffb03a' : '#ff5a14'); }),
-      knall(u, s) { const q = Math.sin(Math.min(1, u * 1.15 + 0.1) * Math.PI); for (const [x, h, b] of [[-46, 90, 22], [44, 80, 20], [0, 150, 34]]) { cx.save(); cx.translate(x, 36); cx.globalAlpha = Math.min(1, (1 - u) * 2); flamme(h * q, b, '#ff5a14'); flamme(h * 0.6 * q, b * 0.55, '#ffd45a'); cx.restore(); } spritz(u, s, menge(6), 120, () => kreis(0, 0, 7, '#ff9a2a', '#3a1206', 3)); },
-      muendung(u) { feuerS(0, 130 * (1.3 - u * 0.5), 40 * u, '255,110,30'); } },
-    // 3 Groschenbüchse: große Münzen, schwer: eine ganze Geldrolle
-    groschen: { c: '255,215,90', v: 30, h: [40, 110],
-      mal(b) { if (b.k === 'kugel') { cx.rotate(b.u * 12); cx.fillStyle = '#e9dcc0'; cx.strokeStyle = '#3a2808'; cx.lineWidth = 4; cx.beginPath(); cx.rect(-32, -17, 64, 34); cx.fill(); cx.stroke(); cx.fillStyle = '#c0392b'; cx.fillRect(-9, -16, 18, 32); for (const v of [-34, 34]) { cx.save(); cx.translate(v, 0); cx.scale(0.4, 1); kreis(0, 0, 18, '#f0c244', '#4a300a', 4); cx.restore(); } } else { cx.rotate(-b.a); muenze(25, b.u * 26 + b.s); cx.fillStyle = '#8a5c12'; if (Math.abs(Math.cos(b.u * 26 + b.s)) > 0.5) cx.fillRect(-4, -11, 8, 22); } },
-      flug: merken(8), vor: (b) => entlang(b, (u, i) => { if (i % 2 === 0) fp(zackS(4, 5 + 11 * u, 3), '#ffe48a'); }),
-      knall(u, s) { spritz(u, s, menge(10), 150, (i) => muenze(12, u * 16 + i)); if (u < 0.5) { cx.globalAlpha = 1 - u * 2; fp(zackS(8, 60 + 60 * u, 18), '#fff3b8'); } },
-      muendung(u, z, r) { cx.globalAlpha = u; cx.rotate(r); fp(zackS(6, 70 * (1.4 - u * 0.4), 20), '#ffd75a'); kreis(0, 0, 18, '#fff'); } },
-    // 4 Schildknirps: gedrungene Stahlgranate, schnell und schnurgerade, mit Druckringen
-    panzer: { c: '150,200,255', v: 58, h: [0, 0],
-      mal() { for (const [x, h, a] of [[34, 26, 0.9], [2, 34, 0.45]]) { cx.globalAlpha = a; cx.beginPath(); cx.ellipse(x, 0, 8, h, 0, -1.9, 1.9); cx.strokeStyle = '#d8ebff'; cx.lineWidth = 5; cx.stroke(); } cx.globalAlpha = 1; fp([-34, -15, 8, -15, 30, -8, 40, 0, 30, 8, 8, 15, -34, 15], '#8fa3b8', '#15181d', 4); cx.fillStyle = '#2f5c9a'; cx.fillRect(-20, -14, 12, 28); cx.fillStyle = '#e8f0f8'; cx.fillRect(-4, -10, 24, 4); },
-      flug: merken(5), vor: (b) => band(b, 'rgb(150,200,255)', 12),
-      knall(u, s) { cx.globalAlpha = 1 - u; strahlen(9, 20 + 60 * u, 50 + 130 * u, '#eaf4ff', 7 * (1 - u) + 1, s); if (u < 0.35) fp(zackS(4, 90, 14), '#fff'); },
-      muendung(u) { cx.globalAlpha = u; for (const [x, r] of [[-24, 34], [-62, 24], [-94, 14]]) { cx.beginPath(); cx.ellipse(x * (1.3 - u * 0.3), 0, 9, r * (1.4 - u * 0.4), 0, 0, TAU); cx.strokeStyle = '#d8ebff'; cx.lineWidth = 7; cx.stroke(); } } },
-    // 5 Runenkrabbler: türkise Sechseck-Platte mit Zeichen, fliegt in einer weiten Welle
-    rune: { c: '90,235,225', v: 27, h: [0, 0],
-      mal(b) { cx.rotate(b.u * 9); fp(eck(6, 31), '#123c40', '#5aebe1', 6); linie([[-10, 13], [-10, -13], [8, -4], [-10, 4], [10, 14]], '#d8fffb', 5); },
-      flug: merken(9), bahn: (b, u, x, y) => [x, y + Math.sin(u * 13 + b.s) * 95 * Math.sin(u * Math.PI)],
-      vor: (b) => entlang(b, (u, i) => { if (i % 3 === 0) { cx.rotate(i); fp(eck(6, 12 + 16 * u), 0, 'rgba(90,235,225,' + u * 0.8 + ')', 4); } }),
-      knall(u, s) { cx.globalAlpha = 1 - u; for (const q of [1, 0.6]) fp(eck(6, (30 + 95 * u) * q, s + u * q), 0, '#5aebe1', 9 * (1 - u) + 2); cx.globalAlpha = 1; for (let i = 0; i < 6; i++) { cx.save(); cx.rotate(s + (i / 6) * TAU); cx.translate(30 + 90 * u, 0); cx.globalAlpha = 1 - u; fp(eck(3, 13, u * 6), '#d8fffb', '#1f8f8a', 3); cx.restore(); } },
-      muendung(u) { cx.globalAlpha = u; fp(eck(6, 70 * (1.35 - u * 0.6), u * 2), 0, '#5aebe1', 8); fp(eck(6, 30 * u), '#d8fffb'); } },
-    // 6 Bohrmade: Rakete mit drehendem Bohrkopf, schraubt sich vorwärts
-    bohr: { c: '255,170,70', v: 31, h: [20, 60],
-      mal(b) { feuerS(-34, 60 + zahl(b.u * 90, 1) * 26, 13, '255,170,70'); for (const v of [-1, 1]) fp([-34, v * 12, -50, v * 26, -30, v * 24, -14, v * 12], '#7a4a22', '#15181d', 3); fp([-36, -14, 10, -14, 10, 14, -36, 14], '#c9792c', '#15181d', 3.5); fp([10, -21, 58, 0, 10, 21], '#c3c9d0', '#15181d', 3.5); const d = (b.u * 60) % 1; for (let i = 0; i < 3; i++) { const x = 10 + ((i + d) / 3) * 44, h = 21 * (1 - (x - 10) / 48); linie([[x, -h], [x + 7, h * 0.8]], '#4b5159', 4); } },
-      flug: merken(16), bahn: (b, u, x, y) => [x + Math.cos(u * 26 + b.s) * 20 * (1 - u), y + Math.sin(u * 26 + b.s) * 42 * (1 - u * 0.7)],
-      vor: (b) => band(b, 'rgb(200,180,160)', 15),
-      knall(u, s) { wolke(u, 80, '#8d7b69'); cx.lineCap = 'round'; for (let i = 0; i < 3; i++) { cx.globalAlpha = 1 - u; cx.beginPath(); cx.arc(0, 0, 25 + i * 26 + 40 * u, s + i * 2 + u * 9, s + i * 2 + u * 9 + 2); cx.strokeStyle = i % 2 ? '#ffb45a' : '#e7edf2'; cx.lineWidth = 8 * (1 - u) + 1; cx.stroke(); } cx.lineCap = 'butt'; spritz(u, s, menge(6), 130, () => { cx.beginPath(); cx.arc(0, 0, 9, 0, 4.4); cx.strokeStyle = '#d5dbe1'; cx.lineWidth = 5; cx.stroke(); }); },
-      muendung(u) { wolke(1 - u, 80, '#a08f7c', 0.8); feuerS(0, 80, 22 * u, '255,170,70'); } },
-    // 7 Wutreifen: brennender Reifen, springt über den Boden
-    reifen: { c: '255,120,50', v: 27, h: [0, 0],
-      mal(b) { cx.rotate(-b.a); for (let i = 0; i < 5; i++) { cx.save(); cx.translate(12 + i * 13, -20 + i * 6); cx.rotate(0.7); flamme(34 + 16 * zahl(Math.floor(b.u * 60), i), 11, i % 2 ? '#ffb03a' : '#ff5a14'); cx.restore(); } reifen(33, -b.u * 34); },
-      flug: merken(10),
-      bahn(b, u, x) { const g = strasse(x) - 40, ty = by(b.to[1]); if (u < 0.3) return [x, b.sy + (g - b.sy) * (u / 0.3) ** 2]; if (u < 0.68) { const w = (u - 0.3) / 0.38; return [x, g - 900 * w * (1 - w)]; } const w = (u - 0.68) / 0.32; return [x, g + (ty - g) * w - 300 * w * (1 - w)]; },
-      vor: (b) => entlang(b, (u, i) => kreis(0, -16 * (1 - u), 9 + 16 * (1 - u), 'rgba(28,26,28,' + u * 0.6 + ')')),
-      knall(u, s) { cx.globalAlpha = 1 - u; kreis(0, 0, 36 + 100 * u, 0, '#1c1b1e', 24 * (1 - u) + 2); kreis(0, 0, 30 + 80 * u, 0, '#ff7a2a', 9 * (1 - u) + 1); spritz(u, s, menge(8), 140, () => { cx.fillStyle = '#26272b'; cx.strokeStyle = '#0c0d10'; cx.lineWidth = 3; cx.fillRect(-13, -7, 26, 14); cx.strokeRect(-13, -7, 26, 14); }); },
-      muendung(u) { wolke(1 - u, 95, '#2c2a2d', 0.8); cx.save(); cx.globalAlpha = u; cx.rotate(-Math.PI / 2); flamme(110 * u, 26, '#ff7a2a'); cx.restore(); } },
-    // 8 Betonbröckel: kantiger Betonblock mit Eisen, hoher Bogen, zerplatzt in Brocken
-    beton: { c: '205,210,198', v: 25, h: [230, 320],
-      mal(b) { cx.rotate(b.u * 10 + b.s); linie([[-46, 6], [44, -8]], '#7a4a2a', 6); linie([[-8, -40], [6, 42]], '#7a4a2a', 6); block(29); },
-      flug: merken(9), vor: (b) => entlang(b, (u, i) => { cx.fillStyle = 'rgba(190,190,180,' + u * 0.5 + ')'; cx.beginPath(); cx.arc(zahl(b.s, i) * 20 - 10, 8, 7 + 15 * (1 - u), 0, TAU); cx.fill(); }),
-      knall(u, s) { wolke(u, 130, '#b9bab2', 0.8); spritz(u, s, menge(9), 150, (i) => block(9 + (i % 3) * 5)); },
-      muendung(u) { wolke(1 - u, 120, '#c9cac2', 0.9); } },
-    // 9 Kugelschlepper: zwei Eisenkugeln an einer Kette, wirbeln umeinander
-    kette: { c: '255,180,80', v: 29, h: [50, 90],
-      mal(b) { cx.rotate(b.u * 30 + b.s); cx.setLineDash([9, 6]); linie([[-42, 0], [42, 0]], '#c3c9d0', 9); cx.setLineDash([]); for (const v of [-46, 46]) { cx.save(); cx.translate(v, 0); kugel(21); cx.restore(); } },
-      flug: merken(8), vor: (b) => entlang(b, (u) => { kreis(0, 0, 58, 0, 'rgba(210,216,224,' + u * 0.28 + ')', 4); }),
-      knall(u, s) { for (const [x, y, t] of [[-48, -26, 0], [46, 24, 0.22]]) { const w = Math.max(0, Math.min(1, (u - t) / 0.7)); if (!w) continue; cx.save(); cx.translate(x, y); cx.globalAlpha = 1 - w; fp(zackS(9, 34 + 60 * w, 16 + 30 * w), '#ffb03a', '#7a2a08', 4); kreis(0, 0, 22 * (1 - w), '#fff'); cx.restore(); } spritz(u, s, menge(6), 130, () => kreis(0, 0, 9, 0, '#c3c9d0', 5)); },
-      muendung(u, z, r) { cx.globalAlpha = u; cx.rotate(r); fp([0, -20, -60, -46, -48, -14, -120, 0, -48, 14, -60, 46, 0, 20], '#ffb03a', '#7a2a08', 4); kreis(-12, 0, 22 * u, '#fff'); } },
-    // 10 Messkopter: roter Messstrahl mit Skala, am Ziel ein Fadenkreuz
-    mess: { c: '255,60,45', v: 66, h: [0, 0],
-      mal() { linie([[-84, 0], [46, 0]], 'rgba(255,60,45,.45)', 18); linie([[-84, 0], [46, 0]], '#ff3c2d', 8); linie([[-70, 0], [44, 0]], '#ffe3de', 3); for (let i = 0; i < 6; i++) linie([[-78 + i * 22, -(i % 2 ? 13 : 22)], [-78 + i * 22, i % 2 ? 13 : 22]], '#ff3c2d', 4); },
-      flug() {},
-      strahl(r, L, u) { const a = Math.min(1, u * 7) * Math.min(1, (1 - u) * 4); cx.globalAlpha = a; for (let i = 1; i * 60 < L; i++) { const h = i % 5 ? 16 : 30; linie([[i * 60, -h], [i * 60, h]], '#ff3c2d', 5); } cx.translate(L, 0); fadenkreuz(70 - 25 * u, u * 2); },
-      knall(u) { cx.globalAlpha = 1 - u * u; fadenkreuz(100 - 60 * u, u * 1.5); },
-      muendung(u) { cx.globalAlpha = u; linie([[-90 * u, 0], [30 * u, 0]], '#ffe3de', 8); linie([[0, -60 * u], [0, 60 * u]], '#ff3c2d', 7); kreis(0, 0, 18 * u, '#fff', '#ff3c2d', 5); } },
-    // 11 Eiszeiger: Brocken aus Eiskristallen, zieht Reif hinter sich her, am Ziel wächst ein Eisstern
-    eis: { c: '150,225,255', v: 40, h: [0, 0],
-      mal() { for (const v of [-1, 1]) fp([-30, v * 4, -20, v * 19, 2, v * 24, 16, v * 17, 4, v * 6], '#8fd4ee', '#2f7698', 4); fp([-36, -8, -24, -15, 26, -11, 50, 0, 26, 11, -24, 15, -36, 8], '#bfeeff', '#2f7698', 4); fp([-26, -10, 24, -7, 40, 0, -20, -2], '#fff'); },
-      flug: merken(10), vor: (b) => entlang(b, (u, i) => { if (i % 2) return; cx.rotate(i + b.s); strahlen(3, -8 - 7 * u, 8 + 7 * u, 'rgba(225,248,255,' + u + ')', 4); }),
-      knall(u, s) { const w = Math.min(1, u * 4), a = Math.min(1, (1 - u) * 2.2); cx.globalAlpha = a; for (let i = 0; i < 7; i++) { cx.save(); cx.rotate(s + (i / 7) * TAU); cx.translate((i % 2 ? 48 : 62) * w, 0); splitterEis((i % 2 ? 36 : 54) * w); cx.restore(); } if (u > 0.45) spritz((u - 0.45) / 0.55, s, menge(7), 120, () => splitterEis(13)); },
-      muendung(u) { cx.globalAlpha = u; strahlen(6, 14, 78 * (1.3 - u * 0.4), '#dff7ff', 7, 0.5); kreis(0, 0, 20 * u, '#fff'); } },
-    // 12 Chip-Wicht: fliegender Chip, springt in rechten Winkeln und hinterlässt Leiterbahnen
-    chip: { c: '90,240,240', v: 34, h: [0, 0],
-      mal(b) { cx.rotate(-b.a); chip(19); },
-      flug: merken(14),
-      bahn(b, u, x, y) { const q = u * 7, n = Math.floor(q), e = Math.min(1, (q - n) * 5), h = (i) => (i <= 0 || i >= 7 ? 0 : (i % 2 ? -1 : 1) * 62); return [x, y + h(n) * (1 - e) + h(n + 1) * e]; },
-      vor(b) { const P = (b.sp || []).concat([[b.x, b.y]]), Q = []; for (let i = 0; i < P.length; i++) { if (i) Q.push([P[i][0], P[i - 1][1]]); Q.push(P[i]); } if (Q.length > 1) { cx.globalAlpha = 0.75; linie(Q, '#1f8f9a', 10); linie(Q, '#5af0f0', 4); cx.globalAlpha = 1; } if (P.length > 1) kreis(P[0][0], P[0][1], 9, '#12313a', '#5af0f0', 4); },
-      strahl(r, L, u) { cx.globalAlpha = 1 - u; for (let i = 1; i < 6; i++) { cx.save(); cx.translate((L * i) / 6, (zahl(r.s, i) - 0.5) * 90); cx.rotate(zahl(r.s, i + 9)); chip(12); cx.restore(); } },
-      knall(u, s) { cx.globalAlpha = 1 - u; for (let i = 0; i < 4; i++) { cx.save(); cx.rotate((i * TAU) / 4); const L = 40 + 90 * Math.min(1, u * 2.5); linie([[20, 0], [L * 0.6, 0], [L * 0.6, 26], [L, 26]], '#5af0f0', 7); kreis(L, 26, 9, '#d8ffff'); cx.restore(); } spritz(u, s, menge(9), 130, (i) => { cx.fillStyle = i % 2 ? '#5af0f0' : '#d8ffff'; cx.fillRect(-8, -8, 16, 16); }); },
-      muendung(u) { cx.globalAlpha = u; const R = 60 * (1.3 - u * 0.4); cx.strokeStyle = '#5af0f0'; cx.lineWidth = 8; cx.strokeRect(-R, -R, R * 2, R * 2); cx.fillStyle = '#d8ffff'; cx.fillRect(-20 * u, -20 * u, 40 * u, 40 * u); } },
-  };
-  const fadenkreuz = (R, w) => { cx.save(); cx.rotate(w); kreis(0, 0, R, 0, '#ff3c2d', 7); kreis(0, 0, R * 0.5, 0, '#ffb3aa', 4); strahlen(4, R * 0.7, R * 1.35, '#ff3c2d', 7); cx.restore(); kreis(0, 0, 8, '#fff'); };
-
-  // Einschläge: reine Bilder über der Zeit, damit sie auch bei „Sparsam“ vollständig zu sehen sind
-  let EIN = [];
-  const DAUER = 11, knall = (stil, x, y, k) => { if (!aus()) EIN.push({ stil, x, y, k, t: TM, s: Math.random() * 9 }); if (EIN.length > 24) EIN.shift(); };
-  for (const n in NEUE) {
-    const S = NEUE[n], mal = S.mal, muendung = S.muendung;
-    STIL['h' + n] = { ...S, allein: 1, ab() {},
-      mal(b) { const q = (G * GGR * 0.7 * (/schuss|laser/.test(b.k) ? 1 : 1.3)) / ggr(b.k) / (b.z || 1); cx.scale(q, q); mal(b); }, // schwerer Schuss größer
-      hit(b) { knall(n, b.x, b.y, b.k === 'schuss' || b.k === 'laser' ? 0.85 : 1.35); },
-      muendung(u, z, r) { if (aus()) return; cx.scale(z * G * 1.7, z * G * 1.7); muendung(u, z, r); } };
-    if (S.vor) STIL['h' + n].vor = (b) => { cx.save(); cx.translate(b.x, b.y); cx.scale(1 / ggr(b.k), 1 / ggr(b.k)); cx.translate(-b.x, -b.y); S.vor(b); cx.restore(); cx.globalAlpha = 1; }; // Spur in Bühnen-Punkten
-  }
-  const einschlaege = () => {
-    EIN = EIN.filter((e) => TM - e.t < DAUER && TM >= e.t);
-    for (const e of EIN) { cx.save(); cx.translate(e.x, e.y); cx.scale(e.k, e.k); NEUE[e.stil].knall(Math.max(0.02, (TM - e.t) / DAUER), e.s); cx.restore(); cx.globalAlpha = 1; }
-  };
-
-  // Sterben: hoch = fliegt weit hinauf, rollt = rollt davon, schwirrt = Rotor segelt, weg = kein festes Teil (Flamme), bricht: so viele Stücke gibt der Rumpf. klein: Krümel und ihre Zahl
-  const TOD_ART = {
-    101: { hoch: ['kopf'], klein: ['knochen', 6], prall: 0.45 },
-    102: { bricht: 3, weg: /^feuer/, hoch: ['rohr'], klein: ['kohle', 9], prall: 0.3 },
-    103: { bricht: 3, hoch: ['rohr'], klein: ['muenze', 14], prall: 0.55 },
-    104: { bricht: 3, rollt: ['laufrad', 'zahnrad'], klein: ['schraube', 6], prall: 0.4 },
-    105: { bricht: 2, hoch: ['rumpf'], klein: ['rune', 6], prall: 0.45, weit: 1.5 },
-    106: { bricht: 3, hoch: ['bohrer'], klein: ['schraube', 6], prall: 0.35 },
-    107: { rollt: ['reifen'], hoch: ['kopf'], klein: ['gummi', 9], prall: 0.7 },
-    108: { bricht: 3, klein: ['beton', 11], prall: 0.18, weit: 0.8 },
-    109: { bricht: 3, rollt: ['rad', 'rad2'], hoch: ['kopf'], klein: ['kugel', 6], prall: 0.4 },
-    110: { bricht: 3, schwirrt: ['rotor-l', 'rotor-r'], klein: ['schraube', 7], prall: 0.35 },
-    111: { bricht: 3, rollt: ['zahnrad'], klein: ['eis', 11], prall: 0.3 },
-    112: { bricht: 3, hoch: ['rohr'], klein: ['chip', 10], prall: 0.5, weit: 1.3 },
-  };
-  const KR = {}, krumen = { knochen: () => { cx.fillStyle = '#efe6cf'; cx.strokeStyle = '#2b2519'; cx.lineWidth = 4; cx.beginPath(); cx.rect(-20, -5, 40, 10); for (const x of [-22, 22]) for (const y of [-7, 7]) cx.moveTo(x + 8, y), cx.arc(x, y, 8, 0, TAU); cx.stroke(); cx.fill(); }, kohle: () => { fp([-18, -9, -6, -19, 12, -15, 20, 2, 9, 17, -10, 17, -20, 6], '#2a1a16', '#0f0806', 4); linie([[-12, -4], [0, 2], [10, -6]], '#ff8a2a', 5); }, muenze: () => muenze(20, 0.5), schraube: () => { fp([-9, -15, 9, -15, 15, 0, 9, 15, -9, 15, -15, 0], '#a9b0b8', '#1d2126', 4); kreis(0, 0, 6, '#1d2126'); }, rune: () => fp(eck(3, 24), '#1f8f8a', '#5aebe1', 5), gummi: () => { cx.beginPath(); cx.arc(0, 22, 32, -2.3, -0.85); cx.strokeStyle = '#0c0d10'; cx.lineWidth = 20; cx.stroke(); cx.strokeStyle = '#34363b'; cx.lineWidth = 11; cx.stroke(); }, beton: () => block(22), kugel: () => kugel(17), eis: () => splitterEis(27), chip: () => chip(14) };
-  // Große Hüllen brechen in gezackte Stücke mit dunkler Bruchkante, quer zur langen Seite
-  const BRUCH = new Map(), brechen = (im, n) => {
-    if (BRUCH.has(im)) return BRUCH.get(im);
-    const w = im.naturalWidth, h = im.naturalHeight, quer = h > w, L = quer ? h : w, B = quer ? w : h, naht = (i) => { const P = []; for (let k = 0; k <= 6; k++) P.push([(L * i) / n + (i % n ? (k % 2 ? 1 : -1) * L * (0.035 + 0.05 * zahl(i, k)) : 0), (B * k) / 6]); return P; };
-    const S = Array.from({ length: n }, (_, i) => {
-      const c = document.createElement('canvas'), g = c.getContext('2d'), a = naht(i), b = naht(i + 1), von = Math.max(0, Math.min(...a.map((p) => p[0]))), bis = Math.min(L, Math.max(...b.map((p) => p[0])));
-      const ort = (p) => (quer ? [p[1], p[0] - von] : [p[0] - von, p[1]]), zug = (P) => P.forEach((p, k) => g[k ? 'lineTo' : 'moveTo'](...ort(p)));
-      c.width = Math.ceil(quer ? w : bis - von); c.height = Math.ceil(quer ? bis - von : h);
-      g.beginPath(); a.concat(b.slice().reverse()).forEach((p, k) => g[k ? 'lineTo' : 'moveTo'](...ort(p))); g.closePath(); g.save(); g.clip(); g.drawImage(im, quer ? 0 : -von, quer ? -von : 0, w, h);
-      g.globalCompositeOperation = 'source-atop'; g.lineJoin = 'round'; for (const [f, d] of [['#0d0c10', 13], ['#5a4a40', 4]]) { g.beginPath(); if (i) zug(a); if (i < n - 1) zug(b); g.strokeStyle = f; g.lineWidth = d; g.stroke(); } g.restore();
-      const m = (von + bis) / 2 - L / 2;
-      return { im: c, x: quer ? 0 : m, y: quer ? m : 0 };
-    });
-    BRUCH.set(im, S);
-    return S;
-  };
-  const krume = (n) => { if (!KR[n]) { const c = document.createElement('canvas'), alt = cx; c.width = c.height = 72; cx = c.getContext('2d'); cx.translate(36, 36); try { krumen[n](); } finally { cx = alt; } KR[n] = c; } return KR[n]; };
-  const zerspringen = (f) => {
-    const A = TOD_ART[f.hw], still = aus(), stark = f.elite ? 1.2 : 1, T = HWAECHTER.truemmer(f), N = HWAECHTER.figur(f.hw);
-    const mitte = f.y + (T.reduce((s, t) => s + t.y, 0) / T.length) * KG, stil = N.qs[0].stil.slice(1);
-    if (!still) { AIR = 1; boom(f.x, mitte, 0.6 * stark); AIR = 0; knall(stil, f.x, mitte, 2.1 * stark); }
-    const wurf = (im, k, x, y, r, art) => {
-      const seite = (x - f.x) / 80, w = (A.weit || 1) * stark, L = art === 'krume' ? rnd(12, 20) : rnd(20, 28), h = Math.min(im.width, im.height) * k * KG * 0.42;
-      const t = { im, k, x, y, r, wurf: 1, art, prall: A.prall, a: 0, T: 90, L, n: 0, h, tief: rnd(-22, 30),
-        vx: (seite * 9 + rnd(-7, 7)) * w, vy: (art === 'hoch' ? -rnd(30, 36) : art === 'schwirrt' ? -rnd(19, 24) : -rnd(12, 23)) * Math.sqrt(w), vr: art === 'schwirrt' ? 0.9 : rnd(-0.32, 0.32) };
-      if (art === 'rollt') t.vx = (seite < 0 ? -1 : 1) * rnd(9, 15) * w;
-      if (still) (t.y = strasse(x) - h + t.tief), (t.T = 0), (t.liegt = 1);
-      TRUEMMER.push(t);
-    };
-    T.forEach((t, i) => { const n = N.teile[i].n; if (A.weg?.test(n)) return; const art = ['hoch', 'rollt', 'schwirrt'].find((q) => A[q]?.includes(n)) || ''; if (n !== 'rumpf' || !A.bricht) return wurf(t.im, t.k, f.x + t.x * KG, f.y + t.y * KG, t.r, art);
-      for (const b of brechen(t.im, A.bricht)) { const c = Math.cos(t.r) * t.k, s = Math.sin(t.r) * t.k; wurf(b.im, t.k, f.x + (t.x + b.x * c - b.y * s) * KG, f.y + (t.y + b.x * s + b.y * c) * KG, t.r, art); } });
-    const [n, zahlK] = A.klein;
-    for (let i = still ? zahlK : voll() ? 0 : Math.floor(zahlK / 2); i < zahlK; i++) wurf(krume(n), rnd(0.8, 1.25) / KG, f.x + rnd(-50, 50), mitte + rnd(-50, 50), rnd(0, 6), 'krume');
-    if (TRUEMMER.length > 150) TRUEMMER.splice(0, TRUEMMER.length - 150);
-  };
-  // Fliegen, aufprallen, liegen bleiben; danach blendet truemmerMalen die Teile aus
-  const fallen = (t, dt) => {
-    if (t.liegt) return;
-    const segelt = t.art === 'schwirrt' && !t.n;
-    t.x += t.vx * dt; t.y += t.vy * dt; t.vy += (segelt ? 1.1 : 1.9) * dt; t.r += t.vr * dt;
-    if (t.x < 40 || t.x > CW - 40) (t.vx *= -0.5), (t.x = Math.max(40, Math.min(CW - 40, t.x)));
-    const g = strasse(t.x) + t.tief - t.h;
-    if (t.y < g || t.vy < 0) return;
-    t.y = g;
-    if (t.vy > 7 && t.n < 4 && t.a < 34) { // danach ruht alles
-      t.vy *= -t.prall; t.vx *= 0.75; t.vr *= -0.6; if (!t.n++ && t.art !== 'krume' && PF.length < 200) PF.push({ x: t.x, y: g + t.h, age: 0, life: 14, sz: 34, vx: 0, vy: -0.5 }); return; }
-    t.vy = 0;
-    if (t.art === 'rollt' && Math.abs(t.vx) > 1.5 && t.a < 34) { t.vx *= Math.pow(0.95, dt); t.vr = t.vx / Math.max(20, t.h * 1.1); return; }
-    t.liegt = 1; t.T = t.a;
-  };
-  return { einschlaege, zerspringen, fallen };
-})();
 // ---- Anschluss ans Spiel: js/kampf.js rechnet den Kampf, diese Bühne zeichnet ihn nur.
 // Leben kommt immer vom Spiel, Treffer der Bühne ziehen nichts ab (Setter ohne Wirkung).
 const GF=new Map();let SK_='',NEUE=null;

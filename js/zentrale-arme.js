@@ -103,7 +103,7 @@ function licht(q, s, art, x = 0, y = 0, hell = 0) {
   h.className = "zhalle " + art;
   (e.style.left = h.style.left = x + "px"), (e.style.top = h.style.top = y + "px");
   e.style.opacity = hell;
-  h.style.opacity = hell * 0.85;
+  h.style.opacity = hell * 0.5;
 }
 
 // Die fünf Arbeiten: je Bild wohin die Spitze geht, wie sich das Handgelenk dreht, Licht und Funken

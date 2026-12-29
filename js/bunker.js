@@ -1,6 +1,6 @@
 // Bunker (TASK-210 Paket C): 12 Module mit je 12 Stufen. Zahlen aus der Balancing-Notiz Abschnitt 4 (Vorschlag, außer Q57–59).
 // Stufe n gibt es ab Zeitalter n, Preis 6 × Tech-Preis. Bleibt bei Zeitreisen.
-import { alsPilot } from "./pilot.js?v=196";
+import { alsPilot, pilot } from "./pilot.js?v=196";
 import { oberwelt } from "./oberwelt.js?v=196";
 import { roboterStarten } from "./roboter.js?v=196";
 import { stufenBild, bildHolen } from "./stufenbild.js?v=196";
@@ -75,7 +75,8 @@ export function bunkerSystem(api) {
 }
 
 // Frau und Tochter wohnen im Quartier; die Roboter laufen davor vorbei
-const FAMILIE = '<img class="familie" src="bilder/familie/mutter.webp" alt="" style="height:43%;left:73%"><img class="familie" src="bilder/familie/tochter.webp" alt="" style="height:28%;left:64%">';
+// Sitzt die Mutter am Steuerpult, steht der Vater im Quartier (sein Bild ist höher geschnitten, deshalb 46 %)
+const familie = () => '<img class="familie" src="' + (pilot() === "mutter" ? 'bilder/familie/vater-stehend.webp" alt="" style="height:46%' : 'bilder/familie/mutter.webp" alt="" style="height:43%') + ';left:73%"><img class="familie" src="bilder/familie/tochter.webp" alt="" style="height:28%;left:64%">';
 export function bunkerSeite(wurzel, bunker, api) {
   const karte = wurzel.querySelector(".karte");
   const neu = '<b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> ';
@@ -122,7 +123,7 @@ export function bunkerSeite(wurzel, bunker, api) {
   const raum = (i) => {
     offen = i;
     const pfad = raumBild(i), alt = ansicht.querySelector(".raum");
-    ansicht.innerHTML = '<div class="raum" data-bild="' + pfad + '" style="background-image:url(' + pfad + ')">' + (i ? "" : FAMILIE) + '</div><div class="wehr"><button type="button" class="bunker-modul" data-i="' + i + '"><b>' + MODULE[i][1] + ' ausbauen</b><span></span><i></i><em></em></button><button type="button" class="bunker-modul zurueck"><b>← Alle Räume</b></button></div>';
+    ansicht.innerHTML = '<div class="raum" data-bild="' + pfad + '" style="background-image:url(' + pfad + ')">' + (i ? "" : familie()) + '</div><div class="wehr"><button type="button" class="bunker-modul" data-i="' + i + '"><b>' + MODULE[i][1] + ' ausbauen</b><span></span><i></i><em></em></button><button type="button" class="bunker-modul zurueck"><b>← Alle Räume</b></button></div>';
     ansicht.querySelector(".bunker-modul").addEventListener("click", () => {
       if (!bunker.kaufen(i)) return;
       api.gekauft();

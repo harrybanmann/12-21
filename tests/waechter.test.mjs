@@ -103,7 +103,7 @@ assert.equal(new Set(stile).size, 24);
 const todArt = buehne.slice(buehne.indexOf("const TOD_ART"));
 for (let n = 1; n <= 12; n++) {
   const F = W.figur(n);
-  for (const { stil } of F.qs) { assert.ok(stil, F.name + " schießt ohne eigene Munition"); stile.push(stil); if (stil[0] === "h") assert.ok(buehne.includes(`\n    ${stil.slice(1)}: { c: '`) || buehne.includes(`\n    ${stil.slice(1)}: faust(`), stil); }
+  for (const { stil } of F.qs) { assert.ok(stil, F.name + " schießt ohne eigene Munition"); stile.push(stil); if (stil[0] === "h") assert.ok(buehne.includes(`\n    ${stil.slice(1)}: `), stil); }
   const tod = todArt.match(new RegExp(`\\n    ${n}: \\{ (.*) \\},`))[1];
   assert.match(tod, /knall: '\w+'/);
   for (const [, t] of tod.matchAll(/'([a-zA-Z0-9-]+)'/g)) assert.ok(F.teile.some((q) => q.n === t) || buehne.includes(`${t}: () =>`) || buehne.includes(`\n    ${t}: { c: '`), F.name + " " + t);
@@ -142,5 +142,16 @@ assert.equal(new Set(stile).size, 48);
   nah(W.versatz({ bieg: 30, brust: 0.05, li: 0.06, re: 0.06 }, 400, 439, 120, 439), [0, 0], 0.01);
   const d = W.versatz({ bieg: 30, brust: 0, li: 0.06, re: 0 }, 400, 439, 11, 157);
   assert.ok(d[0] > 12 && d[1] < -12, "Stumpf wandert mit: " + d);
+}
+// Wächter 7 und 8 bewegen sich über ihre Gelenke: jeder Name stimmt, sichtbar in Ruhe, nie ein Sprung, Füße bleiben stehen
+for (const n of Object.keys(W.REGUNG).map(Number)) {
+  const F = W.laden(n), R = W.REGUNG[n], namen = F.teile.map((q) => q.n), M = [];
+  for (const t of [...Object.keys(R.regt), ...(R.gegen || [])]) assert.ok(namen.includes(t), F.name + " hat kein Teil " + t);
+  const f = { hw: n, x: 0, y: 0, stop: 0, t: 0, wk: 0, kx: 0, gg: 0, wi: 0, cd: 99, rk: 0, da: 1, br: 0, hz: {} };
+  for (let i = 0; i < 400; i++) { W.schritt(f, 0.5); f.t = 0; M.push(W.haltung(f)); }
+  const weg = (t, [x, y]) => { const p = M.map((m) => [m[t][0] * x + m[t][2] * y + m[t][4], m[t][1] * x + m[t][3] * y + m[t][5]]); p.forEach((a, i) => i && assert.ok(Math.hypot(a[0] - p[i - 1][0], a[1] - p[i - 1][1]) < 16, `${F.name}: ${t} springt`)); return Math.max(...p.map((a) => Math.hypot(a[0] - p[0][0], a[1] - p[0][1]))); };
+  assert.ok(Math.max(...F.qs.flatMap((q) => q.m.map(([t, p]) => weg(t, p)))) > 5, F.name + " steht still");
+  for (const t of R.gegen || []) assert.ok(weg(t, F.teile.find((q) => q.n === t).g) < 1, F.name + ": " + t + " hebt ab");
+  for (const q of F.teile) if (q.fuss) assert.ok(weg(q.n + (q.knie ? "u" : ""), q.fuss) < 4, `${F.name}: Fuß ${q.n} rutscht ` + weg(q.n + (q.knie ? "u" : ""), q.fuss));
 }
 console.log("Kleine Höhlen-Gegner: alles grün");

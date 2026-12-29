@@ -198,8 +198,8 @@
       ],
       bruell: { kiefer: -0.3, torso: 0.05 },
       qs: [
-        { k: 'saege', stil: 'saegeblatt', n: 2, i: 7, v: 6, z: 1, d: 0.066, c: '255,180,80', spin: 1, m: [['armVu', [300, 670]], ['armHu', [10, 619]]], hol: { torso: 0.04 }, los: { torso: -0.06 }, stoss: { torso: -30 } },
-        { k: 'brand', stil: 'hmotorfeuer', n: 6, i: 2.5, v: 6, z: 0.9, d: 0.022, c: '255,150,60', m: [['kopf', [130, 330]]], hol: { kiefer: -0.35, kopf: 0.16, torso: 0.05 }, los: { kiefer: -0.25, kopf: -0.08 } },
+        { k: 'rakete', stil: 'hdruckrakete', n: 2, i: 7, v: 6, z: 1, d: 0.066, c: '255,180,80', spin: 1, m: [['motor', [581, 18]], ['motor', [665, 28]]], hol: { torso: 0.04 }, los: { torso: -0.06 }, stoss: { motor: 20 } },
+        { k: 'brand', stil: 'hflammenwerfer', n: 6, i: 2.5, v: 6, z: 0.9, d: 0.022, c: '255,150,60', m: [['kopf', [130, 330]]], hol: { kiefer: -0.35, kopf: 0.16, torso: 0.05 }, los: { kiefer: -0.25, kopf: -0.08 } },
       ],
     },
     8: {
@@ -220,8 +220,8 @@
       ],
       bruell: { raeumschild: 0.18, moerser1: 0.2, moerser2: 0.2 },
       qs: [
-        { k: 'granate', stil: 'hmoerser', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,190,80', m: [['moerser1', [325, 22]], ['moerser2', [388, 22]]], hol: { moerser1: 0.14, moerser2: 0.14 }, los: { kuppel: 0.02, block: 0.02 }, stoss: { moerser1: 22, moerser2: 22 } },
-        { k: 'rakete', stil: 'hsandsack', n: 3, i: 5, v: 7, z: 1, d: 0.03, c: '255,190,80', m: [['raeumschild', [40, 420]]], hol: { raeumschild: 0.22 }, los: { raeumschild: -0.04, block: -0.02 }, stoss: { block: -50 } },
+        { k: 'granate', stil: 'hmoerserschwer', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,190,80', m: [['moerser1', [325, 22]], ['moerser2', [388, 22]]], hol: { moerser1: 0.14, moerser2: 0.14 }, los: { kuppel: 0.02, block: 0.02 }, stoss: { moerser1: 22, moerser2: 22 } },
+        { k: 'rakete', stil: 'hraeumrakete', n: 3, i: 5, v: 7, z: 1, d: 0.03, c: '255,190,80', m: [['kuppel', [520, 14]]], hol: { kuppel: 0.02 }, los: { kuppel: -0.03, block: -0.02 }, stoss: { block: -30 } },
       ],
     },
     9: {
@@ -560,15 +560,37 @@
     return [weit - 2 * weit * zu(0, 1, v), -hub * Math.sin(Math.PI * v)];
   }
   const NIX = {};
+  // Wächter 7 und 8 leben über ihre Gelenke (Harrys „passt“, 29.12.2026). Die übrigen bekommen echte Bewegungsbilder: 2, 3 und 4 hat er so abgelehnt.
+  // wiegt: wie stark der Körper mitgeht (Fahrzeuge wenig, sonst heben die Räder ab), hebt: Punkte, die er in die Knie geht, regt: { Teil: Drehung in Ruhe }, gegen: Räder und Ketten, die stehen bleiben, während der Aufbau federt
+  const REGUNG = {
+    7: { wiegt: 0.8, hebt: 30, regt: { kopf: 0.06, kiefer: -0.09 } },
+    8: { wiegt: 0.8, hebt: 9, gegen: ['ketteH', 'kette'], regt: { kuppel: 0.025, moerser1: 0.07, moerser2: 0.07, raeumschild: 0.07 } },
+  };
+  // T: eigene Uhr in Takten, hol, los, dro: Ausholen, Schuss und Drohgebärde (0 bis 1, geglättet in schritt). Takte wie in leben()
+  function regung(n, T, hol, los, dro) {
+    const R = REGUNG[n], ruhe = 1 - 0.6 * hol;
+    return {
+      kipp: R.wiegt * (ruhe * (0.036 * Math.sin(T * 0.05) + 0.02 * Math.sin(T * 0.117 + 1)) + 0.07 * hol - 0.1 * los - 0.07 * dro), // + = weg vom Mech
+      tief: (R.hebt || 0) * (0.5 - 0.5 * Math.cos(T * 0.137) + 1.2 * hol + 0.8 * los + 1.5 * dro), // nur nach unten: die Beine sind fast gestreckt gemalt
+      teil: (q, i) => (R.regt[q] || 0) * 1.4 * ruhe * Math.sin(T * (i % 2 ? 0.137 : 0.105) + i * 1.7),
+      steht: (q) => R.gegen?.includes(q),
+    };
+  }
   let warten = 0;
   // Haltung: je Teil eine Matrix, Vorlage nach Vorlage
   function haltung(f) {
     const F = FIGUREN[f.hw], W = F.qs[(f.wi || 0) % F.qs.length], M = {}, H = f.hz || NIX, t = f.t, w = f.wk, S = Math.sin, k = f.kx / 9, br = f.br || 0;
     const wipp = F.schwebt ? -F.schwebt * (1 + 0.45 * S(t * 0.3)) : F.schritt ? (0.5 - 0.5 * Math.cos(2 * f.gg)) * 9 * w + 3 * S(t * 0.5) * (1 - w) : 2.5 * S(t * 13) * w + 1.2 * S(t * 5);
-    for (const q of F.folge) {
+    const L = f.lebt && REGUNG[f.hw] && regung(f.hw, f.lebt.uhr, f.lebt.hol, f.lebt.los, f.lebt.dro);
+    let fest; // Rumpf ohne Regung: daran hängen Räder und Ketten
+    for (const [i, q] of F.folge.entries()) {
       let a = (H[q.n] || 0) + (q.atmet || 0) * S(t * 0.42 + (q.fern ? 0.9 : 0)), dx = 0, dy = 0;
       if (q.schwingt) a += q.schwingt * S(f.gg + (q.fern ? Math.PI : 0)) * w;
       if (!q.an) (a += 0.03 * S(f.gg) * w + 0.035 * k + br * 0.05 * S(t * 9)), (dx = 9 * k), (dy = wipp);
+      if (L && q.bein === undefined) {
+        if (!q.an) (fest = um(a, q.g, dx, dy)), (a += L.kipp), (dy += L.tief);
+        a += L.teil(q.n, i) + (q.an ? f.lebt.dro * (F.bruell?.[q.n] || 0) : 0); // der Rumpf droht über kipp, sonst reißt es die Füße mit
+      }
       if (q.kopf) a += -0.05 * k + br * (0.16 + 0.05 * S(t * 11));
       if (q.rad) a = (f.dreh || 0) * q.rad;
       if (q.rollt) a = f.x / (q.rollt * mass(F) * 0.75);
@@ -579,7 +601,7 @@
           const [o, u] = knie(h, [q.knie[0] + h[0] - q.g[0], q.knie[1] + h[1] - q.g[1]], [q.fuss[0] + h[0] - q.g[0], q.fuss[1] + h[1] - q.g[1]], [q.fuss[0] + vx, q.fuss[1] + vy]);
           M[q.n] = um(o, q.g, h[0] - q.g[0], h[1] - q.g[1]);
           M[q.n + 'u'] = verkettet(M[q.n], um(u, q.knie));
-        } else M[q.n] = um(Math.atan2(-vx, q.fuss[1] - q.g[1]), q.g, h[0] - q.g[0], h[1] - q.g[1] + vy);
+        } else M[q.n] = um(Math.atan2(-vx + (L ? h[0] - q.g[0] : 0), q.fuss[1] - q.g[1]), q.g, h[0] - q.g[0], L ? vy : h[1] - q.g[1] + vy); // steifes Bein: der Fuß bleibt stehen, der Rumpf federt darüber
         continue;
       }
       if (M[q.n]) continue; // Unterschenkel: schon beim Oberschenkel gerechnet
@@ -589,7 +611,7 @@
       if (q.flackert) { const y = 1 + 0.13 * S(t * 1.7 * q.flackert) + 0.09 * S(t * 3.1 * q.flackert + 1), x = 1 + 0.05 * S(t * 2.3 * q.flackert); d[0] *= x; d[3] *= y; d[4] = dx + q.g[0] * (1 - x); d[5] = dy + q.g[1] * (1 - y); }
       if (q.sy) (d[1] *= q.sy), (d[3] *= q.sy), (d[5] = q.g[1] - q.sy * (Math.sin(a) * q.g[0] + Math.cos(a) * q.g[1])); // Rotor: erst drehen, dann flacher
       if (q.sx) (d[0] *= q.sx), (d[2] *= q.sx), (d[4] = q.g[0] - q.sx * (Math.cos(a) * q.g[0] - Math.sin(a) * q.g[1])); // schräg gesehenes Rad: erst drehen, dann schmaler
-      M[q.n] = q.an ? verkettet(M[q.an], d) : d;
+      M[q.n] = q.an ? verkettet(L?.steht(q.n) ? fest : M[q.an], d) : d;
     }
     return M;
   }
@@ -735,7 +757,7 @@
     if (j >= FLUG && j < FLUG + 7) funken(cx, radial, S.pos[0] - 10 * Q, S.pos[1], (j - FLUG) / 7, 16, 70 * Q);
   }
   window.HWAECHTER = {
-    FIGUREN, haltung, armStand, leben, versatz,
+    FIGUREN, haltung, armStand, leben, versatz, regung, REGUNG,
     laden,
     // Nummer der Figur, wenn alles geladen ist, sonst 0
     bereit: (n) => { const F = laden(n); return F && Object.values(F.bilder).every(ok) ? n : 0; },
@@ -781,6 +803,12 @@
       f.br = Math.max(0, (f.br || 0) - dt / 26);
       if (f.faust) f.cd = Math.max(f.cd, HOL); // erst wenn der Arm wieder dran ist, holt er neu aus
       f.rk = (f.rk || 0) * Math.pow(0.8, dt);
+      if (REGUNG[f.hw] && window.EFFEKTE !== 'aus') {
+        const z = (f.lebt ||= { uhr: 0, hol: 0, los: 0, dro: 0 }), ruhig = !aus && !f.q && f.rk < 0.05 && !f.br && f.da, nah = (k, ziel, s) => (z[k] += (ziel - z[k]) * Math.min(1, dt * s));
+        z.uhr += dt;
+        nah('hol', aus, 0.3); nah('los', f.rk, 0.5);
+        nah('dro', ruhig && z.uhr % 96 > 74 ? 1 : 0, 0.11); // Drohgebärde alle 6,7 s, nie mitten im Angriff
+      } else f.lebt = undefined;
       f.dreh = (f.dreh || 0) + dt * (0.03 + 0.35 * aus * (w.spin || 0));
       for (const q of F.teile) {
         const ziel = (w.hol?.[q.n] || 0) * aus + (w.los?.[q.n] || 0) * f.rk + (F.bruell?.[q.n] || 0) * f.br;

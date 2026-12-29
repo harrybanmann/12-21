@@ -393,6 +393,20 @@ dazu("raum-09-03", { fluss: KABEL });
 dazu("raum-09-06", { fluss: KABEL });
 dazu("raum-09-09", { fluss: [rohr(EIS, 0.8, [13, 87.8], [48, 87.8]), rohr(EIS, 0.8, [86, 87.8], [60, 87.8])], ring: [[60, 39.5, 4, 4.3, ALARM, 0.8]] }); // Kühlkreis, Manometer
 dazu("raum-09-12", { holo: [[46, 46, 8, 25, EIS, 1.6]], ring: [[50, 58, 6.5, 2.2, EIS, 3]], fluss: [rohr("120,255,190", 0.7, [62, 55], [62.5, 45], [87, 43.8], [99, 41])] });
+// 11 Auto-Sammler nach Harrys bestätigtem Plan (29.12.2026): wenige mechanische Bewegungen je Stufe,
+// Hochsaugen wie in Stufe 12 nur dort, wo ein Rohr die Münzen nimmt (6, 9)
+const ZUM_ROHR = [35.5, 72.5, 40.8, 60.3, 6];
+// teile: [Name, x, y, Breite, Höhe, Drehpunkt x, y, Winkel, Hub in %, Takt, Rotoren]
+// Rotoren: [Mitte x, y, halbe Breite, halbe Höhe] als Anteil am Teil
+const ARM = (n) => [n, 18.62, 59, 9, 11.12, 19.33, 59.65, -0.2, 0, 1.6];
+const DROHNE = (n) => [n, 9.25, 32.5, 22.62, 11, 20.5, 37, 0.015, 0.7, 2.2];
+dazu("raum-11", { teile: [ARM("11-arm")], blitz: [[35, 71]] });
+dazu("raum-11-03", { teile: [ARM("11-03-arm")], blitz: [[35, 71]], blinken: [[96.5, 56.5, 3.5, 9]] });
+const ROTOREN = [[0.212, 0.141, 0.182, 0.042], [0.718, 0.114, 0.175, 0.042], [0.815, 0.284, 0.152, 0.042]];
+dazu("raum-11-06", { rad: [], teile_rotor: { "11-06-drohne": ROTOREN }, teile: [DROHNE("11-06-drohne")], sog: [ZUM_ROHR], blinken: [[0, 45, 3, 8]] });
+dazu("raum-11-09", { teile_rotor: { "11-09-drohne": ROTOREN }, rad: [[4.6, 26.6, 2.5, 4.6, 1.6]], teile: [DROHNE("11-09-drohne")], sog: [ZUM_ROHR], blinken: [[0, 45, 3, 8]] });
+// Stufe 12: der Saugstrahl zieht Münzen aus den Körben nach oben
+dazu("raum-11-12", { teile: [["11-12-drohne", 0, 38.62, 17.12, 8.75, 9, 42, 0.02, 0.7, 2.2], ["11-12-arm", 52.88, 51, 9.12, 11.12, 60.67, 51.7, 0.16, 0, 1.4]], holo: [[33.5, 26, 8.5, 41, EIS, 1.8]], funken: [[57, 66, 2.4]], ring: [[37.6, 73, 5.5, 1.6, EIS, 2.5]], zeilen: [[44.5, 40.5, 10, 3.2]], muenzen: [[35.5, 72, 36.5, 29, 0], [40, 72, 39, 29, 0], [33, 86, 37, 66, 6]] });
 export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...STUFEN[datei] });
 
 export function roboterStarten(flaeche, nr, datei) {
@@ -428,6 +442,30 @@ export function roboterStarten(flaeche, nr, datei) {
       g.fillStyle = "rgba(15,18,20,.3)";
       for (let k = 0; k < 3; k++) g.beginPath(), g.moveTo(x * P, y * P), g.arc(x * P, y * P, r * P, t * v + k * 2.094, t * v + k * 2.094 + 0.9), g.fill();
     }
+    for (const [name, x, y, b, h, px, py, dreh, hub, takt] of raum.teile || []) { // gemaltes Teil bewegt sich, dahinter nachgemalter Grund
+      const teil = bild("teil-" + name), grund = bild("grund-" + name);
+      if (!da(teil) || !da(grund)) continue;
+      const s = Math.sin(t * takt);
+      g.drawImage(grund, x * P, y * P, b * P, h * P);
+      g.save();
+      g.translate(px * P, py * P), g.rotate(dreh * s), g.translate(-px * P, -py * P);
+      const rotor = raum.teile_rotor?.[name] || [], oben = (y + hub * s) * P;
+      g.save();
+      if (rotor.length) { // die gemalten Blätter ausschneiden und sich drehend neu malen
+        g.beginPath(), g.rect(0, 0, G, G);
+        for (const [cx, cy, rx, ry] of rotor) g.rect((x + (cx - rx) * b) * P, oben + (cy - ry) * h * P, 2 * rx * b * P, 2 * ry * h * P);
+        g.clip("evenodd");
+      }
+      g.drawImage(teil, x * P, oben, b * P, h * P);
+      g.restore();
+      rotor.forEach(([cx, cy, rx, ry], i) => {
+        const weit = 0.2 + 0.8 * Math.abs(Math.cos(t * 23 + i * 2)), mx = (x + cx * b) * P, hoch = 2 * ry * h * P;
+        g.drawImage(teil, (cx - rx) * teil.width, (cy - ry) * teil.height, 2 * rx * teil.width, 2 * ry * teil.height, mx - rx * b * P * weit, oben + (cy - ry) * h * P, 2 * rx * b * P * weit, hoch);
+        g.fillStyle = "rgba(40,36,30,0.18)", g.beginPath(), g.ellipse(mx, oben + cy * h * P, rx * b * P, hoch * 0.6, 0, 0, 7), g.fill();
+      });
+      g.restore();
+    }
+    for (const [x, y] of raum.blitz || []) schein(g, x * P, y * P, 40, "255,215,120", Math.max(0, Math.sin(t * 1.6)) ** 8 * 0.9); // der Greifer greift zu
     (raum.davor || []).forEach(([x, y, b, h], i) => g.drawImage(ausschnitt("davor" + i, x, y, b, h), x * P, y * P)); // steht vor dem Rad und dreht nicht mit
     if (raum.band) {
       const { eck, auswurf, kiste, brocken: art } = raum.band;
@@ -560,6 +598,31 @@ export function roboterStarten(flaeche, nr, datei) {
         const w = t * v + Math.floor(k / 3) * 2.094 - (k % 3) * 0.16;
         schein(g, (x + Math.cos(w) * rx) * P, (y + Math.sin(w) * ry) * P, 15 - (k % 3) * 3, farbe, 0.8 - (k % 3) * 0.25);
       }
+    const muenze = (x, y, k, gross = 1) => {
+      g.globalCompositeOperation = "source-over";
+      g.fillStyle = "#f2c14e", (g.strokeStyle = "#5a3a10"), (g.lineWidth = 1.6), g.beginPath();
+      g.ellipse(x, y, (2 + 6 * Math.abs(Math.cos(t * 7 + k * 2))) * gross, 7 * gross, 0, 0, 6.29), g.fill(), g.stroke();
+      hell(), schein(g, x, y, 16 * gross, "255,215,120", 0.35);
+      g.globalCompositeOperation = "source-over";
+    };
+    for (const [x0, y0, x1, y1, hoch] of raum.muenzen || []) // Münzen steigen im Saugstrahl (Stufe 12)
+      for (let k = 0; k < 3; k++) {
+        const u = (t * 0.55 + k / 3 + x0 * 0.13) % 1;
+        muenze(zwischen(x0, x1, u) * P, (zwischen(y0, y1, u) - Math.sin(u * Math.PI) * hoch) * P, k);
+      }
+    for (const [x0, y0, x1, y1, breit] of raum.sog || []) { // Strahl vom Korb zum Ziel, die Münzen steigen darin
+      const lang = Math.hypot(x1 - x0, y1 - y0), nx = (y0 - y1) / lang / 2, ny = (x1 - x0) / lang / 2;
+      const v = g.createLinearGradient(x0 * P, y0 * P, x1 * P, y1 * P);
+      v.addColorStop(0, `rgba(${EIS},.5)`), v.addColorStop(1, `rgba(${EIS},.15)`);
+      hell(), (g.fillStyle = v), g.beginPath();
+      g.moveTo((x0 + nx * breit) * P, (y0 + ny * breit) * P), g.lineTo((x1 + nx * 1.6) * P, (y1 + ny * 1.6) * P);
+      g.lineTo((x1 - nx * 1.6) * P, (y1 - ny * 1.6) * P), g.lineTo((x0 - nx * breit) * P, (y0 - ny * breit) * P), g.fill();
+      schein(g, x1 * P, y1 * P, 24 + Math.sin(t * 6) * 5, EIS, 0.7);
+      for (let k = 0; k < 5; k++) {
+        const u = (t * 0.6 + k / 5) % 1, quer = Math.sin(k * 7 + u * 9) * (1 - u) * breit * 0.3;
+        muenze((zwischen(x0, x1, u) + nx * quer) * P, (zwischen(y0, y1, u) + ny * quer) * P, k, 1.15 - u * 0.45);
+      }
+    }
     for (const [x, y] of raum.dunst || [])
       for (let k = 0; k < 4; k++) {
         const u = (t * 0.3 + k / 4) % 1;

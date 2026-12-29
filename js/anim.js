@@ -41,9 +41,15 @@ function bild(jetzt) {
     const u = Math.max(0, (jetzt - e.start) / 1000 / e.dauer);
     if (u >= 1) return false;
     g.save();
-    e.malen(g, u, w, h);
-    g.restore();
-    return true;
+    try {
+      e.malen(g, u, w, h);
+      return true;
+    } catch (fehler) {
+      console.warn(fehler); // ein kaputter Effekt fliegt raus, die anderen laufen weiter
+      return false;
+    } finally {
+      g.restore();
+    }
   });
   if (laeuft.length) requestAnimationFrame(bild);
   else cv.hidden = true;
@@ -206,14 +212,11 @@ export function geldFlug(x, y, ziel) {
   });
 }
 
-// 4) Raketen-Werkstatt: Kisten fallen ins Lager
+// 4) Raketen-Werkstatt: Kisten fallen ins Lager (im Kampf nicht, Harry 27.12.)
 export function kisten(el, n = 4) {
   const r = el.getBoundingClientRect(), gr = 96, dauer = 1.9;
-  const imMenue = () => document.body.classList.contains("im-menue");
-  const vomKampf = !!el.closest(".sk"); // Raketen-Lager im Kampf; die Werkstatt liegt selbst im Menü
-  if (vomKampf) return; // Harry 27.12.: keine fallenden Kisten im Kampf
   effekt(dauer, (g, u) => {
-    if ((vomKampf && imMenue()) || !da(KISTE) || !da(DECKEL)) return;
+    if (!da(KISTE) || !da(DECKEL)) return;
     for (let i = 0; i < n; i++) {
       const t = u * dauer - i * 0.12;
       if (t <= 0) continue;
@@ -311,9 +314,6 @@ function anschliessen() {
         if (t.id === "leben" && t.classList.contains("auf") && !/\bauf\b/.test(alt)) evo = true;
         // Tech-Baum geht auf: beim (naechsten) Ansehen laeuft wieder Energie durch
         if (t.classList.contains("tp") && /\bzu\b/.test(alt) && !t.classList.contains("zu")) gesehen.observe(t);
-      } else if (t.tagName === "EM" && t.parentElement?.classList.contains("sk")) {
-        // Raketen-Lager im Kampf fuellt sich: Kiste faellt auf den Knopf
-        if (parseInt(t.textContent) > parseInt(m.removedNodes[0]?.textContent) && sichtbar(t)) kisten(t.parentElement, 1);
       }
     }
     if (evo) ton("sieg"), evoHier(); // "auf" wird per weg+dran gesetzt, das sind mehrere Meldungen

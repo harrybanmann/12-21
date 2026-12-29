@@ -65,3 +65,14 @@ console.log("ok");
 
 // Ein Kommentar mitten in der Zeile hatte die Lichter von Raum 10 verschluckt (29.12.2026)
 for (const datei of ["raum-10", "raum-10-03"]) assert.ok(raumVon(9, datei).licht?.length === 5, datei + " ohne Lichter");
+
+// Harry 29.12.2026: keine Ruhe am Anfang. In jedem Raum und jeder Stufe hämmert oder läuft jeder Roboter sofort
+for (let nr = 1; nr <= 12; nr++)
+  for (const stufe of ["", "-03", "-06", "-09", "-12"]) {
+    const datei = "raum-" + String(nr).padStart(2, "0") + stufe;
+    for (const r of neueRoboter(raumVon(nr - 1, datei))) {
+      const vorher = probeBild(r) + r.x + "," + r.y;
+      for (let i = 0; i < 6; i++) weiter(r, 0.05);
+      assert.notEqual(probeBild(r) + r.x + "," + r.y, vorher, datei + " steht am Anfang still");
+    }
+  }

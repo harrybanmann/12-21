@@ -78,8 +78,14 @@ export const RAEUME = [
   },
 ];
 
+// Vom ersten Bild an sichtbar beschäftigt (Harry 29.12.2026: „die stehen eine Weile still“): wer hämmern kann, hämmert
+// sofort, die anderen sind schon unterwegs zum nächsten Ort
 export const neueRoboter = (raum) =>
-  raum.leute.map((plan, nr) => ({ plan, ort: 0, x: plan[0].x, y: plan[0].y, blick: plan[0].blick, zustand: "arbeit", uhr: plan[0].dauer + nr * 0.7, traegt: null }));
+  raum.leute.map((plan, nr) => {
+    const h = plan.findIndex((o) => o.werk === "hammer"), ort = h < 0 ? 1 % plan.length : h, ziel = plan[ort], von = h < 0 ? plan[0] : ziel;
+    const blick = Math.sign(ziel.x - von.x) || ziel.blick;
+    return { plan, ort, x: von.x, y: von.y, blick, zustand: h < 0 ? "gehen" : "arbeit", uhr: h < 0 ? 0 : ziel.dauer - nr * 0.2, traegt: (h < 0 && von.nimmt) || null };
+  });
 
 // Ein Schritt Ablauf: gehen -> arbeit -> fertig -> naechster Ort
 export function weiter(r, dt) {

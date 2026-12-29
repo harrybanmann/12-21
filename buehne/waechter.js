@@ -353,8 +353,8 @@
         { n: 'beinVu', b: 'fuss-v', g: [482, 785], p: [29, 9.5], k: 2 },
       ],
       qs: [
-        { k: 'schuss', stil: 'hknochen', n: 3, i: 3, z: 0.65, d: 0.022, c: '255,190,90', m: [['rohr', [8, 640]]], stoss: { rohr: 26 } },
-        { k: 'granate', stil: 'hknochen', n: 1, i: 1, z: 0.7, d: 0.066, c: '255,170,70', m: [['rohr', [8, 640]]], stoss: { rohr: 44 } },
+        { k: 'schuss', stil: 'hsturmgewehr', n: 3, i: 3, z: 0.65, d: 0.022, c: '255,190,90', m: [['rohr', [8, 640]]], stoss: { rohr: 26 } },
+        { k: 'granate', stil: 'hwerfer40', n: 1, i: 1, z: 0.7, d: 0.066, c: '255,170,70', m: [['rohr', [8, 640]]], stoss: { rohr: 44 } },
       ],
     },
     102: { // Glutkarren

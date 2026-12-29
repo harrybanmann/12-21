@@ -82,7 +82,14 @@ assert.match(buehne, /HWAECHTER\.laden\(100\+d\.nummer\)/);
 assert.match(readFileSync(new URL("../js/main.js", import.meta.url), "utf8"), /vorladen\?\.\(100 \+ nr\)/);
 // Jeder hat seine eigene Munition und eine eigene Art zu zerspringen (Harry 28.12.2026)
 const stile = [];
+// Schon moderne Waffen (Harrys „passt“, 29.12.2026): zwei verschiedene, aus dem Block HKNEU
+const MODERN = [101];
+for (const n of MODERN) for (const { stil } of W.figur(n).qs) {
+  stile.push(stil);
+  assert.ok(buehne.slice(buehne.indexOf("const HKNEU")).includes(`\n    ${stil.slice(1)}: `), stil + " fehlt");
+}
 for (let n = 101; n <= 112; n++) {
+  if (MODERN.includes(n)) continue;
   const F = W.figur(n), [a, b] = F.qs.map((q) => q.stil);
   assert.equal(a, b);
   stile.push(a);
@@ -91,7 +98,7 @@ for (let n = 101; n <= 112; n++) {
   const tod = buehne.match(new RegExp(`\\n    ${n}: \\{ (.*) \\},`))[1];
   for (const [, t] of tod.matchAll(/'([a-z0-9-]+)'/g)) assert.ok(F.teile.some((q) => q.n === t) || buehne.includes(`${t}: () =>`), n + " " + t);
 }
-assert.equal(new Set(stile).size, 12);
+assert.equal(new Set(stile).size, 13);
 // Die zwölf Wächter: zwei Angriffe mit je eigener Munition, dazu ein eigener Knall und eigene Teile
 const todArt = buehne.slice(buehne.indexOf("const TOD_ART"));
 for (let n = 1; n <= 12; n++) {
@@ -101,5 +108,5 @@ for (let n = 1; n <= 12; n++) {
   assert.match(tod, /knall: '\w+'/);
   for (const [, t] of tod.matchAll(/'([a-zA-Z0-9-]+)'/g)) assert.ok(F.teile.some((q) => q.n === t) || buehne.includes(`${t}: () =>`) || buehne.includes(`\n    ${t}: { c: '`), F.name + " " + t);
 }
-assert.equal(new Set(stile).size, 36);
+assert.equal(new Set(stile).size, 37);
 console.log("Kleine Höhlen-Gegner: alles grün");

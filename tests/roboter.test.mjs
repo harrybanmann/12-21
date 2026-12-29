@@ -62,3 +62,6 @@ console.log("ok");
   assert.equal(raumVon(4, "raum-05-06").rad.length, 0);
   assert.ok(raumVon(9, "raum-10-12").wirbel.length && !raumVon(9, "raum-10-12").rad);
 }
+
+// Ein Kommentar mitten in der Zeile hatte die Lichter von Raum 10 verschluckt (29.12.2026)
+for (const datei of ["raum-10", "raum-10-03"]) assert.ok(raumVon(9, datei).licht?.length === 5, datei + " ohne Lichter");

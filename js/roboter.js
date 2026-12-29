@@ -61,7 +61,7 @@ export const RAEUME = [
     leute: [[schau(40, 88, 1), nimm(88, 91, 1), stell(12, 92, -1)], [hau(66, 93, 1), schau(30, 90, -1)]],
   },
   { // 10 Missions-Zentrale
-    lampe: [50, 32.5], wirbel: [[73.1, 56.8, 2.3, 10]], // Tischlüfter: Flügel und Gitter sind eine Malschicht, darum dreht nur ein Schatten hinter dem Gitter licht: [[41, 42, 5, WARM, 0.3], [58.5, 41.5, 5, WARM, 0.23], [41, 52.4, 4, WARM, 0.27], [7, 55.6, 1.8, WARM, 1.2], [6, 60, 1.8, WARM, 1.7]],
+    lampe: [50, 32.5], wirbel: [[73.1, 56.8, 2.3, 10]], licht: [[41, 42, 5, WARM, 0.3], [58.5, 41.5, 5, WARM, 0.23], [41, 52.4, 4, WARM, 0.27], [7, 55.6, 1.8, WARM, 1.2], [6, 60, 1.8, WARM, 1.7]], // Tischlüfter: Flügel und Gitter sind eine Malschicht, darum dreht nur ein Schatten hinter dem Gitter
     leute: [[nimm(86, 92, 1), stell(14, 92, -1), schau(24, 91, 1)]],
   },
   { // 11 Auto-Sammler

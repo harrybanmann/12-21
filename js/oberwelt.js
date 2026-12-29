@@ -23,10 +23,27 @@ export const feuerPause = (geschuetz, schnell) => (0.36 - 0.015 * geschuetz) * s
 const MITTE_BIS = 12;
 export const mitteBild = (za) => "bilder/bunker/oberwelt-mitte-z" + zwei(Math.min(MITTE_BIS, Math.max(1, za))) + ".webp";
 // Harry 29.12.: Der Bunker selbst wird mit der Geschütz-Stufe besser. Neue Stufe: bunker-stufe-NN.webp ablegen und hier eintragen.
-export const AUSBAU = [6, 12];
+export const AUSBAU = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 // Fehlt ein Stufenbild, gilt das nächstkleinere; darunter null = der Bunker des Zeitalters
+export const ausbauStufe = (stufe) => AUSBAU.findLast((s) => s <= stufe);
+// Feste Waffen auf dem Bunkerbild (Bildpixel, 1280 breit), nur fürs Auge: links die Rohrwaffe mit dem Laufstück, das zurückstößt
+// [x, y, Breite, Höhe], rechts die Rohre des Raketenwerfers (ab Stufe 5). Mit farbe schießt sie Strahlen. Neue Stufe: eine Zeile je Bild.
+const WERFER = [[864, 294], [878, 293], [864, 312], [879, 312]], WERFER_STEIL = [[860, 288], [874, 287], [861, 308], [876, 305]];
+const ZWILLING = { typ: "gatling", rohre: [[351, 311], [364, 323]], lauf: [346, 303, 56, 28] };
+export const FEST = {
+  3: { typ: "gatling", rohre: [[352, 320]], lauf: [348, 310, 54, 22], schuesse: 4, pause: 1.5, werfer: [] },
+  4: { ...ZWILLING, schuesse: 6, pause: 1.4, werfer: [] },
+  5: { ...ZWILLING, schuesse: 6, pause: 1.3, werfer: [[887, 262], [895, 285]] },
+  6: { ...ZWILLING, schuesse: 8, pause: 1.3, werfer: WERFER },
+  7: { typ: "gatling", rohre: [[355, 313]], lauf: [343, 298, 58, 32], schuesse: 12, pause: 1.2, werfer: WERFER },
+  8: { typ: "schiene", farbe: "#8fb4ff", dick: 5, rohre: [[318, 316]], lauf: [309, 288, 80, 54], schuesse: 1, pause: 1.1, werfer: WERFER },
+  9: { typ: "laser", farbe: "#4ce6ff", dick: 4, rohre: [[359, 319]], lauf: [347, 299, 40, 40], schuesse: 1, pause: 1, werfer: WERFER_STEIL },
+  10: { typ: "laser", farbe: "#4ce6ff", dick: 6, rohre: [[346, 314]], lauf: [329, 286, 49, 56], schuesse: 1, pause: 1, werfer: WERFER_STEIL },
+  11: { typ: "laser", farbe: "#4ce6ff", dick: 7, rohre: [[346, 314]], lauf: [329, 286, 49, 56], schuesse: 1, pause: 0.95, werfer: WERFER_STEIL },
+  12: { typ: "laser", farbe: "#5fb8ff", dick: 5, rohre: [[343, 312]], lauf: [334, 296, 50, 28], schuesse: 1, pause: 0.9, werfer: WERFER },
+};
 export const ausbauBild = (stufe) => {
-  const n = AUSBAU.findLast((s) => s <= stufe);
+  const n = ausbauStufe(stufe);
   return n ? "bilder/bunker/bunker-stufe-" + zwei(n) + ".webp" : null;
 };
 export const wehrBild = (stufe) => Math.max(1, stufe);
@@ -103,6 +120,7 @@ export function oberwelt(canvas, werte) {
     return [320 + (px - mitteX) * mal * turm.seite, DREHKRANZ - (h - py) * mal];
   };
   const umgebung = hintergrund();
+  const fest = { schuss: 0.5, rakete: 1.5, ruck: 0 };
   let wall = null; // Mauer nur in der Probe (werte().mauerStufe)
   let raub = null, wellen = 0; // sichtbarer Überfall: { betrag, text, titel, t, dieb }
   const beute = goldBeute(c, bild, BODEN);
@@ -168,7 +186,10 @@ export function oberwelt(canvas, werte) {
     if (raub) raubSchritt(dt, w);
     beute.schritt(dt, w.drohne || 0);
     if (offen && (takt -= dt) <= 0) {
-      const seite = nr++ % 2 ? -1 : 1, art = Math.random() < 0.3 ? 1 : 0;
+      const seite = nr++ % 2 ? -1 : 1;
+      // Steht eine feste Rohrwaffe da, kommt von links immer wieder ein Flieger, sonst hätte sie oft kein Ziel
+      const fehlt = seite < 0 && FEST[ausbauStufe(stufe(w))] && !gegner.some((g) => g.seite < 0 && g.art && !g.tot && !g.dieb);
+      const art = fehlt || Math.random() < 0.3 ? 1 : 0;
       offen--, (takt = 0.32);
       // ganz von außen; bleibt am Rand stehen und schießt von dort (die Mauer reicht 210 weit)
       gegner.push({ art, seite, x: 320 + seite * 390, halt: 320 + seite * (art ? 236 + Math.random() * 50 : 266 + Math.random() * 24), leben: (2 + Math.random() * 2) * (w.mauerStufe ? 5 : 1), tot: 0, nr: Math.floor(Math.random() * 3), rest: 0, lad: Math.random() * 0.8, stoss: 0 });
@@ -217,16 +238,17 @@ export function oberwelt(canvas, werte) {
       raketeIn = raketenPause(w.geschuetz);
       for (let i = art.endsWith("+r") ? 3 : 2; i--; ) salve.push({ typ: "rakete", warte: i * 0.14, dx: i * 12 - 8, ziel: ziele[Math.floor(Math.random() * ziele.length)], kraft: 1.2 + w.geschuetz * 0.12 });
     }
+    festSchritt(dt, FEST[ausbauStufe(stufe(w))]);
     for (const a of salve) {
       if ((a.warte -= dt) > 0) continue;
       if (a.typ === "rakete") {
-        const [px, py] = drehpunkt(w), x = px + a.dx, y = py - 16;
+        const [px, py] = drehpunkt(w), [x, y] = a.von || [px + a.dx, py - 16];
         blitze.push({ x, y, t: 0, r: 13 });
-        schuesse.push({ typ: "rakete", x, y, ziel: a.ziel, kraft: a.kraft, v: 60, rx: Math.sign(a.ziel.x - 320) * 50 + a.dx * 3, ry: -190 });
+        schuesse.push({ typ: "rakete", x, y, ziel: a.ziel, kraft: a.kraft, v: 60, rx: a.von ? 170 : Math.sign(a.ziel.x - 320) * 50 + a.dx * 3, ry: a.von ? -110 : -190 });
         continue;
       }
-      const [x, y] = muendung(w, a.rohr), farbe = STRAHLFARBE[stufe(w)] || "#4ce6ff", dick = a.rohr[2] || 6;
-      turm.ruck = a.typ === "gatling" ? 5 : a.typ === "kanone" ? 16 : 11; // jeder Schuss der Salve stoesst einzeln zurueck
+      const [x, y] = a.von || muendung(w, a.rohr), farbe = a.farbe || STRAHLFARBE[stufe(w)] || "#4ce6ff", dick = a.dick || a.rohr?.[2] || 6;
+      (a.von ? fest : turm).ruck = a.typ === "gatling" ? 5 : a.typ === "kanone" ? 16 : 11; // jeder Schuss der Salve stoesst einzeln zurueck
       if (a.laser) {
         const [zx, zy] = mitte(a.ziel);
         schuesse.push({ typ: a.typ, x, y, zx, zy: zy + (a.i - (a.n - 1) / 2) * 9, t: 0, farbe, dick }); // am Ziel leicht versetzt, damit man jeden Strahl sieht
@@ -268,6 +290,32 @@ export function oberwelt(canvas, werte) {
     for (const p of funken) (p.t += dt), (p.vy += 420 * dt), (p.x += p.vx * dt), (p.y += p.vy * dt);
     funken = funken.filter((p) => p.t < p.ende);
     gegner = gegner.filter((g) => g.tot < 0.35);
+  }
+  // Feste Waffen: stehen still, darum schießt das Rohr nur auf Flieger von links und der Werfer nur nach rechts. Kraft 0 = kein Schaden.
+  function festSchritt(dt, f) {
+    fest.ruck = sanft(fest.ruck, 0, dt, 9);
+    if (!f) return;
+    const ziel = (seite, art) => gegner.filter((g) => !g.tot && !g.dieb && g.seite === seite && g.x > 0 && g.x < 640 && (g.art || !art));
+    const [flieger] = ziel(-1, 1), rechts = ziel(1, 0), halb = ([x, y]) => [x / 2, y / 2];
+    if ((fest.schuss -= dt) <= 0 && flieger) {
+      fest.schuss = f.pause;
+      const laser = !!f.farbe;
+      for (let i = 0; i < f.schuesse; i++) salve.push({ typ: f.typ, laser, von: halb(f.rohre[i % f.rohre.length]), farbe: f.farbe, dick: f.dick, i: 0, n: 1, warte: laser ? LADEN : i * 0.07, ziel: flieger, kraft: 0 });
+    }
+    if ((fest.rakete -= dt) <= 0 && rechts.length) {
+      fest.rakete = 3.2;
+      f.werfer.forEach((rohr, i) => salve.push({ typ: "rakete", von: halb(rohr), warte: i * 0.13, ziel: rechts[i % rechts.length], kraft: 0 }));
+    }
+  }
+  // Ausgebauter Bunker; das Laufstück rutscht beim Schuss hinter das Gehäuse
+  function bunkerMalen(img, f) {
+    if (!f || fest.ruck < 0.3) return c.drawImage(img, 0, 0, 640, 360);
+    const [x, y, b, h] = f.lauf, mal = img.naturalWidth / 1280;
+    c.drawImage(img, x * mal, y * mal, b * mal, h * mal, x / 2 + fest.ruck * 0.35, y / 2, b / 2, h / 2);
+    c.save();
+    c.beginPath(), c.rect(0, 0, 640, 360), c.rect(x / 2, y / 2, b / 2, h / 2), c.clip("evenodd");
+    c.drawImage(img, 0, 0, 640, 360);
+    c.restore();
   }
   // Funken am Einschlag
   function spritzen(x, y, farbe, n) {
@@ -374,9 +422,10 @@ export function oberwelt(canvas, werte) {
     const grund = bild(mitteBild(w.za));
     c.clearRect(0, 0, 640, 360);
     if (grund.complete && grund.naturalWidth) c.drawImage(window.EFFEKTE === "aus" ? grund : umgebung(grund, Math.min(MITTE_BIS, w.za), t / 1000), 0, 0, 640, 360);
-    const ausbau = ausbauBild(stufe(w)), bunker = ausbau && bild(ausbau);
+    const ausbau = ausbauBild(stufe(w)), img = ausbau && bild(ausbau);
+    const bunker = img && img.complete && img.naturalWidth && (() => bunkerMalen(img, FEST[ausbauStufe(stufe(w))]));
     if (w.mauerStufe && wall) wall.hinten(grund, bunker);
-    else if (bunker && bunker.complete && bunker.naturalWidth) c.drawImage(bunker, 0, 0, 640, 360);
+    else if (bunker) bunker();
     turmMalen(w);
     if (w.mauerStufe && wall) wall.malen();
     const blatt = bild("buehne/img/gegner3-z" + zwei(w.za) + ".webp");
@@ -426,8 +475,8 @@ export function oberwelt(canvas, werte) {
       c.beginPath(), c.moveTo(p.x, p.y), c.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03), c.stroke();
     }
     for (const a of salve) if (a.laser && a.warte < LADEN) { // Glut sammelt sich an jeder Muendung
-      const [x, y] = muendung(werte(), a.rohr), v = 1 - a.warte / LADEN;
-      glut(x, y, (a.rohr[2] || 6) * 2.5 * v, STRAHLFARBE[stufe(werte())] || "#4ce6ff", v);
+      const [x, y] = a.von || muendung(werte(), a.rohr), v = 1 - a.warte / LADEN;
+      glut(x, y, (a.dick || a.rohr?.[2] || 6) * 2.5 * v, a.farbe || STRAHLFARBE[stufe(werte())] || "#4ce6ff", v);
     }
     c.globalAlpha = 1;
     c.restore();

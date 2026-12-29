@@ -75,7 +75,7 @@ export function mauern(c, bild, boden) {
     const b = bilder();
     if (!b || !grund.complete || !grund.naturalWidth) return;
     ebene(b[0]);
-    if (ausbau && ausbau.complete && ausbau.naturalWidth) return void c.drawImage(ausbau, 0, 0, 640, 360);
+    if (ausbau) return ausbau(); // malt den ausgebauten Bunker, sobald sein Bild da ist
     if (fuer !== grund) {
       (vorn.width = 1280), (vorn.height = 720); // leert die Fläche auch
       v.drawImage(b[2], 0, 0, 1280, 720);

@@ -479,3 +479,5 @@ html body #reiter .reiter-knopf:not(#_) { border-inline-width: 5px !important; }
 html body :is(#login, #rangliste-fenster).fenster:not(#_):not(#_) > .karte, html body #info:has(.ziel-liste.tag) .info-karte:not(#_):not(#_) { padding: 0 4px 8px !important; border: 12px solid #0000 !important; border-image: var(--teil-kachel, none) 74 fill / 20px stretch !important; background: none !important; }
 html body #login-holen:not(#_) { font-size: min(20px, 4.9vw); }
 @media (max-height: 700px) and (orientation: portrait) { html body #login .lk-tafel:not(#_) { height: 42px; margin-top: 8px; } html body #login-text:not(#_) { margin: 4px 0; } html body #login-tage:not(#_):not(#_) { gap: 5px 8px; padding: 8px 6px 4px; } html body .login-tag:not(#_) { min-height: 58px; } html body #login-holen:not(#_) { margin-top: 6px; height: 46px; } }
+/* Helle Rahmen (Perle): lange Namen der Hauptleiste stehen auf eigenem dunklem Grund */
+html body #leiste .rund:not(#_) .rund-name { border-image: none; padding: 0 3px; border-radius: 3px; background: #0b0a0999; text-shadow: 0 1px 2px #000 !important; }

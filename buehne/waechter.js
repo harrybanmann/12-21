@@ -673,7 +673,7 @@
       const F = FIGUREN[f.hw], w = F.qs[(f.wi || 0) % F.qs.length], hz = (f.hz ||= {}), aus = f.q ? +(f.q.i === 0) : ladung(f);
       const fern = Math.max(0, Math.min(1, (f.x - f.stop - 40) / 420));
       f.dk = f.hw > 100 ? 0 : Math.min(f.dk ?? 1, fern); // kleine Gegner kommen ohne Auftritt
-      if (!f.da && fern < 0.05) (f.da = 1), (f.br = 1), (f.cd = Math.max(f.cd, 24)), gebruell?.(f);
+      if (!f.da && fern < 0.05) (f.da = 1), (f.br = 1), (f.cd = Math.max(f.cd, f.tw ? f.tw.bis - f.tw.uhr : 24)), gebruell?.(f);
       f.ein = Math.min(1, (f.ein ?? 1) + dt / 14);
       f.br = Math.max(0, (f.br || 0) - dt / 26);
       f.rk = (f.rk || 0) * Math.pow(0.8, dt);

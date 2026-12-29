@@ -42,4 +42,12 @@ for (const s of [5, 9, 11, 99]) assert.ok(!kampf(s, 0).k.zustand().gegner.some((
   assert.equal(b.seite.kampf.stufe, 11);
   assert.equal(b.e.filter((x) => x[0] === "sieg").length, 5);
 }
+{
+  // Himmelsportal: Das Schiff kommt früher ins Bild, schießt und steht aber zur selben Zeit wie vor dem Portal (Spieltakt = 70 ms)
+  const s = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8"), z = (n) => Number(s.match(new RegExp(`[ ,]${n}=([\\d.]+)`))[1]), l = einst.kampf.lauf;
+  const vorher = (z("SPV") - 1.45) / l.tempo; // so viel früher beginnt der Auftritt
+  assert.ok(Math.abs(z("SPS") * 0.07 - (vorher + 1.85)) < 0.15, "steht zu früh oder zu spät");
+  assert.ok(Math.abs(z("SPF") * 0.07 - (vorher + 0.92)) < 0.15, "schießt zu früh oder zu spät");
+  assert.ok(z("SPV") < l.startAbstand + l.tempo * l.fahrtSekunden, "Portal müsste vor der Fahrt aufgehen");
+}
 console.log("ok");

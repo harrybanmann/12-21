@@ -20,10 +20,12 @@ const GRUEN = "110,255,120", ROT = "255,70,50", WARM = "255,190,90", BLAU = "90,
 export const RAEUME = [
   { // 1 Quartier: Plan von Harry abgenommen (25.12.)
     lampe: [50, 33], licht: [[26.5, 39.5, 2.2, GRUEN, 1.6]],
+    dunst: [[45.6, 63.4], [54.6, 62.6]], luft: [[19, 41, 8, 9]], // Tee und Suppe dampfen, aus dem Lüfter zieht Luft
     leute: [[hau(30, 84, 1), O(47, 94, 1, 0), hau(64, 88, -1), nimm(75, 87, 1), O(47, 94, -1, 0), stell(24, 89, -1)]],
   },
   { // 2 Energie
     lampe: [50, 36], rad: [[7.8, 73.8, 2.9, 3.4, 9]], beben: [0, 57, 47.5, 23], dampf: [[13, 42]],
+    fluss: [["255,205,100", 1, [17, 46], [30, 45.5], [52, 45.5], [55, 48], [57, 50]]], funken: [[88, 60, 4.5]], // Strom läuft durchs Rohr, am Trafo schlägt es über
     licht: [[26.3, 39.4, 2.2, GRUEN, 1.6], [75, 47.9, 2.6, GRUEN, 2.3], [70.5, 48.4, 3.5, GRUEN, 0.7]],
     leute: [[hau(54, 90, -1), schau(66, 88, 1), nimm(62, 87, 1), stell(86, 92, 1)]],
   },
@@ -69,6 +71,7 @@ export const RAEUME = [
   },
   { // 12 Dungeon-Kommando
     lampe: [50, 33.5], kalt: true, rad: [[77.5, 37, 3.1, 3.3, 8]], radar: [50, 48, 8.6],
+    kurve: [[71, 46.5, 11, 5], [76.3, 55.2, 4.6, 3.2]], zeilen: [[34, 41, 6, 13]], blinken: [[17, 55, 10, 9]], // Messkurven, Datenzeilen, Lampen am Pult
     schirm: [[32.6, 38.6, 34.6, 18.6], [17.6, 45.6, 11.4, 6.8], [70.6, 45.6, 12, 6.8], [7.5, 54.4, 7, 5.6], [76, 54.8, 5.2, 4], [31.6, 60.6, 8, 3], [47, 60.8, 6.4, 3.6]],
     licht: [[27, 55.6, 1.8, WARM, 1.3], [73, 62.6, 1.8, WARM, 1.9], [77, 62.6, 1.8, WARM, 1.1], [19.5, 62.6, 2, BLAU, 0.8]],
     leute: [[schau(34, 88, 1), nimm(84, 91, 1), stell(14, 91, -1), schau(76, 88, 1)]],
@@ -312,9 +315,19 @@ Object.assign(STUFEN, {
   "raum-11-09": STUFEN["raum-11-06"],
   "raum-12-09": { leute: [[schau(34, 88, 1), nimm(86, 92, 1), stell(14, 92, -1), schau(74, 92, 1)]] }, // runder Tisch mit Fuessen
 });
-// Lüfter stehen still, bis ihre Mitte je Bild stimmt (Harry 29.12.2026: „Der Ventilator Sitz nicht richtig“). Räume 8, 9, 10, 12 und Raum 11 Stufe 12
-const RAD_STILL = (nr, datei) => [7, 8, 9, 11].includes(nr) || datei === "raum-11-12";
-export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...STUFEN[datei], ...(RAD_STILL(nr, datei) && { rad: [] }) });
+// Bewegung je Stufenbild für Quartier, Energie und Kommandostand (Probe 29.12.2026): was im Bild neu dazukam, lebt auch
+const dazu = (datei, mehr) => (STUFEN[datei] = { ...STUFEN[datei], ...mehr });
+const STEHLAMPE = [93.5, 54.5, 7, WARM, 0.35];
+dazu("raum-01-06", { licht: [...RAEUME[0].licht, STEHLAMPE] });
+dazu("raum-01-09", { licht: [...RAEUME[0].licht, STEHLAMPE], holo: [[36.5, 37.5, 27, 15.5, "200,240,255", 0.6]] }); // Bildschirm flimmert
+dazu("raum-01-12", { licht: [...RAEUME[0].licht, STEHLAMPE, [77, 32, 4, WARM, 0.5]], schirm: [[0, 45, 4.5, 11]], holo: [[42, 37, 16, 20, "255,232,170", 0.25]] }); // Sonne im Fenster
+dazu("raum-02-03", { fluss: [["255,205,100", 1, [14, 52], [18, 49.5], [50, 49.5], [53, 52], [54, 58]]], funken: [[93.5, 61, 4.5]] });
+dazu("raum-02-06", { fluss: [], funken: [[93, 61.5, 4.5]], blinken: [[76, 47.5, 8, 5.5]] });
+dazu("raum-02-09", { fluss: [], funken: [[92, 61, 4.5]], kurve: [[90.5, 43.5, 9, 7.5]] });
+dazu("raum-02-12", { fluss: [], funken: [], ring: [[50, 68, 11.5, 12.5, "150,220,255", 1.6]], holo: [[53.5, 42, 8, 15]], kurve: [[68, 34, 18.5, 9, "150,230,255"]] }); // Reaktor
+dazu("raum-12-09", { blinken: [[17, 54, 8, 5]] });
+dazu("raum-12-12", { kurve: [[70.2, 46, 5, 4.5], [18, 46, 5, 4.5]], zeilen: [[34, 41, 5, 8]], blinken: [[20, 62, 12, 6]], holo: [[41.5, 47, 17, 13]], ring: [[50, 65.5, 4, 1.6, "150,230,255", 2.2]] }); // Gelände-Hologramm
+export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...STUFEN[datei] });
 
 export function roboterStarten(flaeche, nr, datei) {
   const raum = raumVon(nr, datei), c = neu(G, G), g = c.getContext("2d");
@@ -415,6 +428,83 @@ export function roboterStarten(flaeche, nr, datei) {
       if (s > 0.86) schein(g, x * P, y * P, 16 * (s - 0.86) * 7, "255,240,170", (s - 0.86) * 6);
     });
   }
+  // Bewegung, die man wirklich sieht (Harry 29.12.2026: „schöne Animation“). Nur Licht auf dem, was schon gemalt ist:
+  // kurve = Messkurve läuft über einen Bildschirm, zeilen = Daten rollen, fluss = Licht wandert durch ein Rohr,
+  // funken = Überschlag, holo = Streifen ziehen durch ein Hologramm, ring = Licht kreist, dunst = Dampf über Tasse, luft = Zug aus dem Lüfter
+  const wuerfel = (n) => ((n = Math.sin(n * 12.9898) * 43758.5453), n - Math.floor(n));
+  function leben(t) {
+    const hell = () => (g.globalCompositeOperation = "lighter");
+    g.save();
+    g.lineCap = g.lineJoin = "round";
+    for (const [x, y, b, h, farbe = "120,255,240", tempo = 1] of raum.kurve || []) {
+      hell(), (g.strokeStyle = `rgba(${farbe},.8)`), (g.lineWidth = 2), g.beginPath();
+      for (let i = 0; i <= 20; i++) {
+        const u = i / 20, w = u * 9 - t * 2.4 * tempo;
+        g.lineTo((x + u * b) * P, (y + h * (0.5 + 0.34 * Math.sin(w) * Math.sin(w * 0.37 + x))) * P);
+      }
+      g.stroke();
+    }
+    for (const [x, y, b, h, farbe = "120,255,240"] of raum.zeilen || []) {
+      hell(), (g.fillStyle = `rgba(${farbe},.42)`);
+      const s = t * 1.3;
+      for (let i = 0; i < 6; i++) {
+        const n = Math.floor(s) + i, v = (n - s + 1) / 6;
+        g.fillRect(x * P, (y + v * h) * P, b * P * (0.35 + 0.65 * wuerfel(n)), 2);
+      }
+    }
+    for (const [farbe, tempo, ...weg] of raum.fluss || []) {
+      const lang = weg.slice(1).map(([x, y], i) => Math.hypot(x - weg[i][0], y - weg[i][1])), ganz = lang.reduce((a, b) => a + b, 0);
+      for (let k = 0; k < 4; k++) {
+        let d = (t * tempo * 9 + (k * ganz) / 4) % ganz, i = 0;
+        while (d > lang[i]) d -= lang[i++];
+        const u = d / lang[i];
+        schein(g, zwischen(weg[i][0], weg[i + 1][0], u) * P, zwischen(weg[i][1], weg[i + 1][1], u) * P, 11, farbe, 0.85);
+      }
+    }
+    for (const [x, y, pause] of raum.funken || []) {
+      const seit = (t + x) % pause, nr = Math.floor((t + x) / pause);
+      if (seit > 0.45) continue;
+      const u = seit / 0.45;
+      schein(g, x * P, y * P, 34 * (1 - u * 0.6), "190,225,255", 0.9 * (1 - u));
+      hell(), (g.fillStyle = `rgba(255,240,190,${1 - u})`);
+      for (let k = 0; k < 7; k++) {
+        const w = wuerfel(nr * 7 + k) * 6.28, weit = (14 + wuerfel(nr + k * 3) * 30) * u;
+        g.fillRect(x * P + Math.cos(w) * weit, y * P + Math.sin(w) * weit * 0.7 + u * u * 26, 2.5, 2.5);
+      }
+    }
+    for (const [x, y, b, h, farbe = "110,220,255", tempo = 1] of raum.holo || []) {
+      g.save();
+      g.beginPath(), g.rect(x * P, y * P, b * P, h * P), g.clip();
+      hell(), (g.fillStyle = `rgba(${farbe},${0.05 + 0.04 * Math.sin(t * 11 * tempo)})`), g.fillRect(x * P, y * P, b * P, h * P);
+      for (let k = 0; k < 2; k++) {
+        const oben = (y + h * (1 - ((t * 0.3 * tempo + k / 2) % 1)) - h * 0.07) * P, v = g.createLinearGradient(0, oben, 0, oben + h * P * 0.14);
+        v.addColorStop(0, `rgba(${farbe},0)`), v.addColorStop(0.5, `rgba(${farbe},.34)`), v.addColorStop(1, `rgba(${farbe},0)`);
+        g.fillStyle = v;
+        g.fillRect(x * P, oben, b * P, h * P * 0.14);
+      }
+      g.restore();
+    }
+    for (const [x, y, rx, ry, farbe, v] of raum.ring || [])
+      for (let k = 0; k < 9; k++) { // drei Lichter mit kurzem Schweif
+        const w = t * v + Math.floor(k / 3) * 2.094 - (k % 3) * 0.16;
+        schein(g, (x + Math.cos(w) * rx) * P, (y + Math.sin(w) * ry) * P, 15 - (k % 3) * 3, farbe, 0.8 - (k % 3) * 0.25);
+      }
+    for (const [x, y] of raum.dunst || [])
+      for (let k = 0; k < 3; k++) {
+        const u = (t * 0.33 + k / 3) % 1;
+        hell(), (g.fillStyle = `rgba(255,246,228,${0.2 * Math.sin(u * Math.PI)})`);
+        g.beginPath(), g.arc(x * P + Math.sin(t * 1.6 + k * 2.1 + u * 5) * 5 * u, y * P - u * 36, 3 + u * 6, 0, 6.29), g.fill();
+      }
+    for (const [x, y, b, h] of raum.luft || []) {
+      hell(), (g.lineWidth = 1.6);
+      for (let k = 0; k < 5; k++) {
+        const u = (t * 0.55 + k / 5) % 1, lx2 = (x + wuerfel(k + 3) * b) * P + Math.sin(t * 2 + k) * 2;
+        g.strokeStyle = `rgba(235,245,250,${0.22 * Math.sin(u * Math.PI)})`;
+        g.beginPath(), g.moveTo(lx2, (y + u * h) * P), g.lineTo(lx2, (y + u * h + h * 0.22) * P), g.stroke();
+      }
+    }
+    g.restore();
+  }
   function teilchen(dt, leise) {
     if (!leise) {
       for (const [x, y] of raum.dampf || []) if (Math.random() < dt * 5) teile.push({ x: x * P, y: y * P, vx: zufall(3, 14), vy: zufall(-26, -14), leben: 1.4, voll: 1.4 });
@@ -451,6 +541,7 @@ export function roboterStarten(flaeche, nr, datei) {
     if (!ruhig) for (const r of leute) weiter(r, dt);
     maschinen(t);
     lichter(t);
+    if (!ruhig && !leise) leben(t); // bei „Effekte aus“ bleibt der Raum ruhig
     for (const r of [...leute].sort((a, b) => a.y - b.y)) {
       const name = probeBild(r), [hx, hy] = roboterMalen(g, name, r.x * P, r.y * P, G * (0.21 + (r.y - 90) * 0.002), r.blick, lx, raum.kalt);
       const schlag = name === "haemmern-4";

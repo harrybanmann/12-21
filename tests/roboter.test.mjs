@@ -31,3 +31,20 @@ const eck = RAEUME[4].band.eck;
 assert.deepEqual(bandPunkt(eck, 0, 0).slice(0, 2), eck[0]);
 assert.ok(bandPunkt(eck, 1, 0)[2] > bandPunkt(eck, 0, 0)[2], "unten breiter");
 console.log("ok");
+
+// Bewegung, die man sieht (Harry 29.12.2026): Quartier, Energie und Kommandostand haben in jeder Stufe mindestens zwei davon, alles liegt im Bild
+{
+  const ARTEN = ["kurve", "zeilen", "fluss", "funken", "holo", "ring", "dunst", "luft", "blinken"];
+  for (const nr of [1, 2, 12])
+    for (const stufe of ["", "-03", "-06", "-09", "-12"]) {
+      const datei = "raum-" + String(nr).padStart(2, "0") + stufe, raum = raumVon(nr - 1, datei);
+      const da = ARTEN.filter((a) => (raum[a] || []).length);
+      assert.ok(da.length >= 2, datei + " hat nur " + da.join(","));
+      for (const a of da)
+        for (const e of raum[a]) {
+          const zahlen = e.flat().filter((z) => typeof z === "number");
+          assert.ok(zahlen.every((z) => z >= 0 && z <= 100), datei + " " + a + " liegt außerhalb");
+          if (a === "fluss") assert.ok(e.length >= 4, "Weg braucht zwei Punkte");
+        }
+    }
+}

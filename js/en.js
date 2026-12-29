@@ -263,6 +263,8 @@ export default {
   "Bauplan: Zeitalter {0}, Level 90": "Blueprint: Era {0}, Level 90",
   "voll": "full",
   "Alle Bauteile": "All parts",
+  "{0}, Stufe {1}": "{0}, tier {1}",
+  "Bauplan Evo {0} da": "Blueprint Evo {0} ready",
   "Bis das Geld reicht, billige zuerst": "Until the money runs out, cheapest first",
   ", fertig": ", done",
   ", Bauplan Evo {0}{1} da": ", Evo {0}{1} blueprint ready",

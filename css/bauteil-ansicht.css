@@ -1,0 +1,93 @@
+/* Bauteile (js/bauteil-ansicht.js). Lädt nach css/zentrale.css. Klasse „teileplan“ = Platz „Bauteile“ ist offen.
+   :not(#_) zählt wie eine Kennung: Die alten Kachel-Regeln für .pl in css/look.css sind genauso stark geschrieben. */
+/* Auf kleinen Handys wird der Mech so viel kleiner, dass der Kopf im Bild bleibt */
+.teileplan #buehne { container-type: size; }
+.teileplan #buehne > * { --mb: min(280px, calc((100cqh - 88px) * 1.171)); --mx: 260px; }
+.uhtml #ausruestung-bereich.teileplan #buehne:not(#_) { flex: 1 1 0; min-height: 236px; cursor: pointer; }
+.uhtml #ausruestung-bereich.teileplan #auswahl:not(#_) { position: relative; inset: auto; height: auto; flex: none; overflow: visible; padding-bottom: 8px; }
+.teileplan #plaetze, .teileplan #zlinien { display: none; }
+/* Der Mech kommt näher: 280 statt 224 breit, die Ketten bleiben auf derselben Linie. .bk-licht liegt deckungsgleich auf #mechbild. */
+.uhtml #ausruestung-bereich.teileplan :is(#mechbild, .bk-licht):not(#_) { position: absolute; left: calc(var(--mx) - var(--kx, .5) * var(--mb)); bottom: calc(80px - (1 - var(--ku, 1)) * var(--mb) * .8537); width: var(--mb); height: calc(var(--mb) * .8537); max-width: none; }
+.teileplan #plattform { left: 94px; bottom: 7px; width: 331px; height: 141px; }
+.teileplan #plattform::after { left: calc(50% - var(--kw, .6) * 145px); width: calc(var(--kw, .6) * 290px); top: 57px; }
+
+/* Antippen: Nur das Metall rund um die echte Stelle wird kurz hell */
+.uhtml .teileplan .bk-licht:not(#_) { z-index: 4; pointer-events: none; filter: brightness(2.1) saturate(1.25); -webkit-mask: radial-gradient(circle 42px at var(--ort), #000 35%, #0000); mask: radial-gradient(circle 42px at var(--ort), #000 35%, #0000); }
+#ausruestung-bereich:not(.teileplan) .bk-licht { display: none; }
+.bk-plus, .bk-funke { position: absolute; z-index: 5; pointer-events: none; font-style: normal; }
+.bk-plus { width: 120px; margin: -14px -60px; text-align: center; font: 700 22px/28px Rajdhani, Inter, sans-serif; color: #b6ff7d; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+
+/* Regal: zwölf Teile, sechs je Reihe, der Name steht darunter in der Karte. Grün mit Pfeil = jetzt bezahlbar, dunkel mit Schloss = Bauplan fehlt */
+#regal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; padding: 4px 8px 0; }
+.uhtml #regal .pl:not(#_):not(#_) { --rand: #4a463e; position: relative; display: block; height: 60px; min-width: 0; padding: 0; overflow: hidden; border: 1.5px solid var(--rand) !important; border-radius: 7px !important; background: radial-gradient(70% 60% at 50% 38%, color-mix(in srgb, var(--q, #59d8f2) 30%, #0000), #0000), #12161c !important; box-shadow: none !important; filter: none !important; outline: 0; animation: none !important; }
+.uhtml #regal .pl:not(#_):not(#_)::after { content: ""; display: none !important; }
+.uhtml #regal .pl:not(#_):not(#_)::before { display: none !important; }
+.uhtml #regal .pl.up:not(#_):not(#_) { --rand: #6fbf43; }
+.uhtml #regal .pl.up:not(#_):not(#_)::before { content: ""; display: block !important; position: absolute; z-index: 3; inset: 3px auto auto 3px; width: 15px; height: 15px; border-radius: 50%; background: #8df04f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23102a05' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 13.5V5M5.4 8.4 9 4.8l3.6 3.6'/%3E%3C/svg%3E") center/15px !important; filter: none !important; }
+.uhtml #regal .pl.ohne:not(#_):not(#_)::before { content: ""; display: block !important; position: absolute; z-index: 3; inset: 15px auto auto calc(50% - 13px); width: 26px; height: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M8.5 12V9a4.5 4.5 0 0 1 9 0v3' fill='none' stroke='%23f3e9d2' stroke-width='2.6'/%3E%3Crect x='6' y='11.5' width='14' height='10.5' rx='2' fill='%23f3e9d2'/%3E%3C/svg%3E") center/26px no-repeat !important; filter: drop-shadow(0 1px 2px #000) !important; }
+.uhtml #regal .pl.wahl:not(#_):not(#_) { --rand: var(--lampe, #ffb03a); box-shadow: 0 0 10px color-mix(in srgb, var(--lampe, #ffb03a) 55%, #0000) !important; }
+.uhtml #regal .pl:not(#_) > .tb { --tb: 54px; width: 54px; height: 54px; margin: 2px auto 0; background: none; animation: none; filter: none !important; }
+.uhtml #regal .pl:not(#_) > .tb.zu { filter: grayscale(1) brightness(.4) !important; }
+/* Der Name ist hier nur für Vorlesehilfen da */
+.uhtml #regal .pl:not(#_) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.uhtml #regal .pl:not(#_) > b { position: absolute; z-index: 3; right: 3px; bottom: 1px; width: auto; padding: 0 !important; font: 700 14px/16px Rajdhani, Inter, sans-serif; color: var(--creme, #f3e9d2) !important; text-shadow: 0 1px 2px #000, 0 0 3px #000 !important; background: none !important; border: 0 !important; }
+.uhtml #regal .pl.fertig:not(#_) > b { color: #ffc93d !important; }
+.uhtml #regal .pl:not(#_) > :is(em, small), .uhtml #regal .pl.ohne:not(#_) > b { display: none; }
+
+/* Karte: Name und Wert jetzt und nach dem Ausbau, zwölf Stufen, ein breiter Knopf */
+#bk { margin: 6px 8px 0; }
+.bk-funke { width: 5px; height: 5px; margin: -2px; border-radius: 50%; background: #fff3cc; box-shadow: 0 0 6px 2px #ffb03a; }
+.bk-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 10px; }
+.uhtml #bk #kname:not(#_) { font-size: 19px; line-height: 22px; color: var(--creme, #f3e9d2); }
+.bk-wert { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; font: 700 20px/24px Rajdhani, Inter, sans-serif; color: var(--creme, #f3e9d2); }
+.bk-zeile { display: flex; align-items: center; gap: 10px; min-height: 16px; }
+#kart { font: 600 13px/16px Inter, system-ui, sans-serif; color: var(--leise, #b3a995); }
+.bk-wert em { font-style: normal; color: #8df04f; }
+.bk-stufen { flex: 1; display: flex; gap: 2px; }
+.teileplan :is(.bk-wert, .bk-stufen)[hidden] { display: none; }
+.bk-stufen i { flex: 1; height: 8px; border-radius: 2px; background: #0b0a09; box-shadow: inset 0 0 0 1px #4a463e; }
+.bk-stufen i.an { background: var(--q, #ffc93d); box-shadow: 0 0 5px color-mix(in srgb, var(--q, #ffc93d) 60%, #0000); }
+.bk-stufen i.neu { background: color-mix(in srgb, #8df04f 45%, #0b0a09); }
+.uhtml #bk #kinfo:not(#_) { display: block; min-height: 16px; font: 500 12px/16px Inter, system-ui, sans-serif; color: var(--leise, #b3a995); }
+.bk-unten { display: flex; gap: 6px; margin-top: 6px; }
+.uhtml #bk .mal:not(#_) { flex: 0 0 46px; height: 50px; min-height: 0; border: 1px solid #0b0a09; border-radius: 4px; background: #0b0a09b0; color: var(--leise, #b3a995); font-size: 13px; }
+.uhtml #bk .mal[aria-pressed=true]:not(#_) { color: var(--creme, #f3e9d2); box-shadow: inset 0 -3px 0 var(--lampe, #ffb03a); }
+.uhtml #bk #bauen:not(#_):not(#_) { flex: 1; min-width: 0; width: auto; height: 50px; min-height: 0; padding: 0 28px !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 26px stretch !important; font: 700 16px/19px Rajdhani, Inter, sans-serif !important; }
+.uhtml #bk #bauen:is(.arm, .zu):not(#_):not(#_) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #e4dccb !important; }
+#bk #bauen span, #bk #bauen small { display: block; white-space: nowrap; letter-spacing: 0; }
+#bk #bauen small { font-size: 14px; line-height: 16px; text-transform: none; }
+/* Gesperrt oder fertig: Es steht nur der Grund auf dem Knopf, nie zwei Texte übereinander */
+#bk #bauen.zu span { display: none; }
+
+/* Kleine Handys: Das Kreuz liegt oben auf der Bühne, der Satz des Vaters entfällt, dafür bleibt der Mech groß */
+@media (max-height: 700px) {
+  .uhtml #ausruestung-bereich.teileplan:not(#_) { position: relative; }
+  .uhtml #ausruestung-bereich.teileplan #auswahl:not(#_) { position: static; }
+  .uhtml .teileplan #wahlkopf:not(#_) { position: absolute; z-index: 6; inset: 40px auto auto 0; height: auto; padding: 0; background: none; border: 0; }
+  .teileplan #wahltitel, .teileplan #vatersatz { display: none; }
+  .teileplan #wahlzu { background: #0b0f14b3; border-radius: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :host(:not([data-effekte=aus])) .teileplan :is(#mechbild, #plattform) { animation: bk-nah .45s cubic-bezier(.2, .7, .3, 1); transform-origin: 50% 90%; }
+  /* Sparsam: Im Regal bewegt sich nur das gewählte Teil */
+  :host([data-effekte=sparsam]) #regal .pl:not(.wahl) .tb u { animation-play-state: paused !important; }
+  :host(:not([data-effekte=aus])) #bk #bauen:not(.arm):not(.zu) { animation: bk-bereit 1.6s ease-in-out infinite; }
+}
+@keyframes bk-nah { from { scale: .8; } }
+@keyframes bk-bereit { 50% { filter: brightness(1.16); } }
+
+/* Quer am Handy: Mech links, Karte rechts daneben, nichts muss rollen. Der Vater steht links außerhalb, sonst wäre die Schrift zu klein. */
+@media (max-height: 520px) {
+  .uhtml.einzeln > #ausruestung-bereich.teileplan:not(#_) { zoom: .66; height: calc(var(--platz, 224px) / .66); flex-flow: row wrap; align-content: flex-start; overflow: hidden; }
+  .uhtml #ausruestung-bereich.teileplan #werte-zeile:not(#_) { flex: 0 0 100%; }
+  .uhtml #ausruestung-bereich.teileplan #buehne:not(#_) { flex: 0 0 405px; height: calc(100% - 44px); margin-left: -112px; }
+  .teileplan #buehne > * { --mb: min(236px, calc((100cqh - 88px) * 1.171)); --mx: 250px; }
+  .uhtml #ausruestung-bereich.teileplan #auswahl:not(#_) { flex: 1 1 0; min-width: 0; max-height: calc(100% - 44px); overflow-y: auto; }
+  .uhtml #bk #kinfo:not(#_), #kart { font-size: 14px; }
+  .uhtml .teileplan #wahlkopf:not(#_) { inset: 40px 0 auto auto; }
+  .uhtml #regal:not(#_) { padding-right: 52px; }
+  .uhtml #bk .mal:not(#_) { flex-basis: 38px; }
+  .uhtml #bk #bauen:not(#_):not(#_) { padding: 0 14px !important; border-image-width: 0 14px !important; }
+  .teileplan #plattform { left: 108px; bottom: 17px; width: 285px; height: 121px; }
+  .teileplan #plattform::after { left: calc(50% - var(--kw, .6) * 120px); width: calc(var(--kw, .6) * 240px); top: 47px; }
+}

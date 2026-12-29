@@ -12,6 +12,8 @@ import { pilotBild } from "./pilot.js?v=199";
 import { gleiten } from "./bedienung.js?v=199";
 import { fehlen } from "./antwort.js?v=199";
 import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=199";
+import { gebaut as teilGebaut, karteHtml, leuchten, naechster } from "./bauteil-ansicht.js?v=199";
+import { teilKlein, teilZeigen } from "./teil-bild.js?v=199";
 import { armAuftrag, armTakt } from "./zentrale-arme.js?v=199";
 import { holoHtml, holoTakt } from "./zentrale-holo.js?v=199";
 import "./intro.js?v=199";
@@ -449,11 +451,10 @@ export function mechSeite(fenster, api) {
   const p = (v) => String(Math.round(v * 1000) / 10).replace(".", ",") + " %";
   const q = seiteBauen(
     fenster,
-    '<link rel="stylesheet" href="css/zentrale.css?v=199"><link rel="stylesheet" href="css/zentrale-effekte.css?v=199"><link rel="stylesheet" href="css/zentrale-holo.css?v=199"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
+    '<link rel="stylesheet" href="css/zentrale.css?v=199"><link rel="stylesheet" href="css/zentrale-effekte.css?v=199"><link rel="stylesheet" href="css/zentrale-holo.css?v=199"><link rel="stylesheet" href="css/bauteil-ansicht.css?v=199"><link rel="stylesheet" href="css/teil-bild.css?v=199"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
       '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="pultbild" alt=""><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '</div>' + platzHtml() +
       '<div id="auswahl" hidden><div id="wahlkopf"><b class="h" id="wahltitel"></b><button id="wahlzu" type="button" aria-label="Auswahl schließen">✕</button></div><p id="vatersatz" hidden></p>' +
-      '<div class="seite" id="bauteile"><div id="raster">' + BAUTEILE.map((b, i) => `<button class="pl" type="button"><i style="background-position:${-38 * i}px 0"></i><span>${b[0]}</span><em></em><small>${b[1]}</small><b></b></button>`).join("") + "</div>" +
-      '<div id="karte"><div><span class="h" id="kname"></span><br><span class="mu" id="kinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="bauen" type="button">Ausbauen<small id="kosten"></small></button></div>' +
+      '<div class="seite" id="bauteile">' + karteHtml +
       '<div id="evo"><b class="go" id="evotext"></b><div class="bal"><i id="evobalken"></i></div><span id="evozahl"></span></div></div>' +
       '<div class="seite" id="munition"><div id="munis">' + MUNITION.map((m, i) => `<button class="mu12" type="button"><span class="kug" style="background-position:${-60 * i}px 0"></span><b>${m.name}</b><span></span><small></small></button>`).join("") + "</div>" +
       '<div id="mkarte"><div><span class="h" id="mname"></span><br><span class="mu" id="minfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="mbauen" type="button">Ausbauen<small id="mkosten"></small></button></div><button id="mbild" type="button" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #2b6c8f;background:#0d2236;color:inherit;font:inherit"></button></div>' +
@@ -471,7 +472,7 @@ export function mechSeite(fenster, api) {
   const alle = (w) => [...q(".uhtml").querySelectorAll(w)];
   // Upgrades und Raketen zeichnet js/main.js im normalen Dokument, hier stehen sie nur an ihrem Platz
   for (const [name, elemente] of Object.entries(api.fremd)) for (const e of elemente) (e.slot = name), q(".uhtml").getRootNode().host.append(e);
-  const teile = alle(".pl"), reiter = Array.from({ length: 9 }, (_, i) => q(`[data-nr="${i}"]`)), seiten = alle(".seite"), mengen = alle("#karte .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), skins = alle("#skins .lk-feld:not(.lk-zu)"), looks = alle("[data-art]").map((d) => ({ art: d.dataset.art, name: d.previousElementSibling.textContent, felder: [...d.querySelectorAll(".lk-feld:not(.lk-zu)")] })), schloesser = alle(".lk-zu");
+  const teile = alle(".pl"), reiter = Array.from({ length: 9 }, (_, i) => q(`[data-nr="${i}"]`)), seiten = alle(".seite"), mengen = alle("#bk .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), dMengen = alle("#dkarte .mal"), drohnen = alle(".dr"), skins = alle("#skins .lk-feld:not(.lk-zu)"), looks = alle("[data-art]").map((d) => ({ art: d.dataset.art, name: d.previousElementSibling.textContent, felder: [...d.querySelectorAll(".lk-feld:not(.lk-zu)")] })), schloesser = alle(".lk-zu");
   let tab = -1, wahl = 0, menge = 0, malt = false, mWahl = bt.muniOffen() - 1, mMenge = 1, dMenge = 1;
   // ×1 und ×12 bauen das gewählte Teil, MAX alle Teile (billige zuerst)
   const auftrag = () => (menge === 2 ? [null, 12] : [wahl, [1, 12][menge]]);
@@ -552,18 +553,28 @@ export function mechSeite(fenster, api) {
     teile.forEach((b, i) => {
       txt(b.lastElementChild, bt.hatPlan(i) ? "Lv " + bt.level(i) : "🔒");
       txt(b.children[2], dez(bt.wert(i)));
+      teilZeigen(b.firstChild, i, bt.level(i), !bt.hatPlan(i));
       b.style.setProperty("--q", api.farbe(bt.level(i) - 1));
       b.classList.toggle("ohne", !bt.hatPlan(i));
+      b.classList.toggle("fertig", bt.level(i) >= 12);
       const bau = bt.plan(i, 1);
       b.classList.toggle("up", bau.length > 0 && api.guthaben() >= bt.kosten(bau[0][1]));
       b.classList.toggle("wahl", i === wahl && menge !== 2);
       b.setAttribute("aria-pressed", i === wahl);
     });
-    const jetzt = name[1] + " " + dez(bt.wert(wahl));
-    txt(q("#kname"), menge === 2 ? "Alle Bauteile" : name[0] + " " + l + "/12");
-    txt(q("#kinfo"), menge === 2 ? "Bis das Geld reicht, billige zuerst" : !bt.hatPlan(wahl) ? gesucht(e) : l >= 12 ? jetzt + (e >= 12 ? ", fertig" : bt.hatPlan(wahl, e + 1) ? ", Bauplan Evo " + (e + 1) + " da" : ". " + gesucht(e + 1)) : jetzt + " auf " + dez(bt.wert(wahl, menge ? 12 : l + 1)));
+    const max = menge === 2, sperre = !bt.hatPlan(wahl), bis = Math.min(12, l + (menge ? 12 : 1)), bk = q("#bk");
+    bk.style.setProperty("--q", api.farbe(l - 1));
+    bk.classList.toggle("ohne", sperre && !max);
+    txt(q("#kname"), max ? "Alle Bauteile" : name[0]);
+    q("#kart").hidden = q(".bk-wert").hidden = q(".bk-stufen").hidden = max;
+    txt(q("#kart"), name[1] + ", Stufe " + l);
+    zaehlen(q("#kwert"), bt.wert(wahl), dez);
+    txt(q("#kneu"), sperre || l >= 12 ? "" : "› " + dez(bt.wert(wahl, bis)));
+    [...q(".bk-stufen").children].forEach((s, i) => (s.className = i < l ? "an" : i < bis && !sperre ? "neu" : ""));
+    txt(q("#kinfo"), max ? "Bis das Geld reicht, billige zuerst" : sperre ? gesucht(e) : l < 12 ? "" : e >= 12 ? "Fertig" : bt.hatPlan(wahl, e + 1) ? `Bauplan Evo ${e + 1} da` : gesucht(e + 1));
     txt(q("#kosten"), plan.length ? preisOder(api, bt.kosten(plan[0][1]), bt.preis(plan)) : fehlt() ? "🔒 Bauplan fehlt" : "Fertig");
-    q("#bauen").classList.toggle("arm", !plan.length || api.guthaben() < bt.kosten(plan[0][1]));
+    q("#bauen").classList.toggle("zu", !plan.length);
+    q("#bauen").classList.toggle("arm", !!plan.length && api.guthaben() < bt.kosten(plan[0][1]));
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
     txt(q("#evotext"), "Evo " + e);
     q("#evobalken").style.width = (bt.summe() - 12) / 1.32 + "%";
@@ -654,7 +665,7 @@ export function mechSeite(fenster, api) {
     const nr = dr.nr(), rak = api.raketen(), zs = Array.from({ length: 12 }, (_, i) => api.zielDrohne.stufe(i)), zd = Math.max(...zs), sd = api.schild, off = bt.muniOffen();
     const klein = ["Evo " + e, bt.munition().name + " " + bt.muniLevel(off - 1) + "/12", api.qualitaet(nr) + " " + dr.level() + "/12", "Evo " + (api.skin() || e), "", zd ? "Stufe " + zd : "noch keine", sd.stufe() ? "Stufe " + sd.stufe() : sd.hatPlan() ? (sd.baubar() ? "Jetzt bauen" : sd.offen() ? "Kostet " + api.zahl(sd.preis()) : "ab Zeitalter " + sd.ab()) : "🔒 Noch gesperrt. Bauplan: Boss in Zeitalter 1", "Stufe " + api.waffe().stufe, rak.offen ? (rak.anzahl ? rak.anzahl + " angelegt" : "Nichts angelegt. Tippe, um zu wählen.") : "🔒 Noch gesperrt"];
     const muni = `url(bilder/ui/muni-12.webp) ${-42 * (off - 1)}px center/504px 21px no-repeat`;
-    const bild = ["url(bilder/ui/teile-12.webp) 0 0/336px 28px no-repeat", muni, `url(bilder/sammler/${nr + 1}.webp) 0 center/300% auto no-repeat`, `url(bilder/album/mech-${api.skin() || e}.webp) center/contain no-repeat`, "", "url(bilder/drohne/ziel-01.webp) center/contain no-repeat", "url(bilder/gemini/upgrade-symbole/schutzschild.webp) center/contain no-repeat", "url(bilder/gemini/upgrade-symbole/keule.webp) center/contain no-repeat", rak.bild ? rak.bild + " center/contain no-repeat" : ""];
+    const bild = [teilKlein(wahl, bt.level(wahl), 28), muni, `url(bilder/sammler/${nr + 1}.webp) 0 center/300% auto no-repeat`, `url(bilder/album/mech-${api.skin() || e}.webp) center/contain no-repeat`, "", "url(bilder/drohne/ziel-01.webp) center/contain no-repeat", "url(bilder/gemini/upgrade-symbole/schutzschild.webp) center/contain no-repeat", "url(bilder/gemini/upgrade-symbole/keule.webp) center/contain no-repeat", rak.bild ? rak.bild + " center/contain no-repeat" : ""];
     reiter.forEach((t, i) => {
       txt(t.lastElementChild, klein[i]);
       const b = t.querySelector(".pb");
@@ -675,6 +686,7 @@ export function mechSeite(fenster, api) {
     tab = nr;
     q("#auswahl").hidden = nr < 0;
     q("#ausruestung-bereich").classList.toggle("offen", nr >= 0);
+    q("#ausruestung-bereich").classList.toggle("teileplan", nr === 0);
     if (nr >= 0) txt(q("#wahltitel"), titelVon(nr));
     const satz = nr < 0 || reiter[nr].classList.contains("zu") ? "" : vaterSatz(nr);
     q("#vatersatz").hidden = !satz;
@@ -694,7 +706,12 @@ export function mechSeite(fenster, api) {
   }
   reiter.forEach((b, i) => b.addEventListener("click", () => oeffnen(i)));
   q("#wahlzu").addEventListener("click", () => oeffnen(-1));
-  q("#buehne").addEventListener("click", (e) => !e.target.closest("[data-nr]") && !ueberspringen() && tab >= 0 && oeffnen(-1));
+  q("#buehne").addEventListener("click", (e) => {
+    if (tab !== 0) return;
+    const n = naechster(e.clientX, e.clientY, q("#mechbild").getBoundingClientRect());
+    if (n >= 0) teile[n].click();
+  });
+  q("#buehne").addEventListener("click", (e) => tab !== 0 && !e.target.closest("[data-nr]") && !ueberspringen() && tab >= 0 && oeffnen(-1));
   // Die Bühne wird sichtbar (Seite geht auf): Hebebühne fährt herauf, Scheinwerfer gehen an
   let da = false;
   new ResizeObserver(() => requestAnimationFrame(() => {
@@ -718,6 +735,7 @@ export function mechSeite(fenster, api) {
       wahl = i;
       if (menge === 2) menge = 0;
       zeichnen();
+      leuchten(q, i);
     }),
   );
   mengen.forEach((b, i) => b.addEventListener("click", () => ((menge = i), zeichnen())));
@@ -773,11 +791,11 @@ export function mechSeite(fenster, api) {
   q("#bauen").addEventListener("click", () => {
     const [teil, n] = auftrag();
     if (!bt.plan(teil, n).length) return api.meldung(fehlt() ? "🔒 Bauplan fehlt. Fundort: " + api.bauplaene.fundort(teil === null ? api.bauplaene.mech() : bt.nummer(teil)) : "Schon auf Level 12");
-    const altMuni = bt.muniOffen(), { gebaut, evo } = bt.bauen(teil, n), neuMuni = bt.muniOffen() > altMuni;
+    const altWert = bt.wert(wahl), altMuni = bt.muniOffen(), { gebaut, evo } = bt.bauen(teil, n), neuMuni = bt.muniOffen() > altMuni;
     api.zaehlen("mech", gebaut);
     if (neuMuni) mWahl = bt.muniOffen() - 1;
     if (!gebaut) return api.meldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
-    for (const b of teil === null ? teile : [teile[teil]]) blitzen(b);
+    if (!evo) teilGebaut(q, wahl, teil === null ? "+" + gebaut : dez(bt.wert(wahl) - altWert));
     api.meldung(evo ? "EVO " + evo + "!" + (neuMuni ? " Neue Munition: " + bt.munition().name : "") : gebaut + " Level gebaut");
     // Neue Evo: Der alte Mech fährt hinunter, der neue herauf. Sonst bringen die Greifarme das Teil.
     if (evo) wechseln(q, zeichnen);

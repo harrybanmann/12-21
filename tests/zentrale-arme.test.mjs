@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 globalThis.window = { EFFEKTE: "voll" };
 globalThis.matchMedia = () => ({ matches: false });
 const { ARM, armAuftrag, armTakt, GREIFER, RUHE, STELLEN } = await import("../js/zentrale-arme.js");
+const { PUNKTE, stelle } = await import("../js/bauteil-ansicht.js");
 const { KETTE, PLAETZE } = await import("../js/zentrale.js");
 for (const { nr } of PLAETZE) assert.ok(STELLEN[nr], "Platz " + nr);
 
@@ -70,6 +71,26 @@ for (let evo = 1; evo <= 12; evo++) {
   armAuftrag(q, 7);
   for (let i = 0; i < 200; i++) armTakt(q, (zeit += 16));
   for (const s of ["l", "r"]) assert.deepEqual(stand(q, s), RUHE.slice(0, 4));
+}
+// Umbau am Mech: Jedes Bauteil hat seinen Punkt. Der Arm bringt das Teil in unter 4 s dorthin, auch wenn er gerade woanders arbeitet
+{
+  window.EFFEKTE = "voll";
+  const q = buehne(5), m = q("#mechbild"), alt = STELLEN[0];
+  armTakt(q, (zeit += 16));
+  for (const [i, p] of PUNKTE.entries()) for (const wartet of [300, 2500, 4000]) {
+    STELLEN[0] = stelle(PUNKTE[(i + 5) % 12]);
+    armAuftrag(q, 0, true);
+    laufen(q, wartet);
+    STELLEN[0] = stelle(p);
+    armAuftrag(q, 0, true);
+    let t = 0;
+    const licht = q("#zschweiss");
+    while (licht.hidden && t < 9000) laufen(q, 16), (t += 16);
+    assert.ok(t < 4000, `Teil ${i}: erst nach ${t} ms`);
+    assert.ok(Math.abs(parseFloat(licht.style.left) - (m.offsetLeft + p[0] * 224)) < 0.1, `Teil ${i}: falscher Punkt`);
+    laufen(q, 17000);
+  }
+  STELLEN[0] = alt;
 }
 // „.arm“ ist auch die Klasse der grauen Knöpfe (zu wenig Geld): Die Regeln der Greifarme dürfen sie nicht treffen
 const { readFileSync } = await import("node:fs");

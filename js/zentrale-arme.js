@@ -26,7 +26,7 @@ export function griff(dx, dy) {
 // Wo die Arme an welchem Platz anfassen, als Anteil von #mechbild. Der erste Arm steht vorn. An den Drohnen arbeitet nur der nähere.
 export const STELLEN = { 0: { l: [0.34, 0.83], r: [0.64, 0.84] }, 1: { r: [0.53, 0.6], l: [0.46, 0.62] }, 8: { l: [0.2, 0.46], r: [0.26, 0.4] }, 6: { r: [0.58, 0.44], l: [0.44, 0.45] }, 7: { r: [0.66, 0.6], l: [0.54, 0.6] }, 2: { l: "#zd-beute" }, 5: { r: "#zd-kampf" } };
 
-export const DAUER = { hin: 2200, ran: 500, arbeit: 1600, weg: 450, heim: 2000, pause: 250 };
+export const DAUER = { hin: 2200, bringen: 1400, ran: 500, arbeit: 1600, weg: 450, heim: 2000, pause: 250 };
 const weich = (u) => u * u * u * (u * (u * 6 - 15) + 10); // steht an beiden Enden still, auch in der Beschleunigung
 const haltung = { l: [...RUHE], r: [...RUHE] };
 let uhr = 0, vorher = 0, lauf = null, aktiv = null, wunsch = null, ruheAb = 0, ruheArm = "l", heimweg = false;
@@ -75,6 +75,7 @@ function* einsatz(q, s, { nr, teil }, wie) {
   const x = d ? d.offsetLeft + d.offsetWidth * (s === "l" ? 0.35 : 0.65) : m.offsetLeft + ort[0] * m.offsetWidth, y = d ? d.offsetTop + d.offsetHeight * 0.4 : m.offsetTop + ort[1] * m.offsetHeight;
   const dx = s === "l" ? x - arm.offsetLeft : arm.offsetLeft - x, dy = y - arm.offsetTop, g = griff(dx, dy);
   if (!g) return;
+  for (const a of draussen()) if (a !== s) yield* fahren(a, RUHE, DAUER.bringen, HEIM); // nie zwei Arme zugleich
   const am = (zurueck, kipp = 0) => {
     const w = (g.neigung + kipp) / GRAD;
     return [g.tief, ...armWinkel(dx - zurueck * Math.cos(w), dy - g.tief - zurueck * Math.sin(w), g.neigung + kipp)];
@@ -87,7 +88,7 @@ function* einsatz(q, s, { nr, teil }, wie) {
     last.style.opacity = 1;
   }
   const zu = traegt ? 22 : 14;
-  yield* fahren(s, [...am(22), zu], DAUER.hin);
+  yield* fahren(s, [...am(22), zu], traegt ? DAUER.bringen : DAUER.hin);
   yield* fahren(s, [...am(0), zu], DAUER.ran, [0, 0, 0, 0, 0]);
   if (traegt) {
     last.style.opacity = 0;
@@ -113,6 +114,7 @@ function* programm(q, job) {
     if (wunsch) return; // inzwischen wurde ausgebaut: gleich noch einmal, diesmal mit dem Teil
     yield* einsatz(q, s, job, i ? "schweissen" : "schrauben");
   }
+  yield* heimholen(); // ein Arm, den ein neuer Auftrag unterwegs erwischt hat und der den neuen Punkt nicht erreicht
 }
 // Ohne Auftrag bewegt sich ab und zu ein Arm ein wenig, immer abwechselnd
 function* leerlauf() {
@@ -130,7 +132,9 @@ function* heimholen() {
 
 // nr = Platz oder -1 (Auswahl zu). teil: Es wurde gerade ausgebaut, der erste Arm bringt es mit. Gemerkt wird immer nur der letzte Wunsch.
 export function armAuftrag(q, nr, teil = false) {
-  const neu = STELLEN[nr] ? { nr, teil, ab: teil && typeof Object.values(STELLEN[nr])[0] === "string" ? uhr + KONTAKT * 2 : 0 } : null;
+  const neu = STELLEN[nr] ? { nr, teil, ort: STELLEN[nr], ab: teil && typeof Object.values(STELLEN[nr])[0] === "string" ? uhr + KONTAKT * 2 : 0 } : null;
+  // Beim Umbau am Mech hat jedes Bauteil seinen eigenen Punkt: Der Arm schwenkt sofort dorthin, statt erst fertig zu arbeiten
+  if (teil && aktiv?.nr === nr && aktiv.ort !== neu?.ort) return void (aufraeumen(q), (wunsch = neu), (lauf = aktiv = null));
   if (neu && aktiv?.nr === nr) {
     if (teil && !aktiv.teil) wunsch = neu;
     return;

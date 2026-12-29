@@ -166,6 +166,9 @@ assert.equal(await versionPruefen({ holen: async () => ({ text: async () => "" }
   const { stand } = text((s, g) => { g.level = "1e999"; g.kampf.stufe = "1e999"; g.btc.menge = "1e999"; s.gemeinsam.tech.punkte = "1e999"; s.gemeinsam.perma.punkte = "1e999"; s.gemeinsam.figur.name = "Infinity"; });
   assert.equal(stand.gemeinsam.figur.name, "Infinity");
   (function endlich(o, pfad) { for (const [k, v] of Object.entries(o)) v && typeof v === "object" ? endlich(v, pfad + "." + k) : assert.ok(typeof v !== "number" || Number.isFinite(v), pfad + "." + k); })(stand, "");
+  // Prüfung 29.12., Fund 8: riesige Zahlen aus Ständen vor V133
+  const pe = text((s) => (s.gemeinsam.perma = { punkte: 1e308, neustarts: 1e308 })).stand.gemeinsam.perma;
+  assert.deepEqual([pe.punkte, pe.neustarts, pe.exp, pe.durchlaeufe], [1e300, 1e300, 1e300, 1e300]);
   assert.ok(!text((s, g) => { delete g.upgrades; delete g.waehrungen; }).fehler);
   for (const n of readdirSync(new URL("staende", import.meta.url))) assert.ok(!ausText(lies("tests/staende/" + n)).fehler, n);
 }

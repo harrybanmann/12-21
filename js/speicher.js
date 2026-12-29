@@ -312,15 +312,15 @@ export function pruefen(stand) {
     },
   };
   // Version 34 (Harry 16.11.2026): Perma-Baum, Energie und Sammelbuch, für beide Seiten gemeinsam.
-  const pe = stand.gemeinsam.perma || {};
-  const zahlOder0 = (x) => Math.max(0, Math.floor(Number(x)) || 0);
+  const pe = stand.gemeinsam.perma || {}; // 7 oder "x" wirft unten mit Absicht: laden() sichert dann erst eine Kopie und repariert
+  const zahlOder0 = (x) => Math.min(RIESIG, Math.max(0, Math.floor(Number(x)) || 0));
   stand.gemeinsam.perma = {
     punkte: zahlOder0(pe.punkte),
     baum: permaBaum(pe.baum),
     ...(pe.alt && { alt: pe.alt }),
     neustarts: zahlOder0(pe.neustarts),
     leer: Math.min(zahlOder0(pe.neustarts), zahlOder0(pe.leer)), // Reisen ohne Punkte
-    exp: "exp" in pe ? zahlOder0(pe.exp) : zahlOder0(pe.neustarts) * reiseExp(132), // vor V133: jede Reise zählt voll
+    exp: "exp" in pe ? zahlOder0(pe.exp) : zahlOder0(zahlOder0(pe.neustarts) * reiseExp(132)), // vor V133: jede Reise zählt voll
     durchlaeufe: zahlOder0(pe.durchlaeufe ?? pe.neustarts),
     stufen: Object.fromEntries(Object.entries(pe.stufen || {}).filter(([k, v]) => typeof k === "string" && Number(v) > 0).map(([k, v]) => [k, zahlOder0(v)])),
   };

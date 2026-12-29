@@ -97,6 +97,8 @@ assert.ok(taste.left >= 240 * f - 1 && taste.left + taste.width <= 375 * f + 1 &
 }
 // Das Pult endet links von den Ketten (124), sonst verdeckt es sie
 assert.ok(vater.left + vater.width <= 118, "Pult vor den Ketten");
+// Querformat-Pfeil: war schon einmal beim Überschreiben der Datei verloren (7674aa3)
+assert.ok(css.includes("@keyframes zpfeil-weg") && css.includes('#ausruestung-bereich::after{content:"▼"'), "Pfeil fehlt");
 console.log("ok zentrale");
 
 // Jeder der zwölf Mechs hat seine gemessene Ketten-Linie, sonst steht er neben der Plattform

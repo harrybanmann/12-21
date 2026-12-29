@@ -2183,6 +2183,8 @@ export default {
   "Jetzt bauen": "Build now",
   "🔒 Noch gesperrt. Bauplan: Boss in Zeitalter 1": "🔒 Still locked. Blueprint: Era 1 boss",
   "Nichts angelegt. Tippe, um zu wählen.": "Nothing equipped. Tap to choose.",
+  "{0} angelegt": "{0} equipped",
+  "noch keine": "none yet",
   "🔒 Noch gesperrt": "🔒 Still locked",
   "Kommandozentrale": "Command Center",
   "wählen": "choose",

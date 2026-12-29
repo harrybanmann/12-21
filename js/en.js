@@ -1622,6 +1622,7 @@ export default {
   "NEW: Aus der Mech-Seite wird die Kommandozentrale. Tippe auf einen Platz, dann arbeiten die Greifarme am Mech": "NEW: The Mech page is now the Command Center. Tap a slot and the robot arms go to work on your mech",
   "NEW: In jeder Höhle leben jetzt eigene kleine Gegner": "NEW: Every cave now has its own small enemies",
   "NEW: Nach drei Niederlagen gegen denselben Boss zeigt das Fenster, was du noch ungenutzt hast": "NEW: After three losses to the same boss, the screen shows what you haven't used yet",
+  "Hinter der Mauer steht jetzt immer der Bunker deines Zeitalters": "The bunker behind the wall now always matches your era",
   "Bei langsamem Internet startet das Spiel etwas schneller": "The game starts a little faster on slow connections",
   "Die Aufgabe mit den Elite-Gegnern ist jetzt auch vor dem Boss schaffbar": "The elite enemy task can now be completed while waiting for the boss",
   "Die Höhlen in Zeitalter 9 und 10 sind leichter": "The caves in Eras 9 and 10 are easier",

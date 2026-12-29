@@ -1,20 +1,20 @@
-import { rigsPruefen } from "./rigs.js?v=195";
-import { handelPruefen } from "./handel.js?v=195";
-import { neueForschung, forschungPruefen } from "./forschung.js?v=195";
-import { reiseExp, permaBaum } from "./perma.js?v=195";
-import { loginPruefen } from "./login.js?v=195";
-import { erfolgePruefen } from "./erfolge.js?v=195";
-import { raketenPruefen } from "./faehigkeiten.js?v=195";
-import { statistikPruefen } from "./statistik.js?v=195";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=195";
-import { taeglichPruefen } from "./taeglich.js?v=195";
-import { drohnePruefen } from "./drohne.js?v=195";
-import { zielPruefen } from "./zieldrohne.js?v=195";
-import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=195";
-import { uhrPruefen } from "./uhr.js?v=195";
-import { einstiegPruefen, neuerEinstieg } from "./einstieg.js?v=195";
-import { schildPruefen } from "./schild.js?v=195";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=195";
+import { rigsPruefen } from "./rigs.js?v=196";
+import { handelPruefen } from "./handel.js?v=196";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=196";
+import { reiseExp, permaBaum } from "./perma.js?v=196";
+import { loginPruefen } from "./login.js?v=196";
+import { erfolgePruefen } from "./erfolge.js?v=196";
+import { raketenPruefen } from "./faehigkeiten.js?v=196";
+import { statistikPruefen } from "./statistik.js?v=196";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=196";
+import { taeglichPruefen } from "./taeglich.js?v=196";
+import { drohnePruefen } from "./drohne.js?v=196";
+import { zielPruefen } from "./zieldrohne.js?v=196";
+import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=196";
+import { uhrPruefen } from "./uhr.js?v=196";
+import { einstiegPruefen, neuerEinstieg } from "./einstieg.js?v=196";
+import { schildPruefen } from "./schild.js?v=196";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=196";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 

@@ -2,8 +2,8 @@
 // Antippen öffnet die Auswahl darunter. Die Seiten selbst (Kaufen, Preise) stehen weiter in mechSeite (js/artefakt-ui.js).
 // Punkte von Grafik 2 (mech-plaetze.json, 28.12.2026), ein Satz passt auf alle zwölf Mechs.
 // nr = Nummer der Seite dort; ziel = Punkt am Mech in Anteilen von #mechbild; satz = der Vater beim ersten Öffnen
-import { andocken, KONTAKT } from "./zentrale-effekte.js?v=195";
-import { armArbeitet, armAuftrag } from "./zentrale-arme.js?v=195";
+import { andocken, KONTAKT } from "./zentrale-effekte.js?v=196";
+import { armArbeitet, armAuftrag } from "./zentrale-arme.js?v=196";
 export const PLAETZE = [
   { nr: 0, name: "Bauteile", ziel: [0.478, 0.834], satz: "Hier baue ich ihn aus. Fang beim Rumpf an." },
   { nr: 1, name: "Munition", ziel: [0.5, 0.611], satz: "Neue Munition. Die alte wirkt schwächer weiter." },

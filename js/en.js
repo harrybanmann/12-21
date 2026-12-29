@@ -545,6 +545,12 @@ export default {
   // intro.js
   "Intro beim Start": "Intro at startup",
   "Tippen zum Starten": "Tap to start",
+  // Startseite 4: Kontrollmonitor (die Seite bringt ihr Englisch selbst mit)
+  "Funkspruch an Mech 1 Wir sind alle da. Hol uns die Zeit zurück!": "Message to Mech 1 We are all here. Bring back our time!",
+  "Kamera 1, Vorfeld": "Camera 1, outside",
+  "Kamera 2, Luftraum": "Camera 2, sky",
+  "Kamera 3, Bunkertor": "Camera 3, bunker door",
+  "Kamera 4, Werkstatt": "Camera 4, workshop",
   "12:21, tippen zum Starten": "12:21, tap to start",
   "HB Labs": "HB Labs",
 

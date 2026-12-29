@@ -1,0 +1,40 @@
+/* Startseite 4: Kontrollmonitor im Bunker (Website-Chat) */
+/* Lage der Glasfläche im gemalten Rahmen, gemessen in Prozent des Bildes; --w: Bildbreite, --my: Höhe der Glasmitte */
+#start{--w:max(148vw,72vh);--sy:0.4948;--v:1.7778;--my:37vh;--sl:18.6%;--so:35.2%;--sb:62.7%;--sh:28.6%}
+#start .geraet{position:absolute;left:50%;width:var(--w);aspect-ratio:1512/2688;top:calc(var(--my) - var(--w)*var(--v)*var(--sy));margin-left:calc(var(--w)*-0.5000)}
+#start .rahmen{position:absolute;inset:0;width:100%;height:100%}
+#start .led{position:absolute;width:3.4%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff3c8,#ffae3acc 28%,#ff7a1000 70%);opacity:.25} #start .led.rot{background:radial-gradient(#ffd6c8,#ff4a2acc 28%,#ff200000 70%)}
+#start.lebt .led{animation:led 3s ease-in-out infinite} @keyframes led{0%,100%{opacity:.15}50%{opacity:.85}}
+#start .abglanz{background:radial-gradient(ellipse 70% 36% at 50% var(--my),#4df0dc40,#4df0dc00);mix-blend-mode:screen}
+#start .schatten{background:linear-gradient(#0000 70%,#050708b0)}
+#start .schirm{position:absolute;left:var(--sl);top:var(--so);width:var(--sb);height:var(--sh);overflow:hidden;background:radial-gradient(#0d2f33,#051417 75%)}
+#start .schirm canvas{border-radius:0}
+#start .glas{background:repeating-linear-gradient(#0000 0 2px,#0003 2px 4px),radial-gradient(ellipse at 50% 45%,#0000 55%,#000a);pointer-events:none}
+#start .funk{position:absolute;left:9%;right:9%;top:7%;font:600 clamp(12px,1.75vh,16px)/1.3 "JetBrains Mono",ui-monospace,Menlo,monospace;color:#8ff3e6;text-shadow:0 0 8px #35d6c0;white-space:pre-line;min-height:4.2em}
+#start .strahl{background:#eafffb;transform:scale(0,.004)}
+#start .marke{position:absolute;left:9%;top:7%;font:600 clamp(11px,1.6vh,15px)/1.2 "JetBrains Mono",ui-monospace,Menlo,monospace;color:#d8fff6;text-shadow:0 0 3px #001512,0 0 8px #001512}
+/* Pult mit Öffnung, daraus fährt der Projektor hoch: die sichtbare Quelle des Hologramms. --cx/--cy: Mitte der Öffnung */
+#start{--pw:max(100vw,min(150vw,640px));--px:calc(50% - var(--pw)*.5);--pt:calc(100% - var(--pw)*.368);--cx:50%;--cy:calc(var(--pt) + var(--pw)*.0413);--rx:calc(var(--pw)*.11);--ry:calc(var(--pw)*.0247);
+--jw:calc(var(--rx)*1.88);--steig:calc(var(--jw)*.82);--ly:calc(var(--cy) - var(--steig) + var(--jw)*.25);--hl:min(42vw,20vh,250px);--hy:calc(var(--ly) - var(--hl)*.5 - 22px)}
+#start .pult{position:absolute;left:var(--px);top:var(--pt);width:var(--pw);max-width:none;height:auto;filter:brightness(.86)}
+#start .jbox{position:absolute;left:calc(var(--cx) - var(--rx));width:calc(var(--rx)*2);top:calc(var(--cy) - var(--steig));height:calc(var(--steig) + var(--ry))}
+#start .jbox img{position:absolute;left:3%;width:94%;top:0;height:auto}
+#start :is(.pultlicht,.linse){position:absolute;left:var(--cx);translate:-50% -50%;border-radius:50%;mix-blend-mode:screen;pointer-events:none}
+#start .pultlicht{top:var(--cy);width:calc(var(--rx)*5.4);height:calc(var(--rx)*1.5);background:radial-gradient(closest-side,#4df0dc70,#4df0dc26 55%,#4df0dc00)}
+#start .linse{top:var(--ly);width:calc(var(--rx)*1.6);height:calc(var(--rx)*.62);background:radial-gradient(closest-side,#f4fffd,#8ffff0 35%,#2fd6c0b0 62%,#4df0dc00)}
+#start .lkegel{position:absolute;left:calc(var(--cx) - var(--hl)*.5);width:var(--hl);top:var(--hy);height:calc(var(--ly) - var(--hy));transform-origin:50% 100%;mix-blend-mode:screen;pointer-events:none;
+background:linear-gradient(0deg,#8ffff0b0,#4df0dc45 45%,#4df0dc00);clip-path:polygon(calc(50% - var(--rx)*.66) 100%,calc(50% + var(--rx)*.66) 100%,100% 0,0 0)}
+#start .logo{left:var(--cx);top:var(--hy);--l:var(--hl)}
+#start .holo>*{position:absolute;inset:0;width:100%;height:100%}
+#start .holo .ziffern{left:26.5%;top:40.5%;width:47%;height:19.5%;filter:brightness(1.2)}
+#start .holo .abtast{height:9%;background:radial-gradient(ellipse 50% 50%,#d8fff0aa,#4df0dc00);opacity:0}
+/* Nur leichtes Atmen und ein Abtastbalken, nichts kippt oder springt */
+#start.lebt .holo{animation:atmen 4.4s ease-in-out infinite} @keyframes atmen{50%{opacity:.86;transform:scale(1.012)}}
+#start.lebt .abtast{animation:abtast 4s linear infinite}
+@keyframes abtast{0%{transform:translateY(1050%);opacity:0}15%,85%{opacity:.6}100%{transform:translateY(0);opacity:0}}
+#start .lampenlicht{position:absolute;left:-30vw;top:-20vh;width:90vmax;height:130vmax;transform-origin:20% 0;transform:rotate(-28deg);background:linear-gradient(90deg,#ffcf8a00 22%,#ffcf8a30 45%,#ffcf8a30 55%,#ffcf8a00 78%);mix-blend-mode:screen;pointer-events:none}
+#start .staub{mix-blend-mode:screen}
+@media (orientation:landscape){#start{--w:max(100vw,194vh);--sy:0.5011;--v:.5625;--my:46vh;--sl:25.5%;--so:16.5%;--sb:48.9%;--sh:67.2%}
+#start .geraet{aspect-ratio:2688/1512;margin-left:calc(var(--w)*-0.4997)} #start .led{width:2%}
+#start .funk{top:12%;left:6%;right:44%;font-size:clamp(11px,1.45vw,19px)}
+#start{--pw:max(104vw,880px);--px:calc(var(--cx) - var(--pw)*.697);--pt:calc(100% - 100px);--cx:calc(100% - var(--pw)*.303 + 1vw);--cy:calc(var(--pt) + var(--pw)*.025);--rx:calc(var(--pw)*.0668);--ry:calc(var(--pw)*.0145);--hl:min(19vw,40vh);--hy:calc(var(--ly) - var(--hl)*.5 - 16px)}}

@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { alsText, ausText, neuerStand } from "../js/speicher.js";
 import { testEnde } from "../js/test-ende.js";
 const wurzel = new URL("../", import.meta.url);
-const dateien = readdirSync(wurzel, { recursive: true }).filter((f) => /^(index\.html|sw\.js|(js|data|buehne)\/.*\.(js|html|json))$/.test(f) && f !== "js/test-ende.js");
+const dateien = readdirSync(wurzel, { recursive: true }).filter((f) => /^(index\.html|sw\.js|(js|data|buehne|css)\/.*\.(js|html|json|css))$/.test(f) && f !== "js/test-ende.js");
 assert.ok(dateien.length > 60 && dateien.includes("js/main.js") && dateien.includes("buehne/index.html"));
 
 const VERBOTEN = /test-?modus|test ?mode|zeitraffer|time-lapse|raffer(?![a-zäöü])|unsterblich|alles-?frei(?!e)|unlock everything|zum testen|for testing|testSchalten|testAuffuellen|data-test\b|test-(knopf|fenster|schalter|menue)|evo-(weiter|chip)|schauEvo|theGame(Messung|Protokoll)|echter-test|localhost|[?&](test|debug|cheat|god)\b/i;

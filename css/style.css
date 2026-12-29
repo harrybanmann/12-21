@@ -1295,11 +1295,6 @@ body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: ce
 .muni-kugel.leer { opacity: 0.3; filter: grayscale(1); }
 .effekt.element { --groesse: 56px; bottom: 30%; background-size: 400% 100%; }
 
-/* Echter Test mit Zeitraffer (Test-Werkzeug, 3.12.2026) */
-#raffer-band { position: fixed; top: var(--rand-oben); left: 50%; transform: translateX(-50%); z-index: 50; background: #c0392b; color: var(--htx,#d6fbff); font: 700 12px/1 var(--font-sans, sans-serif); padding: 3px 8px; border-radius: 0 0 8px 8px; pointer-events: none; }
-.raffer-reihe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-[data-raffer].an { outline: 3px solid #4fe6fa; }
-#raffer-messung { max-height: 240px; overflow: auto; font-size: 12px; background: rgba(0,0,0,.35); color: #e9edf5; padding: 6px; border-radius: 8px; white-space: pre-wrap; }
 
 /* Tech- und Perma-Baum als Gemini-Bild (Harry 4.12.2026): Knöpfe liegen genau auf den Kreisen des Bildes */
 .baum-bild { position: relative; width: 100%; max-width: 520px; margin: 4px auto 12px; aspect-ratio: 1536 / 2752; background: center / 100% 100% no-repeat; border-radius: 14px; }
@@ -1318,14 +1313,6 @@ body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: ce
 /* Fehlersuche V116 (4.12.2026): Held nicht ganz am linken Rand, etwas Abstand zur Kante */
 #spieler-box { margin-left: 3%; }
 
-/* Test-Menü mit Zeitraffer (Harry 4.12.2026): Knopf unter der Energie, Uhr für echte Zeit und Spielzeit */
-#test-knopf { position: absolute; left: 0; top: 34px; padding: 2px 8px; font-size: 12px; font-weight: 700; color: #e9edf5; background: rgba(20, 24, 34, 0.75); border: 2px solid #4d5870; border-radius: 12px; z-index: 5; }
-#test-knopf.an { background: #c0392b; border-color: #4fe6fa; color: var(--htx,#d6fbff); }
-#raffer-uhr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; }
-#raffer-uhr div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border, #4d5870); }
-#raffer-uhr span { font-size: 12px; opacity: 0.8; }
-#raffer-uhr b { font: 800 18px/1 var(--font-mono, monospace); color: #8deffc; }
-.raffer-reihe { grid-template-columns: repeat(5, 1fr); }
 
 /* ---------- V125: Kampf-Bühne (buehne/index.html) 9:16, Straße immer unten im Bild ---------- */
 #szene { container-type: size; background: #0c131a; padding: 4px 0 0; }
@@ -1385,8 +1372,7 @@ html body #aufstieg-balken { border: 1px solid #174556; background: #020509; bor
 html body #aufstieg-fuellung { background: linear-gradient(#fff5, #0000 50%), linear-gradient(90deg, #0e7490, #3fe8ff); }
 html body #energie-chip::before { content: "⚡"; margin-right: 4px; }
 html body #energie-chip { min-width: 0; padding: 0 9px; border-image: none; }
-html body #energie-chip, html body #test-knopf { background: var(--a-tafel); border: 1px solid var(--a-rand); border-radius: 9px; box-shadow: var(--a-kante); font: 700 12px/1 Inter, sans-serif; }
-html body #test-knopf.an { background: #7f1d1d; border-color: #ef4444; }
+html body #energie-chip { background: var(--a-tafel); border: 1px solid var(--a-rand); border-radius: 9px; box-shadow: var(--a-kante); font: 700 12px/1 Inter, sans-serif; }
 html body #boss-leben { padding: 4px 8px 6px; background: var(--a-tafel); border: 1px solid #7a2a2a; border-radius: 9px; box-shadow: var(--a-kante); }
 html body #spieler-box { width: 172px; padding: 5px 7px 6px; background: var(--a-tafel); border: 1px solid #2b8ea3; border-radius: 9px; box-shadow: var(--a-kante); }
 html body #spieler-box .balken { width: 100%; height: 14px; border: 1px solid #174556; border-radius: 4px; background: #020509; }
@@ -1461,7 +1447,7 @@ html body #upgrades .kachel { border-color: var(--a-rand); box-shadow: var(--a-k
 html body .fenster.seite .karte:not(.artefakt) { padding: 12px 12px 14px; }
 .kachel-name, .kachel-lv, .kachel-anzahl { font-family: Inter, system-ui, sans-serif; text-shadow: 0 1px 2px #000; }
 html body #dungeon-liste .kachel { background: var(--a-tafel) !important; border-color: var(--a-rand); box-shadow: var(--a-kante); }
-#energie-chip, #test-knopf { margin-left: 8px; }
+#energie-chip { margin-left: 8px; }
 
 .arena .ei-beute.geld { width: 18px; height: 18px; margin-left: -9px; }
 /* Gefallenes Geld und Schlüssel leuchten, damit sie auffallen (Harry 23.12.2026) */
@@ -1546,7 +1532,7 @@ html body .knopf:not(.rot,.still){border:1px solid #9df1fc;border-radius:9px;bac
 html body .knopf.still{border:1px solid var(--kk);border-radius:9px;background:var(--glas);box-shadow:var(--glow);}
 html body .reiter-knopf{border:1px solid var(--kk);border-radius:9px;background:var(--glas);box-shadow:var(--glow);}
 html body .reiter-knopf.an{border:1px solid var(--tk);border-radius:9px;background:var(--glas-an);box-shadow:var(--glow-an);color:var(--htx,#d6fbff);}
-html body :is(#info-zu,#energie-chip,#ton-knopf,#test-knopf:not(.an)){border:1px solid var(--tk);border-radius:9px;background:var(--glas-an);box-shadow:var(--glow-an);}
+html body :is(#info-zu,#energie-chip,#ton-knopf){border:1px solid var(--tk);border-radius:9px;background:var(--glas-an);box-shadow:var(--glow-an);}
 html body :is(#upgrades,#dungeon-liste,#raketen-plaetze,.namen,.sechs) .kachel{border:1px solid var(--kk);border-radius:9px;background:var(--glas);box-shadow:var(--glow);background-image:none!important;}
 html body :is(#upgrades,#dungeon-liste,#raketen-plaetze,.namen,.sechs) .kachel{background:var(--glas)!important}
 html body :is(#upgrades,#dungeon-liste,#raketen-plaetze,.namen,.sechs) .kachel.rund{overflow:visible}
@@ -1738,8 +1724,8 @@ html body #kopf #chip-held::after,html body #kopf #chip-zeit::after{content:"";p
 html body #reiter .reiter-knopf{min-height:44px;height:44px}
 html body #info-zu{width:44px;height:44px}
 html body .fenster .knopf.klein,html body #geschichte-zu{min-height:44px}
-html body #ton-knopf::after,html body #test-knopf::after{content:"";position:absolute;inset:-7px -5px}
-html body #ton-knopf,html body #test-knopf{overflow:visible}
+html body #ton-knopf::after{content:"";position:absolute;inset:-7px -5px}
+html body #ton-knopf{overflow:visible}
 /* HOLO 2: eckige Kopfzeile mit Zeitalter-Schild, untere Leiste mit tuerkisen Symbolen */
 html body #kopf{border-bottom:1px solid #3fe8ff;box-shadow:0 0 12px #3fe8ff66}
 html body #kopf #chip-zeit{width:138px;height:44px;border:0;border-radius:0;background:linear-gradient(#135a6e,#062432);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);box-shadow:inset 0 0 0 1.5px #7ff4ff,inset 0 0 14px #3fe8ff99}
@@ -1773,7 +1759,6 @@ html body :is(.kachel[data-upgrade]:not(.matt),.kachel:has(.kachel-punkt),.bunke
 @media (prefers-reduced-motion:reduce){html body :is(.kachel,.bunker-modul){animation:none!important}html body :is(.kachel[data-upgrade]:not(.matt),.kachel:has(.kachel-punkt),.bunker-modul.bereit){box-shadow:0 0 10px #ffc21a!important}}
 /* HOLO Kampf-Knoepfe und alle Fenster */
 html body :is(#energie-chip,#ton-knopf){filter:var(--holo)}
-html body #test-knopf{color:#cffaff}
 html body #wellen-punkte{filter:var(--holo)}
 html body #info-bild,html body .login-lohn::before,html body .login-lohn>*:not(:only-child){filter:var(--holo)}
 html body :is(#zurueck,.info-karte,#login .karte,#beute-streifen,#boss-leben,#einfuehrung,#kurzmeldung,#hinweis,#event-band,#menue .karte,#speicher-hinweis){border:1px solid #3fe8ff99!important;border-radius:6px!important;box-shadow:inset 0 0 18px #3fe8ff2e,0 0 14px #3fe8ff66!important}
@@ -1832,7 +1817,6 @@ html body .neu-zeile .knopf{background:var(--eck) no-repeat,var(--glas-an)!impor
 html body .kachel[style*="rgb(184, 134, 46)"]{background:#1d7f92!important}
 
 /* Test: Mech-Evos durchschalten, rechts unter dem Boss-Knopf */
-html body #evo-chip{position:fixed;right:8px;left:auto;width:auto;margin:0;padding:0 12px;top:calc(var(--rand-oben) + 250px);z-index:20;min-height:44px}
 
 /* Effekte „Aus“: Daueranimationen laufen nur einmal */
 html[data-effekte=aus] *,html[data-effekte=aus] *::before,html[data-effekte=aus] *::after{animation-iteration-count:1!important}
@@ -2114,8 +2098,8 @@ button[data-stand=gut]>i{background:currentColor;-webkit-mask:var(--haken) cente
 button[data-stand=fehler]>i{display:none}
 @keyframes antwort-kreis{to{rotate:1turn}}
 @media (prefers-reduced-motion:reduce){button[data-stand=laeuft]>i{animation:none}}
-/* Handy quer: Energie, Zeitraffer und Ton nebeneinander, sonst liegen sie über dem Mech */
-@media (orientation: landscape) and (max-height: 500px) { #ton-knopf { top: 0; left: 84px; } #test-knopf { top: 0; left: 124px; }
+/* Handy quer: Energie und Ton nebeneinander, sonst liegen sie über dem Mech */
+@media (orientation: landscape) and (max-height: 500px) { #ton-knopf { top: 0; left: 84px; }
   /* In der Höhle steht „Verlassen“ über der Reiter-Zeile, die dort nichts tut, und der Satz des Wächters unten: so bleiben Kampf und Lebensbalken frei */
   html body #dungeon-leiste:not(#_) { top: auto !important; bottom: calc(var(--rand-unten) + 58px); width: min(472px, 96vw) !important; }
   body:has(#dungeon-leiste) #kurzmeldung { top: auto; bottom: calc(var(--rand-unten) + 10px); max-width: min(460px, 96vw); }

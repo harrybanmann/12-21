@@ -6,3 +6,9 @@ test("Tech-Baum: nur ein Baum sichtbar, auch auf breiten Handys", () => {
   assert.match(css, /\.tp\{position:relative;flex:0 0 100%;/);
   assert.match(css, /\.tin\{position:absolute;left:calc\(50% - 202\.5px\)/);
 });
+test("Tech-Baum: gewählter Knoten hat Lichtbogen und Funke statt Kasten", () => {
+  const look = readFileSync(new URL("../css/look.css", import.meta.url), "utf8");
+  assert.match(look, /\.kt\.wahl:not\(#_\)::after \{[^}]*conic-gradient/);
+  assert.doesNotMatch(look, /--e: linear-gradient\(var\(--lampe\)/);
+  assert.match(look, /data-effekte=aus\]\) \.tlinien \.funke \{ display: none/);
+});

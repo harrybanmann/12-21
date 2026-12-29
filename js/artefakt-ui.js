@@ -64,6 +64,32 @@ function aufgehen(feld, von, neue) {
     kt[n].animate([{ filter: "grayscale(1) brightness(.55)", scale: 1 }, { filter: "brightness(1.35)", scale: 1.1, offset: 0.55 }, { filter: "none", scale: 1 }], { duration: 900, delay: 450, fill: "backwards", easing: "ease-in-out" });
   }
 }
+// Funke in den Leitungen des gewählten Knotens, immer zu ihm hin. <polyline>, weil jeder <path> als Verbindung zählt.
+// Neu gebaut nur bei anderer Wahl oder anderen Leitungen, sonst begänne er bei jedem Zeichnen von vorn.
+function funken(felder, za, wahl) {
+  felder.forEach((p, z) => {
+    const rohre = z !== za ? [] : [...p.querySelectorAll("path.rohr")].filter((l) => l.style.display !== "none");
+    let an = rohre.filter((l) => +l.dataset.n === wahl);
+    const hinein = an.length > 0;
+    if (!hinein) an = rohre.filter((l) => +l.dataset.v === wahl); // Startknoten: rückwärts zu ihm
+    const stand = an.map((l) => l.dataset.v + ">" + l.dataset.n).join();
+    if ((p.dataset.funke || "") === stand) return;
+    p.dataset.funke = stand;
+    p.querySelectorAll(".funke").forEach((f) => f.remove());
+    for (const l of an) {
+      const [x, y, knick, x2, y2] = l.getAttribute("d").match(/-?[\d.]+/g);
+      const punkte = [`${x},${y}`, `${x},${knick}`, `${x2},${knick}`, `${x2},${y2}`];
+      if (!hinein) punkte.reverse();
+      for (const art of ["funke hof", "funke"]) {
+        const f = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        f.setAttribute("points", punkte.join(" "));
+        f.setAttribute("class", art);
+        f.setAttribute("pathLength", "100");
+        l.parentNode.append(f);
+      }
+    }
+  });
+}
 export function techSeite(fenster, api) {
   const fo = api.forschung;
   const q = seiteBauen(
@@ -121,6 +147,7 @@ export function techSeite(fenster, api) {
         l.classList.toggle("an", fo.stufe(z, i) > 0);
       });
     });
+    funken(felder, za, wahl);
     const baum = q("#tbaum"), ziel = felder[za].offsetLeft - felder[0].offsetLeft;
     if (!wischt && baum.clientWidth && Math.abs(baum.scrollLeft - ziel) > 4) baum.scrollTo({ left: ziel });
     txt(q("#tname"), k.name + " " + st + "/12");

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 globalThis.window = { EFFEKTE: "voll" };
 globalThis.matchMedia = () => ({ matches: false });
-const { ARBEITEN, ARM, armAuftrag, armTakt, funkenbahn, GREIFER, RUHE, STELLEN, werkzeuge } = await import("../js/zentrale-arme.js");
+const { ARM, armAuftrag, armTakt, funkenbahn, RUHE, STELLEN, UNTERARM, WERKZEUG } = await import("../js/zentrale-arme.js");
 const { PUNKTE, stelle } = await import("../js/bauteil-ansicht.js");
 const { KETTE, PLAETZE } = await import("../js/zentrale.js");
 for (const { nr } of PLAETZE) assert.ok(STELLEN[nr], "Platz " + nr);
@@ -14,15 +14,15 @@ function buehne(evo) {
   const [u, x] = KETTE[evo], alle = {}, mech = Object.assign(e(), { offsetLeft: 218 - x * 224, offsetTop: HOCH - 80 + (1 - u) * 191 - 191, offsetWidth: 224, offsetHeight: 191 });
   const drohne = (ox, oy, w) => Object.assign(e(), { offsetWidth: w * 224, offsetHeight: w * 224 * 0.81, offsetLeft: mech.offsetLeft + (ox - w / 2) * 224, offsetTop: mech.offsetTop + oy * 191 - w * 0.405 * 224 });
   const arm = (links) => Object.assign(e(), { offsetLeft: links, offsetTop: HOCH - 307, querySelector(w) { return (this[w] ??= e()); } });
-  Object.assign(alle, { "#mechbild": mech, "#zd-beute": drohne(0.071, 0.1, 0.169), "#zd-kampf": drohne(0.835, 0.166, 0.225), ".arm.l": arm(9), ".arm.r": arm(396) });
+  Object.assign(alle, { "#mechbild": mech, "#zd-beute": drohne(0.071, 0.1, 0.169), "#zd-kampf": drohne(0.835, 0.166, 0.225), ".arm.l": arm(26), ".arm.r": arm(379) });
   for (const id of ["#zschweiss", "#zschweiss2", "#zhalle", "#zhalle2"]) alle[id] = Object.assign(e(), { hidden: true });
   return (id) => (alle[id] ??= e());
 }
 const grad = (t) => parseFloat(t.slice(7));
 const stand = (q, s) => { const a = q(".arm." + s); return [parseFloat(a.style.translate.slice(2)), ...[".oa", ".ua", ".gr"].map((g) => grad(a[g].style.transform))]; };
 const spitze = (q, s) => {
-  const a = q(".arm." + s), h = stand(q, s), r = Math.PI / 180, [o, u, g] = [h[1], h[1] + h[2], h[1] + h[2] + h[3]].map((w) => w * r);
-  const x = ARM * Math.cos(o) + ARM * Math.cos(u) + GREIFER * Math.cos(g), y = h[0] + ARM * Math.sin(o) + ARM * Math.sin(u) + GREIFER * Math.sin(g);
+  const a = q(".arm." + s), h = stand(q, s), r = Math.PI / 180, w = WERKZEUG[s], [o, u, g] = [h[1], h[1] + h[2], h[1] + h[2] + h[3] + w.a].map((v) => v * r);
+  const x = ARM * Math.cos(o) + UNTERARM * Math.cos(u) + w.l * Math.cos(g), y = h[0] + ARM * Math.sin(o) + UNTERARM * Math.sin(u) + w.l * Math.sin(g);
   return [a.offsetLeft + (s === "l" ? x : -x), a.offsetTop + y];
 };
 let zeit = 0;
@@ -35,6 +35,7 @@ function laufen(q, ms) {
     armTakt(q, (zeit += 16));
     ["l", "r"].forEach((s, n) => {
       stand(q, s).forEach((w, i) => assert.ok(Math.abs(w - vor[n][i]) < 20, `Sprung ${vor[n][i]} auf ${w}`));
+      assert.ok(stand(q, s)[2] >= 0, `Ellbogen falsch herum: ${stand(q, s)[2]}`);
       const licht = q(n ? "#zschweiss2" : "#zschweiss"), werk = q(".arm." + s).dataset.w;
       if (arbeit(q, s)) kontakt[s]++, kontakt.werk.add(s + werk);
       if (licht.hidden) return;
@@ -53,22 +54,16 @@ for (let evo = 1; evo <= 12; evo++) {
   for (const nr in STELLEN) {
     armAuftrag(q, +nr);
     const da = {};
-    for (let t = 0; t < 4000; t += 16) laufen(q, 16), ["l", "r"].forEach((s) => arbeit(q, s) && (da[s] ??= t));
-    for (const s in STELLEN[nr]) assert.ok(da[s] < 2600, `Evo ${evo}, Platz ${nr}, Arm ${s} erst nach ${da[s]} ms`);
+    for (let t = 0; t < 5000; t += 16) laufen(q, 16), ["l", "r"].forEach((s) => arbeit(q, s) && (da[s] ??= t));
+    for (const s in STELLEN[nr]) assert.ok(da[s] < 3700, `Evo ${evo}, Platz ${nr}, Arm ${s} erst nach ${da[s]} ms`);
     armAuftrag(q, -1);
     laufen(q, 900);
   }
 }
-// Die zwei Arme nehmen nie dasselbe Werkzeug, beim selben Teil wechselt es jedes Mal
-for (let teil = 0; teil < 12; teil++) for (let n = 0; n < 9; n++) {
-  const [a, b] = werkzeuge(teil, n);
-  assert.ok(a !== b && werkzeuge(teil, n + 1)[0] !== a);
-}
-assert.equal(ARBEITEN.length, 12);
 // Funken fallen und prallen am Boden ab, keiner fällt durch
 const bahn = funkenbahn(0, 0, -Math.PI / 2, 100, 40);
 assert.ok(bahn.every((p) => p[1] <= 40) && bahn.some((p, i) => i && p[1] < bahn[i - 1][1] && bahn[i - 1][1] === 40));
-// Ausbau am Mech: Das Teil ist in 1,5 s an seiner Stelle, beide Arme nacheinander sind nach 3,7 s fertig. Auch mitten aus einem anderen Einsatz
+// Ausbau am Mech: Das Teil ist in 2,3 s an seiner Stelle, beide Arme nacheinander sind nach 5,2 s fertig. Auch mitten aus einem anderen Einsatz
 {
   window.EFFEKTE = "voll";
   const q = buehne(5), m = q("#mechbild"), alt = STELLEN[0];
@@ -81,12 +76,12 @@ assert.ok(bahn.every((p) => p[1] <= 40) && bahn.some((p, i) => i && p[1] < bahn[
     armAuftrag(q, 0, true);
     laufen(q, 16); // erst dieser Takt räumt das Licht vom abgebrochenen Einsatz weg
     let t = 16;
-    const erster = Object.keys(STELLEN[0])[0], licht = q(erster === "l" ? "#zschweiss" : "#zschweiss2");
+    const erster = Object.keys(STELLEN[0]).sort()[0], licht = q(erster === "l" ? "#zschweiss" : "#zschweiss2");
     while (!arbeit(q, erster) && t < 9000) laufen(q, 16), (t += 16);
-    assert.ok(t < 1500, `Teil ${i}: erst nach ${t} ms`);
+    assert.ok(t < 2300, `Teil ${i}: erst nach ${t} ms`);
     if (!licht.hidden) assert.ok(Math.abs(parseFloat(licht.style.left) - (m.offsetLeft + p[0] * 224)) < 14, `Teil ${i}: falscher Punkt`);
-    const zweiter = erster === "l" ? "r" : "l", k = laufen(q, 3700 - t);
-    assert.ok(!arbeit(q, erster) && !arbeit(q, zweiter), `Teil ${i}: arbeitet noch nach 3,7 s`);
+    const zweiter = erster === "l" ? "r" : "l", k = laufen(q, 5200 - t);
+    assert.ok(!arbeit(q, erster) && !arbeit(q, zweiter), `Teil ${i}: arbeitet noch nach 5,2 s`);
     assert.ok(!(zweiter in STELLEN[0]) || k[zweiter] > 10, `Teil ${i}: der zweite Arm kommt nicht`);
     laufen(q, 2000);
   }

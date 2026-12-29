@@ -11,20 +11,10 @@
 .zschweiss.schleifen,.zschweiss.haemmern{width:52px;height:52px;margin:-26px;background:radial-gradient(var(--z-weiss) 8%,var(--z-arm-4) 25%,var(--z-arm-5) 45%,var(--z-boden-0) 70%)}
 .zhalle{position:absolute;z-index:3;width:300px;height:300px;margin:-150px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(var(--z-arm-6),var(--z-arm-7) 30%,var(--z-boden-0) 68%)}
 .zhalle.schrauben,.zhalle.schleifen,.zhalle.haemmern{background:radial-gradient(var(--z-arm-8),var(--z-arm-9) 30%,var(--z-boden-0) 68%)}
-.zhalle.scannen{background:radial-gradient(var(--z-arm-10),var(--z-arm-11) 30%,var(--z-boden-0) 68%)}
 .zschweiss[hidden],.zhalle[hidden]{display:none}.zd.fest{animation-play-state:paused!important}
 .ze-funke.weiss{height:2px;background:linear-gradient(90deg,var(--z-arm-12),var(--z-arm-13) 45%,var(--z-weiss))}
 .ze-naht{position:absolute;z-index:4;width:0;height:3px;margin-top:-1.5px;border-radius:2px;pointer-events:none;background:var(--z-weiss);box-shadow:0 0 8px 3px var(--z-arm-4)}
-.ze-scan{position:absolute;z-index:4;width:62px;height:2px;margin:-1px -31px;pointer-events:none;background:linear-gradient(90deg,var(--z-boden-0),var(--z-arm-14) 20%,var(--z-arm-15) 50%,var(--z-arm-14) 80%,var(--z-boden-0));box-shadow:0 0 9px 3px var(--z-arm-16)}
 /* Werkzeugkopf an der Spitze (71 Punkte vor dem Handgelenk), nur solange der Arm arbeitet */
-i.arm i.wz{left:71px;top:0;z-index:2}
-i.arm i.wz::before{display:none;scale:1.6;transform-origin:100% 50%}
-i.arm[data-w=schweissen] i.wz::before{display:block;left:-22px;top:-4px;width:22px;height:8px;border-radius:3px 6px 6px 3px;background:linear-gradient(90deg,var(--z-arm-17) 55%,var(--z-arm-18) 55% 80%,var(--z-arm-19) 80%);box-shadow:0 0 0 1px var(--z-arm-20)}
-i.arm[data-w=schrauben] i.wz::before{display:block;left:-17px;top:-4px;width:17px;height:8px;border-radius:2px;background:repeating-linear-gradient(115deg,var(--z-arm-21) 0 2px,var(--z-arm-22) 2px 4px);box-shadow:0 0 0 1px var(--z-arm-20);animation:zdreh .12s linear infinite}
-i.arm[data-w=schleifen] i.wz::before{display:block;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;background:repeating-conic-gradient(var(--z-arm-23) 0 20deg,var(--z-arm-24) 20deg 45deg);box-shadow:0 0 0 1.5px var(--z-arm-20),inset 0 0 0 6px var(--z-arm-25);animation:zkreis .18s linear infinite}
-i.arm[data-w=haemmern] i.wz::before{display:block;left:-9px;top:-13px;width:10px;height:26px;border-radius:3px;background:linear-gradient(90deg,var(--z-arm-26),var(--z-arm-27) 55%,var(--z-arm-28));box-shadow:0 0 0 1.5px var(--z-arm-20)}
-i.arm[data-w=scannen] i.wz::before{display:block;left:-14px;top:-7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 60% 50%,var(--z-arm-15) 12%,var(--z-arm-29) 38%,var(--z-arm-30) 62%);box-shadow:0 0 0 1.5px var(--z-arm-20),0 0 9px 2px var(--z-arm-31)}
 @keyframes zdreh{to{background-position:9px 0}}@keyframes zkreis{to{rotate:1turn}}
 /* Das getragene Teil liegt vor der Zange, sonst sieht man es nicht */
 i.arm i.teil{z-index:3}i.arm .teil>.tb{position:absolute;width:44px;height:44px;left:10px;top:-8px}
-i.arm:not([data-w=""]) i:is(.bo,.bu){display:none}

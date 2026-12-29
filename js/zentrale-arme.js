@@ -1,25 +1,35 @@
-// Kommandozentrale: die zwei Greifarme (Harry 29.12.2026: „schnell drehen und an dem Punkt wo sie hin müssen langsamer werden und schweißen“).
-// Schnell ausschwenken, weich abbremsen, dicht an der Stelle kriechen, dann arbeiten: schweißen, schrauben, schleifen, hämmern, prüfen.
-// Einer nach dem anderen, nie beide zusammen (Harry 28.12.2026), jeder mit anderem Werkzeug. armTakt() läuft bei jedem gemalten Bild der Zentrale. Jede Bewegung beginnt
-// bei der Haltung, die der Arm gerade hat: Schnelles Antippen kann nichts springen lassen.
+// Kommandozentrale: die zwei Greifarme (Harry 29.12.2026: „Animationen zu schlecht und Arme bewegen sich unnatürlich“, darum neu gebaut).
+// Gemalte Teile mit festen Längen. Nicht die Gelenke werden verstellt, sondern die Werkzeugspitze fährt eine Bahn, die Winkel folgen daraus
+// (Umkehr-Kinematik). Der Ellbogen knickt immer nach derselben Seite, weich los, weich an, leicht nachschwingend.
+// Links der Greifer (bringt das Teil und zieht fest), rechts der Schweißkopf. Einer nach dem anderen (Harry 28.12.2026). armTakt() läuft bei jedem gemalten Bild.
 import { einrasten } from "./zentrale-effekte.js?v=199";
 
-// Oberarm und Unterarm je 100 lang, bis zur Spitze des mittleren Fingers noch 71 (greifer-koerper.webp, 272 Punkte mal 0,268)
-export const ARM = 100, GREIFER = 71;
-// Haltung: [Schlitten nach unten, Oberarm, Unterarm, Greifer, Zange zu]. Winkel jeweils zum Teil davor, in Grad, wie in css/zentrale.css
-export const RUHE = [0, -62, 74, 62, 0];
+// Schulter–Ellbogen und Ellbogen–Handgelenk, gleicher Maßstab wie in css/zentrale.css (Bildpunkte mal 0,1157)
+export const ARM = 100, UNTERARM = 91.4;
+// Spitze vom Handgelenk aus: Länge und Winkel. Der Schweißkopf hat seine Düse unter der Achse
+export const WERKZEUG = { l: { l: 72, a: 0 }, r: { l: 72.7, a: 9.35 } };
+export const ARBEIT = { l: "schrauben", r: "schweissen" };
+// Haltung in Ruhe: [Schlitten nach unten, Oberarm, Unterarm, Handgelenk, Zange zu]. Winkel jeweils zum Teil davor, in Grad
+export const RUHE = [0, -62, 74, 62, -8];
 const GRAD = 180 / Math.PI;
-export function armWinkel(dx, dy, neigung = 35) {
-  const g = neigung / GRAD, hx = dx - GREIFER * Math.cos(g), hy = dy - GREIFER * Math.sin(g), weit = Math.min(2 * ARM - 1, Math.hypot(hx, hy));
-  const richtung = Math.atan2(hy, hx), knick = Math.acos(weit / 2 / ARM);
-  return [(richtung - knick) * GRAD, 2 * knick * GRAD, neigung - (richtung + knick) * GRAD];
+export function armWinkel(dx, dy, neigung, { l, a }) {
+  const g = (neigung + a) / GRAD, hx = dx - l * Math.cos(g), hy = dy - l * Math.sin(g);
+  const weit = Math.max(30, Math.min(ARM + UNTERARM - 1, Math.hypot(hx, hy)));
+  const knick = Math.acos((weit * weit - ARM * ARM - UNTERARM * UNTERARM) / (2 * ARM * UNTERARM));
+  const schulter = Math.atan2(hy, hx) - Math.atan2(UNTERARM * Math.sin(knick), ARM + UNTERARM * Math.cos(knick));
+  return [schulter * GRAD, knick * GRAD, neigung - (schulter + knick) * GRAD];
+}
+// Wo die Spitze bei diesen Gelenkwinkeln steht, als Fahrziel [x, y, Neigung, Schlitten, Zange]
+function spitzeBei([tief, s, e, h, zange], { l, a }) {
+  const o = s / GRAD, u = (s + e) / GRAD, g = (s + e + h + a) / GRAD;
+  return [ARM * Math.cos(o) + UNTERARM * Math.cos(u) + l * Math.cos(g), tief + ARM * Math.sin(o) + UNTERARM * Math.sin(u) + l * Math.sin(g), s + e + h, tief, zange];
 }
 // Schulter so wenig wie möglich absenken, dann die Neigung, bei der der Arm den Punkt wirklich erreicht. dx, dy von der Schulter aus
-export function griff(dx, dy) {
+export function griff(dx, dy, { l, a } = WERKZEUG.l) {
   for (let tief = 0; tief < 320; tief += 4)
     for (const neigung of [35, 45, 25, 55, 15, 65]) {
-      const g = neigung / GRAD, weit = Math.hypot(dx - GREIFER * Math.cos(g), dy - tief - GREIFER * Math.sin(g));
-      if (weit > 55 && weit < 188) return { tief, neigung };
+      const g = (neigung + a) / GRAD, weit = Math.hypot(dx - l * Math.cos(g), dy - tief - l * Math.sin(g));
+      if (weit > 55 && weit < 186) return { tief, neigung };
     }
   return null;
 }
@@ -27,44 +37,43 @@ export function griff(dx, dy) {
 // Wo die Arme an welchem Platz anfassen, als Anteil von #mechbild. Der erste Arm steht vorn. An den Drohnen arbeitet nur der nähere.
 export const STELLEN = { 0: { l: [0.34, 0.83], r: [0.64, 0.84] }, 1: { r: [0.53, 0.6], l: [0.46, 0.62] }, 8: { l: [0.2, 0.46], r: [0.26, 0.4] }, 6: { r: [0.58, 0.44], l: [0.44, 0.45] }, 7: { r: [0.66, 0.6], l: [0.54, 0.6] }, 2: { l: "#zd-beute" }, 5: { r: "#zd-kampf" } };
 
-export const DAUER = { greifen: 300, hin: 340, ran: 220, arbeit: 520, weg: 120, heim: 360 };
-// Welche Arbeit zu welchem Teil passt (Reihenfolge wie BAUTEILE). Die zwei Arme nehmen nie dieselbe, und es wechselt bei jedem Mal
-export const ARBEITEN = [
-  ["schweissen", "scannen", "schrauben"], ["scannen", "schrauben", "schweissen"], ["schweissen", "haemmern", "schleifen"], ["haemmern", "schrauben", "schleifen"],
-  ["schrauben", "schleifen", "scannen"], ["scannen", "schweissen", "schrauben"], ["schrauben", "schweissen", "haemmern"], ["schrauben", "haemmern", "schleifen"],
-  ["haemmern", "scannen", "schweissen"], ["schweissen", "schrauben", "scannen"], ["schrauben", "schleifen", "haemmern"], ["schweissen", "scannen", "schleifen"],
-];
-let gewaehlt = -1, einsaetze = 0;
+export const DAUER = { arbeit: 460, nach: 180 };
+let gewaehlt = -1;
 export const teilMerken = (i) => (gewaehlt = i);
-export function werkzeuge(teil, n) {
-  const l = ARBEITEN[teil] || ["schrauben", "schweissen", "scannen", "schleifen", "haemmern"];
-  return [l[n % l.length], l[(n + 1) % l.length]];
-}
 
-// Schnell los, lang und weich aus: Die höchste Geschwindigkeit liegt im ersten Viertel
-const schwung = (u) => 1 - (1 - u) ** 4 * (1 + 4 * u);
-const weich = (u) => u * u * (3 - 2 * u);
-const HIN = [0, 0, 0.1, 0.18, 0], HEIM = [0.18, 0.12, 0.06, 0, 0], ZUGLEICH = [0, 0, 0, 0, 0];
+// Ruckfrei: Geschwindigkeit und Beschleunigung sind an beiden Enden null
+const weich = (u) => u * u * u * (10 - 15 * u + 6 * u * u);
 const SEITEN = ["l", "r"];
-const arme = { l: { h: [...RUHE], roll: 1, werk: "" }, r: { h: [...RUHE], roll: 1, werk: "" } };
+const RUHEZIEL = { l: spitzeBei(RUHE, WERKZEUG.l), r: spitzeBei(RUHE, WERKZEUG.r) };
+const arme = { l: { p: [...RUHEZIEL.l], werk: "" }, r: { p: [...RUHEZIEL.r], werk: "" } };
 let uhr = 0, vorher = 0, lauf = null, aktiv = null, wunsch = null, ruheAb = 0, ruheArm = "l";
 const kind = (q, s, w) => q(".arm." + s).querySelector(w);
 const menge = () => (window.EFFEKTE === "voll" ? 1 : 0.5);
 
-// Die Gelenke laufen nacheinander los und kommen nacheinander an. rollen: Das Handgelenk dreht sich unterwegs einmal um sich
-function* fahren(s, ziel, dauer, { folge = HIN, kurve = schwung, rollen = false } = {}) {
-  const a = arme[s], von = [...a.h], start = uhr, rest = 1 - Math.max(...folge);
+// Die Spitze fährt in einem flachen Bogen zum Ziel und schwingt kurz nach. Weiter Weg, mehr Zeit
+function* fahren(s, ziel, { dauer, bogen = 0.12, nach = true } = {}) {
+  const a = arme[s], von = [...a.p], start = uhr, dx = ziel[0] - von[0], dy = ziel[1] - von[1], weg = Math.hypot(dx, dy);
+  dauer ??= 240 + weg * 1.1;
   for (let u = 0; u < 1; ) {
     u = Math.min(1, (uhr - start) / dauer);
-    a.h = von.map((w, i) => w + (ziel[i] - w) * kurve(Math.max(0, Math.min(1, (u - folge[i]) / rest))));
-    a.roll = rollen ? Math.cos(2 * Math.PI * kurve(u)) : 1;
+    const k = weich(u);
+    a.p = von.map((w, i) => w + (ziel[i] - w) * k);
+    a.p[1] -= weg * bogen * Math.sin(Math.PI * k);
     yield;
   }
+  if (!nach || weg < 20) return;
+  const aus = Math.min(5, weg * 0.04);
+  for (let t = 0; t < DAUER.nach; t = uhr - start - dauer) {
+    const x = aus * (t / 45) * Math.exp(-t / 45) * Math.sin(t / 28) * (1 - t / DAUER.nach);
+    a.p = [ziel[0] + (dx / weg) * x, ziel[1] + (dy / weg) * x, ziel[2], ziel[3], ziel[4]];
+    yield;
+  }
+  a.p = [...ziel];
 }
 function* warten(dauer) {
   for (const ende = uhr + dauer; uhr < ende; ) yield;
 }
-const heim = (s) => fahren(s, RUHE, DAUER.heim, { folge: HEIM, kurve: weich });
+const heim = (s) => fahren(s, RUHEZIEL[s], { bogen: 0.08 });
 
 // ---------- Effekte: alles hängt an der Bühne und räumt sich selbst weg ----------
 function stueck(q, klasse, x, y) {
@@ -106,132 +115,110 @@ function licht(q, s, art, x = 0, y = 0, hell = 0) {
   h.style.opacity = hell * 0.5;
 }
 
-// Die fünf Arbeiten: je Bild wohin die Spitze geht, wie sich das Handgelenk dreht, Licht und Funken
+// Arbeiten: festziehen (Greifer dreht am Handgelenk) und schweißen. am() gibt das Fahrziel mit der Spitze am Punkt
 function* arbeiten(q, s, art, am, x, y, boden) {
-  const a = arme[s], start = uhr, dauer = DAUER.arbeit, raus = s === "l" ? Math.PI * 1.12 : -Math.PI * 0.12;
-  let naechster = 0, schlag = 0, naht = null, linie = null;
+  const a = arme[s], start = uhr, dauer = DAUER.arbeit;
+  let naechster = 0, naht = null;
   if (art === "schweissen") naht = stueck(q, "ze-naht", x - 13, y);
-  if (art === "scannen") linie = stueck(q, "ze-scan", x, y);
   while (uhr - start < dauer) {
-    const t = uhr - start, u = t / dauer, rand = Math.min(1, t / 130, (dauer - t) / 130);
-    let dx = 0, dy = 0, zurueck = 0, hell = 0.65 + Math.random() * 0.35;
-    a.roll = 1;
+    const t = uhr - start, u = t / dauer, rand = weich(Math.max(0, Math.min(1, t / 150, (dauer - t) / 150)));
     if (art === "schweissen") {
-      dx = (-13 + 26 * u) * rand;
-      dy = 1.6 * Math.sin(t / 22) * rand;
+      const dx = (-13 + 26 * u) * rand, dy = 1.2 * Math.sin(t / 30) * rand;
+      a.p = am(0, dx, dy);
       naht.style.width = (26 * u).toFixed(1) + "px";
       if (t >= naechster) {
         for (let i = 0; i < 2; i++) funke(q, x + dx, y + dy, -Math.PI * (0.1 + Math.random() * 0.8), 60 + Math.random() * 130, boden, "weiss");
         naechster += 45 / menge();
       }
-    } else if (art === "schrauben") {
-      zurueck = 3 * Math.abs(Math.sin(t / 55)) * rand;
-      a.roll = Math.cos((t / 38) * rand);
-      hell = 0.5 + 0.2 * Math.random();
-      if (t >= naechster) funke(q, x, y, Math.random() * 2 * Math.PI, 45 + Math.random() * 50, boden), (naechster += 90 / menge());
-    } else if (art === "schleifen") {
-      dx = 10 * Math.sin(t / 60) * rand;
-      if (t >= naechster) {
-        for (let i = 0; i < 3; i++) funke(q, x + dx, y, raus + (Math.random() - 0.5) * 0.5, 170 + Math.random() * 130, boden);
-        naechster += 40 / menge();
-      }
-    } else if (art === "haemmern") {
-      // drei Schläge: langsam ausholen, hart zuschlagen
-      const p = ((t * 3) / dauer) % 1;
-      zurueck = p < 0.72 ? 19 * weich(p / 0.72) : 19 * (1 - ((p - 0.72) / 0.28) ** 2);
-      hell = schlag && p < 0.3 ? 1 - p * 3 : 0.12;
-      if (p > 0.95 && schlag < Math.ceil((t * 3) / dauer)) {
-        schlag++;
-        ring(q, x, y), blitz(q, x, y);
-        for (let i = 0; i < 9 * menge(); i++) funke(q, x, y, -Math.PI * Math.random(), 80 + Math.random() * 110, boden);
-      }
+      licht(q, s, art, x + dx, y + dy, 0.65 + Math.random() * 0.35);
     } else {
-      zurueck = 30 * rand;
-      dy = 14 * Math.sin(t / 90) * rand;
-      hell = 0.55;
-      linie.style.top = y + 26 * Math.sin((u * 3 - 0.5) * Math.PI) + "px";
+      const dreh = Math.sin(t / 55) * rand;
+      a.p = am(2 * Math.abs(dreh));
+      a.p[2] += 9 * dreh;
+      a.p[4] = -16 + 3 * rand;
+      if (t >= naechster) funke(q, x, y, Math.random() * 2 * Math.PI, 45 + Math.random() * 50, boden), (naechster += 100 / menge());
+      licht(q, s, art, x, y, 0.45 + 0.2 * Math.random());
     }
-    a.h = [...am(zurueck, dx, dy), art === "haemmern" ? 0 : 6];
-    licht(q, s, art, x + (art === "schweissen" || art === "schleifen" ? dx : 0), y + (art === "schweissen" ? dy : 0), hell);
     yield;
   }
   licht(q, s, "");
-  a.roll = 1;
+  a.p = am(0);
   if (naht) {
     // Die Naht glüht nach: weiß, orange, dunkelrot, weg
     naht.style.width = "26px";
     spielen(naht, [{ background: "#fff", boxShadow: "0 0 8px 3px #ffd36a" }, { background: "#ff9a2a", boxShadow: "0 0 6px 2px #ff6a00", offset: 0.35 }, { background: "#8a2b12", boxShadow: "0 0 2px #ff3a00", offset: 0.75 }, { background: "#8a2b12", opacity: 0 }], { duration: 1500 });
   }
-  linie?.remove();
-  if (art === "scannen") ring(q, x, y, 1.1);
 }
 
 const aufraeumen = (q, s) => {
   licht(q, s, "");
   arme[s].werk = "";
-  arme[s].roll = 1;
   kind(q, s, ".teil").style.opacity = 0;
 };
 
-// Ein Arm: (Teil holen) hinschwenken, herankriechen, arbeiten, lösen, heim
-function* einsatz(q, s, job, werk, versatz, bringt) {
+// Ein Arm: (Teil holen) hinfahren, ansetzen, arbeiten, lösen, heim
+function* einsatz(q, s, job, versatz, bringt) {
   const { nr } = job, ort = STELLEN[nr][s], arm = q(".arm." + s), m = q("#mechbild"), d = typeof ort === "string" ? q(ort) : null;
   if (d?.hidden) return;
   const x = (d ? d.offsetLeft + d.offsetWidth * (s === "l" ? 0.35 : 0.65) : m.offsetLeft + ort[0] * m.offsetWidth) + versatz[0];
   const y = (d ? d.offsetTop + d.offsetHeight * 0.4 : m.offsetTop + ort[1] * m.offsetHeight) + versatz[1];
-  const dx = s === "l" ? x - arm.offsetLeft : arm.offsetLeft - x, dy = y - arm.offsetTop, g = griff(dx, dy);
+  const dx = s === "l" ? x - arm.offsetLeft : arm.offsetLeft - x, dy = y - arm.offsetTop, werkzeug = WERKZEUG[s], g = griff(dx, dy, werkzeug);
   if (!g) return;
   d?.classList.add("fest"); // die Drohne hält still, solange an ihr gearbeitet wird
-  // Haltung mit der Spitze „zurueck“ Punkte vor dem Ziel, um (px, py) auf der Bühne verschoben
+  // Fahrziel mit der Spitze „zurueck“ Punkte vor dem Ziel, um (px, py) auf der Bühne verschoben
+  const zange = s === "l" ? -16 : RUHE[4];
   const am = (zurueck, px = 0, py = 0) => {
-    const w = g.neigung / GRAD;
-    return [g.tief, ...armWinkel(dx + (s === "l" ? px : -px) - zurueck * Math.cos(w), dy + py - g.tief - zurueck * Math.sin(w), g.neigung)];
+    const w = (g.neigung + werkzeug.a) / GRAD;
+    return [dx + (s === "l" ? px : -px) - zurueck * Math.cos(w), dy + py - zurueck * Math.sin(w), g.neigung, g.tief, zange];
   };
-  const schluss = { folge: ZUGLEICH, kurve: weich };
+  const werk = ARBEIT[s];
   if (bringt) {
     // Zur Ablage neben dem eigenen Sockel, zupacken: Das Teil hängt sichtbar in der Zange
     const last = kind(q, s, ".teil"), von = job.bild >= 0 ? q("#regal")?.children?.[job.bild]?.firstChild : q(`[data-nr="${nr}"] .pb`);
-    yield* fahren(s, [70, 28, 62, 20, 0], DAUER.greifen * 0.75, { rollen: true });
+    const ablage = spitzeBei([70, 28, 62, 20, -30], werkzeug);
+    yield* fahren(s, ablage, { dauer: 300, bogen: -0.05, nach: false });
     last.replaceChildren?.();
     if (job.bild >= 0 && von?.cloneNode) last.append(von.cloneNode(true)), (last.style.background = "none"), (last.style.width = "34px");
     else if (von) (last.style.background = von.style.background), (last.style.width = von.offsetWidth + "px");
     last.style.opacity = 1;
-    yield* fahren(s, [70, 28, 62, 20, 22], DAUER.greifen * 0.25, schluss);
-    yield* fahren(s, [...am(34), 22], DAUER.hin);
-    yield* fahren(s, [...am(0), 22], DAUER.ran, schluss);
+    yield* fahren(s, [...ablage.slice(0, 4), -16], { dauer: 100 });
+    yield* fahren(s, am(26));
+    yield* fahren(s, am(0), { dauer: 180, bogen: 0, nach: false });
     last.style.opacity = 0;
     einrasten({ buehne: q("#buehne"), mech: m, x, y, starten: (e, b, o) => ((e.animate(b, o).onfinish = () => e.classList.contains("weg") && e.remove())) });
-    arme[s].werk = werk;
   } else {
-    arme[s].werk = werk;
-    yield* fahren(s, [...am(30), 6], DAUER.hin, { rollen: true });
-    yield* fahren(s, [...am(0), 6], DAUER.ran, schluss);
+    yield* fahren(s, am(24));
+    yield* fahren(s, am(0), { dauer: 170, bogen: 0, nach: false });
   }
+  arme[s].werk = werk;
+  yield* warten(60);
   yield* arbeiten(q, s, werk, am, x, y, m.offsetTop + m.offsetHeight - 6);
-  yield* fahren(s, [...am(22), 0], DAUER.weg, schluss);
   arme[s].werk = "";
+  yield* fahren(s, am(22), { dauer: 150, bogen: 0, nach: false });
   d?.classList.remove("fest");
   yield* heim(s);
 }
 // Ohne Auftrag bewegt sich ab und zu ein Arm ein wenig, immer abwechselnd
 function* leerlauf(s) {
-  yield* fahren(s, [6, -54, 82, 48, 0], 2200, { kurve: weich });
-  yield* fahren(s, [6, -54, 82, 48, 16], 500, { kurve: weich });
-  yield* fahren(s, [6, -54, 82, 48, 0], 600, { kurve: weich });
-  yield* fahren(s, RUHE, 2200, { folge: HEIM, kurve: weich });
+  const wink = spitzeBei([6, -54, 82, 48, RUHE[4]], WERKZEUG[s]);
+  yield* fahren(s, wink, { dauer: 2200, bogen: 0, nach: false });
+  yield* fahren(s, [...wink.slice(0, 4), 8], { dauer: 500 });
+  yield* fahren(s, wink, { dauer: 600 });
+  yield* fahren(s, RUHEZIEL[s], { dauer: 2200, bogen: 0, nach: false });
 }
-const draussen = (s) => arme[s].h.some((w, i) => Math.abs(w - RUHE[i]) > 0.01);
+const draussen = (s) => arme[s].p.some((w, i) => Math.abs(w - RUHEZIEL[s][i]) > 0.01);
 function* heimholen() {
   for (const s of SEITEN) if (draussen(s)) yield* heim(s);
 }
 
-// Erst der eine Arm, dann der andere. Wer von einem abgebrochenen Einsatz noch draußen ist, fährt vorher heim
+// Erst der eine Arm, dann der andere. Wer von einem abgebrochenen Einsatz noch draußen ist, fährt vorher heim. Ein Teil bringt immer der Greifer (links)
 function* programm(q, job) {
-  const werk = werkzeuge(job.bild, einsaetze++);
-  for (const [i, s] of Object.keys(STELLEN[job.nr]).entries()) {
+  const seiten = Object.keys(STELLEN[job.nr]);
+  if (job.teil) seiten.sort();
+  for (const [i, s] of seiten.entries()) {
     for (const a of SEITEN) if (a !== s && draussen(a)) yield* heim(a);
     const versatz = i && typeof STELLEN[job.nr][s] !== "string" ? [s === "l" ? -20 : 20, -12] : [0, 0];
-    yield* einsatz(q, s, job, werk[i], versatz, job.teil && !i);
+    yield* einsatz(q, s, job, versatz, job.teil && s === "l");
   }
   yield* heimholen(); // ein neuer Punkt war nicht erreichbar
 }
@@ -257,7 +244,7 @@ export function armTakt(q, jetzt) {
   vorher = jetzt;
   if (ruhig) {
     if (lauf || SEITEN.some(draussen)) SEITEN.forEach((s) => aufraeumen(q, s));
-    for (const s of SEITEN) arme[s].h = [...RUHE];
+    for (const s of SEITEN) arme[s].p = [...RUHEZIEL[s]];
     lauf = aktiv = wunsch = null;
   } else {
     if (wunsch) {
@@ -279,12 +266,15 @@ export function armTakt(q, jetzt) {
     }
   }
   for (const s of SEITEN) {
-    const { h, roll, werk } = arme[s], arm = q(".arm." + s), text = h.map((w) => w.toFixed(2)).join() + roll.toFixed(2) + werk;
+    const { p: [x, y, neigung, tief, zange], werk } = arme[s], arm = q(".arm." + s);
+    // In Ruhe genau die Ruhewinkel, sonst aus der Spitze zurückgerechnet
+    const h = draussen(s) ? [tief, ...armWinkel(x, y - tief, neigung, WERKZEUG[s]), zange] : RUHE;
+    const text = h.map((w) => w.toFixed(2)).join() + werk;
     if (arm.dataset.h === text) continue;
     arm.dataset.h = text;
     arm.dataset.w = werk;
     arm.style.translate = `0 ${h[0].toFixed(2)}px`;
-    [".oa", ".ua", ".gr"].forEach((g, i) => (arm.querySelector(g).style.transform = `rotate(${h[i + 1].toFixed(2)}deg)` + (i === 2 && roll !== 1 ? ` scale(1,${roll.toFixed(2)})` : "")));
+    [".oa", ".ua", ".gr"].forEach((g, i) => (arm.querySelector(g).style.transform = `rotate(${h[i + 1].toFixed(2)}deg)`));
     arm.querySelector(".bo").style.transform = `rotate(${h[4].toFixed(2)}deg)`;
     arm.querySelector(".bu").style.transform = `rotate(${(-h[4]).toFixed(2)}deg)`;
   }

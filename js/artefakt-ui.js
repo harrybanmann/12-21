@@ -530,12 +530,11 @@ export function mechSeite(fenster, api) {
       bu.dataset.bild = ws;
       direkt ? zeigen(ws) : bildHolen(ws, zeigen);
     }
-    // Am Pult steht, wer gewählt ist (js/pilot.js); geladen werden nur dessen Bilder. Für die Mutter gibt es erst die Ruhe-Haltung, die Tipp-Bilder bleiben aus.
-    const PULT = "bilder/zentrale/vater-pult", pult = pilotBild(PULT + ".webp"), mann = pult === PULT + ".webp";
-    [["#vater", pult], ["#vatertipp", mann && PULT + "-tipp.webp"], ["#vatertipp2", mann && PULT + "-tipp-2.webp"]].forEach(([wo, datei]) => {
-      const b = q(wo);
-      b.hidden = !datei;
-      if (datei && b.getAttribute("src") !== datei) b.src = datei;
+    // Am Pult steht, wer gewählt ist (js/pilot.js); geladen werden nur dessen drei Bilder: Ruhe und zwei Tipp-Stellungen, gleiche Namen mit -tipp und -tipp-2
+    const pult = pilotBild("bilder/zentrale/vater-pult.webp").slice(0, -5);
+    [["#vater", ""], ["#vatertipp", "-tipp"], ["#vatertipp2", "-tipp-2"]].forEach(([wo, art]) => {
+      const b = q(wo), datei = pult + art + ".webp";
+      if (b.getAttribute("src") !== datei) b.src = datei;
     });
     zaehlen(q("#dps"), w.dps, zahl);
     zaehlen(q("#kk2"), w.kraft, zahl);

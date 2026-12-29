@@ -2295,6 +2295,7 @@ export default {
   "NEW: Sechs neue Startseiten. Bei jedem Start siehst du eine andere": "NEW: Six new title screens. You see a different one every time you start",
   "Lüfter in einigen Bunker-Räumen stehen still, bis sie richtig sitzen": "Fans in some bunker rooms stand still until they sit right",
   "Verteidigung": "Defense",
+  "12:21 ist da. Danke, dass du von Anfang an dabei bist": "12:21 is here. Thank you for being there from the start",
   "Impressum & Datenschutz": "Legal notice & Privacy",
   "Impressum": "Legal notice",
   "E-Mail: 1221game.hblabs@gmail.com": "Email: 1221game.hblabs@gmail.com",

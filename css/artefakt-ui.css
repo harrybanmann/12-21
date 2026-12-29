@@ -483,8 +483,8 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 /* Vater in der Werkstatt: liegt auch über dem Wartungs-Video */
 #vater{position:absolute;left:1%;bottom:7%;height:58%;pointer-events:none;background:radial-gradient(50% 4% at 50% 98%,#000a,#0000)}
 #vater[src*=hockend]{height:40%}
-/* Handy quer: Boss-Balken neben Energie, Ton und Test, sonst verdecken sie den Namen */
-@media (orientation: landscape) and (max-height: 500px) { .uhtml.kampf #boss-knopf { left: 212px; } }
+/* Handy quer: Boss-Balken neben Energie und Ton, sonst verdecken sie den Namen */
+@media (orientation: landscape) and (max-height: 500px) { .uhtml.kampf #boss-knopf { left: 128px; } }
 
 /* Neue Menüs (Abnahme 30.12.): Umschalter und Bild oben */
 #mtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px}

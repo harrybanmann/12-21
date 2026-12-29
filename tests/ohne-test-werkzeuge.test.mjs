@@ -73,4 +73,10 @@ a = ablage({ [S]: test });
 testEnde(a, zeitalter);
 assert.equal(a.m.get(S), test);
 testEnde(null, zeitalter);
+// Spieler sehen v1.000, v1.001, v2.0 …, nicht die interne Nummer
+{
+  const lies = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+  assert.match(JSON.parse(lies("data/neuigkeiten.json"))[0].name, /^v\d+\.\d+$/);
+  assert.match(lies("js/main.js"), /\$\("version"\)\.textContent = daten\.neuigkeiten\[0\]\.name;/);
+}
 console.log("ok");

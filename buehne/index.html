@@ -1891,6 +1891,8 @@ function teilMal(t,a=1){if(!t)return;cx.save();cx.globalAlpha=a;cx.translate(t.x
 function schirm(t,a){cx.save();cx.globalAlpha=a;cx.translate(t.x,t.y);cx.rotate(t.r);cx.fillStyle='#070b10';cx.fillRect((FACE[0]+4-t.m[0])*S,(FACE[1]+4-t.m[1])*S,(FACE[2]-8)*S,(FACE[3]-8)*S);cx.restore()}
 function flamme(x,y,w,a,p){const im=feuerBild();if(!im||a<=0)return;const h=w*im.height/im.width*(1.15+.16*Math.sin(TM*1.8+p*1.7));cx.save();cx.translate(x,y);if(p%2)cx.scale(-1,1);cx.transform(1,0,.08*Math.sin(TM*1.1+p),1,0,0);cx.globalAlpha=a;cx.drawImage(im,-w/2,-h*.86,w,h);cx.restore()}
 const todX=()=>bx(262);
+// Gegner- und Trümmerbilder anderer Zeitalter freigeben, sonst wächst der Speicher über alle 12 um gut 110 MB. „kr“ (Kreuzer) und „h…“ (Höhle) haben keine Zeitalter-Nummer und bleiben
+function fremdeWeg(za){for(const o of [FIM,FT,ST,TEILBILD])for(const n in o){const z=parseInt(n);if(z&&z!==+za)delete o[n]}}
 function raeumen(){BKM=[];EV=[];CS=[];BU=[];FL=[];RK=[];SC=[];DB=[];HI=[];LB=[]}
 function sterben(){raeumen();if(TOD||!ok(IM[EVO?EVO+'-b0':'b0']))return;TOD={t:0,l:1};setDrive(false);VD=0;ph=null;lid=0;single=false;FL=[];HZ.lo=HZ.up=HZ.bk=0;HK=HK.filter(h=>h.t>=0);todTreffer(330,240)}
 function todEnde(){if(!TOD)return;TOD=null;PL=P0;cv.style.translate='';FO=null;ph=null;gap=4;idle=0;setDrive(false)}
@@ -2810,7 +2812,7 @@ window.BUEHNE={
   // Der Boss darf zu Ende explodieren, bevor die Welt wechselt
   if(FOES.some(f=>f.boss&&f.hp<=0&&f.dead<bossRest(f))&&o.za+'|'+o.boss!==SK_)return;const evo='evo'+o.evo;ladeEvo(evo);if(EVO!==evo)setMech(evo);
   kBild();if(!IM.p1.src)setTimeout(raketenBilder); // Reihenfolge beim Start: Mech samt Kette, Welt (js/buehne.js), Raketen, Gegner
-  const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;HITQ=[];WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];SR.length=0;HTOR={};GF.clear();raeumen();schiffWeg(o.za)}
+  const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;HITQ=[];WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];SR.length=0;HTOR={};GF.clear();raeumen();fremdeWeg(o.za);schiffWeg(o.za)}
   dungeonBild(o.dungeon);if(window.ZA!==o.za&&!TOD)PL=P0,VOR=0; /* neue Welt: er faehrt wieder vom Rand herein */ZK=o.zielkampf||{};window.ZA=o.za;window.WAEHRUNG=o.waehrung||o.za;geldLaden();window.BOSSZ=o.boss?o.za:0;window.SZENE&&SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
   window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;LADUNG=o.laden?Math.max(.02,o.ladung||0):0;on.rocket=!o.raketen;if(!TOD)MHP=Math.max(.01,o.leben);if(o.schildFarbe)SHF=[1,3,5].map(i=>parseInt(o.schildFarbe.slice(i,i+2),16)).join();schildStand(o.schild);
   if(o.faehrt!==drive)setDrive(o.faehrt);VGZ=o.vollgas?1:0;

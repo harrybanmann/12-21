@@ -22,7 +22,7 @@ if (neben) {
 }
 
 if (faellig) {
-  // Startseiten 1, 2, 3, 5 und 6 im Wechsel (Harry 29.12.2026). index.html wählt die Seite und lädt nur ihre Bilder vor.
+  // Startseiten im Wechsel (Harry 29.12.2026). Die Liste steht in index.html, dort wird auch gewählt; geladen werden nur die Bilder der gezeigten Seite.
   const nr = window.STARTSEITE;
   if (nr) merke("startseite", nr);
   // Nur falls die Seite nicht lädt, kommt das alte Titelbild. Der Spielstand wird erst danach gelesen: ohne diese Zeile blitzt kurz der Vater auf

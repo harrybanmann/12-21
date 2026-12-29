@@ -9,10 +9,14 @@ const start = (fach, quer = false) => {
   vm.runInNewContext(skript, { window, innerWidth: quer ? 844 : 390, innerHeight: quer ? 390 : 844, localStorage: { getItem: (k) => fach[k] ?? null }, document: { createElement: () => ({}), head: { appendChild: (l) => links.push(l) } } });
   return { nr: window.STARTSEITE, dateien: links.map((l) => l.href.split("?")[0]) };
 };
-const reihe = JSON.parse(skript.match(/REIHE = (\[[^\]]*\])/)[1].replace(/,\s*\]/, "]"));
+const reihe = [...skript.matchAll(/^\s*\["(\d+)", "/gm)].map((m) => m[1]);
 assert.ok(reihe.length > 1 && new Set(reihe).size === reihe.length);
 assert.equal(start({}).nr, reihe[0]);
 reihe.forEach((n, i) => assert.equal(start({ startseite: n }).nr, reihe[(i + 1) % reihe.length]));
+{ // zwei volle Runden: jede Seite genau zweimal, nie zweimal hintereinander
+  const fach = {}, folge = reihe.concat(reihe).map(() => (fach.startseite = start(fach).nr));
+  assert.deepEqual(folge, [...reihe, ...reihe]);
+}
 assert.equal(start({ startseite: "7" }).nr, reihe[0]); // Seite gibt es nicht mehr
 // kurz neu geöffnet oder Intro aus: nichts laden
 assert.deepEqual(start({ "intro-zuletzt": String(Date.now()) }), { nr: undefined, dateien: [] });

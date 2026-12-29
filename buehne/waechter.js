@@ -373,8 +373,8 @@
         { n: 'bein-h', b: 'bein-h', g: [806, 425], p: [22, 2.5], k: 2, an: 'rumpf', bein: 0.75, fuss: [835, 580] },
       ],
       qs: [
-        { k: 'schuss', stil: 'hglut', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,150,60', m: [['rohr', [8, 372]]], stoss: { rohr: 18 } },
-        { k: 'granate', stil: 'hglut', n: 1, i: 1, z: 0.75, d: 0.045, c: '255,120,40', m: [['rohr', [8, 372]]], stoss: { rohr: 40 } },
+        { k: 'schuss', stil: 'hflammenrohr', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,150,60', m: [['rohr', [8, 372]]], stoss: { rohr: 18 } },
+        { k: 'granate', stil: 'hbrandgranate', n: 1, i: 1, z: 0.75, d: 0.045, c: '255,120,40', m: [['rohr', [8, 372]]], stoss: { rohr: 40 } },
       ],
     },
     103: { // Groschenbüchse
@@ -389,8 +389,8 @@
         { n: 'beinVu', b: 'fuss-v', g: [643, 725], p: [71.5, 6.5], k: 2 },
       ],
       qs: [
-        { k: 'schuss', stil: 'hgroschen', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,215,90', m: [['rohr', [10, 582]]], stoss: { rohr: 22 } },
-        { k: 'kugel', stil: 'hgroschen', n: 1, i: 1, z: 0.7, d: 0.066, c: '255,190,80', m: [['rohr', [10, 582]]], stoss: { rohr: 50 } },
+        { k: 'schuss', stil: 'hschrotkanone', n: 4, i: 2.5, z: 0.7, d: 0.0165, c: '255,215,90', m: [['rohr', [10, 582]]], stoss: { rohr: 22 } },
+        { k: 'kugel', stil: 'hpanzergranate', n: 1, i: 1, z: 0.7, d: 0.066, c: '255,190,80', m: [['rohr', [10, 582]]], stoss: { rohr: 50 } },
       ],
     },
     104: { // Schildknirps

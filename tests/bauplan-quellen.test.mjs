@@ -103,7 +103,7 @@ assert.equal(rechnen(aus("gegner"))({ plaene: 1 }, true, "gegner").plaene, 0); /
 assert.equal(rechnen(aus("gegner"))({ plaene: 1 }).plaene, 1);
 
 // Tagesgrenze: 4 Siege zu 3 Bauplänen, danach Geld mit Grund; beim Rest nur der Rest
-t = spiel(aus(), 0, { weltNurBisDungeons: true });
+t = spiel(aus(), 0, { weltNurBisDungeons: true, dungeonGeldJeTag: 48 });
 assert.equal(t.s.dungeonRest(5), 12);
 for (let i = 0; i < 3; i++) assert.equal(plaene(t.s.dungeon(3, 5)), 3);
 assert.equal(t.s.dungeonRest(5), 3);
@@ -130,3 +130,6 @@ const text1 = Function("anzeige", "hoechstes", "faehigkeiten", "teile", "geldGru
 assert.equal(text1({ neu: [[0, 1]], skills: [1], teile: ["a"], geld: 5 }), "Bauplan „Krit“ (Tech, Zeitalter 1), Bauplan Laser (Selten), Bauplan Feder, +5 Denar");
 assert.equal(text1({ neu: [[0, 1], [0, 2]], skills: [1, 2, 3], teile: ["a"], geld: 5 }), "Bauplan „Krit“ (Tech, Zeitalter 1), Bauplan „Krit“ (Tech, Zeitalter 1), Bauplan Laser (Selten), 3 weitere Baupläne, +5 Denar");
 console.log("bauplan-quellen ok");
+
+// Harry 30.12.2026: im Dungeon nur Pläne, nach der Tagesgrenze kein Geld, der Schlüssel bleibt
+assert.equal(JSON.parse(lies("data/einstellungen.json")).bauplaene.dungeonGeldJeTag, 0);

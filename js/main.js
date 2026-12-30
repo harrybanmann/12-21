@@ -1729,7 +1729,7 @@ function dungeonsZeichnen() {
   if (!wahl) return;
   if (box.offsetParent) hoehleLaden(zeitalterVon(wahl.zeitalter).nummer); // nur wenn man das Fenster sieht, nicht beim Start
   const st = dungeons.stufe(wahl.zeitalter), zuGrund = bauplaene.dungeonVoll(tagHeute()) ? "Beute für heute leer, morgen gibt es neue" : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
-  $("dungeon-info").textContent = zuGrund || "Nächste Beute: " + dungeonLohn(wahl.zeitalter) + ". Nach " + bauplaene.dungeonGrenze() + " Bauplänen am Tag gibt es nur noch Geld.";
+  $("dungeon-info").textContent = zuGrund || "Nächste Beute: " + dungeonLohn(wahl.zeitalter) + ". Nach " + bauplaene.dungeonGrenze() + " Bauplänen am Tag gibt es erst morgen wieder Beute.";
   $("dungeon-start").disabled = $("dungeon-auto").disabled = !!zuGrund;
   $("dungeon-start").onclick = () => dungeonLauf("kaempfen", wahl.zeitalter);
   $("dungeon-auto").hidden = st < 2;

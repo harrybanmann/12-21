@@ -5,6 +5,9 @@ import { kampfSystem } from "../js/kampf.js";
 import { bauplanSystem, bauplaenePruefen } from "../js/bauplaene.js";
 import { neuerStand, pruefen } from "../js/speicher.js";
 const daten = JSON.parse(readFileSync(new URL("../data/einstellungen.json", import.meta.url), "utf8")).bauplaene;
+// Harry 30.12.: im Spiel gibt es nach der Grenze kein Geld mehr; die Geld-Stufe selbst wird hier weiter geprüft
+assert.equal(daten.dungeonGeldJeTag, 0);
+daten.dungeonGeldJeTag = 48;
 
 // Alles gefunden: Geld kommt als „doppelt“ an, nach dem Tageslimit und bei ausgeschalteter Quelle ohne das Wort
 function sieg(d, anzahl) {

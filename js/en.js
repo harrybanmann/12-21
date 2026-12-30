@@ -709,7 +709,7 @@ export default {
   "Beute für heute leer, morgen gibt es neue": "No loot left for today, new loot tomorrow",
   "Neue Schlüssel um 0:00 Uhr": "New keys at midnight",
   "Betreten": "Enter",
-  "Nächste Beute: {0}. Nach {1} Bauplänen am Tag gibt es nur noch Geld.": "Next loot: {0}. After {1} blueprints a day, you only get money.",
+  "Nächste Beute: {0}. Nach {1} Bauplänen am Tag gibt es erst morgen wieder Beute.": "Next loot: {0}. After {1} blueprints a day, there is no more loot until tomorrow.",
   "Auto: Stufe {0}": "Auto: Tier {0}",
   "Neue Perma-Punkte": "New Perma Points",
   "Rahmen: Evo {0}": "Frame: Evo {0}",

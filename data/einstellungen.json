@@ -82,7 +82,7 @@
     "fehlendAnteil": 0.75,
     "doppeltMinuten": 1,
     "dungeonJeTag": 12,
-    "dungeonGeldJeTag": 48,
+    "dungeonGeldJeTag": 0,
     "teileAnteil": 0.3333
   },
   "speichern": {

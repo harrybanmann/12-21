@@ -6,6 +6,7 @@ import { bauteilSystem, neuerMech } from "../js/bauteile.js";
 import { forschungSystem, neueForschung } from "../js/forschung.js";
 import { neuerStand, pruefen } from "../js/speicher.js";
 const d = JSON.parse(readFileSync(new URL("../data/einstellungen.json", import.meta.url))).bauplaene;
+d.dungeonGeldJeTag = 48; // prüft die Geld-Stufe nach der Tagesgrenze; im Spiel steht sie seit 30.12. auf 0
 let b = neueBauplaene(), za = 1, baum = 0, geld = 0;
 const s = bauplanSystem({ daten: () => d, stand: () => b, zeitalter: () => za, baum: () => baum, geldJeMinute: () => 5, geldGeben: (n) => (geld += n), skills: { suche: () => [], bauplan() {} } });
 

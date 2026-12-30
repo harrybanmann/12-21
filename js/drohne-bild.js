@@ -154,7 +154,7 @@ function laden(n) {
 }
 // Leinwand liegt ueber dem Kasten der Drohne (62×50) mit Rand fuer Mast, Schein und Spur
 export function drohneMalen(kasten) {
-  const c = document.createElement("canvas"), RX = 60, RY = 30, W = 62 + 2 * RX, Hh = 50 + 2 * RY, S = Math.min(3, devicePixelRatio || 1);
+  const c = document.createElement("canvas"), RX = 60, RY = 30, W = 62 + 2 * RX, Hh = 50 + 2 * RY, S = Math.min(2, devicePixelRatio || 1);
   c.width = W * S; c.height = Hh * S;
   c.style.cssText = `position:absolute;left:${-RX}px;top:${-RY}px;width:${W}px;height:${Hh}px;pointer-events:none`;
   kasten.append(c);

@@ -38,13 +38,17 @@ export function sammelFlug({ arena, sammler, tempo, fenster }) {
     const w = fenster(), a = arena.getBoundingClientRect(), f = w && w.frameElement ? w.frameElement.getBoundingClientRect() : a;
     return { w, a, zuArena: (x, y) => [x + f.left - a.left, a.bottom - (y + f.top)], zuBuehne: (x, y) => [x + a.left - f.left, a.bottom - y - f.top] };
   };
+  let gemerkt = null, gemessen = 0;
+  globalThis.addEventListener?.("resize", () => (gemerkt = null));
   const schritt = (jetzt) => {
-    if (window.VERDECKT) return void setTimeout(requestAnimationFrame, 50, schritt); // hinter Menü oder Story-Karte ruht sie (Akku)
+    if (window.VERDECKT) return (gemerkt = null), void setTimeout(requestAnimationFrame, 50, schritt); // hinter Menü oder Story-Karte ruht sie (Akku)
     requestAnimationFrame(schritt);
+    if (jetzt - vorher < (window.EFFEKTE === "voll" ? 15 : 30)) return; // Akku: 30 Bilder je Sekunde
     const dt = Math.min(0.05, (jetzt - vorher) / 1000);
     vorher = jetzt;
     if (document.hidden || !sammler.offsetParent || !(dt > 0)) return;
-    const L = lage(), b = L.w && L.w.GELDSTAND && L.w.GELDSTAND();
+    if (!gemerkt || jetzt - gemessen > 500) (gemerkt = lage()), (gemessen = jetzt); // Maße nicht in jedem Bild neu lesen
+    const L = gemerkt, b = L.w && L.w.GELDSTAND && L.w.GELDSTAND();
     if (b && b.drohne > 0) k = drohnenMass(+sammler.dataset.nr || 0, b.drohne);
     // feiner heller Rand, damit die kleine Drohne vor den Häusern zu sehen ist
     if (Math.abs(rand - k) > 0.01) (rand = k), (sammler.style.filter = `drop-shadow(0 0 ${(0.7 / k).toFixed(1)}px rgba(225,245,255,.8))`);

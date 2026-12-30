@@ -51,3 +51,4 @@ test('Treffer zuckt nur im Stehen und mit Pause, der Tod endet liegend', () => {
 });
 test('Aus: ruhig im Stehen', () => { fenster.EFFEKTE = 'aus'; const f = { boss, hp: 1, t: 5, g: feder(0.3, 20), nr: 0, cy: 40 }; B.schritt(f, 1); assert.equal(f.fig.n, ''); assert.deepEqual(B.skelett(f).becken, [1, 0, 0, 1, 0, 0]); fenster.EFFEKTE = 'sparsam'; });
 }
+test('Bilder des laufenden Zeitalters kommen gleich, die übrigen erst mit hol()', () => { const src = readFileSync(new URL('../buehne/bossfigur.js', import.meta.url), 'utf8'), w = { ZA: 1 }; new Function('window', 'Image', 'matchMedia', src)(w, class {}, () => ({ matches: false })); const F = w.BFIGUR.FIGUREN; assert.ok(F[1].im); assert.ok(!F[2].im); w.BFIGUR.hol(2); w.BFIGUR.hol(9); assert.ok(F[2].im); });

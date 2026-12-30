@@ -257,5 +257,6 @@ window.BFIGUR = (() => {
     g.globalAlpha = 1;
     cx.drawImage(C, X - (F.bild[0] + RX) * k, Y - F.bild[1] * k, C.width / dichte, C.height / dichte);
   }
+  if (FIGUREN[window.ZA]) lade(FIGUREN[window.ZA]); // diese Datei kommt nach dem ersten stand(): Boss des laufenden Zeitalters gleich holen
   return { FIGUREN, hol: (b) => FIGUREN[b] && lade(FIGUREN[b]), da, schritt, tod, punkt, malen, skelett, punktMit, vor: (b) => FIGUREN[b]?.vor || 0, tiefer: (b) => FIGUREN[b]?.tiefer || 0 };
 })();

@@ -2816,10 +2816,10 @@ function einfuehrungSetzen(n) {
 let vaterStill = false; // „Überspringen“ beim Hinweis des Vaters: Ruhe bis zur nächsten Boss-Niederlage
 let einstiegId = "", einstiegRest = ""; // Rest = Fenster, das vom letzten Schritt noch offen ist
 const einstiegOffen = () => stand.gemeinsam.einfuehrung === 1;
-// Der Kampf wartet, solange der Spieler liest: Pilot-Frage, Geschichte, Sieg-Karte (#gross), Hinweis mit „Verstanden“ (auch „neues Zeitalter“)
+// Der Kampf wartet, solange der Spieler liest: Pilot-Frage, Geschichte, Sieg-Karte (#gross), Tagesbelohnung, Hinweis mit „Verstanden“ (auch „neues Zeitalter“)
 // und Kauf-Hinweise (das Geld dafür ist schon da). „Zurück in den Kampf“ und die Truhe halten nichts an.
 const KAUF_HINWEIS = ["waffe", "ausdauer", "bauteil", "rakete"];
-const liestGerade = () => !$("geschichte").hidden || !!document.getElementById("pilot-frage") || !$("gross").hidden || (!$("einfuehrung").hidden && (!$("einfuehrung-weiter").hidden || KAUF_HINWEIS.includes(einstiegId)));
+const liestGerade = () => !$("geschichte").hidden || !!document.getElementById("pilot-frage") || !$("gross").hidden || !$("login").hidden || (!$("einfuehrung").hidden && (!$("einfuehrung-weiter").hidden || KAUF_HINWEIS.includes(einstiegId)));
 function einstiegErledigt(id) {
   const e = stand.gemeinsam.einstieg;
   if (!einstiegOffen() || e.fertig.includes(id)) return;

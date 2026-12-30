@@ -64,4 +64,6 @@ assert.ok(s.includes("const HS=heimStaub(),HC=heimSchnitt();") && s.includes("if
 assert.ok(s.includes("const heimStaub=()=>gl01((heimSicht()-.33)/.5);"), "der Staub ist weg, bevor das letzte Drittel des Mechs verschwindet");
 // Tester 30.12.: der Kampf lief hinter Geschichte und Hinweisen weiter
 assert.match(main, /const liestGerade = \(\) => !\$\("geschichte"\)\.hidden/);
+// Tester 30.12.: hinter der Tagesbelohnung lief der Kampf weiter (Mech fiel von Level 2 auf 1)
+assert.match(main, /const liestGerade = \(\) => [^;]*!\$\("login"\)\.hidden/);
 console.log("ok heimfahrt");

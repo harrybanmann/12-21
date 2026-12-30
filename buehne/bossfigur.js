@@ -54,6 +54,7 @@ window.BFIGUR = (() => {
     return mal(schieb(...q0), mal(dreh([0, 0], b), mal([k, 0, 0, 1, 0, 0], mal(dreh([0, 0], -a), schieb(-p0[0], -p0[1])))));
   };
   const lade = (F) => { if (!F.im) { F.im = {}; for (const n of [...F.teile.map((t) => t[0]), ...Object.keys(F.posen)]) F.im[n] = Object.assign(new Image(), { src: F.ordner + n + '.webp' }); } return F.im; };
+  Object.values(FIGUREN).forEach(lade); // schon beim Start holen, sonst steht im ersten Kampf noch die alte Figur
   const da = (f) => { const F = FIGUREN[f.boss]; return !!F && Object.values(lade(F)).every((i) => i.complete && i.naturalWidth); };
 
   const SCHRITT = 40; // halbe Schrittweite im Rahmen

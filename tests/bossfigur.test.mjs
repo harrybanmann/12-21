@@ -6,7 +6,7 @@ const fenster = {}, B = new Function('window', 'Image', 'matchMedia', readFileSy
 const F = B.FIGUREN[1], feder = (a, d) => Object.fromEntries('SWAKLR'.split('').map((k) => [k, { a: k === 'S' ? a * 100 : a, d }]));
 const weg = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 
-test('alle Bilder liegen im Ordner', () => { for (const n of [...F.teile.map((t) => t[0]), ...Object.keys(F.posen)]) assert.ok(existsSync(new URL('../buehne/' + F.ordner + n + '.webp', import.meta.url)), n); });
+test('alle Bilder liegen im Ordner', () => { assert.ok(existsSync(new URL('../buehne/' + F.ordner + 'karte.webp', import.meta.url))); for (const n of [...F.teile.map((t) => t[0]), ...Object.keys(F.posen)]) assert.ok(existsSync(new URL('../buehne/' + F.ordner + n + '.webp', import.meta.url)), n); });
 test('Beine bleiben verbunden und stehen fest', () => {
   for (const a of [-0.4, 0, 0.4]) for (const d of [-40, 0, 40]) {
     const L = B.skelett({ boss: 1, hp: 1, t: 7, g: feder(a, d), fig: { lande: 1 } });

@@ -109,7 +109,7 @@ export function auftrittZeigen(name, za = 1) {
   a.id = "neu-auftritt";
   a.innerHTML = '<i class="ba-licht"></i><i class="ba-licht r"></i><span class="gt gt-niederlage ba-schild"><span class="gt-blech"><i class="gt-kette"></i><i class="gt-kette r"></i><i class="ba-lampe"></i><i class="ba-lampe r"></i><span class="gt-glas"><b>Boss</b></span></span></span><i class="ba-boss"></i><span class="ba-name"><strong></strong></span><span class="gt-balken"><i></i></span><span class="lk-haupt gt-warn">Kampf</span>';
   a.style.setProperty("--ort", 'url("' + new URL("buehne/img/z" + String(za).padStart(2, "0") + "-s1.jpg", document.baseURI) + '")');
-  a.querySelector(".ba-boss").style.backgroundImage = 'url("buehne/boss/b' + za + '-s.webp")';
+  a.querySelector(".ba-boss").style.backgroundImage = za === 1 ? 'url("buehne/boss/figur-1/karte.webp")' : 'url("buehne/boss/b' + za + '-s.webp")';
   a.querySelector("strong").textContent = name;
   a.onclick = () => a.remove();
   document.body.append(a);

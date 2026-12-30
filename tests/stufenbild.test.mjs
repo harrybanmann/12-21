@@ -1,6 +1,6 @@
 // Aufruf: node tests/stufenbild.test.mjs — Bild je Stufe: nie ein Bild, das es nicht gibt.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 const V = readFileSync(new URL("../index.html", import.meta.url), "utf8").match(/main\.js\?v=(\d+)/)[1];
 const { DA, stufenBild } = await import("../js/stufenbild.js?v=" + V);
 const W = "bilder/ui/werkstatt.webp", R = "bilder/bunker/raum-03.webp";
@@ -28,4 +28,6 @@ for (const n of DA) {
 }
 const heute = [W, "bilder/zentrale/pult.webp", ...Array.from({ length: 12 }, (_, i) => "bilder/bunker/raum-" + String(i + 1).padStart(2, "0") + ".webp")];
 for (const h of heute) for (let s = 0; s <= 12; s++) assert.ok(existsSync(new URL("../" + stufenBild(h, s), import.meta.url)), h + " Stufe " + s);
+// Umgekehrt: kein Raum-Stufenbild liegt da und fehlt in der Liste
+for (const f of readdirSync(new URL("../bilder/bunker/", import.meta.url))) if (/^raum-\d\d-\d\d\.webp$/.test(f)) assert.ok(DA.includes(f.slice(0, -5)), "fehlt in DA: " + f);
 console.log("stufenbild: ok");

@@ -1,7 +1,7 @@
 // Baupläne (Harry 23.12.2026, TASK-202, FRAGE-151 bis 153). Mech: 12 Bauteile × 12 Evos in fester Reihenfolge, sicher von Leveln und Bossen.
 // Fähigkeiten: 24 × 12 Qualitäten, Tech-Baum: 1 je Knoten. Beide durch Zufall, von Bossen und aus Belohnungen, Fähigkeiten auch von Leveln.
 // Alle Mengen stehen in data/einstellungen.json unter „bauplaene“.
-import { KNOTEN, verdeckt, vorher } from "./forschung.js?v=204";
+import { KNOTEN, verdeckt, vorher } from "./forschung.js?v=205";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 export const MECH_PLAENE = 144;
@@ -80,7 +80,12 @@ export function bauplanSystem(api) {
     return true;
   }
   // Ein Drittel der Funde im Kampf und offline geht an die Teile, solange welche zu finden sind.
-  const weltFund = (r) => (zufall() < d().teileAnteil * (1 + (api.teile ? api.teile.bonus("teileDrop") : 0)) && teil(r)) || fund(r);
+  const teilZuerst = (r) => zufall() < d().teileAnteil * (1 + (api.teile ? api.teile.bonus("teileDrop") : 0)) && teil(r);
+  const weltFund = (r) => teilZuerst(r) || fund(r);
+  // Harry 30.12.2026: im Dungeon nur Pläne, immer ein fehlender, nie „Doppelt gefunden“-Geld
+  const dungeonFund = (r) => (welt() ? neu(r) : teilZuerst(r) || neu(r) || teil(r));
+  const findbar = () => suche().length || api.skills.suche(api.zeitalter()).length || (!welt() && api.teile?.suche(api.zeitalter()).length);
+  const alles = () => an("dungeon") && !findbar();
   // Doppelter Bauplan: Geld wie einige Minuten Offline-Einkommen
   const doppelt = (r) => ((r.doppelt = true), nurGeld(r));
   function nurGeld(r) {
@@ -144,16 +149,17 @@ export function bauplanSystem(api) {
     offline: (sekunden, mal) => weltWurf("offline", sekunden, mal),
     belohnung: (n) => mehrere(n, fund),
     boss: (n) => mehrere(an("boss") ? n : 0, (r) => ["tech", "skill"].forEach((art) => neu(r, art) || doppelt(r))),
-    // Dungeons geben nur einige Baupläne am Tag, danach einige Male Geld, danach nichts mehr
-    dungeonVoll: (heute) => heute <= b().tag && b().dungeon >= grenze() + d().dungeonGeldJeTag,
+    // Dungeons geben nur einige Baupläne am Tag, danach einige Male Geld, danach nichts mehr. Ist alles gefunden, sind sie zu.
+    dungeonAlles: alles,
+    dungeonVoll: (heute) => alles() || (heute <= b().tag && b().dungeon >= grenze() + d().dungeonGeldJeTag),
     // Der nächste Sieg gibt sicher nur Geld: heute schon genug Baupläne oder gerade keiner mehr zu finden
-    dungeonNurGeld: (heute) => !an("dungeon") || (heute <= b().tag && b().dungeon >= grenze()) || (!suche().length && !api.skills.suche(api.zeitalter()).length && (welt() || !api.teile?.suche(api.zeitalter()).length)),
+    dungeonNurGeld: (heute) => !an("dungeon") || (heute <= b().tag && b().dungeon >= grenze()) || !findbar(),
     dungeonMal: mal,
     dungeonGrenze: grenze,
     dungeonRest: (heute) => Math.max(0, grenze() - (heute > b().tag ? 0 : b().dungeon)),
     dungeon(n, heute) {
       if (heute > b().tag) Object.assign(b(), { tag: heute, dungeon: 0 });
-      const beute = !an("dungeon") ? nurGeld : welt() ? fund : weltFund; // ohne offene Welt kämen Teile sonst fast nirgends her
+      const beute = an("dungeon") ? dungeonFund : nurGeld; // ohne offene Welt kämen Teile sonst fast nirgends her
       return mehrere(n, (r) => (b().dungeon++ < grenze() ? beute(r) : b().dungeon <= grenze() + d().dungeonGeldJeTag && ((r.voll = an("dungeon")), nurGeld(r))));
     },
   };

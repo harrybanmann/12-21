@@ -1,6 +1,6 @@
 // Querschnitt lebt (Harry 27.12.): vereinzelt laufen Roboter durch die Raeume und wechseln ueber die Leiter das Stockwerk.
 // Orte in Pixeln von bilder/bunker/querschnitt.webp (756 x 1344).
-import { roboterMalen, gangBild, probeBild, posenDa } from "./roboter.js?v=204";
+import { roboterMalen, gangBild, probeBild, posenDa } from "./roboter.js?v=205";
 const B = 756, H = 1344, LEITER = 378, HOCH = 58, SCHRITT = 36; // SCHRITT = Weg je Doppelschritt
 export const BODEN = [450, 611, 768, 928, 1085, 1243];
 const SICHTBAR = [[84, 0, 221, H], [322, 0, 111, H], [450, 0, 222, H]]; // hinter den Pfeilern verschwindet der Roboter

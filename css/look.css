@@ -174,11 +174,11 @@ html body .lk-haupt:not(#_):disabled, .uhtml .kn.lk-haupt:not(#_):is(.arm, .zu, 
 /* Gewählter Knoten (Harry 30.12., „passt“): umlaufender Lichtbogen, glimmender Schein, Funke in der Leitung */
 .uhtml .kt.wahl:not(#_) { border-radius: 50%; animation: kt-glut 3.4s ease-in-out infinite; }
 .uhtml .kt.wahl:not(#_)::after { content: ""; display: block !important; position: absolute; inset: -6px; left: -6px; top: -6px; width: auto; height: auto; translate: 0; border: 0; border-radius: 50%; box-shadow: none; pointer-events: none;
-  background: conic-gradient(#59e4ff00 0 20%, #59e4ff 40%, #eaffff 46%, #59e4ff00 47% 70%, #59e4ff 90%, #eaffff 96%, #59e4ff00 97%); -webkit-mask: radial-gradient(closest-side, #0000 85%, #000 87% 99%, #0000); mask: radial-gradient(closest-side, #0000 85%, #000 87% 99%, #0000); animation: kt-ring 2.8s linear infinite; }
+  background: conic-gradient(#0000 0 20%, var(--wahl, var(--lampe)) 40%, color-mix(in srgb, var(--wahl, var(--lampe)) 15%, #fff) 46%, #0000 47% 70%, var(--wahl, var(--lampe)) 90%, color-mix(in srgb, var(--wahl, var(--lampe)) 15%, #fff) 96%, #0000 97%); -webkit-mask: radial-gradient(closest-side, #0000 85%, #000 87% 99%, #0000); mask: radial-gradient(closest-side, #0000 85%, #000 87% 99%, #0000); animation: kt-ring 2.8s linear infinite; }
 .uhtml .tlinien .funke { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 12 130; animation: kt-funke 1.6s ease-in infinite; pointer-events: none; }
-.uhtml .tlinien .funke.hof { stroke: #59e4ff; stroke-width: 14; opacity: .6; }
+.uhtml .tlinien .funke.hof { stroke: var(--wahl, var(--lampe)); stroke-width: 14; opacity: .6; }
 @keyframes kt-ring { to { rotate: 360deg; } }
-@keyframes kt-glut { 0%, 100% { filter: drop-shadow(0 0 11px #59e4ff); } 46% { filter: drop-shadow(0 0 11px #59e4ff66); } 52% { filter: drop-shadow(0 0 11px #59e4ffcc); } 56% { filter: drop-shadow(0 0 11px #59e4ff77); } }
+@keyframes kt-glut { 0%, 100% { filter: drop-shadow(0 0 11px var(--wahl, var(--lampe))); } 46% { filter: drop-shadow(0 0 11px color-mix(in srgb, var(--wahl, var(--lampe)) 40%, #0000)); } 52% { filter: drop-shadow(0 0 11px color-mix(in srgb, var(--wahl, var(--lampe)) 80%, #0000)); } 56% { filter: drop-shadow(0 0 11px color-mix(in srgb, var(--wahl, var(--lampe)) 47%, #0000)); } }
 @keyframes kt-funke { from { stroke-dashoffset: 12; } to { stroke-dashoffset: -100; } }
 @media (prefers-reduced-motion: reduce) { .uhtml .kt.wahl:not(#_), .uhtml .kt.wahl:not(#_)::after { animation: none; } .uhtml .tlinien .funke { display: none; } }
 :host([data-effekte=aus]) .kt.wahl:not(#_), :host([data-effekte=aus]) .kt.wahl:not(#_)::after { animation: none !important; }

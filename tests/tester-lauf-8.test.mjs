@@ -17,9 +17,9 @@ function sieg(d, anzahl) {
   for (let i = 0; i < anzahl; i++) r = s.dungeon(1, 5);
   return r;
 }
-assert.ok(sieg(daten, 1).geld > 0 && sieg(daten, 1).doppelt);
-assert.ok(sieg(daten, daten.dungeonJeTag + 1).geld > 0 && !sieg(daten, daten.dungeonJeTag + 1).doppelt);
-assert.ok(!sieg({ ...daten, quellen: { ...daten.quellen, dungeon: false } }, 1).doppelt);
+// Harry 30.12.2026: auch wenn alles gefunden ist, zahlt der Dungeon kein Geld
+assert.equal(sieg(daten, 1).geld, 0);
+assert.ok(!sieg(daten, 1).doppelt);
 // Nur „läuft“ (1) übersteht das Laden. Alte Hinweis-Nummern (2, 3, 5) heißen: schon weiter, also kein Einstieg
 for (const [vorher, nachher] of [[1, 1], [5, 4], [2, 4], [4, 4], [undefined, 4]]) {
   const stand = neuerStand("steinzeit");

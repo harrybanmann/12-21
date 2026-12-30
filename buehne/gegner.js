@@ -79,12 +79,14 @@
       return q;
     };
     // Schichten für foeMesh, hinten zuerst: Beine, hintere Teile, Körper mit Löchern, vordere Teile
-    const LAG = {};
+    const LAG = new WeakMap(); // je Bild: gibt die Bühne das Bild frei (fremdeWeg), gehen die Schichten mit
     const schichten = (f, h, o, im) => {
       const d = daten(f);
       if (!d || !d.J && !d.T) return null;
       const k = f.za + '|' + f.s;
-      const L = LAG[k] = LAG[k] || (() => {
+      let je = LAG.get(im);
+      if (!je) LAG.set(im, je = {});
+      const L = je[k] = je[k] || (() => {
         const halt = (d.halt || []).map(weg), schnitt = (v, id, extra) => {
           let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
           for (let i = 0; i < v.length; i += 2) { x0 = Math.min(x0, v[i]); x1 = Math.max(x1, v[i]); y0 = Math.min(y0, v[i + 1]); y1 = Math.max(y1, v[i + 1]); }

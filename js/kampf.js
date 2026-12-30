@@ -18,6 +18,7 @@ export function kampfSystem(api) {
   let schildRuhe = Infinity; // Sekunden seit dem letzten Treffer
   let takt = 0;
   let seitWelle = 0;
+  let pause = 0; // zufällige Ruhe vor der nächsten Portal-Runde
   let beuteWelle = 0;
   let siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0, kopf: 0 }; // für die Offline-Beute
   const TEMPO_SEKUNDEN = 300; // so lange wirkt eine Messung nach (Balancing 29.12.2026: bei 300 trifft das Mittel das echte Tempo auf 3 %)
@@ -198,6 +199,7 @@ export function kampfSystem(api) {
 
   function welleStellen(heilen) {
     anfahrt = vollgas = false;
+    pause = 0;
     art = null;
     if (dg || kosmos) (ereignis = null), (meteorIn = 0);
     if (dg) return kammerStellen();
@@ -359,8 +361,13 @@ export function kampfSystem(api) {
     vollgas = anfahrt && k().stufe < w().maxStufe - 1; // nicht kurz vor dem Boss
     if (vollgas) {
       art = kreuzerNah(k().stufe) ? "A" : FAHRT_ART[fahrtNr++ % FAHRT_ART.length]; // unterm Kreuzer keine offenen Portale, also kein Zurücksetzen
-      for (const g of gegner) (g.x += api.lauf().tempo * wartet()), g.graebt > 0 && (g.graebt += wartet());
     }
+    // Harry 30.12.2026: Portale nicht im Takt. Nach jeder Welle steht er unterschiedlich lange, dann erst fährt er los (die Fahrt selbst bleibt gleich lang).
+    const [von, bis] = api.lauf().portalPause || [0, 0];
+    pause = anfahrt ? von + Math.random() * (bis - von) : 0;
+    const spaeter = pause + (vollgas ? wartet() : 0);
+    for (const g of gegner) (g.x += api.lauf().tempo * spaeter), g.graebt > 0 && (g.graebt += spaeter);
+    if (meteorIn > 0) meteorIn += pause;
   }
 
   // Nach dem Boss-Kampf wird auf Level 99 gefarmt, bis man den Boss per Knopf herausfordert (Q43).
@@ -620,7 +627,7 @@ export function kampfSystem(api) {
     }
     // erst kurz stehen: sonst gehen zwei Fahrten ineinander über, wenn die Welle sofort fällt
     // Harry 29.12.2026: erst Portal offen und Gegner zu sehen, dann Angriff. Darum hält der Mech früher; der erste Schuss fällt so spät wie bisher
-    heldLaeuft = (anfahrt && !bossKampf && seitWelle >= (l.standSekunden || 0) && !(!dg && lebende().some((g) => g.x <= reichWeit() + l.tempo * (PORTAL_SEKUNDEN + wartet())))) || Math.abs(heldX - altX) > 1e-6;
+    heldLaeuft = (anfahrt && !bossKampf && seitWelle >= (l.standSekunden || 0) + pause && !(!dg && lebende().some((g) => g.x <= reichWeit() + l.tempo * (PORTAL_SEKUNDEN + wartet())))) || Math.abs(heldX - altX) > 1e-6;
     if (bossKampf && gegner[0] && gegner[0].leben > 0) {
       const g = gegner[0], r = api.bossRegeln();
       if (kampfZeit >= r.sekunden) {

@@ -7,7 +7,7 @@
     "maxStunden": 24,
     "anteil": 1,
     "abSekunden": 10,
-    "meldungAbSekunden": 60
+    "meldungAbSekunden": 900
   },
   "login": {
     "_hinweis": "Login-Serie (Q77), 12 Tage im Kreis. geld = Minuten des jetzigen Einkommens (mindestens geldMin), plaene = Zufalls-Baupläne, schluessel = Dungeon-Schlüssel, btcStunden = Stunden Mining (mindestens btcMin). Die Mengen sind Vorschläge des Bau-Chats.",

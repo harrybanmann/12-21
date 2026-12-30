@@ -292,6 +292,10 @@
         { n: 'gelenk', b: 'scheibe', an: 'uarmV', g: [345, 604], p: [28, 28], k: 1.3 },
       ],
       bruell: { kamera1: 0.2, kamera2: -0.15, kamera3: 0.2, backeO: 0.25, backeU: -0.25 },
+      vor: 130, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
+      // Gemalte Haltungen (Bögen von Grafik 2, 30.12.2026), schon auf eine Größe und auf den Fußpunkt gesetzt
+      fuss: [335, 489],
+      posen: { 'stehen-1': [1, 0], 'stehen-2': [1, 0], 'stehen-3': [1, 0], 'stehen-4': [1, 0], 'angriff-a-1': [1, 0, [196, 316]], 'angriff-b-1': [1, 0, [280, 267]], 'angriff-b-2': [1, 0, [252, 275]], 'angriff-b-3': [1, 0], 'angriff-b-4': [1, 0], 'angriff-b-5': [1, 0, [129, 314], 0.28], 'treffer-2': [1, 0], 'tod-1': [1, 0], 'tod-2': [1, 0], 'tod-3': [1, 0], 'tod-4': [1, 0], 'tod-5': [1, 0] },
       qs: [
         { k: 'laser', stil: 'hpraezisionslaser', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '255,70,60', m: [['laser', [6, 554]]], hol: { uarmH: 0.22, laser: -0.1 }, los: { uarmH: 0.1 } },
         { k: 'magma', stil: 'hplasmaladung', n: 1, i: 1, v: 7, z: 1, d: 0.045, c: '255,120,30', m: [['rumpf', [340, 404]]], hol: { rumpf: 0.07, armV: 0.25, backeO: 0.25, backeU: -0.25 }, los: { rumpf: -0.06 } },
@@ -618,6 +622,11 @@
       ruhe: [['stehen-1', 18], ['stehen-2', 12], ['stehen-1', 14], ['stehen-4', 16]], geht: 'stehen-1', wach: 'stehen-3',
       laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['angriff-a-2', 'angriff-a-3'], b: ['angriff-b-3'] },
       nach: { a: [['angriff-a-3', 6], ['angriff-a-4', 4], ['angriff-a-5', 7]], b: [['angriff-b-3', 6], ['angriff-b-4', 6], ['angriff-b-5', 6]] }, zuck: [['treffer-1', 4], ['treffer-2', 6]],
+    },
+    10: {
+      ruhe: [['stehen-1', 14], ['stehen-3', 11], ['stehen-4', 15], ['stehen-2', 9]], geht: 'stehen-3', wach: 'stehen-2',
+      laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['angriff-b-5'], b: ['angriff-b-2'] },
+      nach: { a: [['angriff-b-5', 6], ['angriff-b-4', 5], ['stehen-4', 5]], b: [['angriff-b-2', 6], ['angriff-b-3', 4], ['angriff-b-4', 5], ['stehen-2', 5]] }, zuck: [['angriff-b-4', 3], ['treffer-2', 6]],
     },
   };
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;

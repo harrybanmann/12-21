@@ -64,6 +64,7 @@ export default {
   "Alles löschen": "Delete everything",
   "Nächstes Zeitalter": "Next era",
   "Level 99": "Level 99",
+  "· Closed Beta": "· Closed Beta",
   "Entwickelt von HB Labs": "Developed by HB Labs",
   "BTC-Handel": "BTC Trading",
   "Nur mit Bitcoin. Alle 12 Minuten eine neue Kerze. Verluste sind möglich, im Mittel gewinnt man nichts.": "Bitcoin only. A new candle every 12 minutes. Losses are possible, and on average you gain nothing.",

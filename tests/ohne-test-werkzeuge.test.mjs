@@ -80,3 +80,6 @@ testEnde(null, zeitalter);
   assert.match(lies("js/main.js"), /\$\("version"\)\.textContent = daten\.neuigkeiten\[0\]\.name;/);
 }
 console.log("ok");
+
+// Harry 29.12.: überall „Closed Beta“; im Spiel steht es neben der Version
+assert.match((await import("node:fs")).readFileSync(new URL("../index.html", import.meta.url), "utf8"), /<span id="version"><\/span> · Closed Beta/);

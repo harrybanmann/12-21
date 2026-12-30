@@ -61,6 +61,9 @@
         { n: 'schulterV', b: 'schulter', an: 'kessel', g: [700, 260], p: [68, 86] },
       ],
       bruell: { armH: 0.3, uarmH: 0.4, kanone: 0.35 },
+      // Gemalte Haltungen (Grafik 1, 30.12.2026), schon auf eine Größe und auf den Fußpunkt gesetzt
+      fuss: [385, 517],
+      posen: { 'stehen-1': [1, 0], 'stehen-2': [1, 0], 'stehen-3': [1, 0], 'stehen-4': [1, 0], 'angriff-a-1': [1, 0, [593, 295]], 'angriff-a-2': [1, 0, [317, 375], 0.38], 'angriff-a-3': [1, 0, [480, 395], 0.38], 'angriff-a-4': [1, 0], 'angriff-a-5': [1, 0], 'angriff-b-1': [1, 0, [419, 189]], 'angriff-b-3': [1, 0, [484, 145]], 'angriff-b-4': [1, 0], 'angriff-b-5': [1, 0], 'treffer-1': [1, 0], 'treffer-2': [1, 0], 'tod-1': [1, 0], 'tod-2': [1, 0], 'tod-3': [1, 0], 'tod-4': [1, 0], 'tod-5': [1, 0] },
       qs: [
         { k: 'granate', stil: 'hthermit', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,120,50', m: [['kanone', [680, 544]]], hol: { armV: 0.1, kanone: 0.42 }, los: { kanone: 0.2 }, stoss: { kanone: 22 } },
         { k: 'granate', stil: 'hsprenggranate', n: 1, i: 1, v: 7, z: 1.2, d: 0.09, c: '255,110,40', m: [['schornstein', [626, 12]]], hol: { kessel: 0.05 }, los: { kessel: -0.08 }, stoss: { kessel: 14 } },
@@ -588,26 +591,36 @@
   }
   let warten = 0;
   // Gemalte Haltungen (posen): welches Bild wann. Zeiten in Takten zu 70 ms
-  const RUHE = [['stehen-1', 22], ['stehen-2', 13], ['stehen-1', 20], ['stehen-3', 16], ['stehen-1', 22], ['stehen-4', 14]], RUNDE = RUHE.reduce((s, r) => s + r[1], 0);
   // Geschossen wird nur in Haltungen, deren Lauf nach unten auf den Mech zeigt; die waagerechten passten nicht zur Schussbahn
-  const FEUER = { a: 'stehen-4', b: 'angriff-b-4' }, NACH = { a: [['stehen-4', 4], ['angriff-a-5', 7]], b: [['angriff-b-4', 4], ['angriff-b-3', 5], ['angriff-b-5', 7]] };
+  const ABLAUF = {
+    2: {
+      ruhe: [['stehen-1', 20], ['stehen-2', 14], ['stehen-1', 16], ['stehen-3', 16], ['stehen-4', 14]], geht: 'stehen-3', wach: 'stehen-2',
+      laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['angriff-a-2'], b: ['angriff-b-3'] },
+      nach: { a: [['angriff-a-2', 6], ['angriff-a-3', 4], ['angriff-a-4', 5], ['angriff-a-5', 6]], b: [['angriff-b-3', 5], ['angriff-b-4', 7], ['angriff-b-5', 5]] }, zuck: [['treffer-1', 4], ['treffer-2', 6]],
+    },
+    4: {
+      ruhe: [['stehen-1', 22], ['stehen-2', 13], ['stehen-1', 20], ['stehen-3', 16], ['stehen-1', 22], ['stehen-4', 14]], geht: 'stehen-4', wach: 'stehen-2',
+      laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['stehen-4'], b: ['angriff-b-4'] },
+      nach: { a: [['stehen-4', 4], ['angriff-a-5', 7]], b: [['angriff-b-4', 4], ['angriff-b-3', 5], ['angriff-b-5', 7]] }, zuck: [['treffer-1', 3], ['treffer-2', 6]],
+    },
+  };
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;
   const ausListe = (L, t) => { for (const [n, d] of L) if (!d || (t -= d) < 0) return n; };
   function posenSchritt(f, dt) {
-    const p = (f.fig ||= { n: 'stehen-1', seit: 9, ruhe: 0, pause: 0 }), x = (f.wi || 0) % 2 ? 'b' : 'a';
+    const p = (f.fig ||= { n: 'stehen-1', seit: 9, ruhe: 0, pause: 0 }), x = (f.wi || 0) % 2 ? 'b' : 'a', A = ABLAUF[f.hw];
     p.seit += dt; p.ruhe += dt; p.pause -= dt;
     let z;
     if (f.q) {
       p.war = x; p.nach = undefined; p.zuckt = undefined;
-      z = FEUER[x];
+      z = A.feuer[x][Math.max(0, (f.q.i || 0) - 1) % A.feuer[x].length];
     } else {
-      if (p.war) (p.nach = NACH[p.war]), (p.uhr = 0), (p.war = undefined);
+      if (p.war) (p.nach = A.nach[p.war]), (p.uhr = 0), (p.war = undefined);
       if (p.nach && !(z = ausListe(p.nach, (p.uhr += dt * (ladung(f) ? 2 : 1))))) p.nach = undefined;
       if (!z && f.krit && p.pause <= 0) (p.zuckt = 0), (p.pause = 70); // kritischer Treffer, höchstens alle 5 s
       f.krit = 0;
-      if (!z && ladung(f)) (z = 'angriff-' + x + '-1'), (p.zuckt = undefined);
-      if (!z && p.zuckt !== undefined && !(z = ausListe([['treffer-1', 3], ['treffer-2', 6]], (p.zuckt += dt)))) p.zuckt = undefined;
-      z ||= f.x > f.stop + 30 ? 'stehen-4' : f.br > 0.15 ? 'stehen-2' : ausListe(RUHE, p.ruhe % RUNDE);
+      if (!z && ladung(f)) (z = A.laden[x]), (p.zuckt = undefined);
+      if (!z && p.zuckt !== undefined && !(z = ausListe(A.zuck, (p.zuckt += dt)))) p.zuckt = undefined;
+      z ||= f.x > f.stop + 30 ? A.geht : f.br > 0.15 ? A.wach : ausListe(A.ruhe, p.ruhe % A.ruhe.reduce((n, q) => n + q[1], 0));
     }
     if (window.EFFEKTE === 'aus') z = 'stehen-1';
     if (z !== p.n) (p.n = z), (p.seit = 0); // harter Schnitt, die Feder federt ihn ab: beim Überblenden sähe man zwei Figuren
@@ -624,7 +637,7 @@
     const p = f.fig || { n: 'stehen-1', seit: 9 }, still = window.EFFEKTE === 'aus', w = still ? 0 : f.wk || 0, S = Math.sin, rk = still ? 0 : f.rk || 0;
     const feder = still ? 0 : 0.03 * Math.exp(-p.seit * 0.5) * Math.cos(p.seit * 0.9);
     cx.save(); cx.globalAlpha = ein;
-    cx.translate(9 * rk, -Math.abs(S(f.gg || 0)) * 12 * w); cx.rotate(0.02 * S(f.gg || 0) * w + 0.008 * rk);
+    cx.translate(9 * rk, F.schwebt ? 6 * S(f.t * 0.13) - 6 : -Math.abs(S(f.gg || 0)) * 12 * w); cx.rotate(0.02 * S(f.gg || 0) * w + 0.008 * rk);
     cx.scale(1 + feder * 0.6, 1 - feder + (still ? 0 : 0.006 * S(f.t * 0.38)));
     posenBild(cx, F, p.n, 1, ton);
     if (dunkel > 0.02) posenBild(cx, F, p.n, dunkel, 'rgb(6,6,10)');
@@ -828,7 +841,7 @@
     punkt(f, teil, xy) {
       const F = FIGUREN[f.hw], m = mass(F);
       if (typeof teil === 'number') return [teil, xy];
-      if (F.posen) { const n = f.fig?.n || 'stehen-1'; const o = posenOrt(F, n, F.posen[n][2] || [80, 163]); return [o[0] + 9 * (f.rk || 0), o[1]]; }
+      if (F.posen) { const n = f.fig?.n || 'stehen-1'; const o = posenOrt(F, n, F.posen[n][2] || [80, 163]); return [o[0] + 9 * (f.rk || 0), o[1] + (F.schwebt && window.EFFEKTE !== 'aus' ? 6 * Math.sin(f.t * 0.13) - 6 : 0)]; }
       const p = mal(haltung(f)[teil], ...xy);
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];
     },

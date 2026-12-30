@@ -242,7 +242,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
     for (const x in bilder) if (+x !== n && +x !== nr) delete bilder[x]; // entpackt 19 MB je Bild: nur die laufende Höhle und die nächste behalten
     return (bilder[n] ||= Object.assign(new Image(), { src: pfad(n) }));
   };
-  const heran = (cx, CW) => { const N = window.NAH || 1, x = 0.36 * CW, y = (BODEN * CW * 16) / 9; cx.translate(x, y); cx.scale(N, N); cx.translate(-x, -y); };
+  const heran = (cx, CW) => { const N = window.NAH || 1; cx.translate(0.36 * CW * (1 - N), ((BODEN * CW * 16) / 9) * (1 - N)); return CW * N; }; // gibt die Breite zurück, in der gemalt wird
   const da = () => bild && bild.complete && bild.naturalWidth > 0;
 
   // Nur die hellen, warmen Bildpunkte der gemalten Flamme, damit sie sich ohne den Fels dahinter bewegt
@@ -759,16 +759,16 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
     // hinter Mech und Gegnern
     malen(cx, CW) {
       if (!nr || !da() || window.EFFEKTE === 'aus') return;
-      const k = HOEHLEN[nr], t = performance.now() / 1000, B = BREIT * CW, H = (CW * 16) / 9, h = HOCH * H, spar = window.EFFEKTE === 'sparsam', L = Math.max(0, 1 - (t - laerm / 1000) / 0.9);
+      const k = HOEHLEN[nr];
       try { vorbereiten(k); } catch (e) { flammen ||= []; stuecke ||= {}; } // Bild nicht lesbar: dann fehlen nur die ausgeschnittenen Teile
       cx.save();
-      heran(cx, CW);
+      const C = heran(cx, CW), t = performance.now() / 1000, B = BREIT * C, H = (C * 16) / 9, h = HOCH * H, spar = window.EFFEKTE === 'sparsam', L = Math.max(0, 1 - (t - laerm / 1000) / 0.9);
       for (const kopie of [0, 1]) {
         const X = (x) => (x - ort + kopie) * B;
-        const u = { k, t, B, h, H, CW, spar, laut: L, X, Y: (y) => OBEN * H + y * h, zu: (x, r) => X(x) + r > 0 && X(x) - r < CW };
+        const u = { k, t, B, h, H, CW: C, spar, laut: L, X, Y: (y) => OBEN * H + y * h, zu: (x, r) => X(x) + r > 0 && X(x) - r < C };
         for (const n in k) if (MALER[n]) MALER[n](cx, k[n], u), (cx.globalCompositeOperation = 'source-over');
       }
-      const u = { k, t, B, h, H, CW, spar };
+      const u = { k, t, B, h, H, CW: C, spar };
       for (const n in k) if (EINMAL[n]) EINMAL[n](cx, k[n], u), (cx.globalCompositeOperation = 'source-over');
       cx.restore();
     },

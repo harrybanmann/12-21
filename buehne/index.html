@@ -1309,7 +1309,8 @@ function ptPlatz(f){const o=GD[f.za][f.s],flug=f.s===2,von=VORN()+(flug?200:270)
  for(let i=0;i<=8;i++){const X=von+(bis-von)*i/8,g=(da.length?Math.min(...da.map(q=>Math.abs((q.ort||q.x)-X))):400-Math.abs(X-(von+bis)/2))+rnd(0,50);if(g>gut)gut=g,x=X}return x}
 function randRiss(){const jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/1000);RUHR=jetzt;if(!window.RANDRISS)return;
  for(const f of FOES){if(f.boss||f.kr||f.schiff)continue;const o=GD[f.za]?.[f.s];if(!o)continue;
-  if(!f.pt){if(f.raus)continue;if(f.dead||unter(f)){f.raus=true;if(!f.dead)f.ort=ptPlatz(f);continue} // Gräber: der Hügel bekommt auch einen freien Platzf.cd=Math.max(f.cd,8);
+  if(!f.raus)f.cd=Math.max(f.cd,8); // noch nicht zu sehen: schießt nicht
+  if(!f.pt){if(f.raus)continue;if(f.dead||unter(f)){f.raus=true;if(!f.dead)f.ort=ptPlatz(f);continue} // Gräber: der Hügel bekommt auch einen freien Platz
    if(drive||VD>=2.5||jetzt<PNR||f.hp<=0||!ok(FIM[f.za]))continue; // erst wenn der Mech steht, einer kurz nach dem anderen
    PNR=jetzt+rnd(260,480);f.x=ptPlatz(f);f.wk=0;if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;const h=Math.max(400,o.h*KG*1.55,o.w*KG*1.8);f.pt={uhr:0,x:f.x+(o.ox+o.w/2)*KG,y:f.y+(o.oy+o.h/2)*KG,h,a:0,e:0,s:30+PZAHL++%40}}
   const P=f.pt;if(P.uhr>9)continue;P.uhr+=dt;const u=P.uhr-PAUF;const z=Math.max(0,u-PRAUS)/PZU;P.a=u<0?P.uhr/PAUF:z<1?1-(1-BRUCH)*z:0;P.e=Math.max(0,Math.min(1,(u+.08)/PRAUS));

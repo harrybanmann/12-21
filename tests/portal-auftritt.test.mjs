@@ -20,6 +20,7 @@ for (const za in GD) for (const ms of [16, 33, 100]) for (const boss of [false, 
   const ort = new Map();
   let da = 0, meist = 0;
   for (let t = 0; t < 6000; t += ms) {
+    for (const f of G) f.cd -= ms / 70; // die Schussuhr läuft wie im Spiel
     b.bild(ms);
     meist = Math.max(meist, b.offen.filter(([, x]) => x > 0).length);
     for (const f of G) {

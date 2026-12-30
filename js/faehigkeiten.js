@@ -80,8 +80,10 @@ export function faehigkeitenSystem(api) {
   // shortcut: der Vorrat wird nicht gespeichert, beim Start ist das Lager voll (höchstens 210 Sekunden Bauzeit).
   let vorrat = {}, bau = {}, letzte = {}, bis = {}, staerke = {}, brennt = [], zeit = 0;
   const PAUSE = 2; // je Art höchstens alle 2 Sekunden
+  const FLUG = 3.15; // Sekunden vom Abschuss bis zum Einschlag, passend zur Bühne: (5 + 40 Takte) × 70 ms
   const ABSTAND = 1.5; // zwischen zwei Raketen, gleich welcher Art (Balancing 27.12.)
   const BAU_MIN = 12; // schneller wird keine Rakete fertig, der Überschuss wird Schaden
+  let flug = []; // abgeschossen, noch nicht eingeschlagen
   let letzteRakete = -ABSTAND, gebaut = 0; // gebaut: zählt fertige Raketen, für die Kisten-Uhr
   const werk = () => r().werkstatt || 0;
   const plaetzeLager = () => 1 + Math.floor(werk() / 6);
@@ -101,18 +103,16 @@ export function faehigkeitenSystem(api) {
     const mittel = (wert) => teile.reduce((x, k) => x + wert(k), 0) / teile.length;
     const s = Math.round(mittel((k) => r().stufe[k])), dauer = api.dauer ? api.dauer() : 1;
     const liste = a.schwach ? [...ziele].sort((x, y) => x.leben - y.leben) : ziele, z = liste[0];
-    const schlag = (m, ziel, wie) => {
-      if (!a.brennt) return kampf.treffen(m, a.id, ziel, wie);
-      brennt.push({ g: ziel, rest: a.brennt, jeSekunde: m / a.brennt });
-      kampf.treffen(0, a.id, ziel, wie);
-    };
+    // Der Schaden kommt erst mit dem sichtbaren Einschlag (Harry 30.12.: Gegner starben viel später als die Rakete ankam)
+    const schlag = (m, ziel, haupt) => flug.push({ t: zeit + (api.flug ?? FLUG), m, id: a.id, brennt: a.brennt, g: ziel, haupt });
     for (let n = f ? 2 : 1; n > 0; n--) {
       if (a.wert) {
         const staerkeSalve = f ? f.wert * d().wachstum ** s * (1 + mittel(passivAn)) : salve(i);
         const m = api.grundSchaden() * staerkeSalve * schub(i) * mark() * (a.gross && (z.boss || z.zwischen || z.typ === "elite") ? 1 + a.gross : 1);
-        schlag(m, z);
-        if (a.flaeche) for (const g of liste.slice(1, 1 + (a.hoechstens || Infinity))) schlag(m * a.flaeche, g, "mitSchlag");
-        for (const g of liste.slice(1, 1 + (a.spruenge || 0))) schlag(m / 2, g, "mitSchlag");
+        kampf.zeigen("zauber", a.id); // Abschuss: Bild und Ton
+        schlag(m, z, true);
+        if (a.flaeche) for (const g of liste.slice(1, 1 + (a.hoechstens || Infinity))) schlag(m * a.flaeche, g);
+        for (const g of liste.slice(1, 1 + (a.spruenge || 0))) schlag(m / 2, g);
       }
       for (const k of teile) {
         const art = d().aktiv[k].art, x = d().aktiv[k];
@@ -126,6 +126,19 @@ export function faehigkeitenSystem(api) {
         }
       }
     }
+  }
+
+  // Ist das Ziel schon tot, trifft die Rakete den vordersten Gegner, wie auf der Bühne; ohne Gegner wartet sie kurz.
+  function einschlagen(kampf) {
+    if (!flug.length) return;
+    flug = flug.filter((f) => {
+      if (f.t > zeit + 1e-9) return true;
+      const da = kampf.ziele(), da1 = da.includes(f.g) ? f.g : f.haupt ? da[0] : null;
+      if (!da1) return f.haupt && zeit < f.t + 3;
+      if (!f.brennt) kampf.treffen(f.m, f.id, da1, "mitSchlag");
+      else brennt.push({ g: da1, rest: f.brennt, jeSekunde: f.m / f.brennt });
+      return false;
+    });
   }
 
   return {
@@ -212,6 +225,7 @@ export function faehigkeitenSystem(api) {
       letzte = {}; // Lager und Bau-Fortschritt bleiben
       bis = {};
       brennt = [];
+      flug = [];
       zeit = 0;
       letzteRakete = -ABSTAND;
     },
@@ -223,6 +237,7 @@ export function faehigkeitenSystem(api) {
         b.rest -= sekunden;
       }
       brennt = brennt.filter((b) => b.rest > 1e-9 && b.g.leben > 0);
+      einschlagen(kampf);
       for (const i of feuernd()) {
         let n = lager(i);
         if (n < plaetzeLager()) {
@@ -238,7 +253,7 @@ export function faehigkeitenSystem(api) {
         // Wirkung läuft noch oder nichts zu reparieren: Rakete aufheben
         if (laeuft.length ? laeuft.some(an) : arten.length && kampf.voll?.()) continue;
         // Fast alles besiegt: das erledigt der nächste Schuss, die Rakete bleibt für die nächsten Gegner
-        if (d().aktiv[i].wert && ziele.reduce((s, g) => s + g.leben, 0) <= api.grundSchaden()) continue;
+        if (d().aktiv[i].wert && ziele.reduce((s, g) => s + g.leben, 0) - flug.reduce((s, f) => s + f.m, 0) <= api.grundSchaden()) continue;
         vorrat[i] = n - 1;
         letzte[i] = letzteRakete = zeit;
         starten(i, kampf, ziele);

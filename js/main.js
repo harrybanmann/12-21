@@ -2663,7 +2663,7 @@ function kampfToene(z) {
       const waffe = schauEvo || bauteile.evo();
       ton.spielen(waffe > 1 && neuAn("sound") ? "waffe" + waffe : "schuss");
     }
-    else if (e.art === "zauber") ton.spielen("rakete");
+    else if (e.art === "zauber" || (e.art === "heldZauber" && e.was === "zauber")) ton.spielen("rakete");
     else if (e.art === "nachladen") ton.spielen("nachladen");
     else if (e.art === "heldTod") ton.spielen("tod");
   }

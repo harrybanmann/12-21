@@ -8,7 +8,7 @@ const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", im
 const daten = json("faehigkeiten"), selten = json("waffen").seltenheiten;
 let level = 1, plus = 0, geld = 0; // plus = Plätze aus dem Tech-Baum
 const bezahlen = (n) => geld >= n && ((geld -= n), true);
-const system = (seite, mehr = {}) => faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => level, angriffPlaetze: () => plus, bezahlen, grundSchaden: () => 100, ...mehr });
+const system = (seite, mehr = {}) => faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => level, angriffPlaetze: () => plus, bezahlen, grundSchaden: () => 100, flug: 0, ...mehr });
 const leer = () => ({ faehigkeiten: { punkte: 0, sammlung: [], ausgeruestet: [] } });
 
 // Start: nur die Spreng-Rakete. Verbesserung erst nach der Rakete, Zeitriss ab Zeitalter 6, nächste Qualität erst auf Level 12.
@@ -59,7 +59,7 @@ assert.deepEqual(lauf(0, 1, [{}, {}, {}, {}]).treffer, [300, 150, 150, 150]);
 assert.deepEqual(lauf(3, 1, [{}, {}, {}, {}]).treffer, [200, 200, 200, 200]);
 assert.deepEqual(lauf(5, 1, [{}, {}, {}, {}]).treffer, [250, 125, 125, 0]);
 assert.deepEqual(lauf(1, 1, [{ boss: true }]).treffer, [600]);
-assert.deepEqual(lauf(2, 2.5, [{}, {}]).treffer, [200, 0]);
+assert.deepEqual(lauf(2, 3, [{}, {}]).treffer, [200, 0]); // ein Schritt mehr: Einschlag kommt nach dem Abschuss
 assert.deepEqual(lauf(2, 6, [{}, {}]).treffer, [400, 0]);
 assert.ok(Math.abs(lauf(9, 1, [{}]).heil - 0.12) < 1e-9);
 assert.equal(lauf(7, 1, [{}]).g.schutzFaktor(), 0);

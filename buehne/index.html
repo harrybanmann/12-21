@@ -1625,11 +1625,11 @@ const RT=[2,6,10,4,1,8,7,3,5,0,11,8],QU=[];const los=N=>{ph={n:"rocket",t:0,shot
 function launch(i,n,r,N){const sx=bx(OPEN[0])+rnd(-6,6),sy=by(OPEN[1]);
  // Raketen streuen nur hinten: nie neben dem Mech, manche ueber das Bild hinaus
  const near=Math.max(CW-420,bx(620)),F=ZFIG(),W=1,G=F&&(F.boss||W>.4)?F:0,o=G&&bossO(G),P=G&&bossP(G,o[0],o[1]),tx=G?P[0]:W<.15?RE()+rnd(60,300):F?Math.max(bx(560),F.x+rnd(-90,70)):rnd(near,RE()-20),ty=G?P[1]:GYb+rnd(-12,80),ap=PT-rnd(160,430);
- const k=N>=0?RT[N]:GT===12?1+Math.floor(Math.random()*11):GT;let dur=(32+(tx-sx)/75)*rnd(.94,1.06),p1=[sx+rnd(0,22),ap-110],p2=[tx-(tx-sx)*.3,ap-90];
- if(k===2){p1=[sx+rnd(0,16),ap-230];p2=[tx-(tx-sx)*.18,ap-210];dur*=1.2}
- else if(k===1){p1=[sx+30,ap-60];p2=[tx-120,ap-50];dur*=1.15}
- else if(k===9){p1=[sx+20,ap-40];p2=[tx-(tx-sx)*.55,ty-30];dur*=1.1}
- else if(k===8){dur*=1.3}
+ const k=N>=0?RT[N]:GT===12?1+Math.floor(Math.random()*11):GT;let dur=rnd(38,42),p1=[sx+rnd(0,22),ap-110],p2=[tx-(tx-sx)*.3,ap-90];
+ // alle Arten gleich lang unterwegs: js/faehigkeiten.js bucht den Schaden nach fester Zeit
+ if(k===2){p1=[sx+rnd(0,16),ap-230];p2=[tx-(tx-sx)*.18,ap-210]}
+ else if(k===1){p1=[sx+30,ap-60];p2=[tx-120,ap-50]}
+ else if(k===9){p1=[sx+20,ap-40];p2=[tx-(tx-sx)*.55,ty-30]}
  RK.push({n:N,f:G,o,k,age:0,dur,r,sx,sy,p1,p2,tx,ty,em:0,x:sx,y:sy,ang:-PI/2});
  LP.push({age:0});GL.push({x:sx,y:sy,t:5,big:1})}
 function bez(r,p){const q=1-p,a=q*q*q,b=3*q*q*p,c=3*q*p*p,d=p*p*p;return[a*r.sx+b*r.p1[0]+c*r.p2[0]+d*r.tx,a*r.sy+b*r.p1[1]+c*r.p2[1]+d*r.ty]}

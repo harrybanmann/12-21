@@ -11,7 +11,7 @@ for (const f of daten.fusion) {
   assert.ok(Math.abs((2 * f.wert) / f.abklingen / einzeln - 1.15) < 0.04, f.name + " " + ((2 * f.wert) / f.abklingen / einzeln).toFixed(2));
 }
 const seite = { faehigkeiten: { punkte: 0, sammlung: [], ausgeruestet: [] } };
-const f = faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => 1, angriffPlaetze: () => 1, bezahlen: () => true, grundSchaden: () => 100 });
+const f = faehigkeitenSystem({ flug: 0, daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => 1, angriffPlaetze: () => 1, bezahlen: () => true, grundSchaden: () => 100 });
 for (const i of [0, 2]) f.raketen().stufe[i] = 0;
 f.raketen().an = [0, 2];
 assert.deepEqual(f.feuernd(), [0]);

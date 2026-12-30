@@ -13,6 +13,7 @@ import { pilotBild } from "./pilot.js?v=201";
 import { gleiten } from "./bedienung.js?v=201";
 import { fehlen } from "./antwort.js?v=201";
 import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=201";
+import { karteSetzen, zustand } from "./karte.js?v=201";
 import { gebaut as teilGebaut, karteHtml, leuchten, naechster } from "./bauteil-ansicht.js?v=201";
 import { teilKlein, teilZeigen } from "./teil-bild.js?v=201";
 import { armAuftrag, armTakt } from "./zentrale-arme.js?v=201";
@@ -37,7 +38,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=201"><link rel="stylesheet" href="css/holo-b.css?v=201"><link rel="stylesheet" href="css/look.css?v=201"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=201"><link rel="stylesheet" href="css/karten.css?v=201"><link rel="stylesheet" href="css/holo-b.css?v=201"><link rel="stylesheet" href="css/look.css?v=201"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   zeigenWennGeladen(schatten, tafel);
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -494,13 +495,13 @@ export function mechSeite(fenster, api) {
       '<div class="seite" id="munition"><div id="munis">' + MUNITION.map((m, i) => `<button class="mu12" type="button"><span class="kug" style="background-position:${-60 * i}px 0"></span><b>${m.name}</b><span></span><small></small></button>`).join("") + "</div>" +
       '<div id="mkarte"><div><span class="h" id="mname"></span><br><span class="mu" id="minfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="mbauen" type="button">Ausbauen<small id="mkosten"></small></button></div><button id="mbild" type="button" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #2b6c8f;background:#0d2236;color:inherit;font:inherit"></button></div>' +
       '<div class="seite" id="drohne"><div id="drohnen">' + Array.from({ length: DROHNEN }, (_, i) => `<div class="mu12 dr"><span class="kug" style="background-image:url(bilder/sammler/${i + 1}.webp)"></span><b>${api.qualitaet(i)}</b><span></span></div>`).join("") + "</div>" +
-      '<div id="dkarte"><div><span class="h" id="dname"></span><br><span class="mu" id="dinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="dbauen" type="button">Ausbauen<small id="dkosten"></small></button></div></div>' +
+      '<div id="dkarte" class="mrahmen"><div><span class="h" id="dname"></span><br><span class="mu" id="dinfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="dbauen" type="button">Ausbauen<small id="dkosten"></small></button></div></div>' +
       '<div class="seite" id="aussehen"><video id="mechdreh" muted playsinline preload="none" aria-hidden="true"></video><p class="lk-info">Wähle, wie dein Mech aussieht. Menüs und Knöpfe bekommen seine Farbe. Deine Werte bleiben gleich.</p><h4 class="h">Mech</h4><div id="skins" class="lk-reihe">' + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld" type="button" hidden><img alt=""><b>Evo ${i + 1}</b></button>`).join("") + SCHLOSS + "</div>" +
       LOOK.map(([art, name]) => `<h4 class="h">${name}</h4><div class="lk-reihe" role="group" data-art="${art}"><button class="lk-feld lk-mech" type="button">${art === "metall" ? "Kein Metall" : "Wie mein Mech"}</button>` + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld lk-farbe${art === "metall" ? " lk-metall" : ""}" type="button" hidden><i>${art === "schrift" ? "12:21" : art === "metall" ? METALLE[i] : ""}</i></button>`).join("") + SCHLOSS + "</div>").join("") + "</div>" +
       '<div class="seite" id="werte"><dl></dl></div>' +
       '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an. Geld und Baupläne bringt die Sammel-Drohne</div>' +
-      ZIEL_UPDATES.map(([, , bild], i) => '<button class="zu1" type="button" style="background:#0b0a09b0 url(bilder/drohne/ziel-' + (bild || String(i + 1).padStart(2, "0")) + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid var(--metall);border-radius:5px;color:var(--creme);font:inherit"><span></span><b></b></button>').join("") + "</div>" +
-      '<div class="seite" id="schild"><p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="skarte"><i id="sbild" aria-hidden="true"></i><div><span class="h" id="sname"></span><br><span class="mu" id="sinfo"></span></div><button class="kn" id="sbauen" type="button">Ausbauen<small id="skosten"></small></button></div><div id="schips"></div><div id="sstufen">' + Array.from({ length: SCHILD_STUFEN }, (_, i) => `<div><b>Stufe ${i + 1}</b><i></i><small></small></div>`).join("") + '</div></div>' +
+      ZIEL_UPDATES.map(() => '<button class="zu1 mkart" type="button"></button>').join("") + "</div>" +
+      '<div class="seite" id="schild"><p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="skarte" class="mrahmen"><i id="sbild" aria-hidden="true"></i><div><span class="h" id="sname"></span><br><span class="mu" id="sinfo"></span></div><button class="kn" id="sbauen" type="button">Ausbauen<small id="skosten"></small></button></div><div id="schips"></div><div id="sstufen">' + Array.from({ length: SCHILD_STUFEN }, (_, i) => `<div><b>Stufe ${i + 1}</b><i></i><small></small></div>`).join("") + '</div></div>' +
       '<div class="seite" id="waffe"><slot name="waffe"></slot></div>' +
       '<div class="seite" id="raketen"><button class="kn" id="rbauen" type="button"><span></span><small></small></button><p id="rzu">Raketen sind noch gesperrt.</p><slot name="raketen"></slot></div></div></section>',
   );
@@ -647,6 +648,7 @@ export function mechSeite(fenster, api) {
     txt(q("#dinfo"), ("Geld " + je(dr.geld) + ", Beute " + je(dr.beute) + (api.bauplaene.welt() ? ", Baupläne " : ", Baupläne aus Dungeons ") + je(dr.bauplaene) + (kann ? "" : dr.fertig() ? ", fertig" : ". Nächste: Boss Zeitalter " + (nr + 1))).replaceAll(" %", "\u00a0%")); // Zahl und % nicht trennen
     txt(q("#dkosten"), kann ? preisOder(api, dr.preis(1), dr.preis(dMenge)) : dr.fertig() ? "Fertig" : "🔒 Bauplan fehlt");
     q("#dbauen").classList.toggle("arm", !kann || api.guthaben() < dr.preis(1));
+    zustand(q("#dkarte"), dr.fertig() ? "max" : !kann ? "zu" : api.guthaben() >= dr.preis(1) ? "frei" : "teuer");
     dMengen.forEach((b, i) => b.setAttribute("aria-pressed", dMenge === [1, 12][i]));
     const sk = api.skin() || bt.evo();
     skins.forEach((b, i) => {
@@ -668,11 +670,16 @@ export function mechSeite(fenster, api) {
     }
     schloesser.forEach((b) => (b.hidden = bt.evo() >= 12)); // ein Schloss, damit niemand zählen kann, wie viele noch kommen
     zielKnoepfe.forEach((b, i) => {
-      const zd = api.zielDrohne, s = zd.stufe(i), zu = s >= zd.max() || zd.gesperrt(i);
-      txt(b.firstChild, ZIEL_UPDATES[i][0] + " " + s + "/12 · " + ZIEL_UPDATES[i][1](s || 1) + (s ? "" : " (ab Stufe 1)"));
-      txt(b.lastChild, s >= 12 ? "Fertig" : zd.gesperrt(i) ? "Erst Schutzschild kaufen" : zu ? "ab Zeitalter " + (s + 1) : zahl(zd.preis(i)));
-      b.style.display = zd.sichtbar(i) ? "flex" : "none";
-      b.style.opacity = !zu && api.guthaben() >= zd.preis(i) ? 1 : 0.55;
+      const zd = api.zielDrohne, st = zd.stufe(i), zu = st < 12 && (st >= zd.max() || zd.gesperrt(i)), geht = st < 12 && !zu;
+      karteSetzen(b, {
+        art: st >= 12 ? "max" : zu ? "zu" : api.guthaben() >= zd.preis(i) ? "frei" : "teuer",
+        bild: "url(bilder/drohne/ziel-" + (ZIEL_UPDATES[i][2] || String(i + 1).padStart(2, "0")) + ".webp)",
+        name: ZIEL_UPDATES[i][0],
+        satz: ZIEL_UPDATES[i][1](st || 1) + (st ? "" : " (ab Stufe 1)"),
+        n: st,
+        knopf: geht ? "Ausbauen\n" + zahl(zd.preis(i)) : st >= 12 ? "Fertig" : zd.gesperrt(i) ? "Erst Schutzschild kaufen" : "ab Zeitalter " + (st + 1),
+      });
+      b.style.display = zd.sichtbar(i) ? "" : "none";
     });
     const sd = api.schild, sn = sd.stufe(), haelt = (n) => p(sd.anteil(n)) + " des Lebens (" + zahl(api.schildLeben(sd.anteil(n))) + ")";
     txt(q("#sname"), "Schutzschild " + sn + "/" + SCHILD_STUFEN);
@@ -680,6 +687,7 @@ export function mechSeite(fenster, api) {
     txt(q("#sinfo"), !sd.hatPlan() ? "Bauplan: Boss von Zeitalter 1" : ((sn ? "Hält " + haelt(sn) + " aus" : "") + (sd.fertig() ? ", fertig" : (sn ? ". Nächste Stufe: " : "Stufe 1 hält ") + haelt(sn + 1) + (sn ? "" : " aus") + (sd.offen() ? "" : ", ab Zeitalter " + sd.ab()))));
     txt(q("#skosten"), sd.fertig() ? "Fertig" : !sd.hatPlan() ? "🔒 Bauplan fehlt" : !sd.offen() ? "ab Zeitalter " + sd.ab() : preisOder(api, sd.preis()));
     q("#sbauen").classList.toggle("arm", !sd.baubar());
+    zustand(q("#skarte"), sd.fertig() ? "max" : !sd.hatPlan() || !sd.offen() ? "zu" : sd.baubar() ? "frei" : "teuer");
     // Punkt am Platz: hier geht gerade ein Ausbau (dieselben Regeln wie die rote Zahl unten)
     const up = (liste) => liste.some((b) => b.classList.contains("up")), rak = api.raketen();
     const neu = [up(teile), up(munis), up(drohnen), false, false, zielKnoepfe.some((_, n) => !api.zielDrohne.gesperrt(n) && api.zielDrohne.stufe(n) < api.zielDrohne.max() && api.guthaben() >= api.zielDrohne.preis(n)), sd.baubar(), api.waffe().bezahlbar, rak.frei || (!!rak.ziel && api.guthaben() >= rak.ziel.preis)];
@@ -891,7 +899,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=201"><link rel="stylesheet" href="css/holo-b.css?v=201"><link rel="stylesheet" href="css/mech-anzeige.css?v=201"><link rel="stylesheet" href="css/look.css?v=201"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=201"><link rel="stylesheet" href="css/karten.css?v=201"><link rel="stylesheet" href="css/holo-b.css?v=201"><link rel="stylesheet" href="css/mech-anzeige.css?v=201"><link rel="stylesheet" href="css/look.css?v=201"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

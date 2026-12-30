@@ -8,3 +8,5 @@ assert.deepEqual([s.abStufe(0), s.abStufe(10)], [2, 12]);
 assert.ok(!lies("js/main.js").includes("raketen-kiste.mp4") && existsSync(new URL("../bilder/menue/werkbank.webp", import.meta.url)));
 assert.ok(lies("js/artefakt-ui.js").includes('id="mszene"'));
 console.log("ok");
+// „karte“ heißt jedes Spiel-Fenster: die Metall-Karten dürfen den Namen nicht benutzen.
+assert.ok(!/\.(karte|rahmen)(?![\w-])/.test(lies("css/karten.css")));

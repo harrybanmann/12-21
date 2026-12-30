@@ -772,6 +772,7 @@ export default {
   "Von leer bis voll in {0} s": "Empty to full in {0} s",
   "im Bau": "building",
   "{0} · Zeitalter {1}": "{0} · Era {1}",
+  "Ausbauen {0}": "Upgrade {0}",
   "Im Bau {0} von {1} · fertig {2}": "Building {0} of {1} · ready {2}",
   "Nächste Rakete in {0}:{1} · {2}": "Next missile in {0}:{1} · {2}",
   "Doppelt gefunden": "Found a duplicate",

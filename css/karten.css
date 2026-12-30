@@ -1,0 +1,14 @@
+/* Gemalte Metall-Karten (Abnahme 30.12.): Stahl normal, Bronze baubar, Dunkel zu, Gold fertig */
+.mkart,.mrahmen{border:16px solid transparent!important;border-image:url(../bilder/look/metall/14/kachel.webp) 74 fill / 16px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;text-shadow:0 1px 2px #000;color:#e8eef5}
+.frei:is(.mkart,.mrahmen){border-image-source:url(../bilder/look/metall/18/kachel.webp)!important}
+.zu:is(.mkart,.mrahmen){border-image-source:url(../bilder/look/metall/23/kachel.webp)!important}
+.max:is(.mkart,.mrahmen){border-image-source:url(../bilder/look/metall/19/kachel.webp)!important}
+.mkart{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;margin:0 0 6px;padding:0!important;text-align:left;font:600 12px/1.3 system-ui,sans-serif;cursor:pointer}
+.mkart .sym{width:44px;height:44px;border-radius:10px;border:2px solid #0009;background:#0b0d11 center/38px no-repeat}
+.mkart .txt{min-width:0}.mkart .txt>b,.mkart .txt>small{display:block}.mkart .txt>b{font-size:14px}.mkart .txt>small{font-size:12px;color:#d3dde8}
+.mkart .balken{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin:5px 0 2px}
+.mkart .balken i{height:7px;border-radius:2px;background:#0a0c10;border:1px solid #4a535e}.mkart .balken i.an{background:linear-gradient(#8ff0ff,#1f9fc4);border-color:#8ff0ff}.mkart.max .balken i.an{background:linear-gradient(#ffe9a0,#d99a1e);border-color:#ffe9a0}
+.mkart em{display:grid;place-items:center;min-width:70px;max-width:92px;min-height:46px;font:800 12px/1.2 system-ui,sans-serif;font-style:normal;text-align:center;white-space:pre-line;color:#fff;border:9px solid transparent;border-image:url(../bilder/look/metall/14/knopf.webp) 40 fill / 11px stretch}
+.mkart.frei em{border-image-source:url(../bilder/look/metall/18/knopf.webp);animation:karte-lockt 2s ease-in-out infinite}.mkart.teuer em{color:#9aa6b3}.mkart.zu>*{filter:saturate(.15) brightness(.65)}.mkart.zu em{border-image-source:url(../bilder/look/metall/23/knopf.webp)}.mkart.max em{border-image-source:url(../bilder/look/metall/19/knopf.webp)}
+@keyframes karte-lockt{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.mkart.frei em{animation:none}}

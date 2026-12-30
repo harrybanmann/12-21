@@ -512,3 +512,8 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 #schips{margin:8px 0;font-size:13px;color:var(--mu)}
 #sstufen>div{display:grid;grid-template-columns:62px 1fr 132px;gap:8px;align-items:center;padding:6px 8px;margin-bottom:4px;border-radius:8px;border:1px solid #4a535e;background:#161b21;font-size:12px}
 #sstufen i{height:8px;border-radius:3px;background:linear-gradient(90deg,#8ff0ff,#1f9fc4)}#sstufen small{text-align:right}#sstufen .zu{filter:saturate(0) brightness(.7)}#sstufen .hier{border-color:#ffd35a;box-shadow:0 0 8px #ffb000}
+
+/* Sammel-Drohne wie in der Abnahme: Karte oben, darunter sechs Drohnen je Reihe */
+#drohne.an{display:flex;flex-direction:column}#drohne #dkarte{order:-1;position:static;height:auto!important;min-height:64px;margin:6px 8px 0;flex-wrap:wrap}
+#drohnen{grid-template-columns:repeat(6,1fr)}#drohnen .mu12.dr{height:auto;aspect-ratio:184/150;justify-content:center;padding:0}#drohnen .mu12.dr>:not(.kug){display:none}#drohnen .mu12.dr .kug{width:92%;height:auto;aspect-ratio:184/150;margin:0}
+#skarte{display:flex;align-items:center;gap:8px}

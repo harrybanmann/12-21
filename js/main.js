@@ -18,6 +18,7 @@ import { drohnenSystem } from "./drohne.js?v=201";
 import { zielSystem } from "./zieldrohne.js?v=201";
 import { schildSystem } from "./schild.js?v=201";
 import { NEON_FARBEN, neonFarbe } from "./farben.js?v=201";
+import { karteSetzen } from "./karte.js?v=201";
 import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=201";
 import { tonSystem, tonWerte } from "./ton.js?v=201";
 import { erfolgeSystem } from "./erfolge.js?v=201";
@@ -1776,10 +1777,25 @@ function faehigkeitenZeichnen() {
     k.dataset.rakete = w.nr;
     return k;
   };
+  const raketenKarte = (w) => {
+    const k = el("button", "mkart" + (w.angelegt ? " gewaehlt" : "")), preis = w.gefunden ? faehigkeiten.levelKosten(w.nr) : 0;
+    k.type = "button";
+    k.dataset.rakete = w.nr;
+    k.onclick = () => faehigkeitInfo(w.nr);
+    karteSetzen(k, {
+      art: !w.gefunden ? "zu" : w.level >= 12 ? "max" : guthaben() >= preis ? "frei" : "teuer",
+      bild: grafik.faehigkeitBild(w),
+      name: w.name,
+      satz: w.text,
+      n: w.gefunden ? w.level : 0,
+      knopf: !w.gefunden ? "🔒 Plan" : w.level >= 12 ? "Fertig" : "Ausbauen\n" + zahl(preis),
+    });
+    return k;
+  };
   for (const [id, passiv] of [["raketen", false], ["passive", true]]) {
     const an = alle.filter((w) => w.passiv === passiv && w.angelegt);
     $(id + "-plaetze").replaceChildren(...Array.from({ length: faehigkeiten.plaetze() + (naechster ? 1 : 0) }, (_, i) => (an[i] ? kachel(an[i], "") : bildKachel({ rund: !passiv, leer: true, marke: i < faehigkeiten.plaetze() ? "wählen" : "🔒 Tech " + naechster, klick: i < faehigkeiten.plaetze() ? () => raketenWahl(id) : null }))));
-    $(id + "-liste").replaceChildren(...alle.filter((w) => w.passiv === passiv).map((w) => kachel(w, w.name, w.angelegt)));
+    $(id + "-liste").replaceChildren(...alle.filter((w) => w.passiv === passiv).map((w) => (passiv ? kachel(w, w.name, w.angelegt) : raketenKarte(w))));
   }
   // Auswahl speichern und Werkstatt lohnen sich erst mit der zweiten Rakete (Tester-Lauf 11)
   if (alle.filter((w) => w.gefunden).length > 1 || faehigkeiten.werkstatt().stufe) {
@@ -1824,8 +1840,8 @@ function kistenUhr() {
     if (!plaetze.offsetParent) return;
     const k = faehigkeiten.kisten();
     [...plaetze.children].forEach((p, i) => {
-      p.className = i < k.bau ? "bau" : i < k.max ? "leer" : "zu";
-      p.textContent = i < k.bau ? "im Bau" : i < k.max ? "leer" : "Zeitalter " + (i + 1);
+      p.className = i < k.bau ? "bau" : i < k.max ? "frei" : "zu";
+      p.textContent = i < k.bau ? "im Bau" : i < k.max ? "frei" : "Zeitalter " + (i + 1);
     });
   }, 500);
   setInterval(zeigen, 500);

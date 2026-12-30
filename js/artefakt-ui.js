@@ -1,23 +1,23 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { METALLE } from "./look.js?v=200";
-import { KNOTEN } from "./forschung.js?v=200";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=200";
-import { DROHNEN } from "./drohne.js?v=200";
-import { ZIEL_UPDATES } from "./zieldrohne.js?v=200";
-import { SCHILD_STUFEN } from "./schild.js?v=200";
-import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=200";
-import { blitzen, zaehlen } from "./tipp.js?v=200";
-import { stufenBild, bildHolen } from "./stufenbild.js?v=200";
-import { pilotBild } from "./pilot.js?v=200";
-import { gleiten } from "./bedienung.js?v=200";
-import { fehlen } from "./antwort.js?v=200";
-import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=200";
-import { gebaut as teilGebaut, karteHtml, leuchten, naechster } from "./bauteil-ansicht.js?v=200";
-import { teilKlein, teilZeigen } from "./teil-bild.js?v=200";
-import { armAuftrag, armTakt } from "./zentrale-arme.js?v=200";
-import { holoHtml, holoTakt } from "./zentrale-holo.js?v=200";
-import "./intro.js?v=200";
+import { METALLE } from "./look.js?v=201";
+import { KNOTEN } from "./forschung.js?v=201";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=201";
+import { DROHNEN } from "./drohne.js?v=201";
+import { ZIEL_UPDATES } from "./zieldrohne.js?v=201";
+import { SCHILD_STUFEN } from "./schild.js?v=201";
+import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=201";
+import { blitzen, zaehlen } from "./tipp.js?v=201";
+import { stufenBild, bildHolen } from "./stufenbild.js?v=201";
+import { pilotBild } from "./pilot.js?v=201";
+import { gleiten } from "./bedienung.js?v=201";
+import { fehlen } from "./antwort.js?v=201";
+import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=201";
+import { gebaut as teilGebaut, karteHtml, leuchten, naechster } from "./bauteil-ansicht.js?v=201";
+import { teilKlein, teilZeigen } from "./teil-bild.js?v=201";
+import { armAuftrag, armTakt } from "./zentrale-arme.js?v=201";
+import { holoHtml, holoTakt } from "./zentrale-holo.js?v=201";
+import "./intro.js?v=201";
 
 // Preis im Knopf; reicht das Geld nicht einmal für eine Stufe, steht dort, wie viel fehlt
 const preisOder = (api, eine, alle = eine) => (api.guthaben() < eine ? fehlen(eine, api.guthaben()) : api.zahl(alle));
@@ -37,7 +37,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=200"><link rel="stylesheet" href="css/holo-b.css?v=200"><link rel="stylesheet" href="css/look.css?v=200"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=201"><link rel="stylesheet" href="css/holo-b.css?v=201"><link rel="stylesheet" href="css/look.css?v=201"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   zeigenWennGeladen(schatten, tafel);
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -486,7 +486,7 @@ export function mechSeite(fenster, api) {
   const p = (v) => String(Math.round(v * 1000) / 10).replace(".", ",") + " %";
   const q = seiteBauen(
     fenster,
-    '<link rel="stylesheet" href="css/zentrale.css?v=200"><link rel="stylesheet" href="css/zentrale-effekte.css?v=200"><link rel="stylesheet" href="css/zentrale-holo.css?v=200"><link rel="stylesheet" href="css/bauteil-ansicht.css?v=200"><link rel="stylesheet" href="css/teil-bild.css?v=200"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
+    '<link rel="stylesheet" href="css/zentrale.css?v=201"><link rel="stylesheet" href="css/zentrale-effekte.css?v=201"><link rel="stylesheet" href="css/zentrale-holo.css?v=201"><link rel="stylesheet" href="css/bauteil-ansicht.css?v=201"><link rel="stylesheet" href="css/teil-bild.css?v=201"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
       '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="pultbild" alt=""><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '</div>' + platzHtml() +
       '<div id="auswahl" hidden><div id="wahlkopf"><b class="h" id="wahltitel"></b><button id="wahlzu" type="button" aria-label="Auswahl schließen">✕</button></div><p id="vatersatz" hidden></p>' +
       '<div class="seite" id="bauteile">' + karteHtml +
@@ -851,7 +851,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=200"><link rel="stylesheet" href="css/holo-b.css?v=200"><link rel="stylesheet" href="css/mech-anzeige.css?v=200"><link rel="stylesheet" href="css/look.css?v=200"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=201"><link rel="stylesheet" href="css/holo-b.css?v=201"><link rel="stylesheet" href="css/mech-anzeige.css?v=201"><link rel="stylesheet" href="css/look.css?v=201"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

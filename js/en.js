@@ -1629,6 +1629,12 @@ export default {
   "Geschafft. Schließe jetzt das Fenster.": "Done. Now close the window.",
 
   // neuigkeiten.json
+  "NEW: Gegner kommen jetzt durch Portale, auch aus mehreren gleichzeitig": "NEW: Enemies now arrive through portals, even several at once",
+  "NEW: Ist ein Boss besiegt, fährt der Mech mit Vollgas durch den Zeitriss in die neue Zeit": "NEW: Once a boss is beaten, the Mech drives full throttle through the time rift into the new era",
+  "NEW: Die Höhlen-Wächter kämpfen mit modernen Waffen": "NEW: The cave guardians fight with modern weapons",
+  "NEW: Ohne Gegner gibt der Mech jetzt jedes Mal Vollgas": "NEW: With no enemies around, the Mech now always goes full throttle",
+  "NEW: Die Kamera ist näher dran: Mech, Gegner und Landschaft sind größer": "NEW: The camera is closer: Mech, enemies and scenery are bigger",
+  "Tech-Baum, kleine Handys und Querformat: bessere Anzeige und Fehler behoben": "Tech tree, small phones and landscape: better display and bugs fixed",
   "NEW: Der Kampf läuft ohne Knöpfe. Raketen, Überladung und Energie-Schub starten von selbst, das Cockpit zeigt dir alles": "NEW: The fight runs without buttons. Missiles, Overdrive and Energy Boost start on their own, and the cockpit shows you everything",
   "NEW: Alle Dungeons sind jetzt Höhlen, jede mit eigenem Bild": "NEW: All dungeons are caves now, each with its own picture",
   "NEW: In jeder der zwölf Höhlen wartet jetzt ein eigener Wächter mit eigenem Namen und eigenen Angriffen": "NEW: Each of the twelve caves now has its own guardian with its own name and attacks",

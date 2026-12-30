@@ -33,7 +33,7 @@ for (const n of Object.keys(w.BFIGUR.FIGUREN).map(Number)) for (let nr = 0; nr <
     const p = w.BFIGUR.punkt(f, q, ...auf); assert.ok(p.every(Number.isFinite));
     if (vor) weit = Math.max(weit, Math.hypot(p[0] - vor[0], p[1] - vor[1])); vor = p;
   }
-  assert.ok(wechsel >= 2 && weit < (F.weich ? 140 : 999), `Boss ${n} Angriff ${nr}: Mündung springt ${weit.toFixed(0)}`);
+  assert.ok(F.ziele ? wechsel === 0 && weit < 9 : wechsel >= 2 && weit < (F.weich ? 140 : 999), `Boss ${n} Angriff ${nr}: Mündung springt ${weit.toFixed(0)}`);
 }
 // Ein kritischer Treffer mitten im Übergang schneidet ihn nicht ab
 { const f = { boss: 2, hp: 1, nr: 0, t: 0, cy: 30, v: 0, g: Object.fromEntries('SWAK'.split('').map((k) => [k, { a: 0, d: 0 }])) };

@@ -141,6 +141,47 @@ window.BFIGUR = (() => {
         'tod-4': [1, 0, [250, 588], [537, 380], [632, 600], [405, 562]],
       },
     },
+    4: {
+      weich: 1,
+      ordner: 'boss/figur-4/', rahmen: [890, 820, 445, 780],
+      bild: [178, 173, 580, 696], tiefer: 169, vor: 165,
+      teile: [
+        ['antenne', 567, 172],
+        ['geschuetz-links', 309, 226],
+        ['geschuetz-rechts', 555, 217],
+        ['schulter-links', 313, 295],
+        ['kanone', 178, 443],
+        ['becken', 415, 469],
+        ['fuss-v', 296, 691],
+        ['schenkel-v', 358, 509],
+        ['bein-v', 324, 587],
+        ['fuss-h', 589, 687],
+        ['schenkel-h', 538, 502],
+        ['bein-h', 562, 597],
+        ['brust', 384, 268],
+        ['kopf', 437, 191],
+        ['faust', 599, 435],
+        ['schulter-rechts', 581, 287],
+      ],
+      rumpf: [487, 490], hals: [500, 310], schulterL: [400, 365], ellbogenL: [396, 460], schulterR: [625, 375], ellbogenR: [690, 455],
+      geschuetze: { antenne: [578, 290], 'geschuetz-links': [418, 296], 'geschuetz-rechts': [638, 296] },
+      beine: { v: [[444, 548], [400, 632], [370, 728], -1], h: [[540, 545], [604, 614], [637, 722], 1] },
+      // Drehkanone, Säge, Geschütz links, Geschütz rechts
+      rohre: [
+        ['kanone', [218, 524], 2, [-999, 300, 440, 999], [215, 524.5]], ['faust', [663, 584], 4, [600, 999, 480, 999], [666, 586]],
+        ['geschuetz-links', [318, 250], 5, [-999, 400, -999, 330], [318, 250]], ['geschuetz-rechts', [568, 239], 6, [500, 620, -999, 330], [564, 240]],
+      ],
+      auge: [476, 286],
+      // Starrer Mech, alles am Gelenk. Je Angriff [Rumpf, Kopf, Kanone, Säge-Ellbogen, Säge-Schulter, Geschütze]; hol = eigenes Ausholen (Säge weit nach hinten)
+      ziele: [[-0.05, -0.04, -0.4, -0.06, -0.05, 0], [-0.04, -0.08, -0.08, -0.05, -0.04, -0.32], [-0.12, 0.03, 0.12, 0.55, 0.85, 0]],
+      hol: [null, null, [0.07, -0.03, -0.05, -0.25, -0.75, 0.05]],
+      // Haltung: [Größe, Versatz, Drehkanone, Visier, Säge, Geschütz links, Geschütz rechts]
+      posen: {
+        'tod-1': [1, 0, [283, 675], [535, 247], [659, 632], [380, 210], [629, 238]],
+        'tod-2': [1, 0, [220, 679], [440, 372], [653, 636], [278, 342], [526, 302]],
+        'tod-4': [1, 0, [99, 679], [301, 589], [334, 719], [200, 476], [369, 476]],
+      },
+    },
   };
   const S = Math.sin, still = () => window.EFFEKTE === 'aus' || matchMedia('(prefers-reduced-motion: reduce)').matches, grenze = (v, a, b) => Math.max(a, Math.min(b, v));
   // Abbildungen als [a, b, c, d, e, f] wie bei canvas.transform
@@ -160,14 +201,14 @@ window.BFIGUR = (() => {
   const SCHRITT = 40; // halbe Schrittweite im Rahmen
   // Skelett aus den Federn: Becken senkt sich, Füße bleiben stehen, Knie gehen nach außen
   function skelett(f) {
-    const F = FIGUREN[f.boss], ruhig = still(), t = ruhig ? 0 : f.t || 0, j = (n) => (ruhig || !f.g ? { a: 0, d: 0 } : f.g[n]), p = f.fig || {}, Q = j('S'), W = j('W'), A = j('A'), K = j('K'), weich = F.weich;
+    const F = FIGUREN[f.boss], ruhig = still(), t = ruhig ? 0 : f.t || 0, j = (n) => (ruhig || !f.g ? { a: 0, d: 0 } : f.g[n]), p = f.fig || {}, Q = j('S'), W = j('W'), A = j('A'), K = j('K'), weich = F.weich, [zS, zK, zL, zR, sR, zG] = (!ruhig && p.ziel) || [0, 0, 0, 0, 0, 0], sanft = F.ziele ? 0.6 : 1;
     const atem = ruhig ? 0 : S(t * 0.2), lande = ruhig ? 0 : 30 * Math.exp(-(p.lande ?? 99) * 0.28), tief = ruhig ? 0 : grenze((weich ? 9 + 5 * atem : 7 + 2 * atem) - Q.d * 0.4 + lande, 0, 38), quer = ruhig ? 0 : (weich ? 9 : 6) * S(t * 0.1) + grenze(Q.a * 0.1, -7, 7);
-    const w = ruhig || F.duesen ? 0 : p.wk || 0, B = schieb(quer * (1 - w), schwebe(f) + tief + w * (5 + 5 * S((p.gang || 0) * 2))), R = mal(B, dreh(F.rumpf, grenze(Q.a / 460, -0.13, 0.13) + (weich ? (ruhig ? 0 : 0.022) : 0.012) * S(t * 0.1 + 0.6))), heb = (weich ? -4 : -2.5) * atem, nach = (weit, spaet) => (ruhig || !weich ? 0 : weit * S(t * 0.1 + 0.6 - spaet)); // Kopf und Arme folgen dem Rumpf etwas später
-    const kopf = mal(mal(R, schieb(0, heb * 0.6)), dreh(F.hals, grenze(K.a * 0.9, -0.24, 0.2) + nach(0.03, 0.3))), nachL = nach(0.03, 0.5), armL = mal(mal(R, schieb(0, heb)), dreh(F.schulterL, W.a * 0.6)), armR = mal(mal(R, schieb(0, heb)), dreh(F.schulterR, A.a * 0.7));
-    const kanone = mal(mal(armL, schieb(W.d * 0.35, 0)), dreh(F.ellbogenL, W.a * 0.6 + nachL)), wF = A.a * 0.8 + (ruhig ? 0 : (weich ? 0.04 : 0.03) * S(t * 0.2 - 0.9)), faust = mal(armR, dreh(F.ellbogenR, wF)), kiefer = F.kiefer && mal(kopf, dreh(F.kiefer, -(p.maul || 0)));
-    const L = { becken: B, guertel: B, brust: R, kragen: R, schlauch: mal(armR, dreh(F.ellbogenR, wF * 0.6)), 'arm-links': armL, 'arm-rechts': armR, 'schulter-links': mal(mal(R, schieb(0, heb * 1.6)), dreh(F.schulterL, W.a * 0.25)), 'schulter-rechts': mal(mal(R, schieb(0, heb * 1.6)), dreh(F.schulterR, A.a * 0.25)), kopf, kiefer, zaehne: kiefer, kanone, faust };
+    const w = ruhig || F.duesen ? 0 : p.wk || 0, B = schieb(quer * (1 - w), schwebe(f) + tief + w * (5 + 5 * S((p.gang || 0) * 2))), R = mal(B, dreh(F.rumpf, grenze(Q.a / 460, -0.13, 0.13) + (weich ? (ruhig ? 0 : 0.022 * sanft) : 0.012) * S(t * 0.1 + 0.6) + zS)), heb = (weich ? -4 : -2.5) * atem, nach = (weit, spaet) => (ruhig || !weich ? 0 : weit * sanft * S(t * 0.1 + 0.6 - spaet)); // Kopf und Arme folgen dem Rumpf etwas später
+    const kopf = mal(mal(R, schieb(0, heb * 0.6)), dreh(F.hals, grenze(K.a * 0.9, -0.24, 0.2) + nach(0.03, 0.3) + zK)), nachL = nach(0.03, 0.5), armL = mal(mal(R, schieb(0, heb)), dreh(F.schulterL, W.a * 0.6 + zL * 0.3)), armR = mal(mal(R, schieb(0, heb)), dreh(F.schulterR, A.a * 0.7 + sR));
+    const kanone = mal(mal(armL, schieb(W.d * 0.35, 0)), dreh(F.ellbogenL, W.a * 0.6 + zL * 0.7 + nachL)), wF = zR + A.a * 0.8 + (ruhig ? 0 : (weich ? 0.04 : 0.03) * S(t * 0.2 - 0.9)), faust = mal(armR, dreh(F.ellbogenR, wF)), kiefer = F.kiefer && mal(kopf, dreh(F.kiefer, -(p.maul || 0)));
+    const L = { becken: B, guertel: B, brust: R, kragen: R, schlauch: mal(armR, dreh(F.ellbogenR, wF * 0.6)), 'arm-links': armL, 'arm-rechts': armR, 'schulter-links': mal(mal(R, schieb(0, heb * 1.6)), dreh(F.schulterL, W.a * 0.25)), 'schulter-rechts': mal(mal(R, schieb(0, heb * 1.6)), dreh(F.schulterR, A.a * 0.25 + sR)), kopf, kiefer, zaehne: kiefer, kanone, faust };
     for (const n in F.fluegel) { const [w0, seite] = F.fluegel[n]; L[n] = mal(mal(R, schieb(0, heb)), dreh(w0, seite * (ruhig ? 0 : 0.045 * S(t * 0.2 - 0.7) + grenze(Q.a / 500, -0.1, 0.1) + 0.12 * w * S((p.gang || 0) * 2)))); }
-    for (const n in F.geschuetze) L[n] = mal(mal(R, schieb(0, heb * 1.4)), dreh(F.geschuetze[n], W.a * 0.2));
+    for (const n in F.geschuetze) L[n] = mal(mal(R, schieb(0, heb * 1.4)), dreh(F.geschuetze[n], W.a * 0.2 + (n === 'antenne' ? 0 : zG)));
     for (const n in F.beine) {
       const phase = (p.gang || 0) + (n === 'v' ? 0 : Math.PI), vor = SCHRITT * w * Math.cos(phase), hoch = 32 * w * Math.max(0, S(phase)); // hebt den Fuß beim Vorsetzen, am Boden wandert er mit der Straße
       const [h, k, a, aussen] = F.beine[n], H = punktMit(B, h), A2 = [a[0] + vor, a[1] - hoch], u = (k[1] - h[1]) / (a[1] - h[1]), knie = [k[0] + (H[0] - h[0]) * (1 - u) + vor * u - hoch * 0.6 + aussen * Math.min(16, tief * 0.55), k[1] + (H[1] - h[1]) * (1 - u) - hoch * u];
@@ -208,6 +249,13 @@ window.BFIGUR = (() => {
     }).filter(Boolean);
     return { kipp: leben * (0.02 * S(t * 0.1 + 0.6)) + kraft * grenze(j('S').a / 700, -0.05, 0.05), atem: leben * 0.011 * S(t * 0.2), zug };
   }
+  // Nur Gelenke: erst leicht gegen die Richtung ausholen, dann gefedert aufs Ziel, nach dem letzten Schuss langsam zurück
+  function zielen(f, p, nr, dt) {
+    const { ziele: Z, hol } = FIGUREN[f.boss], feuert = f.q || (f.nr > 0 && f.cy < 5), aus = !feuert && f.cy > 27 && f.cy <= 34, hin = feuert ? Z[(nr + 2) % 3] : f.cy > 34 ? Z[nr] : aus ? hol?.[nr] || Z[nr].map((w) => -0.2 * w) : [0, 0, 0, 0, 0, 0];
+    p.ziel ||= [0, 0, 0, 0, 0, 0]; p.zv ||= [0, 0, 0, 0, 0, 0];
+    const k = feuert || f.cy > 34 ? 0.13 : aus && hol?.[nr] ? 0.12 : 0.05;
+    p.ziel.forEach((w, i) => { p.zv[i] += dt * (k * ((hin[i] || 0) - w) - 1.8 * Math.sqrt(k) * p.zv[i]); p.ziel[i] += dt * p.zv[i]; });
+  }
   function schritt(f, dt) {
     const p = (f.fig ||= { n: '', seit: 9, maul: 0, pause: 0 }), nr = (f.nr || 0) % 3, frost = f.st === 7 && f.stt > 0;
     if (frost) return;
@@ -216,6 +264,7 @@ window.BFIGUR = (() => {
     if (f.da) p.lande = (p.lande ?? 0) + dt;
     const wut = (f.wu || 0) > 0.8, laser = f.sh > 0 && nr === 2, auf = wut ? 0.16 : laser ? 0.13 : 0.012 + 0.012 * S((f.t || 0) * 0.2);
     p.maul += (auf - p.maul) * Math.min(1, dt * 0.35);
+    if (FIGUREN[f.boss].ziele) { f.krit = 0; setze(p, ''); if (!still()) zielen(f, p, nr, dt); return; } // Rückstoß und Treffer federn schon in den Gelenken
     let z = '';
     const los = p.nr !== undefined && p.nr !== nr; p.nr = nr; // Angriff mit nur einem Schuss: f.q ist hier schon wieder leer
     if (f.q || los) (p.art = (nr + 2) % 3), (p.uhr = 0), (z = ausListe(folge(f)[p.art].feuert, f.q ? f.q.t : 0));

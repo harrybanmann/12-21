@@ -90,3 +90,9 @@ console.log("ok");
   altStand.gemeinsam.zieldrohne = Array(12).fill(12); // nach dem ersten Laden gekauft
   assert.deepEqual(ausText(alsText(altStand)).stand.gemeinsam.drohne.alt, [5, 5, 5]);
 }
+
+// Harry 30.12.: „Die Ziel Drohne macht auch Nix“ – am Ziel steht der Bonus als Zahl, der Strahl ist kräftig.
+{
+  const { readFileSync } = await import("node:fs"), h = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8"), m = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  if (!m.includes("marke: Math.round(100 * zielDrohne.marke())") || !h.includes("s='+'+ZK.marke+' %'") || !h.includes("[[30,.18],[14,.55],[5,1]]")) throw new Error("Ziel-Drohne: Bonus-Zahl oder kräftiger Strahl fehlt");
+}

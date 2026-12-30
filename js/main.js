@@ -801,7 +801,7 @@ function kampfZeichnen() {
   buehneZeigen(kammerOffen ? { ...z, gegner: [] } : z, {
     marken: z.marken, // Ziel-Drohne: diese Gegner bekommen Laser und Fadenkreuz
     zieldrohne: zielDrohne.ausbau(),
-    zielkampf: { schwach: zielDrohne.stufe(3), stoer: z.stoerung, schild: zielDrohne.schild() && z.schild && z.schild.laedt ? 1 : 0 },
+    zielkampf: { marke: Math.round(100 * zielDrohne.marke()), schwach: zielDrohne.stufe(3), stoer: z.stoerung, schild: zielDrohne.schild() && z.schild && z.schild.laedt ? 1 : 0 },
     za: zeitalter().nummer,
     dungeon: kampf.imDungeon() || kammerOffen,
     evo: aussehenEvo(),

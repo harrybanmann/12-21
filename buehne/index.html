@@ -2112,18 +2112,18 @@ function evMal(){for(const e of EV){if(e.t<0)continue;const u=Math.min(1,e.t/e.d
 const ZS={x:0,y:0,a:0,X:0,Y:0,r:46,f:null,an:0,t:0,sch:0};
 const ZHOCH=[122,132,120,136,138,144,147,151,147,156,159,160]; // sichtbare Hoehe je Stufe im 229x160-Bild
 const zOrt=f=>f.boss?[f.x,f.y+(btHoehe?btHoehe(f):0)-BO[f.boss].u*.65]:foeP(f,0,-GD[f.za][f.s].h*.5);
-function zKreuz(X,Y,r,t,a,klein){cx.save();cx.translate(X,Y);cx.rotate(t*.5);cx.globalAlpha=a;for(const[w,c]of[[9,'rgba(20,4,4,.55)'],[4.5,'#ff5a4f']]){cx.lineWidth=w;cx.strokeStyle=c;cx.beginPath();for(let i=0;i<4;i++){const q=i*PI/2;cx.moveTo(Math.cos(q+.3)*r,Math.sin(q+.3)*r);cx.arc(0,0,r,q+.3,q+PI/2-.3);if(!klein){cx.moveTo(Math.cos(q)*(r-14),Math.sin(q)*(r-14));cx.lineTo(Math.cos(q)*(r+14),Math.sin(q)*(r+14))}}cx.stroke()}cx.restore()}
+function zKreuz(X,Y,r,t,a,klein){cx.save();cx.translate(X,Y);cx.rotate(t*.5);cx.globalAlpha=a;for(const[w,c]of[[13,'rgba(20,4,4,.7)'],[7,'#ff5a4f']]){cx.lineWidth=w;cx.strokeStyle=c;cx.beginPath();for(let i=0;i<4;i++){const q=i*PI/2;cx.moveTo(Math.cos(q+.3)*r,Math.sin(q+.3)*r);cx.arc(0,0,r,q+.3,q+PI/2-.3);if(!klein){cx.moveTo(Math.cos(q)*(r-14),Math.sin(q)*(r-14));cx.lineTo(Math.cos(q)*(r+14),Math.sin(q)*(r+14))}}cx.stroke()}cx.restore()}
 function zielDrohne(){if(!ZD||TOD){ZS.f=null;return}const aus=window.EFFEKTE==='aus',n=performance.now()/1000,dt=Math.min(.1,n-(ZS.t||n));ZS.t=n;const t=aus?0:n,k=q=>1-Math.exp(-q*dt),W=drohneHoch()*229/(ZHOCH[parseInt((ZDI.q||'').slice(-7))-1]||150),m=W/190;
  const zx=bx(300),zy=by(-115)+Math.sin(t*1.5)*5;if(!ZS.x){ZS.x=zx;ZS.y=zy}ZS.x+=(zx-ZS.x)*k(5);ZS.y+=(zy-ZS.y)*k(5);
  let F=ZD.length&&ZFIG();if(F&&(F.hp<=0||F.dead||F.x>CW-10))F=null;
  if(F){const[X,Y]=zOrt(F),r=F.boss?80:46;if(ZS.f!==F){if(!ZS.f){ZS.X=X;ZS.Y=Y}ZS.f=F;ZS.an=0}
-  const q=k(ZS.an>.25?22:11);ZS.X+=(X-ZS.X)*q;ZS.Y+=(Y-ZS.Y)*q;ZS.r+=(r-ZS.r)*k(9);if(ZS.an>0||Math.hypot(X-ZS.X,Y-ZS.Y)<26)ZS.an=Math.min(1,ZS.an+dt*4)}
+  const q=k(ZS.an>.25?30:20);ZS.X+=(X-ZS.X)*q;ZS.Y+=(Y-ZS.Y)*q;ZS.r+=(r-ZS.r)*k(9);if(ZS.an>0||Math.hypot(X-ZS.X,Y-ZS.Y)<26)ZS.an=Math.min(1,ZS.an+dt*9)}
  else{ZS.f=null;ZS.an=0}
  const wz=F?Math.max(-.5,Math.min(.75,Math.atan2(ZS.Y-ZS.y,ZS.X-ZS.x))):0;ZS.a+=(wz-ZS.a)*k(7);
  const c=Math.cos(ZS.a),s=Math.sin(ZS.a),LX=ZS.x+c*W*.29-s*W*.03,LY=ZS.y+s*W*.29+c*W*.03; // Linse vorne
  if(F){for(const f of ZD)if(f!==F&&f.hp>0&&!f.dead&&f.x<RE()-10){const[x,y]=zOrt(f);zKreuz(x,y,34,-t,.6,1)}
-  if(ZS.an>.3){const a=(ZS.an-.3)/.7;cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';for(const[w,q]of[[13,.13],[6,.35],[2.4,.95]]){cx.lineWidth=Math.max(2,w*m);cx.strokeStyle=w<3?'rgba(255,215,200,'+q*a+')':'rgba(255,60,48,'+q*a+')';cx.beginPath();cx.moveTo(LX,LY);cx.lineTo(ZS.X,ZS.Y);cx.stroke()}radial(LX,LY,24*m,'rgba(255,120,100,1)','rgba(255,40,30,0)',.8*a);radial(ZS.X,ZS.Y,30*m,'rgba(255,200,170,1)','rgba(255,50,40,0)',(.6+(aus?0:.15*Math.sin(t*9)))*a);cx.restore()}
-  zKreuz(ZS.X,ZS.Y,ZS.r*(1.55-.55*ZS.an),t,.95);zielExtras(F,t,LX,LY)}
+  if(ZS.an>.3){const a=(ZS.an-.3)/.7;cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';for(const[w,q]of[[30,.18],[14,.55],[5,1]]){cx.lineWidth=Math.max(4,w*m);cx.strokeStyle=w<3?'rgba(255,215,200,'+q*a+')':'rgba(255,60,48,'+q*a+')';cx.beginPath();cx.moveTo(LX,LY);cx.lineTo(ZS.X,ZS.Y);cx.stroke()}radial(LX,LY,24*m,'rgba(255,120,100,1)','rgba(255,40,30,0)',.8*a);radial(ZS.X,ZS.Y,30*m,'rgba(255,200,170,1)','rgba(255,50,40,0)',(.6+(aus?0:.15*Math.sin(t*9)))*a);cx.restore()}
+  zKreuz(ZS.X,ZS.Y,ZS.r*(1.85-.55*ZS.an),t,1);if(ZK.marke&&ZS.an>.3){cx.save();cx.font='900 44px system-ui,sans-serif';cx.textAlign='center';cx.lineWidth=9;cx.lineJoin='round';cx.strokeStyle='#2a0503';cx.fillStyle='#ffd9d4';const s='+'+ZK.marke+' %';cx.strokeText(s,ZS.X,ZS.Y-ZS.r*1.6);cx.fillText(s,ZS.X,ZS.Y-ZS.r*1.6);cx.restore()}zielExtras(F,t,LX,LY)}
  ZS.sch+=((ZK.schild?1:0)-ZS.sch)*k(ZK.schild?9:2.5);zielSchild(t,m); // klingt weich aus, beim Boss bricht das Laden oft ab
  if(ok(ZDI)){const h=W*ZDI.naturalHeight/ZDI.naturalWidth;cx.save();cx.translate(ZS.x,ZS.y);cx.rotate(ZS.a);cx.shadowColor='rgba(225,245,255,.8)';cx.shadowBlur=8*cv.width/CW;cx.drawImage(ZDI,-W/2,-h/2,W,h);cx.restore()}}
 // Drei Kampf-Upgrades: Schwachstelle = Riss-Marke am Ziel unter 30 % Leben (Balancing 28.12.), Stoersignal = kurze Wellen und Knistern, Schild-Hilfe = Strahl zum Mech

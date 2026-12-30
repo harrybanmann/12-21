@@ -2523,6 +2523,15 @@ function offlineBeute(sekunden, extra) {
 
 // Willkommen-Streifen (Q66): kurz, was die Pause gebracht hat, ein Tipp schließt ihn.
 // Gutgeschrieben ist da schon alles (tick), darum geht nichts verloren und nichts zählt doppelt.
+// Film im Willkommen-Fenster (Harry 30.12.2026: „sollte animiert sein“). Ohne Film, ohne Effekte oder im Stromsparmodus bleibt das Bild
+function willkommenFilm() {
+  const f = $("zurueck-film");
+  if ($("zurueck").hidden || window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-motion: reduce)").matches) return f.classList.remove("an"), void f.pause();
+  if ($("intro")) return void setTimeout(willkommenFilm, 300); // unter dem Vorspann sähe ihn niemand
+  if (!f.getAttribute("src")) f.src = "bilder/video/willkommen.mp4"; // erst laden, wenn das Fenster offen ist
+  f.play().catch(() => {});
+}
+
 function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
   const liste = $("zurueck-beute");
   liste.replaceChildren();
@@ -2549,6 +2558,7 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
   $("zurueck-zeit").textContent = dauer(gezaehlt).replace(/ \d+ Sek\.$/, "").replace(" 00 Min.", "") + (wegSekunden > gezaehlt + 60 ? " (Höchstzeit)" : "") +
     (beute.ueberfall < 0 ? " · Überfall: −" + zahl(-beute.ueberfall) : beute.ueberfall > 0 ? " · Überfall abgewehrt: +" + zahl(beute.ueberfall) : "");
   $("zurueck").hidden = false;
+  willkommenFilm();
   const start = performance.now(), lang = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
   const zeigen = (jetzt) => {
     const a = lang ? Math.min(1, Math.max(0, (jetzt - start) / lang)) : 1;
@@ -4121,7 +4131,11 @@ function knoepfeVerbinden() {
   $("syndikat-knopf").addEventListener("click", syndikatZeigen);
   $("login-holen").addEventListener("click", loginHolen);
   $("login-zu").addEventListener("click", () => ($("login").hidden = true));
-  $("zurueck-knopf").addEventListener("click", () => ($("zurueck").hidden = true));
+  $("zurueck-knopf").addEventListener("click", () => (($("zurueck").hidden = true), willkommenFilm()));
+  $("zurueck-film").addEventListener("playing", (e) => e.target.classList.add("an"));
+  const filmWeiter = () => !$("zurueck").hidden && $("zurueck-film").paused && willkommenFilm(); // Stromsparmodus oder App-Wechsel halten ihn an
+  document.addEventListener("pointerup", filmWeiter);
+  document.addEventListener("visibilitychange", filmWeiter);
   $("version").textContent = new URL(import.meta.url).searchParams.get("v");
   $("test-schalter").addEventListener("click", () => testSchalten(!testModus));
   for (const b of document.querySelectorAll("[data-raffer]")) b.addEventListener("click", () => rafferSetzen(+b.dataset.raffer));

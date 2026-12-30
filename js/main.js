@@ -644,6 +644,7 @@ function anzeigeAktualisieren() {
   if (!$("bunker-fenster").hidden) bunkerZeichnen();
   zieleKnopfZeichnen();
   if (!$("tiere-fenster").hidden) brutZeichnen();
+  if (!$("rigs-fenster").hidden) rigsGrau();
 }
 
 // ---------- Info-Fenster: ploppt beim Antippen auf (Harry 16.11.2026: weniger Text, Infos erst auf Wunsch) ----------
@@ -979,9 +980,13 @@ function upgradeGewinn(u) {
   const [name, wert] = GEWINN[u.wirkung] || [];
   if (!wert) return "";
   const vorher = wert(), liste = seite().upgrades, alt = liste[u.id];
-  liste[u.id] = stufe(u) + 1;
-  const nachher = wert();
-  liste[u.id] = alt;
+  let nachher;
+  try {
+    liste[u.id] = stufe(u) + 1;
+    nachher = wert();
+  } finally {
+    liste[u.id] = alt; // nie mit der probeweisen Stufe weiterspielen
+  }
   const z = u.wirkung === "tempo" ? (x) => "×" + zahl2(x) : zahl;
   return nachher > vorher ? name + " " + z(vorher) + " → " + z(nachher) + " (+" + ((nachher / vorher - 1) * 100).toFixed(1).replace(".", ",") + " %)" : "";
 }
@@ -3409,6 +3414,13 @@ function rigsVerdienen(jetzt) {
   const b = seite().btc;
   b.menge += Math.max(0, Math.min(menge, daten.bitcoin.maxBtc - b.menge));
 }
+// Rig-Shop offen: nur die grauen Knöpfe nachziehen, nicht neu bauen (Prüfung 30.12., Fund 18)
+function rigsGrau() {
+  for (const b of $("rigs-inhalt").querySelectorAll("[data-preis]")) {
+    const fehlt = b.dataset.preis - seite().btc.menge;
+    grau(b, fehlt > 0 ? "Dir fehlen ₿ " + btc(fehlt) : "");
+  }
+}
 function rigsZeichnen() {
   $("rigs-btc").textContent = "₿ " + btc(seite().btc.menge);
   const box = $("rigs-inhalt");
@@ -3419,6 +3431,7 @@ function rigsZeichnen() {
     const b = el("button", "reiter-knopf", text + "\n" + (preis === null ? "fertig" : preis === 0 ? "Gratis" : "₿ " + btc(preis)));
     b.style.whiteSpace = "pre-line";
     b.disabled = preis === null;
+    if (preis !== null) b.dataset.preis = preis;
     if (preis > seite().btc.menge) grau(b, "Dir fehlen ₿ " + btc(preis - seite().btc.menge));
     b.addEventListener("click", () => {
       const bezahlt = Rig.kaufen(r, seite().btc.menge, was, i);
@@ -3442,6 +3455,7 @@ function rigsZeichnen() {
   const heute = tagHeute(), preis = Rig.splitterPreis(r);
   const s = el("button", "reiter-knopf", r.splitterTag >= heute ? "Perma-Splitter: morgen wieder" : "1 Perma-Punkt · ₿ " + btc(preis));
   s.disabled = r.splitterTag >= heute;
+  if (!s.disabled) s.dataset.preis = preis;
   if (!s.disabled && preis > seite().btc.menge) grau(s, "Dir fehlen ₿ " + btc(preis - seite().btc.menge));
   s.addEventListener("click", () => {
     if (r.splitterTag >= heute || preis > seite().btc.menge) return;

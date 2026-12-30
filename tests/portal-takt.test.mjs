@@ -32,3 +32,15 @@ while (abst.length < 30 && t < 900) {
 abst.shift();
 assert.ok(Math.min(...abst) >= 8.4 + von - 0.5, "zu dicht: " + Math.min(...abst));
 assert.ok(Math.max(...abst) - Math.min(...abst) >= (bis - von) / 2, "im Takt");
+
+// Tester 30.12.: Die Ruhe aus der Welt darf nicht in die Höhle mitgehen, sonst „taucht“ der Wächter auf und das Bild schrumpft zu einem Punkt.
+for (let i = 0; i < 20; i++) {
+  const { k } = kampf(3, 1e20);
+  let alt = k.zustand().gegner[0];
+  for (let j = 0; j < 600 && k.zustand().gegner[0] === alt; j++) k.schritt(0.05); // eine Welle erledigt: jetzt steht eine Ruhe an
+  assert.ok(k.dungeon({ leben: 1e30, schaden: 0, nummer: 1 }, () => {}));
+  let t = 0;
+  while (t < 2.5 && !k.zustand(true).heldLaeuft) k.schritt(0.05), (t += 0.05);
+  assert.ok(t <= 1.2, "Mech steht in der Höhle zu lange: " + t.toFixed(2) + " s");
+}
+assert.match(readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8"), /if\(f\.hw\)\{cx\.fillStyle[^\n]*if\(A\)cx\.restore\(\);continue\}/);

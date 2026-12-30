@@ -834,7 +834,7 @@ export function kampfSystem(api) {
       api.faehigkeiten().kampfStart();
       lebenVoll();
       takt = 0;
-      kammerStellen();
+      welleStellen("voll"); // setzt Anfahrt, Ruhe und Fahrt-Art zurück, dann erst die Kammer
       return true;
     },
     dungeonVerlassen: () => dg && dungeonEnde(null), // null = selbst verlassen

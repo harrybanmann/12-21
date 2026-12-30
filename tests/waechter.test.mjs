@@ -167,8 +167,8 @@ console.log("Kleine Höhlen-Gegner: alles grün");
   assert.equal(geh(1, { q: { i: 3, t: 9 } }), "angriff-a-3");
   assert.equal(geh(3, { q: null, wi: 1 }), "angriff-a-4");
   assert.match(geh(12), /^stehen/);
-  assert.equal(geh(1, { kx: 9 }), "treffer-1");
-  assert.match(geh(12, { kx: 0 }), /^stehen/);
+  assert.equal(geh(1, { krit: 1 }), "treffer-1");
+  assert.match(geh(12), /^stehen/);
   assert.equal(geh(1, { q: { i: 2, t: 9 } }), "angriff-b-2");
   assert.equal(W.truemmer(f).length, 0);
 }

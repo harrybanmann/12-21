@@ -602,13 +602,14 @@
     } else {
       if (p.war) (p.nach = NACH[p.war]), (p.uhr = 0), (p.war = undefined);
       if (p.nach && !(z = ausListe(p.nach, (p.uhr += dt * (ladung(f) ? 2 : 1))))) p.nach = undefined;
-      if (!z && f.kx > 4 && p.pause <= 0) (p.zuckt = 0), (p.pause = 70); // starker Treffer, höchstens alle 5 s
+      if (!z && f.krit && p.pause <= 0) (p.zuckt = 0), (p.pause = 70); // kritischer Treffer, höchstens alle 5 s
+      f.krit = 0;
       if (!z && ladung(f)) (z = 'angriff-' + x + '-1'), (p.zuckt = undefined);
       if (!z && p.zuckt !== undefined && !(z = ausListe([['treffer-1', 3], ['treffer-2', 6]], (p.zuckt += dt)))) p.zuckt = undefined;
       z ||= f.x > f.stop + 30 ? 'stehen-4' : f.br > 0.15 ? 'stehen-2' : ausListe(RUHE, p.ruhe % RUNDE);
     }
     if (window.EFFEKTE === 'aus') z = 'stehen-1';
-    if (z !== p.n) (p.alt = p.n), (p.n = z), (p.seit = 0);
+    if (z !== p.n) (p.n = z), (p.seit = 0); // harter Schnitt, die Feder federt ihn ab: beim Überblenden sähe man zwei Figuren
   }
   // Stelle im Bild einer Haltung, in Gegner-Einheiten ab Fuß
   const posenOrt = (F, n, [x, y]) => { const [k, dx] = F.posen[n], m = 2 * mass(F); return [((x - F.fuss[0]) * k + dx) * m, (y - F.fuss[1]) * k * m]; };
@@ -620,12 +621,11 @@
   }
   function posenMalen(cx, F, f, ton, ein, dunkel) {
     const p = f.fig || { n: 'stehen-1', seit: 9 }, still = window.EFFEKTE === 'aus', w = still ? 0 : f.wk || 0, S = Math.sin, rk = still ? 0 : f.rk || 0;
-    const alt = !still && p.alt && p.seit < 1 ? 1 - p.seit : 0, feder = still ? 0 : 0.03 * Math.exp(-p.seit * 0.5) * Math.cos(p.seit * 0.9);
+    const feder = still ? 0 : 0.03 * Math.exp(-p.seit * 0.5) * Math.cos(p.seit * 0.9);
     cx.save(); cx.globalAlpha = ein;
     cx.translate(9 * rk, -Math.abs(S(f.gg || 0)) * 12 * w); cx.rotate(0.02 * S(f.gg || 0) * w + 0.008 * rk);
     cx.scale(1 + feder * 0.6, 1 - feder + (still ? 0 : 0.006 * S(f.t * 0.38)));
     posenBild(cx, F, p.n, 1, ton);
-    if (alt) posenBild(cx, F, p.alt, alt, ton); // das alte Bild verblasst über dem neuen
     if (dunkel > 0.02) posenBild(cx, F, p.n, dunkel, 'rgb(6,6,10)');
     cx.restore();
   }
@@ -837,9 +837,8 @@
     sturz: (f) => ({ fall: f.hw, wurf: 1, x: f.x, y: f.y, a: window.EFFEKTE === 'aus' ? 60 : 0, T: 90, L: 24 }),
     AUFPRALL,
     sturzMalen(cx, t) {
-      const F = FIGUREN[t.fall], n = ausListe(STURZ, t.a), i = STURZ.findIndex((q) => q[0] === n), seit = t.a - STURZ.slice(0, i).reduce((s, q) => s + q[1], 0);
+      const F = FIGUREN[t.fall], n = ausListe(STURZ, t.a);
       posenBild(cx, F, n, 1);
-      if (i && seit < 1) posenBild(cx, F, STURZ[i - 1][0], 1 - seit);
     },
     // Gangart wie bei den übrigen Gegnern: 0 läuft, 1 rollt oder kettet, 2 schwebt
     gang: (n) => { const F = FIGUREN[n]; return F.schwebt ? 2 : F.schritt ? 0 : 1; },

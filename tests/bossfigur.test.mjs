@@ -22,9 +22,19 @@ test('Gehen: Fuß am Boden wandert genau mit der Straße', () => {
   for (let i = 0; i < 80; i++) { B.schritt(f, 0.5); const p = B.skelett(f)['fuss-v']; if (i > 40 && p[5] > -0.01 && vor?.[5] > -0.01) { boden++; assert.ok(p[4] > vor[4]); } vor = p; }
   assert.ok(boden > 5);
 });
-test('Raketenangriff: ausholen, zielen, Rückstoß, fangen, stehen', () => {
-  const f = { boss: 1, hp: 1, t: 0, g: feder(0, 0), nr: 0, cy: 32 }, folge = [], geh = (n) => { for (let i = 0; i < n; i++) { B.schritt(f, 1); if (folge.at(-1) !== f.fig.n) folge.push(f.fig.n); } };
-  geh(8); f.cy = 42; geh(4); f.cy = 0; f.nr = 1; f.q = {}; geh(12); f.q = null; geh(30);
-  assert.deepEqual(folge, ['angriff-a-1', 'angriff-a-2', 'angriff-a-3', 'angriff-a-4', '']);
+const lauf = (nr, feuer) => {
+  const f = { boss: 1, hp: 1, t: 0, g: feder(0, 0), nr, cy: 32 }, folge = [], geh = (n) => { for (let i = 0; i < n; i++) { if (f.q) f.q.t += 1; B.schritt(f, 1); if (folge.at(-1) !== f.fig.n) folge.push(f.fig.n); } };
+  geh(8); f.cy = 42; geh(4); f.cy = 0; f.nr++; f.q = { t: -1 }; geh(feuer); f.q = null; geh(27); return folge;
+};
+test('Alle drei Angriffe laufen durch ihre Haltungen und enden im Stehen', () => {
+  assert.deepEqual(lauf(0, 12), ['angriff-a-1', 'angriff-a-2', 'angriff-a-3', 'angriff-a-4', '']);
+  assert.deepEqual(lauf(1, 12), ['angriff-b-1', 'angriff-b-2', 'angriff-b-3', 'angriff-b-4', '']);
+  assert.deepEqual(lauf(2, 8), ['angriff-c-1', 'angriff-c-2', 'angriff-c-3', 'angriff-c-2', 'angriff-c-3', 'angriff-c-4', '']);
+});
+test('Treffer zuckt nur im Stehen und mit Pause, der Tod endet liegend', () => {
+  const f = { boss: 1, hp: 1, t: 0, g: feder(0, 0), nr: 0, cy: 5, krit: 1 }; B.schritt(f, 1); assert.equal(f.fig.n, 'treffer-1');
+  for (let i = 0; i < 12; i++) B.schritt(f, 1); assert.equal(f.fig.n, '');
+  f.krit = 1; B.schritt(f, 1); assert.equal(f.fig.n, '');
+  f.hp = 0; f.dead = 3; B.tod(f, 1); assert.equal(f.fig.n, 'tod-1'); f.dead = 15; B.tod(f, 1); assert.equal(f.fig.n, 'tod-2'); f.bang = 1; f.dead = 24; B.tod(f, 1); assert.equal(f.fig.n, 'tod-4');
 });
 test('Aus: ruhig im Stehen', () => { fenster.EFFEKTE = 'aus'; const f = { boss: 1, hp: 1, t: 5, g: feder(0.3, 20), nr: 0, cy: 40 }; B.schritt(f, 1); assert.equal(f.fig.n, ''); assert.deepEqual(B.skelett(f).becken, [1, 0, 0, 1, 0, 0]); fenster.EFFEKTE = 'sparsam'; });

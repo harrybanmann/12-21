@@ -953,15 +953,15 @@ function teileSchritt(f,dt){const t=f.dead,v=!wenigFx();
   if(!v)continue;const b=teilOrt(p,...p.br);if(Math.random()<dt*(p.zu?.12:.5))smokeB(f,b[0],b[1],rnd(26,48),p.gl>.35);if(p.gl>.2&&Math.random()<dt*.8)SP.push({x:b[0],y:b[1],vx:rnd(-2,2),vy:rnd(-4,0),life:rnd(9,18),max:18,em:1})}}
 // vorn = ueber dem Feuerball, wie bei btMalen
 function teileMalen(f,al,vorn){if(!f.te[0].x)return;for(const p of f.te){if(!!vorn!==!!(f.bang&&!p.zu))continue;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=al;cx.drawImage(p.im,-p.W/2,-p.H/2,p.W,p.H);if(p.ru){cx.globalAlpha=al*p.ru;cx.drawImage(p.dk,-p.W/2,-p.H/2,p.W,p.H)}cx.globalAlpha=1;if(p.lo&&p.gl>0){cx.globalCompositeOperation='lighter';radial(p.br[0],p.br[1],Math.min(p.W,p.H)*.42,'rgba(255,140,40,1)','rgba(255,50,0,0)',p.gl*al*(.6+(WENIG?0:.2*Math.sin(f.dead*3))))}cx.restore()}}
-function btTod(f,dt){if(!f.dq){f.dq=1;if(teileDa(f.boss)){zerlege(f);if(!WENIG&&!wenigFx())f.fl=3;AIR=1;boom(f.x,f.y-BO[f.boss].u*.5,.9);AIR=0}}if(f.te)teileSchritt(f,dt);
+function btTod(f,dt){if(bFig(f))BFIGUR.tod(f,dt);if(!f.dq){f.dq=1;if(!bFig(f)&&teileDa(f.boss)){zerlege(f);if(!WENIG&&!wenigFx())f.fl=3;AIR=1;boom(f.x,f.y-BO[f.boss].u*.5,.9);AIR=0}}if(f.te)teileSchritt(f,dt);
  const o=BO[f.boss],B=BT[f.boss],t=f.dead;btStep(f,dt);f.fl=Math.max(0,(f.fl||0)-dt);if(f.bang)return;gelenke(f,dt);
- const H=bFig(f)?6:.14*o.p.s[3]+26,i0=B.s.findIndex(s=>s[0]==='#'),n=B.s.length-i0-1;while(!f.te&&f.bw&&f.bw.n<=i0)btWeg(f);
+ const H=bFig(f)?6:.14*o.p.s[3]+26,i0=B.s.findIndex(s=>s[0]==='#'),n=B.s.length-i0-1;while(!bFig(f)&&!f.te&&f.bw&&f.bw.n<=i0)btWeg(f);
  f.bfv=(f.bfv||0)+2.1*dt;f.bfa=(f.bfa||0)+f.bfv*dt;if(f.bfa>H){f.bfa=H;if(!f.bfu){f.bfu=1;dirt(f.x-90,f.y,8);dirt(f.x+90,f.y,8);wackle(5);RN.push({x:f.x,y:f.y,age:0,c:'255,210,150'});if(f.g){f.g.S.u+=26;f.g.K.v+=.12}}f.bfv*=-.22}
  f.tl=(f.tl||0)-(WENIG?.002:.0065)*dt;f.kx=WENIG?0:rnd(-5,5);
- while(!f.te&&f.bw&&f.bw.n<B.s.length&&t>=5+(f.bw.n-i0-1)*(BKNALL-7)/n)btWeg(f);
+ while(!bFig(f)&&!f.te&&f.bw&&f.bw.n<B.s.length&&t>=5+(f.bw.n-i0-1)*(BKNALL-7)/n)btWeg(f);
  if(Math.random()<dt*(wenigFx()?.06:.16)){const h=bossO(f),p=bossP(f,h[0],h[1]);AIR=1;boom(p[0],p[1],rnd(.15,.3));AIR=0;smokeB(f,p[0],p[1],rnd(40,70),1)}
  if(t<BKNALL)return;
- f.bang=1;klang('boss-zerfall');const x=f.x,y=f.y-o.u*.5;if(f.te){for(const p of f.te)if(!p.lo)loesen(f,p,p.n==='rumpf'?.6:1.8)}else for(const k in B.f)if(!f.bw||!(f.bt||[]).some(p=>p.n===k))if(!f.bw||B.s.findIndex(s=>s[0]===k)<0||B.s.findIndex(s=>s[0]===k)>=f.bw.n)btFlug(f,k,1);
+ f.bang=1;klang('boss-zerfall');const x=f.x,y=f.y-o.u*.5;if(f.te){for(const p of f.te)if(!p.lo)loesen(f,p,p.n==='rumpf'?.6:1.8)}else if(!bFig(f))for(const k in B.f)if(!f.bw||!(f.bt||[]).some(p=>p.n===k))if(!f.bw||B.s.findIndex(s=>s[0]===k)<0||B.s.findIndex(s=>s[0]===k)>=f.bw.n)btFlug(f,k,1);
  AIR=1;for(const [a,b,q] of [[0,0,1.1],[-120,90,.7],[130,60,.7],[-60,-150,.6],[80,-120,.6]])boom(x+a,y+b,q);AIR=0;for(const c of ['255,235,190',o.c])RN.push({x,y,age:c===o.c?-2:0,fire:1,air:1,c});
  if(!WENIG&&!wenigFx())f.fl=7;wackle(9);shards(x,y+60,24,0,1.6);dirt(x,f.y,16);for(let i=0;i<(wenigFx()?5:14);i++)smokeB(f,x+rnd(-170,170),y+rnd(-160,200),rnd(90,150),i%2)}
 // Boss 7 bis 12, je ein Eintrag: ban/hoehe = Auftritt (k 1 bis 0), an = Ankunft, art = Bewegung im Kampf, takt/tick = Eigenart, hol = Ausholen, schlag/welle = schwerer Treffer
@@ -1082,8 +1082,8 @@ function drawBoss(f){const o=BO[f.boss],tot=f.hp<=0,y=bossY(f),tc=BTC[f.boss]||o
  const al=f.bw?bossAl(f):f.dead>62?Math.max(0,(72-f.dead)/10):1;
  cx.save();cx.globalAlpha=.3*al;cx.fillStyle='#000';cx.beginPath();cx.ellipse(f.x,f.y+4,(210-12*Math.sin(f.t*.3))*BG,22*BG,0,0,PI*2);cx.fill();cx.globalAlpha=1;
  if(!tot){cx.globalCompositeOperation='lighter';cx.save();cx.translate(f.x,f.y);cx.scale(1,.22);radial(0,0,(260+18*Math.sin(f.t*5))*BG,'rgba('+tc+',.9)','rgba('+tc+',0)',.38+.08*Math.sin(f.t*7));cx.restore();cx.globalCompositeOperation='source-over'}
- if(f.te)teileMalen(f,al);else if(f.bw&&f.bang){}else if(f.fr){const q=o.p.s,im=BI[f.boss+'s'];for(const r of f.fr){cx.save();cx.globalAlpha=al;cx.translate(r.x,r.y);cx.rotate(r.r);cx.beginPath();r.P.forEach((v,i)=>cx[i?'lineTo':'moveTo'](v[0]-r.c[0],v[1]-r.c[1]));cx.clip();cx.drawImage(im,-r.c[0],-r.c[1],q[2],q[3]);cx.fillStyle='rgba(20,12,8,.35)';cx.globalCompositeOperation='source-atop';cx.restore()}}
- else{cx.translate(f.x+(f.kx||0),y+o.u*.5);cx.rotate(f.tl||0);const F={3:[.43,.84,1,.18+.22*Math.sin(f.t*9)],5:[.43,.86,.16,.2],7:[.75,.93,1,.32],10:[1,.43,.08,.2+.08*Math.sin(f.t*6)]}[f.st];
+ if(f.te)teileMalen(f,al);else if(f.bw&&f.bang&&!bFig(f)){}else if(f.fr){const q=o.p.s,im=BI[f.boss+'s'];for(const r of f.fr){cx.save();cx.globalAlpha=al;cx.translate(r.x,r.y);cx.rotate(r.r);cx.beginPath();r.P.forEach((v,i)=>cx[i?'lineTo':'moveTo'](v[0]-r.c[0],v[1]-r.c[1]));cx.clip();cx.drawImage(im,-r.c[0],-r.c[1],q[2],q[3]);cx.fillStyle='rgba(20,12,8,.35)';cx.globalCompositeOperation='source-atop';cx.restore()}}
+ else{if(bFig(f))cx.globalAlpha=al;cx.translate(f.x+(f.kx||0),y+o.u*.5);cx.rotate(f.tl||0);const F={3:[.43,.84,1,.18+.22*Math.sin(f.t*9)],5:[.43,.86,.16,.2],7:[.75,.93,1,.32],10:[1,.43,.08,.2+.08*Math.sin(f.t*6)]}[f.st];
   const wk=.22*gl01((.55-f.hp/f.mx)/.4); // je kaputter, desto russiger
   bossMesh(f,F&&f.stt>0&&!tot?[F[0],F[1],F[2],Math.max(0,Math.min(1,f.stt/8)*F[3])]:[.06,.04,.03,wk],(f.big>0?Math.min(.75,f.big*.2)/(1+LAST*.12):f.hit>0?.13:0)+(tot?.25+.25*Math.sin(f.dead*2.4):0))}
  cx.restore();btMalen(f,al);if(!tot){btWelleMalen(f);const k=BT[f.boss]?btWut(f):0;if(k>0){const p=btMund(f);cx.globalCompositeOperation='lighter';radial(p[0],p[1],(f.boss===1?35+60*k:60+110*k)*(WENIG?1:1+.1*Math.sin(f.t*2.2)),'rgba('+BSC[f.boss]+',1)','rgba('+BSC[f.boss]+',0)',.75*k);cx.globalCompositeOperation='source-over'}}

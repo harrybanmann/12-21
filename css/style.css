@@ -365,7 +365,7 @@ textarea {
 #beute-text { flex: 1 1 100%; }
 #beute-streifen .knopf { flex: 1; min-height: 44px; margin: 0; }
 /* kleine Handys: Siegfeld und Hinweis lassen dem Kampf Platz, die Knöpfe bleiben 44 Pixel hoch */
-@media (max-height: 620px) { #beute-streifen { padding: 4px 6px; gap: 4px; font-size: 12px; line-height: 15px; } #beute-streifen .knopf { font-size: 12px; padding-block: 0; } html body .neu-zeile:not(#_) { font-size: 10px; } html body .neu-zeile:not(#_) .knopf:not(#_) { font-size: 11px; padding-inline: 6px; } }
+@media (max-height: 620px) { #beute-streifen { padding: 4px 6px; gap: 4px; font-size: 12px; line-height: 15px; } #beute-streifen .knopf { font-size: 12px; padding-block: 0; } html body .neu-zeile:not(#_) { font-size: 10px; top: calc(var(--rand-oben) + 70px); left: 88px; translate: none; width: calc(100% - 144px); justify-content: space-between; white-space: normal; padding-left: 4px; } html body .neu-zeile:not(#_) .zu:not(#_) { flex: none; width: 44px; margin-left: 0; padding: 0; } html body .neu-zeile:not(#_) .knopf:not(.zu):not(#_) { flex: 1; min-width: 0; margin: 0; padding-inline: 0; letter-spacing: 0; } html body .neu-zeile:not(#_) > b { display: none; } html body .neu-zeile:not(#_) .knopf:not(#_) { font-size: 11px; padding-inline: 6px; } }
 .schalter { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .schalter input { width: 22px; height: 22px; accent-color: #3fe8ff; }
 .schalter input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 26px; margin: 0; border: 1px solid #5d7487; border-radius: 13px; background: #1a2733; transition: background .2s, border-color .2s; }

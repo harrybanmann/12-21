@@ -155,3 +155,20 @@ for (const n of Object.keys(W.REGUNG).map(Number)) {
   for (const q of F.teile) if (q.fuss) assert.ok(weg(q.n + (q.knie ? "u" : ""), q.fuss) < 4, `${F.name}: Fuß ${q.n} rutscht ` + weg(q.n + (q.knie ? "u" : ""), q.fuss));
 }
 console.log("Kleine Höhlen-Gegner: alles grün");
+
+// Gemalte Haltungen: jedes Bild liegt da, und die Folge von Laden, Schießen, Treffer und Sturz stimmt
+{
+  const fs = await import("node:fs");
+  for (const F of Object.values(W.FIGUREN)) for (const n in F.posen || {}) assert.ok(fs.existsSync(new URL(`../buehne/waechter/${F.name}/pose-${n}.webp`, import.meta.url)), F.name + " " + n);
+  const f = { hw: 4, x: 0, stop: 0, y: 0, t: 0, gg: 0, wk: 0, kx: 0, cd: 50, an: 1, da: 1, wi: 0 }, geh = (n, o = {}) => { Object.assign(f, o); for (let i = 0; i < n; i++) W.schritt(f, 1, () => {}); return f.fig.n; };
+  assert.equal(geh(1), "stehen-1");
+  assert.equal(geh(1, { cd: 5 }), "angriff-a-1");
+  assert.equal(geh(1, { cd: 50, q: { i: 0, t: 0 } }), "angriff-a-2");
+  assert.equal(geh(1, { q: { i: 3, t: 9 } }), "angriff-a-3");
+  assert.equal(geh(3, { q: null, wi: 1 }), "angriff-a-4");
+  assert.match(geh(12), /^stehen/);
+  assert.equal(geh(1, { kx: 9 }), "treffer-1");
+  assert.match(geh(12, { kx: 0 }), /^stehen/);
+  assert.equal(geh(1, { q: { i: 2, t: 9 } }), "angriff-b-2");
+  assert.equal(W.truemmer(f).length, 0);
+}

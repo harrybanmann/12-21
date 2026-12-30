@@ -108,6 +108,16 @@
         { n: 'schild', b: 'schild', an: 'uarmV', g: [410, 380], p: [290, 256] },
       ],
       bruell: { armV: 0.2, uarmV: -0.12, gewehr: 0.12 },
+      // Gemalte Haltungen statt Einzelteile (Grafik 1, 30.12.2026): [Größe, Versatz, Mündung]. Größe gleicht die Bögen an, gemessen an Helm und Schild; der Versatz hält die Füße am Platz
+      fuss: [330, 569],
+      vor: 60, // steht etwas weiter links, sonst ragt der ausgestreckte Schild über den Bildrand
+      posen: {
+        'stehen-1': [1, 0, [80, 163]], 'stehen-2': [1, 57, [44, 113]], 'stehen-3': [1, 13, [28, 161]], 'stehen-4': [1, 33, [165, 325]],
+        'angriff-a-1': [1.03, -10, [78, 183]], 'angriff-a-2': [1.01, -5, [87, 163]], 'angriff-a-3': [1.01, -6, [127, 153]], 'angriff-a-4': [1, 5, [141, 47]], 'angriff-a-5': [1, -29, [148, 105]],
+        'angriff-b-1': [1.04, -20, [2, 253]], 'angriff-b-2': [1.04, -40, [2, 258]], 'angriff-b-3': [1.04, -25, [70, 88]], 'angriff-b-4': [1.04, 0, [28, 404]], 'angriff-b-5': [1.04, -16, [80, 200]],
+        'treffer-1': [1.055, 70], 'treffer-2': [1.055, 10],
+        'tod-1': [1.087, 0], 'tod-2': [1.087, -5], 'tod-3': [1.087, -25], 'tod-4': [1.087, -40], 'tod-5': [1.087, -45],
+      },
       qs: [
         { k: 'schuss', stil: 'hminigun', n: 10, i: 2, v: 5, z: 0.9, d: 0.0132, c: '255,215,90', m: [['gewehr', [6, 45]]], hol: { gewehr: 0.03 }, los: { gewehr: 0.06 }, stoss: { gewehr: 24 } },
         { k: 'rakete', stil: 'hschildraketen', n: 3, i: 5, v: 7, z: 0.9, d: 0.044, c: '255,215,90', m: [['gewehr', [20, 78]]], hol: { gewehr: 0.05 }, los: { gewehr: 0.1 }, stoss: { gewehr: 34 } },
@@ -577,6 +587,48 @@
     };
   }
   let warten = 0;
+  // Gemalte Haltungen (posen): welches Bild wann. Zeiten in Takten zu 70 ms
+  const RUHE = [['stehen-1', 22], ['stehen-2', 13], ['stehen-1', 20], ['stehen-3', 16], ['stehen-1', 22], ['stehen-4', 14]], RUNDE = RUHE.reduce((s, r) => s + r[1], 0);
+  const NACH = { a: [['angriff-a-3', 2], ['angriff-a-4', 4], ['angriff-a-5', 7]], b: [['angriff-b-2', 4], ['angriff-b-3', 3], ['angriff-b-4', 6], ['angriff-b-5', 7]] };
+  const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;
+  const ausListe = (L, t) => { for (const [n, d] of L) if (!d || (t -= d) < 0) return n; };
+  function posenSchritt(f, dt) {
+    const p = (f.fig ||= { n: 'stehen-1', seit: 9, ruhe: 0, pause: 0 }), x = (f.wi || 0) % 2 ? 'b' : 'a';
+    p.seit += dt; p.ruhe += dt; p.pause -= dt;
+    let z;
+    if (f.q) {
+      p.war = x; p.nach = undefined; p.zuckt = undefined;
+      z = 'angriff-' + x + (f.q.i && x === 'a' ? '-3' : '-2');
+    } else {
+      if (p.war) (p.nach = NACH[p.war]), (p.uhr = 0), (p.war = undefined);
+      if (p.nach && !(z = ausListe(p.nach, (p.uhr += dt * (ladung(f) ? 2 : 1))))) p.nach = undefined;
+      if (!z && f.kx > 4 && p.pause <= 0) (p.zuckt = 0), (p.pause = 70); // starker Treffer, höchstens alle 5 s
+      if (!z && ladung(f)) (z = 'angriff-' + x + '-1'), (p.zuckt = undefined);
+      if (!z && p.zuckt !== undefined && !(z = ausListe([['treffer-1', 3], ['treffer-2', 6]], (p.zuckt += dt)))) p.zuckt = undefined;
+      z ||= f.x > f.stop + 30 ? 'stehen-4' : f.br > 0.15 ? 'stehen-2' : ausListe(RUHE, p.ruhe % RUNDE);
+    }
+    if (window.EFFEKTE === 'aus') z = 'stehen-1';
+    if (z !== p.n) (p.alt = p.n), (p.n = z), (p.seit = 0);
+  }
+  // Stelle im Bild einer Haltung, in Gegner-Einheiten ab Fuß
+  const posenOrt = (F, n, [x, y]) => { const [k, dx] = F.posen[n], m = 2 * mass(F); return [((x - F.fuss[0]) * k + dx) * m, (y - F.fuss[1]) * k * m]; };
+  function posenBild(cx, F, n, a, ton) {
+    const im = F.bilder['pose-' + n], [k, dx] = F.posen[n], m = 2 * mass(F);
+    cx.save(); cx.globalAlpha *= a; cx.translate(dx * m, 0); cx.scale(k * m, k * m);
+    cx.drawImage(ton ? gefaerbt(im, ton) : im, -F.fuss[0], -F.fuss[1]);
+    cx.restore();
+  }
+  function posenMalen(cx, F, f, ton, ein, dunkel) {
+    const p = f.fig || { n: 'stehen-1', seit: 9 }, still = window.EFFEKTE === 'aus', w = still ? 0 : f.wk || 0, S = Math.sin, rk = still ? 0 : f.rk || 0;
+    const alt = !still && p.alt && p.seit < 1 ? 1 - p.seit : 0, feder = still ? 0 : 0.03 * Math.exp(-p.seit * 0.5) * Math.cos(p.seit * 0.9);
+    cx.save(); cx.globalAlpha = ein;
+    cx.translate(9 * rk, -Math.abs(S(f.gg || 0)) * 12 * w); cx.rotate(0.02 * S(f.gg || 0) * w + 0.008 * rk);
+    cx.scale(1 + feder * 0.6, 1 - feder + (still ? 0 : 0.006 * S(f.t * 0.38)));
+    posenBild(cx, F, p.n, 1, ton);
+    if (alt) posenBild(cx, F, p.alt, alt, ton); // das alte Bild verblasst über dem neuen
+    if (dunkel > 0.02) posenBild(cx, F, p.n, dunkel, 'rgb(6,6,10)');
+    cx.restore();
+  }
   // Haltung: je Teil eine Matrix, Vorlage nach Vorlage
   function haltung(f) {
     const F = FIGUREN[f.hw], W = F.qs[(f.wi || 0) % F.qs.length], M = {}, H = f.hz || NIX, t = f.t, w = f.wk, S = Math.sin, k = f.kx / 9, br = f.br || 0;
@@ -650,7 +702,8 @@
         for (const q of jetzt) F.folge.push(q), da.add(q.n), q.knie && da.add(q.n + 'u');
         rest = rest.filter((q) => !jetzt.includes(q));
       }
-      for (const q of F.teile) for (const b of namen(q)) F.bilder[b] ||= Object.assign(new Image(), { src: `waechter/${F.name}/${b}.webp` });
+      for (const n in F.posen) F.bilder['pose-' + n] = Object.assign(new Image(), { src: `waechter/${F.name}/pose-${n}.webp` });
+      if (!F.posen) for (const q of F.teile) for (const b of namen(q)) F.bilder[b] ||= Object.assign(new Image(), { src: `waechter/${F.name}/${b}.webp` });
       if (F.arm) for (const n of ['hol', 'ab', 'offen', 'zu']) F.bilder['arm-' + n] = Object.assign(new Image(), { src: `waechter/${F.name}/arm-${n}.webp` });
     }
     return F;
@@ -767,24 +820,34 @@
       const F = FIGUREN[n];
       F.klein = Math.min(1, sicht / (F.gross * MECH));
       const m = mass(F), h = F.hoch * m, b = F.breit * m;
-      return { za: id(n), gd: { w: b, h, ox: -F.mitte * m, oy: -h, oben: (F.schwebt || 0) * 1.45 * m, b: b * 0.42, x: 0, q: F.qs[0], qs: F.qs }, te: { e: [0, -h * 0.85], c: 0 }, bild: F.bilder[F.teile.find((q) => !q.an && !q.takte && !q.n.endsWith('u')).b] };
+      return { za: id(n), gd: { w: b, h, ox: -F.mitte * m, oy: -h, oben: (F.schwebt || 0) * 1.45 * m, b: b * 0.42, x: 0, q: F.qs[0], qs: F.qs }, te: { e: [0, -h * 0.85], c: 0 }, bild: F.posen ? F.bilder['pose-stehen-1'] : F.bilder[F.teile.find((q) => !q.an && !q.takte && !q.n.endsWith('u')).b] };
     },
     weite: (f) => ((FIGUREN[f.hw].schritt || 60) * mass(FIGUREN[f.hw])) * 0.75,
     // Stelle eines Teils in Gegner-Einheiten ab Fuß; mit Zahlen wie bei allen Gegnern (Zielpunkt)
     punkt(f, teil, xy) {
       const F = FIGUREN[f.hw], m = mass(F);
       if (typeof teil === 'number') return [teil, xy];
+      if (F.posen) { const n = f.fig?.n || 'stehen-1'; return posenOrt(F, n, F.posen[n][2] || [80, 163]); }
       const p = mal(haltung(f)[teil], ...xy);
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];
     },
     figur: (n) => FIGUREN[n],
     schuss(f) { f.rk = 1; },
+    // Sturz aus gemalten Bildern statt Zerfallen: ein Eintrag für die Trümmer der Bühne
+    sturz: (f) => ({ fall: f.hw, wurf: 1, x: f.x, y: f.y, a: window.EFFEKTE === 'aus' ? 60 : 0, T: 90, L: 24 }),
+    AUFPRALL,
+    sturzMalen(cx, t) {
+      const F = FIGUREN[t.fall], n = ausListe(STURZ, t.a), i = STURZ.findIndex((q) => q[0] === n), seit = t.a - STURZ.slice(0, i).reduce((s, q) => s + q[1], 0);
+      posenBild(cx, F, n, 1);
+      if (i && seit < 1) posenBild(cx, F, STURZ[i - 1][0], 1 - seit);
+    },
     // Gangart wie bei den übrigen Gegnern: 0 läuft, 1 rollt oder kettet, 2 schwebt
     gang: (n) => { const F = FIGUREN[n]; return F.schwebt ? 2 : F.schritt ? 0 : 1; },
     // Bilder der kleinen Gegner, erst beim Öffnen der Höhle; fertig, wenn alle da sind oder eines fehlt
     vorladen: (n) => { const F = laden(n); return Promise.all(F ? Object.values(F.bilder).map((b) => b.decode().catch(() => {})) : []); },
     // Der Wächter tritt aus dem Dunkel der Höhle, nicht vom Bildrand. So lange wartet der Kampf (js/main.js), Leben und Schaden bleiben gleich
     auftritt(f, stop) {
+      stop -= FIGUREN[f.hw].vor || 0;
       f.stop = stop;
       warten = performance.now();
       if (window.EFFEKTE === 'aus') return void ((f.x = stop), (f.da = 1), (f.dk = 0), (f.ein = 1));
@@ -814,8 +877,17 @@
         const ziel = (w.hol?.[q.n] || 0) * aus + (w.los?.[q.n] || 0) * f.rk + (F.bruell?.[q.n] || 0) * f.br;
         hz[q.n] = (hz[q.n] || 0) + (ziel - (hz[q.n] || 0)) * Math.min(1, dt * (f.rk > 0.5 ? 0.8 : 0.3));
       }
+      if (F.posen) posenSchritt(f, dt);
     },
     malen(cx, f, radial, TM, KG, klang) {
+      if (FIGUREN[f.hw].posen) {
+        const F = FIGUREN[f.hw], l = ladung(f), w = F.qs[(f.wi || 0) % F.qs.length];
+        cx.save(); cx.translate(f.x, f.y);
+        posenMalen(cx, F, f, f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.1)' : '', Math.max(0, ((f.ein ?? 1) - 0.35) / 0.65), Math.min(0.94, f.dk || 0));
+        if (l) { const [x, y] = this.punkt(f, 'gewehr'); cx.globalCompositeOperation = 'lighter'; radial(x, y, 40 * l, `rgba(${w.c},1)`, `rgba(${w.c},0)`, 0.6 * l); }
+        cx.restore(); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+        return;
+      }
       const F = FIGUREN[f.hw], m = mass(F), M = haltung(f), dunkel = Math.min(0.94, f.dk || 0), l = ladung(f), ein = Math.max(0, ((f.ein ?? 1) - 0.35) / 0.65); // die Augen zuerst
       const ton = f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.1)' : '';
       cx.save(); cx.translate(f.x, f.y); cx.scale(m, m); cx.translate(-F.mitte, -F.hoch);
@@ -853,6 +925,7 @@
     },
     // Zerfallen: jedes Teil fliegt von dort los, wo es gerade ist. Mitte, Drehung und Größe in Gegner-Einheiten ab Fuß
     truemmer(f) {
+      if (FIGUREN[f.hw].posen) return [];
       const F = FIGUREN[f.hw], m = mass(F), M = haltung(f);
       return F.teile.map((q) => {
         const im = blatt(F, q, f), c = Math.cos(q.r || 0), s = Math.sin(q.r || 0), k = q.k || 1, x = (im.naturalWidth / 2 - q.p[0]) * k * (q.spiegel ? -1 : 1), y = (im.naturalHeight / 2 - q.p[1]) * k;

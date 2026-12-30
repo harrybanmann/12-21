@@ -1178,7 +1178,7 @@ function zerlegen(f){const o=GD[f.za][f.s],cx0=o.w/2,cy0=o.h/2;f.aus=0;const gan
 // Liegende Teile verblassen nach 12 Bildern, nichts bleibt liegen (Harry 27.12.)
 let TRUEMMER=[];
 function truemmerStep(dt){for(const t of TRUEMMER){if(t.wurf){t.a+=dt;hKampf.fallen(t,dt);continue}const lag=t.a>=t.T;t.a+=dt;if(lag)continue;if(t.a>=t.T){t.x=t.tx;t.y=t.ty;continue}t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy+=.95*dt;t.r+=t.vr*dt}TRUEMMER=TRUEMMER.filter(t=>t.a<t.T+(t.L||12))}
-function truemmerMalen(){for(const t of TRUEMMER){cx.save();cx.globalAlpha=Math.max(0,Math.min(1,(t.T+(t.L||12)-t.a)/8));cx.translate(t.x,t.y);cx.rotate(t.r);cx.scale(KG*(t.k||1),KG*(t.k||1));cx.drawImage(t.im,-t.im.width/2,-t.im.height/2);cx.restore()}}
+function truemmerMalen(){for(const t of TRUEMMER){cx.save();cx.globalAlpha=Math.max(0,Math.min(1,(t.T+(t.L||12)-t.a)/8));cx.translate(t.x,t.y);if(t.fall){cx.scale(KG,KG);HWAECHTER.sturzMalen(cx,t);cx.restore();continue}cx.rotate(t.r);cx.scale(KG*(t.k||1),KG*(t.k||1));cx.drawImage(t.im,-t.im.width/2,-t.im.height/2);cx.restore()}}
 const WEISS=new Map();function weiss(im){let c=WEISS.get(im);if(!c){c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);WEISS.set(im,c)}return c}
 function foeTot(f){if(f.kr){wackle(4);return}if(f.hw){f.neu=1;wackle(f.hw<100?8:f.elite?4:1.6);if(f.hw<100)dirt(f.x,f.y,18);hKampf.zerspringen(f);return}f.neu=!!window.NEUTOD&&!f.boss&&!!ganzTeile(f);if(f.neu){wackle(f.elite?4:1.6);zerlegen(f);return}wackle(f.elite?4:1.6);const o=GD[f.za][f.s],N=4,P=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)P.push([o.w*(i+(i&&i<N?rnd(-.32,.32):0))/N,o.h*(j+(j&&j<N?rnd(-.32,.32):0))/N]);f.tr=[];
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,p=[P[a],P[a+1],P[a+N+2],P[a+N+1]],mx=p.reduce((s,q)=>s+q[0],0)/4,my=p.reduce((s,q)=>s+q[1],0)/4;f.tr.push({p,mx,my,x:f.x+o.ox+mx,y:f.y+o.oy+my,vx:(mx-o.w/2)*.055+rnd(-3,5),vy:(my-o.h/2)*.04-rnd(3,11),r:0,vr:rnd(-.16,.16)})}
@@ -2860,12 +2860,13 @@ const HKNEU = (() => {
   const flach = (t) => Math.round((t.r - t.lang) / Math.PI) * Math.PI + t.lang;
   const zerspringen = (f) => {
     const A = TOD_ART[f.hw], still = aus(), gross = f.hw < 100, stark = gross ? 1.2 : f.elite ? 1.2 : 1, T = HWAECHTER.truemmer(f), N = HWAECHTER.figur(f.hw);
-    const mitte = f.y + (T.reduce((s, t) => s + t.y, 0) / T.length) * KG, knallt = (x, y, k, spaeter) => knall('sprengung', f.x + x, mitte + y, k, spaeter, 0, { c: A.blitz });
+    const mitte = f.y + (T.length ? T.reduce((s, t) => s + t.y, 0) / T.length : -GD[f.za][3].h * 0.45) * KG, knallt = (x, y, k, spaeter) => knall('sprengung', f.x + x, mitte + y, k, spaeter, 0, { c: A.blitz });
     if (!still) {
       AIR = 1; if (gross) for (const [x, y, q] of [[0, 0, 2.2], [-150, -60, 1], [140, 60, 1]]) boom(f.x + x, mitte + y, q); else boom(f.x, mitte, 0.6 * stark); AIR = 0;
       knallt(0, 0, gross ? 2.6 : 1.4 * stark);
       if (gross) for (const [x, y, t] of [[-190, 110, 4], [170, -130, 7], [-60, -210, 10]]) knallt(x, y, 1.4, t); // Wächter: Nachknaller
     }
+    if (N.posen) TRUEMMER.push(HWAECHTER.sturz(f)); // gemalter Zusammenbruch
     const wurf = (im, k, x, y, r, art) => {
       const seite = (x - f.x) / 80, w = (A.weit || 1) * stark, L = art === 'krume' ? rnd(12, 20) : gross ? rnd(24, 32) : rnd(20, 28), h = Math.min(im.width, im.height) * k * KG * 0.42;
       const t = { im, k, x, y, r, wurf: 1, art, prall: A.prall, a: 0, ruht: gross ? 44 : 34, T: 90, L, n: 0, h, tief: rnd(-22, 30),
@@ -2885,6 +2886,7 @@ const HKNEU = (() => {
   };
   // Fliegen, aufprallen, liegen bleiben; danach blendet truemmerMalen die Teile aus
   const fallen = (t, dt) => {
+    if (t.fall) { if (t.a >= HWAECHTER.AUFPRALL && !t.n && !aus()) (t.n = 1), wackle(5), dirt(t.x - 90, t.y, 12), dirt(t.x + 70, t.y, 12); return; }
     if (t.liegt) { if (t.lang !== undefined && !aus()) t.r += (flach(t) - t.r) * Math.min(1, 0.3 * dt); return; }
     const segelt = t.art === 'schwirrt' && !t.n;
     t.x += t.vx * dt; t.y += t.vy * dt; t.vy += (segelt ? 1.1 : 1.9) * dt; t.r += t.vr * dt;
@@ -2900,7 +2902,7 @@ const HKNEU = (() => {
   };
   return { einschlaege, zerspringen, fallen };
 })();
-const HMODERN = [7, 8, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112];
+const HMODERN = [4, 7, 8, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112];
 const hKampf = {
   einschlaege() { HKAMPF.einschlaege(); HKNEU.einschlaege(); },
   zerspringen(f) { if (!HMODERN.includes(f.hw)) return HKAMPF.zerspringen(f); const da = new Set(TRUEMMER); HKNEU.zerspringen(f); for (const x of TRUEMMER) if (!da.has(x)) x.neu = 1; },

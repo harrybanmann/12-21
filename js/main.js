@@ -1770,7 +1770,7 @@ function faehigkeitenZeichnen() {
       marke,
       leer: !w.gefunden,
       stufe: w.gefunden ? w.rang + 1 : 0,
-      punkt: w.gefunden && !w.wartet && w.level < 12 && guthaben() >= faehigkeiten.levelKosten(w.nr),
+      punkt: w.gefunden && w.angelegt && !w.wartet && w.level < 12 && guthaben() >= faehigkeiten.levelKosten(w.nr),
       klick: () => faehigkeitInfo(w.nr),
     });
     k.dataset.rakete = w.nr;
@@ -1795,8 +1795,11 @@ function kistenUhr() {
   if ($("kisten-uhr")) return;
   const uhr = el("p", "");
   uhr.id = "kisten-uhr";
+  const wann = el("span", ""), anzahl = el("small", "");
+  anzahl.style.display = "block";
+  uhr.append(wann, anzahl);
   $("faehigkeiten-box").prepend(uhr);
-  let zahlAlt = faehigkeiten.gebaut(), bis = 0, letzte = "";
+  let zahlAlt = faehigkeiten.gebaut(), bis = 0, letzte = "", standAlt = "";
   const zeigen = () => {
     const neu = faehigkeiten.gebaut() > zahlAlt;
     zahlAlt = faehigkeiten.gebaut(); // auch bei geschlossenem Menü, sonst blinkt beim Öffnen „fertig“ für eine alte Rakete
@@ -1805,8 +1808,11 @@ function kistenUhr() {
     if (neu) bis = performance.now() + 1500;
     const fertig = performance.now() < bis;
     const s = n ? Math.ceil(n.sekunden) : 0;
+    const k = faehigkeiten.kisten();
+    const stand = "Im Bau " + k.bau + " von " + k.max + " · fertig " + k.fertig;
     const text = fertig ? "Rakete fertig!" : n ? "Nächste Rakete in " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " · " + faehigkeiten.werte(n.i).name : "Raketen-Lager voll";
-    if (text !== letzte) uhr.textContent = letzte = text;
+    if (text !== letzte) wann.textContent = letzte = text;
+    if (stand !== standAlt) anzahl.textContent = standAlt = stand;
     uhr.classList.toggle("fertig", fertig || !n);
   };
   setInterval(zeigen, 500);
@@ -2365,8 +2371,8 @@ const skillSteigbar = (i) => {
 };
 // Die billigste angelegte Rakete oder Verbesserung, sonst die billigste überhaupt
 const raketeBillig = () => {
-  const alle = Array.from({ length: SKILL_ANZAHL }, (_, i) => i).filter(skillSteigbar), an = alle.filter((i) => faehigkeiten.werte(i).angelegt);
-  return (an.length ? an : alle).sort((a, b) => faehigkeiten.levelKosten(a) - faehigkeiten.levelKosten(b))[0];
+  const an = Array.from({ length: SKILL_ANZAHL }, (_, i) => i).filter((i) => faehigkeiten.werte(i).angelegt && skillSteigbar(i)); // Harry 30.12.: nur ausgerüstete
+  return an.sort((a, b) => faehigkeiten.levelKosten(a) - faehigkeiten.levelKosten(b))[0];
 };
 // „Max kaufen“ (FRAGE-202): billigstes zuerst, bis das Geld nicht mehr reicht, danach eine einzige Meldung.
 // Nicht ausgerüstete Raketen kommen erst dran, wenn alles andere voll ausgebaut ist (Tester-Lauf 8).

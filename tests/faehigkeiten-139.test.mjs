@@ -137,3 +137,17 @@ assert.equal(vorUmbauText(148), text147);
 assert.equal(system(neu148.seiten.gut).plaetze(), 6);
 assert.equal(neu148.seiten.gut.bestTempo, 0);
 console.log("ok");
+
+// Harry 30.12.: je Zeitalter eine Kiste mehr gleichzeitig im Bau.
+{
+  const lauf = (za) => {
+    const st = leer(), g = system(st, { hoechstes: () => za });
+    plus = 1; g.bauplan(1); g.schrittPlaetze(); g.raketen().an = [0, 1];
+    const k = { ziele: () => [{ leben: 1e12 }], treffen() {}, heilen() {}, zeigen() {} };
+    for (let n = 0; n < 40; n++) g.schritt(0.5, k); // Vorrat verschießen
+    return g.kisten();
+  };
+  assert.deepEqual([lauf(1).bau, lauf(1).max], [1, 1]);
+  assert.deepEqual([lauf(2).bau, lauf(2).max, lauf(30).max], [2, 2, 12]);
+  console.log("ok kisten");
+}

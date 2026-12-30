@@ -769,6 +769,7 @@ export default {
   "2× Geld für 60 Sekunden": "2× money for 60 seconds",
   "Raketen-Lager voll": "Missile stock full",
   "Rakete fertig!": "Missile ready!",
+  "Im Bau {0} von {1} · fertig {2}": "Building {0} of {1} · ready {2}",
   "Nächste Rakete in {0}:{1} · {2}": "Next missile in {0}:{1} · {2}",
   "Doppelt gefunden": "Found a duplicate",
   "Tagesgrenze von {0} Bauplänen erreicht": "Daily limit of {0} blueprints reached",

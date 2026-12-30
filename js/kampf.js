@@ -5,6 +5,8 @@
 import { zielFolge } from "./zieldrohne.js?v=201";
 import { tagNummer } from "./forschung.js?v=201";
 
+const ZURUECK_SEKUNDEN = 2.7; // so lange setzt der Mech zurück: die Gegner warten so viel länger (Harry 30.12.)
+const FAHRT_ART = ["A", "A", "A", "C"]; // A Blitze, davor bremsen (die sieht er kommen); C Portale stehen schon offen: vorbei und zurück (Harry 30.12.)
 const PORTAL_SEKUNDEN = 3.2; // so lange steht der Mech, während die Portale aufgehen und die Gegner herauskommen
 export function kampfSystem(api) {
   let gegner = []; // aktuelle Welle
@@ -31,6 +33,8 @@ export function kampfSystem(api) {
   const staerker = () => (api.gegnerFaktor ? api.gegnerFaktor() : 1); // Zeitreise
   let heldX = 0;
   let heldLaeuft = false;
+  let art = null, fahrtNr = 0; // welche Art die laufende Vollgas-Fahrt ist, und der Zähler dazu
+  const wartet = () => (art && art !== "A" ? ZURUECK_SEKUNDEN : 0);
   let vollgas = false; // Harry: ohne Gegner gibt der Mech Vollgas, bis welche kommen. Nur Anzeige, die Fahrt dauert genauso lang
   let anfahrt = false; // nach besiegter Welle fährt der Mech, bis die nächsten Gegner in Reichweite sind (Harry 26.12.)
   let effekte = []; // nur für die Anzeige: Schüsse und Schläge seit dem letzten Zeichnen
@@ -192,6 +196,7 @@ export function kampfSystem(api) {
 
   function welleStellen(heilen) {
     anfahrt = vollgas = false;
+    art = null;
     if (dg || kosmos) (ereignis = null), (meteorIn = 0);
     if (dg) return kammerStellen();
     if (kosmos) {
@@ -350,6 +355,10 @@ export function kampfSystem(api) {
     } else if (!k().bossWartet) return bossStarten(); // beim ersten Mal kommt der Boss von selbst
     welleStellen("voll");
     vollgas = anfahrt && k().stufe < w().maxStufe - 1; // nicht kurz vor dem Boss
+    if (vollgas) {
+      art = FAHRT_ART[fahrtNr++ % FAHRT_ART.length];
+      for (const g of gegner) (g.x += api.lauf().tempo * wartet()), g.graebt > 0 && (g.graebt += wartet());
+    }
   }
 
   // Nach dem Boss-Kampf wird auf Level 99 gefarmt, bis man den Boss per Knopf herausfordert (Q43).
@@ -609,7 +618,7 @@ export function kampfSystem(api) {
     }
     // erst kurz stehen: sonst gehen zwei Fahrten ineinander über, wenn die Welle sofort fällt
     // Harry 29.12.2026: erst Portal offen und Gegner zu sehen, dann Angriff. Darum hält der Mech früher; der erste Schuss fällt so spät wie bisher
-    heldLaeuft = (anfahrt && !bossKampf && seitWelle >= (l.standSekunden || 0) && !(!dg && lebende().some((g) => g.x <= reichWeit() + l.tempo * PORTAL_SEKUNDEN))) || Math.abs(heldX - altX) > 1e-6;
+    heldLaeuft = (anfahrt && !bossKampf && seitWelle >= (l.standSekunden || 0) && !(!dg && lebende().some((g) => g.x <= reichWeit() + l.tempo * (PORTAL_SEKUNDEN + wartet())))) || Math.abs(heldX - altX) > 1e-6;
     if (bossKampf && gegner[0] && gegner[0].leben > 0) {
       const g = gegner[0], r = api.bossRegeln();
       if (kampfZeit >= r.sekunden) {
@@ -857,6 +866,7 @@ export function kampfSystem(api) {
         lebend: lebende().length,
         heldX,
         heldLaeuft,
+        anfahrtArt: art,
         vollgas: vollgas && heldLaeuft && !lebende().some((g) => g.x <= 2.5), // die nächsten Gegner kommen ins Bild: bremsen
         heldArt: heldArtJetzt || api.kampfWerte().art,
         ladung: Math.min(1, spielerUhr / (api.schlagZeit() / (1 + api.tempo()))),

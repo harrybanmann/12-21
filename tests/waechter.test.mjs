@@ -173,7 +173,7 @@ console.log("Kleine Höhlen-Gegner: alles grün");
   assert.ok(W.lauf(f) > 0.2);
   assert.equal(W.truemmer(f).length, 0);
   // Jeder gemalte Wächter: alle Bilder seines Ablaufs gibt es, und beim Schießen aus einem Lauf zeigt der nach unten auf den Mech
-  for (const hw of [2, 4]) for (const wi of [0, 1]) {
+  for (const hw of [2, 4, 6]) for (const wi of [0, 1]) {
     const F = W.FIGUREN[hw], g = { hw, x: 0, stop: 0, y: 0, t: 0, gg: 0, wk: 0, kx: 0, cd: 50, an: 1, da: 1, wi }, sieh = new Set(), lauf = (n, o) => { Object.assign(g, o); for (let i = 0; i < n; i++) { W.schritt(g, 1, () => {}); sieh.add(g.fig.n); } };
     lauf(130, {}); lauf(3, { cd: 5 }); lauf(1, { cd: 50, q: { i: 0, t: 0 } }); if (F.posen[g.fig.n][3]) assert.ok(W.lauf(g) >= 0.1, F.name + ' ' + g.fig.n);
     lauf(2, { q: { i: 2, t: 4 } }); lauf(40, { q: null, wi: wi + 1 }); lauf(20, { krit: 1 });

@@ -183,6 +183,9 @@
         { n: 'kiefer', b: 'unterkiefer', an: 'kopf', g: [289, 277], p: [205, 35] },
       ],
       bruell: { kiefer: -0.35, bohrer: 0.12, bohrerH: 0.12 },
+      // Gemalte Haltungen (Grafik 1, 30.12.2026), schon auf eine Größe und auf den Fußpunkt gesetzt
+      fuss: [370, 410],
+      posen: { 'stehen-1': [1, 0], 'stehen-2': [1, 0], 'stehen-3': [1, 0], 'stehen-4': [1, 0], 'angriff-a-1': [1, 0, [316, 288]], 'angriff-a-2': [1, 0, [320, 312], 0.36], 'angriff-a-3': [1, 0, [320, 300], 0.31], 'angriff-a-4': [1, 0], 'angriff-a-5': [1, 0], 'angriff-b-1': [1.1, 0, [300, 150]], 'angriff-b-3': [1.1, 0, [258, 162]], 'angriff-b-4': [1, 0], 'angriff-b-5': [1, 0], 'treffer-1': [1, 0], 'treffer-2': [1, 0], 'tod-1': [1, 0], 'tod-2': [1, 0], 'tod-3': [1, 0], 'tod-4': [1, 0], 'tod-5': [1, 0] },
       qs: [
         { k: 'schuss', stil: 'hrevolverkanone', n: 10, i: 2, v: 5, z: 0.9, d: 0.0045, c: '255,215,90', m: [['kanone', [420, 300]]], hol: { kanone: 0.03 }, los: { kanone: 0.03, kiefer: -0.08 }, stoss: { kanone: 18 } },
         { k: 'cluster', stil: 'hstreubombe', n: 1, i: 1, v: 7, z: 1, d: 0.045, c: '255,160,70', m: [['schornstein', [390, 10]]], hol: { kiefer: -0.35, kopf: 0.08 }, los: { kiefer: 0.05 }, stoss: { kessel: -30 } },
@@ -602,6 +605,11 @@
       ruhe: [['stehen-1', 22], ['stehen-2', 13], ['stehen-1', 20], ['stehen-3', 16], ['stehen-1', 22], ['stehen-4', 14]], geht: 'stehen-4', wach: 'stehen-2',
       laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['stehen-4'], b: ['angriff-b-4'] },
       nach: { a: [['stehen-4', 4], ['angriff-a-5', 7]], b: [['angriff-b-4', 4], ['angriff-b-3', 5], ['angriff-b-5', 7]] }, zuck: [['treffer-1', 3], ['treffer-2', 6]],
+    },
+    6: {
+      ruhe: [['stehen-1', 18], ['stehen-2', 12], ['stehen-1', 14], ['stehen-4', 16]], geht: 'stehen-1', wach: 'stehen-3',
+      laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['angriff-a-2', 'angriff-a-3'], b: ['angriff-b-3'] },
+      nach: { a: [['angriff-a-3', 6], ['angriff-a-4', 4], ['angriff-a-5', 7]], b: [['angriff-b-3', 6], ['angriff-b-4', 6], ['angriff-b-5', 6]] }, zuck: [['treffer-1', 4], ['treffer-2', 6]],
     },
   };
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;

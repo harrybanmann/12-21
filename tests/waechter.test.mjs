@@ -154,6 +154,16 @@ for (const n of Object.keys(W.REGUNG).map(Number)) {
   for (const t of R.gegen || []) assert.ok(weg(t, F.teile.find((q) => q.n === t).g) < 1, F.name + ": " + t + " hebt ab");
   for (const q of F.teile) if (q.fuss) assert.ok(weg(q.n + (q.knie ? "u" : ""), q.fuss) < 4, `${F.name}: Fuß ${q.n} rutscht ` + weg(q.n + (q.knie ? "u" : ""), q.fuss));
 }
+// Wächter 3 und 9: das Rohr senkt sich ohne Sprung auf den Mech, bleibt für alle Schüsse unten und geht weich zurück
+for (const hw of [3, 9]) for (const wi of [0, 1]) {
+  const F = W.laden(hw), w = F.qs[wi], f = { hw, x: 0, y: 0, stop: 0, t: 0, wk: 0, kx: 0, gg: 0, wi, cd: 40, an: 1, rk: 0, da: 1, br: 0, hz: {} }, [teil, xy] = w.m[0];
+  let vor, frei = 0; const geh = () => { W.schritt(f, 0.5); f.t += 0.5; const p = W.punkt(f, teil, xy); if (vor && frei-- <= 0) assert.ok(Math.hypot(p[0] - vor[0], p[1] - vor[1]) < 24, F.name + " springt " + Math.hypot(p[0] - vor[0], p[1] - vor[1])); vor = p; };
+  for (; f.cd > 0; f.cd -= 0.5) geh();
+  f.cd = 35; f.q = { i: 0, t: 0 };
+  while (f.q) { geh(); f.q.t += 0.5; if (f.q.t >= f.q.i * w.i + w.v) { assert.ok(W.lauf(f) > 0.25 && W.lauf(f) < 0.6, F.name + " zielt auf den Mech: " + W.lauf(f)); f.q.i++; W.schuss(f); frei = 1; if (f.q.i >= w.n) { f.q = null; f.wi++; } } }
+  for (let i = 0; i < 60; i++) geh();
+  assert.ok(Math.abs(f.lebt.z[teil]) < 0.02, F.name + " kommt zurück");
+}
 console.log("Kleine Höhlen-Gegner: alles grün");
 
 // Gemalte Haltungen: jedes Bild liegt da, und die Folge von Laden, Schießen, Treffer und Sturz stimmt

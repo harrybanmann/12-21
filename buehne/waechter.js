@@ -5,12 +5,14 @@
   //   gross    Höhe in Mech-Höhen     hoch, mitte   Fußlinie und Mitte in der Vorlage     auge   [Teil, [x, y], Radius, 'r,g,b'] glimmt, im Dunkeln zuerst zu sehen
   //   teile    in Mal-Reihenfolge: n Name, b Bild, an Eltern-Teil, g Gelenk in der Vorlage, p dasselbe Gelenk im Bild (Punkte des Bildes), r Ruhe-Drehung, k Größe, fern = hinteres Glied, dunkler
   //            bein: Takt im Schritt (0 bis 1); mit knie und fuss (Stellen in der Vorlage) beugt es sich, rad: dreht sich
+  //            achse: so weit zeigt ein Rohr gemalt nach oben (Bogenmaß)
   //            rollt: Radius eines Rads, das sich mit der Strecke dreht
   //   schritt, hub  Schrittweite und Fußhöhe; ohne schritt fährt die Figur und rumpelt nur, schwebt: Höhe über dem Boden, in der sie auf und ab treibt
   //   art      Teile mit bekanntem Namen bewegen sich von allein (ART), der Eintrag am Teil geht vor
   //            sx: Stauchung eines schräg gesehenen Rads, kurbel: Teil läuft wie ein Zapfen dieses Abstands mit einem Rad (rollt) um
   //            takte: Zahl der Bilder <b>-0 bis <b>-n, laufen mit der Strecke (glied = Weg eines Kettenglieds) oder mit der Zeit (tempo); sy: flach gesehener Rotor; flackert: Flamme, wächst und schrumpft ab dem Gelenk
   //   qs       Angriffe wie in GD, m = [[Teil, [x, y]]], v = Ausholen in Takten, hol und los = { Teil: Drehung } beim Ausholen und beim Schuss; spin dreht ein Rad, stoss = { Teil: Punkte } nach hinten beim Schuss (minus: nach vorn)
+  //            ziel = { Teil: Drehung } vom Laden bis nach dem letzten Schuss, weich gefedert (nur Figuren mit REGUNG)
   const FIGUREN = {
     1: {
       name: 'knochenbrecher', arm: 1, gross: 1.35, hoch: 878, breit: 900, mitte: 540, schritt: 70, hub: 40,
@@ -88,9 +90,10 @@
         { n: 'bein1', b: 'bein', an: 'kasten', g: [697, 557], p: [131, 39], bein: 0, fuss: [641, 792] },
       ],
       bruell: { arm: 0.5, obenA: 0.4, untenA: -0.4 },
+      vor: 40, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
       qs: [
-        { k: 'schuss', stil: 'hzwillingskanone', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.0075, c: '255,215,90', spin: 1, m: [['rohr1', [112, 293]], ['rohr2', [112, 377]]], los: { kasten: 0.012 }, stoss: { rohr1: 26, rohr2: 26 } },
-        { k: 'granate', stil: 'hpfeilgeschoss', n: 1, i: 1, v: 6, z: 0.9, d: 0.045, c: '255,190,80', spin: 0.4, m: [['rohr1', [112, 293]]], los: { kasten: 0.014 }, stoss: { rohr1: 34 } },
+        { k: 'schuss', stil: 'hzwillingskanone', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.0075, c: '255,215,90', spin: 1, m: [['rohr1', [112, 293]], ['rohr2', [112, 377]]], ziel: { kasten: -0.1, rohr1: -0.28, rohr2: -0.28, kopf: -0.06, arm: 0.12 }, stoss: { rohr1: 40, rohr2: 40 } },
+        { k: 'granate', stil: 'hpfeilgeschoss', n: 1, i: 1, v: 6, z: 0.9, d: 0.045, c: '255,190,80', spin: 0.4, m: [['rohr1', [112, 293]]], ziel: { kasten: -0.1, rohr1: -0.3, rohr2: -0.12, kopf: -0.06, arm: 0.2 }, stoss: { rohr1: 50 } },
       ],
     },
     4: {
@@ -256,14 +259,15 @@
         { n: 'granate', b: 'granate', an: 'kran', g: [572, 100], p: [69, 22], r: 0.06 },
         { n: 'kran', b: 'kranarm', an: 'wagen', g: [726, 170], p: [187, 170], atmet: 0.02 },
         { n: 'wagen', b: 'oberwagen', an: 'sockel', g: [576, 385], p: [192, 243] },
-        { n: 'rohr', b: 'rohr', an: 'wagen', g: [606, 251], p: [606, 89] },
+        { n: 'rohr', b: 'rohr', an: 'wagen', g: [606, 251], p: [606, 89], achse: 0.055 },
         { n: 'wagenV', b: 'oberwagen-vorn', an: 'wagen', g: [576, 385], p: [192, 243] },
         { n: 'kopf', b: 'kopf', an: 'wagen', g: [598, 327], p: [98, 111] },
       ],
       bruell: { rohr: 0.08, kran: -0.1 },
+      vor: 35, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
       qs: [
-        { k: 'granate', stil: 'hriesengeschuetz', n: 1, i: 1, v: 8, z: 1.4, d: 0.09, c: '255,170,70', m: [['rohr', [22, 219]]], hol: { rohr: 0.05, kran: -0.12 }, los: { wagen: 0.03, rohr: 0.05 }, stoss: { rohr: 60, wagen: 14 } },
-        { k: 'schuss', stil: 'hzwillingsmg', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '255,215,90', m: [['rohr', [430, 179]], ['rohr', [418, 309]]], hol: { kopf: 0.06 }, stoss: { rohr: 8 } },
+        { k: 'granate', stil: 'hriesengeschuetz', n: 1, i: 1, v: 8, z: 1.4, d: 0.09, c: '255,170,70', m: [['rohr', [22, 219]]], ziel: { rohr: -0.47, kran: -0.2, kopf: -0.1 }, stoss: { rohr: 70, wagen: 14 } },
+        { k: 'schuss', stil: 'hzwillingsmg', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '255,215,90', m: [['rohr', [430, 179]], ['rohr', [418, 309]]], ziel: { rohr: -0.43, kopf: -0.1 }, stoss: { rohr: 9 } },
       ],
     },
     10: {
@@ -591,9 +595,11 @@
     return [weit - 2 * weit * zu(0, 1, v), -hub * Math.sin(Math.PI * v)];
   }
   const NIX = {};
-  // Wächter 7 und 8 leben über ihre Gelenke (Harrys „passt“, 29.12.2026). Die übrigen bekommen echte Bewegungsbilder: 2, 3 und 4 hat er so abgelehnt.
-  // wiegt: wie stark der Körper mitgeht (Fahrzeuge wenig, sonst heben die Räder ab), hebt: Punkte, die er in die Knie geht, regt: { Teil: Drehung in Ruhe }, gegen: Räder und Ketten, die stehen bleiben, während der Aufbau federt
+  // Wächter 7 und 8 leben über ihre Gelenke (Harrys „passt“, 29.12.2026). 3 und 9 seit 30.12.2026 auch: die Bildwechsel beim Schießen fand er komisch. Die übrigen haben echte Bewegungsbilder.
+  // wiegt: wie stark der Körper mitgeht (Fahrzeuge wenig, sonst heben die Räder ab), hebt: Punkte, die er in die Knie geht, regt: { Teil: Drehung in Ruhe }, los: Kippen beim Schuss (+ = nach hinten), gegen: Räder und Ketten, die stehen bleiben, während der Aufbau federt
   const REGUNG = {
+    3: { wiegt: 0.7, hebt: 10, los: 0.09, regt: { kopf: 0.07, arm: 0.05, obenA: 0.09, untenA: -0.09, rohr1: 0.02, rohr2: 0.02 } },
+    9: { wiegt: 0.3, hebt: 26, los: 0.16, regt: { rohr: 0.03, kopf: 0.06, kran: 0.07, granate: 0.05 } },
     7: { wiegt: 0.8, hebt: 30, regt: { kopf: 0.06, kiefer: -0.09 } },
     8: { wiegt: 0.8, hebt: 9, gegen: ['ketteH', 'kette'], regt: { kuppel: 0.025, moerser1: 0.07, moerser2: 0.07, raeumschild: 0.07 } },
   };
@@ -601,7 +607,7 @@
   function regung(n, T, hol, los, dro) {
     const R = REGUNG[n], ruhe = 1 - 0.6 * hol;
     return {
-      kipp: R.wiegt * (ruhe * (0.036 * Math.sin(T * 0.05) + 0.02 * Math.sin(T * 0.117 + 1)) + 0.07 * hol - 0.1 * los - 0.07 * dro), // + = weg vom Mech
+      kipp: R.wiegt * (ruhe * (0.036 * Math.sin(T * 0.05) + 0.02 * Math.sin(T * 0.117 + 1)) + 0.07 * hol + (R.los ?? -0.1) * los - 0.07 * dro), // + = weg vom Mech
       tief: (R.hebt || 0) * (0.5 - 0.5 * Math.cos(T * 0.137) + 1.2 * hol + 0.8 * los + 1.5 * dro), // nur nach unten: die Beine sind fast gestreckt gemalt
       teil: (q, i) => (R.regt[q] || 0) * 1.4 * ruhe * Math.sin(T * (i % 2 ? 0.137 : 0.105) + i * 1.7),
       steht: (q) => R.gegen?.includes(q),
@@ -698,7 +704,7 @@
       if (!q.an) (a += 0.03 * S(f.gg) * w + 0.035 * k + br * 0.05 * S(t * 9)), (dx = 9 * k), (dy = wipp);
       if (L && q.bein === undefined) {
         if (!q.an) (fest = um(a, q.g, dx, dy)), (a += L.kipp), (dy += L.tief);
-        a += L.teil(q.n, i) + (q.an ? f.lebt.dro * (F.bruell?.[q.n] || 0) : 0); // der Rumpf droht über kipp, sonst reißt es die Füße mit
+        a += (f.lebt.z?.[q.n] || 0) + L.teil(q.n, i) + (q.an ? f.lebt.dro * (F.bruell?.[q.n] || 0) : 0); // der Rumpf droht über kipp, sonst reißt es die Füße mit
       }
       if (q.kopf) a += -0.05 * k + br * (0.16 + 0.05 * S(t * 11));
       if (q.rad) a = (f.dreh || 0) * q.rad;
@@ -714,7 +720,11 @@
         continue;
       }
       if (M[q.n]) continue; // Unterschenkel: schon beim Oberschenkel gerechnet
-      if (W?.stoss?.[q.n]) dx += W.stoss[q.n] * (f.rk || 0);
+      if (W?.stoss?.[q.n]) {
+        const r = W.stoss[q.n] * (f.lebt?.rs?.[q.n] ?? f.rk ?? 0);
+        if (W.ziel) (dx += r * Math.cos(a)), (dy += r * Math.sin(a)); // entlang des gesenkten Rohrs
+        else dx += r;
+      }
       if (q.kurbel) { const [x, y] = q.kurbel, c = Math.cos(a), s = S(a); (dx = x * c - y * s - x), (dy = x * s + y * c - y), (a = 0); }
       const d = um(a, q.g, dx, dy);
       if (q.flackert) { const y = 1 + 0.13 * S(t * 1.7 * q.flackert) + 0.09 * S(t * 3.1 * q.flackert + 1), x = 1 + 0.05 * S(t * 2.3 * q.flackert); d[0] *= x; d[3] *= y; d[4] = dx + q.g[0] * (1 - x); d[5] = dy + q.g[1] * (1 - y); }
@@ -889,9 +899,18 @@
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];
     },
     figur: (n) => FIGUREN[n],
-    schuss(f) { f.rk = 1; },
+    schuss(f) {
+      f.rk = 1;
+      const w = FIGUREN[f.hw].qs[(f.wi || 0) % FIGUREN[f.hw].qs.length];
+      if (w.ziel && f.lebt) (f.lebt.rs ||= Object.fromEntries(w.m.map(([n]) => [n, 0])))[w.m[Math.max(0, (f.q?.i || 1) - 1) % w.m.length][0]] = 1; // nur das Rohr, das gerade schoss
+    },
     // Neigung des Laufs nach unten (Bogenmaß), 0 ohne gemalte Haltung
-    lauf: (f) => FIGUREN[f.hw]?.posen?.[f.fig?.n]?.[3] || 0,
+    lauf(f) {
+      const F = FIGUREN[f.hw], w = F?.qs[(f.wi || 0) % F.qs.length];
+      if (!w?.ziel || !f.lebt) return F?.posen?.[f.fig?.n]?.[3] || 0;
+      const n = w.m[0][0], M = haltung(f)[n];
+      return Math.max(0, -Math.atan2(M[1], M[0]) - (F.teile.find((q) => q.n === n).achse || 0));
+    },
     // Sturz aus gemalten Bildern statt Zerfallen: ein Eintrag für die Trümmer der Bühne
     sturz: (f) => ({ fall: f.hw, wurf: 1, x: f.x, y: f.y, a: window.EFFEKTE === 'aus' ? 60 : 0, T: 90, L: 24 }),
     AUFPRALL,
@@ -927,6 +946,12 @@
       if (REGUNG[f.hw] && window.EFFEKTE !== 'aus') {
         const z = (f.lebt ||= { uhr: 0, hol: 0, los: 0, dro: 0 }), ruhig = !aus && !f.q && f.rk < 0.05 && !f.br && f.da, nah = (k, ziel, s) => (z[k] += (ziel - z[k]) * Math.min(1, dt * s));
         z.uhr += dt;
+        if (w.ziel || z.z) { // Zielen: Feder ohne Überschwingen, läuft beim Wechsel der Waffe einfach weiter
+          const an = f.q || (f.an && f.cd < 15) || f.rk > 0.12, v = (z.v ||= {});
+          z.z ||= {};
+          for (const q of F.teile) { const n = q.n; v[n] = (v[n] || 0) + dt * (0.16 * (((an && w.ziel?.[n]) || 0) - (z.z[n] || 0)) - 0.8 * (v[n] || 0)); z.z[n] = (z.z[n] || 0) + dt * v[n]; }
+          for (const n in z.rs) z.rs[n] *= Math.pow(0.8, dt);
+        }
         nah('hol', aus, 0.3); nah('los', f.rk, 0.5);
         nah('dro', ruhig && z.uhr % 96 > 74 ? 1 : 0, 0.11); // Drohgebärde alle 6,7 s, nie mitten im Angriff
       } else f.lebt = undefined;

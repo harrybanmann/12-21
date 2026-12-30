@@ -2905,7 +2905,7 @@ const HKNEU = (() => {
   };
   return { einschlaege, zerspringen, fallen };
 })();
-const HMODERN = [7, 8, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112];
+const HMODERN = [3, 7, 8, 9, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112];
 const hKampf = {
   einschlaege() { HKAMPF.einschlaege(); HKNEU.einschlaege(); },
   zerspringen(f) { if (!HMODERN.includes(f.hw) && !HWAECHTER.figur(f.hw).posen) return HKAMPF.zerspringen(f); const da = new Set(TRUEMMER); HKNEU.zerspringen(f); for (const x of TRUEMMER) if (!da.has(x)) x.neu = 1; },

@@ -182,3 +182,6 @@ console.log("Kleine Höhlen-Gegner: alles grün");
     assert.match(g.fig.n, /^stehen/);
   }
 }
+
+// Normale Gegner haben hw = 0: die Platz-Rechnung darf dann keinen Wächter nachschlagen (Absturz 30.12.2026)
+assert.ok(buehne.includes("-(f.hw&&f.hw<100?HWAECHTER.figur(f.hw).vor||0:0)"));

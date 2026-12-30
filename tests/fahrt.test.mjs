@@ -68,5 +68,5 @@ console.log("ok");
 assert.ok(!/BOOST/.test((await import("node:fs")).readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8")));
 // Harry 30.12.: „fährt die Map mehrmals ab“ – Vollgas gedeckelt, Tempo-Knopf zählt nicht mit, zurück nur kurz
 { const b = (await import("node:fs")).readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8");
-  for (const x of ["(1+4*VG)/(1+((window.TEMPO||1)-1)*VG)", "const HEIMV=48,", "R:Math.min(260,"]) assert.ok(b.includes(x), x); }
+  for (const x of ["(1+4*VG)/(1+((window.TEMPO||1)-1)*VG)", "const HEIMV=48,", "R:Math.max(0,window.BL[0].tx", "R[window.BLART]=window.BLS"]) assert.ok(b.includes(x), x); }
 console.log("ok vollgas");

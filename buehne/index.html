@@ -1471,7 +1471,7 @@ function vollgas(dt){const z=drive&&!TOD&&!window.HOEHLE?.an?VGZ:0;VG+=(z-VG)*Ma
 // 'B': er rauscht vorbei, legt den Rückwärtsgang ein und steht mit Vollbremsung wieder davor. Nur Anzeige, der Spielstand läuft weiter.
 window.BLITZVAR=window.BLITZVAR||'A';window.BL=[];window.REV=null;window.BLN=0;let FU=[],BLF=false,BLT=0,BLV=0,BLW=0;
 const sanft=u=>u*u*(3-2*u),blLo=()=>VORN()+230,blHi=()=>(window.SR||CW)-300;
-function blitzStart(){if(!satt()||HEIM||window.HOEHLE?.an||FOES.some(f=>f.boss))return;const lo=blLo(),hi=Math.max(lo,blHi());const weg=window.BLITZVAR==='A'?450:200; // so weit rollt die Welt ungefähr bis zum Halt: die Blitze stehen fest auf dem Boden
+function blitzStart(){if(!satt()||HEIM||window.HOEHLE?.an||FOES.some(f=>f.boss))return;const lo=blLo(),hi=Math.max(lo,blHi());const R=window.ROLL||={},A=window.BLITZVAR==='A';if(window.BLS)R[window.BLART]=window.BLS;window.BLS=0;window.BLART=A?'A':'C';const weg=A?R.A||700:Math.max(0,(R.C||400)-150); // so weit rollt die Welt ungefähr bis zum Halt: die Blitze stehen fest auf dem Boden
  window.BL=(hi-lo>350?[lo+(hi-lo)*.15,hi]:[hi]).map((tx,i)=>({tx,x:tx+weg,s:7+i*53,tor:0,ab:performance.now()}));BLF=true;BLT=performance.now();BLV=0;window.BLN=0}
 function funken(x,dir,n){for(let i=0;i<n&&FU.length<140;i++)FU.push({x:x+rnd(-40,40),y:GYb+rnd(-6,12),vx:dir*rnd(8,34),vy:-rnd(4,22),t:0,T:rnd(5,11)});for(let i=0;i<n/5&&PF.length<500;i++)PF.push({x:x+rnd(-60,60),y:GYb+rnd(-8,10),age:0,life:rnd(16,30),sz:rnd(30,60),vx:dir*rnd(1,6),vy:rnd(-1.6,-.3),dark:0})}
 // Weg der Welt in Variante B und C (Harry 30.12.: „zu hektisch, der soll bremsen und weiter rutschen und dann nach hinten fahren“):
@@ -1485,8 +1485,9 @@ function rueckSchritt(dt){const t=(performance.now()-window.REV.t0)/1000,w=rueck
  else if(t<ZURUECK){const u=(t-STAND)/(ZURUECK-STAND);FE.x=.016*Math.sin(PI*u)*(1-u);if(u<.25&&Math.random()<dt*.5&&PF.length<500)PF.push({x:bx(78),y:by(262),age:0,life:rnd(16,26),sz:rnd(18,28),vx:rnd(-2,-1),vy:rnd(-1.6,-.8),dark:1})}
  if(t>=ZURUECK){window.REV=null;FE.x=0;wackle(2)}}
 function blitzSchritt(){const d=window.BLD||0;window.BLD=0; // so weit ist die Welt seit dem letzten Schritt gerollt
+ if((BLF||VD)&&!HEIM)window.BLS=(window.BLS||0)+d; // samt Ausrollen nach dem Halt
  for(const b of window.BL)b.x-=d;const jetzt=performance.now(),s=(jetzt-BLT)/1000;if(s>.12){BLV=BLW/s;BLT=jetzt;BLW=0}BLW+=d; // BLV: Tempo der Welt je Sekunde
- if(BLF&&!drive){BLF=false;if(window.BL.length&&!HEIM&&!window.HOEHLE?.an){if(window.BLITZVAR!=='A'){const F=BLV*.3;window.REV={t0:performance.now(),w:0,F,R:Math.min(260,Math.max(0,window.BL[0].tx-(window.BL[0].x-F)))}}else{funken(bx(420),1,45);FE.v-=.012}}}}
+ if(BLF&&!drive){BLF=false;if(window.BL.length&&!HEIM&&!window.HOEHLE?.an){if(window.BLITZVAR!=='A'){const F=BLV*.3;window.REV={t0:performance.now(),w:0,F,R:Math.max(0,window.BL[0].tx-(window.BL[0].x-F))}}else{funken(bx(420),1,45);FE.v-=.012}}}}
 // Variante C: keine Blitze, die Portale stehen gleich offen auf dem Boden, er fährt vorbei und zurück. Hinter dem Mech gemalt.
 function blitzTor(){if(window.BLITZVAR!=='C'||!satt())return;const jetzt=performance.now(),genutzt=window.BLN;
  for(const b of window.BL||[]){if(b.tor)continue;if(!b.auf){if(b.x>(window.SR||CW)-150)continue;b.auf=jetzt}

@@ -73,7 +73,6 @@ html body :is(#energie-chip, #ton-knopf, #wellen-punkte) { filter: none !importa
 /* V175 (Harry 27.12.) */
 /* Markierung: hier geht gerade ein Ausbau */
 .uhtml :is(.tr, .tab) { position: relative; }
-.uhtml :is(.tr, .tab).neu::before { content: ""; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 1px solid #fff; z-index: 2; }
 .uhtml .tr.neu { color: #ffd24a; }
 /* Kopfleiste: Farbe statt Weiß */
 html body #kopf #chip-level, .uhtml #zielwort, .uhtml #zielrechts { color: #7fe3f2 !important; }
@@ -129,3 +128,25 @@ html body .zurueck-teil :is(.wert-bild, .bild-teil) { flex: none; width: 40px; h
   html body #kopf #chip-zeit { width: 100%; max-width: 138px; justify-self: center; }
 }
 .rang-ich { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+
+/* Harry 30.12.: was man ausbauen kann, leuchtet ruhig, statt rotem Punkt oder roter Zahl. Gilt überall gleich:
+   Kommandozentrale, untere Leiste, Kacheln, Tech-Reiter. Eine eigene Schicht, damit ältere Schatten-Regeln sie nicht schlucken. */
+.platz.neu::after,
+.uhtml :is(.tr, .tab).neu::before,
+html body .kachel .kachel-punkt:not(#_),
+html body #leiste .rund[data-n]:not([data-n=""]):not(#_)::after,
+html body #leiste.mergbar [data-id="held"]:not(#_)::after {
+  content: ""; position: absolute; inset: -5px; z-index: 2; width: auto; height: auto; min-width: 0; padding: 0; pointer-events: none;
+  background: none; border: 2px solid #ffd24a; border-radius: 9px; box-shadow: 0 0 10px #ffc21a, inset 0 0 14px #ffc21a !important;
+  animation: leuchtet 1.6s ease-in-out infinite;
+}
+html body .kachel.rund .kachel-punkt:not(#_) { border-radius: 50%; }
+@keyframes leuchtet { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .platz.neu::after, .uhtml :is(.tr, .tab).neu::before, html body .kachel .kachel-punkt:not(#_),
+  html body #leiste .rund[data-n]:not([data-n=""]):not(#_)::after, html body #leiste.mergbar [data-id="held"]:not(#_)::after { animation: none; }
+}
+/* Bunker: ausbaubares Modul. Rahmen pulsiert, das Bild selbst bleibt voll sichtbar */
+html body .bunker-modul.bereit:not(.wahl):not(#_) { outline: 2px solid #ffd24a; box-shadow: 0 0 10px #ffc21a, inset 0 0 14px #ffc21a !important; animation: leuchtrand 1.6s ease-in-out infinite !important; }
+@keyframes leuchtrand { 50% { outline-color: #ffd24a55; } }
+@media (prefers-reduced-motion: reduce) { html body .bunker-modul.bereit:not(.wahl):not(#_) { animation: none !important; } }

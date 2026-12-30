@@ -1826,7 +1826,7 @@ function kistenUhr() {
     const s = n ? Math.ceil(n.sekunden) : 0;
     const k = faehigkeiten.kisten();
     const stand = "Im Bau " + k.bau + " von " + k.max + " · fertig " + k.fertig;
-    const text = fertig ? "Rakete fertig!" : n ? "Nächste Rakete in " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " · " + faehigkeiten.werte(n.i).name : "Raketen-Lager voll";
+    const text = fertig ? (k.fertig ? "Rakete fertig!" : "Rakete abgeschossen!") : n ? "Nächste Rakete in " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " · " + faehigkeiten.werte(n.i).name : "Raketen-Lager voll";
     if (text !== letzte) wann.textContent = letzte = text;
     if (stand !== standAlt) anzahl.textContent = standAlt = stand;
     uhr.classList.toggle("fertig", fertig || !n);

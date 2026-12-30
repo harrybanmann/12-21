@@ -759,7 +759,7 @@ function mechBildHolen() {
 // Eine Story-Karte deckt das ganze Bild zu und hält den Kampf an. 3 Sekunden Vorlauf, damit neue Welt und letzter Rauch darunter noch fertig werden.
 let karteSeit = 0;
 function karteDeckt() {
-  if (!kartenOffen()) return !!(karteSeit = 0);
+  if (!kartenOffen() && $("gross").hidden) return !!(karteSeit = 0); // auch hinter der Sieg-Karte ruht die Bühne
   karteSeit ||= performance.now();
   return performance.now() - karteSeit > 3000;
 }

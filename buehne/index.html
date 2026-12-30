@@ -449,12 +449,12 @@ const BALLE={bewegung:1, // eigene Bewegung im Kampf
 const BREGLER={1:{},2:{},3:{},4:{},5:{},6:{},7:{},8:{},9:{},10:{},11:{},12:{}};
 const bR=(b,k)=>BREGLER[b]?.[k]??BALLE[k];
 // Harry 30.12.: Bosse deutlich größer (BG). Gelenke, Mündungen und Sterbe-Teile rechnen in Anteilen von BO und wachsen mit.
-const BG=1.7;for(const o of Object.values(BO)){const g=a=>a.map(([x,y])=>[x*BG,y*BG]);o.h=g(o.h);o.e=o.e.map(v=>v==null?v:v*BG);o.u*=BG;o.l*=BG;o.p.s=o.p.s.map(v=>v*BG);for(const w of o.w)if(w.m)w.m=g(w.m)}
+const BG=1.5;for(const o of Object.values(BO)){const g=a=>a.map(([x,y])=>[x*BG,y*BG]);o.h=g(o.h);o.e=o.e.map(v=>v==null?v:v*BG);o.u*=BG;o.l*=BG;o.p.s=o.p.s.map(v=>v*BG);for(const w of o.w)if(w.m)w.m=g(w.m)}
 // Harry 30.12.: bei Boss und Schlachtkreuzer fährt die Kamera weich zurück. ZV = Bildmaßstab dann, RE() = rechter Rand in Bühnen-Einheiten
 const ZV=.72;let ZO=0;const zoomGeht=()=>!!window.WEIT&&!window.HOEHLE?.an,zoomS=()=>1-(1-ZV)*ZO*ZO*(3-2*ZO);
 const kameraS=()=>Math.min(VG&&!HEIM&&window.EFFEKTE!=='aus'?1-.18*VG:1,zoomS());
 const randBei=v=>CW*.36+((globalThis.SR||CW)-CW*.36)/v,RE=()=>randBei(zoomS());
-function zoomSchritt(dt){const an=zoomGeht()&&(!HEIM||HEIM.phase==='knall')&&!TOD&&FOES.some(f=>(f.boss||f.kr)&&(f.hp>0||f.dead<(f.boss?bossRest(f):40)));const d=window.EFFEKTE==='aus'?1:.06*dt;ZO=Math.max(0,Math.min(1,ZO+(an?d:-d)))}
+function zoomSchritt(dt){const an=zoomGeht()&&(!HEIM||HEIM.phase==='knall')&&FOES.some(f=>(f.boss||f.kr)&&(f.hp>0||f.dead<(f.boss?bossRest(f):40)));const d=window.EFFEKTE==='aus'?1:.06*dt;ZO=Math.max(0,Math.min(1,ZO+(an?d:-d)))}
 // Harry 28.12.: Boss haelt Abstand und schiesst schon beim Heranfahren
 const bossHalt=b=>{const q=BO[b].p.s,weit=randBei(zoomGeht()?ZV:1)-12-q[0]-q[2],nah=Math.min(Math.max(1040,PMID+740*S),weit);return nah+(weit-nah)*bR(b,'abstand')};
 const bossDa=f=>f.x+BO[f.boss].p.s[0]<RE()-180;

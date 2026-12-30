@@ -7,6 +7,6 @@ test('alle zwölf Bosse: beim weiten Ausschnitt groß, ganz im Bild und mit Abst
  assert.ok(ZV>=1/NAH,'weiter zurück als der Hintergrund reicht');assert.match(s,/const kameraS=.*Math\.min\(/,'Vollgas und Boss-Zoom nicht malnehmen');
  const randBei=v=>.36*CW+(CW-.36*CW)/v,G={};for(const b in BO)G[b]={p:{s:BO[b].p.s.map(v=>v*BG)}};
  const halt=new Function('BO','CW','PMID','S','bR','randBei','zoomGeht','ZV','return '+s.match(/const bossHalt=(.*?);\n/)[1])(G,CW,PMID,S,()=>1,randBei,()=>true,ZV);
- for(let b=1;b<=12;b++){const q=G[b].p.s,x=halt(b);if(process.env.ZEIG)console.log(b,'breit',q[2],'halt',x,'links',x+q[0]);assert.ok(x+q[0]+q[2]<=randBei(ZV)-11,'Boss '+b+' rechts');assert.ok(x+q[0]>1000,'Boss '+b+' links '+(x+q[0]))}
+ for(let b=1;b<=12;b++){const q=G[b].p.s,x=halt(b);if(process.env.ZEIG)console.log(b,'breit',q[2],'halt',x,'links',x+q[0]);assert.ok(x+q[0]+q[2]<=randBei(ZV)-11,'Boss '+b+' rechts');assert.ok(x+q[0]>CW-12-BO[b].p.s[2]+80,'Boss '+b+' nicht weiter weg als früher: '+(x+q[0]))}
 });
 test('Schüsse hängen nicht mehr am Haltepunkt',()=>{assert.ok(!s.includes('if(f.x>f.stop+30)return'));assert.match(s,/if\(!bossDa\(f\)\)return/)});

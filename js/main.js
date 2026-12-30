@@ -3212,7 +3212,7 @@ function umbauHinweis() {
     titel: "Neues Spiel: Version 51",
     bild: grafik.symbolBild("stern"),
     zeilen: [
-      "Das Spiel ist umgebaut (12 Ausrüstungs-Plätze, Beute statt Schmiede, neue Helden, Gegner und Bosse). Darum startest du neu.",
+      "Das Spiel ist umgebaut (Beute statt Schmiede, neue Helden, Gegner und Bosse). Darum startest du neu.",
       "Dein alter Spielstand ist im Browser gesichert. Tippe auf den Knopf, um ihn zusätzlich als Datei zu speichern.",
     ],
     knoepfe: [

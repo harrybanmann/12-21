@@ -163,12 +163,13 @@ console.log("Kleine Höhlen-Gegner: alles grün");
   const f = { hw: 4, x: 0, stop: 0, y: 0, t: 0, gg: 0, wk: 0, kx: 0, cd: 50, an: 1, da: 1, wi: 0 }, geh = (n, o = {}) => { Object.assign(f, o); for (let i = 0; i < n; i++) W.schritt(f, 1, () => {}); return f.fig.n; };
   assert.equal(geh(1), "stehen-1");
   assert.equal(geh(1, { cd: 5 }), "angriff-a-1");
-  assert.equal(geh(1, { cd: 50, q: { i: 0, t: 0 } }), "angriff-a-2");
-  assert.equal(geh(1, { q: { i: 3, t: 9 } }), "angriff-a-3");
-  assert.equal(geh(3, { q: null, wi: 1 }), "angriff-a-4");
+  assert.equal(geh(1, { cd: 50, q: { i: 0, t: 0 } }), "stehen-4");
+  assert.ok(W.lauf(f) > 0.2, "Lauf zeigt beim Schießen nach unten auf den Mech");
+  assert.equal(geh(5, { q: null, wi: 1 }), "angriff-a-5");
   assert.match(geh(12), /^stehen/);
   assert.equal(geh(1, { krit: 1 }), "treffer-1");
   assert.match(geh(12), /^stehen/);
-  assert.equal(geh(1, { q: { i: 2, t: 9 } }), "angriff-b-2");
+  assert.equal(geh(1, { q: { i: 2, t: 9 } }), "angriff-b-4");
+  assert.ok(W.lauf(f) > 0.2);
   assert.equal(W.truemmer(f).length, 0);
 }

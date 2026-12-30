@@ -108,13 +108,13 @@
         { n: 'schild', b: 'schild', an: 'uarmV', g: [410, 380], p: [290, 256] },
       ],
       bruell: { armV: 0.2, uarmV: -0.12, gewehr: 0.12 },
-      // Gemalte Haltungen statt Einzelteile (Grafik 1, 30.12.2026): [Größe, Versatz, Mündung]. Größe gleicht die Bögen an, gemessen an Helm und Schild; der Versatz hält die Füße am Platz
+      // Gemalte Haltungen statt Einzelteile (Grafik 1, 30.12.2026): [Größe, Versatz, Mündung, Laufneigung nach unten]. Größe gleicht die Bögen an, gemessen an Helm und Schild; der Versatz hält die Füße am Platz
       fuss: [330, 569],
       vor: 60, // steht etwas weiter links, sonst ragt der ausgestreckte Schild über den Bildrand
       posen: {
-        'stehen-1': [1, 0, [80, 163]], 'stehen-2': [1, 57, [44, 113]], 'stehen-3': [1, 13, [28, 161]], 'stehen-4': [1, 33, [165, 325]],
+        'stehen-1': [1, 0, [80, 163]], 'stehen-2': [1, 57, [44, 113]], 'stehen-3': [1, 13, [28, 161]], 'stehen-4': [1, 33, [168, 328], 0.31],
         'angriff-a-1': [1.03, -10, [78, 183]], 'angriff-a-2': [1.01, -5, [87, 163]], 'angriff-a-3': [1.01, -6, [127, 153]], 'angriff-a-4': [1, 5, [141, 47]], 'angriff-a-5': [1, -29, [148, 105]],
-        'angriff-b-1': [1.04, -20, [2, 253]], 'angriff-b-2': [1.04, -40, [2, 258]], 'angriff-b-3': [1.04, -25, [70, 88]], 'angriff-b-4': [1.04, 0, [28, 404]], 'angriff-b-5': [1.04, -16, [80, 200]],
+        'angriff-b-1': [1.04, -20, [2, 253]], 'angriff-b-2': [1.04, -40, [2, 258]], 'angriff-b-3': [1.04, -25, [70, 88]], 'angriff-b-4': [1.04, 0, [28, 400], 0.48], 'angriff-b-5': [1.04, -16, [80, 200]],
         'treffer-1': [1.055, 70], 'treffer-2': [1.055, 10],
         'tod-1': [1.087, 0], 'tod-2': [1.087, -5], 'tod-3': [1.087, -25], 'tod-4': [1.087, -40], 'tod-5': [1.087, -45],
       },
@@ -589,7 +589,8 @@
   let warten = 0;
   // Gemalte Haltungen (posen): welches Bild wann. Zeiten in Takten zu 70 ms
   const RUHE = [['stehen-1', 22], ['stehen-2', 13], ['stehen-1', 20], ['stehen-3', 16], ['stehen-1', 22], ['stehen-4', 14]], RUNDE = RUHE.reduce((s, r) => s + r[1], 0);
-  const NACH = { a: [['angriff-a-3', 2], ['angriff-a-4', 4], ['angriff-a-5', 7]], b: [['angriff-b-2', 4], ['angriff-b-3', 3], ['angriff-b-4', 6], ['angriff-b-5', 7]] };
+  // Geschossen wird nur in Haltungen, deren Lauf nach unten auf den Mech zeigt; die waagerechten passten nicht zur Schussbahn
+  const FEUER = { a: 'stehen-4', b: 'angriff-b-4' }, NACH = { a: [['stehen-4', 4], ['angriff-a-5', 7]], b: [['angriff-b-4', 4], ['angriff-b-3', 5], ['angriff-b-5', 7]] };
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;
   const ausListe = (L, t) => { for (const [n, d] of L) if (!d || (t -= d) < 0) return n; };
   function posenSchritt(f, dt) {
@@ -598,7 +599,7 @@
     let z;
     if (f.q) {
       p.war = x; p.nach = undefined; p.zuckt = undefined;
-      z = 'angriff-' + x + (f.q.i && x === 'a' ? '-3' : '-2');
+      z = FEUER[x];
     } else {
       if (p.war) (p.nach = NACH[p.war]), (p.uhr = 0), (p.war = undefined);
       if (p.nach && !(z = ausListe(p.nach, (p.uhr += dt * (ladung(f) ? 2 : 1))))) p.nach = undefined;
@@ -827,12 +828,14 @@
     punkt(f, teil, xy) {
       const F = FIGUREN[f.hw], m = mass(F);
       if (typeof teil === 'number') return [teil, xy];
-      if (F.posen) { const n = f.fig?.n || 'stehen-1'; return posenOrt(F, n, F.posen[n][2] || [80, 163]); }
+      if (F.posen) { const n = f.fig?.n || 'stehen-1'; const o = posenOrt(F, n, F.posen[n][2] || [80, 163]); return [o[0] + 9 * (f.rk || 0), o[1]]; }
       const p = mal(haltung(f)[teil], ...xy);
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];
     },
     figur: (n) => FIGUREN[n],
     schuss(f) { f.rk = 1; },
+    // Neigung des Laufs nach unten (Bogenmaß), 0 ohne gemalte Haltung
+    lauf: (f) => FIGUREN[f.hw]?.posen?.[f.fig?.n]?.[3] || 0,
     // Sturz aus gemalten Bildern statt Zerfallen: ein Eintrag für die Trümmer der Bühne
     sturz: (f) => ({ fall: f.hw, wurf: 1, x: f.x, y: f.y, a: window.EFFEKTE === 'aus' ? 60 : 0, T: 90, L: 24 }),
     AUFPRALL,

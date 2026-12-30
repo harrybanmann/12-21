@@ -62,8 +62,11 @@ console.log("ok");
   for (const [s, d] of level) assert.ok(d > 1.2 && d < 3 && Math.abs(dauer[s] - dauer[s + 1]) < 0.3, "Level " + s + ": " + d.toFixed(2) + " s");
   // 8. Fahrt liegt unterm Schlachtkreuzer (ab Level 8): dort nie „C“
   assert.deepEqual(arten.slice(0, 8), ["A", "A", "A", "C", "A", "A", "A", "A"]);
-  for (const x of ["C"]) assert.ok(stopp[x] - stopp.A > 3.6 && stopp[x] - stopp.A < 4.2, x + " wartet: " + JSON.stringify(stopp));
+  for (const x of ["C"]) assert.ok(stopp[x] - stopp.A > 2.4 && stopp[x] - stopp.A < 3, x + " wartet: " + JSON.stringify(stopp));
 }
 // Harry 30.12.2026 („viel zu schnell“): keine Fahrt-Art darf das Vollgas noch einmal vervielfachen
 assert.ok(!/BOOST/.test((await import("node:fs")).readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8")));
+// Harry 30.12.: „fährt die Map mehrmals ab“ – Vollgas gedeckelt, Tempo-Knopf zählt nicht mit, zurück nur kurz
+{ const b = (await import("node:fs")).readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8");
+  for (const x of ["(1+4*VG)/(1+((window.TEMPO||1)-1)*VG)", "const HEIMV=48,", "R:Math.min(260,"]) assert.ok(b.includes(x), x); }
 console.log("ok vollgas");

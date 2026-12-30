@@ -9,7 +9,6 @@ import { SCHILD_STUFEN } from "./schild.js?v=202";
 import { MECH_PLAENE, TECH_PLAENE } from "./bauplaene.js?v=202";
 import { blitzen, zaehlen } from "./tipp.js?v=202";
 import { stufenBild, bildHolen } from "./stufenbild.js?v=202";
-import { zielRaum } from "./zielraum.js?v=202";
 import { pilotBild } from "./pilot.js?v=202";
 import { gleiten } from "./bedienung.js?v=202";
 import { fehlen } from "./antwort.js?v=202";
@@ -501,7 +500,6 @@ export function mechSeite(fenster, api) {
       LOOK.map(([art, name]) => `<h4 class="h">${name}</h4><div class="lk-reihe" role="group" data-art="${art}"><button class="lk-feld lk-mech" type="button">${art === "metall" ? "Kein Metall" : "Wie mein Mech"}</button>` + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld lk-farbe${art === "metall" ? " lk-metall" : ""}" type="button" hidden><i>${art === "schrift" ? "12:21" : art === "metall" ? METALLE[i] : ""}</i></button>`).join("") + SCHLOSS + "</div>").join("") + "</div>" +
       '<div class="seite" id="werte"><dl></dl></div>' +
       '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an. Geld und Baupläne bringt die Sammel-Drohne</div>' +
-      '<canvas id="zraum" aria-label="Testraum: die Ziel-Drohne zielt auf Zielscheiben" role="img" style="display:block;width:100%;height:190px;flex:none;border-radius:10px;grid-column:1/-1"></canvas>' +
       ZIEL_UPDATES.map(() => '<button class="zu1 mkart" type="button"></button>').join("") + "</div>" +
       '<div class="seite" id="schild"><p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="skarte" class="mrahmen"><i id="sbild" aria-hidden="true"></i><div><span class="h" id="sname"></span><br><span class="mu" id="sinfo"></span></div><button class="kn" id="sbauen" type="button">Ausbauen<small id="skosten"></small></button></div><div id="schips"></div><div id="sstufen">' + Array.from({ length: SCHILD_STUFEN }, (_, i) => `<div><b>Stufe ${i + 1}</b><i></i><small></small></div>`).join("") + '</div></div>' +
       '<div class="seite" id="waffe"><slot name="waffe"></slot></div>' +
@@ -826,7 +824,6 @@ export function mechSeite(fenster, api) {
     da = jetzt;
   })).observe(q("#buehne"));
   q("#rbauen").addEventListener("click", () => api.raketeAusbauen() || api.meldung("Zu wenig Geld. Besiegte Gegner bringen Beute"));
-  zielRaum(q("#zraum"), () => Math.max(1, ...Array.from({ length: 12 }, (_, i) => api.zielDrohne.stufe(i))));
   const zielKnoepfe = alle(".zu1");
   zielKnoepfe.forEach((b, i) =>
     b.addEventListener("click", () => {

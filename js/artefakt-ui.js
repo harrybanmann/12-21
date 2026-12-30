@@ -756,7 +756,7 @@ export function mechSeite(fenster, api) {
     for (const g of alle("#zlinien g")) g.classList.toggle("an", g.dataset.l === String(nr));
     if (nr >= 0) q("#auswahl").scrollTop = 0;
     const rollt = q("#ausruestung-bereich"); // nur im Querformat: Mech und Überschrift der Auswahl zusammen zeigen
-    rollt.scrollTop = nr < 0 ? 0 : q("#auswahl").offsetTop + 46 - rollt.clientHeight;
+    rollt.scrollTop = nr < 0 ? 0 : q("#auswahl").offsetTop + 46 + (q("#mtabs")?.offsetHeight || 0) - rollt.clientHeight;
     armAuftrag(q, nr >= 0 && reiter[nr].classList.contains("zu") ? -1 : nr); // ein Arm nach dem anderen arbeitet an dieser Stelle
   }
   reiter.forEach((b, i) => b.addEventListener("click", () => oeffnen(i)));

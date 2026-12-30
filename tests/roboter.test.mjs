@@ -5,7 +5,7 @@ import { RAEUME, STUFEN, raumVon, neueRoboter, probeBild, weiter, zuckt, bandPun
 assert.equal(RAEUME.length, 12);
 // Stufenbilder (auch das Grundbild): Name passt zu einem Raum, eigene Stellen ersetzen nur, was genannt ist
 const stufen = Object.keys(STUFEN).map((datei) => [raumVon(+datei.slice(5, 7) - 1, datei), datei]);
-for (const [raum, datei] of stufen) assert.ok(/^raum-(0[1-9]|1[0-2])(-(03|06|09|12))?$/.test(datei) && raum.lampe && raum.leute.length, datei);
+for (const [raum, datei] of stufen) assert.ok(/^raum-(0[1-9]|1[0-2])(-(0[2-9]|1[0-2]))?$/.test(datei) && raum.lampe && raum.leute.length, datei);
 assert.equal(raumVon(1, "raum-02-12").beben, null);
 assert.equal(raumVon(1, "raum-02-06").beben, RAEUME[1].beben, "ohne Eintrag gilt der Grundraum");
 assert.deepEqual(raumVon(2, "raum-03-06").lampe, RAEUME[2].lampe);
@@ -36,7 +36,7 @@ console.log("ok");
 {
   const ARTEN = ["kurve", "zeilen", "fluss", "funken", "holo", "ring", "dunst", "blinken", "licht"];
   for (const nr of [1, 2, 12])
-    for (const stufe of ["", "-03", "-06", "-09", "-12"]) {
+    for (const stufe of ["", ...Array.from({ length: 11 }, (_, i) => "-" + String(i + 2).padStart(2, "0"))]) {
       const datei = "raum-" + String(nr).padStart(2, "0") + stufe, raum = raumVon(nr - 1, datei);
       const da = ARTEN.filter((a) => (raum[a] || []).length);
       assert.ok(da.length >= 2, datei + " hat nur " + da.join(","));
@@ -53,9 +53,9 @@ console.log("ok");
 // kein Stufenbild erbt mehr blind die Stelle eines anderen Bildes mit anderem Lüfter
 {
   for (let nr = 1; nr <= 12; nr++)
-    for (const stufe of ["", "-03", "-06", "-09", "-12"]) {
+    for (const stufe of ["", ...Array.from({ length: 11 }, (_, i) => "-" + String(i + 2).padStart(2, "0"))]) {
       const datei = "raum-" + String(nr).padStart(2, "0") + stufe;
-      for (const [x, y, rx, ry] of raumVon(nr - 1, datei).rad || []) assert.ok((Math.abs(rx - ry) < 0.3 || datei === "raum-11-09") && rx <= 5.7 && x > rx && y > ry, datei + " Rad " + x + "," + y);
+      for (const [x, y, rx, ry] of raumVon(nr - 1, datei).rad || []) assert.ok((Math.abs(rx - ry) < 0.3 || /^raum-11-(09|10|11)$/.test(datei)) && rx <= 5.7 && x > rx && y > ry, datei + " Rad " + x + "," + y);
     }
   assert.equal(raumVon(8, "raum-09-03").rad.length, 5, "zwei Stellen ohne freien Lüfter sind gestrichen");
   assert.deepEqual(raumVon(11, "raum-12").rad[0].slice(0, 2), [76.8, 37.2]);
@@ -68,7 +68,7 @@ for (const datei of ["raum-10", "raum-10-03"]) assert.ok(raumVon(9, datei).licht
 
 // Harry 29.12.2026: keine Ruhe am Anfang. In jedem Raum und jeder Stufe hämmert oder läuft jeder Roboter sofort
 for (let nr = 1; nr <= 12; nr++)
-  for (const stufe of ["", "-03", "-06", "-09", "-12"]) {
+  for (const stufe of ["", ...Array.from({ length: 11 }, (_, i) => "-" + String(i + 2).padStart(2, "0"))]) {
     const datei = "raum-" + String(nr).padStart(2, "0") + stufe;
     for (const r of neueRoboter(raumVon(nr - 1, datei))) {
       const vorher = probeBild(r) + r.x + "," + r.y;
@@ -79,7 +79,7 @@ for (let nr = 1; nr <= 12; nr++)
 
 // Abgenommene Räume (29.12.2026): jede Stufe hat mindestens zwei sichtbare Bewegungen, alle Zahlen im Bild
 for (const nr of [3, 4, 6, 7, 8, 9, 11])
-  for (const stufe of ["", "-03", "-06", "-09", "-12"]) {
+  for (const stufe of ["", ...Array.from({ length: 11 }, (_, i) => "-" + String(i + 2).padStart(2, "0"))]) {
     const datei = "raum-" + String(nr).padStart(2, "0") + stufe, r = raumVon(nr - 1, datei);
     const arten = ["teile", "teile_rotor", "sog", "kurve", "zeilen", "fluss", "funken", "holo", "ring", "dunst", "blinken", "glanz", "radar", "rad", "wirbel", "band", "kerze", "schirm"];
     assert.ok(arten.filter((a) => r[a]?.length || r[a]?.eck).length >= 2, datei + " bewegt sich zu wenig");
@@ -101,3 +101,9 @@ for (const nr of [3, 4, 6, 7, 8, 9, 11])
   globalThis.setTimeout = warten;
   delete globalThis.Image;
 }
+
+// Zwischenstufen (30.12.2026) erben von der Stufe davor
+assert.equal(raumVon(1, "raum-02-07").beben, RAEUME[1].beben);
+assert.deepEqual(raumVon(0, "raum-01-10").schirm, STUFEN["raum-01-09"].schirm);
+assert.deepEqual(raumVon(2, "raum-03-08").leute, STUFEN["raum-03-06"].leute);
+assert.deepEqual(raumVon(2, "raum-03-02").leute, RAEUME[2].leute);

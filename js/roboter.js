@@ -296,6 +296,7 @@ export const STUFEN = {
 };
 // Stufe 3 steht nah am Grundraum, Stufe 9 ist auf Stufe 6 gemalt: nur eintragen, was im Bild anders liegt
 Object.assign(STUFEN, {
+  "raum-02-11": { ...STUFEN["raum-02-09"], beben: null, schirm: [], blinken: [] }, // Motor klein, sonst wackeln die Schränke mit
   "raum-01-09": { schirm: [[36.5, 37.5, 27, 15.5]] }, // Bildschirm an der Wand
   "raum-02-03": { // blaue Pumpe rechts
     leute: [[hau(54, 91, -1), schau(62, 89, 1), nimm(60, 93, 1), stell(86, 94, 1)]],
@@ -415,7 +416,10 @@ dazu("raum-11-06", { rad: [], teile_rotor: { "11-06-drohne": ROTOREN }, teile: [
 dazu("raum-11-09", { teile_rotor: { "11-09-drohne": ROTOREN }, rad: [[4.6, 26.6, 2.5, 4.6, 1.6]], teile: [DROHNE("11-09-drohne")], sog: [ZUM_ROHR], blinken: [[0, 45, 3, 8]] });
 // Stufe 12: der Saugstrahl zieht Münzen aus den Körben nach oben
 dazu("raum-11-12", { teile: [["11-12-drohne", 0, 38.62, 17.12, 8.75, 9, 42, 0.02, 0.7, 2.2], ["11-12-arm", 52.88, 51, 9.12, 11.12, 60.67, 51.7, 0.16, 0, 1.4]], holo: [[33.5, 26, 8.5, 41, EIS, 1.8]], funken: [[57, 66, 2.4]], ring: [[37.6, 73, 5.5, 1.6, EIS, 2.5]], zeilen: [[44.5, 40.5, 10, 3.2]], muenzen: [[35.5, 72, 36.5, 29, 0], [40, 72, 39, 29, 0], [33, 86, 37, 66, 6]] });
-export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...STUFEN[datei] });
+// Zwischenstufen ohne eigenen Eintrag nehmen die Stellen der Stufe davor (3, 6, 9, 12), Stufe 2 die des Grundraums.
+// Nicht bis zum nächsten Eintrag weitersuchen: raum-02-06 hat absichtlich keinen.
+const davor = (datei) => datei?.replace(/-(\d\d)$/, (_, s) => (s < 3 ? "" : "-" + String(s - (s % 3)).padStart(2, "0")));
+export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...(STUFEN[datei] || STUFEN[davor(datei)]) });
 
 export function roboterStarten(flaeche, nr, datei) {
   const raum = raumVon(nr, datei), c = neu(G, G), g = c.getContext("2d");

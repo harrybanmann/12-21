@@ -16,7 +16,7 @@ export function spracheMerken(w) {
 }
 
 const BUCHSTABEN = /[A-Za-zÄÖÜäöüß]{2}/, EINHEIT = /\d(?:[KMBT]|[a-z]{2})(?![A-Za-zÄÖÜäöüß])/g;
-const zahlen = (s) => s.replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2").replace(/(\d) %/g, "$1%");
+const zahlen = (s) => s.replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2").replace(/(\d)\s%/g, "$1%");
 const LISTE = /(, | und | \+ | = )/;
 const MENGE = /^([+−×-]?[\d.,/]+(?:[KMBT]|[a-z]{2})?(?: ?%)? )([\s\S]+)$/;
 const RAND = [

@@ -7,23 +7,23 @@ import { stufenBild, bildHolen } from "./stufenbild.js?v=200";
 import { querschnittLeben } from "./bunker-leben.js?v=200";
 
 // Oberwelt: Geschütz und Mauer, je 12 Stufen (Zahlen Vorschlag Bau-Chat, Balancing offen).
-export const WEHR = [["Geschütz", (n) => "Überfall-Abwehr +" + n + " %"], ["Mauer", (n) => "Überfall nimmt " + 4 * n + " % weniger"]];
+export const WEHR = [["Geschütz", (n) => "Überfall-Abwehr +" + n + "\u00a0%"], ["Mauer", (n) => "Überfall nimmt " + 4 * n + "\u00a0% weniger"]];
 export const wehrPruefen = (roh) => WEHR.map((_, i) => Math.min(12, Math.max(0, Math.floor(Number(Array.isArray(roh) && roh[i])) || 0)));
 const schildStd = (n) => 8 + ((n - 1) * 8) / 11;
 const p = (x) => String(+x.toFixed(2)).replace(".", ",");
 export const MODULE = [
-  ["01-hauptgebaeude", "Bunker-Quartier", (n) => "Schild " + p(schildStd(n)) + " Std., Offline-Geld +" + p(0.5 * n) + " %"],
-  ["02-energie", "Energie", (n) => "Energie-Schub +" + 5 * n + " % länger", 4],
-  ["03-lager", "Vorratslager", (n) => "Überfall nimmt höchstens " + p(6 - 0.25 * n) + " %, Offline-Geld +" + p(0.5 * n) + " %", 2],
-  ["04-sicherheit", "Auto-Geschütz", (n) => "Abwehr " + (20 + 5 * n) + " %, Boss-Schaden +" + p(0.5 * n) + " %", 3],
-  ["05-arbeitsplatz", "Epochen-Schürfer", (n) => "+" + p(0.25 * n) + " % Tageseinkommen am Tag", 5],
-  ["06-firma", "Widerstands-Depot", (n) => "+" + p(0.25 * n) + " % Tageseinkommen am Tag", 6],
-  ["07-tresor", "Tresor", (n) => p(0.25 * n) + " % Zinsen am Tag", 7],
-  ["08-handels-terminal", "Handels-Terminal", (n) => "Trading-Gewinn +" + 2 * n + " %", 8],
-  ["09-mining-rack", "Mining-Rack", (n) => "Bitcoin-Ertrag +" + 2 * n + " %", 9],
-  ["10-missions-zentrale", "Missions-Zentrale", (n) => "Geld aus Belohnungen +" + 3 * n + " %", 10],
-  ["11-auto-sammler", "Sammler-Station", (n) => "Geld aus Beute +" + p(0.5 * n) + " %", 11],
-  ["12-dungeon-kommando", "Kommandostand", (n) => p(8.3 * n) + " % Chance auf 1 Bauplan mehr", 12],
+  ["01-hauptgebaeude", "Bunker-Quartier", (n) => "Schild " + p(schildStd(n)) + " Std., Offline-Geld +" + p(0.5 * n) + "\u00a0%"],
+  ["02-energie", "Energie", (n) => "Energie-Schub +" + 5 * n + "\u00a0% länger", 4],
+  ["03-lager", "Vorratslager", (n) => "Überfall nimmt höchstens " + p(6 - 0.25 * n) + "\u00a0%, Offline-Geld +" + p(0.5 * n) + "\u00a0%", 2],
+  ["04-sicherheit", "Auto-Geschütz", (n) => "Abwehr " + (20 + 5 * n) + "\u00a0%, Boss-Schaden +" + p(0.5 * n) + "\u00a0%", 3],
+  ["05-arbeitsplatz", "Epochen-Schürfer", (n) => "+" + p(0.25 * n) + "\u00a0% Tageseinkommen am Tag", 5],
+  ["06-firma", "Widerstands-Depot", (n) => "+" + p(0.25 * n) + "\u00a0% Tageseinkommen am Tag", 6],
+  ["07-tresor", "Tresor", (n) => p(0.25 * n) + "\u00a0% Zinsen am Tag", 7],
+  ["08-handels-terminal", "Handels-Terminal", (n) => "Trading-Gewinn +" + 2 * n + "\u00a0%", 8],
+  ["09-mining-rack", "Mining-Rack", (n) => "Bitcoin-Ertrag +" + 2 * n + "\u00a0%", 9],
+  ["10-missions-zentrale", "Missions-Zentrale", (n) => "Geld aus Belohnungen +" + 3 * n + "\u00a0%", 10],
+  ["11-auto-sammler", "Sammler-Station", (n) => "Geld aus Beute +" + p(0.5 * n) + "\u00a0%", 11],
+  ["12-dungeon-kommando", "Kommandostand", (n) => p(8.3 * n) + "\u00a0% Chance auf 1 Bauplan mehr", 12],
 ];
 // Reihenfolge im Bild wie in der Notiz. n(nr) zählt dagegen nach der Liste oben (2 Energie, 3 Lager, 4 Geschütz).
 const REIHE = [0, 2, 3, 1, 4, 5, 6, 7, 8, 9, 10, 11];

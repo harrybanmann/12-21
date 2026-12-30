@@ -118,3 +118,12 @@ html[data-effekte=aus] #neu-auftritt, html[data-effekte=aus] #neu-auftritt * { a
 /* Ruhige Schrift auch in den großen Kampf-Fenstern */
 #gross .gf-feld p:not(#_) { color: var(--creme); }
 [data-art=niederlage] .gf-knoepfe .knopf:not(.gt-warn):not(#_) { padding-inline: 0; white-space: nowrap; font-size: min(15px, 3.9vw); }
+
+/* Tester 30.12. (320x568): die Beute-Kacheln lagen über dem Text. Niedrige Handys: Kacheln flacher, Text bleibt darunter und rollt, „Weiter“ bleibt sichtbar */
+@media (orientation: portrait) and (max-height: 700px) {
+  [data-art=aufstieg] .gt-strahl { height: 82px; padding-bottom: 6px; }
+  [data-art=aufstieg] :is(.gt-lampe, .gt-sockel) { display: none; }
+  [data-art=aufstieg] .gt-strahl .gt-zeichen { width: 26px; height: 26px; }
+  #gross[data-art=aufstieg] .gf-feld { max-height: calc(100% - 242px - env(safe-area-inset-top)); }
+  #gross[data-art=aufstieg] .gf-knoepfe { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); flex: none; align-self: stretch; margin-bottom: calc(-18px - env(safe-area-inset-bottom)); padding-block: 8px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(#05090f00, #05090f 10px); }
+}

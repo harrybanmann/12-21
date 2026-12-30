@@ -132,6 +132,7 @@ html body .zurueck-teil :is(.wert-bild, .bild-teil) { flex: none; width: 40px; h
 /* Harry 30.12.: was man ausbauen kann, leuchtet ruhig, statt rotem Punkt oder roter Zahl. Gilt überall gleich:
    Kommandozentrale, untere Leiste, Kacheln, Tech-Reiter. Eine eigene Schicht, damit ältere Schatten-Regeln sie nicht schlucken. */
 .platz.neu::after,
+#zielrechts.neu:not(#_)::after,
 .uhtml :is(.tr, .tab).neu::before,
 html body .kachel .kachel-punkt:not(#_),
 html body #leiste .rund[data-n]:not([data-n=""]):not(#_)::after,
@@ -143,7 +144,7 @@ html body #leiste.mergbar [data-id="held"]:not(#_)::after {
 html body .kachel.rund .kachel-punkt:not(#_) { border-radius: 50%; }
 @keyframes leuchtet { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .platz.neu::after, .uhtml :is(.tr, .tab).neu::before, html body .kachel .kachel-punkt:not(#_),
+  .platz.neu::after, #zielrechts.neu:not(#_)::after, .uhtml :is(.tr, .tab).neu::before, html body .kachel .kachel-punkt:not(#_),
   html body #leiste .rund[data-n]:not([data-n=""]):not(#_)::after, html body #leiste.mergbar [data-id="held"]:not(#_)::after { animation: none; }
 }
 /* Bunker: ausbaubares Modul. Rahmen pulsiert, das Bild selbst bleibt voll sichtbar */

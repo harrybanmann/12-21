@@ -358,6 +358,10 @@
         { n: 'schulterV', b: 'schulter', an: 'torso', g: [552, 182], p: [72, 60] },
       ],
       bruell: { armV: 0.35, uarmV: 0.4, armH: 0.25, greifarm: 0.5, werkzeug: 0.4 },
+      vor: 35, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
+      // Gemalte Haltungen (Bögen von Grafik 2, 30.12.2026), schon auf eine Größe und auf den Fußpunkt gesetzt
+      fuss: [266, 462],
+      posen: { 'stehen-1': [1, 0], 'stehen-2': [1, 0], 'stehen-3': [1, 0], 'stehen-4': [1, 0], 'angriff-a-1': [1, 0, [157, 104]], 'angriff-a-2': [1, 0, [70, 219], 0.25], 'angriff-a-3': [1, 0, [82, 231], 0.32], 'angriff-a-4': [1, 0], 'angriff-a-5': [1, 0], 'angriff-b-1': [1, 0, [270, 165]], 'angriff-b-3': [1, 0, [280, 181]], 'angriff-b-5': [1, 0], 'treffer-1': [1, 0], 'treffer-2': [1, 0], 'tod-1': [1, 0], 'tod-2': [1, 0], 'tod-3': [1, 0], 'tod-4': [1, 0], 'tod-5': [1, 0] },
       qs: [
         { k: 'laser', stil: 'hplasmakugel', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '90,235,255', m: [['gewehrH', [14, 334]], ['gewehrV', [407, 442]]], hol: { armV: 0.1, uarmV: 0.4 }, los: { uarmV: 0.12, uarmH: 0.08 } },
         { k: 'strahl', stil: 'hteilchenstrahl', n: 1, i: 1, v: 8, z: 0.9, d: 0.09, c: '90,235,255', m: [['torso', [360, 234]]], hol: { torso: 0.07, armV: -0.3, armH: 0.35, greifarm: 0.4, werkzeug: 0.4 }, los: { torso: -0.06 } },
@@ -636,6 +640,11 @@
       ruhe: [['stehen-1', 32], ['stehen-4', 26]], geht: 'stehen-1', wach: 'stehen-4',
       laden: { a: 'angriff-a-2', b: 'angriff-b-1' }, feuer: { a: ['angriff-a-3'], b: ['angriff-b-2'] },
       nach: { a: [['angriff-a-3', 6], ['angriff-a-4', 6], ['angriff-a-5', 7]], b: [['angriff-b-2', 13], ['angriff-b-4', 7], ['angriff-a-5', 6]] }, zuck: [['treffer-1', 4], ['treffer-2', 7]],
+    },
+    12: {
+      ruhe: [['stehen-1', 24], ['stehen-2', 14], ['stehen-3', 20], ['stehen-2', 10]], geht: 'stehen-2', wach: 'stehen-4',
+      laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['angriff-a-2', 'angriff-a-3'], b: ['angriff-b-3'] },
+      nach: { a: [['angriff-a-3', 6], ['angriff-a-4', 5], ['angriff-a-5', 7]], b: [['angriff-b-3', 14], ['angriff-b-5', 8]] }, zuck: [['treffer-1', 4], ['treffer-2', 6]],
     },
   };
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;

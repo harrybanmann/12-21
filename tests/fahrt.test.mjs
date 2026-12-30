@@ -29,7 +29,7 @@ for (const schaden of [1, 1e12]) {
   for (const s of stopps.slice(1)) assert.ok(s >= 0.9, "Stopp nur " + s.toFixed(2) + " s");
 }
 console.log("ok");
-// Vollgas (Harry 29.12.2026): alle 4 bis 6 Level, nie kurz vor dem Boss, die Fahrt dauert so lang wie jede andere
+// Vollgas (Harry 29./30.12.2026): bei jeder Anfahrt, nie kurz vor dem Boss, die Fahrt dauert so lang wie jede andere
 {
   const seite = { kampf: { stufe: 1, welle: 1, raten: {}, rate: 0 }, traenke: 0, dungeons: {} };
   const k = kampfSystem({
@@ -48,8 +48,7 @@ console.log("ok");
     assert.ok(!(z.vollgas && z.gegner.some((g) => g.leben > 0 && g.x <= 1.45)), "Vollgas, obwohl Gegner im Bild sind");
   }
   const da = [...level.keys()];
-  assert.ok(da.length >= 15 && da.length <= 25, "Vollgas-Fahrten: " + da.length);
-  da.slice(1).forEach((s, i) => assert.ok(s - da[i] >= 4 && s - da[i] <= 6, da[i] + " bis " + s));
+  assert.ok(da.length >= 90, "Vollgas-Fahrten: " + da.length); // jede Anfahrt ohne Gegner
   assert.ok(Math.max(...da) < 99, "Vollgas kurz vor dem Boss");
   for (const [s, d] of level) assert.ok(d > 1.2 && d < 3 && Math.abs(dauer[s] - dauer[s + 1]) < 0.3, "Level " + s + ": " + d.toFixed(2) + " s");
 }

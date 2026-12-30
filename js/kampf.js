@@ -31,8 +31,7 @@ export function kampfSystem(api) {
   const staerker = () => (api.gegnerFaktor ? api.gegnerFaktor() : 1); // Zeitreise
   let heldX = 0;
   let heldLaeuft = false;
-  const naechstes = () => 4 + Math.floor(Math.random() * 3);
-  let vollgas = false, bisVollgas = naechstes(); // Harry 29.12.2026: etwa jedes 4. bis 6. Level gibt der Mech auf der Anfahrt Vollgas. Nur Anzeige, die Fahrt dauert genauso lang
+  let vollgas = false; // Harry: ohne Gegner gibt der Mech Vollgas, bis welche kommen. Nur Anzeige, die Fahrt dauert genauso lang
   let anfahrt = false; // nach besiegter Welle fährt der Mech, bis die nächsten Gegner in Reichweite sind (Harry 26.12.)
   let effekte = []; // nur für die Anzeige: Schüsse und Schläge seit dem letzten Zeichnen
 
@@ -350,7 +349,7 @@ export function kampfSystem(api) {
       k().stufe += 1; // jedes Level wird gespielt (Harry 23.12.2026, FRAGE-156)
     } else if (!k().bossWartet) return bossStarten(); // beim ersten Mal kommt der Boss von selbst
     welleStellen("voll");
-    if (--bisVollgas <= 0 && k().stufe < w().maxStufe - 1) (vollgas = anfahrt), (bisVollgas = naechstes()); // nicht kurz vor dem Boss
+    vollgas = anfahrt && k().stufe < w().maxStufe - 1; // nicht kurz vor dem Boss
   }
 
   // Nach dem Boss-Kampf wird auf Level 99 gefarmt, bis man den Boss per Knopf herausfordert (Q43).

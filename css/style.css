@@ -1961,8 +1961,9 @@ html body .kachel[data-stufe]:not(:has(.kachel-name)) .kachel-lv{top:auto;bottom
 .kachel[data-stufe="11"]{--st:#7C3AED;--stg:8px}
 .kachel[data-stufe="12"]{--st:#F7931A;--stg:9px}
 
-#kisten-naht{display:block;width:100%;aspect-ratio:16/9;margin:calc(-56.25% - 6px) 0 6px;opacity:0;position:relative;border-radius:10px;pointer-events:none}
-#kisten-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin:0 0 6px}
+#bauplaetze{order:-2;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:0 0 6px}
+#bauplaetze i{aspect-ratio:1.4;display:grid;place-items:end center;border:1px solid #5a6572;border-radius:6px;background:#161b21;font:600 10px/1.4 system-ui;color:#d3dde8}
+#bauplaetze .bau{border-color:#ffb347;background:linear-gradient(#3a2a12,#161b21)}#bauplaetze .zu{opacity:.4}
 #speicher-hinweis{padding:4px 8px}
 /* ---------- Große Fenster (js/gross.js): Aufstieg, Boss-Niederlage, Geschafft, Zeitreise ---------- */
 #gross{z-index:75;inset:0;height:auto;padding:0;background:#04090f;overflow:hidden;color:#e8f4fb;animation:gf-da .35s var(--warte,0s) both}

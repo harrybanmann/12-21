@@ -1,0 +1,10 @@
+// Neue Menüs (Abnahme 30.12.): Bild oben, Umschalter, keine fallende Kiste, Schild-Stufen aus den echten Werten.
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { schildSystem } from "../js/schild.js";
+const lies = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8"), d = JSON.parse(lies("data/einstellungen.json")).schild;
+const s = schildSystem({ stufe: () => 0, daten: () => d });
+assert.deepEqual([s.abStufe(0), s.abStufe(10)], [2, 12]);
+assert.ok(!lies("js/main.js").includes("raketen-kiste.mp4") && existsSync(new URL("../bilder/menue/werkbank.webp", import.meta.url)));
+assert.ok(lies("js/artefakt-ui.js").includes('id="mszene"'));
+console.log("ok");

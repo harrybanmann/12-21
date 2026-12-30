@@ -1815,6 +1815,19 @@ function kistenUhr() {
     if (stand !== standAlt) anzahl.textContent = standAlt = stand;
     uhr.classList.toggle("fertig", fertig || !n);
   };
+  // 12 Bauplätze: im Bau, leer oder erst in einem späteren Zeitalter
+  const plaetze = el("div", "");
+  plaetze.id = "bauplaetze";
+  plaetze.append(...Array.from({ length: 12 }, () => el("i", "")));
+  uhr.after(plaetze);
+  setInterval(() => {
+    if (!plaetze.offsetParent) return;
+    const k = faehigkeiten.kisten();
+    [...plaetze.children].forEach((p, i) => {
+      p.className = i < k.bau ? "bau" : i < k.max ? "leer" : "zu";
+      p.textContent = i < k.bau ? "im Bau" : i < k.max ? "leer" : "Zeitalter " + (i + 1);
+    });
+  }, 500);
   setInterval(zeigen, 500);
   requestAnimationFrame(zeigen);
 }
@@ -1875,25 +1888,6 @@ function werkstattZeichnen() {
       anzeigeAktualisieren();
     });
     vor.before(b);
-    // Endlos-Video der Produktion (Stahlkiste): läuft nur, solange es zu sehen ist und Effekte an sind
-    const v = el("video", "");
-    Object.assign(v, { id: "kisten-video", src: "bilder/video/raketen-kiste.mp4", muted: true, playsInline: true, preload: "none" }); // 1,4 MB erst, wenn das Video zu sehen ist
-    v.style.width = "100%";
-    b.before(v);
-    // Anfang und Ende passen nicht aneinander: das letzte Bild blendet über dem neuen Durchlauf aus
-    const naht = el("canvas", "");
-    Object.assign(naht, { id: "kisten-naht", width: 640, height: 360 });
-    v.after(naht);
-    v.addEventListener("ended", () => {
-      naht.getContext("2d").drawImage(v, 0, 0, 640, 360);
-      naht.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: "forwards" });
-      v.currentTime = 0;
-      if (imBild && window.EFFEKTE !== "aus") v.play().catch(() => {});
-    });
-    let imBild = false;
-    new IntersectionObserver(([e]) => ((imBild = e.isIntersecting) && ((v.preload = "auto"), window.EFFEKTE !== "aus") ? v.play().catch(() => {}) : v.pause())).observe(v);
-    // Stromsparmodus sperrt Autoplay: dann startet der nächste Fingertipp das Video
-    document.addEventListener("pointerup", () => { if (imBild && window.EFFEKTE !== "aus" && v.paused) v.play().catch(() => {}); });
   }
   const w = faehigkeiten.werkstatt(), zu = w.stufe >= w.max;
   b.textContent = "NEW · Raketen-Werkstatt, Stufe " + w.stufe + " von 12: " + (w.stufe ? "Deine Raketen sind " + 3 * w.stufe + " % schneller fertig" : "Jeder Ausbau macht deine Raketen 3 % schneller fertig") + " (die schnellsten werden stattdessen stärker), " + (w.plaetze === 1 ? "1 liegt" : w.plaetze + " liegen") + " je Sorte auf Vorrat." + (w.stufe >= 12 ? "" : zu ? " Weiter ab Zeitalter " + (w.stufe + 1) + "." : " Ausbauen für " + zahl(w.kosten));
@@ -4446,6 +4440,7 @@ async function start() {
       return true;
     },
     oeffnet: () => raketenWahl(null),
+    schildFarbe: schildTon,
     zielDrohne,
     schild,
     schildLeben: (anteil) => maxLeben() * anteil,

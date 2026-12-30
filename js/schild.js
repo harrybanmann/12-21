@@ -11,6 +11,7 @@ export function schildSystem(api) {
     fertig: () => n() >= SCHILD_STUFEN,
     hatPlan: () => api.hoechstes() >= d().abZeitalter[0], // Boss 1 gibt ihn sicher, so haben ihn auch alte Spielstände
     ab,
+    abStufe: (i) => d().abZeitalter[i],
     preis: () => d().preise[n()] || 0,
     anteil: (stufe = n()) => (stufe > 0 ? d().anteile[stufe - 1] : 0), // vom Leben des Mechs
     offen: () => !system.fertig() && api.hoechstes() >= ab(),

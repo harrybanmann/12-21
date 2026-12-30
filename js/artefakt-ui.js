@@ -487,7 +487,7 @@ export function mechSeite(fenster, api) {
   const q = seiteBauen(
     fenster,
     '<link rel="stylesheet" href="css/zentrale.css?v=201"><link rel="stylesheet" href="css/zentrale-effekte.css?v=201"><link rel="stylesheet" href="css/zentrale-holo.css?v=201"><link rel="stylesheet" href="css/bauteil-ansicht.css?v=201"><link rel="stylesheet" href="css/teil-bild.css?v=201"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
-      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="pultbild" alt=""><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '</div>' + platzHtml() +
+      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="pultbild" alt=""><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '<div id="mszene" hidden></div></div>' + platzHtml() +
       '<div id="auswahl" hidden><div id="wahlkopf"><b class="h" id="wahltitel"></b><button id="wahlzu" type="button" aria-label="Auswahl schließen">✕</button></div><p id="vatersatz" hidden></p>' +
       '<div class="seite" id="bauteile">' + karteHtml +
       '<div id="evo"><b class="go" id="evotext"></b><div class="bal"><i id="evobalken"></i></div><span id="evozahl"></span></div></div>' +
@@ -500,7 +500,7 @@ export function mechSeite(fenster, api) {
       '<div class="seite" id="werte"><dl></dl></div>' +
       '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an. Geld und Baupläne bringt die Sammel-Drohne</div>' +
       ZIEL_UPDATES.map(([, , bild], i) => '<button class="zu1" type="button" style="background:#0b0a09b0 url(bilder/drohne/ziel-' + (bild || String(i + 1).padStart(2, "0")) + '.webp) 6px center/28px no-repeat!important;padding-left:40px!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid var(--metall);border-radius:5px;color:var(--creme);font:inherit"><span></span><b></b></button>').join("") + "</div>" +
-      '<div class="seite" id="schild"><p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="skarte"><i id="sbild" aria-hidden="true"></i><div><span class="h" id="sname"></span><br><span class="mu" id="sinfo"></span></div><button class="kn" id="sbauen" type="button">Ausbauen<small id="skosten"></small></button></div></div>' +
+      '<div class="seite" id="schild"><p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="skarte"><i id="sbild" aria-hidden="true"></i><div><span class="h" id="sname"></span><br><span class="mu" id="sinfo"></span></div><button class="kn" id="sbauen" type="button">Ausbauen<small id="skosten"></small></button></div><div id="schips"></div><div id="sstufen">' + Array.from({ length: SCHILD_STUFEN }, (_, i) => `<div><b>Stufe ${i + 1}</b><i></i><small></small></div>`).join("") + '</div></div>' +
       '<div class="seite" id="waffe"><slot name="waffe"></slot></div>' +
       '<div class="seite" id="raketen"><button class="kn" id="rbauen" type="button"><span></span><small></small></button><p id="rzu">Raketen sind noch gesperrt.</p><slot name="raketen"></slot></div></div></section>',
   );
@@ -684,6 +684,7 @@ export function mechSeite(fenster, api) {
     const up = (liste) => liste.some((b) => b.classList.contains("up")), rak = api.raketen();
     const neu = [up(teile), up(munis), up(drohnen), false, false, zielKnoepfe.some((_, n) => !api.zielDrohne.gesperrt(n) && api.zielDrohne.stufe(n) < api.zielDrohne.max() && api.guthaben() >= api.zielDrohne.preis(n)), sd.baubar(), api.waffe().bezahlbar, rak.frei || (!!rak.ziel && api.guthaben() >= rak.ziel.preis)];
     reiter.forEach((t, i) => t.classList.toggle("neu", neu[i]));
+    szene();
     q("#rzu").hidden = rak.offen;
     q("#rbauen").hidden = !rak.ziel;
     if (rak.ziel) {
@@ -691,6 +692,15 @@ export function mechSeite(fenster, api) {
       txt(q("#rbauen small"), preisOder(api, rak.ziel.preis));
       q("#rbauen").classList.toggle("arm", api.guthaben() < rak.ziel.preis);
     }
+    // Schild: Werte und alle Stufen (data/einstellungen.json „schild“)
+    const sw = sd.werte();
+    txt(q("#schips"), sn ? "Von leer bis voll in " + String(Math.round(sw.laden * 10) / 10).replace(".", ",") + " s" : "");
+    alle("#sstufen > div").forEach((d, i) => {
+      d.classList.toggle("zu", i >= sn);
+      d.classList.toggle("hier", i === sn - 1);
+      d.children[1].style.width = Math.round((100 * sd.anteil(i + 1)) / sd.anteil(SCHILD_STUFEN)) + "%";
+      txt(d.lastElementChild, p(sd.anteil(i + 1)) + " · Zeitalter " + sd.abStufe(i));
+    });
     if (tab !== 4) return;
     const zeilen = [...api.kernwerte(), ["Munition", bt.munition().name + " Lv " + bt.muniLevel(offen - 1) + ": " + bt.munition().text]];
     const html = zeilen.map((z) => `<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join("");
@@ -733,6 +743,7 @@ export function mechSeite(fenster, api) {
     if (nr === 1 && erstes(munis) >= 0) mWahl = erstes(munis);
     if (nr < 0) dreh(0);
     zeichnen();
+    szene();
     linienZeichnen(q);
     for (const g of alle("#zlinien g")) g.classList.toggle("an", g.dataset.l === String(nr));
     if (nr >= 0) q("#auswahl").scrollTop = 0;
@@ -741,6 +752,35 @@ export function mechSeite(fenster, api) {
     armAuftrag(q, nr >= 0 && reiter[nr].classList.contains("zu") ? -1 : nr); // ein Arm nach dem anderen arbeitet an dieser Stelle
   }
   reiter.forEach((b, i) => b.addEventListener("click", () => oeffnen(i)));
+  // Neue Menüs (Abnahme 30.12., „Menü passt“): Umschalter zwischen vier Menüs, dazu ein Bild oben statt der Werkstatt. Die Ziel-Drohne bekommt ihr Bild erst mit der neuen Probe.
+  const MENUE = [[5, "Ziel-Drohne"], [2, "Sammel-Drohne"], [8, "Raketen"], [6, "Schild"]], mtabs = document.createElement("nav");
+  mtabs.id = "mtabs";
+  mtabs.append(...MENUE.map(([nr, name]) => Object.assign(document.createElement("button"), { type: "button", textContent: name, onclick: () => oeffnen(nr) })));
+  q("#auswahl").prepend(mtabs);
+  function szene() {
+    const s = q("#mszene"), da = tab === 2 || tab === 8 || (tab === 6 && api.schild.hatPlan());
+    s.hidden = !da;
+    mtabs.hidden = !MENUE.some(([nr]) => nr === tab);
+    [...mtabs.children].forEach((b, i) => (b.setAttribute("aria-pressed", MENUE[i][0] === tab), (b.disabled = reiter[MENUE[i][0]].classList.contains("zu"))));
+    if (!da) return void (s.dataset.t = "");
+    if (s.dataset.t !== String(tab)) {
+      s.dataset.t = tab;
+      s.innerHTML = tab === 2 ? '<i class="boden"></i><i class="sstrahl"></i><i class="sdrohne"></i><b class="wert"></b>' : tab === 8 ? '<i class="bank"></i><i class="funke"></i><i class="funke"></i>' : '<canvas width="810" height="692"></canvas><i class="kuppel"></i><b class="wert"></b>';
+    }
+    const wert = s.querySelector(".wert");
+    if (tab === 2) {
+      const nr = dr.nr();
+      s.querySelector(".sdrohne").style.backgroundImage = `url(bilder/sammler/${nr + 1}.webp)`;
+      txt(wert, api.qualitaet(nr) + " " + dr.level() + "/12");
+    }
+    if (tab === 6) {
+      const sd = api.schild, k = s.querySelector(".kuppel");
+      api.malen(s.querySelector("canvas"));
+      k.hidden = !sd.stufe();
+      k.style.setProperty("--schild", api.schildFarbe());
+      txt(wert, "Stufe " + sd.stufe() + "/" + SCHILD_STUFEN);
+    }
+  }
   q("#wahlzu").addEventListener("click", () => oeffnen(-1));
   q("#buehne").addEventListener("click", (e) => {
     if (tab !== 0 || ueberspringen()) return;

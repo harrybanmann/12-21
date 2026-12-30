@@ -1,5 +1,6 @@
 // Kampf-Bühne (Artefakt „Hintergründe und Mech“, Harry 22.12.2026): buehne/index.html zeichnet Welt, Mech, Gegner und Bosse.
 // Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
+import { kreuzerNah } from "./kampf.js?v=201";
 import { zahl } from "./format.js?v=201";
 import { grossVorladen } from "./gross.js?v=201";
 
@@ -52,6 +53,8 @@ export function kulisseLaden(za, heil, gegner) {
 }
 
 // z = kampf.zustand(); o: za, evo, zeitreisen, befreit, tempo (Schläge je Sekunde), schaden (am Helden), verdeckt, spielTempo (1–3), ohneZahlen, raketen (Kennungen), mitRaketen
+// Kreuzer hinten am Himmel: auf 8 und 9, auf 10 nur bis der echte da ist, nie bei Boss, Dungeon oder Turm
+export const kreuzerHinten = (z, o) => !z.boss && !o.dungeon && !z.kosmos && kreuzerNah(z.stufe) && (z.stufe % 10 > 0 || z.gegner.some((g) => g.kreuzer && g.leben > 0));
 export function buehneZeigen(z, o) {
   const b = B();
   if (!b) return;
@@ -112,6 +115,7 @@ export function buehneZeigen(z, o) {
     faehrt: z.heldLaeuft,
     vollgas: z.vollgas,
     anfahrtArt: z.anfahrtArt,
+    vorschiff: kreuzerHinten(z, o),
     marken: o.marken || [], // Ziel-Drohne: Nummern in z.gegner
     zieldrohne: o.zieldrohne || 0, // Ausbau 1-12, 0 = aus
     zielkampf: o.zielkampf, // {schwach: Stufe, stoer: Zähler der Impulse, schild: 1 = lädt gerade mit Schild-Hilfe}

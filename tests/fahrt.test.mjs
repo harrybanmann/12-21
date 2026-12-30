@@ -60,7 +60,8 @@ console.log("ok");
   assert.ok(da.length >= 90, "Vollgas-Fahrten: " + da.length); // jede Anfahrt ohne Gegner
   assert.ok(Math.max(...da) < 99, "Vollgas kurz vor dem Boss");
   for (const [s, d] of level) assert.ok(d > 1.2 && d < 3 && Math.abs(dauer[s] - dauer[s + 1]) < 0.3, "Level " + s + ": " + d.toFixed(2) + " s");
-  assert.deepEqual(arten.slice(0, 8), ["A", "A", "A", "C", "A", "A", "A", "C"]);
+  // 8. Fahrt liegt unterm Schlachtkreuzer (ab Level 8): dort nie „C“
+  assert.deepEqual(arten.slice(0, 8), ["A", "A", "A", "C", "A", "A", "A", "A"]);
   for (const x of ["C"]) assert.ok(stopp[x] - stopp.A > 2.4 && stopp[x] - stopp.A < 3, x + " wartet: " + JSON.stringify(stopp));
 }
 console.log("ok vollgas");

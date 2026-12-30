@@ -8,6 +8,8 @@ import { tagNummer } from "./forschung.js?v=201";
 const ZURUECK_SEKUNDEN = 2.7; // so lange setzt der Mech zurück: die Gegner warten so viel länger (Harry 30.12.)
 const FAHRT_ART = ["A", "A", "A", "C"]; // A Blitze, davor bremsen (die sieht er kommen); C Portale stehen schon offen: vorbei und zurück (Harry 30.12.)
 const PORTAL_SEKUNDEN = 3.2; // so lange steht der Mech, während die Portale aufgehen und die Gegner herauskommen
+// Harry 30.12.: ab Level 8, 18 … 88 hängt der nächste Schlachtkreuzer schon hinten am Himmel, auf Level 10 bis 90 kommt er nach vorn
+export const kreuzerNah = (s) => s <= 90 && (s % 10 >= 8 || (s > 0 && s % 10 === 0));
 export function kampfSystem(api) {
   let gegner = []; // aktuelle Welle
   let bossKampf = false;
@@ -356,7 +358,7 @@ export function kampfSystem(api) {
     welleStellen("voll");
     vollgas = anfahrt && k().stufe < w().maxStufe - 1; // nicht kurz vor dem Boss
     if (vollgas) {
-      art = FAHRT_ART[fahrtNr++ % FAHRT_ART.length];
+      art = kreuzerNah(k().stufe) ? "A" : FAHRT_ART[fahrtNr++ % FAHRT_ART.length]; // unterm Kreuzer keine offenen Portale, also kein Zurücksetzen
       for (const g of gegner) (g.x += api.lauf().tempo * wartet()), g.graebt > 0 && (g.graebt += wartet());
     }
   }

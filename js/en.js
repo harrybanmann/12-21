@@ -1643,6 +1643,11 @@ export default {
   "Geschafft. Schließe jetzt das Fenster.": "Done. Now close the window.",
 
   // neuigkeiten.json
+  "NEW: Der erste Boss und der Wächter der vierten Höhle sind neu gemalt und bewegen sich": "NEW: The first boss and the guardian of the fourth cave are repainted and move",
+  "NEW: Alle Bunker-Räume sehen mit jeder Stufe anders aus": "NEW: Every bunker room now looks different at each level",
+  "NEW: „Willkommen zurück“ zeigt jetzt einen Film": "NEW: “Welcome back” now shows a video",
+  "NEW: Die Ziel-Drohne hat einen Testraum mit Zielscheiben": "NEW: The target drone has a test room with targets",
+  "Ruhigere Fahrt durch die Portale, der Kampf wartet beim Lesen, Fehler behoben": "Calmer drive through the portals, combat waits while you read, bugs fixed",
   "NEW: Schlachtkreuzer am Himmel: Ab Level 8 setzt er Gegner per Strahl ab, auf Level 10 kommt er selbst zum Kampf": "NEW: Battlecruiser in the sky: from level 8 it drops enemies by beam, and at level 10 it comes down to fight",
   "NEW: Bosse und Schlachtkreuzer sind viel größer, die Kamera fährt dafür zurück": "NEW: Bosses and battlecruisers are much bigger, and the camera pulls back for them",
   "NEW: Neue Metall-Menüs für Raketen, Drohnen und Schild": "NEW: New metal menus for missiles, drones and shield",

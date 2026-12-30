@@ -6,9 +6,9 @@ const G = [[[294,392,297],[690,262,241]],[[278,385,302],[667,313,220]],[[306,383
 const ROHR = [[[.21,.14],[.02,.79]],[[.02,.17],[.16,.9]],[[.16,.13],[.08,.81]],[[.01,.2],[.02,.89]],[[.02,.08],[.18,.91]],[[.08,.15],[.02,.89]],[[.23,.12],[.12,.75]],[[.09,.06],[.27,.92]],[[.13,.2],[.01,.86]],[[.45,.32],[.26,.79]],[[.04,.23],[.02,.8]],[[.04,.21],[.02,.93]]];
 const zwei = (n) => String(n).padStart(2, "0");
 // Mehr Gegner je Welle, je höher die Mech-Evo ist.
-import { mauern } from "./mauer.js?v=202";
-import { hintergrund } from "./hintergrund.js?v=202";
-import { goldBeute } from "./bunker-beute.js?v=202";
+import { mauern } from "./mauer.js?v=203";
+import { hintergrund } from "./hintergrund.js?v=203";
+import { goldBeute } from "./bunker-beute.js?v=203";
 export const wellenGroesse = (evo) => 5 + Math.min(12, Math.max(1, evo));
 // Harry 27.12.: schneller schießen, mehr Action. Sekunden bis zur nächsten Salve
 // Jede 2. Welle, ab der ersten, ist ein Raubzug (Harry 27.12., FRAGE-206): ein Dieb will ans Gold, der Turm holt ihn herunter. Nur Anzeige, kostet nichts.

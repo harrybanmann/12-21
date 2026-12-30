@@ -2,8 +2,8 @@
 // Je Level kommen 3 bis 6 Gegner; Level 5, 15, 25 … bringen 1, 2, 3 … Elite-Gegner, jedes 10. Level bringt fünf (Q42).
 // Tod: zurück zum letzten 10er-Level (Q44). Boss: 30 Sekunden Zeit und Wut-Leiste, sonst zurück auf Level 99 (Q43, Q55).
 
-import { zielFolge } from "./zieldrohne.js?v=202";
-import { tagNummer } from "./forschung.js?v=202";
+import { zielFolge } from "./zieldrohne.js?v=203";
+import { tagNummer } from "./forschung.js?v=203";
 
 const ZURUECK_SEKUNDEN = 2.7; // so lange setzt der Mech zurück: die Gegner warten so viel länger (Harry 30.12.)
 const FAHRT_ART = ["A", "A", "A", "C"]; // A Blitze, davor bremsen (die sieht er kommen); C Portale stehen schon offen: vorbei und zurück (Harry 30.12.)

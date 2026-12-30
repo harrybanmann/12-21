@@ -7,7 +7,7 @@ const buehne = lies("buehne/index.html");
 
 // Haupt-Schleife der Bühne: im Kampf jedes Bild, im Menü nur über den Zeitgeber, danach ohne Zeitsprung weiter
 const zeile = buehne.split("\n").find((z) => z.startsWith("function loop(now)"));
-const w = { window: { TEMPO: 1 }, bilder: 0, spaeter: 0, gemalt: [], KAPUTT: 0, TM: 0, KLS: 0, last: 0, takt: () => 30, flicken() {}, step() {}, sparen() {}, draw() {}, zahlen() {}, melden() {} };
+const w = { window: { TEMPO: 1 }, bilder: 0, spaeter: 0, gemalt: [], KAPUTT: 0, TM: 0, KLS: 0, last: 0, takt: () => 30, flicken() {}, step() {}, sparen() {}, zoomSchritt() {}, draw() {}, zahlen() {}, melden() {} };
 w.requestAnimationFrame = () => w.bilder++;
 w.setTimeout = (f, ms) => (assert.equal(f, w.requestAnimationFrame), assert.equal(ms, 50), w.spaeter++);
 w.sicher = (f, dt) => f === w.step && w.gemalt.push(dt);

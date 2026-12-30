@@ -26,6 +26,12 @@ for (const s of [10, 50, 90]) {
   einst.kampf.wellen.kreuzer = kr;
   for (const [x, mal] of [["maxLeben", kr.leben], ["schaden", kr.schaden], ["beute", 1], ["xp", 1]]) assert.ok(Math.abs(summe(g, x) / (summe(alt, x) * mal) - 1) < 1e-9, x + " " + s);
 }
+{
+  // Harry 30.12.2026: „der Kampf soll länger dauern“, aber nicht tödlicher: Schiff 4-mal so zäh wie vorher, weniger Schaden je Sekunde, die Kleinen unverändert
+  const kr = einst.kampf.wellen.kreuzer;
+  assert.ok(Math.abs(kr.leben * kr.lebenAnteil - 4 * 0.6) < 0.01 && Math.abs(kr.leben * (1 - kr.lebenAnteil) - 0.4) < 0.01);
+  assert.ok(kr.schaden * kr.schadenAnteil <= 0.1 && kr.schaden * (1 - kr.schadenAnteil) <= 0.3);
+}
 for (const s of [5, 9, 11, 99]) assert.ok(!kampf(s, 0).k.zustand().gegner.some((x) => x.kreuzer || x.ausSchiff));
 {
   // Nur das Schiff greift an, solange die Kleinen drin sind; fällt es, springen sie sofort ab, das Level endet erst danach.

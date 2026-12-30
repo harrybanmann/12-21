@@ -8,4 +8,7 @@ const ziele = new Set(readdirSync(new URL("../js", import.meta.url)).filter((f) 
 for (const z of ziele) assert.ok(regel.includes(z), z + " fehlt in der Regel");
 assert.match(regel, /default-src 'self'/);
 assert.doesNotMatch(regel, /unsafe-eval| \*/);
+const buehne = lies("buehne/index.html").match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+assert.match(buehne, /default-src 'self'/);
+assert.doesNotMatch(buehne, /https:|unsafe-eval| \*/);
 console.log("ok: Inhalts-Regel");

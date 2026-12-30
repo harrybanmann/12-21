@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bühne</title>
+<html lang="de"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bühne</title>
 <!-- Erzeugt von _backen/buehne-bau/bau.py aus dem Artefakt „Hintergründe und Mech“ (1797975893-64b5). Änderungen dort machen. -->
 <link rel="stylesheet" href="../css/schriften.css?v=200">
 <style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}#view{position:relative;width:100%;height:100%;overflow:hidden}
@@ -1289,9 +1289,9 @@ const torGlut=(P,r)=>{const c=P.k?TORF[P.k][0]:'255,120,70';cx.save();cx.globalC
 
 // Portale der Höhlen: b = Boden, f0 und f1 = Flieger, w = Wächter. Lauf und Ankunft der kleinen Gegner bleiben, wie sie sind; das Portal geht vorher auf und schneidet sie ab
 let HTOR={},TORVOR=[];const TORHOEHLEN=[1,2,3,4,5,6,7,8,9,10,11,12],TORWAECHTER=[1,7,8]; // Portale je Höhle erst nach Harrys „passt“, Wächter eigens
-const torX=CW-215,torName=f=>f.hw<100?'w':f.s===2?'f'+Math.min(1,f.pl):'b',torRechts=f=>f.x+(GD[f.za][f.s].ox+GD[f.za][f.s].w)*KG,torFrei=(l=TORHOEHLEN)=>l.includes(+DG.split('|')[0]),torDrin=f=>!!f.hw&&torFrei(f.hw<100?TORWAECHTER:TORHOEHLEN)&&f.hp>0&&!f.dead&&f.x>f.stop+2&&torRechts(f)>(HTOR[torName(f)]?.x??torX)-6;
-function torPlatz(n,f){const k=+DG.split('|')[0];if(n==='w'){const o=GD[f.za][f.s],h=Math.max(1150,o.h*KG*1.75),x=Math.min(CW-70,f.stop+(o.ox+o.w)*KG+20);return{x,y:strasse(x)+40-h*.43,h,e:.66,s:20,k,a:0,v:1/16}}
- const h=n==='b'?640:560,y=n==='b'?strasse(torX)+30-h*.43:GYb-(n==='f0'?940:1370);return{x:torX,y,h,e:.72,s:21+['b','f0','f1'].indexOf(n),k,a:0,v:1/26}}
+const torX=()=>(window.SR||CW)-215,torName=f=>f.hw<100?'w':f.s===2?'f'+Math.min(1,f.pl):'b',torRechts=f=>f.x+(GD[f.za][f.s].ox+GD[f.za][f.s].w)*KG,torFrei=(l=TORHOEHLEN)=>l.includes(+DG.split('|')[0]),torDrin=f=>!!f.hw&&torFrei(f.hw<100?TORWAECHTER:TORHOEHLEN)&&f.hp>0&&!f.dead&&f.x>f.stop+2&&torRechts(f)>(HTOR[torName(f)]?.x??torX())-6;
+function torPlatz(n,f){const k=+DG.split('|')[0];if(n==='w'){const o=GD[f.za][f.s],h=Math.max(1150,o.h*KG*1.75),x=Math.min((window.SR||CW)-h*.32,f.stop+(o.ox+o.w)*KG+20);return{x,y:strasse(x)+40-h*.43,h,e:.66,s:20,k,a:0,v:1/16}}
+ const h=n==='b'?640:560,y=n==='b'?strasse(torX())+30-h*.43:GYb-(n==='f0'?940:1370);return{x:torX(),y,h,e:.72,s:21+['b','f0','f1'].indexOf(n),k,a:0,v:1/26}}
 function torSchritt(dt){if(!DG){HTOR={};return}const da={};for(const n of TORVOR)da[n]=null;for(const f of FOES)if(torDrin(f))da[torName(f)]=f;for(const n in da)HTOR[n]||=torPlatz(n,da[n]);
  for(const n in HTOR){const P=HTOR[n];P.a+=n in da?dt*P.v:-dt/20;if(P.a>1)P.a=1;if(P.a<=0)delete HTOR[n]}}
 // Wächter: erst reißt das Portal auf, dann schiebt er sich heraus; fertig, bevor der Kampf beginnt (tw.bis = erster Schuss wie bisher)
@@ -1305,15 +1305,16 @@ function torFiguren(){const H=Object.values(HTOR);if(!H.length)return drawFoes()
 const PAUF=.6,PRAUS=.42,PZU=.7;let RUHR=0,PNR=0,PZAHL=0;
 const fest=f=>f.pt||window.RANDRISS&&f.raus&&!f.boss&&f.x<CW-170; // steht im Bild und bleibt da
 const drin=f=>window.RANDRISS&&!f.boss&&!f.raus&&!f.dead&&!unter(f);
+const portalH=o=>Math.max(400,o.h*KG*1.55,o.w*KG*1.8);
 // Platz mit dem meisten Abstand zu allen, die schon stehen; der erste kommt etwa in die Mitte
-function ptPlatz(f){const o=GD[f.za][f.s],flug=f.s===2,bis0=(window.SR||CW)-40-(o.ox+o.w)*KG*(f.sk||1),von=Math.min(bis0,VORN()+(flug?200:270)/NAH-o.ox*KG),bis=FOES.some(q=>q.boss)?Math.min(bis0,von+240):bis0,da=FOES.filter(q=>q!==f&&(q.pt||q.ort)&&!q.dead&&q.hp>0&&(q.s===2)===flug);let x=von,gut=-1;
+function ptPlatz(f){const o=GD[f.za][f.s],flug=f.s===2,bis0=Math.min((window.SR||CW)-40-(o.ox+o.w)*KG*(f.sk||1),(window.SR||CW)-portalH(o)*.32-(o.ox+o.w/2)*KG),von=Math.min(bis0,VORN()+(flug?200:270)/NAH-o.ox*KG),bis=FOES.some(q=>q.boss)?Math.min(bis0,von+240):bis0,da=FOES.filter(q=>q!==f&&(q.pt||q.ort)&&!q.dead&&q.hp>0&&(q.s===2)===flug);let x=von,gut=-1;
  for(let i=0;i<=8;i++){const X=von+(bis-von)*i/8,g=(da.length?Math.min(...da.map(q=>Math.abs((q.ort||q.x)-X))):400-Math.abs(X-(von+bis)/2))+rnd(0,50);if(g>gut)gut=g,x=X}return x}
 function randRiss(){const jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/1000);RUHR=jetzt;if(!window.RANDRISS)return;
  for(const f of FOES){if(f.boss||f.kr||f.schiff)continue;const o=GD[f.za]?.[f.s];if(!o)continue;
   if(!f.raus)f.cd=Math.max(f.cd,8); // noch nicht zu sehen: schießt nicht
   if(!f.pt){if(f.raus)continue;if(f.dead||unter(f)){f.raus=true;if(!f.dead)f.ort=ptPlatz(f);continue} // Gräber: der Hügel bekommt auch einen freien Platz
    if(drive||VD>=2.5||jetzt<PNR||f.hp<=0||!ok(FIM[f.za]))continue; // erst wenn der Mech steht, einer kurz nach dem anderen
-   PNR=jetzt+rnd(260,480);f.x=ptPlatz(f);f.wk=0;if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;const h=Math.max(400,o.h*KG*1.55,o.w*KG*1.8);f.pt={uhr:0,x:f.x+(o.ox+o.w/2)*KG,y:f.y+(o.oy+o.h/2)*KG,h,a:0,e:0,s:30+PZAHL++%40}}
+   PNR=jetzt+rnd(260,480);f.x=ptPlatz(f);f.wk=0;if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;const h=portalH(o);f.pt={uhr:0,x:f.x+(o.ox+o.w/2)*KG,y:f.y+(o.oy+o.h/2)*KG,h,a:0,e:0,s:30+PZAHL++%40}}
   const P=f.pt;if(P.uhr>9)continue;P.uhr+=dt;const u=P.uhr-PAUF;const z=Math.max(0,u-PRAUS)/PZU;P.a=u<0?P.uhr/PAUF:z<1?1-(1-BRUCH)*z:0;P.e=Math.max(0,Math.min(1,(u+.08)/PRAUS));
   if(!f.raus&&(P.e>=.7||f.dead)){f.raus=true;f.an=1;f.cd=rnd(9,20);if(!f.dead&&window.EFFEKTE!=='aus'){const y=f.s===2?P.y+P.h*.2:f.y;wackle(f.s===1||f.s===3?5:2);for(let i=0;i<(f.s===2?5:12);i++)PF.push({x:f.x+rnd(-1.1,1.1)*o.b*KG,y:y+rnd(-6,10),age:0,life:rnd(14,26),sz:rnd(22,44),vx:rnd(-5,5),vy:rnd(-1.4,-.2),flat:f.s!==2})}}
   wirbel(P.x,P.y,P.h,P.a,P.s);if(!P.a&&u>0)P.uhr=10}}

@@ -1616,6 +1616,7 @@ button:active:not(:disabled) { filter: brightness(.86); }
 .ei-beute .glanz { position: absolute; inset: 0; background: linear-gradient(105deg, #0000 38%, #fffc 50%, #0000 62%) 0 0 / 300% 100% no-repeat; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; mix-blend-mode: screen; animation: fund-glanz 1.1s linear infinite; }
 .ei-beute .stern { position: absolute; left: 68%; top: -6%; width: 13px; height: 13px; background: #fff6d0; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: fund-stern .9s ease-in-out infinite; }
 /* Hinter einem Menü sieht das niemand (Akku) */
+body.im-menue #dungeon-leiste { display: none; }
 .im-menue .arena :is(.glanz, .stern, .ei-beute.plan.liegt) { animation-play-state: paused; }
 @keyframes fund-glanz { from { background-position-x: 100%; } to { background-position-x: 0; } }
 @keyframes fund-stern { 0%, 100% { scale: 0; } 50% { scale: 1; rotate: 45deg; } }

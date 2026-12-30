@@ -1617,7 +1617,7 @@ function dungeonLauf(art, zId, geladen) {
 }
 function dungeonLeisteZeichnen() {
   const leiste = document.getElementById("dungeon-leiste"), d = kampf.imDungeon();
-  if (leiste && !leiste.dataset.satz && waechterAuftritt()) (leiste.dataset.satz = 1), kurzMeldung(daten.dungeons.sets[d.nummer - 1].waechterSatz, 4500); // einmal, wenn der Wächter kommt
+  if (leiste && !leiste.dataset.satz && imKampf() && waechterAuftritt()) (leiste.dataset.satz = 1), kurzMeldung(daten.dungeons.sets[d.nummer - 1].waechterSatz, 4500); // einmal, wenn der Wächter kommt
   if (leiste && d) leiste.textContent = daten.dungeons.sets[d.nummer - 1].name + " · " + (d.waechter ? "Wächter" : "Kammer " + d.kammer + " von 3") + " · Verlassen ✕";
 }
 function dungeonErgebnis(r, nochmal) {

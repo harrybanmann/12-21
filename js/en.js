@@ -1637,6 +1637,12 @@ export default {
   "Geschafft. Schließe jetzt das Fenster.": "Done. Now close the window.",
 
   // neuigkeiten.json
+  "NEW: Schlachtkreuzer am Himmel: Ab Level 8 setzt er Gegner per Strahl ab, auf Level 10 kommt er selbst zum Kampf": "NEW: Battlecruiser in the sky: from level 8 it drops enemies by beam, and at level 10 it comes down to fight",
+  "NEW: Bosse und Schlachtkreuzer sind viel größer, die Kamera fährt dafür zurück": "NEW: Bosses and battlecruisers are much bigger, and the camera pulls back for them",
+  "NEW: Neue Metall-Menüs für Raketen, Drohnen und Schild": "NEW: New metal menus for missiles, drones and shield",
+  "NEW: Mehrere Raketen-Kisten sind gleichzeitig im Bau, eine Uhr zeigt die nächste Rakete": "NEW: Several missile crates are built at once, and a clock shows the next missile",
+  "NEW: Leben in Prozent, ruhigere Schadenszahlen, und was du ausbauen kannst, leuchtet": "NEW: Health in percent, calmer damage numbers, and whatever you can upgrade now glows",
+  "Das Handy wird weniger warm, bessere Anzeige auf kleinen Handys, Fehler behoben": "Your phone runs cooler, better display on small phones, bugs fixed",
   "NEW: Gegner kommen jetzt durch Portale, auch aus mehreren gleichzeitig": "NEW: Enemies now arrive through portals, even several at once",
   "NEW: Ist ein Boss besiegt, fährt der Mech mit Vollgas durch den Zeitriss in die neue Zeit": "NEW: Once a boss is beaten, the Mech drives full throttle through the time rift into the new era",
   "NEW: Die Höhlen-Wächter kämpfen mit modernen Waffen": "NEW: The cave guardians fight with modern weapons",

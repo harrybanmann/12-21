@@ -765,15 +765,34 @@ export function mechSeite(fenster, api) {
   mtabs.id = "mtabs";
   mtabs.append(...MENUE.map(([nr, name]) => Object.assign(document.createElement("button"), { type: "button", textContent: name, onclick: () => oeffnen(nr) })));
   q("#auswahl").prepend(mtabs);
+  // Produktions-Film oben (Tester 30.12.): läuft nur, solange er zu sehen ist und Effekte an sind, sonst steht die Werkbank
+  const kistenFilm = Object.assign(document.createElement("video"), { id: "kisten-video", className: "bank", muted: true, playsInline: true, preload: "none", poster: "bilder/menue/werkbank.webp" });
+  // Anfang und Ende passen nicht aneinander: das letzte Bild blendet über dem neuen Durchlauf aus
+  const kistenNaht = Object.assign(document.createElement("canvas"), { id: "kisten-naht", width: 640, height: 360 });
+  let imBild = false;
+  const filmAn = () => {
+    if (!imBild || window.EFFEKTE === "aus") return kistenFilm.pause();
+    if (!kistenFilm.src) kistenFilm.src = "bilder/video/raketen-kiste.mp4"; // 1,4 MB erst, wenn er zu sehen ist
+    kistenFilm.play().catch(() => {});
+  };
+  kistenFilm.addEventListener("ended", () => {
+    kistenNaht.getContext("2d").drawImage(kistenFilm, 0, 0, 640, 360);
+    kistenNaht.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: "forwards" });
+    kistenFilm.currentTime = 0;
+    filmAn();
+  });
+  new IntersectionObserver(([e]) => ((imBild = e.isIntersecting), filmAn())).observe(kistenFilm);
+  document.addEventListener("pointerup", () => kistenFilm.paused && filmAn()); // Stromsparmodus sperrt Autoplay: der nächste Tipp startet
   function szene() {
-    const s = q("#mszene"), da = tab === 2 || tab === 8 || (tab === 6 && api.schild.hatPlan());
+    const s = q("#mszene"), da = tab === 2 || tab === 8 || (tab === 6 && !!api.schild.stufe()); // ohne Ausbau bleibt die bewegte Werkstatt zu sehen
     s.hidden = !da;
     mtabs.hidden = !MENUE.some(([nr]) => nr === tab);
     [...mtabs.children].forEach((b, i) => (b.setAttribute("aria-pressed", MENUE[i][0] === tab), (b.disabled = reiter[MENUE[i][0]].classList.contains("zu"))));
     if (!da) return void (s.dataset.t = "");
     if (s.dataset.t !== String(tab)) {
       s.dataset.t = tab;
-      s.innerHTML = tab === 2 ? '<i class="boden"></i><i class="sstrahl"></i><i class="smuenze"></i><i class="smuenze"></i><i class="smuenze"></i><i class="sdrohne"></i><b class="wert"></b>' : tab === 8 ? '<i class="bank"></i><i class="funke"></i><i class="funke"></i>' : '<canvas width="810" height="692"></canvas><i class="kuppel"></i><b class="wert"></b>';
+      s.innerHTML = tab === 2 ? '<i class="boden"></i><i class="sstrahl"></i><i class="smuenze"></i><i class="smuenze"></i><i class="smuenze"></i><i class="sdrohne"></i><b class="wert"></b>' : tab === 8 ? "" : '<canvas width="810" height="692"></canvas><i class="kuppel"></i><b class="wert"></b>';
+      if (tab === 8) s.append(kistenFilm, kistenNaht), filmAn();
     }
     const wert = s.querySelector(".wert");
     if (tab === 2) {

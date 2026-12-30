@@ -1476,7 +1476,7 @@ function blitzStart(){if(!satt()||HEIM||window.HOEHLE?.an||FOES.some(f=>f.boss))
 function funken(x,dir,n){for(let i=0;i<n&&FU.length<140;i++)FU.push({x:x+rnd(-40,40),y:GYb+rnd(-6,12),vx:dir*rnd(8,34),vy:-rnd(4,22),t:0,T:rnd(5,11)});for(let i=0;i<n/5&&PF.length<500;i++)PF.push({x:x+rnd(-60,60),y:GYb+rnd(-8,10),age:0,life:rnd(16,30),sz:rnd(30,60),vx:dir*rnd(1,6),vy:rnd(-1.6,-.3),dark:0})}
 // Weg der Welt in Variante B und C (Harry 30.12.: „zu hektisch, der soll bremsen und weiter rutschen und dann nach hinten fahren“):
 // aus dem vollen Tempo bremsen und lang ausrutschen (F), kurz stehen und nachfedern, dann sanft an und R zurück, sanft halten
-const RUTSCH=.9,STAND=1.25,ZURUECK=2.7,weich=u=>u*u*u*(u*(u*6-15)+10);
+const RUTSCH=.9,STAND=1.25,ZURUECK=3.9,weich=u=>u*u*u*(u*(u*6-15)+10);
 function rueckWeg(t,F,R){return t<RUTSCH?F*(1-(1-t/RUTSCH)**3):t<STAND?F:F-R*weich(Math.min(1,(t-STAND)/(ZURUECK-STAND)))}
 function rueckSchritt(dt){const t=(performance.now()-window.REV.t0)/1000,w=rueckWeg(t,window.REV.F,window.REV.R),d=w-window.REV.w;window.REV.w=w;VD=VZ=0;FE.v=0;vollgas(dt);
  if(d){KW+=Math.max(-5*dt,Math.min(5*dt,d/S));kamera(d);window.BLD=0;for(const b of window.BL)b.x-=d;for(const f of FOES)if(f.hp<=0){f.x-=d;for(const q of f.tr||[])q.x-=d}}

@@ -5,7 +5,7 @@
 import { zielFolge } from "./zieldrohne.js?v=202";
 import { tagNummer } from "./forschung.js?v=202";
 
-const ZURUECK_SEKUNDEN = 2.7; // so lange setzt der Mech zurück: die Gegner warten so viel länger (Harry 30.12.)
+const ZURUECK_SEKUNDEN = 3.9; // so lange setzt der Mech zurück: die Gegner warten so viel länger (Harry 30.12.)
 const FAHRT_ART = ["A", "A", "A", "C"]; // A Blitze, davor bremsen (die sieht er kommen); C Portale stehen schon offen: vorbei und zurück (Harry 30.12.)
 const PORTAL_SEKUNDEN = 3.2; // so lange steht der Mech, während die Portale aufgehen und die Gegner herauskommen
 // Harry 30.12.: ab Level 8, 18 … 88 hängt der nächste Schlachtkreuzer schon hinten am Himmel, auf Level 10 bis 90 kommt er nach vorn

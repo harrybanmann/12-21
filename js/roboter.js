@@ -13,6 +13,8 @@ const O = (x, y, blick, dauer, mehr) => ({ x, y, blick, dauer, ...mehr });
 const hau = (x, y, blick) => O(x, y, blick, 4, { werk: "hammer" }); // Hammerkopf trifft 6 vor den Fuessen am Boden
 const nimm = (x, y, blick) => O(x, y, blick, 1, { nimmt: "kiste" }), stell = (x, y, blick) => O(x, y, blick, 1, { legt: "kiste" });
 const schau = (x, y, blick) => O(x, y, blick, 3.5);
+// Arbeiten des Gelenk-Bots (siehe unten). ziel = wohin die Hand mit dem Lappen greift: [vor, hoch] in Pixeln ab der Schulter
+const wisch = (x, y, blick, vor, hoch, dauer = 5.5) => O(x, y, blick, dauer, { werk: "wischen", ziel: [vor, hoch] });
 const GRUEN = "110,255,120", ROT = "255,70,50", WARM = "255,190,90", BLAU = "90,215,255";
 
 // Reihenfolge wie MODULE in bunker.js. rad = [x, y, rx, ry, Drehung/s], licht = [x, y, Radius, Farbe, Takt],
@@ -21,7 +23,10 @@ export const RAEUME = [
   { // 1 Quartier: Plan von Harry abgenommen (25.12.)
     lampe: [50, 33], licht: [[26.5, 39.5, 2.2, GRUEN, 1.6]],
     dunst: [[45.6, 63.4], [54.6, 62.6]], // Tee und Suppe dampfen
-    leute: [[hau(30, 84, 1), O(47, 94, 1, 0), hau(64, 88, -1), nimm(75, 87, 1), O(47, 94, -1, 0), stell(24, 89, -1)]],
+    // Harry 29.12.2026: „kisten tragen soll der nur wenn es auch sinn macht im raum“. Im Quartier trägt und hämmert keiner:
+    // ein Bot hält die Stube in Ordnung. Bett glattstreichen, Stuhl abwischen, Regal abstauben, Vorratskisten abwischen
+    glieder: true,
+    leute: [[O(28, 81, -1, 5, { werk: "bett" }), wisch(43, 88, 1, 162, 28), O(53, 91.5, 1, 0), O(67, 84, 1, 5.5, { werk: "stauben" }), wisch(67, 84, 1, 160, -25, 4.5), O(50, 92, -1, 0)]],
   },
   { // 2 Energie
     lampe: [50, 36], rad: [[7.9, 74, 2.8, 2.8, 9]], beben: [0, 57, 47.5, 23], dampf: [[13, 42]],
@@ -94,6 +99,7 @@ export function weiter(r, dt) {
     const dx = s.x - r.x, dy = s.y - r.y, weg = Math.hypot(dx, dy);
     r.lauf = (r.lauf || 0) + dt; // weich anfahren und abbremsen
     const k = TEMPO * dt * Math.max(0.25, Math.min(1, r.lauf / 0.35, weg / (TEMPO * 0.35)));
+    if (weg <= k && s.dauer === 0) return void Object.assign(r, { x: s.x, y: s.y, ort: (r.ort + 1) % r.plan.length }); // Wegpunkt: ohne Halt weiter
     if (weg <= k) return void Object.assign(r, { x: s.x, y: s.y, blick: s.blick, zustand: "arbeit", uhr: s.dauer, lauf: 0 });
     r.weg = (r.weg || 0) + k; // Gangbild nach Strecke, nicht nach Zeit
     r.x += (dx / weg) * k;
@@ -144,21 +150,25 @@ const da = (i) => i.complete && i.naturalWidth > 0;
 const POSEN = [1, 2, 3, 4, 5, 6].flatMap((n) => ["gehen-" + n, "tragen-" + n]).concat(SCHLAG.map(([n]) => n));
 export const posenDa = () => POSEN.map((n) => bild("roboter-" + n)).every(da);
 
+// Raumfarben auf ein Bild legen: entsaettigt, abgedunkelt, hell zur Lampe hin. stark < 1 = hinteres Glied, dunkler
+function toenen(g, B, H, lampeVorn, kalt, stark = 1) {
+  const d = g.getImageData(0, 0, B, H), p = d.data, grund = kalt ? [0.4, 0.5, 0.52] : [0.54, 0.48, 0.41], hell = kalt ? [0.34, 0.36, 0.33] : [0.42, 0.33, 0.19];
+  for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3]) continue;
+    const r = p[i], gr = p[i + 1], b = p[i + 2];
+    if (gr > 170 && b > 190 && r < 180) continue; // Augen leuchten weiter
+    const x = ((i / 4) % B) / B, y = ((i / 4 / B) | 0) / H;
+    const zurLampe = Math.max(0, Math.min(1, (lampeVorn ? x : 1 - x) * 1.2 - 0.1)) * (1 - y * 0.55), grau = 0.3 * r + 0.59 * gr + 0.11 * b;
+    for (let k = 0; k < 3; k++) p[i + k] = (p[i + k] * 0.68 + grau * 0.32) * (grund[k] + hell[k] * zurLampe) * stark + 6;
+  }
+  g.putImageData(d, 0, 0);
+}
 // Einzelbild in Raumfarben: entsaettigt, abgedunkelt, hell zur Lampe hin; halbe Aufloesung = so weich wie das Gemaelde
 export function robot(name, lampeVorn, kalt) {
   return (fertig[name + lampeVorn + !!kalt] ??= (() => {
     const c = neu(320, 340), g = c.getContext("2d", { willReadFrequently: true });
     g.drawImage(bild("roboter-" + name), 0, 0, 320, 340);
-    const d = g.getImageData(0, 0, 320, 340), p = d.data, grund = kalt ? [0.4, 0.5, 0.52] : [0.54, 0.48, 0.41], hell = kalt ? [0.34, 0.36, 0.33] : [0.42, 0.33, 0.19];
-    for (let i = 0; i < p.length; i += 4) {
-      if (!p[i + 3]) continue;
-      const r = p[i], gr = p[i + 1], b = p[i + 2];
-      if (gr > 170 && b > 190 && r < 180) continue; // Augen leuchten weiter
-      const x = ((i / 4) % 320) / 320, y = ((i / 1280) | 0) / 340;
-      const zurLampe = Math.max(0, Math.min(1, (lampeVorn ? x : 1 - x) * 1.2 - 0.1)) * (1 - y * 0.55), grau = 0.3 * r + 0.59 * gr + 0.11 * b;
-      for (let k = 0; k < 3; k++) p[i + k] = (p[i + k] * 0.68 + grau * 0.32) * (grund[k] + hell[k] * zurLampe) + 6;
-    }
-    g.putImageData(d, 0, 0);
+    toenen(g, 320, 340, lampeVorn, kalt);
     return c;
   })());
 }
@@ -188,7 +198,7 @@ function bodenSchatten(g, name, X, Y, hoehe, blick, lampeX, m, auf) {
   g.scale(blick, 1);
   g.transform(1, 0, blick * Math.max(-1.3, Math.min(1.3, (lampeX - X) / (hoehe * 1.4))), 0.3, 0, 0); // Schatten faellt von der Lampe weg
   g.globalAlpha = 0.32;
-  g.drawImage(riss(name), ...auf);
+  g.drawImage(typeof name === "string" ? riss(name) : name, ...auf);
   g.restore();
   g.save();
   g.translate(X, Y - 2);
@@ -431,6 +441,89 @@ for (const d of ["raum-08-04", "raum-08-05"]) wie(d, ohne(7, d, (q) => q[0] === 
 wie("raum-08-08", ohne(7, "raum-08-08", (q) => q[1] > 40 && q[1] < 50 && q[0] > 30)); // obere Reihe: dort hängt die Karte
 wie("raum-08-11", { schirm: [[32, 43, 11, 8.5], [57, 43, 11, 8.5], [44, 53, 12, 7], [65, 36, 25, 17], [9.5, 26.3, 20, 2.6], [37.5, 26.3, 25, 2.6], [67.5, 26.3, 23.5, 2.6]], zeilen: [[33, 44, 9, 6]], blinken: [[31, 44, 38, 15], [31.3, 68.5, 4, 9]] });
 wie("raum-12-08", ohne(11, "raum-12-08", (q) => q[0] >= 75 && q[1] > 54)); // rechts unten ist nur Wand
+
+// ───── Gelenk-Bot (Harry 30.12.2026 zum Quartier: „bewegungne sehen noch sehr schlecht animiert aus“) ─────
+// Der Bot besteht aus acht gemalten Teilen von Grafik 1 und wird in jedem Bild neu aus Gelenkwinkeln gesetzt. So läuft die
+// Bewegung mit der vollen Bildrate statt mit fünf Standbildern je Sekunde. Maße im Rahmen 640 x 680, Fuß bei 270/660.
+// an = Gelenk, an dem das Teil hängt; ab = Gelenk für das nächste Teil (Pixel im Teilbild). Winkel 0 = hängt nach unten, minus = nach vorn
+const TEILE = {
+  kopf: { an: [115, 200] }, rumpf: { an: [79, 200], hals: [115, 30], schulter: [64, 78] },
+  oberarm: { an: [27, 28], ab: [21, 115] }, "unterarm-hand": { an: [22, 15] }, "unterarm-lappen": { an: [23, 15] }, "unterarm-wedel": { an: [43, 15] },
+  oberschenkel: { an: [19, 25], ab: [24, 113] }, "unterschenkel-fuss": { an: [36, 18] },
+};
+const ARMMASS = 0.95, BEINMASS = 0.72, SCHENKEL = [0.75, 0.28], HUEFTE = [236, 519], OBER = 83, UNTER = 103; // OBER, UNTER: Armlängen bis Ellbogen und bis Hand
+export const teileDa = () => Object.keys(TEILE).map((n) => bild("roboter-teil-" + n)).every(da);
+const teilBild = (name, vorn, kalt, hinten) => (fertig["t" + name + vorn + !!kalt + !!hinten] ??= (() => {
+  const im = bild("roboter-teil-" + name), c = neu(im.naturalWidth, im.naturalHeight), g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(im, 0, 0);
+  toenen(g, c.width, c.height, vorn, kalt, hinten ? 0.66 : 1);
+  return c;
+})());
+// Schulter- und Ellbogenwinkel, mit denen die Hand den Punkt (vor, hoch) ab der Schulter erreicht; der Ellbogen bleibt unten
+export function greif(vor, hoch) {
+  const d = Math.max(30, Math.min(OBER + UNTER - 2, Math.hypot(vor, hoch))), zu = Math.atan2(-vor, -hoch);
+  const a = Math.acos((OBER * OBER + d * d - UNTER * UNTER) / (2 * OBER * d)), b = Math.acos((UNTER * UNTER + d * d - OBER * OBER) / (2 * UNTER * d));
+  return [zu + a, -(a + b)];
+}
+// Wohin die Glieder gerade wollen. gehen: Beine und Arme schwingen nach der Strecke, nicht nach der Zeit (kein Rutschen)
+function sollPose(r) {
+  const s = r.plan[r.ort], u = s.dauer - r.uhr, steh = [0, 0];
+  if (r.zustand === "gehen") {
+    const f = ((r.weg || 0) / GANG_WEG) * 2 * Math.PI, a = Math.sin(f), c = Math.cos(f);
+    return { hand: "unterarm-hand", lean: 0.05, dx: 0, dy: -5 * Math.abs(c), kopf: 0.02 * a, arm1: [-0.45 * a, -0.45], arm2: [0.45 * a, -0.4], bein1: [0.56 * a, 0.9 * Math.max(0, -c)], bein2: [-0.56 * a, 0.9 * Math.max(0, c)] };
+  }
+  if (r.zustand === "arbeit" && s.werk === "wischen") { // die Hand kreist über die Stelle, der Körper geht verzögert mit
+    const k = u * 4.6, z = Math.sin(k), nach = Math.sin(k - 0.6);
+    return { hand: "unterarm-lappen", lean: 0.11 + 0.035 * nach, dx: 3 * nach, dy: 0, kopf: 0.06 + 0.03 * Math.sin(k - 0.3), arm1: greif(s.ziel[0] + 16 * z, s.ziel[1] + 22 * Math.sin(2 * k + 0.5)), arm2: [0.25 - 0.08 * z, -0.5], bein1: steh, bein2: steh };
+  }
+  if (r.zustand === "arbeit" && s.werk === "stauben") { // der Arm fährt langsam am Regal entlang, der Wedel wedelt schnell
+    const k = u * 1.7, fein = Math.sin(u * 11);
+    return { hand: "unterarm-wedel", lean: -0.03, dx: 0, dy: -3 + 2 * Math.sin(k), kopf: -0.14 + 0.03 * Math.sin(k), arm1: [-1.9 + 0.22 * Math.sin(k), 0.6 + 0.26 * fein], arm2: [0.2, -0.4], bein1: steh, bein2: steh };
+  }
+  if (r.zustand === "arbeit" && s.werk === "bett") { // vorgebeugt, beide Hände streichen abwechselnd über das Bett
+    const k = u * 3.4;
+    return { hand: "unterarm-hand", lean: 0.2 + 0.02 * Math.sin(k), dx: 0, dy: 4, kopf: 0.1, arm1: greif(135 + 26 * Math.sin(k), -55), arm2: greif(135 + 26 * Math.sin(k + 2.4), -55), bein1: steh, bein2: steh };
+  }
+  return { hand: "unterarm-hand", lean: 0.02, dx: 0, dy: 0, kopf: 0, arm1: [0.1, -0.3], arm2: [0.2, -0.3], bein1: steh, bein2: steh };
+}
+// Die Glieder gleiten zum Soll, zweimal hintereinander geglättet: sie fahren weich an und bremsen weich ab, kein Sprung und kein
+// Ruck beim Wechsel zwischen Gehen, Arbeiten und Stehen. Umdrehen bleibt ein Schnitt: weich gedreht wäre der Bot kurz papierdünn
+export function gliederPose(r, dt) {
+  const soll = sollPose(r), k = r.pose ? 1 - Math.exp(-dt * 13) : 1, nach = (alt, neu) => {
+    for (const n in neu) alt[n] = typeof neu[n] === "number" ? zwischen(alt[n] ?? neu[n], neu[n], k) : Array.isArray(neu[n]) ? neu[n].map((v, i) => zwischen(alt[n]?.[i] ?? v, v, k)) : neu[n];
+    return alt;
+  };
+  r.pose = nach(r.pose || {}, nach((r.vorPose ??= {}), soll));
+  return r.pose;
+}
+function figur(g, p, vorn, kalt) {
+  const T = (name, hinten, sx = 1, sy = sx) => (g.scale(sx, sy), g.drawImage(teilBild(name, vorn, kalt, hinten), -TEILE[name].an[0], -TEILE[name].an[1]));
+  const kette = (x, y, [w1, w2], ober, unter, [sx, sy], m, hinten) => { // zwei Glieder an einem Gelenk: das untere zuerst, das obere liegt darüber
+    const o = TEILE[ober];
+    g.save(), g.translate(x, y), g.rotate(w1);
+    g.save(), g.translate((o.ab[0] - o.an[0]) * sx, (o.ab[1] - o.an[1]) * sy), g.rotate(w2), T(unter, hinten, m), g.restore();
+    T(ober, hinten, sx, sy), g.restore();
+  };
+  const R = TEILE.rumpf, sx = R.schulter[0] - R.an[0], sy = R.schulter[1] - R.an[1];
+  const amRumpf = (tun) => (g.save(), g.translate(HUEFTE[0] + p.dx, HUEFTE[1] + p.dy), g.rotate(p.lean), tun(), g.restore());
+  amRumpf(() => kette(sx + 34, sy - 4, p.arm2, "oberarm", "unterarm-hand", [ARMMASS, ARMMASS], ARMMASS, true));
+  kette(HUEFTE[0] + 72, HUEFTE[1] - 4, p.bein2, "oberschenkel", "unterschenkel-fuss", SCHENKEL, BEINMASS, true);
+  amRumpf(() => {
+    g.save(), T("rumpf"), g.restore();
+    g.translate(R.hals[0] - R.an[0], R.hals[1] - R.an[1]), g.rotate(p.kopf), T("kopf");
+  });
+  kette(HUEFTE[0], HUEFTE[1], p.bein1, "oberschenkel", "unterschenkel-fuss", SCHENKEL, BEINMASS);
+  amRumpf(() => kette(sx, sy, p.arm1, "oberarm", p.hand, [ARMMASS, ARMMASS], ARMMASS));
+}
+// Malt den Gelenk-Bot mit den Füßen auf X, Y: erst in ein kleines eigenes Bild (halbe Auflösung wie die gemalten Posen), davon Schatten und Figur
+export function gliederMalen(g, r, dt, X, Y, hoehe, lampeX, kalt) {
+  const p = gliederPose(r, dt), c = (r.cv ??= neu(320, 340)), cg = c.getContext("2d"), s = (r.sch ??= neu(160, 170)), sg = s.getContext("2d");
+  cg.setTransform(0.5, 0, 0, 0.5, 0, 0), cg.clearRect(0, 0, 640, 680), figur(cg, p, (lampeX - X) * r.blick > 0, kalt);
+  sg.globalCompositeOperation = "copy", sg.drawImage(c, 0, 0, 160, 170), sg.globalCompositeOperation = "source-in", sg.fillStyle = "#1a1008", sg.fillRect(0, 0, 160, 170);
+  const m = hoehe / 500, auf = [-270 * m, -660 * m, 640 * m, 680 * m];
+  bodenSchatten(g, s, X, Y, hoehe, r.blick, lampeX, m, auf);
+  g.save(), g.translate(X, Y), g.scale(r.blick, 1), g.drawImage(c, ...auf), g.restore();
+}
 
 export function roboterStarten(flaeche, nr, datei) {
   const raum = raumVon(nr, datei), c = neu(G, G), g = c.getContext("2d");
@@ -686,13 +779,14 @@ export function roboterStarten(flaeche, nr, datei) {
     const dt = Math.min(0.1, (jetzt - vorher) / 1000 || 0), t = ruhig ? 0 : jetzt / 1000;
     vorher = jetzt;
     if (!da(hinten)) return;
-    const figuren = posenDa(); // fehlt noch eine Figur, lebt der Raum schon ohne Roboter
+    const figuren = raum.glieder ? teileDa() : posenDa(); // fehlt noch eine Figur, lebt der Raum schon ohne Roboter
     g.clearRect(0, 0, G, G);
     if (!ruhig && figuren) for (const r of leute) weiter(r, dt);
     maschinen(t);
     lichter(t);
     if (!ruhig && !leise) leben(t); // bei „Effekte aus“ bleibt der Raum ruhig
     for (const r of figuren ? [...leute].sort((a, b) => a.y - b.y) : []) {
+      if (raum.glieder) { gliederMalen(g, r, dt, r.x * P, r.y * P, G * (0.21 + (r.y - 90) * 0.002), lx, raum.kalt); continue; }
       const name = probeBild(r), [hx, hy] = roboterMalen(g, name, r.x * P, r.y * P, G * (0.21 + (r.y - 90) * 0.002), r.blick, lx, raum.kalt);
       const schlag = name === "haemmern-4";
       if (schlag && !r.traf && !ruhig && !leise) {

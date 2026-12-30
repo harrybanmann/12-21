@@ -32,6 +32,35 @@ assert.deepEqual(bandPunkt(eck, 0, 0).slice(0, 2), eck[0]);
 assert.ok(bandPunkt(eck, 1, 0)[2] > bandPunkt(eck, 0, 0)[2], "unten breiter");
 console.log("ok");
 
+// Quartier (Harry 30.12.2026: „bewegungne sehen noch sehr schlecht animiert aus“): Gelenk-Bot aus acht Teilen statt Standbildern.
+// Er trägt und hämmert nicht, jedes Teil liegt vor, die Hand erreicht ihr Ziel, und kein Gelenk springt von einem Bild zum nächsten
+{
+  const { gliederPose, greif } = await import("../js/roboter.js"), { existsSync } = await import("node:fs");
+  for (const datei of ["raum-01", "raum-01-03", "raum-01-06", "raum-01-09", "raum-01-12"]) {
+    const raum = raumVon(0, datei);
+    assert.ok(raum.glieder && raum.leute.length === 1, datei + ": ein Gelenk-Bot");
+    for (const s of raum.leute[0]) assert.ok(!s.nimmt && !s.legt && (["bett", "wischen", "stauben"].includes(s.werk) || s.dauer === 0), datei + ": nur Stubenarbeit und Wegpunkte");
+  }
+  for (const n of ["kopf", "rumpf", "oberarm", "unterarm-hand", "unterarm-lappen", "unterarm-wedel", "oberschenkel", "unterschenkel-fuss"])
+    assert.ok(existsSync(new URL("../bilder/bunker/roboter-teil-" + n + ".webp", import.meta.url)), n + " fehlt");
+  for (const [vor, hoch] of [[162, 28], [160, -25], [135, -55], [60, -80]]) { // Hand = Schulter + Oberarm + Unterarm
+    const [a, b] = greif(vor, hoch), x = -83 * Math.sin(a) - 103 * Math.sin(a + b), y = 83 * Math.cos(a) + 103 * Math.cos(a + b);
+    assert.ok(Math.hypot(x - vor, y + hoch) < 0.01, "Hand verfehlt " + vor + "," + hoch);
+  }
+  const r = neueRoboter(RAEUME[0])[0], werke = new Set();
+  let vor = null, sprung = 0;
+  for (let i = 0; i < 60 * 70; i++) { // 70 Sekunden mit 60 Bildern je Sekunde: mehr als zwei Runden
+    weiter(r, 1 / 60);
+    const p = gliederPose(r, 1 / 60), jetzt = [p.lean, p.kopf, ...p.arm1, ...p.arm2, ...p.bein1, ...p.bein2];
+    assert.ok(jetzt.every(Number.isFinite), "Gelenkwinkel ist keine Zahl");
+    if (vor) sprung = Math.max(sprung, ...jetzt.map((w, n) => Math.abs(w - vor[n])));
+    vor = jetzt;
+    if (r.zustand === "arbeit") werke.add(r.plan[r.ort].werk);
+  }
+  assert.ok(sprung < 0.3, "ein Gelenk springt um " + sprung.toFixed(2) + " in einem Bild");
+  assert.deepEqual([...werke].sort(), ["bett", "stauben", "wischen"]);
+}
+
 // Bewegung, die man sieht (Harry 29.12.2026): Quartier, Energie und Kommandostand haben in jeder Stufe mindestens zwei davon, alles liegt im Bild
 {
   const ARTEN = ["kurve", "zeilen", "fluss", "funken", "holo", "ring", "dunst", "blinken", "licht"];

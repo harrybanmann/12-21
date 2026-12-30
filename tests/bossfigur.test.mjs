@@ -6,7 +6,7 @@ const fenster = {}, B = new Function('window', 'Image', 'matchMedia', readFileSy
 const feder = (a, d) => Object.fromEntries('SWAKLR'.split('').map((k) => [k, { a: k === 'S' ? a * 100 : a, d }]));
 const weg = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 
-for (const boss of [1, 2]) {
+for (const boss of [1, 2, 3]) {
 const F = B.FIGUREN[boss];
 test('alle Bilder liegen im Ordner', () => { assert.ok(existsSync(new URL('../buehne/' + F.ordner + 'karte.webp', import.meta.url))); for (const n of [...F.teile.map((t) => t[0]), ...Object.keys(F.posen)]) assert.ok(existsSync(new URL('../buehne/' + F.ordner + n + '.webp', import.meta.url)), n); });
 test('Beine bleiben verbunden und stehen fest', () => {
@@ -19,7 +19,7 @@ test('Beine bleiben verbunden und stehen fest', () => {
     }
   }
 });
-test('Gehen: Fuß am Boden wandert genau mit der Straße', () => {
+if (F.beine.v) test('Gehen: Fuß am Boden wandert genau mit der Straße', () => {
   const f = { boss, hp: 1, t: 0, g: feder(0, 0), v: 6, cy: 0, nr: 2 }; let vor, boden = 0;
   for (let i = 0; i < 80; i++) { B.schritt(f, 0.5); const p = B.skelett(f)['fuss-v']; if (i > 40 && p[5] > -0.01 && vor?.[5] > -0.01) { boden++; assert.ok(p[4] > vor[4]); } vor = p; }
   assert.ok(boden > 5);
@@ -32,6 +32,10 @@ test('Alle drei Angriffe laufen durch ihre Haltungen und enden im Stehen', () =>
   assert.deepEqual(lauf(0, 12), ['angriff-a-1', 'angriff-a-2', 'angriff-a-3', 'angriff-a-4', '']);
   assert.deepEqual(lauf(1, 12), ['angriff-b-1', 'angriff-b-2', 'angriff-b-3', 'angriff-b-4', '']);
   const c = lauf(2, 8); assert.deepEqual(c.slice(0, 3), ['angriff-c-1', 'angriff-c-2', 'angriff-c-3']); assert.deepEqual(c.slice(-3), ['angriff-c-3', 'angriff-c-4', '']);
+});
+test('Angriff mit einem einzigen Schuss: Schusshaltung kommt auch ohne f.q', () => {
+  const f = { boss, hp: 1, t: 0, g: feder(0, 0), nr: 2, cy: 42 }; B.schritt(f, 1); f.cy = 0; f.nr++; B.schritt(f, 1);
+  assert.equal(f.fig.n, (F.angriff?.[2].feuert[0][0]) || 'angriff-c-2');
 });
 test('Mündungen: jede Waffe in jeder Haltung und im Stehen getroffen', () => {
   const q = [0, 0, F.bild[2], F.bild[3]], f = { boss, hp: 1, t: 0, g: feder(0, 0), fig: { n: '' } };

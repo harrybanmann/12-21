@@ -1786,7 +1786,30 @@ function faehigkeitenZeichnen() {
     satzLeiste($("raketen-plaetze"), faehigkeiten, faehigkeitenZeichnen);
     werkstattZeichnen();
   }
+  kistenUhr();
   faehigkeitLeisteZeichnen();
+}
+
+// Kisten-Uhr (Harry 30.12.2026: „wann die nächste Kiste fertig ist“): eine Zeile über der Werkstatt, leuchtet kurz bei „fertig“
+function kistenUhr() {
+  if ($("kisten-uhr")) return;
+  const uhr = el("p", "");
+  uhr.id = "kisten-uhr";
+  $("faehigkeiten-box").prepend(uhr);
+  let zahlAlt = faehigkeiten.gebaut(), bis = 0, letzte = "";
+  const zeigen = () => {
+    if (!uhr.offsetParent) return;
+    const n = faehigkeiten.naechste(), neu = faehigkeiten.gebaut() > zahlAlt;
+    zahlAlt = faehigkeiten.gebaut();
+    if (neu) bis = performance.now() + 1500;
+    const fertig = performance.now() < bis;
+    const s = n ? Math.ceil(n.sekunden) : 0;
+    const text = fertig ? "Rakete fertig!" : n ? "Nächste Rakete in " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " · " + faehigkeiten.werte(n.i).name : "Raketen-Lager voll";
+    if (text !== letzte) uhr.textContent = letzte = text;
+    uhr.classList.toggle("fertig", fertig || !n);
+  };
+  setInterval(zeigen, 500);
+  requestAnimationFrame(zeigen);
 }
 
 // Die Listen stehen nicht offen da, sie kommen erst als Auswahl zu einem Platz (Harry 28.12.2026: „damit man die Skills nicht angezeigt“ bekommt)

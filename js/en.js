@@ -768,6 +768,8 @@ export default {
   "{0} Zurück auf Level 99. Rüste auf und tippe dann auf „Boss herausfordern“.": "{0} Back to Level 99. Gear up, then tap “Challenge boss”.",
   "2× Geld für 60 Sekunden": "2× money for 60 seconds",
   "Raketen-Lager voll": "Missile stock full",
+  "Rakete fertig!": "Missile ready!",
+  "Nächste Rakete in {0}:{1} · {2}": "Next missile in {0}:{1} · {2}",
   "Doppelt gefunden": "Found a duplicate",
   "Tagesgrenze von {0} Bauplänen erreicht": "Daily limit of {0} blueprints reached",
   "{0}, dafür": "{0}, so you get",

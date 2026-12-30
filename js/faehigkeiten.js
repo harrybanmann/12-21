@@ -82,7 +82,7 @@ export function faehigkeitenSystem(api) {
   const PAUSE = 2; // je Art höchstens alle 2 Sekunden
   const ABSTAND = 1.5; // zwischen zwei Raketen, gleich welcher Art (Balancing 27.12.)
   const BAU_MIN = 12; // schneller wird keine Rakete fertig, der Überschuss wird Schaden
-  let letzteRakete = -ABSTAND;
+  let letzteRakete = -ABSTAND, gebaut = 0; // gebaut: zählt fertige Raketen, für die Kisten-Uhr
   const werk = () => r().werkstatt || 0;
   const plaetzeLager = () => 1 + Math.floor(werk() / 6);
   // Fusion (Nachtliste 10): sind beide Raketen eines Paares angelegt, baut die Werkstatt statt der zwei die neue. Index = erste des Paares.
@@ -227,7 +227,7 @@ export function faehigkeitenSystem(api) {
         let n = lager(i);
         if (n < plaetzeLager()) {
           bau[i] = (bau[i] || 0) + sekunden * takt(i);
-          while (n < plaetzeLager() && bau[i] >= bauzeit(i) - 1e-9) (bau[i] -= bauzeit(i)), n++;
+          while (n < plaetzeLager() && bau[i] >= bauzeit(i) - 1e-9) (bau[i] -= bauzeit(i)), n++, gebaut++;
           if (n >= plaetzeLager()) bau[i] = 0;
         }
         vorrat[i] = n;
@@ -251,6 +251,9 @@ export function faehigkeitenSystem(api) {
     },
     feuernd,
     fusion,
+    gebaut: () => gebaut,
+    // Nächste Kiste: die angelegte Rakete, die zuerst fertig wird, auch wenn noch eine im Lager liegt; null = alle Lager voll
+    naechste: () => feuernd().filter((i) => lager(i) < plaetzeLager()).map((i) => ({ i, sekunden: Math.max(0, bauzeit(i) - (bau[i] || 0)) / takt(i) })).sort((a, b) => a.sekunden - b.sekunden)[0] || null,
     // Eigene Fusions-Paare; beste = höchste Schaden-Wertung (gerechnet, Balancing 27.12.), abwehr = Schutzschirm
     combos() {
       const l = (d().fusion || []).map((f, i) => ({ nr: i + 1, name: f.name, paar: f.paar, wert: f.wertung * d().wachstum ** Math.max(0, r().stufe[f.paar[0]]) * (1 + passivWert(Math.max(0, r().stufe[f.paar[0] + 12])) * (r().stufe[f.paar[0] + 12] >= 0)), abwehr: !!f.abwehr })).filter((f) => f.paar.every((k) => r().stufe[k] >= 0));

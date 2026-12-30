@@ -64,6 +64,14 @@
 .uhtml.kampf #herausfordern { min-height: var(--tipp, 44px); }
 .kampf #verlust { top: auto; bottom: 138px; }
 #ma.still, #ma.still *, #ma.still *::after { animation: none !important; transition: none !important; }
+/* Harry 30.12.: Schaden sichtbar abfließen lassen: Balken gleitet, heller Rest folgt später, Zucken beim Treffer */
+#ma .ma-b:not(.e) i { transition: transform .3s ease-out; }
+#ma .ma-b u { background: #ffd9a0; opacity: .95; transition: transform .8s .45s ease-in; }
+#ma.treffer:not(.not) .ma-b.l { animation: ma-treffer .35s ease-out; }
+@keyframes ma-treffer { 30% { filter: brightness(2); } }
+#boss-knopf .bal u { position: absolute; inset: 0 auto 0 0; background: #ffd9a0; transition: width .8s .45s ease-in; }
+#boss-knopf .bal i { z-index: 1; transition: width .3s ease-out; }
+@media (prefers-reduced-motion: reduce) { #boss-knopf .bal :is(i, u) { transition: none !important; } }
 @media (prefers-reduced-motion: reduce) { #ma, #ma * { animation: none !important; transition: none !important; } }
 /* Querformat: Boss-Knopf neben das Boss-Zeichen statt über den Mech */
 @media (orientation: landscape) and (max-height: 500px) { .kampf #herausfordern { left: auto; right: 84px; transform: none; } }

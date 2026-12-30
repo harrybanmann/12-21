@@ -855,12 +855,12 @@ export function kampfAnzeige(szene, api) {
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +
-    '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><i id="bossbalken"></i></div><div class="bal" id="wutleiste"><i id="wutbalken"></i></div><div id="wuttext"></div></div>' +
+    '<div id="boss-knopf" hidden><div><span id="bossname"></span><span id="bosszahl"></span></div><div class="bal"><u id="bossrest"></u><i id="bossbalken"></i></div><div class="bal" id="wutleiste"><i id="wutbalken"></i></div><div id="wuttext"></div></div>' +
     '<button id="herausfordern" class="h" type="button" hidden>Boss herausfordern</button>' +
     '<button id="weiter" class="h" type="button" hidden>Level bleibt stehen<br><b>Antippen: weiter</b></button>' +
     '<div id="verlust" aria-hidden="true"></div>' +
     // Mech-Anzeige ohne Knöpfe (css/mech-anzeige.css): Raketen und Überladung lösen von allein aus, die Zeichen zeigen nur, was lädt
-    '<div id="ma"><b id="ma-evo"><span>Evo </span><em></em></b><div id="ma-zahl"><b></b><small></small></div><div id="ma-z" aria-hidden="true"></div>' +
+    '<div id="ma"><b id="ma-evo"><span>Evo </span><em></em></b><div id="ma-zahl"><span>Leben </span><b></b></div><div id="ma-z" aria-hidden="true"></div>' +
     '<div id="ma-muni"><span></span><i class="mz"></i></div><div class="ma-t"><span>Schild </span><em></em></div><div class="ma-b s"><u></u><i></i></div><div class="ma-b l"><u></u><i></i></div><div class="ma-b e"><i></i></div><div id="ma-seg" aria-hidden="true">' + "<s></s>".repeat(12) + "</div></div></div></div>";
   let lebenVorher = 1, evoVorher = 0, verlust = 0, verlustBis = 0;
   const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
@@ -905,7 +905,7 @@ export function kampfAnzeige(szene, api) {
       const p = Math.min(100, Math.ceil((100 * g.leben) / g.maxLeben - 1e-9)); // Rundungsreste zeigten 101 %
       txt(q("#bossname"), g.boss ? "Boss Zeitalter " + api.zeitalterNummer() : g.dungeon ? g.name : "Anführer");
       txt(q("#bosszahl"), p + " %");
-      q("#bossbalken").style.width = p + "%";
+      q("#bossbalken").style.width = q("#bossrest").style.width = p + "%"; // der helle Rest läuft per CSS nach
       q("#wutleiste").hidden = !g.boss;
       q("#wutbalken").style.width = z.bossWut * 100 + "%";
       const naht = g.boss && z.bossWut > 0.75;
@@ -913,16 +913,15 @@ export function kampfAnzeige(szene, api) {
       txt(q("#wuttext"), naht ? "Schwerer Treffer kommt!" : "Wut: Ist sie voll, schlägt er doppelt zu");
       q("#boss-knopf").classList.toggle("naht", naht);
     }
-    const ma = q("#ma"), max = " / " + zahl(Math.ceil(z.maxLeben)), ue = api.ueberladung();
+    const ma = q("#ma"), ue = api.ueberladung();
     txt(q("#ma-evo em"), String(evo));
     const nun = performance.now(), still = window.EFFEKTE === "aus", takt = still ? 0 : 1 - Math.exp(-Math.min(500, nun - uhr) / 160);
     uhr = nun;
     ma.classList.toggle("still", still);
-    txt(q("#ma-zahl b"), zahl(zaehl("leben", z.spielerLeben, takt)));
+    txt(q("#ma-zahl b"), zaehl("leben", Math.max(0, Math.min(100, m * 100)), takt) + " %"); // Harry 30.12.: Prozent wie beim Schild
     const ton = api.schildTon();
     if (ton !== farbe) ma.style.setProperty("--sf", (farbe = ton));
     ma.style.setProperty("--ton", Math.round(m > 0.6 ? 150 : m > 0.3 ? 32 + ((m - 0.3) / 0.3) * 118 : Math.max(0, (m - 0.1) / 0.2) * 32)); // Grün über Orange zu Rot
-    txt(q("#ma-zahl small"), max.length > 8 ? "" : max); // riesige Zahlen: nur das aktuelle Leben
     ma.style.setProperty("--m", m);
     ma.style.setProperty("--s", z.schild ? z.schild.voll : 0);
     ma.style.setProperty("--e", ue ? ue.voll : 0);
@@ -934,6 +933,7 @@ export function kampfAnzeige(szene, api) {
     // Heilen und Evo-Aufstieg: kurzes Aufleuchten. 12 Abschnitte = Teile auf Level 12.
     const anstoss = (k, l = ma) => { l.classList.remove(k); void l.offsetWidth; l.classList.add(k); };
     if (m > lebenVorher + 0.04) anstoss("heilt");
+    else if (m < lebenVorher - 0.02) anstoss("treffer");
     if (z.schild && !z.schild.voll && schildVorher > 0) anstoss("bruch");
     schildVorher = z.schild ? z.schild.voll : 0;
     // Boss-Kampf: verlorenes Leben als Zahl über dem Balken; Treffer kurz hintereinander zählen zusammen

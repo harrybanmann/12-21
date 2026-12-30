@@ -25,6 +25,15 @@ export function bestesZiel(stuecke, x, umkreis) {
 const HOEHE = [123, 115, 107, 116, 117, 117, 109, 117, 117, 115, 119, 133];
 // Verkleinerung, damit Drohne nr (0 bis 11) genau so viele Bildschirm-Pixel hoch ist
 export const drohnenMass = (nr, hoehe) => hoehe / ((HOEHE[nr] || 117) * 62 / 184);
+// Vollgas: liegende Baupläne, Schlüssel und Münzen fliegen in den Rucksack [x, y] (Arena-Pixel, y von unten)
+export function einsaugen(liste, [zx, zy], hoehe) {
+  for (const f of liste) {
+    f.classList.remove("liegt", "holen");
+    f.classList.add("weg");
+    const dx = zx - f.offsetLeft - f.offsetWidth / 2, dy = hoehe - zy - f.offsetTop - f.offsetHeight / 2;
+    f.animate([{ transform: "translate(0px, 0px)" }, { transform: `translate(${dx}px, ${dy}px) scale(0.3)`, opacity: 0.5 }], { duration: 450, easing: "ease-in", fill: "forwards" }).onfinish = () => f.remove();
+  }
+}
 export function sammelFlug({ arena, sammler, tempo, fenster }) {
   const p = { x: 30, y: 150, vx: 0, vy: 0 };
   let k = 0.3; // Größe der Drohne, kommt mit jedem Bild aus der Bühne
@@ -46,6 +55,10 @@ export function sammelFlug({ arena, sammler, tempo, fenster }) {
     if (jetzt - vorher < (window.EFFEKTE === "voll" ? 15 : 30)) return; // Akku: 30 Bilder je Sekunde
     const dt = Math.min(0.05, (jetzt - vorher) / 1000);
     vorher = jetzt;
+    if (!document.hidden && fenster()?.VOLLGAS?.()) {
+      const liegt = arena.querySelectorAll(":scope > .ei-beute.liegt"), r = liegt.length && fenster().GELDSTAND().rucksack;
+      if (r) einsaugen(liegt, lage().zuArena(...r), arena.clientHeight);
+    }
     if (document.hidden || !sammler.offsetParent || !(dt > 0)) return;
     if (!gemerkt || jetzt - gemessen > 500) (gemerkt = lage()), (gemessen = jetzt); // Maße nicht in jedem Bild neu lesen
     const L = gemerkt, b = L.w && L.w.GELDSTAND && L.w.GELDSTAND();
@@ -57,7 +70,7 @@ export function sammelFlug({ arena, sammler, tempo, fenster }) {
     const GX = 40 * k, GY = 10 * k; // Greifer in der Drohne
     const ruck = b && b.rucksack ? L.zuArena(...b.rucksack) : [26, 120];
     const muenzen = b ? b.liegt.map(([x, y]) => { const q = L.zuArena(x, y); return { x: q[0], y: q[1] }; }) : [];
-    const funde = [...arena.querySelectorAll(":scope > .ei-beute.holen")];
+    const funde = [...arena.querySelectorAll(":scope > .ei-beute.holen:not(.weg)")];
     const offen = muenzen.length + funde.length * 2;
     const eile = Math.min(3, tempo() * (1 + Math.max(0, offen - 8) / 16));
     const umkreis = 60 + Math.min(90, muenzen.length * 3); // viel Beute: breiterer Strahl, sie holt mehr auf einmal

@@ -390,15 +390,18 @@ function geldFall(f){const z=window.WAEHRUNG||window.ZA,G=geldLaden();if(!G)retu
   GS.push({z,k:G[1],g:G[2]*rnd(.9,1.12),x,y:f.y-(f.boss?rnd(180,380):f.s===2?0:rnd(70,130)),b:(f.s===2||f.boss?weg(x)??GYb:f.y)+rnd(4,46),vx:rnd(-13,13)*w*(G[1]==='p'?2.6:1)-(f.boss?3:0),vy:-rnd(12,f.boss?34:24),
    d:rnd(0,6.28),vd:rnd(.55,1)*(Math.random()<.5?-1:1),r:rnd(-.4,.4),h:rnd(0,6.28),t:-i*(f.boss?.35:.25),l:0,w:rnd(5,9)+i*.45})}}
 const GHO=CW*16/9; // Hoehe des Bildes, siehe size()
-function geldOrt(){try{const o=window.GELDORT&&window.GELDORT(),c=cv.getBoundingClientRect();if(o&&c.width)return[(o[0]-c.x)*CW/c.width,(o[1]-c.y)*GHO/c.height]}catch{}return[CW*.72,120]}
+function geldOrt(){try{const o=window.GELDORT&&window.GELDORT(),c=cv.getBoundingClientRect();if(o&&c.width)return buehneOrt(o[0],o[1])}catch{}return[CW*.72,120]}
 // Drohnen als Anteil der Mech-Hoehe (Harry 28.12.: „Die Drohne ist viel zu groß im Vergleich zum mech“). Alle zwoelf Mechs sind gleich hoch
 const DROHNEN_ANTEIL=1/3,drohneHoch=()=>.63*745*560/482/2*(window.DROHNEN_ANTEIL||DROHNEN_ANTEIL);
 // Sammel-Drohne (js/sammel-flug.js): was liegt, wo der Rucksack ist; SAUGER = [x, y, Umkreis] zieht Stuecke an. Alles in Pixeln des Bildes
-const pxOrt=(x,y)=>{const c=cv.getBoundingClientRect();return[c.x+x*c.width/CW,c.y+y*c.height/GHO]},buehneOrt=(x,y)=>{const c=cv.getBoundingClientRect();return[(x-c.x)*CW/c.width,(y-c.y)*GHO/c.height]};
+// Bei Boss und Vollgas ist die Kamera zurückgefahren (kameraS): das Geld liegt darin, die Drohne nicht
+const pxOrt=(x,y)=>{const c=cv.getBoundingClientRect(),v=kameraS();return[c.x+(CW*.36+(x-CW*.36)*v)*c.width/CW,c.y+(GY+(y-GY)*v)*c.height/GHO]},buehneOrt=(x,y)=>{const c=cv.getBoundingClientRect(),v=kameraS();return[CW*.36+((x-c.x)*CW/c.width-CW*.36)/v,GY+((y-c.y)*GHO/c.height-GY)/v]};
 // plan: Bauplaene sind 1,3-mal so gross wie das Geld der Zeit (Harry 28.12.: „bisschen größer wie die Münzen“)
 window.GELDSTAND=()=>({drohne:drohneHoch()*cv.getBoundingClientRect().width/CW,plan:1.3*(GELD[window.WAEHRUNG||window.ZA]?.[3]||56)*cv.getBoundingClientRect().width/CW,rucksack:TOD?null:pxOrt(bx(70),by(40)),liegt:GS.filter(p=>p.l).map(p=>pxOrt(p.x,p.y)),fliegt:GS.some(p=>p.z2)});
 window.GELDAB=(last,ort)=>{const[x,y]=buehneOrt(...ort);last.forEach((s,i)=>GS.push({...s.p,x:x+rnd(-20,20),y,vx:0,vy:rnd(-6,2),b:1e9,t:-i*.5,l:0,f:0,z2:0,ab:1,d:rnd(0,6),r:rnd(-.5,.5),nr:i}))};
-function saugen(p,dt){if(p.ab){const Y=by(70);p.vy+=2.6*dt;p.y+=p.vy*dt;p.x+=(bx(70)-p.x)*Math.min(1,dt*.35);p.d+=.5*dt;if(p.y>Y){if(p.nr>2)return p.weg=1;const o=geldOrt();p.ab=0;p.f={u:-p.nr*.12,x:bx(70),y:by(30),zx:o[0],zy:o[1],q:rnd(-60,160)}}return 1}
+// Harry 30.12.2026: beim Vollgas bleibt nichts liegen, alles fliegt in den Mech (gutgeschrieben ist es seit dem Fallen)
+window.VOLLGAS=()=>VG>.05;
+function saugen(p,dt){if(p.l&&VG>.05){p.l=0;p.f={u:0,x:p.x,y:p.y,zx:bx(70),zy:by(40),q:rnd(-120,-20)};return 1}if(p.ab){const Y=by(70);p.vy+=2.6*dt;p.y+=p.vy*dt;p.x+=(bx(70)-p.x)*Math.min(1,dt*.35);p.d+=.5*dt;if(p.y>Y){if(p.nr>2)return p.weg=1;const o=geldOrt();p.ab=0;p.f={u:-p.nr*.12,x:bx(70),y:by(30),zx:o[0],zy:o[1],q:rnd(-60,160)}}return 1}
  if(p.z2){const s=window.SAUGER;if(!s){p.z2=0;p.l=1;p.y=p.b;return 1}const[X,Y]=buehneOrt(s[0],s[1]),dx=X-p.x,dy=Y-p.y,l=Math.hypot(dx,dy);p.z2+=dt;const v=Math.min(l,(8+p.z2*p.z2*3.2)*dt);p.n=Math.min(1,l/200);p.x+=dx/l*v;p.y+=dy/l*v;p.d+=.7*dt;if(l<34){p.weg=1;window.GELDFANG&&window.GELDFANG({bild:geldBild(p.z,GSICHT[p.k][0]),p:{z:p.z,k:p.k,g:p.g}})}return 1}
  if(p.l&&window.SAUGER){const s=window.SAUGER,X=buehneOrt(s[0],s[1])[0],c=cv.getBoundingClientRect();if(Math.abs(p.x-X)<s[2]*CW/c.width){p.z2=.01;p.l=0;return 1}}}
 function geldStep(dt){for(const p of GS){if((p.t+=dt)<0||saugen(p,dt))continue;

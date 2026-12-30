@@ -1320,6 +1320,8 @@ function gruppenLauf(T,dt){T.uhr+=dt;T.F=T.F.filter(f=>FOES.includes(f)&&!f.dead
 function landung(f){const o=GD[f.za][f.s];wackle(f.s===1||f.s===3?5:2);for(let i=0;i<(f.s===2?5:12);i++)PF.push({x:f.x+rnd(-1.1,1.1)*o.b*KG,y:(f.s===2?f.pt.y+o.h*KG*.4:f.y)+rnd(-6,10),age:0,life:rnd(14,26),sz:rnd(22,44),vx:rnd(-5,5),vy:rnd(-1.4,-.2),flat:f.s!==2})}
 const fest=f=>f.pt||window.RANDRISS&&f.raus&&!f.boss&&f.x<CW-170; // steht im Bild und bleibt da
 const drin=f=>window.RANDRISS&&!f.boss&&!f.raus&&!f.dead&&!unter(f);
+// Wer kurz gräbt, taucht am Hügel auf: der darf nicht erst rechts außerhalb liegen (Tester 30.12.)
+const grabX=(f,sr)=>Math.min(f.x,Math.max(f.ort,sr-150));
 const portalH=o=>Math.max(400,o.h*KG*1.55,o.w*KG*1.8);
 // Platz mit dem meisten Abstand zu allen, die schon stehen; der erste kommt etwa in die Mitte
 function ptPlatz(f){const o=GD[f.za][f.s],flug=f.s===2,bis0=Math.min((window.SR||CW)-40-(o.ox+o.w)*KG*(f.sk||1),f.gt?CW:(window.SR||CW)-portalH(o)*.32-(o.ox+o.w/2)*KG),von=Math.min(bis0,VORN()+(flug?200:270)/NAH-o.ox*KG),bis=FOES.some(q=>q.boss)?Math.min(bis0,von+240):bis0,da=FOES.filter(q=>q!==f&&(q.pt||q.ort)&&!q.dead&&q.hp>0&&(q.s===2)===flug);if(!f.gt)for(const T of GTORE)if(!T.zu)da.push({x:T.x-(o.ox+o.w/2)*KG}); // ein einzelnes Portal geht neben den großen auf
@@ -1330,7 +1332,7 @@ function randRiss(){const jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/10
  for(const f of FOES){if(f.boss||f.kr||f.schiff)continue;const o=GD[f.za]?.[f.s];if(!o)continue;
   if(f.raus&&!f.dead&&f.hp>0&&f.heim!==undefined&&!(f.pt?.uhr<9)&&window.EFFEKTE!=='aus')GEGNER.leben(f,dt,Math.min(0,VORN()+250/NAH-o.ox*KG-f.heim),Math.max(0,(window.SR||CW)-34-(o.ox+o.w)*KG*(f.sk||1)-f.heim));
   if(!f.raus)f.cd=Math.max(f.cd,8); // noch nicht zu sehen: schießt nicht
-  if(!f.pt){if(f.raus)continue;if(f.dead||unter(f)){f.raus=true;if(!f.dead)f.ort=ptPlatz(f);continue} // Gräber: der Hügel bekommt auch einen freien Platz
+  if(!f.pt){if(f.raus)continue;if(f.dead||unter(f)){f.raus=true;if(!f.dead){f.ort=ptPlatz(f);if(!f.hw)f.x=grabX(f,window.SR||CW)}continue} // Gräber: der Hügel bekommt auch einen freien Platz und beginnt im Bild
    if(f.gt||drive||VD>=2.5||jetzt<PNR||f.hp<=0||!ok(FIM[f.za]))continue; // erst wenn der Mech steht, ein Portal kurz nach dem anderen
    PNR=jetzt+rnd(260,480);const W=FOES.some(q=>q.boss)?[f]:FOES.filter(wartet).slice(0,5),n=Math.min(W.length,1+Math.floor(rnd(0,W.length)));if(n>1){gruppenTor(W.slice(0,n));continue}
    f.x=ptPlatz(f);f.wk=0;if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;const h=portalH(o);f.pt={uhr:0,x:f.x+(o.ox+o.w/2)*KG,y:f.y+(o.oy+o.h/2)*KG,h,a:0,e:0,s:30+PZAHL++%40}}

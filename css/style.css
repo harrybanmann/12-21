@@ -2127,5 +2127,5 @@ button[data-stand=fehler]>i{display:none}
 html[data-pilot="mutter"] #intro.titelbild { background-image: url(../bilder/ui/titel-pilotin.webp); }
 
 /* Kisten-Uhr im Raketen-Menü (Harry 30.12.2026) */
-#kisten-uhr { margin: 0 0 6px; padding: 8px 10px; text-align: center; font-weight: 700; color: #d9e6f2; border: 1px solid #5a6572; border-radius: 8px; background: linear-gradient(#2a3038, #14181e); }
+#kisten-uhr { order: -2; margin: 0 0 6px; padding: 8px 10px; text-align: center; font-weight: 700; color: #d9e6f2; border: 1px solid #5a6572; border-radius: 8px; background: linear-gradient(#2a3038, #14181e); }
 #kisten-uhr.fertig { color: #fff6d0; border-color: #ffd35a; box-shadow: 0 0 10px #ffb00099; }

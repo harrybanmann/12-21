@@ -1798,9 +1798,10 @@ function kistenUhr() {
   $("faehigkeiten-box").prepend(uhr);
   let zahlAlt = faehigkeiten.gebaut(), bis = 0, letzte = "";
   const zeigen = () => {
+    const neu = faehigkeiten.gebaut() > zahlAlt;
+    zahlAlt = faehigkeiten.gebaut(); // auch bei geschlossenem Menü, sonst blinkt beim Öffnen „fertig“ für eine alte Rakete
     if (!uhr.offsetParent) return;
-    const n = faehigkeiten.naechste(), neu = faehigkeiten.gebaut() > zahlAlt;
-    zahlAlt = faehigkeiten.gebaut();
+    const n = faehigkeiten.naechste();
     if (neu) bis = performance.now() + 1500;
     const fertig = performance.now() < bis;
     const s = n ? Math.ceil(n.sekunden) : 0;

@@ -517,3 +517,17 @@ html body #reiter:not(#_) { background: var(--grund-unten) !important; }
 .uhtml #tabs:not(#_) { height: 66px; }
 @media (max-height: 700px) { .uhtml #tabs:not(#_) { height: 58px; } .uhtml #tabs .tab:not(#_) { height: 42px; } }
 html body #reiter .reiter-knopf:not(#_), html body #reiter .reiter-knopf.an:not(#_) { border-inline-width: 3px !important; padding-inline: 2px !important; }
+/* Komplett-Test 30.12.: auf schmalen Handys bricht die Beschriftung im BTC-Handel und Rig-Shop um, statt abgeschnitten zu werden */
+html body :is(#handel-inhalt,#rigs-inhalt) .reiter-knopf:not(#_) { white-space: pre-line; overflow: visible; text-overflow: clip; overflow-wrap: normal; height: auto; min-width: 0; padding-inline: 0; font-size: 12px; line-height: 14px; letter-spacing: 0; }
+/* Komplett-Test 30.12. (320x568): der Knopf „Zeitreise“ lag auf dem Kasten „Alles bleibt“ */
+@media (orientation: portrait) and (max-height: 620px) {
+  .uhtml #zbuehne:not(#_) { zoom: .84; }
+  .uhtml #zsprung:not(#_) > div:not(#_) { width: 100%; max-width: 310px; margin: 4px auto 8px; padding: 4px 6px; column-gap: 8px; border: 1px solid var(--lampe) !important; border-image: none !important; border-radius: 6px; background: #100f0ee6 !important; line-height: 13px; }
+  .uhtml #zsprung > div > span:first-child { font-size: 15px; line-height: 17px; }
+  .uhtml #zsprung > div > span { font-size: 11px; }
+}
+/* Komplett-Test 30.12.: drei Reiter bei 320 (EN „Endless Tower“) brechen um; unterster Tech-Knoten liegt auf niedrigen Handys nicht mehr unter der Info-Leiste */
+@media (max-width: 389px) { html body #reiter .reiter-knopf:not(#_) { white-space: normal; overflow: visible; text-overflow: clip; line-height: 13px; } }
+@media (orientation: portrait) and (max-height: 620px) { .uhtml #tbaum .tp:not(#_) { zoom: .91; margin-inline: auto; } }
+/* Komplett-Test 30.12.: auf niedrigen Handys liegt die Seitenzahl der Story-Karte im Bild, deshalb auf eigenem dunklem Schild */
+@media (orientation: portrait) and (max-height: 620px) { html body .neu-story > div:nth-child(2):not(#_) { width: fit-content; padding: 2px 8px; border-radius: 6px; background: #0a0d13ee; } }

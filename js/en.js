@@ -714,6 +714,8 @@ export default {
   "Neue Perma-Punkte": "New Perma Points",
   "Rahmen: Evo {0}": "Frame: Evo {0}",
   "Rahmen: {0}": "Frame: {0}",
+  "NEW: Der vierte Boss ist neu gebaut und bewegt sich an Gelenken": "NEW: The fourth boss has been rebuilt and moves on joints",
+  "Der zweite Boss bewegt sich flüssiger": "The second boss moves more smoothly",
   "Dungeons geben nur noch Baupläne. Ist alles gefunden, bleibt der Schlüssel bei dir": "Dungeons now drop only blueprints. Once you have them all, you keep the key",
   "Die Metall-Rahmen unter „Aussehen“ sind wieder sichtbar": "The metal frames under \"Appearance\" are visible again",
   "Der Ring im Tech-Baum folgt deiner Rahmenfarbe": "The ring in the tech tree follows your frame colour",

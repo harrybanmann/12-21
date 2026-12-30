@@ -1,4 +1,4 @@
-import { LOGO, MECH, funken } from "./startseite-w.js?v=205";
+import { LOGO, MECH, funken } from "./startseite-w.js?v=206";
 
 const ARM = (s) => `<div class="arm ${s}"><i class="oa"><i class="ua"><i class="gr"><i class="bo"></i><i class="bu"></i></i></i></i></div>`;
 const B = "bilder/startseiten/3/";

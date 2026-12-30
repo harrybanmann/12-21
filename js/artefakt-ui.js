@@ -773,7 +773,7 @@ export function mechSeite(fenster, api) {
     if (!da) return void (s.dataset.t = "");
     if (s.dataset.t !== String(tab)) {
       s.dataset.t = tab;
-      s.innerHTML = tab === 2 ? '<i class="boden"></i><i class="sstrahl"></i><i class="sdrohne"></i><b class="wert"></b>' : tab === 8 ? '<i class="bank"></i><i class="funke"></i><i class="funke"></i>' : '<canvas width="810" height="692"></canvas><i class="kuppel"></i><b class="wert"></b>';
+      s.innerHTML = tab === 2 ? '<i class="boden"></i><i class="sstrahl"></i><i class="smuenze"></i><i class="smuenze"></i><i class="smuenze"></i><i class="sdrohne"></i><b class="wert"></b>' : tab === 8 ? '<i class="bank"></i><i class="funke"></i><i class="funke"></i>' : '<canvas width="810" height="692"></canvas><i class="kuppel"></i><b class="wert"></b>';
     }
     const wert = s.querySelector(".wert");
     if (tab === 2) {

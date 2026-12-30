@@ -7,6 +7,8 @@ const s = schildSystem({ stufe: () => 0, daten: () => d });
 assert.deepEqual([s.abStufe(0), s.abStufe(10)], [2, 12]);
 assert.ok(!lies("js/main.js").includes("raketen-kiste.mp4") && existsSync(new URL("../bilder/menue/werkbank.webp", import.meta.url)));
 assert.ok(lies("js/artefakt-ui.js").includes('id="mszene"'));
+// Aus der abgenommenen Probe: Kiste im Bau atmet, Münzen steigen zur Sammel-Drohne (Harry 30.12.: Animationen fehlen)
+assert.ok(lies("css/style.css").includes("bau-atmet 1.2s") && lies("css/artefakt-ui.css").includes("mhoch 1.3s") && lies("js/artefakt-ui.js").includes("smuenze"));
 console.log("ok");
 // „karte“ heißt jedes Spiel-Fenster: die Metall-Karten dürfen den Namen nicht benutzen.
 assert.ok(!/\.(karte|rahmen)(?![\w-])/.test(lies("css/karten.css")));

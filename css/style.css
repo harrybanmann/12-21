@@ -1964,7 +1964,7 @@ html body .kachel[data-stufe]:not(:has(.kachel-name)) .kachel-lv{top:auto;bottom
 #raketen-liste{display:block}#raketen-liste .mkart.gewaehlt{filter:brightness(1.15)}
 #bauplaetze{order:-2;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:0 0 6px}
 #bauplaetze i{aspect-ratio:1.4;display:grid;place-items:end center;border:1px solid #5a6572;border-radius:6px;background:#161b21;font:600 10px/1.4 system-ui;color:#d3dde8}
-#bauplaetze .bau{border-color:#ffb347;background:url(../bilder/menue/kiste-mini.webp) center/contain no-repeat,linear-gradient(#3a2a12,#161b21)}#bauplaetze .zu{opacity:.4}
+#bauplaetze .bau{position:relative;z-index:0;border-color:#ffb347;background:linear-gradient(#3a2a12,#161b21)}#bauplaetze .bau::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../bilder/menue/kiste-mini.webp) center/contain no-repeat;opacity:.45;animation:bau-atmet 1.2s infinite}@keyframes bau-atmet{50%{opacity:.9}}@media (prefers-reduced-motion:reduce){#bauplaetze .bau::before{animation:none}}#bauplaetze .zu{opacity:.4}
 #speicher-hinweis{padding:4px 8px}
 /* ---------- Große Fenster (js/gross.js): Aufstieg, Boss-Niederlage, Geschafft, Zeitreise ---------- */
 #gross{z-index:75;inset:0;height:auto;padding:0;background:#04090f;overflow:hidden;color:#e8f4fb;animation:gf-da .35s var(--warte,0s) both}

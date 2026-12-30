@@ -503,6 +503,9 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 #mszene canvas{left:50%;bottom:6%;height:78%;aspect-ratio:810/692;translate:-50% 0;max-width:100%}
 #mszene .kuppel{--schild:#8fe3ff;left:50%;bottom:8%;height:84%;aspect-ratio:1.1;translate:-50% 0;border:2px solid var(--schild);border-radius:50% 50% 14% 14%/62% 62% 10% 10%;box-shadow:inset 0 0 34px var(--schild);animation:mpuls 2.4s ease-in-out infinite}
 #mszene .wert{position:absolute;left:8px;top:8px;padding:4px 8px;border-radius:6px;background:#10141acc;border:1px solid #6b7684;font-size:13px;color:#e8eef5}
+#mszene .smuenze{left:50%;bottom:12%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(#fff3b0,#e0a416);opacity:0;animation:mhoch 1.3s ease-in infinite}
+#mszene .smuenze+.smuenze{margin-left:7px;animation-delay:.45s}#mszene .smuenze+.smuenze+.smuenze{margin-left:-37px;animation-delay:.9s}
+@keyframes mhoch{15%,90%{opacity:1}100%{transform:translateY(-74px) scale(.4);opacity:0}}
 @keyframes mschwebt{50%{transform:translateY(12px)}}
 @keyframes mfluegel{to{background-position:150% 0}}
 @keyframes mpuls{50%{opacity:.55}}

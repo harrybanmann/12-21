@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { kampfSystem } from "../js/kampf.js";
 const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url)));
 const einst = json("einstellungen"), gegner = json("gegner"), l = einst.kampf.lauf;
+l.portalPause = null; // hier wird die Fahrt geprüft; die Zufalls-Ruhe davor (portal-takt.test.mjs) machte das zur Glückssache
 for (const schaden of [1, 1e12]) {
   const seite = { kampf: { stufe: 2, welle: 1, raten: {}, rate: 0, halten: true }, traenke: 0, dungeons: {} };
   const k = kampfSystem({

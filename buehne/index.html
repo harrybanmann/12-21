@@ -2938,7 +2938,7 @@ function verteilen(){const alle=[...GF.values()].filter(f=>!f.boss&&!f.kr),boss=
  for(const flug of [false,true]){const r=alle.filter(f=>(f.s===2)===flug).sort((a,b)=>REICHWEITE[a.s]-REICHWEITE[b.s]||a.pl-b.pl),
   von=VORN()+(flug?240:boss?320:440/NAH), // Boden-Abstände auf dem Bildschirm wie ohne Kamera-Zoom // Abstand zum Mech: Feuergefecht statt Nahkampf (Harry 27.12.)
  bis=flug?CW-380:boss?von+240:r.some(f=>f.hw>100)?CW-420/NAH:CW-170/NAH; // kleine Höhlen-Gegner kämpfen gut im Bild
-  r.forEach((f,i)=>{f.stop=r.length<2?Math.min(boss?bis:CW-170,REICHWEITE[f.s]):von+i*(bis-von)/(r.length-1);const o=GD[f.za]?.[f.s];if(o)f.stop=Math.min(f.stop,(window.SR||CW)-12-o.ox-o.w); // breite Fahrzeuge nicht am Rand abschneiden
+  r.forEach((f,i)=>{f.stop=r.length<2?Math.min(boss?bis:CW-170,REICHWEITE[f.s]):von+i*(bis-von)/(r.length-1);const o=GD[f.za]?.[f.s];if(o)f.stop=Math.min(f.stop,(window.SR||CW)-12-o.ox-o.w)-(f.hw<100?HWAECHTER.figur(f.hw).vor||0:0); // breite Fahrzeuge nicht am Rand abschneiden
    f.rein=Math.max(f.stop,CW-(f.hw>100?450:250)-(r.length-1-i)*240)})}}
 // Wer beschossen wird, muss zu sehen sein (Harry 23.12.2026: „Gegner sind unsichtbar“)
 const sicht=f=>f.boss?1e9:CW-170;

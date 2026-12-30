@@ -158,6 +158,9 @@
         { n: 'kopf', b: 'kopf', an: 'rumpf', g: [289, 182], p: [157, 48] },
       ],
       bruell: { strahler: 0.25, rumpf: 0.06 },
+      // Gemalte Haltungen (Grafik 1, 30.12.2026), schon auf eine Größe und auf den Fußpunkt gesetzt
+      fuss: [370, 387],
+      posen: { 'stehen-1': [1, 0], 'stehen-2': [1, 0], 'stehen-3': [1, 0], 'stehen-4': [1, 0], 'angriff-a-3': [1, 0, [138, 303]], 'angriff-a-4': [1, 0], 'angriff-a-5': [1, 0], 'angriff-b-1': [1, 0, [320, 225]], 'angriff-b-3': [1, 0, [280, 168]], 'angriff-b-4': [1, 0], 'angriff-b-5': [1, 0, [75, 271], 0.1], 'treffer-1': [1, 0], 'treffer-2': [1, 0], 'tod-1': [1, 0], 'tod-2': [1, 0], 'tod-3': [1, 0], 'tod-4': [1, 0], 'tod-5': [1, 0] },
       qs: [
         { k: 'laser', stil: 'hpulslaser', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '90,235,225', m: [['strahler', [6, 294]]], hol: { strahler: 0.08 }, los: { strahler: 0.1 }, stoss: { strahler: 20 } },
         { k: 'strahl', stil: 'hionenstrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '90,235,225', m: [['ring', [465, 66]]], hol: { rumpf: 0.07 }, los: { rumpf: -0.05 } },
@@ -605,6 +608,11 @@
       ruhe: [['stehen-1', 22], ['stehen-2', 13], ['stehen-1', 20], ['stehen-3', 16], ['stehen-1', 22], ['stehen-4', 14]], geht: 'stehen-4', wach: 'stehen-2',
       laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['stehen-4'], b: ['angriff-b-4'] },
       nach: { a: [['stehen-4', 4], ['angriff-a-5', 7]], b: [['angriff-b-4', 4], ['angriff-b-3', 5], ['angriff-b-5', 7]] }, zuck: [['treffer-1', 3], ['treffer-2', 6]],
+    },
+    5: {
+      ruhe: [['stehen-1', 20], ['stehen-3', 14], ['stehen-1', 14], ['stehen-4', 16], ['stehen-2', 12]], geht: 'stehen-4', wach: 'stehen-2',
+      laden: { a: 'angriff-a-3', b: 'angriff-b-1' }, feuer: { a: ['angriff-b-5'], b: ['angriff-b-3'] },
+      nach: { a: [['angriff-b-5', 6], ['angriff-a-4', 5], ['angriff-a-5', 6]], b: [['angriff-b-3', 12], ['angriff-b-4', 7], ['angriff-b-5', 5]] }, zuck: [['treffer-1', 4], ['treffer-2', 6]],
     },
     6: {
       ruhe: [['stehen-1', 18], ['stehen-2', 12], ['stehen-1', 14], ['stehen-4', 16]], geht: 'stehen-1', wach: 'stehen-3',

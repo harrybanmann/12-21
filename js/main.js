@@ -1226,7 +1226,7 @@ function abzeichenZeichnen() {
     geld: (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
   };
-  zielZeigen($("arena"), kampf.imDungeon() || kammerOffen || einstiegId ? [] : ziele(n.held, n.fortschritt, taeglich.truheBereit() && !tagGesperrt(), bossFehltJetzt()), (gruppe, fenster, reiter) => (gruppe === "truhe" ? aufgabenZeigen() : zumAusbau(gruppe, fenster, undefined, reiter))); // im Dungeon liegt dort „Verlassen“
+  zielZeigen($("arena"), kampf.imDungeon() || kammerOffen || einstiegId || kampf.zustand().boss || !$("beute-streifen").hidden ? [] : ziele(n.held, n.fortschritt, taeglich.truheBereit() && !tagGesperrt(), bossFehltJetzt()), (gruppe, fenster, reiter) => (gruppe === "truhe" ? aufgabenZeigen() : zumAusbau(gruppe, fenster, undefined, reiter))); // im Dungeon liegt dort „Verlassen“
   for (const b of $("leiste").children) {
     const t = n[b.dataset.id] > 99 ? "99+" : String(n[b.dataset.id] || "");
     if (b.dataset.n !== t) b.dataset.n = t;

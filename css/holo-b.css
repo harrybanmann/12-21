@@ -126,6 +126,9 @@ html body .zurueck-teil :is(.wert-bild, .bild-teil) { flex: none; width: 40px; h
   html body #kopf .xp-balken { width: 54px; }
   html body #kopf #chip-xp { max-width: 52px; }
   html body #kopf #chip-zeit { width: 100%; max-width: 138px; justify-self: center; }
+  /* 320 px: der Zeitalter-Name bricht um, statt abgeschnitten zu werden */
+  html body #kopf #zeitalter-name small { white-space: normal; padding-inline: 1px; line-height: 11px; font-size: 10px; overflow-wrap: anywhere; }
+  html body #kopf #zeitalter-name.lang small { font-size: 9px; line-height: 10px; padding-inline: 0; }
 }
 .rang-ich { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
 

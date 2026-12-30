@@ -54,6 +54,7 @@ export function variablen({ rahmen, schrift }) {
     "--leise": leise,
     "--lampe": schrift ? NEON_FARBEN[schrift - 1].farbe : lampe,
     "--metall": kante,
+    "--wahl": mal(kante, 1.6),
     // Gusseisen, Wolfram, Carbon: Schließen-Knopf aufhellen, sonst ist das X dunkel auf dunkel
     "--x-hell": [13, 23, 24].includes(rahmen) ? "brightness(2.4)" : "none",
     "--stahl": kante,

@@ -667,7 +667,7 @@ export function mechSeite(fenster, api) {
         b.setAttribute("aria-pressed", i === w);
         if (!i || b.hidden || b.ariaLabel) return;
         b.ariaLabel = name + ": " + (art === "metall" ? METALLE[i - 1] : "Evo " + i);
-        b.style.setProperty("--f", api.lookFarbe(art, i));
+        b.style.setProperty("--f", api.lookFarbe(art, i)), art === "metall" && (b.dataset.name = METALLE[i - 1]), art === "metall" && b.style.setProperty("--kachel", `url(${new URL("bilder/look/metall/" + (i + 12) + "/kachel.webp", document.baseURI)})`);
       });
     }
     schloesser.forEach((b) => (b.hidden = bt.evo() >= 12)); // ein Schloss, damit niemand zählen kann, wie viele noch kommen

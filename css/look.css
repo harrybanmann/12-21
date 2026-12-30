@@ -28,12 +28,12 @@ html body .knopf, .uhtml .kn { border-image: var(--teil-knopf, none) 40 fill / 1
 .uhtml :is(#karte, #tkarte, #mkarte, #dkarte) .mal { font-size: 11px !important; letter-spacing: -.3px !important; }
 .uhtml .kn { padding: 0 3px !important; border-width: 5px !important; border-image-width: 9px 13px !important; }
 .uhtml #tkarte .mu { font-size: 11px; line-height: 12px; }
-.uhtml :is(#wellenbalken, #evobalken, #zielbalken), html body #kopf #chip-xp { background: var(--lampe) !important; }
+.uhtml :is(#wellenbalken, #evobalken, #zielbalken), html body #kopf #chip-xp { background: var(--wahl, var(--lampe)) !important; }
 .uhtml .kn::after { display: none !important; }
 
 /* Ausgewählt: Hologramm-Rand statt Blech */
 html body #reiter .reiter-knopf.an, html body .reiter-knopf.an, html body #leiste .rund.an, .uhtml .mal[aria-pressed=true], .uhtml .tab[aria-selected=true], .uhtml .lk-feld.wahl {
-  background: linear-gradient(color-mix(in srgb, var(--lampe) 20%, #0e0c0a), #0e0c0a) !important; border-image: none !important; border-color: var(--lampe) !important; border-width: 2px !important; box-shadow: 0 0 9px color-mix(in srgb, var(--lampe) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--lampe) 22%, #0000) !important; }
+  background: linear-gradient(color-mix(in srgb, var(--wahl, var(--lampe)) 20%, #0e0c0a), #0e0c0a) !important; border-image: none !important; border-color: var(--wahl, var(--lampe)) !important; border-width: 2px !important; box-shadow: 0 0 9px color-mix(in srgb, var(--wahl, var(--lampe)) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--wahl, var(--lampe)) 22%, #0000) !important; }
 /* Zu teuer oder gesperrt */
 .uhtml .kn:is(.arm, :disabled), html body .knopf:is(.matt, :disabled), html body button.grau, html body #leiste .rund.gesperrt { color: #a9b4be !important; text-shadow: none !important; filter: grayscale(.85) !important; opacity: 1 !important; }
 
@@ -63,7 +63,7 @@ html body :is(#zurueck, .info-karte, #login .karte, #menue .karte, .fenster > .k
 html body :is(#beute-streifen, #boss-leben, #einfuehrung, #kurzmeldung, #hinweis, #event-band, #speicher-hinweis) { border: 2px solid var(--stahl) !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
 .uhtml :is(.pl, .kl, .mu12, #karte, #tkarte, #mkarte, #dkarte, #zkarte, .zl, .wt, #skarte, .zu1) { background-color: var(--stahl-tief) !important; border: 2px solid var(--stahl) !important; }
 .uhtml :is(.pl, .kl, .mu12, #karte, #tkarte, #mkarte, #dkarte, #zkarte, .zl, .wt) { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
-.uhtml :is(.pl.wahl, .kl.wahl, .mu12.wahl) { border-color: var(--lampe) !important; }
+.uhtml :is(.pl.wahl, .kl.wahl, .mu12.wahl) { border-color: var(--wahl, var(--lampe)) !important; }
 .uhtml :is(.pl > em, .pl .wert, .mu) { color: var(--neon-text) !important; }
 .uhtml #werte-zeile { background: var(--stahl-tief) !important; border-block: 1px solid var(--stahl) !important; }
 
@@ -71,15 +71,15 @@ html body :is(#beute-streifen, #boss-leben, #einfuehrung, #kurzmeldung, #hinweis
 html body .fenster.seite:not(#_) > .karte { border-width: 6px !important; border-image-width: 9px !important; padding: 6px 4px !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
 .uhtml .tp { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border-color: var(--stahl) !important; }
 .uhtml .tlinien { stroke: var(--stahl) !important; }
-.uhtml .tlinien .an { stroke: var(--lampe) !important; filter: none !important; }
-html body .neu-zeile:not(#_) .knopf { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border: 2px solid var(--lampe) !important; border-image: none !important; color: var(--neon) !important; box-shadow: none !important; }
+.uhtml .tlinien .an { stroke: var(--wahl, var(--lampe)) !important; filter: none !important; }
+html body .neu-zeile:not(#_) .knopf { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border: 2px solid var(--wahl, var(--lampe)) !important; border-image: none !important; color: var(--neon) !important; box-shadow: none !important; }
 html body #kurzmeldung:not(#_) { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border: 2px solid var(--stahl) !important; box-shadow: none !important; color: var(--neon-text) !important; }
 html body #speicher-hinweis:not(#_), .uhtml .pl.wahl { box-shadow: none !important; background: var(--stahl-tief) !important; }
 html body .bunker-modul em, html body .bunker-raster .bunker-modul em { color: var(--neon) !important; }
-html body .bunker-modul.bereit { border-color: var(--lampe) !important; filter: none !important; box-shadow: none !important; }
+html body .bunker-modul.bereit { border-color: var(--wahl, var(--lampe)) !important; filter: none !important; box-shadow: none !important; }
 html body :is(#energie-chip, #ton-knopf, #test-knopf), .kampf :is(#ziele-knopf, #stufe) { background: var(--stahl-tief) !important; border-color: var(--stahl) !important; color: var(--neon) !important; }
 html body :is(.tafel, .kachel, .bunker-modul) { border-color: var(--stahl) !important; }
-html body .schalter input:checked { background: color-mix(in srgb, var(--lampe) 70%, #000) !important; border-color: var(--lampe) !important; }
+html body .schalter input:checked { background: color-mix(in srgb, var(--wahl, var(--lampe)) 70%, #000) !important; border-color: var(--wahl, var(--lampe)) !important; }
 
 /* Cockpit im Kampf: Blech aus dem Entwurf, die Balken liegen in seinen Rinnen. Balken und Verhalten kommen aus mech-anzeige.css */
 .kampf #ma { --akzent: var(--neon); --rahmen: #0000; --knauf: #0000; --platte: #08111ae6; grid-template: 23px 16px 2px 8px 14px 14px / 1fr 64px 1fr; row-gap: 0; column-gap: 0; left: 5px; right: 5px; max-width: 395px; margin: 0 auto; }
@@ -112,7 +112,7 @@ html body .schalter input:checked { background: color-mix(in srgb, var(--lampe) 
 [data-art=schrift] .lk-farbe i { width: auto; background: none; box-shadow: none !important; color: var(--f); font: 700 15px/20px Rajdhani, sans-serif; text-shadow: 0 0 7px var(--f) !important; }
 .lk-feld.lk-metall i:not(#_) { box-sizing: border-box; width: calc(100% - 4px); height: 32px; color: #fff; font: 700 10px/13px Rajdhani, sans-serif; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .lk-zu { font-size: 18px; }
-button:focus-visible { outline: 2px solid var(--lampe) !important; outline-offset: 2px; }
+button:focus-visible { outline: 2px solid var(--wahl, var(--lampe)) !important; outline-offset: 2px; }
 html body #dungeon-liste .kachel:not(#_)::after { color: var(--neon); }
 html body #dungeon-liste .kachel-lv:not(#_) { color: var(--neon-text); }
 
@@ -130,7 +130,7 @@ html body :is(#tech-fenster, #dungeon-fenster, #zeitmaschine-fenster, #menue).fe
 html body .lk-tafel:not(#_), html body #info:has(.ziel-liste.tag) #info-titel, .uhtml #tpunkte, .uhtml #zpunkte {
   position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; min-width: 168px; height: 50px; margin: 12px auto 2px; padding: 0 12px;
   border: 10px solid var(--stahl); border-image: var(--teil-schild, none) 74 / 17px stretch; font: 700 27px/1 Rajdhani, Inter, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--neon) !important; text-shadow: var(--nl) !important;
-  background: conic-gradient(from -14deg at 14px 100%, color-mix(in srgb, var(--lampe) 38%, #0000) 0 30deg, #0000 0) left / 50% 100% no-repeat, conic-gradient(from -16deg at calc(100% - 14px) 100%, color-mix(in srgb, var(--lampe) 38%, #0000) 0 30deg, #0000 0) right / 50% 100% no-repeat, linear-gradient(color-mix(in srgb, var(--stahl) 24%, #0e0c0a), var(--stahl-dunkel)) !important; background-clip: padding-box !important; }
+  background: conic-gradient(from -14deg at 14px 100%, color-mix(in srgb, var(--wahl, var(--lampe)) 38%, #0000) 0 30deg, #0000 0) left / 50% 100% no-repeat, conic-gradient(from -16deg at calc(100% - 14px) 100%, color-mix(in srgb, var(--wahl, var(--lampe)) 38%, #0000) 0 30deg, #0000 0) right / 50% 100% no-repeat, linear-gradient(color-mix(in srgb, var(--stahl) 24%, #0e0c0a), var(--stahl-dunkel)) !important; background-clip: padding-box !important; }
 html body .lk-tafel:not(#_)::before, html body #info:has(.ziel-liste.tag) #info-titel::before, .uhtml :is(#tpunkte, #zpunkte)::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: calc(100% + 6px); height: 14px; pointer-events: none;
   background: repeating-linear-gradient(#6d6a62 0 4px, #1b1b1a 4px 6px) left / 5px 100% no-repeat, repeating-linear-gradient(#6d6a62 0 4px, #1b1b1a 4px 6px) right / 5px 100% no-repeat; }
 html body .lk-schluessel::after, .uhtml :is(#tpunkte, #zpunkte)::after { content: ""; order: -1; width: 28px; height: 28px; background: currentColor; -webkit-mask: var(--zeichen) center / contain no-repeat; mask: var(--zeichen) center / contain no-repeat; }
@@ -155,13 +155,13 @@ html body .lk-haupt:not(#_):disabled, .uhtml .kn.lk-haupt:not(#_):is(.arm, .zu, 
 .uhtml #tstand > small { grid-column: 3; }
 .uhtml #treiter { border: 0; margin: 2px 0; }
 .uhtml .tr { border-radius: 6px; }
-.uhtml .tr[aria-selected=true] { background: color-mix(in srgb, var(--lampe) 18%, #0e0c0a) !important; box-shadow: inset 0 0 0 2px var(--lampe) !important; }
+.uhtml .tr[aria-selected=true] { background: color-mix(in srgb, var(--wahl, var(--lampe)) 18%, #0e0c0a) !important; box-shadow: inset 0 0 0 2px var(--wahl, var(--lampe)) !important; }
 .uhtml .tp { background: none !important; border: 0 !important; }
 .uhtml .tlinien, .uhtml .tlinien path { fill: none !important; stroke-linejoin: round; stroke-linecap: butt; stroke-dasharray: none !important; animation: none !important; }
 .uhtml .tlinien .rand { stroke: #14110f; stroke-width: 13; }
 .uhtml .tlinien .rohr { stroke: color-mix(in srgb, var(--stahl) 55%, #2b2723); stroke-width: 8; }
-.uhtml .tlinien .rand.an { stroke: color-mix(in srgb, var(--lampe) 32%, #14110f) !important; }
-.uhtml .tlinien .rohr.an { stroke: color-mix(in srgb, var(--lampe) 78%, var(--metall)) !important; stroke-width: 6; }
+.uhtml .tlinien .rand.an { stroke: color-mix(in srgb, var(--wahl, var(--lampe)) 32%, #14110f) !important; }
+.uhtml .tlinien .rohr.an { stroke: color-mix(in srgb, var(--wahl, var(--lampe)) 78%, var(--metall)) !important; stroke-width: 6; }
 .uhtml .kt { width: 80px; height: 80px; justify-content: center; font-size: 11.5px; line-height: 12px; text-shadow: none; }
 .uhtml .kt:not(#_)::before { top: 0; width: 80px; height: 80px; background: var(--teil-rund, radial-gradient(closest-side, var(--stahl-dunkel) 90%, var(--stahl) 92% 98%, #0000)) center / contain no-repeat !important; animation: none; scale: 1; }
 .uhtml .kt i { scale: .54; margin-block: -19px -13px; }
@@ -170,7 +170,7 @@ html body .lk-haupt:not(#_):disabled, .uhtml .kn.lk-haupt:not(#_):is(.arm, .zu, 
 .uhtml .kt.schloss:not(#_)::before { filter: grayscale(.8) brightness(.72); }
 .uhtml .kt.schloss i { background: url(../bilder/look/schloss.webp) center / contain no-repeat !important; filter: none !important; }
 .uhtml .kt.schloss :is(span, b) { color: #f0ede4 !important; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
-.uhtml .kt.up:not(.wahl)::after { display: block !important; top: -3px; width: 86px; height: 86px; background: none; border: 2px solid var(--lampe); box-sizing: border-box; animation: none; box-shadow: 0 0 9px color-mix(in srgb, var(--lampe) 60%, #0000); }
+.uhtml .kt.up:not(.wahl)::after { display: block !important; top: -3px; width: 86px; height: 86px; background: none; border: 2px solid var(--wahl, var(--lampe)); box-sizing: border-box; animation: none; box-shadow: 0 0 9px color-mix(in srgb, var(--wahl, var(--lampe)) 60%, #0000); }
 /* Gewählter Knoten (Harry 30.12., „passt“): umlaufender Lichtbogen, glimmender Schein, Funke in der Leitung */
 .uhtml .kt.wahl:not(#_) { border-radius: 50%; animation: kt-glut 3.4s ease-in-out infinite; }
 .uhtml .kt.wahl:not(#_)::after { content: ""; display: block !important; position: absolute; inset: -6px; left: -6px; top: -6px; width: auto; height: auto; translate: 0; border: 0; border-radius: 50%; box-shadow: none; pointer-events: none;
@@ -192,9 +192,9 @@ html body #dungeon-fenster.fenster.seite:not(#_) > .karte { display: flex; flex-
 html body #dungeon-liste.kachel-raster:not(#_) { flex: 1; min-height: 0; overflow-y: auto; scroll-padding: 14px; align-content: start; gap: 10px; padding: 4px; }
 html body #dungeon-liste .kachel:not(#_) { position: relative; display: block; height: 104px; padding: 0; overflow: visible; box-sizing: border-box; border: 8px solid var(--stahl) !important; border-image: var(--teil-schild, none) 74 / 15px stretch !important; border-radius: 6px; box-shadow: none; background: var(--tor, none) center / cover no-repeat padding-box, #14110f padding-box !important; }
 html body #dungeon-liste .kachel-bild { display: none; }
-html body #dungeon-liste .kachel:not(#_) .kachel-lv { position: absolute; left: 50%; right: auto; top: -4px; bottom: auto; translate: -50% 0; padding: 2px 20px 3px; font: 700 14px/17px Rajdhani, Inter, sans-serif; text-transform: uppercase; color: var(--neon) !important; text-shadow: none; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%); background: linear-gradient(color-mix(in srgb, var(--lampe) 30%, #0e0c0a), #0e0c0a) !important; }
+html body #dungeon-liste .kachel:not(#_) .kachel-lv { position: absolute; left: 50%; right: auto; top: -4px; bottom: auto; translate: -50% 0; padding: 2px 20px 3px; font: 700 14px/17px Rajdhani, Inter, sans-serif; text-transform: uppercase; color: var(--neon) !important; text-shadow: none; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%); background: linear-gradient(color-mix(in srgb, var(--wahl, var(--lampe)) 30%, #0e0c0a), #0e0c0a) !important; }
 html body #dungeon-liste .kachel:not(.lk-gitter):not(#_)::after { position: absolute; left: 50%; bottom: -8px; translate: -50% 0; width: max-content; max-width: 92%; padding: 1px 12px 2px; font: 700 15px/19px Rajdhani, Inter, sans-serif; text-shadow: none; border-radius: 4px; border: 2px solid #14110f; background: radial-gradient(circle at 5px 50%, #14110f 1.6px, #0000 2px), radial-gradient(circle at calc(100% - 5px) 50%, #14110f 1.6px, #0000 2px), var(--stahl); color: var(--stahl-schrift); }
-html body #dungeon-liste .kachel[aria-pressed=true]:not(#_) { border-image: none !important; border: 3px solid var(--lampe) !important; box-shadow: 0 0 12px color-mix(in srgb, var(--lampe) 60%, #0000), inset 0 0 16px color-mix(in srgb, var(--lampe) 45%, #0000); }
+html body #dungeon-liste .kachel[aria-pressed=true]:not(#_) { border-image: none !important; border: 3px solid var(--wahl, var(--lampe)) !important; box-shadow: 0 0 12px color-mix(in srgb, var(--wahl, var(--lampe)) 60%, #0000), inset 0 0 16px color-mix(in srgb, var(--wahl, var(--lampe)) 45%, #0000); }
 html body #dungeon-liste .kachel[aria-pressed=true]:not(#_)::after { bottom: -3px; }
 html body #dungeon-liste .kachel[aria-pressed=true]:not(#_) .kachel-lv { top: 0; }
 html body #dungeon-liste .kachel.lk-gitter:not(#_) { height: 84px; background: url(../bilder/look/schloss-kette.webp) center / auto 92% no-repeat, repeating-linear-gradient(90deg, #0000 0 15px, #0c0b0a 15px 16px, #57534b 17px, #35322d 20px, #0c0b0a 21px 22px), #0e0c0a !important; }
@@ -224,7 +224,7 @@ html body .lk-info-zeile .knopf[hidden] { display: none; }
 .uhtml #zteile { position: relative; border: 0; background: none; height: 330px; margin-top: -330px; padding: 4px 0; box-sizing: border-box; display: grid; grid-template: repeat(6, 1fr) / 104px 104px; grid-auto-flow: column; justify-content: space-between; gap: 6px; pointer-events: none; }
 .uhtml #zteile .kl:not(#_) { height: auto; min-height: 0; pointer-events: auto; grid-template: 1fr 1fr / 34px 1fr; padding: 0 4px; border: 4px solid var(--stahl) !important; border-image: var(--teil-kachel, none) 74 / 9px stretch !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; }
 .uhtml #zteile { border-bottom: 0 !important; }
-.uhtml #zteile .kl.wahl:not(#_) { border-image: none !important; border: 2px solid var(--lampe) !important; border-radius: 6px; padding: 0 6px; box-shadow: 0 0 9px color-mix(in srgb, var(--lampe) 50%, #0000) !important; }
+.uhtml #zteile .kl.wahl:not(#_) { border-image: none !important; border: 2px solid var(--wahl, var(--lampe)) !important; border-radius: 6px; padding: 0 6px; box-shadow: 0 0 9px color-mix(in srgb, var(--wahl, var(--lampe)) 50%, #0000) !important; }
 .uhtml #zteile .kl > span { grid-area: 1 / 2; align-self: end; font: 700 10.5px/13px Rajdhani, Inter, sans-serif; letter-spacing: -.02em; white-space: nowrap; color: var(--neon); }
 .uhtml #zteile .kl > b { grid-area: 2 / 2; align-self: start; white-space: nowrap; font-size: 10.5px; padding: 0 4px; letter-spacing: -.02em; }
 .uhtml #zteile .kl > :is(em, small) { display: none; }
@@ -244,7 +244,7 @@ html body #menue details.tafel:not(#_) { padding-top: 10px; }
 html body #menue .tafel > h3:not(#_) { position: absolute; left: 50%; top: -26px; translate: -50% 0; margin: 0; padding: 4px 26px 5px; white-space: nowrap; font: 700 18px/21px Rajdhani, Inter, sans-serif; text-transform: uppercase; border-radius: 5px; border: 2px solid #14110f; background: radial-gradient(circle at 9px 50%, var(--stahl) 2.4px, #0000 3px), radial-gradient(circle at calc(100% - 9px) 50%, var(--stahl) 2.4px, #0000 3px), linear-gradient(color-mix(in srgb, var(--stahl) 34%, #0e0c0a), var(--stahl-dunkel)); box-shadow: 0 0 0 2px var(--stahl); }
 html body #menue .lk-reihe { grid-template-columns: repeat(4, 1fr); }
 html body #menue .lk-feld { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; border: 7px solid var(--stahl); border-image: var(--teil-kachel, none) 74 / 11px stretch; border-radius: 9px; color: var(--neon); }
-html body #menue .lk-feld.wahl { border-image: none; border: 2px solid var(--lampe); box-shadow: 0 0 9px color-mix(in srgb, var(--lampe) 45%, #0000); }
+html body #menue .lk-feld.wahl { border-image: none; border: 2px solid var(--wahl, var(--lampe)); box-shadow: 0 0 9px color-mix(in srgb, var(--wahl, var(--lampe)) 45%, #0000); }
 html body #menue .lk-farbe i { width: 100%; height: 34px; }
 html body #menue input[type=range] { appearance: none; -webkit-appearance: none; height: 44px; margin: 0; padding: 0; border: 0; box-shadow: none; background: linear-gradient(#0b0e11, #1b2126) center / 100% 8px no-repeat; }
 html body #menue input[type=range]::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; border: 3px solid var(--stahl); background: #0b0e11; }
@@ -290,9 +290,9 @@ html body #dungeon-auto:not(#_) { flex: none; padding: 6px 16px; }
 html body .login-tag:not(#_) { grid-column: auto; min-height: 66px; padding: 15px 1px 3px; justify-content: center; border: 7px solid var(--stahl) !important; border-image: var(--teil-kachel, none) 74 / 11px stretch !important; border-radius: 9px !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; box-shadow: none !important; opacity: 1; color: var(--neon-text); }
 html body .login-tag:not(#_) > span:first-child { position: absolute; top: -4px; left: 50%; translate: -50% 0; padding: 0 9px; white-space: nowrap; font: 700 12px/15px Rajdhani, Inter, sans-serif; color: var(--stahl-schrift); background: var(--stahl); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 6px 100%); }
 html body .login-tag.da:not(#_) .login-lohn { opacity: .4; }
-html body .login-tag.da:not(#_)::after { content: ""; inset: 14px 0 0; right: 0; top: 14px; background: var(--lampe); -webkit-mask: var(--haken) center / 34px no-repeat; mask: var(--haken) center / 34px no-repeat; filter: drop-shadow(0 0 4px #000); }
+html body .login-tag.da:not(#_)::after { content: ""; inset: 14px 0 0; right: 0; top: 14px; background: var(--wahl, var(--lampe)); -webkit-mask: var(--haken) center / 34px no-repeat; mask: var(--haken) center / 34px no-repeat; filter: drop-shadow(0 0 4px #000); }
 :root { --haken: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4.5'%3E%3Cpath d='M3 13l6 6L21 5'/%3E%3C/svg%3E"); }
-html body .login-tag.heute:not(#_) { border: 2px solid var(--lampe) !important; border-image: none !important; padding: 20px 6px 8px; background: linear-gradient(color-mix(in srgb, var(--lampe) 20%, #0e0c0a), #0e0c0a) !important; box-shadow: 0 0 9px color-mix(in srgb, var(--lampe) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--lampe) 22%, #0000) !important; color: var(--neon); }
+html body .login-tag.heute:not(#_) { border: 2px solid var(--wahl, var(--lampe)) !important; border-image: none !important; padding: 20px 6px 8px; background: linear-gradient(color-mix(in srgb, var(--wahl, var(--lampe)) 20%, #0e0c0a), #0e0c0a) !important; box-shadow: 0 0 9px color-mix(in srgb, var(--wahl, var(--lampe)) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--wahl, var(--lampe)) 22%, #0000) !important; color: var(--neon); }
 html body .login-tag.heute:not(#_) > span:first-child { top: 1px; }
 html body #login-holen:not(#_) { margin-top: 14px; }
 html body .login-lohn:not(#_) { gap: 3px; flex-wrap: wrap; justify-content: center; }
@@ -307,7 +307,7 @@ html body #info:has(.ziel-liste.tag) #info-zu:not(#_) { top: 14px; right: 4px; w
 html body .ziel-liste :is(.ziel, .ziel.fertig):not(#_) { position: relative; overflow: hidden; opacity: 1; padding: 6px 8px 12px; border: 6px solid var(--stahl); border-image: var(--teil-kachel, none) 74 / 10px stretch; border-radius: 8px; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; color: var(--neon-text); }
 html body .ziel-liste .ziel:not(#_) > b { opacity: 1; color: var(--neon); text-shadow: var(--nl); font: 700 15px/18px Rajdhani, Inter, sans-serif; text-transform: uppercase; }
 html body .ziel-liste.tag .ziel:not(#_)::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #0e0c0a; box-shadow: inset 0 0 0 1px var(--stahl); }
-html body .ziel-liste.tag .ziel:not(#_) > i { position: absolute; left: 0; bottom: 0; height: 6px; max-width: 100%; background: var(--lampe); box-shadow: 0 0 6px var(--lampe); }
+html body .ziel-liste.tag .ziel:not(#_) > i { position: absolute; left: 0; bottom: 0; height: 6px; max-width: 100%; background: var(--wahl, var(--lampe)); box-shadow: 0 0 6px var(--wahl, var(--lampe)); }
 html body .ziel-liste.tag .ziel.truhe:not(#_) { min-height: 58px; padding-left: 66px; background: url(../bilder/gemini/kleine-symbole/truhe.webp) 6px 45% / 52px no-repeat, linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
 html body .ziel-liste.tag > .lk-haupt:not(#_) { position: sticky; bottom: 0; z-index: 1; margin-top: 4px; }
 
@@ -320,7 +320,7 @@ html body #neu-album > div:not(#_) { gap: 8px; }
 html body #neu-album > p + div:not(#_) { padding: 22px 8px 10px; border: 10px solid var(--stahl); border-image: var(--teil-schild, none) 74 / 17px stretch; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
 html body #neu-album figure:not(#_) { box-sizing: border-box; aspect-ratio: 1; padding: 0; border: 7px solid var(--stahl); border-image: var(--teil-kachel, none) 74 / 11px stretch; border-radius: 9px; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; color: var(--neon-text); overflow: hidden; }
 html body #neu-album figure.zu:not(#_) { background: url(../bilder/look/schloss-kette.webp) center / 92% no-repeat, linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
-html body #neu-album figure.wahl:not(#_) { border: 2px solid var(--lampe); border-image: none; background: linear-gradient(color-mix(in srgb, var(--lampe) 20%, #0e0c0a), #0e0c0a); box-shadow: 0 0 9px color-mix(in srgb, var(--lampe) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--lampe) 22%, #0000); color: var(--neon); }
+html body #neu-album figure.wahl:not(#_) { border: 2px solid var(--wahl, var(--lampe)); border-image: none; background: linear-gradient(color-mix(in srgb, var(--wahl, var(--lampe)) 20%, #0e0c0a), #0e0c0a); box-shadow: 0 0 9px color-mix(in srgb, var(--wahl, var(--lampe)) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--wahl, var(--lampe)) 22%, #0000); color: var(--neon); }
 html body #neu-album figure img:not(#_) { height: calc(100% - 16px); aspect-ratio: auto; object-fit: contain; }
 html body #neu-album h3:not(#_) { margin: 16px 0 8px; text-align: center; color: var(--neon); text-shadow: var(--nl); }
 html body #neu-album div button:not(#_) { border: 2px solid var(--stahl); }
@@ -339,17 +339,17 @@ html body .rang-liste li:not(#_) { --platz: var(--stahl); min-height: 44px; box-
 html body .rang-liste li:nth-child(1):not(#_) { --platz: #c9a227; }
 html body .rang-liste li:nth-child(2):not(#_) { --platz: #9aa4ad; }
 html body .rang-liste li:nth-child(3):not(#_) { --platz: #b0683a; }
-html body .rang-liste li.ich:not(#_) { --platz: var(--lampe); box-shadow: 0 0 9px color-mix(in srgb, var(--lampe) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--lampe) 22%, #0000); }
+html body .rang-liste li.ich:not(#_) { --platz: var(--wahl, var(--lampe)); box-shadow: 0 0 9px color-mix(in srgb, var(--wahl, var(--lampe)) 45%, #0000), inset 0 0 10px color-mix(in srgb, var(--wahl, var(--lampe)) 22%, #0000); }
 html body .rang-liste li:not(#_) > span:first-child { min-width: 26px; }
 html body .rang-liste .rang-bild:not(#_), html body .rang-ich .rang-bild:not(#_) { width: 36px; height: 36px; border: 2px solid var(--stahl); border-radius: 5px; background: #0e0c0a; }
-html body .rang-ich:not(#_) { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 3px solid var(--lampe); border-radius: 7px; background: #0e0c0a; font: 700 17px/20px Rajdhani, Inter, sans-serif; color: var(--neon); }
+html body .rang-ich:not(#_) { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 3px solid var(--wahl, var(--lampe)); border-radius: 7px; background: #0e0c0a; font: 700 17px/20px Rajdhani, Inter, sans-serif; color: var(--neon); }
 
 /* Hinweis-Kasten: links der Vater, sein Satz als Hologramm im Blechkasten, „Verstanden“ als gelber Knopf */
 html body #einfuehrung:not(#_) { box-sizing: border-box; min-height: 84px; flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px; padding: 6px 6px 6px 76px; border: 8px solid var(--stahl) !important; border-image: var(--teil-schild, none) 74 / 14px stretch !important; border-radius: 10px !important; box-shadow: none !important;
   background: url(../bilder/familie/vater-stehend.webp) 2px 2px / 68px auto no-repeat, linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; }
 /* Sitzt die Mutter am Steuerpult (js/pilot.js), steht sie im Kasten */
 html[data-pilot="mutter"] body #einfuehrung:not(#_) { background-image: url(../bilder/familie/mutter-stehend.webp), linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
-html body #einfuehrung-text:not(#_) { flex: 1 1 100%; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--lampe) 55%, #0000); border-radius: 4px; background: #0e0c0acc; font: 600 13px/17px Inter, system-ui, sans-serif; color: var(--neon); }
+html body #einfuehrung-text:not(#_) { flex: 1 1 100%; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--wahl, var(--lampe)) 55%, #0000); border-radius: 4px; background: #0e0c0acc; font: 600 13px/17px Inter, system-ui, sans-serif; color: var(--neon); }
 html body #einfuehrung-weiter:not(#_) { min-height: 40px; padding: 0 32px !important; border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 29px stretch !important; background: none !important; font: 700 15px/1 Rajdhani, Inter, sans-serif; text-transform: uppercase; color: #15120a !important; text-shadow: none !important; }
 
 /* Kaufen auf der Mech-Seite: „Ausbauen“ ist der gelbe Warnknopf, zu teuer = ausgeschaltet. Die Karte selbst bleibt, bis die Kommandozentrale abgenommen ist. */
@@ -380,7 +380,7 @@ html body #kopf:not(#_) { background: var(--grund-oben) !important; border-botto
 html body #kopf #chip-zeit:not(#_) { background: none !important; box-shadow: none !important; clip-path: none; }
 html body #kopf :is(#chip-geld, #chip-geld.ohne-btc):not(#_) { background: #0006 !important; border: 1px solid #0000 !important; box-shadow: inset 0 1px 3px #000a !important; border-radius: 6px; }
 html body #kopf .chip-bild:not(#_) { border-color: var(--metall) !important; box-shadow: none !important; }
-html body #kopf #chip-xp:not(#_), .uhtml :is(#wellenbalken, #zielbalken):not(#_) { background: var(--lampe) !important; }
+html body #kopf #chip-xp:not(#_), .uhtml :is(#wellenbalken, #zielbalken):not(#_) { background: var(--wahl, var(--lampe)) !important; }
 html body #kopf #menue-knopf:not(#_) { color: var(--leise) !important; }
 html body #leiste:not(#_) { background: var(--grund-unten) !important; border-top: 2px solid #0b0a09 !important; box-shadow: inset 0 3px 0 -1px var(--metall) !important; }
 html body #leiste .rund:not(#_), html body #leiste .rund.an:not(#_), html body #reiter .reiter-knopf:not(#_), html body #reiter .reiter-knopf.an:not(#_) {
@@ -392,7 +392,7 @@ html body :is(#leiste .rund, #reiter .reiter-knopf):not(.an):not(#_) { filter: b
 /* Ausgewählt: dieselbe Platte, von der Lampe angestrahlt */
 html body :is(#leiste .rund.an, #reiter .reiter-knopf.an):not(#_) { filter: none !important; }
 html body :is(#leiste .rund.an, #reiter .reiter-knopf.an):not(#_)::before { content: ""; position: absolute; inset: -4px; z-index: -1; border-radius: 4px; pointer-events: none;
-  background: radial-gradient(70% 100% at 50% 0, color-mix(in srgb, var(--lampe) 62%, #0000), #0000), linear-gradient(var(--lampe), var(--lampe)) 50% 0 / 44% 3px no-repeat; }
+  background: radial-gradient(70% 100% at 50% 0, color-mix(in srgb, var(--wahl, var(--lampe)) 62%, #0000), #0000), linear-gradient(var(--wahl, var(--lampe)), var(--wahl, var(--lampe))) 50% 0 / 44% 3px no-repeat; }
 html body #reiter .reiter-knopf:not(#_) { position: relative; isolation: isolate; }
 .rund[data-n]:not([data-n=""]):not(#_)::after { background: #a8392b; border: 1px solid #1a0d0a; color: #fff3df; box-shadow: none; }
 html body #reiter:not(#_) { background: var(--grund-unten) !important; border: 0 !important; }
@@ -402,13 +402,13 @@ html body #reiter:not(#_) { background: var(--grund-unten) !important; border: 0
 .kampf #ziele-knopf:not(#_) { background: linear-gradient(#171512f2, #171512d0) !important; }
 .kampf #tempo:not(#_) { background: #0008 !important; border: 1px solid var(--metall) !important; border-image: none !important; border-radius: 5px !important; }
 html body :is(#energie-chip, #ton-knopf, #test-knopf):not(#_) { background: #171512d9 !important; border: 1px solid #0b0a09 !important; box-shadow: inset 0 0 0 1px var(--metall) !important; color: var(--creme) !important; border-radius: 6px !important; }
-html body .neu-zeile:not(#_) { gap: 0; background: #171512e6; border-radius: 6px; box-shadow: inset 3px 0 0 var(--lampe); padding-left: 12px; }
-html body .neu-zeile:not(#_) > b { background: none !important; color: var(--lampe) !important; padding: 0; }
+html body .neu-zeile:not(#_) { gap: 0; background: #171512e6; border-radius: 6px; box-shadow: inset 3px 0 0 var(--wahl, var(--lampe)); padding-left: 12px; }
+html body .neu-zeile:not(#_) > b { background: none !important; color: var(--wahl, var(--lampe)) !important; padding: 0; }
 html body .neu-zeile:not(#_) .knopf:not(#_) { background: none !important; border: 0 !important; color: var(--creme) !important; margin: 0; padding: 0 10px; text-shadow: none !important; animation: none; }
 html body .neu-zeile:not(#_) .zu:not(#_) { color: var(--leise) !important; }
 .kampf #ma::before { background-image: var(--teil-cockpit); }
 .kampf #ma-evo:not(#_) { color: var(--creme) !important; text-shadow: 0 1px 2px #000, 0 0 2px #000 !important; }
-.kampf #ma-seg s.voll { background: var(--lampe); }
+.kampf #ma-seg s.voll { background: var(--wahl, var(--lampe)); }
 .kampf #ma { --platte: #0b0a09d9; --rille: #0b0a09e6; }
 
 /* Mech-Seite: kein Rahmen um die ganze Seite, dafür ein Träger mit Lampe unter dem Bild */
@@ -418,9 +418,9 @@ html body .fenster.seite:not(#_) > .karte:not(#_) { border: 0 solid #0000 !impor
 .uhtml #buehne:not(#_) { border: 0 !important; }
 .uhtml #tabs:not(#_) { position: relative; background: none !important; border: 0 !important; height: 62px; padding: 19px 6px 0 !important; gap: 3px; box-sizing: border-box; }
 .uhtml #tabs:not(#_)::before { content: ""; position: absolute; z-index: 3; left: 50%; top: -15px; width: 420px; height: 31px; translate: -50% 0; background: var(--teil-traeger) center / 100% 100%; }
-.uhtml #tabs:not(#_)::after { content: ""; position: absolute; z-index: 2; left: 50%; top: -52px; width: 300px; height: 104px; translate: -50% 0; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--lampe) 48%, #0000), #0000); }
+.uhtml #tabs:not(#_)::after { content: ""; position: absolute; z-index: 2; left: 50%; top: -52px; width: 300px; height: 104px; translate: -50% 0; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--wahl, var(--lampe)) 48%, #0000), #0000); }
 .uhtml #tabs .tab:not(#_) { height: 41px; min-height: 0; background: #0005 !important; border: 0 !important; border-radius: 4px 4px 0 0 !important; color: var(--leise) !important; padding: 0; font-size: 10.5px; }
-.uhtml #tabs .tab[aria-selected=true]:not(#_) { color: var(--creme) !important; background: linear-gradient(color-mix(in srgb, var(--lampe) 26%, #0000), #0000), #0003 !important; box-shadow: inset 0 -3px 0 var(--lampe) !important; }
+.uhtml #tabs .tab[aria-selected=true]:not(#_) { color: var(--creme) !important; background: linear-gradient(color-mix(in srgb, var(--wahl, var(--lampe)) 26%, #0000), #0000), #0003 !important; box-shadow: inset 0 -3px 0 var(--wahl, var(--lampe)) !important; }
 .uhtml #raster:not(#_) { gap: 5px 4px; padding: 6px 6px 4px; }
 .uhtml #raster .pl:not(#_) { background: none !important; border: 5px solid #0000 !important; border-image: var(--teil-kachel) 74 fill / 10px stretch !important; border-radius: 0 !important; box-shadow: none !important; filter: none !important; animation: none !important; outline: 0; height: 69px; padding: 0; color: var(--creme); }
 .uhtml #raster .pl:not(#_)::before { display: none; }
@@ -431,19 +431,19 @@ html body .fenster.seite:not(#_) > .karte:not(#_) { border: 0 solid #0000 !impor
 .uhtml #raster .pl:not(#_) > small { color: var(--leise) !important; }
 /* bezahlbar: kleine Lampe an */
 .uhtml #raster .pl.up:not(#_)::before { display: block; content: ""; inset: auto; left: 0; top: 0; width: 7px; height: 7px; border-radius: 50%; background: #9be37a; filter: none; box-shadow: 0 0 0 1.5px #0b0a09, 0 0 7px #7fd35c; }
-.uhtml #raster .pl.wahl:not(#_)::after { display: block !important; content: ""; position: absolute; inset: -4px; z-index: 0; border: 2px solid var(--lampe) !important; border-radius: 5px; opacity: 1; mix-blend-mode: normal; background: radial-gradient(90% 80% at 50% 0, color-mix(in srgb, var(--lampe) 26%, #0000), #0000); box-shadow: 0 0 10px color-mix(in srgb, var(--lampe) 45%, #0000); }
+.uhtml #raster .pl.wahl:not(#_)::after { display: block !important; content: ""; position: absolute; inset: -4px; z-index: 0; border: 2px solid var(--wahl, var(--lampe)) !important; border-radius: 5px; opacity: 1; mix-blend-mode: normal; background: radial-gradient(90% 80% at 50% 0, color-mix(in srgb, var(--wahl, var(--lampe)) 26%, #0000), #0000); box-shadow: 0 0 10px color-mix(in srgb, var(--wahl, var(--lampe)) 45%, #0000); }
 .uhtml #karte:not(#_) { height: 62px; margin: 2px 6px 0; padding: 0 2px 0 6px; gap: 3px; background: none !important; border: 7px solid #0000 !important; border-image: var(--teil-schild) 74 fill / 14px stretch !important; border-radius: 0 !important; box-shadow: none !important; }
 .uhtml #karte #kname:not(#_) { color: var(--creme) !important; text-shadow: 0 1px 2px #000 !important; }
 .uhtml #karte #kinfo:not(#_) { color: var(--creme) !important; text-shadow: 0 1px 2px #000; }
 .uhtml :is(#karte, #tkarte, #mkarte, #dkarte) .mal:not(#_) { flex: 0 0 33px; width: 33px; height: 40px; min-height: 0; background: #0b0a09b0 !important; border: 1px solid #0b0a09 !important; border-image: none !important; border-radius: 4px !important; color: var(--leise) !important; font-size: 12px; }
-.uhtml :is(#karte, #tkarte, #mkarte, #dkarte) .mal[aria-pressed=true]:not(#_) { color: var(--creme) !important; box-shadow: inset 0 -3px 0 var(--lampe) !important; }
+.uhtml :is(#karte, #tkarte, #mkarte, #dkarte) .mal[aria-pressed=true]:not(#_) { color: var(--creme) !important; box-shadow: inset 0 -3px 0 var(--wahl, var(--lampe)) !important; }
 .uhtml #karte #bauen:not(#_) { flex: 0 0 104px; width: 104px; min-width: 0; height: 46px; min-height: 0; padding: 0 !important; background: none !important; border: 0 solid #0000 !important; border-image: url(../bilder/look/warn-kurz.webp) 0 96 fill / 0 23px stretch !important; border-radius: 0 !important; filter: none !important; color: #15120a !important; text-shadow: none !important; box-shadow: none !important; }
 .uhtml #karte #bauen:not(#_) small { color: inherit !important; }
 .uhtml #karte #bauen:is(.arm, :disabled):not(#_) { border-image-source: url(../bilder/look/warn-kurz-aus.webp) !important; color: #e4dccb !important; }
 .uhtml #evo:not(#_) { margin: 7px 12px 0; color: var(--creme); }
 .uhtml #evo .go:not(#_) { color: var(--creme) !important; }
 .uhtml #evo .bal:not(#_) { transform: none; background: var(--rille2) !important; border: 1px solid #000 !important; box-shadow: 0 0 0 1px var(--metall); }
-.uhtml #evobalken:not(#_) { background: var(--lampe) !important; }
+.uhtml #evobalken:not(#_) { background: var(--wahl, var(--lampe)) !important; }
 .uhtml #raster .pl:not(#_) > span { font-size: 11px; letter-spacing: -.045em; }
 .uhtml #ausruestung-bereich:not(#_), .uhtml #bauteile:not(#_), .uhtml #raster:not(#_), .uhtml.einzeln:not(#_) { background: none !important; }
 html body .fenster.seite:not(#_), html body .fenster.seite:not(#_) .effekt-wirt { background: var(--grund) !important; }
@@ -461,22 +461,22 @@ html body #menue .tafel > h3:not(#_):not(#_) { border: 8px solid #0000; border-i
 html body :is(textarea, input:not([type=range], [type=checkbox])):not(#_) { background: #0b0a0999 !important; border: 1px solid var(--metall) !important; color: var(--creme) !important; }
 html body .schalter input[type=checkbox]:not(:checked):not(#_) { background: #0b0a09 !important; border-color: var(--metall) !important; }
 html body .schalter input[type=checkbox]:not(#_)::before { background: var(--creme) !important; }
-html body .gleiter:not(#_) { border-color: var(--lampe); background: color-mix(in srgb, var(--lampe) 20%, #0000); }
+html body .gleiter:not(#_) { border-color: var(--wahl, var(--lampe)); background: color-mix(in srgb, var(--wahl, var(--lampe)) 20%, #0000); }
 html body :is(.level-wahl button, .za-karte):not(#_) { background: #0b0a09b0; border-color: var(--metall); color: var(--creme); }
-html body .level-wahl .halten.an:not(#_) { border-color: var(--lampe); color: var(--lampe); }
+html body .level-wahl .halten.an:not(#_) { border-color: var(--wahl, var(--lampe)); color: var(--wahl, var(--lampe)); }
 
 /* Bunker */
-html body .bunker-funk:not(#_) { background: #0b0a09b0 !important; border: 1px solid var(--metall) !important; box-shadow: inset 3px 0 0 var(--lampe) !important; border-radius: 5px; color: var(--creme) !important; }
+html body .bunker-funk:not(#_) { background: #0b0a09b0 !important; border: 1px solid var(--metall) !important; box-shadow: inset 3px 0 0 var(--wahl, var(--lampe)) !important; border-radius: 5px; color: var(--creme) !important; }
 html body .bunker-modul :is(span, i):not(#_) { color: var(--leise); }
 html body .bunker-modul :is(b, strong):not(#_) { color: var(--creme); }
 
 /* Kommandozentrale: Fächer und Tafel aus demselben Metall. Das Hologramm am Pult bleibt blau, es ist eine Anzeige. */
-.uhtml:not(#_) { --z-text: var(--creme); --z-text-leise: var(--leise); --z-rand: var(--metall); --z-blatt: var(--stahl-dunkel); --z-blatt-rand: var(--metall); --z-trenner: var(--metall); --z-kachel: #0000; --z-kachel-2: #0000; --z-neu: #0000; --z-punkt: #a8392b; --z-satz: #0b0a0999; --z-vater: var(--lampe); --z-knopf: #171512e6; --z-schild: #171512e6; --z-zu: var(--creme); }
+.uhtml:not(#_) { --z-text: var(--creme); --z-text-leise: var(--leise); --z-rand: var(--metall); --z-blatt: var(--stahl-dunkel); --z-blatt-rand: var(--metall); --z-trenner: var(--metall); --z-kachel: #0000; --z-kachel-2: #0000; --z-neu: #0000; --z-punkt: #a8392b; --z-satz: #0b0a0999; --z-vater: var(--wahl, var(--lampe)); --z-knopf: #171512e6; --z-schild: #171512e6; --z-zu: var(--creme); }
 .uhtml #wertknopf:not(#_) { color: var(--creme); }
 .uhtml #plaetze:not(#_) { position: relative; padding: 18px 6px 6px; gap: 5px; flex-basis: 248px; }
 /* Träger mit der Lampe des Mechs zwischen Bild und Plätzen */
 .uhtml #plaetze:not(#_)::before { content: ""; position: absolute; z-index: 5; left: 50%; top: -15px; width: 420px; height: 31px; translate: -50% 0; pointer-events: none; background: var(--teil-traeger) center / 100% 100%; }
-.uhtml #plaetze:not(#_)::after { content: ""; position: absolute; z-index: 4; left: 50%; top: -52px; width: 300px; height: 104px; translate: -50% 0; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--lampe) 40%, #0000), #0000); }
+.uhtml #plaetze:not(#_)::after { content: ""; position: absolute; z-index: 4; left: 50%; top: -52px; width: 300px; height: 104px; translate: -50% 0; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--wahl, var(--lampe)) 40%, #0000), #0000); }
 .uhtml .platz:not(#_) { border: 6px solid #0000; border-image: var(--teil-kachel, none) 74 fill / 13px stretch; border-radius: 0; padding: 0; }
 .uhtml .platz.neu:not(#_)::after { right: 2px; top: 2px; box-shadow: 0 0 0 1.5px #0b0a09; }
 .uhtml #farbe:not(#_) { border-color: var(--metall); border-radius: 6px; }
@@ -485,7 +485,7 @@ html body .bunker-modul :is(b, strong):not(#_) { color: var(--creme); }
 
 /* Kaufkarten: Fach mit Metallrand, wächst mit dem Text */
 .uhtml :is(#mkarte, #dkarte, #zkarte):not(#_) { height: auto; min-height: 62px; padding-block: 3px; box-sizing: border-box; background: none !important; border: 7px solid #0000 !important; border-image: var(--teil-kachel, none) 74 fill / 13px stretch !important; border-radius: 0 !important; box-shadow: none !important; }
-.uhtml :is(.pl, .kl, .mu12).wahl:not(#_) { outline: 0; box-shadow: 0 0 9px color-mix(in srgb, var(--lampe) 45%, #0000) !important; border-color: var(--lampe) !important; }
+.uhtml :is(.pl, .kl, .mu12).wahl:not(#_) { outline: 0; box-shadow: 0 0 9px color-mix(in srgb, var(--wahl, var(--lampe)) 45%, #0000) !important; border-color: var(--wahl, var(--lampe)) !important; }
 html body :is(#zurueck, .info-karte, #login .karte, #menue .karte, #kurzmeldung, #hinweis, #event-band, #boss-leben, #beute-streifen, .fenster > .karte, .neu-fenster):not(#_) { box-shadow: none !important; }
 html body #info-zu:not(#_):not(#_) { width: 44px; height: 44px; border: 0 !important; border-radius: 50% !important; font-size: 0; filter: var(--x-hell, none); background: var(--teil-schliessen, var(--stahl)) center / contain no-repeat !important; box-shadow: none !important; }
 html body .fenster.seite:not(#_) > .karte:not(.effekt-wirt):not(#_):not(:has(> .effekt-wirt)) { padding: 6px 8px 10px !important; }
@@ -512,7 +512,7 @@ html body #reiter:not(#_) { background: var(--grund-unten) !important; }
 .uhtml #tabs .tab:not(#_), .uhtml #tabs .tab[aria-selected=true]:not(#_), html body #reiter .reiter-knopf:not(#_), html body #reiter .reiter-knopf.an:not(#_) {
   border: 6px solid #0000 !important; border-bottom-width: 0 !important; border-image: var(--teil-reiter, none) 56 56 0 fill / 13px 13px 0 stretch !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
 .uhtml #tabs .tab:not([aria-selected=true]):not(#_) { filter: brightness(.72); }
-.uhtml #tabs .tab[aria-selected=true]:not(#_) { background: linear-gradient(0deg, #0000 40%, color-mix(in srgb, var(--lampe) 30%, #0000)) padding-box !important; box-shadow: inset 0 -3px 0 var(--lampe) !important; }
+.uhtml #tabs .tab[aria-selected=true]:not(#_) { background: linear-gradient(0deg, #0000 40%, color-mix(in srgb, var(--wahl, var(--lampe)) 30%, #0000)) padding-box !important; box-shadow: inset 0 -3px 0 var(--wahl, var(--lampe)) !important; }
 .uhtml #tabs .tab:not(#_) { height: 44px; }
 .uhtml #tabs:not(#_) { height: 66px; }
 @media (max-height: 700px) { .uhtml #tabs:not(#_) { height: 58px; } .uhtml #tabs .tab:not(#_) { height: 42px; } }
@@ -522,7 +522,7 @@ html body :is(#handel-inhalt,#rigs-inhalt) .reiter-knopf:not(#_) { white-space: 
 /* Komplett-Test 30.12. (320x568): der Knopf „Zeitreise“ lag auf dem Kasten „Alles bleibt“ */
 @media (orientation: portrait) and (max-height: 620px) {
   .uhtml :is(#zbuehne, #zteile):not(#_) { zoom: .92; }
-  .uhtml #zsprung:not(#_) > div:not(#_) { width: 100%; max-width: 310px; margin: 4px auto 8px; padding: 4px 6px; column-gap: 8px; border: 1px solid var(--lampe) !important; border-image: none !important; border-radius: 6px; background: #100f0ee6 !important; line-height: 13px; }
+  .uhtml #zsprung:not(#_) > div:not(#_) { width: 100%; max-width: 310px; margin: 4px auto 8px; padding: 4px 6px; column-gap: 8px; border: 1px solid var(--wahl, var(--lampe)) !important; border-image: none !important; border-radius: 6px; background: #100f0ee6 !important; line-height: 13px; }
   .uhtml #zsprung > div > span:first-child { font-size: 15px; line-height: 17px; }
   .uhtml #zsprung > div > span { font-size: 11px; }
 }
@@ -531,3 +531,13 @@ html body :is(#handel-inhalt,#rigs-inhalt) .reiter-knopf:not(#_) { white-space: 
 @media (orientation: portrait) and (max-height: 620px) { .uhtml #tbaum:not(#_) { min-height: 0; } }
 /* Komplett-Test 30.12.: auf niedrigen Handys liegt die Seitenzahl der Story-Karte im Bild, deshalb auf eigenem dunklem Schild */
 @media (orientation: portrait) and (max-height: 620px) { html body .neu-story > div:nth-child(2):not(#_) { width: fit-content; padding: 2px 8px; border-radius: 6px; background: #0a0d13ee; } }
+
+/* Probe 30.12. */
+.lk-feld.lk-metall:not(#_) { height: 62px; grid-template-rows: 40px 14px; }
+.lk-feld.lk-metall i:not(#_) { width: 40px; height: 40px; background: var(--kachel) center / contain no-repeat !important; box-shadow: none !important; font-size: 0; }
+.lk-feld.lk-metall::after { content: attr(data-name); font: 600 10px/12px Rajdhani, sans-serif; color: var(--creme); white-space: nowrap; }
+.lk-feld.lk-metall { border-image: none !important; border: 1px solid #ffffff22 !important; }
+.lk-feld.lk-metall.wahl { border: 2px solid var(--wahl) !important; }
+/* 1: Raketen-Menü wie die Drohnen-Karten: ruhige Flächen */
+html body .neu-saetze:not(#_) .knopf:not(#_), html body #werkstatt:not(#_):not(#__) { border-image: none !important; border: 1px solid color-mix(in srgb, var(--wahl) 45%, #0000) !important; border-radius: 10px !important; background: #14171c !important; box-shadow: none !important; }
+html body #werkstatt:not(#_):not(#__) { font-size: 13px; line-height: 17px; padding: 8px 10px; }

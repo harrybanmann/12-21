@@ -9,7 +9,7 @@
 .gt-kette.r { left: 84%; }
 
 .gt-sieg .gt-blech { margin-top: 26px; }
-.gt-sieg .gt-glas { border: 14px solid var(--stahl); border-image: var(--teil-kachel, none) 74 fill / 24px stretch; border-radius: 10px; padding: 14px 8px 12px; text-align: center; background: linear-gradient(color-mix(in srgb, var(--lampe) 16%, #06121b), #050d14) padding-box; }
+.gt-sieg .gt-glas { border: 14px solid var(--stahl); border-image: var(--teil-kachel, none) 74 fill / 24px stretch; border-radius: 10px; padding: 14px 8px 12px; text-align: center; background: linear-gradient(color-mix(in srgb, var(--wahl, var(--lampe)) 16%, #06121b), #050d14) padding-box; }
 .gt-niederlage { top: 0 !important; }
 .gt-niederlage .gt-blech { width: min(78%, 310px); aspect-ratio: 760 / 472; margin-top: calc(env(safe-area-inset-top) - 26px); background: var(--teil-rahmen, none) center / 100% 100% no-repeat; animation: gt-fall .8s var(--ab) cubic-bezier(.3, 0, .5, 1) both, gt-kippen .5s calc(var(--ab) + 1.3s) cubic-bezier(.4, 0, .5, 1.6) both; }
 .gt-niederlage .gt-kette { left: 14.6%; bottom: calc(100% - 1px); width: 17px; margin-left: -8.5px; background-size: 17px 26.4px; }
@@ -29,9 +29,9 @@
 .gt-lampe, .gt-sockel { position: absolute; left: 50%; width: 52px; height: 13px; margin-left: -26px; box-sizing: border-box; border: 2px solid #0b0f13; border-radius: 3px 3px 8px 8px; background: linear-gradient(#fff4, #0006), var(--stahl); }
 .gt-lampe { top: 0; }
 .gt-sockel { bottom: 0; border-radius: 8px 8px 3px 3px; }
-.gt-kegel { position: absolute; inset: 12px 0; transform-origin: 50% 0; background: linear-gradient(color-mix(in srgb, var(--lampe) 62%, #0000), #071019c7 40%, #071019e0 88%, color-mix(in srgb, var(--lampe) 55%, #0000)); clip-path: polygon(30% 0, 70% 0, 100% 46%, 100% 90%, 76% 100%, 24% 100%, 0 90%, 0 46%); animation: gt-kegel .3s var(--t) ease-out both; }
+.gt-kegel { position: absolute; inset: 12px 0; transform-origin: 50% 0; background: linear-gradient(color-mix(in srgb, var(--wahl, var(--lampe)) 62%, #0000), #071019c7 40%, #071019e0 88%, color-mix(in srgb, var(--wahl, var(--lampe)) 55%, #0000)); clip-path: polygon(30% 0, 70% 0, 100% 46%, 100% 90%, 76% 100%, 24% 100%, 0 90%, 0 46%); animation: gt-kegel .3s var(--t) ease-out both; }
 .gt-strahl > :is(.gt-zeichen, b, small) { position: relative; animation: gt-holo .45s calc(var(--t) + .15s) ease-out both; }
-.gt-zeichen { display: block; width: 38px; height: 38px; background: var(--lampe); -webkit-mask: var(--bild) center / contain no-repeat; mask: var(--bild) center / contain no-repeat; }
+.gt-zeichen { display: block; width: 38px; height: 38px; background: var(--wahl, var(--lampe)); -webkit-mask: var(--bild) center / contain no-repeat; mask: var(--bild) center / contain no-repeat; }
 .gt-zeichen.geld { --bild: url(../bilder/look/symbol-geld.webp); }
 .gt-zeichen.tech { --bild: url(../bilder/look/symbol-tech.webp); }
 .gt-zeichen.waffe { --bild: url(../bilder/look/symbol-waffe.webp); }

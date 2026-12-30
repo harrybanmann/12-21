@@ -266,7 +266,7 @@ export function satzLeiste(vor, faehigkeiten, danach) {
     laden.className = "knopf klein";
     sichern.className = "knopf klein still";
     laden.textContent = liste ? "Auswahl " + n + " anlegen" : "Auswahl " + n + " (leer)";
-    sichern.textContent = "💾";
+    sichern.textContent = "Speichern";
     sichern.setAttribute("aria-label", "Auswahl " + n + " speichern");
     laden.disabled = !liste;
     laden.onclick = () => faehigkeiten.belegen(liste) && danach();

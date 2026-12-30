@@ -8,7 +8,7 @@
 .mkart .txt{min-width:0}.mkart .txt>b,.mkart .txt>small{display:block}.mkart .txt>b{font-size:14px}.mkart .txt>small{font-size:12px;color:#d3dde8}
 .mkart .balken{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin:5px 0 2px}
 .mkart .balken i{height:7px;border-radius:2px;background:#0a0c10;border:1px solid #4a535e}.mkart .balken i.an{background:linear-gradient(#8ff0ff,#1f9fc4);border-color:#8ff0ff}.mkart.max .balken i.an{background:linear-gradient(#ffe9a0,#d99a1e);border-color:#ffe9a0}
-.mkart em{display:grid;place-items:center;min-width:70px;max-width:92px;min-height:46px;font:800 12px/1.2 system-ui,sans-serif;font-style:normal;text-align:center;white-space:pre-line;color:#fff;border:9px solid transparent;border-image:url(../bilder/look/metall/14/knopf.webp) 40 fill / 11px stretch}
+.mkart em{display:grid;place-items:center;min-width:70px;max-width:92px;min-height:46px;padding:0 3px;font:800 11px/1.2 system-ui,sans-serif;font-style:normal;text-align:center;white-space:pre-line;color:#fff;border:9px solid transparent;border-image:url(../bilder/look/metall/14/knopf.webp) 40 fill / 11px stretch}
 .mkart.frei em{border-image-source:url(../bilder/look/metall/18/knopf.webp);animation:karte-lockt 2s ease-in-out infinite}.mkart.teuer em{color:#9aa6b3}.mkart.zu>*{filter:saturate(.15) brightness(.65)}.mkart.zu em{border-image-source:url(../bilder/look/metall/23/knopf.webp)}.mkart.max em{border-image-source:url(../bilder/look/metall/19/knopf.webp)}
 @keyframes karte-lockt{50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){.mkart.frei em{animation:none}}

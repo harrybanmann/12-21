@@ -62,4 +62,6 @@ assert.ok(s.includes("heimSicht()>=1&&Math.random()<dt*VG*3.6"), "keine neue Sta
 assert.ok(s.includes("const heimHeck=()=>PL-90*S+TORH*S*TORS*.5"), "ganz drin heißt: der Fuß des schrägen Risses ist am Heck vorbei");
 assert.ok(s.includes("const HS=heimStaub(),HC=heimSchnitt();") && s.includes("if(heimSchnitt()){dust(false);cx.restore()}"), "Rauch und Staub werden an derselben Kante abgeschnitten wie der Mech");
 assert.ok(s.includes("const heimStaub=()=>gl01((heimSicht()-.33)/.5);"), "der Staub ist weg, bevor das letzte Drittel des Mechs verschwindet");
+// Tester 30.12.: der Kampf lief hinter Geschichte und Hinweisen weiter
+assert.match(main, /const liestGerade = \(\) => !\$\("geschichte"\)\.hidden/);
 console.log("ok heimfahrt");

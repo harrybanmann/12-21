@@ -239,7 +239,7 @@ export function aufstiegZeigen({ za, vorher, heil, name, boss, story, neues, gel
     ebenen: [...(gereist ? [] : [welt(kulisse(vorher, heil), "alt", ["fern"]), neu("div", "gf-riss")]), welt(grossBild("aufstieg"), "neu gemalt"), mech(), neu("div", "gf-blitz")],
     oben: name,
     titel: "Zeitalter " + za,
-    schild: { art: "sieg", klein: "Boss besiegt", drunter: beute.length ? [beuteReihe(beute)] : [] },
+    schild: { art: "sieg", klein: "Zeitalter " + vorher + " geschafft", drunter: beute.length ? [beuteReihe(beute)] : [] },
     teile: [neu("p", "", boss + " ist besiegt. " + story), tausch({ vonZa: vorher, nachZa: za, ...geld }), ...neues.map((n) => neu("p", "gf-neu", "Neu: " + n))],
     knoepfe: [{ text: "Weiter", warn: true }],
   });

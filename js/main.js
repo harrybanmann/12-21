@@ -471,7 +471,7 @@ function tick() {
     drohneSchritt(sekunden);
     tempoMerken(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
-    const steht = heimfahrt || kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen || waechterAuftritt(); // offene Schatzkammer, Auftritt des Wächters: der Kampf wartet
+    const steht = heimfahrt || liestGerade() || kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen || waechterAuftritt(); // offene Schatzkammer, Auftritt des Wächters: der Kampf wartet
     if (!steht && !document.hidden) schubStarten();
     let rest = (steht ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
     do {
@@ -825,7 +825,7 @@ function kampfZeichnen() {
     $("boss-fuellung").style.width = (100 * gross.leben) / gross.maxLeben + "%";
   }
   mechBildHolen();
-  kampfAnzeigen(z);
+  kampfAnzeigen({ ...z, dungeon: kampf.imDungeon() }); // im Dungeon steht oben die Kammer, nicht das Kampf-Level
   kampfToene(z);
   muniZeichnen(z);
   spielerLebenVorher = z.spielerLeben;
@@ -1203,7 +1203,9 @@ function leisteZeichnen() {
     else if (LEISTE_BILD[g.id]) rund.style.setProperty("--bild", G("untere-leiste/" + LEISTE_BILD[g.id]));
     else rund.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${NAV_SVG[g.id] || ""}</svg>`;
     knopf.append(rund, el("span", "rund-name", g.name));
-    knopf.addEventListener("click", () => (an ? seiteSchliessen() : seiteOeffnen(g.id, g.id === "kampf" ? (kampf.istKosmos() ? "kosmos-buehne" : "arena") : undefined)));
+    // Tipp auf MECH in einer offenen Auswahl führt zur Übersicht, nicht in den Kampf
+    const inWahl = () => g.id === "held" && offenerReiter === "mech-fenster" && !mechZeichnen.suche("#auswahl").hidden;
+    knopf.addEventListener("click", () => (an ? (inWahl() ? mechZeichnen.oeffnen(-1) : seiteSchliessen()) : seiteOeffnen(g.id, g.id === "kampf" ? (kampf.istKosmos() ? "kosmos-buehne" : "arena") : undefined)));
     leiste.append(knopf);
   }
   if (imKampf()) kampfReiterZeichnen(); // auch wenn der Turm von selbst endet
@@ -1821,7 +1823,7 @@ function kistenUhr() {
     zahlAlt = faehigkeiten.gebaut(); // auch bei geschlossenem Menü, sonst blinkt beim Öffnen „fertig“ für eine alte Rakete
     if (!uhr.offsetParent) return;
     const n = faehigkeiten.naechste();
-    if (neu) bis = performance.now() + 1500;
+    if (neu) bis = performance.now() + 3000;
     const fertig = performance.now() < bis;
     const s = n ? Math.ceil(n.sekunden) : 0;
     const k = faehigkeiten.kisten();
@@ -1840,8 +1842,9 @@ function kistenUhr() {
     if (!plaetze.offsetParent) return;
     const k = faehigkeiten.kisten();
     [...plaetze.children].forEach((p, i) => {
-      p.className = i < k.bau ? "bau" : i < k.max ? "frei" : "zu";
-      p.textContent = i < k.bau ? "im Bau" : i < k.max ? "frei" : "Zeitalter " + (i + 1);
+      const da = i === Math.min(k.bau, k.max - 1) && performance.now() < bis; // der eben fertig gewordene Bauplatz leuchtet (Tester: „nichts sichtbar“)
+      p.className = da ? "fertig" : i < k.bau ? "bau" : i < k.max ? "frei" : "zu";
+      p.textContent = da ? "✓ fertig" : i < k.bau ? "im Bau" : i < k.max ? "frei" : "Zeitalter " + (i + 1);
     });
   }, 500);
   setInterval(zeigen, 500);
@@ -2803,6 +2806,8 @@ function einfuehrungSetzen(n) {
 let vaterStill = false; // „Überspringen“ beim Hinweis des Vaters: Ruhe bis zur nächsten Boss-Niederlage
 let einstiegId = "", einstiegRest = ""; // Rest = Fenster, das vom letzten Schritt noch offen ist
 const einstiegOffen = () => stand.gemeinsam.einfuehrung === 1;
+// Der Kampf wartet, solange der Spieler liest: Geschichte, Hinweis mit „Weiter“ (auch „neues Zeitalter“), Einstiegs-Schritt außerhalb des Kampfes
+const liestGerade = () => !$("geschichte").hidden || !!document.getElementById("pilot-frage") || (!$("einfuehrung").hidden && (!$("einfuehrung-weiter").hidden || !imKampf()));
 function einstiegErledigt(id) {
   const e = stand.gemeinsam.einstieg;
   if (!einstiegOffen() || e.fertig.includes(id)) return;

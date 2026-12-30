@@ -961,7 +961,7 @@ export function kampfAnzeige(szene, api) {
     txt(q("#tempo"), api.tempo() + "×");
     q("#tempo").setAttribute("aria-label", "Kampf-Tempo " + api.tempo() + "-fach, antippen zum Wechseln");
     q("#zielbalken").style.width = api.fortschritt() * 100 + "%";
-    txt(q("#stufe-text"), z.boss ? "Boss · " + Math.ceil(z.bossRest) + " Sek." : ko ? "Stockwerk " + ko.welle : "Level " + z.stufe + "/100" + (z.elite ? " · Elite" : ""));
+    txt(q("#stufe-text"), z.dungeon ? (z.dungeon.waechter ? "Dungeon · Wächter" : "Dungeon · Kammer " + z.dungeon.kammer + " von 3") : z.boss ? "Boss · " + Math.ceil(z.bossRest) + " Sek." : ko ? "Stockwerk " + ko.welle : "Level " + z.stufe + "/100" + (z.elite ? " · Elite" : ""));
     q("#wellenbalken").style.width = (z.boss ? (100 * z.bossRest) / 30 : Math.min(100, ko ? ((ko.welle - 1) % 10) * 10 + 10 : z.stufe)) + "%";
     const g = z.gegner.find((x) => (x.boss || x.zwischen) && x.leben > 0);
     q("#boss-knopf").hidden = !g;

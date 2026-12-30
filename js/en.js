@@ -134,6 +134,10 @@ export default {
 
   // artefakt-ui.js
   "Zeitalter {0}": "Era {0}",
+  "Dungeon · Wächter": "Dungeon · Guardian",
+  "Dungeon · Kammer {0} von 3": "Dungeon · Chamber {0} of 3",
+  "Zeitalter {0} geschafft": "Era {0} cleared",
+  "✓ fertig": "✓ done",
   "Baum fertig = nächster öffnet": "Finish a tree to open the next",
   "MAX": "MAX",
   "Forschen": "Research",

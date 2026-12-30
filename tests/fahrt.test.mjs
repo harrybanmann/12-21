@@ -64,4 +64,6 @@ console.log("ok");
   assert.deepEqual(arten.slice(0, 8), ["A", "A", "A", "C", "A", "A", "A", "A"]);
   for (const x of ["C"]) assert.ok(stopp[x] - stopp.A > 2.4 && stopp[x] - stopp.A < 3, x + " wartet: " + JSON.stringify(stopp));
 }
+// Harry 30.12.2026 („viel zu schnell“): keine Fahrt-Art darf das Vollgas noch einmal vervielfachen
+assert.ok(!/BOOST/.test((await import("node:fs")).readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8")));
 console.log("ok vollgas");

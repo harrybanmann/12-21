@@ -952,6 +952,14 @@ export function kampfAnzeige(szene, api) {
     const alt = zahlen[n], neu = alt === undefined || !takt ? soll : alt + (soll - alt) * takt;
     return Math.ceil((zahlen[n] = Math.abs(soll - neu) < Math.max(0.5, soll * 0.002) ? soll : neu));
   };
+  // Level-Anzeige erst wechseln, wenn der letzte Gegner auch im Bild gefallen ist (die Bühne lässt ihn bis 0,8 s sterben)
+  let stufeGezeigt = 0, stufeAb = 0;
+  const stufeSpaet = (n) => {
+    if (n === stufeGezeigt) return (stufeAb = 0), n;
+    stufeAb ||= performance.now() + 900;
+    if (n < stufeGezeigt || !stufeGezeigt || performance.now() >= stufeAb) (stufeGezeigt = n), (stufeAb = 0);
+    return stufeGezeigt;
+  };
   return (z) => {
     const ko = z.kosmos, m = z.spielerLeben / z.maxLeben, evo = bt.evo();
     txt(q("#zielzahl"), ko ? "Bestes " + ko.beste : z.lebend + "/" + z.gesamt);
@@ -961,7 +969,7 @@ export function kampfAnzeige(szene, api) {
     txt(q("#tempo"), api.tempo() + "×");
     q("#tempo").setAttribute("aria-label", "Kampf-Tempo " + api.tempo() + "-fach, antippen zum Wechseln");
     q("#zielbalken").style.width = api.fortschritt() * 100 + "%";
-    txt(q("#stufe-text"), z.dungeon ? (z.dungeon.waechter ? "Dungeon · Wächter" : "Dungeon · Kammer " + z.dungeon.kammer + " von 3") : z.boss ? "Boss · " + Math.ceil(z.bossRest) + " Sek." : ko ? "Stockwerk " + ko.welle : "Level " + z.stufe + "/100" + (z.elite ? " · Elite" : ""));
+    txt(q("#stufe-text"), z.dungeon ? (z.dungeon.waechter ? "Dungeon · Wächter" : "Dungeon · Kammer " + z.dungeon.kammer + " von 3") : z.boss ? "Boss · " + Math.ceil(z.bossRest) + " Sek." : ko ? "Stockwerk " + ko.welle : "Level " + stufeSpaet(z.stufe) + "/100" + (z.elite ? " · Elite" : ""));
     q("#wellenbalken").style.width = (z.boss ? (100 * z.bossRest) / 30 : Math.min(100, ko ? ((ko.welle - 1) % 10) * 10 + 10 : z.stufe)) + "%";
     const g = z.gegner.find((x) => (x.boss || x.zwischen) && x.leben > 0);
     q("#boss-knopf").hidden = !g;

@@ -825,7 +825,7 @@ function kampfZeichnen() {
     $("boss-fuellung").style.width = (100 * gross.leben) / gross.maxLeben + "%";
   }
   mechBildHolen();
-  kampfAnzeigen({ ...z, dungeon: kampf.imDungeon() }); // im Dungeon steht oben die Kammer, nicht das Kampf-Level
+  kampfAnzeigen({ ...z, dungeon: kampf.imDungeon() || kammerOffen }); // im Dungeon steht oben die Kammer, nicht das Kampf-Level
   kampfToene(z);
   muniZeichnen(z);
   spielerLebenVorher = z.spielerLeben;
@@ -2806,8 +2806,8 @@ function einfuehrungSetzen(n) {
 let vaterStill = false; // „Überspringen“ beim Hinweis des Vaters: Ruhe bis zur nächsten Boss-Niederlage
 let einstiegId = "", einstiegRest = ""; // Rest = Fenster, das vom letzten Schritt noch offen ist
 const einstiegOffen = () => stand.gemeinsam.einfuehrung === 1;
-// Der Kampf wartet, solange der Spieler liest: Geschichte, Hinweis mit „Weiter“ (auch „neues Zeitalter“), Einstiegs-Schritt außerhalb des Kampfes
-const liestGerade = () => !$("geschichte").hidden || !!document.getElementById("pilot-frage") || (!$("einfuehrung").hidden && (!$("einfuehrung-weiter").hidden || !imKampf()));
+// Der Kampf wartet, solange der Spieler liest: Pilot-Frage, Geschichte, Hinweis mit „Verstanden“ (auch „neues Zeitalter“)
+const liestGerade = () => !$("geschichte").hidden || !!document.getElementById("pilot-frage") || (!$("einfuehrung").hidden && !$("einfuehrung-weiter").hidden);
 function einstiegErledigt(id) {
   const e = stand.gemeinsam.einstieg;
   if (!einstiegOffen() || e.fertig.includes(id)) return;

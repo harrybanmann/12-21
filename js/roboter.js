@@ -420,6 +420,17 @@ dazu("raum-11-12", { teile: [["11-12-drohne", 0, 38.62, 17.12, 8.75, 9, 42, 0.02
 // Nicht bis zum nächsten Eintrag weitersuchen: raum-02-06 hat absichtlich keinen.
 const davor = (datei) => datei?.replace(/-(\d\d)$/, (_, s) => (s < 3 ? "" : "-" + String(s - (s % 3)).padStart(2, "0")));
 export const raumVon = (nr, datei) => ({ ...RAEUME[nr], ...(STUFEN[datei] || STUFEN[davor(datei)]) });
+// Zwischenstufen, deren Möbel anders stehen als auf der Stufe darunter (Tester 30.12.2026: Anzeigen schwebten an der Wand).
+// Alle Angaben in Prozent des quadratischen Ausschnitts, den das Spiel zeigt.
+const wie = (datei, mehr) => (STUFEN[datei] = { ...STUFEN[davor(datei)], ...mehr });
+const ohne = (nr, datei, weg) => Object.fromEntries(["schirm", "kurve", "zeilen"].map((k) => [k, (raumVon(nr, datei)[k] || []).filter((q) => !weg(q))]));
+for (const d of ["raum-04-10", "raum-04-11"]) wie(d, { schirm: [[0, 39, 3.6, 10]], zeilen: [[0, 40, 3.4, 8]], radar: [77.2, 50.2, 5.6] });
+wie("raum-06-10", { schirm: [[0, 31, 5.8, 9], [61.5, 62, 6, 4.5]], kurve: [], zeilen: [] });
+wie("raum-06-11", { schirm: [[0, 31, 5.8, 9]], kurve: [], zeilen: [], holo: [[55, 54, 23, 13]] });
+for (const d of ["raum-08-04", "raum-08-05"]) wie(d, ohne(7, d, (q) => q[0] === 7 && q[1] === 38)); // Pinnwand
+wie("raum-08-08", ohne(7, "raum-08-08", (q) => q[1] > 40 && q[1] < 50 && q[0] > 30)); // obere Reihe: dort hängt die Karte
+wie("raum-08-11", { schirm: [[32, 43, 11, 8.5], [57, 43, 11, 8.5], [44, 53, 12, 7], [65, 36, 25, 17], [9.5, 26.3, 20, 2.6], [37.5, 26.3, 25, 2.6], [67.5, 26.3, 23.5, 2.6]], zeilen: [[33, 44, 9, 6]], blinken: [[31, 44, 38, 15], [31.3, 68.5, 4, 9]] });
+wie("raum-12-08", ohne(11, "raum-12-08", (q) => q[0] >= 75 && q[1] > 54)); // rechts unten ist nur Wand
 
 export function roboterStarten(flaeche, nr, datei) {
   const raum = raumVon(nr, datei), c = neu(G, G), g = c.getContext("2d");

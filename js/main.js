@@ -2806,8 +2806,10 @@ function einfuehrungSetzen(n) {
 let vaterStill = false; // „Überspringen“ beim Hinweis des Vaters: Ruhe bis zur nächsten Boss-Niederlage
 let einstiegId = "", einstiegRest = ""; // Rest = Fenster, das vom letzten Schritt noch offen ist
 const einstiegOffen = () => stand.gemeinsam.einfuehrung === 1;
-// Der Kampf wartet, solange der Spieler liest: Pilot-Frage, Geschichte, Hinweis mit „Verstanden“ (auch „neues Zeitalter“)
-const liestGerade = () => !$("geschichte").hidden || !!document.getElementById("pilot-frage") || (!$("einfuehrung").hidden && !$("einfuehrung-weiter").hidden);
+// Der Kampf wartet, solange der Spieler liest: Pilot-Frage, Geschichte, Sieg-Karte (#gross), Hinweis mit „Verstanden“ (auch „neues Zeitalter“)
+// und Kauf-Hinweise (das Geld dafür ist schon da). „Zurück in den Kampf“ und die Truhe halten nichts an.
+const KAUF_HINWEIS = ["waffe", "ausdauer", "bauteil", "rakete"];
+const liestGerade = () => !$("geschichte").hidden || !!document.getElementById("pilot-frage") || !$("gross").hidden || (!$("einfuehrung").hidden && (!$("einfuehrung-weiter").hidden || KAUF_HINWEIS.includes(einstiegId)));
 function einstiegErledigt(id) {
   const e = stand.gemeinsam.einstieg;
   if (!einstiegOffen() || e.fertig.includes(id)) return;
@@ -4450,7 +4452,7 @@ async function start() {
     raketen: () => {
       if (!frei("faehigkeiten")) return { offen: false, anzahl: 0 };
       const an = faehigkeiten.aktive(), i = raketeBillig(), w = i === undefined ? null : faehigkeiten.werte(i);
-      return { offen: true, frei: !!freieRakete(), anzahl: an.length, bild: an.length ? grafik.faehigkeitBild(faehigkeiten.werte(an[0])) : "", ziel: w && { name: w.name, level: w.level, vorher: w.wirkung, nachher: w.naechste, preis: faehigkeiten.levelKosten(i) } };
+      return { offen: true, voll: !faehigkeiten.naechste(), frei: !!freieRakete(), anzahl: an.length, bild: an.length ? grafik.faehigkeitBild(faehigkeiten.werte(an[0])) : "", ziel: w && { name: w.name, level: w.level, vorher: w.wirkung, nachher: w.naechste, preis: faehigkeiten.levelKosten(i) } };
     },
     raketeAusbauen: () => {
       const i = raketeBillig();

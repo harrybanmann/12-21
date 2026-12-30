@@ -698,6 +698,7 @@ export default {
   "Für heute ist die Beute leer. Morgen gibt es neue, der Schlüssel bleibt dir.": "No loot left for today. New loot comes tomorrow, and you keep the key.",
   "Stufe {0} war zu stark. Der Schlüssel bleibt dir.": "Tier {0} was too strong. You keep the key.",
   "Kammer {0} von 3": "Chamber {0} of 3",
+  "Kammer {0}/3": "Chamber {0}/3",
   "{0} · {1} · Verlassen ✕": "{0} · {1} · Leave ✕",
   "Auto Stufe": "Auto tier",
   "Sieg in Stufe": "Victory in tier",

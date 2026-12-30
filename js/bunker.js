@@ -141,6 +141,10 @@ export function bunkerSeite(wurzel, bunker, api) {
     }
     ansicht.querySelector(".zurueck").addEventListener("click", () => ((offen = -1), zeichnen()));
     zeichnen();
+    // Ausbau-Knopf unter dem Raum nie hinter der unteren Leiste lassen (Tester 30.12.2026)
+    const knopf = ansicht.querySelector(".bunker-modul");
+    knopf.style.scrollMarginBottom = "130px";
+    knopf.scrollIntoView?.({ block: "nearest" });
   };
   knoepfe.forEach((b) => b.addEventListener("click", () => raum(+b.dataset.i)));
   wehr.forEach((b) => b.addEventListener("click", () => bunker.wehrKaufen(+b.dataset.w) && (api.gekauft(), zeichnen())));

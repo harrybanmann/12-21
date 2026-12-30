@@ -772,6 +772,8 @@ export function mechSeite(fenster, api) {
   let imBild = false;
   const filmAn = () => {
     if (!imBild || window.EFFEKTE === "aus") return kistenFilm.pause();
+    // Lager voll: nichts wird gebaut, also steht das Bild der Werkbank statt des Schweiß-Films (Tester 30.12.2026)
+    if (api.raketen().voll) return void (kistenFilm.getAttribute("src") && (kistenFilm.pause(), kistenFilm.removeAttribute("src"), kistenFilm.load()));
     if (!kistenFilm.src) kistenFilm.src = "bilder/video/raketen-kiste.mp4"; // 1,4 MB erst, wenn er zu sehen ist
     kistenFilm.play().catch(() => {});
   };
@@ -783,6 +785,7 @@ export function mechSeite(fenster, api) {
   });
   new IntersectionObserver(([e]) => ((imBild = e.isIntersecting), filmAn())).observe(kistenFilm);
   document.addEventListener("pointerup", () => kistenFilm.paused && filmAn()); // Stromsparmodus sperrt Autoplay: der nächste Tipp startet
+  setInterval(() => imBild && filmAn(), 1000); // Lager wird voll oder wieder frei
   function szene() {
     const s = q("#mszene"), da = tab === 2 || tab === 8 || (tab === 6 && !!api.schild.stufe()); // ohne Ausbau bleibt die bewegte Werkstatt zu sehen
     s.hidden = !da;
@@ -969,7 +972,7 @@ export function kampfAnzeige(szene, api) {
     txt(q("#tempo"), api.tempo() + "×");
     q("#tempo").setAttribute("aria-label", "Kampf-Tempo " + api.tempo() + "-fach, antippen zum Wechseln");
     q("#zielbalken").style.width = api.fortschritt() * 100 + "%";
-    txt(q("#stufe-text"), z.dungeon ? (z.dungeon.waechter ? "Dungeon · Wächter" : "Dungeon · Kammer " + z.dungeon.kammer + " von 3") : z.boss ? "Boss · " + Math.ceil(z.bossRest) + " Sek." : ko ? "Stockwerk " + ko.welle : "Level " + stufeSpaet(z.stufe) + "/100" + (z.elite ? " · Elite" : ""));
+    txt(q("#stufe-text"), z.dungeon ? (z.dungeon.waechter ? "Dungeon · Wächter" : "Kammer " + z.dungeon.kammer + "/3") : z.boss ? "Boss · " + Math.ceil(z.bossRest) + " Sek." : ko ? "Stockwerk " + ko.welle : "Level " + stufeSpaet(z.stufe) + "/100" + (z.elite ? " · Elite" : ""));
     q("#wellenbalken").style.width = (z.boss ? (100 * z.bossRest) / 30 : Math.min(100, ko ? ((ko.welle - 1) % 10) * 10 + 10 : z.stufe)) + "%";
     const g = z.gegner.find((x) => (x.boss || x.zwischen) && x.leben > 0);
     q("#boss-knopf").hidden = !g;

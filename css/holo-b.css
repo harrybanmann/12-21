@@ -151,6 +151,6 @@ html body .kachel.rund .kachel-punkt:not(#_) { border-radius: 50%; }
   html body #leiste .rund[data-n]:not([data-n=""]):not(#_)::after, html body #leiste.mergbar [data-id="held"]:not(#_)::after { animation: none; }
 }
 /* Bunker: ausbaubares Modul. Rahmen pulsiert, das Bild selbst bleibt voll sichtbar */
-html body .bunker-modul.bereit:not(.wahl):not(#_) { outline: 2px solid #ffd24a; box-shadow: 0 0 10px #ffc21a, inset 0 0 14px #ffc21a !important; animation: leuchtrand 1.6s steps(6) infinite !important; }
+html body .bunker-modul.bereit:not(.wahl):not(#_) { outline: 2px solid #ffd24a; box-shadow: 0 0 10px #ffc21a, inset 0 0 14px #ffc21a !important; animation: leuchtrand 1.6s ease-in-out infinite !important; }
 @keyframes leuchtrand { 50% { outline-color: #ffd24a55; } }
 @media (prefers-reduced-motion: reduce) { html body .bunker-modul.bereit:not(.wahl):not(#_) { animation: none !important; } }

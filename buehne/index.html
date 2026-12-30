@@ -1273,7 +1273,7 @@ function tor(P){const{x,y,h,e,a,s,k,himmel}=P;if(a<.1)RB[s]=0;if(!(a>0))return;T
  cx.globalAlpha=1;
  if(still){const B=pbild(t,1);if(B)cx.drawImage(B,x-rx*1.5,y-ry*1.5,rx*3,ry*3);cx.restore();TK=null;return}
  cx.save();cx.translate(x,0);cx.scale(e,1);cx.translate(-x,0);wirbel(x,y,h,a,s);cx.restore();
- if(g>.2){cx.globalAlpha=.75*g;const B=PGL&&PCV;/* Bild aus wirbel() noch einmal: ein Shader-Lauf je Portal */if(B)cx.drawImage(B,x+rx*.12-rx*.9,y-ry*.93,rx*1.8,ry*1.86);cx.globalAlpha=1} // Tiefe: ein engerer Wirbel weiter hinten
+ if(g>.2){cx.globalAlpha=.75*g;const B=PGL&&PCV;/* Bild aus wirbel() noch einmal: ein Shader-Lauf je Portal */if(B){cx.save();cx.translate(x+rx*.12,y);cx.scale(-1,-1);cx.drawImage(B,-rx*.9,-ry*.93,rx*1.8,ry*1.86);cx.restore()}cx.globalAlpha=1} // Tiefe: ein engerer Wirbel weiter hinten
  cx.globalCompositeOperation='lighter';
  if(k&&g>0){const[,n,dreh,form,teil]=TORF[k];cx.fillStyle='rgb('+tfarb('255,120,90')+')';
   for(let i=0;i<n;i++){const w=i/n*PI*2+t*dreh,l=z*g*(.8+.35*Math.sin(t*9+i*2.3)*(n>17?1:.2));cx.save();cx.translate(x+Math.cos(w)*rx*1.02,y+Math.sin(w)*ry*1.02);cx.rotate(Math.atan2(Math.sin(w)*rx,Math.cos(w)*ry));cx.scale(l*(.6+.4*Math.abs(Math.sin(w))),l);cx.globalAlpha=.85*g;cx.beginPath();for(let j=0;j<form.length;j+=2)cx[j?'lineTo':'moveTo'](form[j],form[j+1]);cx.fill();cx.restore()}

@@ -1089,11 +1089,11 @@ function welle(){const za=window.ZA||1,R=[0,1,3].sort(()=>Math.random()-.5),A=(s
  A(2,rnd(1200,1330),GYb-rnd(385,430),0);if(Math.random()<.5)A(2,rnd(1480,1600),GYb-rnd(430,500),1);FOES.sort((a,b)=>a.y-b.y)}
 // Gang: 60 % des Schritts steht der Fuss fest am Boden (Weg = Koerperweg, kein Rutschen), 40 % schwingt er vor
 const weite=f=>f.hw?HWAECHTER.weite(f):GEGNER.weite(f)||(f.s===0||parseInt(f.za)===1?34:parseInt(f.za)===8?28:44);
-function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);if(f.ru)f.ru*=Math.pow(.78,dt);if(drin(f)&&!f.pt&&!f.kr)return; /* wartet auf sein Portal: unsichtbar, also still */if(f.tw)torGang(f,dt);const o=GD[f.za][f.s],nah=VORN()+230,gang=f.gang??f.s;if(!f.kr&&f.stop<nah)f.stop=nah;if(!f.kr&&!f.boss&&!f.hw&&o)f.stop=Math.min(f.stop,(globalThis.SR||CW)-12-(o.ox+o.w)*KG); /* nie über den sichtbaren Rand, auch nicht durch den Mindestabstand */if(fest(f))f.stop=f.x; // aus Portal, Schiff oder Grab gekommen: bleibt stehen
- const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),(f.an?f.v:f.v*.8)*(f.hw>100&&f.x>CW-450?2.6:1)*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
+function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);if(f.ru)f.ru*=Math.pow(.78,dt);if(drin(f)&&!f.pt&&!f.kr)return; /* wartet auf sein Portal: unsichtbar, also still */if(f.tw)torGang(f,dt);const o=GD[f.za][f.s],nah=VORN()+230,gang=f.gang??f.s;if(!f.kr&&f.stop<nah)f.stop=nah;if(!f.kr&&!f.boss&&!f.hw&&o)f.stop=Math.min(f.stop,(globalThis.SR||CW)-12-(o.ox+o.w)*KG); /* nie über den sichtbaren Rand, auch nicht durch den Mindestabstand */if(fest(f)&&!unter(f))f.stop=(f.heim??=f.x)+(f.schritt||0); // aus Portal, Schiff oder Grab gekommen: bleibt stehen
+ const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),f.heim!==undefined?(gang===1?5:7)*Math.min(1,.35+Math.abs(d)/60)*dt:(f.an?f.v:f.v*.8)*(f.hw>100&&f.x>CW-450?2.6:1)*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
  f.x-=Math.sign(d)*sp;if(Math.abs(f.x-f.stop)<30||f.x<CW-420||f.raus)f.an=1; /* schießt schon beim Näherkommen, der langsame Schwere sonst erst sehr spät */f.gg+=Math.sign(d)*Math.min(.9*dt,sp*(gang===1||gang===2?.03:.6*PI/(weite(f)*Math.max(.3,f.wk))));f.wk+=((geh?Math.min(1,.25+Math.abs(d)/120):0)-f.wk)*Math.min(1,dt*.25);
  f.nv+=(-f.nk*.35-f.nv*.4+(f.hit>1.8?.012:0))*Math.min(1,dt);f.nk+=f.nv*Math.min(1,dt);
- if(f.x<CW&&f.wk>.3){if(gang===1){if(geh&&TM>=KETT){KETT=TM+10;klang('gegner-kette')}}else if(gang!==2&&Math.floor(f.gg/PI)!==g0)klang('gegner-schritt')}
+ if(f.x<CW&&f.wk>.3&&!f.heim){if(gang===1){if(geh&&TM>=KETT){KETT=TM+10;klang('gegner-kette')}}else if(gang!==2&&Math.floor(f.gg/PI)!==g0)klang('gegner-schritt')}
  if(f.x<CW+100&&PF.length<500){if(gang!==1&&gang!==2&&Math.floor(f.gg/PI)!==g0&&f.wk>.3)for(let i=0;i<(f.s===3?5:2);i++)PF.push({x:f.x+rnd(-.5,.3)*o.b,y:f.y+rnd(-6,6),age:0,life:rnd(12,20),sz:f.s===3?rnd(20,36):rnd(12,20),vx:rnd(-1.6,1.6),vy:rnd(-1,-.2),flat:1});
   if(gang===1&&Math.random()<dt*.7*f.wk)PF.push({x:f.x+o.b*rnd(.5,.95),y:f.y-rnd(0,14),age:0,life:rnd(14,24),sz:rnd(20,40),vx:rnd(.5,2),vy:rnd(-1.2,-.3)})}
  if(f.hw)HWAECHTER.schritt(f,dt,f=>{wackle(5);window.HOEHLE&&HOEHLE.treffer(f.x);dirt(f.x,f.y,14)});
@@ -1303,23 +1303,51 @@ function torFiguren(){const H=Object.values(HTOR);if(!H.length)return drawFoes()
 // Oberwelt (Harry 30.12.: „einfach portale aufgehen dann sparen wir uns bei viele die lauf bewegungen“): jeder Gegner hat sein eigenes Portal vor dem Mech,
 // tritt an seinem Platz heraus und bleibt dort. pt = { uhr, x, y, h, a: wie weit offen, e: wie weit heraus, s: eigene Zahl für den Wirbel }, Zeiten in Sekunden
 const PAUF=.6,PRAUS=.42,PZU=.7;let RUHR=0,PNR=0,PZAHL=0;
+// Gruppen (Harry 30.12.: „5 aus einem Portal … aber weiterhin auch mehrere Portale“): wie viele der Wartenden durch das nächste Portal kommen, ist Zufall (1 bis 5).
+// Einer allein tritt aus seinem eigenen Portal. Zwei bis fünf teilen sich ein größeres: Sie springen nacheinander heraus und landen an ihrem Platz, Flieger fliegen hoch.
+// GTORE = die größeren Portale, f.gt und pt.g zeigen darauf, F = wer noch heraus muss, naechst = wann der Nächste springt
+const GAUF=.6,GSPRUNG=.6;let GTORE=[];
+const wartet=f=>!f.pt&&!f.gt&&!f.raus&&!f.dead&&f.hp>0&&!f.boss&&!f.kr&&!f.schiff&&!unter(f)&&!!GD[f.za]?.[f.s]&&ok(FIM[f.za]);
+const tore=()=>[...FOES.filter(f=>f.pt&&!f.pt.g&&f.pt.uhr<9).map(f=>f.pt),...GTORE];
+// größeres Portal dort, wo neben den offenen am meisten Platz ist
+function gruppenTor(F){const h=Math.min(860,Math.max(600,...F.map(f=>portalH(GD[f.za][f.s])*1.1))),bis=(window.SR||CW)-h*.33,von=Math.min(bis,VORN()+h*.3),da=tore().map(P=>P.x);let x=0,gut=-1;
+ for(let i=0;i<=6;i++){const X=von+(bis-von)*i/6,g=(da.length?Math.min(...da.map(q=>Math.abs(q-X))):300)+rnd(0,120);if(g>gut)gut=g,x=X}
+ const T={uhr:0,x,y:strasse(x)-h*.4,h,a:0,s:30+PZAHL++%40,F,naechst:GAUF-.05,zu:0};for(const f of F)f.gt=T;GTORE.push(T)}
+function gruppenLauf(T,dt){T.uhr+=dt;T.F=T.F.filter(f=>FOES.includes(f)&&!f.dead&&f.hp>0);if(drive){for(const f of T.F)f.gt=null;T.F=[]}
+ if(T.F.length&&T.uhr>=T.naechst){const f=T.F.shift(),o=GD[f.za][f.s];T.naechst=T.uhr+rnd(.24,.34);f.x=ptPlatz(f);f.wk=0;if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;f.pt={g:T,uhr:0,x:f.x+(o.ox+o.w/2)*KG,y:f.y+(o.oy+o.h/2)*KG,vx:T.x,vy:T.y+T.h*.08,e:0,s:T.s}}
+ if(!T.zu&&!T.F.length&&T.uhr>T.naechst+.2)T.zu=T.uhr;
+ const z=T.zu?(T.uhr-T.zu)/PZU:0;T.a=T.zu?z<1?1-(1-BRUCH)*z:0:Math.min(1,T.uhr/GAUF);wirbel(T.x,T.y,T.h,T.a,T.s);if(z>=1)GTORE=GTORE.filter(q=>q!==T)}
+function landung(f){const o=GD[f.za][f.s];wackle(f.s===1||f.s===3?5:2);for(let i=0;i<(f.s===2?5:12);i++)PF.push({x:f.x+rnd(-1.1,1.1)*o.b*KG,y:(f.s===2?f.pt.y+o.h*KG*.4:f.y)+rnd(-6,10),age:0,life:rnd(14,26),sz:rnd(22,44),vx:rnd(-5,5),vy:rnd(-1.4,-.2),flat:f.s!==2})}
 const fest=f=>f.pt||window.RANDRISS&&f.raus&&!f.boss&&f.x<CW-170; // steht im Bild und bleibt da
 const drin=f=>window.RANDRISS&&!f.boss&&!f.raus&&!f.dead&&!unter(f);
 const portalH=o=>Math.max(400,o.h*KG*1.55,o.w*KG*1.8);
 // Platz mit dem meisten Abstand zu allen, die schon stehen; der erste kommt etwa in die Mitte
-function ptPlatz(f){const o=GD[f.za][f.s],flug=f.s===2,bis0=Math.min((window.SR||CW)-40-(o.ox+o.w)*KG*(f.sk||1),(window.SR||CW)-portalH(o)*.32-(o.ox+o.w/2)*KG),von=Math.min(bis0,VORN()+(flug?200:270)/NAH-o.ox*KG),bis=FOES.some(q=>q.boss)?Math.min(bis0,von+240):bis0,da=FOES.filter(q=>q!==f&&(q.pt||q.ort)&&!q.dead&&q.hp>0&&(q.s===2)===flug);let x=von,gut=-1;
+function ptPlatz(f){const o=GD[f.za][f.s],flug=f.s===2,bis0=Math.min((window.SR||CW)-40-(o.ox+o.w)*KG*(f.sk||1),f.gt?CW:(window.SR||CW)-portalH(o)*.32-(o.ox+o.w/2)*KG),von=Math.min(bis0,VORN()+(flug?200:270)/NAH-o.ox*KG),bis=FOES.some(q=>q.boss)?Math.min(bis0,von+240):bis0,da=FOES.filter(q=>q!==f&&(q.pt||q.ort)&&!q.dead&&q.hp>0&&(q.s===2)===flug);if(!f.gt)for(const T of GTORE)if(!T.zu)da.push({x:T.x-(o.ox+o.w/2)*KG}); // ein einzelnes Portal geht neben den großen auf
+ let x=von,gut=-1;
  for(let i=0;i<=8;i++){const X=von+(bis-von)*i/8,g=(da.length?Math.min(...da.map(q=>Math.abs((q.ort||q.x)-X))):400-Math.abs(X-(von+bis)/2))+rnd(0,50);if(g>gut)gut=g,x=X}return x}
-function randRiss(){const jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/1000);RUHR=jetzt;if(!window.RANDRISS)return;
+function randRiss(){const jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/1000);RUHR=jetzt;if(!window.RANDRISS){GTORE=[];return}
+ for(const T of GTORE)gruppenLauf(T,dt);
  for(const f of FOES){if(f.boss||f.kr||f.schiff)continue;const o=GD[f.za]?.[f.s];if(!o)continue;
+  if(f.raus&&!f.dead&&f.hp>0&&f.heim!==undefined&&!(f.pt?.uhr<9)&&window.EFFEKTE!=='aus')GEGNER.leben(f,dt,Math.min(0,VORN()+250/NAH-o.ox*KG-f.heim),Math.max(0,(window.SR||CW)-34-(o.ox+o.w)*KG*(f.sk||1)-f.heim));
   if(!f.raus)f.cd=Math.max(f.cd,8); // noch nicht zu sehen: schießt nicht
   if(!f.pt){if(f.raus)continue;if(f.dead||unter(f)){f.raus=true;if(!f.dead)f.ort=ptPlatz(f);continue} // Gräber: der Hügel bekommt auch einen freien Platz
-   if(drive||VD>=2.5||jetzt<PNR||f.hp<=0||!ok(FIM[f.za]))continue; // erst wenn der Mech steht, einer kurz nach dem anderen
-   PNR=jetzt+rnd(260,480);f.x=ptPlatz(f);f.wk=0;if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;const h=portalH(o);f.pt={uhr:0,x:f.x+(o.ox+o.w/2)*KG,y:f.y+(o.oy+o.h/2)*KG,h,a:0,e:0,s:30+PZAHL++%40}}
-  const P=f.pt;if(P.uhr>9)continue;P.uhr+=dt;const u=P.uhr-PAUF;const z=Math.max(0,u-PRAUS)/PZU;P.a=u<0?P.uhr/PAUF:z<1?1-(1-BRUCH)*z:0;P.e=Math.max(0,Math.min(1,(u+.08)/PRAUS));
-  if(!f.raus&&(P.e>=.7||f.dead)){f.raus=true;f.an=1;f.cd=rnd(9,20);if(!f.dead&&window.EFFEKTE!=='aus'){const y=f.s===2?P.y+P.h*.2:f.y;wackle(f.s===1||f.s===3?5:2);for(let i=0;i<(f.s===2?5:12);i++)PF.push({x:f.x+rnd(-1.1,1.1)*o.b*KG,y:y+rnd(-6,10),age:0,life:rnd(14,26),sz:rnd(22,44),vx:rnd(-5,5),vy:rnd(-1.4,-.2),flat:f.s!==2})}}
+   if(f.gt||drive||VD>=2.5||jetzt<PNR||f.hp<=0||!ok(FIM[f.za]))continue; // erst wenn der Mech steht, ein Portal kurz nach dem anderen
+   PNR=jetzt+rnd(260,480);const W=FOES.some(q=>q.boss)?[f]:FOES.filter(wartet).slice(0,5),n=Math.min(W.length,1+Math.floor(rnd(0,W.length)));if(n>1){gruppenTor(W.slice(0,n));continue}
+   f.x=ptPlatz(f);f.wk=0;if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;const h=portalH(o);f.pt={uhr:0,x:f.x+(o.ox+o.w/2)*KG,y:f.y+(o.oy+o.h/2)*KG,h,a:0,e:0,s:30+PZAHL++%40}}
+  const P=f.pt;if(P.uhr>9)continue;P.uhr+=dt;
+  if(P.g){P.e=Math.min(1,P.uhr/GSPRUNG);if(!f.raus&&(P.e>=1||f.dead)){f.raus=true;f.an=1;f.cd=rnd(9,20);P.da=P.uhr;if(!f.dead&&window.EFFEKTE!=='aus')landung(f)}if(P.uhr>GSPRUNG+.3)P.uhr=10;continue}
+  const u=P.uhr-PAUF;const z=Math.max(0,u-PRAUS)/PZU;P.a=u<0?P.uhr/PAUF:z<1?1-(1-BRUCH)*z:0;P.e=Math.max(0,Math.min(1,(u+.08)/PRAUS));
+  if(!f.raus&&(P.e>=.7||f.dead)){f.raus=true;f.an=1;f.cd=rnd(9,20);if(!f.dead&&window.EFFEKTE!=='aus')landung(f)}
   wirbel(P.x,P.y,P.h,P.a,P.s);if(!P.a&&u>0)P.uhr=10}}
+// Sprung aus dem großen Portal: klein aus der Tiefe, im Bogen an den Platz, beim Landen kurz in die Knie
+function sprung(f,P){const e=P.e,flug=f.s===2;cx.save();
+ if(e<1){const u=1-(1-e)**1.7,k=.24+.76*Math.min(1,e/.7)**.8,b=flug?0:(130+.2*Math.abs(P.x-P.vx))*4*e*(1-e),G=P.g;
+  if(e<.16){cx.beginPath();cx.ellipse(G.x,G.y,G.h*.25,G.h*.41,0,0,PI*2);cx.clip()}
+  cx.translate(P.vx+(P.x-P.vx)*u,P.vy+(P.y-P.vy)*u-b);cx.rotate((P.x<P.vx?-1:1)*(flug?.12:.07)*Math.sin(PI*e));cx.scale(k,k);cx.translate(-P.x,-P.y);drawFoes(q=>q===f);cx.restore();
+  if(e<.45){cx.save();cx.globalCompositeOperation='lighter';cx.translate(P.vx+(P.x-P.vx)*u,P.vy+(P.y-P.vy)*u-b);cx.scale(.7,1);radial(0,0,300*k,'rgba(255,150,95,1)','rgba(190,20,5,0)',.9*(1-e/.45)**2);cx.restore()}return}
+ const l=Math.sin(PI*Math.min(1,(P.uhr-GSPRUNG)/.28))*(flug?0:.09);cx.translate(f.x,f.y);cx.scale(1+l*.6,1-l);cx.translate(-f.x,-f.y);drawFoes(q=>q===f);cx.restore()}
 function durchsPortal(){if(!window.RANDRISS)return torFiguren();
- for(const flug of[false,true])for(const f of[...FOES]){if((f.s===2)!==flug||drin(f)&&!(f.pt?.e>0))continue;const P=f.pt;if(!P||P.e>=1||f.dead){drawFoes(q=>q===f);continue}
+ for(const flug of[false,true])for(const f of[...FOES]){if((f.s===2)!==flug||drin(f)&&!(f.pt?.e>0))continue;const P=f.pt;if(P?.g&&!f.dead&&P.uhr<9){sprung(f,P);continue}if(!P||P.e>=1||f.dead){drawFoes(q=>q===f);continue}
   // aus der Tiefe nach vorn: klein in der Mitte, dann groß mit leichtem Überschwingen; anfangs nur im Loch zu sehen
   const e=P.e,k=.22+.78*zurueck(e);cx.save();if(e<.6){cx.beginPath();cx.ellipse(P.x,P.y,P.h*(.24+.5*e),P.h*(.39+.5*e),0,0,PI*2);cx.clip()}
   cx.translate(P.x,P.y);cx.scale(k,k);cx.translate(-P.x,-P.y);drawFoes(q=>q===f);cx.restore();
@@ -2105,7 +2133,7 @@ function draw(){
  dust(true);if(HC)cx.restore();
  truemmerMalen();holoBoden();heimTor(1);if(TOD)todMal();else heimMech();heimTor(0);
  if(heimSchnitt()){dust(false);cx.restore()}else dust(false);
- window.KINO&&KINO.portale(cx,FOES.filter(f=>f.pt&&f.pt.uhr<9).map(({pt:P})=>[P.x,P.y,P.h,P.a]));randRiss();durchsPortal();drawLeben();zielDrohne();evMal();
+ window.KINO&&KINO.portale(cx,tore().map(P=>[P.x,P.y,P.h,P.a]));randRiss();durchsPortal();drawLeben();zielDrohne();evMal();
  for(const l of LP){const w=(60+11*l.age)*S,a=1-l.age/6;cx.globalAlpha=a*.8;cx.drawImage(SOFT[0],bx(OPEN[0])-w/2,by(OPEN[1])-w*.6-9*l.age*S,w,w);cx.globalAlpha=1}
  // Raketen
  for(const d of DL){const u=1-d.t/d.max;if(d.k===9){const im=IM.p9;if(ok(im)){const w=66,h=w*im.naturalHeight/im.naturalWidth;cx.drawImage(im,d.x-w/2,d.y+12-h,w,h)}const on=Math.sin(u*u*40)>0;if(on){cx.globalCompositeOperation='lighter';radial(d.x,d.y+12-22,26+u*20,'rgba(255,60,40,1)','rgba(255,0,0,0)',.9);cx.globalCompositeOperation='source-over'}}

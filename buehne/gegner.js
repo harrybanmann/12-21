@@ -59,6 +59,19 @@
     return c;
   };
 
+  // Leben im Stand (Harry 30.12.: „gegner sollen auch bisschen nicht nur starr dastehen“): jeder hat eigenen Takt und eigene Laune.
+  // f.schritt = wie weit er gerade neben seinem Platz stehen will, f.duck = 0 steht bis 1 geduckt. dt in Sekunden, von/bis = erlaubter Schrittbereich
+  const zufall = (a, b) => a + Math.random() * (b - a);
+  const leben = (f, dt, von, bis) => {
+    const z = f.lz || (f.lz = { p: zufall(0, 6.28), v: zufall(.85, 1.2), wann: zufall(.1, .7), duck: 9 });
+    f.lebt = Math.min(1, (f.lebt || 0) + dt * 2.5);
+    z.duck += dt; f.duck = z.duck < 1.05 ? Math.min(1, z.duck / .16) * Math.min(1, (1.05 - z.duck) / .3) : 0;
+    if ((z.wann -= dt) > 0 || f.q) return;
+    z.wann = zufall(.9, 1.8);
+    if (f.s === 2 || f.s !== 1 && Math.random() < .45) z.duck = 0;
+    else { const alt = f.schritt || 0, weit = zufall(65, 115), hin = alt > 0 ? -1 : alt < 0 ? 1 : Math.random() < .5 ? -1 : 1; f.schritt = Math.max(von, Math.min(bis, alt + hin * weit)); }
+  };
+
   window.GEGNER = Object.assign(({ foeW: foeW0, haltung: haltung0, beinH, beinW, ss }) => {
     const haltung = (f) => {
       const h = haltung0(f), d = daten(f);
@@ -68,10 +81,23 @@
       if (f.s === 2) { if (d) h.F = 0; h.a += .1 * h.ru; h.ox += 16 * h.ru; if (d && d.T && d.T.some((q) => q.art === 'fluegel')) h.oy += 9 * S(f.t * .62 + 2.2); }
       else if (f.s === 1) { h.k += 22 * h.ru; h.a += .022 * h.ru; }
       else { h.k += 34 * h.ru; h.a += .1 * h.ru - .035 * h.l; h.by += 5 * h.l + 6 * h.ru; } // ducken und vorlehnen, dann zurück in den Stand
+      if (f.lebt) {
+        const L = f.lebt, z = f.lz, t = f.t * z.v /* f.t: rund 6,4 je Sekunde */, W = (v, k = 0) => L * S(t * v + z.p * (1 + k)), fl = f.s === 2, pz = f.s === 1;
+        if (fl) { h.oy += 34 * W(.42) + 62 * f.duck; h.ox += 40 * W(.27, 1); h.a += .1 * W(.27, 2) - .14 * f.duck; }
+        else {
+          h.ruht = { hoch: h.H, tief: (pz ? 0 : (f.s === 3 ? 48 : 64) * f.duck + 9 * (L + W(.55))), lehn: (pz ? 4 : 17) * W(.38, 1), ziel: (pz ? 15 : 17) * W(.5, 2) - 10 * f.duck };
+          h.a += pz ? .022 * W(.46) : .05 * W(.42, 3);
+        }
+      }
       return h;
     };
     const foeW = (h, x, y) => {
-      const q = foeW0(h, x, y), R = h.R;
+      const q = foeW0(h, x, y), R = h.R, r = h.ruht;
+      if (r) { // Füße bleiben am Boden, Knie und Hüfte geben nach, die Waffe sucht das Ziel
+        const u = Math.min(1, Math.max(0, -y / (r.hoch * .42)));
+        q[0] += r.lehn * Math.max(0, -y / r.hoch); q[1] += r.tief * u * u * (3 - 2 * u);
+        q[1] += r.ziel * ss(h.c + 20, h.c - 110, x) * Math.exp(-Math.pow((y - h.my) / 75, 2));
+      }
       if (!R || !h.ru) return q;
       const dx = R[2] - R[0], dy = R[3] - R[1], l = dx * dx + dy * dy, u = Math.max(-.2, Math.min(1, ((x - R[0]) * dx + (y - R[1]) * dy) / l));
       const a = Math.hypot(x - R[0] - u * dx, y - R[1] - u * dy) / R[4], g = Math.exp(-a * a * a * a) * (1 - ss(.55, 1, u)) * R[5] * h.ru / Math.sqrt(l);
@@ -155,5 +181,5 @@
       cx.restore();
     };
     return { haltung, foeW, schichten, fahrwerk };
-  }, { BEW, daten, weite: (f) => { const d = daten(f); return d && d.D && d.D * KG; } }); // Schrittweite auf der Straße: Figuren sind mit KG verkleinert
+  }, { BEW, daten, leben, weite: (f) => { const d = daten(f); return d && d.D && d.D * KG; } }); // Schrittweite auf der Straße: Figuren sind mit KG verkleinert
 })();

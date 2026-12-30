@@ -42,4 +42,21 @@ for (const za in GD) { if (za === "kr") continue; for (let s = 0; s < 4; s++) {
   if (!G.BEW[za + "|" + s]) assert.equal(schuss.F, 7, `${za}|${s}: Flügelschlag bleibt`);
 } }
 for (const x of [{ hw: 101 }, { boss: 1 }, { kr: 1 }]) assert.equal(M2.haltung({ za: "2", s: 0, t: 0, ru: 1, ...x }).a, 0);
+// Leben im Stand: deutlich sichtbar, Füße am Boden, versetzt, nicht alle gleich, Schritte bleiben im erlaubten Bereich
+const M3 = G({ foeW: (h, x, y) => [x + (h.ox || 0), y + (h.oy || 0)], haltung: () => ({ a: 0, by: 0, ox: 0, oy: 0, k: 0, l: 0, w: 0, p: 0, F: 0, H: 320, c: 0, my: -170, b: 140 }), ss: (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); } });
+let saat = 7; Math.random = () => (saat = saat * 16807 % 2147483647) / 2147483647; // fester Zufall: gleiches Ergebnis bei jedem Lauf
+for (const za of ["1", "2a", "7e", "12g"]) for (let s = 0; s < 4; s++) {
+  const F = [0, 1].map(() => ({ za, s, t: 0 })), kopf = [[], []], orte = new Set();
+  for (let i = 0; i < 400; i++) F.forEach((f, n) => {
+    G.leben(f, .035, -80, 90); f.t += .225;
+    const h = M3.haltung(f), q = M3.foeW(h, -100, -170);
+    kopf[n].push(q[1]);
+    if (s !== 2) assert.ok(Math.hypot(...M3.foeW(h, 0, 0)) < .5, `${za}|${s}: Fuß rutscht`);
+    assert.ok((f.schritt || 0) >= -80 && (f.schritt || 0) <= 90); orte.add(f.schritt || 0);
+  });
+  const hub = Math.max(...kopf[0]) - Math.min(...kopf[0]);
+  assert.ok(hub > (s === 1 ? 18 : 50), `${za}|${s}: zu wenig Bewegung ${hub.toFixed(0)}`);
+  assert.ok(kopf[0].some((y, i) => Math.abs(y - kopf[1][i]) > 8), `${za}|${s}: beide im gleichen Takt`);
+  assert.ok(s === 2 ? orte.size === 1 : orte.size > 3, `${za}|${s}: keine Schritte`);
+}
 console.log("Bewegung der Gegner: alles grün");

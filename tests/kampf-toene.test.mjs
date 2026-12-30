@@ -58,7 +58,7 @@ function welt(ergebnis, werte, code = "") {
 }
 // Schritt beim Aufsetzen des Fußes, Kette alle 10 Takte (0,7 s) für alle Fahrzeuge zusammen; Flieger und Stehende nie
 {
-  const teil = zeile(" if(f.x<CW&&f.wk>.3){if(gang===1)");
+  const teil = zeile(" if(f.x<CW&&f.wk>.3&&!f.heim){if(gang===1)");
   const { w, gehoert, f } = welt("((f,geh,g0)=>{const gang=f.gang??f.s;" + teil + "})", { PI: Math.PI });
   const g = (s, mehr) => ({ s, x: 500, wk: 1, gg: 3.2, ...mehr });
   f(g(0), true, 0);

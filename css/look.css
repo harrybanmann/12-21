@@ -360,6 +360,13 @@ html body #einfuehrung-weiter:not(#_) { min-height: 40px; padding: 0 32px !impor
 .uhtml :is(#bauen, #mbauen):not(#_):is(.arm, .zu, :disabled) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #2a2a26 !important; }
 /* „Überspringen“ ist nur Schrift, damit beide Knöpfe bei 360 Pixel in eine Zeile passen */
 html body #einfuehrung-zu:not(#_) { min-height: 40px; padding: 0 2px !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; font-size: 12px; color: var(--neon-text) !important; text-shadow: none !important; text-decoration: underline; }
+/* Quer (Tester 30.12.): der Tipp lag über dem Kampfbild. Breit genug: in den freien Rand links, sonst oben an den Himmel */
+@media (orientation: landscape) and (max-height: 500px) {
+  html body #einfuehrung.kampfbild:not(#_) { top: calc(62px + env(safe-area-inset-top, 0px)); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 760px) {
+  html[data-pilot] body #einfuehrung.kampfbild:not(#_), html body #einfuehrung.kampfbild:not(#_) { left: 6px; right: auto; margin: 0; width: calc(50vw - 252px); padding: 4px; background-image: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
+}
 /* Querformat: der Truhen-Knopf klebt nicht, sonst verdeckt er die ganze Aufgaben-Liste */
 @media (max-height: 520px) { html body .ziel-liste.tag > .lk-haupt:not(#_) { position: static; } }
 

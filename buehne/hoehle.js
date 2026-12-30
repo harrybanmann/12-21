@@ -242,6 +242,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
     for (const x in bilder) if (+x !== n && +x !== nr) delete bilder[x]; // entpackt 19 MB je Bild: nur die laufende Höhle und die nächste behalten
     return (bilder[n] ||= Object.assign(new Image(), { src: pfad(n) }));
   };
+  const heran = (cx, CW) => { const N = window.NAH || 1, x = 0.36 * CW, y = (BODEN * CW * 16) / 9; cx.translate(x, y); cx.scale(N, N); cx.translate(-x, -y); };
   const da = () => bild && bild.complete && bild.naturalWidth > 0;
 
   // Nur die hellen, warmen Bildpunkte der gemalten Flamme, damit sie sich ohne den Fels dahinter bewegt
@@ -694,6 +695,13 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
       if (!nr || !HOEHLEN[nr].kammer || offen) return;
       offen = performance.now();
       ebene.classList.add('offen');
+      // Kamera näher: läge die Kammer am Bildrand oder draußen, schwenkt die Wand sie weich ins Bild (bevor die Beute fliegt)
+      const N = window.NAH || 1, x = HOEHLEN[nr].kammer[0], s = 0.36 + (anteil(x - ort) * BREIT - 0.36) * N;
+      if (N > 1 && (s < 0.15 || s > 0.85)) {
+        const von = ort, um = anteil(x - 0.5 / BREIT - ort + 0.5) - 0.5, t0 = offen, hier = nr;
+        const schwenk = () => { if (nr !== hier || offen !== t0) return; const u = Math.min(1, (performance.now() - t0) / 800); ort = anteil(von + um * u * u * (3 - 2 * u)); stellen(); if (u < 1) requestAnimationFrame(schwenk); };
+        requestAnimationFrame(schwenk);
+      }
     },
     boden: (CW) => (BODEN * CW * 16) / 9 - 6,
     // n = Nummer des Dungeons, 0 = draußen; letzte = Kammer des Wächters, erst dort kommt das Bild der offenen Schatzkammer dazu
@@ -727,6 +735,8 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
           ebene.firstChild.innerHTML = '';
         }
       }
+      // Kamera näher (window.NAH): um Mech und Fahrlinie vergrößern, wie Figuren und Landschaft
+      if (ebene) Object.assign(ebene.style, { transformOrigin: `36% ${BODEN * 100}%`, transform: `scale(${window.NAH || 1})` });
       if (letzte && HOEHLEN[n]?.kammer) ebene.firstChild.firstChild.style.backgroundImage = `url("${pfad(n, '-auf')}")`;
       if (n) stellen(), (flug = performance.now() + (neu ? 1300 : 700)); // neue Kammer: die Fledermäuse fliegen auf
     },
@@ -752,6 +762,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
       const k = HOEHLEN[nr], t = performance.now() / 1000, B = BREIT * CW, H = (CW * 16) / 9, h = HOCH * H, spar = window.EFFEKTE === 'sparsam', L = Math.max(0, 1 - (t - laerm / 1000) / 0.9);
       try { vorbereiten(k); } catch (e) { flammen ||= []; stuecke ||= {}; } // Bild nicht lesbar: dann fehlen nur die ausgeschnittenen Teile
       cx.save();
+      heran(cx, CW);
       for (const kopie of [0, 1]) {
         const X = (x) => (x - ort + kopie) * B;
         const u = { k, t, B, h, H, CW, spar, laut: L, X, Y: (y) => OBEN * H + y * h, zu: (x, r) => X(x) + r > 0 && X(x) - r < CW };
@@ -769,7 +780,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
       for (const [art, liste] of [['oben', [[0.15, 0.34], [0.95, 0.27], [1.5, 0.4], [2.2, 0.3]]], ['unten', [[0.5, 0.52], [1.2, 0.38], [1.9, 0.58], [2.5, 0.42]]]]) {
         const c = stuecke[art];
         if (c) for (const [ort0, breit] of liste) { // zieht 1,9-mal so schnell wie die Wand
-          const x = (anteil((ort0 - strecke * 1.9) / 3) * 3 - 0.7) * CW, w = breit * CW, g = (w * c.height) / c.width;
+          const x = (anteil((ort0 - strecke * 1.9 * (window.NAH || 1)) / 3) * 3 - 0.7) * CW, w = breit * CW, g = (w * c.height) / c.width;
           if (x > CW) continue;
           cx.drawImage(c, x, art === 'oben' ? H * 0.2 : H * 0.905, w, art === 'oben' ? Math.min(g, H * 0.24) : g);
         }
@@ -781,6 +792,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
       if (!nr || !offen || window.EFFEKTE === 'aus') return;
       const [x, y] = HOEHLEN[nr].kammer, B = BREIT * CW, H = (CW * 16) / 9, s = (performance.now() - offen) / 1000 - 0.8, n = window.EFFEKTE === 'sparsam' ? 14 : 26;
       const vonX = (anteil(x - ort) > 1 / BREIT + 0.2 ? anteil(x - ort) - 1 : anteil(x - ort)) * B, vonY = (OBEN + y * HOCH) * H;
+      const N = window.NAH || 1, ax = 0.36 * CW, ay = BODEN * H, qx = ax + (vonX - ax) * N, qy = ay + (vonY - ay) * N; // Kammer steht vergrößert, das Ziel (Mech) nicht noch einmal
       cx.save();
       for (let j = 0; j < n; j++) {
         const u = (s - j * (1.3 / n)) / 0.9;
@@ -791,7 +803,7 @@ body.hoehle .weit,body.hoehle #tz,body.hoehle #stim,body.hoehle #dg i{display:no
         cx.strokeStyle = '#7a4d0c';
         cx.lineWidth = 3;
         cx.beginPath();
-        cx.ellipse(vonX + (zielX - vonX) * e, vonY + (zielY - vonY) * e - Math.sin(u * Math.PI) * H * (0.06 + 0.07 * wurf(j * 3)), g * Math.max(0.3, Math.abs(Math.cos(u * 9 + j))), g, 0, 0, 6.29);
+        cx.ellipse(qx + (zielX - qx) * e, qy + (zielY - qy) * e - Math.sin(u * Math.PI) * H * (0.06 + 0.07 * wurf(j * 3)), g * Math.max(0.3, Math.abs(Math.cos(u * 9 + j))), g, 0, 0, 6.29);
         cx.fill();
         cx.stroke();
       }

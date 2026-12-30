@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const s = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8");
 const stueck = (a, b) => { const i = s.indexOf(a); assert.ok(i >= 0, a); return s.slice(i, s.indexOf(b, i)); };
-const bau = new Function("GD", "za", "sorten", "boss", `let uhr=1000,VD=0,drive=true;const performance={now:()=>uhr},window={RANDRISS:true},CW=2680,KG=.75,PI=Math.PI,PF=[],BRUCH=.46,FIM={[za]:1},offen=[];
+const bau = new Function("GD", "za", "sorten", "boss", `let uhr=1000,VD=0,drive=true;const performance={now:()=>uhr},window={RANDRISS:true},CW=2680,NAH=1,KG=.75,PI=Math.PI,PF=[],BRUCH=.46,FIM={[za]:1},offen=[];
 let q=5;const rnd=(a,b)=>a+(q=q*16807%2147483647)/2147483647*(b-a),VORN=()=>1100,unter=f=>!!f.grab,ok=()=>true,strasse=()=>3000,wackle=()=>{},wirbel=(x,y,h,a,s)=>offen.push([s,a]);
 const FOES=sorten.map((s,i)=>({za,s,x:2900+i*90,y:s===2?2000:3010,dy:s===2?undefined:10,cd:10,hp:100,dead:0,stop:1700}));if(boss)FOES.push({boss:1,x:2300,hp:100});
 ${stueck("const PAUF=", "function durchsPortal")}

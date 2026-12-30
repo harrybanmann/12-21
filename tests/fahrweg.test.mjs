@@ -12,7 +12,7 @@ const objekt = (n) => {
 const GD = objekt("GD"), BO = objekt("BO"), CW = 2680;
 const bau = new Function("window", "GD", `const CW=2680,CH=1,P0=40,FOES=[],GF=new Map(),PI=Math.PI,AN={v:0},rf=1;let EVO='evo12',TOD=null,VD=0,VZ=0,KW=0,drive=false,GYb=900,KAMERA=0;
 const federn=()=>{},kamera=d=>{KAMERA+=d},rnd=(a,b)=>b;
-${stueck("let MK=.74", "const CW=")}let PMID=1e4,PL=P0,PT=0,VOR=0;
+${stueck("let MK=.74", "const CW=").replace(/NAH=1\.45/, "NAH=1") /* der Test rechnet in den Maßen ohne Kamera-Zoom */}let PMID=1e4,PL=P0,PT=0,VOR=0;
 ${stueck("const VORN=", "\n")}\n${stueck("const MECHHOCH=", "\n")}\n${stueck("function mass()", "\n")}
 ${stueck("function tempo_", "\n")}\n${stueck("function fahre(dt)", "\n const z=drive")}}
 let VG=0,VGZ=0,HEIM=null;const heimSchritt=()=>{};const vollgas=dt=>{VG+=(VGZ-VG)*Math.min(1,dt*.1)};

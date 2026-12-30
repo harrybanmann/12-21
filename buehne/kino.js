@@ -127,9 +127,9 @@
   stil.textContent = `#kino,#kino>*{position:absolute;inset:0;pointer-events:none}#kino{overflow:hidden}
 #kino .stimmung{background:linear-gradient(#ffb0592e,#ffc98a24 42%,#0000 62%,#0b3a4a38)}
 #kino.nacht .stimmung{background:linear-gradient(#0a1c6647,#1b2f8026 38%,#ff8a3c1f 62%,#0000 74%,#04102a47)}
-#kino .strahl{background:0 0/100% 100% no-repeat;animation:kino-a 11s ease-in-out infinite alternate;will-change:opacity,transform}
+#kino .strahl{background:0 0/100% 100% no-repeat;animation:kino-a 11s steps(110) infinite alternate;will-change:opacity,transform}
 #kino .strahl+.strahl{animation-direction:alternate-reverse}#kino.nacht .strahl{display:none}
-#kino .dunst{inset:58% auto 14% 0;width:400%;background:0 0/25% 100% repeat-x;animation:kino-d 70s linear infinite;will-change:transform}
+#kino .dunst{inset:58% auto 14% 0;width:400%;background:0 0/25% 100% repeat-x;animation:kino-d 70s steps(840) infinite;will-change:transform}
 @keyframes kino-a{from{opacity:.35;transform:translateX(-1.5%)}to{opacity:1;transform:translateX(1.5%)}}@keyframes kino-d{to{transform:translateX(-25%)}}
 body.ruht #kino>*{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#kino>*{animation:none!important}}`;

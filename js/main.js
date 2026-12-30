@@ -2514,7 +2514,7 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
 let loginGezeigt = 0; // Kalendertag, an dem das Fenster schon von selbst aufging
 function loginAnbieten(jetzt) {
   const heute = tagHeute(jetzt);
-  if (testModus || raffer || speichernGesperrt || stand.gemeinsam.einfuehrung === 0 || (einstiegOffen() && !stand.gemeinsam.einstieg.fertig.length) || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
+  if (testModus || raffer || speichernGesperrt || stand.gemeinsam.einfuehrung === 0 || (einstiegOffen() && (einstiegId || performance.now() < 3e5)) || loginGezeigt === heute || !loginTag(stand.gemeinsam.login, heute)) return;
   if (!imKampf() || !$("zurueck").hidden || kampf.zustand().boss || siegLaeuft() || document.querySelector(".fenster:not([hidden])")) return; // nichts unterbrechen
   loginGezeigt = heute;
   loginZeigen();

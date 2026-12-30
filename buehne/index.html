@@ -279,7 +279,7 @@ function setMech(e){todEnde();EVO=e==='alt'?0:e;mass();
 if(parent===window)ladeEvo('evo1'),setTimeout(()=>raketenBilder());setMech('evo1'); // im Spiel nennt erst stand() den Mech, sonst lädt Evo 1 für alle mit
 const raketenBilder=()=>{for(const k in IM)if(/^[pe]\d/.test(k)&&!IM[k].src)IM[k].src='s/'+k+'.webp'};
 // Höhlen und Wächter erst, wenn der Mech steht. DG='' setzt einen schon betretenen Dungeon dann noch einmal
-(function spaeter(){if(!window.BUEHNE?.fertig(+EVO.slice(3)))return setTimeout(spaeter,100);for(const n of ['hoehle','waechter','bossfigur'])document.head.append(Object.assign(document.createElement('script'),{src:n+'.js?v=205',onload(){DG=''}}))})();
+(function spaeter(){if(!window.BUEHNE?.fertig(+EVO.slice(3)))return setTimeout(spaeter,100);for(const n of ['hoehle','uebergang','uebergang-daten','waechter','bossfigur'])document.head.append(Object.assign(document.createElement('script'),{src:n+'.js?v=205',onload(){DG=''}}))})();
 let CS=[],BU=[],FL=[],RK=[],PF=[],LP=[],EX=[],SP=[],WS=[],GL=[],DB=[],SC=[],DU=[];const DA={h:0,b:0,k:0};
 const rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
 // Gegner (Bilder aus dem Spiel, Zeitalter 1): kommen in Wellen; ohne Gegner stehen alle Waffen

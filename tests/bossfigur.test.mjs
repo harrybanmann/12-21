@@ -39,8 +39,8 @@ test('Angriff mit einem einzigen Schuss: Schusshaltung kommt auch ohne f.q', () 
 });
 test('Mündungen: jede Waffe in jeder Haltung und im Stehen getroffen', () => {
   const q = [0, 0, F.bild[2], F.bild[3]], f = { boss, hp: 1, t: 0, g: feder(0, 0), fig: { n: '' } };
-  for (const r of F.rohre) { const alt = r[4] || r[1], p = (n) => { f.fig.n = n; const [x, y] = B.punkt(f, q, alt[0] - F.bild[0], alt[1] - F.bild[1]); return [x + F.bild[0], y + F.bild[1]]; };
-    for (const n in F.posen) { const [k, dx, ...m] = F.posen[n], z = m[r[2] - 2]; assert.ok(z, n); assert.ok(weg(p(n), [F.rahmen[2] + (z[0] - F.rahmen[2]) * k + dx, F.rahmen[3] + (z[1] - F.rahmen[3]) * k]) < 0.01, n); }
+  for (const [art, spiel] of [['aus', 0.01], ['sparsam', F.weich ? 40 : 0.01]]) for (const r of F.rohre) { fenster.EFFEKTE = art; const alt = r[4] || r[1], p = (n) => { f.fig.n = n; const [x, y] = B.punkt(f, q, alt[0] - F.bild[0], alt[1] - F.bild[1]); return [x + F.bild[0], y + F.bild[1]]; };
+    for (const n in F.posen) { const [k, dx, ...m] = F.posen[n], z = m[r[2] - 2]; assert.ok(z, n); assert.ok(weg(p(n), [F.rahmen[2] + (z[0] - F.rahmen[2]) * k + dx, F.rahmen[3] + (z[1] - F.rahmen[3]) * k]) < spiel, art + ' ' + n); }
     assert.ok(weg(p(''), r[1]) < 25); }
 });
 test('Treffer zuckt nur im Stehen und mit Pause, der Tod endet liegend', () => {

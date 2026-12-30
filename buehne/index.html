@@ -26,8 +26,9 @@ const cv=document.getElementById('sc'),cx_=cv.getContext('2d');let cx=cx_;
 // CW x CH = ganzes Bild in Mech-Einheiten; PL/PT = Platz des Mechs darin
 let MK=.74,S=560/482*MK;/* Kamera näher (Harry 30.12.: „Stufe 2“): weniger Bühnen-Einheiten auf derselben Breite, alles wird im selben Verhältnis größer */const NAH=window.NAH=1.45;const CW=2680/NAH,CH=CW*1783*16/9/1340,P0=40,_c=0;let PMID=.36*CW-241*S,PL=P0,PT=900,VOR=0; // PMID = Halteplatz des Mechs (Harry 28.12.: weiter in die Mitte), VOR = Tempo dorthin
 const VORN=()=>PMID+482*S; // Vorderkante am Halteplatz: daran haengen alle Abstaende, nicht am wandernden PL
+function rand(){const f=window.frameElement,p=f?.parentElement,r=p&&cv.getBoundingClientRect();if(r&&r.width)window.SR=Math.min(CW,(p.getBoundingClientRect().right-f.getBoundingClientRect().x-r.x)/r.width*CW)} // sichtbarer rechter Rand: auf schmalen Handys ist die Bühne seitlich beschnitten
 function size(){const n=Math.min(CW,Math.round((cv.clientWidth||860)*Math.min(2,window.devicePixelRatio||1)));if(cv.width!==n){cv.width=n;cv.height=Math.round(n*16/9)}cx.setTransform(n/CW,0,0,n/CW,0,0)}
-size();window.addEventListener('resize',size);
+size();window.addEventListener('resize',size);setInterval(rand,500); // Rand laufend nachmessen, die Spalte steht erst nach dem Laden
 const bx=x=>PL+x*S,by=y=>PT+y*S;let GYb=by(426),GY=GYb+14;
 const IM={};['f1','huelse','rakete','puff','d-w1','d-w2','d-w4','d-k1','d-k2','d-k4','miene1','miene2','miene3','miene4','miene5','miene6','miene7','miene8','miene9','miene10','miene11','miene12','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','e1','e2','e3','e4','e5','e6','e7','e8','e9','e10','e11'].forEach(k=>{const i=new Image();if(!/^[pe]\d/.test(k))i.src='s/'+k+'.webp';IM[k]=i}); // p und e (Raketen, Explosionen, 590 KB) holt raketenBilder()
 const ok=i=>i&&i.complete&&i.naturalWidth;
@@ -446,7 +447,7 @@ const BALLE={bewegung:1, // eigene Bewegung im Kampf
 const BREGLER={1:{},2:{},3:{},4:{},5:{},6:{},7:{},8:{},9:{},10:{},11:{},12:{}};
 const bR=(b,k)=>BREGLER[b]?.[k]??BALLE[k];
 // Harry 28.12.: Boss haelt Abstand und schiesst schon beim Heranfahren
-const bossHalt=b=>{const q=BO[b].p.s,weit=CW-12-q[0]-q[2],nah=Math.min(Math.max(1040,PMID+740*S),weit);return nah+(weit-nah)*bR(b,'abstand')};
+const bossHalt=b=>{const q=BO[b].p.s,weit=(globalThis.SR||CW)-12-q[0]-q[2],nah=Math.min(Math.max(1040,PMID+740*S),weit);return nah+(weit-nah)*bR(b,'abstand')};
 const bossDa=f=>f.x+BO[f.boss].p.s[0]<CW-180;
 Object.assign(BSTIL,{7:[['leuchtspur',[[4.5,49],[61,51.3]]],['adler',[[36.5,8],[63.5,7.7],[42,8.2],[69,8]]],['blaustern',[[4.5,49],[61,51.3]]]],
 8:[['dreizack',[[1.3,58.8],[2.6,66]]],['flossentorpedo',[[70,50.4],[71.2,55.8]]],['sonar',[[22.4,38.9]]],['eiszahn',[[54,58],[54.6,62]]]],
@@ -1088,7 +1089,7 @@ function welle(){const za=window.ZA||1,R=[0,1,3].sort(()=>Math.random()-.5),A=(s
  A(2,rnd(1200,1330),GYb-rnd(385,430),0);if(Math.random()<.5)A(2,rnd(1480,1600),GYb-rnd(430,500),1);FOES.sort((a,b)=>a.y-b.y)}
 // Gang: 60 % des Schritts steht der Fuss fest am Boden (Weg = Koerperweg, kein Rutschen), 40 % schwingt er vor
 const weite=f=>f.hw?HWAECHTER.weite(f):GEGNER.weite(f)||f.s===0?34:f.za===1?34:f.za===8?28:44;
-function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);if(f.ru)f.ru*=Math.pow(.78,dt);if(f.tw)torGang(f,dt);const o=GD[f.za][f.s],nah=VORN()+230,gang=f.gang??f.s;if(!f.kr&&f.stop<nah)f.stop=nah;if(fest(f))f.stop=f.x; // aus Portal, Schiff oder Grab gekommen: bleibt stehen
+function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);if(f.ru)f.ru*=Math.pow(.78,dt);if(f.tw)torGang(f,dt);const o=GD[f.za][f.s],nah=VORN()+230,gang=f.gang??f.s;if(!f.kr&&f.stop<nah)f.stop=nah;if(!f.kr&&!f.boss&&!f.hw&&o)f.stop=Math.min(f.stop,(globalThis.SR||CW)-12-(o.ox+o.w)*KG); // nie über den sichtbaren Rand, auch nicht durch den Mindestabstandif(fest(f))f.stop=f.x; // aus Portal, Schiff oder Grab gekommen: bleibt stehen
  const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),(f.an?f.v:f.v*.8)*(f.hw>100&&f.x>CW-450?2.6:1)*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
  f.x-=Math.sign(d)*sp;if(Math.abs(f.x-f.stop)<30||f.x<CW-420||f.raus)f.an=1; /* schießt schon beim Näherkommen, der langsame Schwere sonst erst sehr spät */f.gg+=Math.sign(d)*Math.min(.9*dt,sp*(gang===1||gang===2?.03:.6*PI/(weite(f)*Math.max(.3,f.wk))));f.wk+=((geh?Math.min(1,.25+Math.abs(d)/120):0)-f.wk)*Math.min(1,dt*.25);
  f.nv+=(-f.nk*.35-f.nv*.4+(f.hit>1.8?.012:0))*Math.min(1,dt);f.nk+=f.nv*Math.min(1,dt);
@@ -1305,7 +1306,7 @@ const PAUF=.6,PRAUS=.42,PZU=.7;let RUHR=0,PNR=0,PZAHL=0;
 const fest=f=>f.pt||window.RANDRISS&&f.raus&&!f.boss&&f.x<CW-170; // steht im Bild und bleibt da
 const drin=f=>window.RANDRISS&&!f.boss&&!f.raus&&!f.dead&&!unter(f);
 // Platz mit dem meisten Abstand zu allen, die schon stehen; der erste kommt etwa in die Mitte
-function ptPlatz(f){const o=GD[f.za][f.s],flug=f.s===2,von=VORN()+(flug?200:270)/NAH-o.ox*KG,bis=FOES.some(q=>q.boss)?von+240:CW-30-(o.ox+o.w)*KG,da=FOES.filter(q=>q!==f&&(q.pt||q.ort)&&!q.dead&&q.hp>0&&(q.s===2)===flug);let x=von,gut=-1;
+function ptPlatz(f){const o=GD[f.za][f.s],flug=f.s===2,bis0=(window.SR||CW)-40-(o.ox+o.w)*KG*(f.sk||1),von=Math.min(bis0,VORN()+(flug?200:270)/NAH-o.ox*KG),bis=FOES.some(q=>q.boss)?Math.min(bis0,von+240):bis0,da=FOES.filter(q=>q!==f&&(q.pt||q.ort)&&!q.dead&&q.hp>0&&(q.s===2)===flug);let x=von,gut=-1;
  for(let i=0;i<=8;i++){const X=von+(bis-von)*i/8,g=(da.length?Math.min(...da.map(q=>Math.abs((q.ort||q.x)-X))):400-Math.abs(X-(von+bis)/2))+rnd(0,50);if(g>gut)gut=g,x=X}return x}
 function randRiss(){const jetzt=performance.now(),dt=Math.min(.1,(jetzt-RUHR)/1000);RUHR=jetzt;if(!window.RANDRISS)return;
  for(const f of FOES){if(f.boss||f.kr||f.schiff)continue;const o=GD[f.za]?.[f.s];if(!o)continue;
@@ -1336,7 +1337,7 @@ function drawFoes(nur){let blitz_=null;if(window.NEUTOD)for(const f of FOES)teil
  cx.restore();blitz_=f;cx.globalCompositeOperation='source-over';if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);
  const E=IE.some(e=>e.f===f)?0:st===7?IM.e7:st===10?IM.e10:0;if(ok(E)){const w2=(st===7?150:120)*Math.max(1,o.b/90),h2=w2*E.naturalHeight/E.naturalWidth*(st===10?1+.15*S(f.x+performance.now()/70):1);cx.globalAlpha=Math.min(.9,f.stt/6);cx.drawImage(E,f.x-w2/2,f.y+8-h2-(st===10?50:0),w2,h2);cx.globalAlpha=1}if(A)cx.restore()}finally{cx.restore();if(blitz_){mFlash(blitz_);blitz_=null}}}}
 function drawLeben(){for(const f of FOES){if(f.kr&&f.po<SPF||torDrin(f)&&f.x>(HTOR[torName(f)]?.x??0)||f.schiff===2&&f.ft<.4||drin(f)||f.boss||f.hp<=0||f.dead||unter(f)||!ok(FIM[f.za]))continue;
- const o=GD[f.za][f.s],e=f.elite,w=f.kr?560:e?190:140,h=f.kr?30:e?20:16,u=Math.min(1,f.hp/f.mx),l=Math.min(CW-w-12,f.x-w/2),t=f.kr?f.y-o.h*KG*.18:f.y+(o.oy-(o.oben||0))*KG-h-14-(f.s===2?0:(f.pl||0)*30); // Kreuzer: Leiste auf dem Rumpf, darüber oder darunter läge sie hinter dem Hinweis // hintereinander stehende Gegner: Balken gestaffelt
+ const o=GD[f.za][f.s],e=f.elite,w=f.kr?560:e?190:140,h=f.kr?30:e?20:16,u=Math.min(1,f.hp/f.mx),l=Math.min((window.SR||CW)-w-12,f.x-w/2),t=f.kr?f.y-o.h*KG*.18:f.y+(o.oy-(o.oben||0))*KG-h-14-(f.s===2?0:(f.pl||0)*30); // Kreuzer: Leiste auf dem Rumpf, darüber oder darunter läge sie hinter dem Hinweis // hintereinander stehende Gegner: Balken gestaffelt
  f.lag=Math.max(u,(f.lag??1)-.03);const k=h*.7,bar=(x,y,w,h,c)=>{if(w<=0)return;cx.fillStyle=c;cx.beginPath();cx.moveTo(x+k,y);cx.lineTo(x+w+k,y);cx.lineTo(x+w,y+h);cx.lineTo(x,y+h);cx.fill()};
  bar(l-7,t-5,w+12,h+10,e?'#ffc24a':'#ff6a5a');bar(l-4,t-3,w+7,h+6,'#0a0f17');bar(l,t,w*f.lag,h,'#ffe2b0');bar(l,t,w*u,h,e?'#ff9a2e':'#ff3d38');bar(l+k*.6,t,w*u,h*.4,e?'#ffd98a':'#ff9a8c');
  cx.strokeStyle='#0a0f17';cx.lineWidth=4;cx.beginPath();for(let i=1;i<5;i++){cx.moveTo(l+w*i/5+k,t);cx.lineTo(l+w*i/5,t+h)}cx.stroke()}}
@@ -2785,7 +2786,7 @@ function kommt(g,za){
  // Bodengegner stehen auf der Straße (Harry 26.12.): dy = Abstand zur Fahrbahnlinie, die hintere Reihe nur knapp darüber
  let hw=kl;if(window.WAECHTER&&window.HWAECHTER&&(hw=HWAECHTER.bereit(+DG.split('|')[0]))){s=3;const sz=window.frameElement?.parentElement,e=HWAECHTER.eintrag(hw,sz?sz.clientHeight/frameElement.clientHeight*CH*.44/KG:undefined);za=e.za;if(drive)return; /* erst anhalten, dann der Auftritt */GD[za]=[,,,e.gd];TE[za]=[,,,e.te];FIM[za]=e.bild}
  const dy=pl%2||pl>2?-rnd(8,16):s===0?rnd(24,36):s===3?rnd(8,16):rnd(0,8),y=s===2?GYb-(pl===1?rnd(1200,1300):pl===2?rnd(1000,1080):rnd(780,860)):strasse(CW)+dy;
- figur({za,s,dy:s===2?undefined:dy,x:CW+20-GD[za][s].ox+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:REICHWEITE[s]+pl*85-(window.RANDRISS?220:0),pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0,hw,gang,da:kl?1:0},g);if(hw&&!kl){const f=FOES[FOES.length-1];HWAECHTER.auftritt(f,Math.min(f.stop,CW-12-GD[za][3].ox-GD[za][3].w));torAuftritt(f)}if(g.ausSchiff&&TORP){const f=FOES[FOES.length-1];Object.assign(f,{elite:false,raus:true,schiff:2,ft:0,sk:.25,zy:f.y,fx0:TORP[0],fy0:TORP[1],x:TORP[0],y:TORP[1]})}
+ figur({za,s,dy:s===2?undefined:dy,x:CW+20-GD[za][s].ox+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:REICHWEITE[s]+pl*85-(window.RANDRISS?220:0),pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0,hw,gang,da:kl?1:0},g);if(hw&&!kl){const f=FOES[FOES.length-1];HWAECHTER.auftritt(f,Math.min(f.stop,(window.SR||CW)-12-GD[za][3].ox-GD[za][3].w));torAuftritt(f)}if(g.ausSchiff&&TORP){const f=FOES[FOES.length-1];Object.assign(f,{elite:false,raus:true,schiff:2,ft:0,sk:.25,zy:f.y,fx0:TORP[0],fy0:TORP[1],x:TORP[0],y:TORP[1]})}
  FOES.sort((a,b)=>a.y-b.y)}
 // Am Boden gleichmaessig nebeneinander zwischen Mech und rechtem Rand; kurze Reichweite vorne. Flieger getrennt darueber.
 // TASK-213: Dungeon-Kammer als dunkler Innenraum mit Fackellicht, Kammer-Anzeige und kurzem Übergang
@@ -2797,7 +2798,7 @@ function verteilen(){const alle=[...GF.values()].filter(f=>!f.boss&&!f.kr),boss=
  for(const flug of [false,true]){const r=alle.filter(f=>(f.s===2)===flug).sort((a,b)=>REICHWEITE[a.s]-REICHWEITE[b.s]||a.pl-b.pl),
   von=VORN()+(flug?240:boss?320:440/NAH), // Boden-Abstände auf dem Bildschirm wie ohne Kamera-Zoom // Abstand zum Mech: Feuergefecht statt Nahkampf (Harry 27.12.)
  bis=flug?CW-380:boss?von+240:r.some(f=>f.hw>100)?CW-420/NAH:CW-170/NAH; // kleine Höhlen-Gegner kämpfen gut im Bild
-  r.forEach((f,i)=>{f.stop=r.length<2?Math.min(boss?bis:CW-170,REICHWEITE[f.s]):von+i*(bis-von)/(r.length-1);const o=GD[f.za]?.[f.s];if(o)f.stop=Math.min(f.stop,CW-12-o.ox-o.w); // breite Fahrzeuge nicht am Rand abschneiden
+  r.forEach((f,i)=>{f.stop=r.length<2?Math.min(boss?bis:CW-170,REICHWEITE[f.s]):von+i*(bis-von)/(r.length-1);const o=GD[f.za]?.[f.s];if(o)f.stop=Math.min(f.stop,(window.SR||CW)-12-o.ox-o.w); // breite Fahrzeuge nicht am Rand abschneiden
    f.rein=Math.max(f.stop,CW-(f.hw>100?450:250)-(r.length-1-i)*240)})}}
 // Wer beschossen wird, muss zu sehen sein (Harry 23.12.2026: „Gegner sind unsichtbar“)
 const sicht=f=>f.boss?1e9:CW-170;

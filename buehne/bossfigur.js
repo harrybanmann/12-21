@@ -332,7 +332,7 @@ window.BFIGUR = (() => {
           const X = x + dx, Y = y + dy;
           if (art === 'blatt') { h.save(); h.translate(X + w / 2, Y + hh / 2); h.rotate(ruhig ? 0 : -(p.sw || 0)); h.drawImage(im[n], -w / 2, -hh / 2, w, hh); h.restore(); }
           else if (art === 'dreh') h.drawImage(im[!ruhig && feuert('schuss', 0, 2) /* Pause zwischen zwei Schüssen überbrücken */ ? 'gatling-' + (1 + (Math.floor(f.t * 1.5) % 3)) : n], X, Y, w, hh);
-          else { const e = art === 'ruck' && !ruhig && feuert('kugel', n.includes('links') ? -1 : 1); // jede Kanone nur bei ihrem eigenen Schuss h.drawImage(im[n], X + (e ? 22 * Math.min(1, e.t / e.mx) : 0), Y, w, hh); }
+          else { const e = art === 'ruck' && !ruhig && feuert('kugel', n.includes('links') ? -1 : 1); /* jede Kanone nur bei ihrem eigenen Schuss */ h.drawImage(im[n], X + (e ? 22 * Math.min(1, e.t / e.mx) : 0), Y, w, hh); }
         }
       } };
     // Lage einer Haltung im Rahmen: [Größe quer, Größe hoch, x, y]; die Gelenke bringen ihre Lage selbst mit

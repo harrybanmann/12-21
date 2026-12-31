@@ -106,5 +106,7 @@ console.log("Bewegung der Gegner: alles grün");
   const e = (k, z) => bumm(kaliber({ k, z }));
   assert.equal(e('schuss', 1), 0);
   assert.equal(e('laser', 3), 0);
+  assert.equal(e('gift', 1.2), 0);
+  assert.ok(bumm(kaliber({ k: 'schuss', stil: 'hsturmkanone', z: .65 })) > 0);
   assert.ok(e('kugel', 1) > 0 && e('kugel', 1.7) > e('kugel', 1) && e('torpedo', 1.7) > e('kugel', 1.7));
 }

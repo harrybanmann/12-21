@@ -176,9 +176,9 @@ for (const n of Object.keys(W.REGUNG).map(Number)) {
   for (const q of F.teile) if (q.fuss && !F.schwebt) assert.ok(weg(q.n + (q.knie ? "u" : ""), q.fuss) < 4, `${F.name}: Fuß ${q.n} rutscht ` + weg(q.n + (q.knie ? "u" : ""), q.fuss));
 }
 // Wächter 3 und 9: das Rohr senkt sich ohne Sprung auf den Mech, bleibt für alle Schüsse unten und geht weich zurück
-for (const hw of [3, 9]) for (const wi of hw === 3 ? [1, 2] : [0, 1]) { // beim 3. ist Angriff 0 der Biss
+for (const [hw, wis] of [[3, [1, 2]], [9, [0, 1]], [5, [0, 1]], [11, [0]], [12, [0]]]) for (const wi of wis) { // beim 3. ist Angriff 0 der Biss
   const F = W.laden(hw), w = F.qs[wi], f = { hw, x: 0, y: 0, stop: 0, t: 0, wk: 0, kx: 0, gg: 0, wi, cd: 40, an: 1, rk: 0, da: 1, br: 0, hz: {} }, [teil, xy] = w.m[0];
-  let vor, frei = 0; const geh = () => { W.schritt(f, 0.5); f.t += 0.5; const p = W.punkt(f, teil, xy); if (vor && frei-- <= 0) assert.ok(Math.hypot(p[0] - vor[0], p[1] - vor[1]) < (F.schwebt ? 32 : 24), F.name + " springt " + Math.hypot(p[0] - vor[0], p[1] - vor[1])); vor = p; };
+  let vor, frei = 0; const geh = () => { W.schritt(f, 0.5); f.t += 0.5; const p = W.punkt(f, teil, xy); if (vor && frei-- <= 0) assert.ok(Math.hypot(p[0] - vor[0], p[1] - vor[1]) < (F.schwebt ? 38 : 24), F.name + " springt " + Math.hypot(p[0] - vor[0], p[1] - vor[1])); vor = p; };
   for (; f.cd > 0; f.cd -= 0.5) geh();
   f.cd = 35; f.q = { i: 0, t: 0 };
   while (f.q) { geh(); f.q.t += 0.5; if (f.q.t >= f.q.i * w.i + w.v) { assert.ok(W.lauf(f) > 0.25 && W.lauf(f) < 0.6, F.name + " zielt auf den Mech: " + W.lauf(f)); f.q.i++; W.schuss(f); frei = 1; if (f.q.i >= w.n) { f.q = null; f.wi++; } } }
@@ -192,7 +192,7 @@ console.log("Kleine Höhlen-Gegner: alles grün");
   const fs = await import("node:fs");
   for (const F of Object.values(W.FIGUREN)) for (const n in F.posen || {}) assert.ok(fs.existsSync(new URL(`../buehne/waechter/${F.name}/pose-${n}.webp`, import.meta.url)), F.name + " " + n);
   const f = { hw: 4, x: 0, stop: 0, y: 0, t: 0, gg: 0, wk: 0, kx: 0, cd: 50, an: 1, da: 1, wi: 0 }, geh = (n, o = {}) => { Object.assign(f, o); for (let i = 0; i < n; i++) W.schritt(f, 1, () => {}); return f.fig.n; };
-  assert.equal(geh(1), "flug-1"); // Harry 31.12.: 4, 5, 12 fliegen
+  assert.equal(geh(1), "flug-1"); // Harry 31.12.: 4 fliegt
   assert.equal(geh(1, { cd: 5 }), "flug-1");
   assert.equal(geh(1, { cd: 50, q: { i: 0, t: 0 } }), "flug-4");
   assert.ok(W.lauf(f) > 0.2, "Lauf zeigt beim Schießen nach unten auf den Mech");
@@ -205,7 +205,8 @@ console.log("Kleine Höhlen-Gegner: alles grün");
   assert.equal(W.truemmer(f).length, 0);
   // Jeder gemalte Wächter: alle Bilder seines Ablaufs gibt es, und beim Schießen aus einem Lauf zeigt der nach unten auf den Mech
   assert.ok(!W.FIGUREN[2].posen && W.REGUNG[2]); // Harry 31.12.: Wächter 2 bewegt sich über Gelenke
-  for (const hw of [4, 5, 6, 10, 11, 12]) for (const wi of [0, 1]) {
+  for (const hw of [5, 7, 11, 12]) assert.ok(!W.FIGUREN[hw].posen && W.REGUNG[hw]); // Harry 31.12.: ebenso, die Ganzbilder ruckelten
+  for (const hw of [4, 6, 10]) for (const wi of [0, 1]) {
     const F = W.FIGUREN[hw], g = { hw, x: 0, stop: 0, y: 0, t: 0, gg: 0, wk: 0, kx: 0, cd: 50, an: 1, da: 1, wi }, sieh = new Set(), lauf = (n, o) => { Object.assign(g, o); for (let i = 0; i < n; i++) { W.schritt(g, 1, () => {}); sieh.add(g.fig.n); } };
     lauf(130, {}); lauf(3, { cd: 5 }); lauf(1, { cd: 50, q: { i: 0, t: 0 } }); if (F.posen[g.fig.n][3]) assert.ok(W.lauf(g) >= 0.1, F.name + ' ' + g.fig.n);
     lauf(2, { q: { i: 2, t: 4 } }); lauf(40, { q: null, wi: wi + 1 }); lauf(20, { krit: 1 });

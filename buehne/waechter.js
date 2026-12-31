@@ -132,7 +132,7 @@
       ],
     },
     5: {
-      name: 'runenspinne', gross: 0.98, hoch: 534, breit: 900, mitte: 500, schritt: 34, hub: 34,
+      name: 'runenspinne', gross: 0.98, hoch: 534, breit: 900, mitte: 500, schwebt: 150,
       auge: [['kopf', [168, 186], 46, '90,235,225']],
       teile: [
         { n: 'steg4', b: 'bein-oben', an: 'rumpf', g: [685, 309], p: [28, 119], k: 1.05, r: -0.5, fern: 2 },
@@ -163,12 +163,9 @@
         { n: 'kopf', b: 'kopf', an: 'rumpf', g: [289, 182], p: [157, 48] },
       ],
       bruell: { strahler: 0.25, rumpf: 0.06 },
-      // Gemalte Haltungen (Grafik 1, 30.12.2026), schon auf eine Größe und auf den Fußpunkt gesetzt
-      fuss: [370, 387],
-      posen: { 'stehen-1': [1, 0], 'stehen-2': [1, 0], 'stehen-3': [1, 0], 'stehen-4': [1, 0], 'angriff-a-3': [1, 0, [138, 303]], 'angriff-a-4': [1, 0], 'angriff-a-5': [1, 0], 'angriff-b-1': [1, 0, [320, 225]], 'angriff-b-3': [1, 0, [280, 168]], 'angriff-b-4': [1, 0], 'angriff-b-5': [1, 0, [75, 271], 0.1], 'treffer-1': [1, 0], 'treffer-2': [1, 0], 'tod-1': [1, 0], 'tod-2': [1, 0], 'tod-3': [1, 0], 'tod-4': [1, 0], 'tod-5': [1, 0] },
       qs: [
-        { k: 'laser', stil: 'hpulslaser', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '90,235,225', m: [['strahler', [6, 294]]], hol: { strahler: 0.08 }, los: { strahler: 0.1 }, stoss: { strahler: 20 } },
-        { k: 'strahl', stil: 'hionenstrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '90,235,225', m: [['strahler', [6, 294]]], hol: { strahler: 0.08 }, los: { strahler: 0.05 } }, // Harry 31.12. „komische Schuss Animationen“: auch der Dauerstrahl kommt aus dem gemalten Geschütz
+        { k: 'laser', stil: 'hpulslaser', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '90,235,225', m: [['strahler', [6, 294]]], ziel: { strahler: -0.34, kopf: -0.16, rumpf: -0.03, tuch: 0.2 }, stoss: { strahler: 34 } },
+        { k: 'strahl', stil: 'hionenstrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '90,235,225', m: [['strahler', [6, 294]]], ziel: { strahler: -0.3, kopf: -0.12, rumpf: -0.07, tuch: 0.35 }, hol: { bein1: -0.35, bein2: 0.35, bein3: 0.45, bein4: 0.4, bein5: -0.3, bein6: -0.3 }, stoss: { strahler: 26 } }, // Harry 31.12. „komische Schuss Animationen“: auch der Dauerstrahl kommt aus dem gemalten Geschütz
       ],
     },
     6: {
@@ -309,7 +306,7 @@
       ],
     },
     11: {
-      name: 'frostuhr', gross: 1.45, hoch: 892, breit: 900, mitte: 560, schwebt: 26,
+      name: 'frostuhr', gross: 1.45, hoch: 892, breit: 900, mitte: 560, schwebt: 80,
       auge: [['kopf', [545, 102], 40, '110,215,255']],
       teile: [
         { n: 'platte2', b: 'panzerplatte', an: 'rumpf', g: [668, 142], p: [45, 38], k: 0.7, r: 1.1, fern: 2, atmet: 0.2 },
@@ -333,17 +330,14 @@
         { n: 'platte3', b: 'panzerplatte', an: 'rumpf', g: [718, 436], p: [45, 38], r: 1.75, fern: 1, atmet: 0.16 },
       ],
       bruell: { armV: 0.3, uarmV: 0.6, kanone: 0.12, platte1: -0.6, platte3: 0.6 },
-      vor: 35, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
-      // Gemalte Haltungen (Bögen von Grafik 2, 30.12.2026), schon auf eine Größe und auf den Fußpunkt gesetzt
-      fuss: [319, 550],
-      posen: { 'stehen-1': [1, 0], 'stehen-4': [1, 0], 'angriff-a-2': [1, 0, [91, 266], 0.15], 'angriff-a-3': [1, 0, [85, 386], 0.42], 'angriff-a-4': [1, 0], 'angriff-a-5': [1, 0], 'angriff-b-1': [1, 0, [280, 301]], 'angriff-b-2': [1, 0, [268, 214]], 'angriff-b-4': [1, 0], 'treffer-1': [1, 0], 'treffer-2': [1, 0], 'tod-1': [1, 0], 'tod-2': [1, 0], 'tod-3': [1, 0], 'tod-4': [1, 0], 'tod-5': [1, 0] },
+      vor: 105, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
       qs: [
-        { k: 'frost', stil: 'hrailgun', n: 1, i: 1, v: 6, z: 1.1, d: 0.045, c: '140,225,255', m: [['kanone', [18, 504]]], hol: { kanone: 0.07 }, los: { kanone: 0.1 }, stoss: { kanone: 30 } },
-        { k: 'strahl', stil: 'hkaeltestrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '140,225,255', m: [['taschenuhr', [535, 331]]], hol: { armV: -0.25, uarmV: 0.35, kopf: 0.06, platte1: -0.8, platte3: 0.8 }, los: { rumpf: -0.05 } },
+        { k: 'frost', stil: 'hrailgun', n: 1, i: 1, v: 6, z: 1.1, d: 0.045, c: '140,225,255', m: [['kanone', [18, 504]]], ziel: { armH: 0.22, kanone: -0.7, armV: 0.3, uarmV: 0.55, kopf: -0.08 }, stoss: { kanone: 60, armH: 14 } },
+        { k: 'strahl', stil: 'hkaeltestrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '140,225,255', m: [['taschenuhr', [535, 331]]], ziel: { armV: -0.55, uarmV: -2, armH: -0.25, kanone: 0.1, kopf: 0.12, platte1: -0.8, platte2: -0.6, platte3: 0.8, kegel: -0.12 }, los: { rumpf: 0.05 } },
       ],
     },
     12: {
-      name: 'reaktorhueter', gross: 1.5, hoch: 888, breit: 674, mitte: 400, schritt: 70, hub: 46,
+      name: 'reaktorhueter', gross: 1.5, hoch: 888, breit: 674, mitte: 400, schwebt: 110,
       auge: [['kopf', [335, 64], 55, '90,235,255'], ['torso', [372, 234], 85, '90,235,255']],
       teile: [
         { n: 'ruecken', b: 'ruecken', an: 'torso', g: [515, 175], p: [130, 150] },
@@ -366,12 +360,9 @@
       ],
       bruell: { armV: 0.35, uarmV: 0.4, armH: 0.25, greifarm: 0.5, werkzeug: 0.4 },
       vor: 35, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
-      // Gemalte Haltungen (Bögen von Grafik 2, 30.12.2026), schon auf eine Größe und auf den Fußpunkt gesetzt
-      fuss: [266, 462],
-      posen: { 'stehen-1': [1, 0], 'stehen-2': [1, 0], 'stehen-3': [1, 0], 'stehen-4': [1, 0], 'angriff-a-1': [1, 0, [157, 104]], 'angriff-a-2': [1, 0, [70, 219], 0.25], 'angriff-a-3': [1, 0, [82, 231], 0.32], 'angriff-a-4': [1, 0], 'angriff-a-5': [1, 0], 'angriff-b-1': [1, 0, [270, 165]], 'angriff-b-3': [1, 0, [280, 181]], 'angriff-b-5': [1, 0], 'treffer-1': [1, 0], 'treffer-2': [1, 0], 'tod-1': [1, 0], 'tod-2': [1, 0], 'tod-3': [1, 0], 'tod-4': [1, 0], 'tod-5': [1, 0] },
       qs: [
-        { k: 'laser', stil: 'hplasmakugel', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '90,235,255', m: [['gewehrH', [14, 334]], ['gewehrV', [407, 442]]], hol: { armV: 0.1, uarmV: 0.4 }, los: { uarmV: 0.12, uarmH: 0.08 } },
-        { k: 'strahl', stil: 'hteilchenstrahl', n: 1, i: 1, v: 8, z: 0.9, d: 0.09, c: '90,235,255', m: [['torso', [360, 234]]], hol: { torso: 0.07, armV: -0.3, armH: 0.35, greifarm: 0.4, werkzeug: 0.4 }, los: { torso: -0.06 } },
+        { k: 'laser', stil: 'hplasmakugel', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '90,235,255', m: [['gewehrH', [14, 334]], ['gewehrV', [407, 442]]], ziel: { armH: 0.3, uarmH: 0.05, gewehrH: -0.78, armV: 0.35, uarmV: 0.5, gewehrV: -0.85, kopf: -0.07 }, stoss: { gewehrH: 34, gewehrV: 34, uarmH: 8, uarmV: 8 } },
+        { k: 'strahl', stil: 'hteilchenstrahl', n: 1, i: 1, v: 8, z: 0.9, d: 0.09, c: '90,235,255', m: [['torso', [360, 234]]], ziel: { armV: -0.6, uarmV: -0.3, armH: 0.5, uarmH: 0.1, gewehrH: -0.55, greifarm: 0.5, werkzeug: -0.5, kopf: 0.1 }, los: { torso: 0.05 } },
       ],
     },
   };
@@ -599,11 +590,14 @@
   }
   const NIX = {};
   // Wächter 7 und 8 leben über ihre Gelenke (Harrys „passt“, 29.12.2026). 3 und 9 seit 30.12.2026 auch: die Bildwechsel beim Schießen fand er komisch. Die übrigen haben echte Bewegungsbilder.
-  // wiegt: wie stark der Körper mitgeht (Fahrzeuge wenig, sonst heben die Räder ab), hebt: Punkte, die er in die Knie geht, regt: { Teil: Drehung in Ruhe }, los: Kippen beim Schuss (+ = nach hinten), gegen: Räder und Ketten, die stehen bleiben, während der Aufbau federt
+  // wiegt: wie stark der Körper mitgeht (Fahrzeuge wenig, sonst heben die Räder ab), hebt: Punkte, die er in die Knie geht, regt: { Teil: Drehung in Ruhe }, los: Kippen beim Schuss (+ = nach hinten), gleit: Punkte vor und zurück (nur Flieger), beine: so weit pendelt jedes Bein für sich, gegen: Räder und Ketten, die stehen bleiben, während der Aufbau federt
   const REGUNG = {
     2: { wiegt: 0.8, hebt: 30, los: 0.16, regt: { kopf: 0.08, armH: 0.14, uarmH: 0.15, hammer: 0.06, armV: 0.06, kanone: 0.05, schornstein: 0.05, schornsteinH: 0.05 } },
     3: { wiegt: 0.7, hebt: 10, los: 0.09, regt: { kopf: 0.07, arm: 0.05, obenA: 0.09, untenA: -0.09, rohr1: 0.02, rohr2: 0.02 } },
     9: { wiegt: 0.3, hebt: 26, los: 0.16, regt: { rohr: 0.03, kopf: 0.06, kran: 0.07, granate: 0.05 } },
+    5: { wiegt: 0.7, hebt: 16, los: 0.1, beine: 0.13, gleit: 70, regt: { kopf: 0.1, strahler: 0.05, tuch: 0.14, ring: 0.02 } },
+    11: { wiegt: 0.7, hebt: 22, los: 0.12, gleit: 80, regt: { kopf: 0.07, armV: 0.1, uarmV: 0.13, armH: 0.05, kanone: 0.05, platte1: 0.16, platte2: 0.18, platte3: 0.16, ring1: 0.06, ring2: 0.08, ring3: 0.1, kegel: 0.05 } },
+    12: { wiegt: 0.6, hebt: 14, los: 0.1, beine: 0.1, gleit: 70, regt: { kopf: 0.07, armV: 0.07, uarmV: 0.09, armH: 0.07, uarmH: 0.05, greifarm: 0.13, werkzeug: 0.12 } },
     7: { wiegt: 0.8, hebt: 30, regt: { kopf: 0.06, kiefer: -0.09 } },
     8: { wiegt: 0.8, hebt: 9, gegen: ['ketteH', 'kette'], regt: { kuppel: 0.025, moerser1: 0.07, moerser2: 0.07, raeumschild: 0.07 } },
   };
@@ -614,6 +608,8 @@
       kipp: R.wiegt * (ruhe * (0.036 * Math.sin(T * 0.05) + 0.02 * Math.sin(T * 0.117 + 1)) + 0.07 * hol + (R.los ?? -0.1) * los - 0.07 * dro), // + = weg vom Mech
       tief: (R.hebt || 0) * (0.5 - 0.5 * Math.cos(T * 0.137) + 1.2 * hol + 0.8 * los + 1.5 * dro), // nur nach unten: die Beine sind fast gestreckt gemalt
       teil: (q, i) => (R.regt[q] || 0) * 1.4 * ruhe * Math.sin(T * (i % 2 ? 0.137 : 0.105) + i * 1.7),
+      // Flieger: treiben in Ruhe hin und her, gehen zum Zielen vor und werden vom Schuss zurückgestoßen (+ = weg vom Mech)
+      gleit: (R.gleit || 0) * (0.35 * ruhe * Math.sin(T * 0.06) - 0.6 * hol + 0.9 * los),
       steht: (q) => R.gegen?.includes(q),
     };
   }
@@ -626,11 +622,6 @@
       laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['stehen-4'], b: ['angriff-b-4'] },
       nach: { a: [['stehen-4', 4], ['angriff-a-5', 7]], b: [['angriff-b-4', 4], ['angriff-b-3', 5], ['angriff-b-5', 7]] }, zuck: [['treffer-1', 3], ['treffer-2', 6]],
     },
-    5: {
-      ruhe: [['stehen-1', 20], ['stehen-3', 14], ['stehen-1', 14], ['stehen-4', 16], ['stehen-2', 12]], geht: 'stehen-4', wach: 'stehen-2',
-      laden: { a: 'angriff-a-3', b: 'angriff-b-1' }, feuer: { a: ['angriff-b-5'], b: ['angriff-b-3'] },
-      nach: { a: [['angriff-b-5', 6], ['angriff-a-4', 5], ['angriff-a-5', 6]], b: [['angriff-b-3', 12], ['angriff-b-4', 7], ['angriff-b-5', 5]] }, zuck: [['treffer-1', 4], ['treffer-2', 6]],
-    },
     6: {
       ruhe: [['stehen-1', 18], ['stehen-2', 12], ['stehen-1', 14], ['stehen-4', 16]], geht: 'stehen-1', wach: 'stehen-3',
       laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['angriff-a-2', 'angriff-a-3'], b: ['angriff-b-3'] },
@@ -641,20 +632,10 @@
       laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['angriff-b-5'], b: ['angriff-b-2'] },
       nach: { a: [['angriff-b-5', 6], ['angriff-b-4', 5], ['stehen-4', 5]], b: [['angriff-b-2', 6], ['angriff-b-3', 4], ['angriff-b-4', 5], ['stehen-2', 5]] }, zuck: [['angriff-b-4', 3], ['treffer-2', 6]],
     },
-    11: {
-      ruhe: [['stehen-1', 32], ['stehen-4', 26]], geht: 'stehen-1', wach: 'stehen-4',
-      laden: { a: 'angriff-a-2', b: 'angriff-b-1' }, feuer: { a: ['angriff-a-3'], b: ['angriff-b-2'] },
-      nach: { a: [['angriff-a-3', 6], ['angriff-a-4', 6], ['angriff-a-5', 7]], b: [['angriff-b-2', 13], ['angriff-b-4', 7], ['angriff-a-5', 6]] }, zuck: [['treffer-1', 4], ['treffer-2', 7]],
-    },
-    12: {
-      ruhe: [['stehen-1', 24], ['stehen-2', 14], ['stehen-3', 20], ['stehen-2', 10]], geht: 'stehen-2', wach: 'stehen-4',
-      laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['angriff-a-2', 'angriff-a-3'], b: ['angriff-b-3'] },
-      nach: { a: [['angriff-a-3', 6], ['angriff-a-4', 5], ['angriff-a-5', 7]], b: [['angriff-b-3', 14], ['angriff-b-5', 8]] }, zuck: [['treffer-1', 4], ['treffer-2', 6]],
-    },
   };
   const NEIG = 0.22; // Flieger neigen sich zum Mech: die gemalten Läufe sind waagerecht
-  // Harry 31.12.: Wächter 4, 5, 12 fliegen in eigens gemalten Flughaltungen (Grafik 1): flug-1..3 schweben, 4/5 Schuss, 6 Treffer
-  for (const [n, fuss, k, a, b, hoch] of [[4, [620, 1045], 0.49, [245, 230], [262, 358], 110], [5, [726, 595], 0.5, [175, 318], [410, 155], 250], [12, [819, 1250], 0.375, [185, 272], [375, 328], 110]]) {
+  // Harry 31.12.: Wächter 4 fliegt in eigens gemalten Flughaltungen (Grafik 1): flug-1..3 schweben, 4/5 Schuss, 6 Treffer
+  for (const [n, fuss, k, a, b, hoch] of [[4, [620, 1045], 0.49, [245, 230], [262, 358], 110]]) {
     const F = FIGUREN[n];
     F.luft = hoch;
     for (let i = 1; i <= 6; i++) F.posen['flug-' + i] = [k, 0, i === 5 ? b : a, i === 4 || i === 5 ? NEIG : 0, fuss];
@@ -662,7 +643,8 @@
     ABLAUF[n] = { ruhe, geht: 'flug-1', wach: 'flug-1', laden: { a: 'flug-1', b: 'flug-1' }, feuer: { a: ['flug-4'], b: ['flug-5'] },
       nach: { a: [['flug-4', 4], ['flug-1', 8]], b: [['flug-5', 6], ['flug-1', 8]] }, zuck: [['flug-6', 6]] };
   }
-  // Harry 31.12. „ruckelt“: die Bildwechsel im Stand waren eine Diashow. Ein Ruhebild (Schweben und Atmen macht der Code),
+  // Harry 31.12. „ruckelt“, „viel zu starr“: Wächter 5, 7, 11 und 12 bewegen sich wieder an Gelenken (REGUNG), ohne Ganzbilder.
+  // Die Bildwechsel im Stand waren eine Diashow. Ein Ruhebild (Schweben und Atmen macht der Code),
   // je Angriff nur Ausholen und Schuss. Abgenommene Wächter bleiben wie sie sind
   { // Wächter 10: Stand 2 hat Harry abgenommen (31.12. „passt“), so bleibt er
     const A = ABLAUF[10], r = A.ruhe[0][0];
@@ -670,15 +652,6 @@
     Object.assign(A, { ruhe: [[r, 20]], geht: r, wach: r, zuck: [[r, 1]] });
     A.laden.a = A.laden.b = 'angriff-a-1'; A.feuer.a = A.feuer.b = ['angriff-b-5'];
     for (const x in A.feuer) A.nach[x] = [[A.feuer[x].at(-1), 5]];
-  }
-  // Wächter 5, 10 bis 12: ruhige Bilder (Grafik 2, 31.12.), Rumpf deckungsgleich. a-3/b-3 zielen, 4 Schuss, 5 Rückstoß, 6 senken (5 hat nur 3 und 4)
-  for (const [n, k, fuss, mA, mB, bis = 6] of [[5, 0.5, [726, 595], [194, 370], [175, 355], 4], [11, 1, undefined, [81, 185], [50, 274]], [12, 0.375, [819, 1250], [211, 326], [772, 367]]]) {
-    const F = FIGUREN[n], fliegt = n === 5 || n === 12, r = fliegt ? 'schweb-1' : 'stehen-1', an = (name, m, neig = 0) => (F.posen[name] = [k, 0, m, neig, fuss]);
-    F.posen = {}; F.ruhig = 1; an('stehen-1'); an(r);
-    for (const [x, m] of [['a', mA], ['b', mB]]) for (let i = 3; i <= bis; i++) an(x + '-' + i, i === 4 ? m : undefined, i === 4 && fliegt ? NEIG : 0);
-    for (let i = 1; i <= 5; i++) an('tod-' + i);
-    ABLAUF[n] = { ruhe: [[r, 20]], geht: r, wach: r, laden: { a: 'a-3', b: 'b-3' }, feuer: { a: ['a-4'], b: ['b-4'] },
-      nach: bis === 4 ? { a: [['a-4', 5]], b: [['b-4', 5]] } : { a: [['a-4', 4], ['a-5', 3], ['a-6', 3]], b: [['b-4', 4], ['b-5', 3], ['b-6', 3]] }, zuck: [[r, 1]] };
   }
   // Flieger kippen nur zum Schuss nach vorn, sonst stehen sie gerade
   const kipp = (F, f) => F.ruhig && f.lebt ? NEIG * (f.lebt.neig || 0) : NEIG;
@@ -791,16 +764,16 @@
       if (!q.an) { const [sx, sy] = sturzWeg(f); (a += 0.03 * S(f.gg) * w + 0.035 * k + br * 0.05 * S(t * 9)), (dx = 9 * k + sx), (dy = wipp + sy + (J ? J.tief : 0)); }
       if (J && q.bein === undefined) a += J[q.n] || 0;
       if (L && q.bein === undefined) {
-        if (!q.an) (fest = um(a, q.g, dx, dy)), (a += L.kipp), (dy += L.tief);
+        if (!q.an) (fest = um(a, q.g, dx, dy)), (a += L.kipp), (dy += L.tief), (dx += L.gleit);
         a += (f.lebt.z?.[q.n] || 0) + L.teil(q.n, i) + (q.an ? f.lebt.dro * (F.bruell?.[q.n] || 0) : 0); // der Rumpf droht über kipp, sonst reißt es die Füße mit
       }
       if (q.kopf) a += -0.05 * k + br * (0.16 + 0.05 * S(t * 11));
       if (q.rad) a = (f.dreh || 0) * q.rad;
       if (q.rollt) a = f.x / (q.rollt * mass(F) * 0.75);
       if (q.bein !== undefined && F.schwebt) { // fliegend hängen die Beine an der Hüfte und baumeln
-        const h = mal(M[q.an] || um(0, [0, 0]), ...q.g), pendel = 0.14 + 0.06 * S(t * 0.4 + q.bein * 6);
+        const h = mal(M[q.an] || um(0, [0, 0]), ...q.g), eigen = L && REGUNG[f.hw].beine, pendel = eigen ? (H[q.n] || 0) + eigen * S(f.lebt.uhr * 0.16 + i * 1.9) : 0.14 + 0.06 * S(t * 0.4 + q.bein * 6); // eigen: jedes Bein für sich
         M[q.n] = um(pendel, q.g, h[0] - q.g[0], h[1] - q.g[1]);
-        if (q.knie) M[q.n + 'u'] = verkettet(M[q.n], um(pendel, q.knie));
+        if (q.knie) M[q.n + 'u'] = verkettet(M[q.n], um(eigen ? pendel - (H[q.n] || 0) * 1.5 + eigen * 0.9 * S(f.lebt.uhr * 0.16 + i * 1.9 - 1) : pendel, q.knie));
         continue;
       }
       if (q.bein !== undefined) {

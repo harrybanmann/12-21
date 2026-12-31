@@ -12,7 +12,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #kopf{position:absolute;inset:0 0 auto;height:42px;background:linear-gradient(#0c2231,#05101a);border-bottom:2px solid var(--gold);box-shadow:0 3px 0 #0008,inset 0 1px 0 #ffffff1f}
 #chip-held{position:absolute;left:5px;top:0;height:42px;display:flex;gap:6px;align-items:center;text-align:left}
 #bildchen{width:32px;height:32px;border:1.5px solid var(--gold);border-radius:8px;background:#0c1118 url(../bilder/ui/kopf-12.webp) 0 0/348px 29px no-repeat}
-#chip-held b{display:block;font-size:12px;line-height:13px}#chip-held small{font-size:11px;line-height:12px;color:var(--gold);font-weight:600}
+#chip-held b{display:block;font-size:12px;line-height:13px}#chip-held small{font-size:12px;line-height:12px;color:var(--gold);font-weight:600}
 .bal{position:relative;height:6px;border-radius:3px;background:#0a0d12;border:1px solid var(--li);overflow:hidden}
 .bal i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--g2),var(--gold))}
 #chip-held .bal{width:64px;height:4px;margin:1px 0}
@@ -20,13 +20,13 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #chip-zeit::before,#chip-zeit::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#bff6ff,#3fe8ff 40%,#0c7b8a);clip-path:polygon(9% 0,91% 0,100% 45%,86% 100%,14% 100%,0 45%)}
 #chip-zeit::after{inset:2.5px;background:linear-gradient(#2a3445,#131923)}
 #kopf{z-index:4}#chip-zeit{z-index:0}
-#chip-zeit .h{display:block;font-size:16px;color:var(--gold);line-height:18px;margin-top:5px}#chip-zeit small{display:block;line-height:13px;font-size:11px;color:var(--tx)}
+#chip-zeit .h{display:block;font-size:16px;color:var(--gold);line-height:18px;margin-top:5px}#chip-zeit small{display:block;line-height:13px;font-size:12px;color:var(--tx)}
 #chip-geld{position:absolute;right:44px;top:8px;height:26px;min-width:70px;padding:0 7px 0 3px;display:flex;gap:4px;align-items:center;justify-content:flex-end;background:#03070c;border:1px solid var(--li);border-radius:8px;font-size:12px;font-weight:700}
 #muenze{width:20px;height:20px;background:url(../bilder/ui/geld-12.webp) 0 0/240px 20px no-repeat;margin-right:auto}
 #menue-knopf{position:absolute;right:0;top:0;width:42px;height:42px;display:grid;place-items:center;color:var(--gold)}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Ziel- und Wellenzeile */
-#ziele-knopf{position:absolute;left:0;right:0;top:44px;height:20px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;background:#04090fa6;font-size:11px}
+#ziele-knopf{position:absolute;left:0;right:0;top:44px;height:20px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;background:#04090fa6;font-size:12px}
 #ziele-knopf .bal{position:absolute;left:0;right:0;bottom:0;height:2px;background:none;border:0;border-radius:0}
 #ziele-knopf>span{width:112px;text-align:left}#ziele-knopf>span+span{text-align:right}
 #stufe{position:absolute;left:142px;top:46px;width:121px;height:22px;padding:2px 14px 0;z-index:1;text-align:center;background:linear-gradient(#03070c,#0c2130);clip-path:polygon(0 0,100% 0,90% 100%,10% 100%)}
@@ -38,19 +38,19 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #tempo::after,.sk::after,#auto::after{content:"";position:absolute;inset:-5px}
 .mit-boss #tempo{top:104px}
 /* Mech-Leben sitzt an der Welt */
-#leben{position:absolute;left:10px;top:0;width:110px;translate:0 var(--mech,0px);font-size:11px;text-shadow:0 1px 2px #000}
+#leben{position:absolute;left:10px;top:0;width:110px;translate:0 var(--mech,0px);font-size:12px;text-shadow:0 1px 2px #000}
 #leben .bal{height:6px;margin-top:1px}#leben .bal i{background:linear-gradient(#5ee6a8,#10B981)}
-#muni-anzeige{position:absolute;right:10px;top:0;translate:0 var(--mech,0px);display:flex;align-items:center;gap:4px;font-size:11px;text-shadow:0 1px 2px #000}
+#muni-anzeige{position:absolute;right:10px;top:0;translate:0 var(--mech,0px);display:flex;align-items:center;gap:4px;font-size:12px;text-shadow:0 1px 2px #000}
 .kug{width:60px;height:30px;background:url(../bilder/ui/muni-12.webp) 0 0/720px 30px no-repeat}
 #munibild{zoom:.6}
 #ziele-knopf b,#lebenzahl{margin-left:4px}
 /* Skills */
 #skills{z-index:2;position:absolute;right:8px;bottom:54px;display:flex;gap:10px}
-.sk,#auto{position:relative;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--li);background:#050e17bf;display:grid;place-items:center;font-size:11px}
+.sk,#auto{position:relative;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--li);background:#050e17bf;display:grid;place-items:center;font-size:12px}
 .sk>*{grid-area:1/1}.sk>span+span,.sk>svg+span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sk.an{border-color:var(--gold);box-shadow:0 0 8px #3fe8ff66}.sk svg{color:var(--cy)}.sk .ik{width:28px;height:28px}.sk .voll{width:36px;height:36px;border-radius:50%}
-.sk i{position:absolute;inset:auto 0 0;height:0;background:#000b;border-radius:0 0 20px 20px}.sk em{position:absolute;right:4px;bottom:1px;font:700 11px Rajdhani,sans-serif;text-shadow:0 1px 3px #000;z-index:1}
-#auto{color:var(--mu);font-size:11px;line-height:11px;letter-spacing:0;text-align:center}#auto[aria-pressed=true]{border-color:var(--gr);color:var(--gr)}
+.sk i{position:absolute;inset:auto 0 0;height:0;background:#000b;border-radius:0 0 20px 20px}.sk em{position:absolute;right:4px;bottom:1px;font:700 12px Rajdhani,sans-serif;text-shadow:0 1px 3px #000;z-index:1}
+#auto{color:var(--mu);font-size:12px;line-height:11px;letter-spacing:0;text-align:center}#auto[aria-pressed=true]{border-color:var(--gr);color:var(--gr)}
 /* Mech-Seite */
 #ausruestung-bereich,#tech-seite{position:absolute;left:0;right:0;top:42px;bottom:48px;background:linear-gradient(#07121d,#04090f);display:none}
 .held #ausruestung-bereich,.tech #tech-seite{display:block}
@@ -61,7 +61,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #mechklein{display:block;width:33px;height:30px;margin:-3px 0 0 -3px}
 /* Tech-Seite: 12 Zeitalter-Reiter, je 12 Knoten, der Baum waechst von unten nach oben */
 #tkopf{height:44px;padding:0 10px;display:flex;align-items:center;gap:8px;background:#03070c;border-bottom:1px solid var(--li);font-size:14px}
-#tkopf .ik{width:32px;height:32px;border-radius:7px;border:1px solid var(--li)}#tkopf small{display:block;font-size:11px;color:var(--mu);font-weight:400}#tstand{margin-left:auto;text-align:right;font-size:12px}
+#tkopf .ik{width:32px;height:32px;border-radius:7px;border:1px solid var(--li)}#tkopf small{display:block;font-size:12px;color:var(--mu);font-weight:400}#tstand{margin-left:auto;text-align:right;font-size:12px}
 #treiter{display:grid;grid-template-columns:repeat(12,1fr);height:44px;border-bottom:1px solid var(--li)}
 .tr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;line-height:13px;color:var(--mu)}.tr i{width:22px;height:22px;background:url(../bilder/ui/geld-12.webp) 0 0/264px 22px no-repeat}
 .tr[aria-selected=true]{color:var(--gold);background:#3fe8ff1f;box-shadow:inset 0 -3px 0 var(--gold)}.tr.zu i{filter:grayscale(1) brightness(.45)}
@@ -81,28 +81,28 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #tabs{position:relative}.gleiter{position:absolute;z-index:2;box-sizing:border-box;pointer-events:none;border:1px solid #9ff8ff;border-radius:5px;background:#3fe8ff33}
 .tab{font-size:13px;color:var(--mu)}.tab[aria-selected=true]{color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 #raster{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px 5px}
-.pl{position:relative;height:68px;border-radius:8px;border:1.5px solid var(--q);background:#071320;box-shadow:inset 0 0 16px color-mix(in srgb,var(--q) 40%,transparent);padding:2px 1px 0;font-size:11px;line-height:12px;letter-spacing:-.02em;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+.pl{position:relative;height:68px;border-radius:8px;border:1.5px solid var(--q);background:#071320;box-shadow:inset 0 0 16px color-mix(in srgb,var(--q) 40%,transparent);padding:2px 1px 0;font-size:12px;line-height:12px;letter-spacing:-.02em;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
 .pl span{white-space:nowrap}.pl i{width:38px;height:38px;background:url(../bilder/ui/teile-12.webp) 0 0/456px 38px no-repeat}
 .pl b{width:100%;font:700 13px/16px Rajdhani,Inter,sans-serif;color:var(--tx);background:color-mix(in srgb,var(--q) 45%,#03070c);border-radius:0 0 7px 7px}
 .pl.wahl{outline:2px solid #fff;outline-offset:1px}
 #karte,#tkarte,#mkarte{margin:0 8px;height:42px;border:1px solid var(--li);border-radius:12px;background:var(--fl);display:flex;align-items:center;gap:6px;padding:0 5px 0 10px}
-#karte>div,#tkarte>div,#mkarte>div{flex:1;min-width:0;font-size:11px;line-height:14px}#karte .h,#tkarte .h,#mkarte .h{font-size:14px;white-space:nowrap}
+#karte>div,#tkarte>div,#mkarte>div{flex:1;min-width:0;font-size:12px;line-height:14px}#karte .h,#tkarte .h,#mkarte .h{font-size:14px;white-space:nowrap}
 .mal{width:36px;height:34px;border-radius:8px;border:1px solid var(--li);background:var(--fl2);font-size:12px}.mal[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .kn{height:34px;min-width:84px;padding:0 8px;border-radius:9px;background:var(--goldg,#3cdbf0);color:#032029;font-size:13px;line-height:14px;box-shadow:inset 0 1px 0 #fff8,0 2px 0 #5c3806}
-.kn small{display:block;font:700 11px Inter,sans-serif;letter-spacing:0;text-transform:none}button:active:not(:disabled){filter:brightness(.86)}
+.kn small{display:block;font:700 12px Inter,sans-serif;letter-spacing:0;text-transform:none}button:active:not(:disabled){filter:brightness(.86)}
 #evo{margin:3px 8px 0;height:20px;display:flex;align-items:center;gap:8px;font-size:12px}#evo .bal{flex:1;height:7px}
 .seite{display:none}.seite.an{display:block}
 /* Unterseiten kommen genauso herein wie die großen Seiten (css/style.css) */
 @media (prefers-reduced-motion:no-preference){:host(:not([data-effekte=aus])) :is(.seite,.gs).an{animation:seite-herein .18s ease-out}}
 @keyframes seite-herein{from{opacity:0;translate:0 10px}}
 #munis{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px}
-.mu12{height:55px;border-radius:10px;border:2px solid var(--q);background:#071320;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mu12{height:55px;border-radius:10px;border:2px solid var(--q);background:#071320;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .mu12.aus{opacity:.45}.mu12.an{box-shadow:0 0 10px var(--q)}
 #werte dl{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:6px 14px;font-size:13px;line-height:27px}#werte dd{text-align:right;font-weight:700}#werte dt{color:var(--mu)}
 /* untere Leiste */
 #leiste{position:absolute;left:0;right:0;bottom:0;height:48px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);background:#04090ff0;border-top:1px solid #25636b}
 .nk{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:2px;color:var(--mu)}
-.nk span{font-size:11px;line-height:13px;letter-spacing:.02em}.nk>i{width:27px;height:27px;background:center/contain no-repeat}
+.nk span{font-size:12px;line-height:13px;letter-spacing:.02em}.nk>i{width:27px;height:27px;background:center/contain no-repeat}
 .nk[aria-current]{color:var(--gold);background:linear-gradient(#3fe8ff38,#3fe8ff08);box-shadow:inset 0 2px 0 var(--gold)}
 .nk.zu{opacity:.5}
 #toast{position:absolute;left:50%;top:150px;translate:-50% 0;padding:9px 14px;border-radius:10px;background:#04090ff2;border:1px solid var(--gold);font-size:13px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}#toast.an{opacity:1}
@@ -120,7 +120,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .zl{margin:6px 8px 0;height:58px;border:1px solid var(--li);border-radius:12px;background:var(--fl);display:flex;align-items:center;gap:9px;padding:0 9px}
 .zl>div{flex:1;min-width:0;font-size:12px;line-height:16px}.zl .h{font-size:15px;white-space:nowrap}.zl>b{font-size:14px}
 .fuss{position:absolute;left:8px;right:8px;bottom:6px;height:34px;padding:0 12px;border-radius:10px;background:#03070c;border:1px solid var(--li);display:flex;align-items:center;justify-content:space-between;font-size:13px}.fuss b{font-size:16px}
-.fuss.ab{height:20px;border:0;background:none;justify-content:center;font-size:11px;color:var(--mu);bottom:3px}
+.fuss.ab{height:20px;border:0;background:none;justify-content:center;font-size:12px;color:var(--mu);bottom:3px}
 /* Haushalt */
 #strasse{height:236px;position:relative;overflow:hidden;background:radial-gradient(200px 30px at 27% 196px,#000a,#0000),radial-gradient(180px 28px at 75% 196px,#000a,#0000),radial-gradient(280px 200px at 50% 40%,#3d5273,#0000),linear-gradient(#05101b,#223046 78%,#121926 78%)}
 #hhaus,#hfirma{position:absolute;bottom:7px;text-align:center}#hhaus{left:8px;width:200px}#hfirma{right:6px;width:184px}
@@ -130,7 +130,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #hwerte{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 8px}
 .wt{height:62px;border:1px solid var(--li);border-radius:12px;background:var(--fl);display:flex;align-items:center;gap:9px;padding:0 9px;font-size:12px;line-height:17px}.wt b{font-size:14px;white-space:nowrap}
 /* Kacheln */
-.kl{position:relative;border:1.5px solid var(--q,var(--li));border-radius:9px;background:#071320;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 1px 2px;font-size:11px;line-height:12px;letter-spacing:-.05em;min-width:0}
+.kl{position:relative;border:1.5px solid var(--q,var(--li));border-radius:9px;background:#071320;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 1px 2px;font-size:12px;line-height:12px;letter-spacing:-.05em;min-width:0}
 .kl span{white-space:nowrap}.kl b{font:700 13px/14px Rajdhani,Inter,sans-serif;letter-spacing:0;color:var(--gold)}.kl.wahl{outline:2px solid #fff;outline-offset:1px}.kl.leer .g{filter:grayscale(1) brightness(.45)}.kl.leer b{color:var(--mu)}
 .kr{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:5px 6px 0}.kr.vier{grid-template-columns:repeat(4,1fr)}
 .kr .kl{height:74px}.kr .kl .g{width:42px;height:42px}
@@ -162,7 +162,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #zsprung>div{flex:1;display:grid;gap:1px;line-height:16px}#zstart{height:50px;min-width:104px;font-size:15px}#zstart.zu{filter:grayscale(.9) brightness(.7)}
 #zblitz{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 38%,#fff,#7fe3ff 30%,#1b6fb8 65%,#0b1a33)}#zblitz.an{animation:zblitz 1.7s ease-in-out}@keyframes zblitz{35%,55%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#zwirbel,#mraum .g.lauf{animation:none}#zblitz.an{animation-duration:.6s}}
-#zteile .kl{font-size:10.4px}
+#zteile .kl{font-size:12px}
 
 /* TASK-189: ein Stil fuer alle Seiten. Tafel = gebuerstetes Metall, Karte = Tafel mit Farbrahmen der Qualitaet, Auswahl immer Gold */
 .uhtml{--ra:#1c5568;--tafel:repeating-linear-gradient(90deg,#ffffff06 0 1px,#0000 1px 3px),linear-gradient(#0e2536,#081724 55%,#05101a);--kante:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #0009,0 2px 4px #0007}
@@ -173,7 +173,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .pl,.kl,.mu12{border:1.5px solid color-mix(in srgb,var(--q,#1c5568) 80%,#fff0);border-radius:10px;letter-spacing:-.02em;box-shadow:var(--kante);background:radial-gradient(70% 60% at 50% 34%,color-mix(in srgb,var(--q,#1c5568) 42%,#0000),#0000),var(--tafel)}
 .pl.wahl,.kl.wahl,.mu12.wahl{outline:2px solid var(--gold);outline-offset:0;box-shadow:var(--kante),0 0 12px #3fe8ff80}
 .kl b,.pl b{color:var(--gold)}.pl b{border-radius:0 0 8px 8px;background:#0009}
-.kr .kl{font-size:10.6px;letter-spacing:-.04em}
+.kr .kl{font-size:12px;letter-spacing:-.04em}
 .mu12{height:88px;gap:8px;font-size:12px}.mu12 .kug{scale:1.25}.mu12.aus{opacity:1}.mu12.aus .kug{filter:grayscale(.7) brightness(.6)}.mu12.aus{color:var(--mu)}
 /* Reiter */
 #tabs,#gtabs{height:38px;padding:4px;gap:4px;background:#030710;border:0;border-bottom:1px solid var(--ra)}
@@ -197,27 +197,27 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #zteile .g{grid-area:1/1/3/2;width:42px;height:42px;filter:drop-shadow(0 2px 2px #000a)}
 #zteile b{grid-area:1/2;font-size:12px;line-height:15px;padding:0 7px;border-radius:5px;color:#03070c;background:var(--q)}
 #zteile em{grid-area:2/2;font:700 15px/16px Rajdhani,Inter,sans-serif;color:#6ee7a8;letter-spacing:0;white-space:nowrap}
-#zteile span{grid-area:3/1/4/3;font-weight:700}#zteile small{grid-area:4/1/5/3;font-size:11px;line-height:12px;color:var(--mu);font-weight:500;letter-spacing:-.01em}
-#zteile .leer{border-style:dashed}#zteile .leer b{background:#123444;color:#a9b5c8;font-size:11px;padding:0 5px;letter-spacing:-.02em}#zteile .leer em{color:#5d6b82}#zteile .leer .g{filter:grayscale(1) brightness(.55)}
+#zteile span{grid-area:3/1/4/3;font-weight:700}#zteile small{grid-area:4/1/5/3;font-size:12px;line-height:12px;color:var(--mu);font-weight:500;letter-spacing:-.01em}
+#zteile .leer{border-style:dashed}#zteile .leer b{background:#123444;color:#a9b5c8;font-size:12px;padding:0 5px;letter-spacing:-.02em}#zteile .leer em{color:#5d6b82}#zteile .leer .g{filter:grayscale(1) brightness(.55)}
 #zkarte{margin-top:7px}
 #zsprung{height:70px;margin-top:6px}#zsprung>div{grid-template-columns:auto 1fr;gap:6px 8px;line-height:14px}#zsprung span{font-size:12px;white-space:nowrap}#zsprung span:nth-child(-n+2){color:#6ee7a8}
 /* TASK-180: Bauteil-Karten wie Zeitreise-Karten */
 #raster{gap:5px;padding:6px 8px 5px}
-#raster .pl{height:68px;display:grid;grid-template:18px 18px 14px 12px/40px 1fr;align-content:center;justify-items:center;align-items:center;padding:0 2px;font-size:11.5px;letter-spacing:-.03em;background:radial-gradient(32px 28px at 23px 21px,color-mix(in srgb,var(--q) 60%,#0000),#0000),var(--tafel)}
+#raster .pl{height:68px;display:grid;grid-template:18px 18px 14px 12px/40px 1fr;align-content:center;justify-items:center;align-items:center;padding:0 2px;font-size:12px;letter-spacing:-.03em;background:radial-gradient(32px 28px at 23px 21px,color-mix(in srgb,var(--q) 60%,#0000),#0000),var(--tafel)}
 #raster i{grid-area:1/1/3/2}#raster b{grid-area:1/2;width:auto;font-size:12px;line-height:14px;padding:0 6px;border-radius:5px;color:#03070c;background:var(--q)}
 #raster em{grid-area:2/2;font:700 14px/15px Rajdhani,Inter,sans-serif;color:#6ee7a8;letter-spacing:-.01em;white-space:nowrap}
-#raster span{grid-area:3/1/4/3;font-weight:700}#raster small{grid-area:4/1/5/3;font-size:11px;line-height:12px;color:var(--mu);font-weight:500}
+#raster span{grid-area:3/1/4/3;font-weight:700}#raster small{grid-area:4/1/5/3;font-size:12px;line-height:12px;color:var(--mu);font-weight:500}
 :is(#raster,#zteile) b{text-shadow:0 0 2px #fff6}
 .kn.arm{filter:grayscale(.8) brightness(.75)}
 #karte .mal,#tkarte .mal,#mkarte .mal{width:32px}#karte,#tkarte,#mkarte{gap:4px}#karte .h,#tkarte .h,#mkarte .h{letter-spacing:.02em}#karte .mu{white-space:nowrap;letter-spacing:-.02em}
 /* TASK-181 */
-.mu12{height:90px;gap:2px;padding:0 3px;text-align:center}.mu12 b{font-size:12px;line-height:13px;letter-spacing:0;color:var(--gold)}.mu12 span+b+span{font-size:11px;line-height:12px;font-weight:500;color:#c5cfdd;letter-spacing:-.01em}.mu12.aus b{color:var(--mu)}.mu12 .kug{scale:1.1;margin-bottom:3px}
+.mu12{height:90px;gap:2px;padding:0 3px;text-align:center}.mu12 b{font-size:12px;line-height:13px;letter-spacing:0;color:var(--gold)}.mu12 span+b+span{font-size:12px;line-height:12px;font-weight:500;color:#c5cfdd;letter-spacing:-.01em}.mu12.aus b{color:var(--mu)}.mu12 .kug{scale:1.1;margin-bottom:3px}
 #werte dl{grid-template-columns:1fr 1fr;gap:4px 5px;padding:6px 8px;line-height:36px;font-size:12px}#werte dl div{display:flex;justify-content:space-between;padding:0 9px;background:var(--tafel);border:1px solid var(--ra);border-radius:8px;box-shadow:var(--kante)}#werte dl div:nth-child(5){grid-column:1/3}#werte dl div:last-child{grid-column:1/3;border-color:#2b8ea3}#werte dt,#werte dd{background:none;border:0!important;padding:0;white-space:nowrap}
 /* TASK-182: untere Leiste */
 #leiste{background:var(--tafel);border:0;border-top:2px solid #2b8ea3;box-shadow:inset 0 1px 0 #9df1fc55,0 -3px 8px #0008;padding:2px 3px;gap:2px}
 .nk{position:relative;border:1px solid #0000;border-radius:8px;padding-bottom:1px}.nk>i{width:26px;height:26px;filter:saturate(.35) brightness(.8) drop-shadow(0 1px 1px #000)}
 .nk[aria-current]{background:repeating-linear-gradient(90deg,#ffffff0a 0 1px,#0000 1px 3px),linear-gradient(#10546a,#08222e);border-color:var(--gold);box-shadow:inset 0 1px 0 #9df1fc80,0 0 10px #3fe8ff59}.nk[aria-current]>i{filter:drop-shadow(0 0 4px #3fe8ffb0)}
-.nk::after{content:attr(data-n);position:absolute;left:calc(50% + 9px);top:0;min-width:16px;height:15px;padding:0 4px;border-radius:8px;background:linear-gradient(#ff6b5e,#c62828);border:1px solid #ffb4a8;font:700 11px/13px Inter,sans-serif;color:var(--htx,#d6fbff);text-align:center}.nk:not([data-n])::after,.nk[data-n=""]::after{display:none}
+.nk::after{content:attr(data-n);position:absolute;left:calc(50% + 9px);top:0;min-width:16px;height:15px;padding:0 4px;border-radius:8px;background:linear-gradient(#ff6b5e,#c62828);border:1px solid #ffb4a8;font:700 12px/13px Inter,sans-serif;color:var(--htx,#d6fbff);text-align:center}.nk:not([data-n])::after,.nk[data-n=""]::after{display:none}
 /* TASK-184: Lebensanzeige */
 #leben{left:8px;width:158px;padding:4px 7px 6px;background:var(--tafel);border:1px solid #2b8ea3;border-radius:9px;box-shadow:var(--kante);text-shadow:none}
 #leben>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700}#lebenevo{padding:0 6px;border-radius:5px;background:linear-gradient(#7dedfc,#1cb5c9);color:#032029;font-size:12px;line-height:15px}
@@ -234,11 +234,11 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #tempo,.mit-boss #tempo{top:45px;right:5px;width:36px;height:21px;border-radius:7px;border-color:#2b8ea3;background:var(--tafel);z-index:2;font-size:14px}#tempo::after{inset:-3px -5px -12px}
 #boss-knopf{left:8px;right:8px;top:75px;padding:4px 8px 6px;background:var(--tafel);border:1px solid #7a2a2a;border-radius:9px;box-shadow:var(--kante);font-weight:700}
 .sk,#auto{background:var(--tafel);border-color:#1c5568;box-shadow:var(--kante)}.sk.an{border-color:var(--gold)}
-.mu12{position:relative;justify-content:flex-end;padding-bottom:5px}.mu12 .kug{scale:1;margin-bottom:1px}.mu12 span+b+span{min-height:24px}.mu12 small{position:absolute;left:5px;top:4px;font:700 11px/13px Rajdhani,Inter,sans-serif;color:#dbe4f0}
+.mu12{position:relative;justify-content:flex-end;padding-bottom:5px}.mu12 .kug{scale:1;margin-bottom:1px}.mu12 span+b+span{min-height:24px}.mu12 small{position:absolute;left:5px;top:4px;font:700 12px/13px Rajdhani,Inter,sans-serif;color:#dbe4f0}
 #raster b,#zteile b{background:#03070c!important;border:1px solid var(--q);color:var(--htx,#d6fbff)!important;line-height:13px!important;text-shadow:none!important}
 /* Lage ueber top, weil der Editor translate zum Verschieben nutzt */
 #leben,#muni-anzeige{top:var(--mech,0px);translate:none}
-#leben>div:first-child{white-space:nowrap;font-size:11px;gap:4px}
+#leben>div:first-child{white-space:nowrap;font-size:12px;gap:4px}
 
 /* Einbau ins Spiel: jede Seite liegt einzeln in ihrem Fenster statt in der 405×720-Tafel. */
 .uhtml.einzeln{position:relative;height:auto}
@@ -286,7 +286,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #evo .bal{height:11px;border-radius:2px;border-color:#2b8ea3;transform:skewX(-20deg)}#evo .bal::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(100%/24 - 2px),#020509 calc(100%/24 - 2px) calc(100%/24))}
 /* Warnfarben bleiben sichtbar: wenig Leben und Boss */
 .kampf #leben.not{filter:drop-shadow(0 0 5px #ef4444)}.kampf #boss-knopf{filter:drop-shadow(0 0 2px #e0403a)}
-.kr.vier b{white-space:nowrap;font-size:11px;letter-spacing:-.03em}
+.kr.vier b{white-space:nowrap;font-size:12px;letter-spacing:-.03em}
 /* flachere Kerbe, damit zwei Zeilen Platz haben */
 
 /* V146: Lichtstreifen auf bezahlbaren Knöpfen, fließende Energie im Tech-Baum, bereite Knoten pulsieren */
@@ -301,9 +301,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 }
 /* V150: Reiter Drohne, gleiche Karten wie die Munition */
 #drohnen{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px}
-.mu12.dr .kug{width:58px;height:47px;background-size:300% 100%;scale:1;margin:0}.mu12.dr{height:92px}.mu12.dr span+b+span{min-height:12px;white-space:nowrap;letter-spacing:-.03em}.mu12.dr b{font-size:11px}
+.mu12.dr .kug{width:58px;height:47px;background-size:300% 100%;scale:1;margin:0}.mu12.dr{height:92px}.mu12.dr span+b+span{min-height:12px;white-space:nowrap;letter-spacing:-.03em}.mu12.dr b{font-size:12px}
 #dkarte{margin:6px 8px 0;height:48px;display:flex;align-items:center;gap:4px;padding:0 5px 0 10px;flex:none;position:sticky;bottom:6px;z-index:2;border:1px solid var(--kk);background:var(--glas);}
-#dkarte>div{flex:1;min-width:0;font-size:11px;line-height:12px}#dkarte .h{font-size:14px;white-space:nowrap}#dkarte .mal{width:32px}
+#dkarte>div{flex:1;min-width:0;font-size:12px;line-height:12px}#dkarte .h{font-size:14px;white-space:nowrap}#dkarte .mal{width:32px}
 .mu12.sk{width:auto}
 #tabs .tab{letter-spacing:0;font-size:12px}
 /* Hinweis, dass „Hier bleiben“ an ist */
@@ -320,7 +320,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .kt i{scale:.8;margin-block:-4px}
 /* TASK-207, 24.12.: Mech-Anzeige als ein Cockpit-Teil. Feste Breite, damit nichts springt. */
 .kampf #leben{width:176px;min-width:176px;overflow:hidden}
-#lebenzahl{font-variant-numeric:tabular-nums;font-size:11px}
+#lebenzahl{font-variant-numeric:tabular-nums;font-size:12px}
 /* Harry 26.12.: Balken folgt dem Leben. Der Nachzieh-Balken hatte fast die Farbe des Balkens und eine Verzögerung,
    die bei jeder Änderung neu anfing: er blieb voll stehen. Jetzt rot, ohne Verzögerung. */
 #leben .bal i{transition:width .15s}#leben .bal u{transition:width .45s linear;background:#b8463e}
@@ -451,7 +451,7 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 @media (min-height:900px){.uhtml #zbuehne{height:286px;--zh:286}.uhtml #zmaschine{left:44px}.uhtml #zwirbel{left:111px}}
 .uhtml :is(#geld-seite,#zeit-seite){background:none}
 
-.uhtml #tabs{grid-template-columns:repeat(7,1fr);gap:3px}.uhtml #tabs .tab{font-size:11px;min-width:0;padding:0}
+.uhtml #tabs{grid-template-columns:repeat(7,1fr);gap:3px}.uhtml #tabs .tab{font-size:12px;min-width:0;padding:0}
 
 /* Harry 26.12.: Drohnen-Kacheln in normalen Farben, ohne Holo. Gesperrte nur dunkler. */
 .uhtml .mu12.dr>.kug{filter:none!important}
@@ -464,7 +464,7 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 :host([data-effekte=aus]) .kt.naechster::before{animation:none!important;scale:1.12}
 /* Boss-Kampf: Wut mit Text, verlorenes Leben als Zahl */
 .kampf #wutleiste{height:8px}.kampf #wutleiste i{background:linear-gradient(#ffd27a,#ff7a1a)}
-.kampf #boss-knopf #wuttext{display:block;margin:2px 0 0;font-size:11px;line-height:14px;color:#ffd9a0}.kampf #wuttext[hidden]{display:none!important}
+.kampf #boss-knopf #wuttext{display:block;margin:2px 0 0;font-size:12px;line-height:14px;color:#ffd9a0}.kampf #wuttext[hidden]{display:none!important}
 .kampf #boss-knopf.naht{filter:drop-shadow(0 0 7px #ff5a2a)}.kampf #boss-knopf.naht #wuttext{color:#fff;font-weight:700}
 #verlust{position:absolute;left:10px;top:calc(var(--mech,0px) - 24px);font:700 15px/20px Inter,sans-serif;color:#ffb0a0;text-shadow:0 1px 3px #000,0 0 3px #000;pointer-events:none}
 #verlust.schwer{font-size:18px;color:#ff6a50}
@@ -518,3 +518,6 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 #drohne.an{display:flex;flex-direction:column}#drohne #dkarte{order:-1;position:static;height:auto!important;min-height:64px;margin:6px 8px 0;flex-wrap:wrap}
 #drohnen{grid-template-columns:repeat(6,1fr)}#drohnen .mu12.dr{height:auto;aspect-ratio:184/150;justify-content:center;padding:0}#drohnen .mu12.dr>:not(.kug){display:none}#drohnen .mu12.dr .kug{width:92%;height:auto;aspect-ratio:184/150;margin:0}
 #skarte{display:flex;align-items:center;gap:8px}
+
+/* Tester 31.12.2026: Tippfläche Tempo mindestens 44 x 44 */
+.uhtml #tempo#tempo::after{inset:-6px -12px -22px}

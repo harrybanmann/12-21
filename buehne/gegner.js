@@ -60,16 +60,14 @@
   };
 
   // Leben im Stand (Harry 30.12.: „gegner sollen auch bisschen nicht nur starr dastehen“): jeder hat eigenen Takt und eigene Laune.
-  // f.schritt = wie weit er gerade neben seinem Platz stehen will, f.duck = 0 steht bis 1 geduckt. dt in Sekunden, von/bis = erlaubter Schrittbereich
+  // f.schritt = wie weit er gerade neben seinem Platz stehen will, kein Ducken (Harry 31.12.2026). dt in Sekunden, von/bis = erlaubter Schrittbereich
   const zufall = (a, b) => a + Math.random() * (b - a);
   const leben = (f, dt, von, bis) => {
-    const z = f.lz || (f.lz = { p: zufall(0, 6.28), v: zufall(.85, 1.2), wann: zufall(.1, .7), duck: 9 });
+    const z = f.lz || (f.lz = { p: zufall(0, 6.28), v: zufall(.85, 1.2), wann: zufall(.1, .7) });
     f.lebt = Math.min(1, (f.lebt || 0) + dt * 2.5);
-    z.duck += dt; f.duck = z.duck < 1.05 ? Math.min(1, z.duck / .16) * Math.min(1, (1.05 - z.duck) / .3) : 0;
     if ((z.wann -= dt) > 0 || f.q) return;
     z.wann = zufall(.9, 1.8);
-    if (f.s === 2 || f.s !== 1 && Math.random() < .45) z.duck = 0;
-    else { const alt = f.schritt || 0, weit = zufall(65, 115), hin = alt > 0 ? -1 : alt < 0 ? 1 : Math.random() < .5 ? -1 : 1; f.schritt = Math.max(von, Math.min(bis, alt + hin * weit)); }
+    if (f.s !== 2) { const alt = f.schritt || 0, weit = zufall(65, 115), hin = alt > 0 ? -1 : alt < 0 ? 1 : Math.random() < .5 ? -1 : 1; f.schritt = Math.max(von, Math.min(bis, alt + hin * weit)); }
   };
 
   window.GEGNER = Object.assign(({ foeW: foeW0, haltung: haltung0, beinH, beinW, ss }) => {
@@ -80,12 +78,12 @@
       if (d && d.J) { h.D = d.D; h.hub = d.hub; h.fuss = undefined; }
       if (f.s === 2) { if (d) h.F = 0; h.a += .1 * h.ru; h.ox += 16 * h.ru; if (d && d.T && d.T.some((q) => q.art === 'fluegel')) h.oy += 9 * S(f.t * .62 + 2.2); }
       else if (f.s === 1) { h.k += 22 * h.ru; h.a += .022 * h.ru; }
-      else { h.k += 34 * h.ru; h.a += .1 * h.ru - .035 * h.l; h.by += 5 * h.l + 6 * h.ru; } // ducken und vorlehnen, dann zurück in den Stand
+      else { h.k += 34 * h.ru; h.a += .1 * h.ru - .035 * h.l; h.by += 5 * h.l + 6 * h.ru; } // Rückstoß, dann zurück in den Stand
       if (f.lebt) {
         const L = f.lebt, z = f.lz, t = f.t * z.v /* f.t: rund 6,4 je Sekunde */, W = (v, k = 0) => L * S(t * v + z.p * (1 + k)), fl = f.s === 2, pz = f.s === 1;
-        if (fl) { h.oy += 34 * W(.42) + 62 * f.duck; h.ox += 40 * W(.27, 1); h.a += .1 * W(.27, 2) - .14 * f.duck; }
+        if (fl) { h.oy += 34 * W(.42); h.ox += 40 * W(.27, 1); h.a += .1 * W(.27, 2); }
         else {
-          h.ruht = { hoch: h.H, tief: (pz ? 0 : (f.s === 3 ? 48 : 64) * f.duck + 9 * (L + W(.55))), lehn: (pz ? 4 : 17) * W(.38, 1), ziel: (pz ? 15 : 17) * W(.5, 2) - 10 * f.duck };
+          h.ruht = { hoch: h.H, tief: (pz ? 0 : 9 * (L + W(.55))), lehn: (pz ? 4 : 17) * W(.38, 1), ziel: (pz ? 15 : 17) * W(.5, 2) };
           h.a += pz ? .022 * W(.46) : .05 * W(.42, 3);
         }
       }

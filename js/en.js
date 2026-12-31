@@ -745,6 +745,7 @@ export default {
   "Nächste Qualitätsstufe (Bauplan nötig):": "Next quality tier (needs a blueprint):",
   "Nächstes Level bringt:": "Next level gives:",
   "Fundort: {0}.": "Found in: {0}.",
+  "Ausbauen · {0} {1}": "Upgrade · {0} {1}",
   "🔒 Bauplan fehlt. {0}": "🔒 No blueprint. {0}",
   "Ablegen": "Unequip",
   "Anlegen": "Equip",
@@ -762,7 +763,7 @@ export default {
   "Satteln": "Saddle",
   "Zeitalter-Boss": "Era boss",
   "Endboss besiegt. Du kannst ihn weiter herausfordern.": "Final boss defeated. You can keep challenging him.",
-  "Level {0} von 100. Auf Level 100 wartet der Boss von Zeitalter {1}.": "Level {0} of 100. The Era {1} boss waits at Level 100.",
+  "Level {0} von 100. Schaffe Level 99, dann wartet der Boss von Zeitalter {1}.": "Level {0} of 100. Beat Level 99 and the Era {1} boss will be waiting.",
   "Boss wartet. Dafür fehlt noch: {0}.": "The boss is waiting. Still needed: {0}.",
   "Boss bereit: Tippe im Kampf auf „Boss herausfordern“.": "Boss ready: tap “Challenge boss” in battle.",
   "Dungeon": "Dungeon",
@@ -1095,6 +1096,7 @@ export default {
   "ÜBERFALL!": "RAID!",
   "Raubzug abgewehrt!": "Raid repelled!",
   "RAUBZUG!": "RAID!",
+  "Dein Geschütz wehrt das ab": "Your turret fends it off",
 
   // onlinestand.js
   "Der Online-Stand ist beschädigt.": "The cloud save is damaged.",

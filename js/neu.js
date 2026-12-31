@@ -151,7 +151,7 @@ export const bossRat = (g, sekunden) => {
   return "Dir fehlte " + (was === "leben" ? "Leben" : "Schaden") + ": " + (mal > 3 ? "Du brauchst noch viel mehr davon." : "Du brauchst mindestens " + Math.max(1.1, mal).toFixed(1).replace(".", ",") + "-mal so viel.");
 };
 
-const schild = '<b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px;margin-right:6px">NEW</b>';
+const schild = '<b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:12px;margin-right:6px">NEW</b>';
 function knopf(ziel, oeffnen, danach) {
   const k = document.createElement("button");
   k.type = "button";

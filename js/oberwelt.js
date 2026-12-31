@@ -175,6 +175,7 @@ export function oberwelt(canvas, werte) {
       (c.lineWidth = 6), (c.strokeStyle = "#1a0b06"), c.strokeText(text, 320, y), (c.fillStyle = farbe), c.fillText(text, 320, y);
     };
     if (u < 2.4) schreiben(raub.titel || "ÜBERFALL!", 52, 40, "#ff6a4d", Math.min(u * 5, (2.4 - u) * 3));
+    if (u < 2.4 && raub.betrag > 0) schreiben("Dein Geschütz wehrt das ab", 92, 26, "#ffe27a", Math.min(u * 5, (2.4 - u) * 3));
     if (u > 5) schreiben(raub.text, 52, 28, raub.betrag < 0 ? "#ff8a6a" : "#ffe27a", Math.min((u - 5) * 4, (9 - u) * 2));
     c.restore();
   }

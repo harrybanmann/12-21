@@ -93,7 +93,7 @@ export function bunkerSeite(wurzel, bunker, api) {
     const s = api.stand()[i];
     b.querySelector("span").textContent = "Stufe " + s + "/" + MAX;
     b.querySelector("i").textContent = MODULE[i][2](Math.max(1, s));
-    b.querySelector("em").textContent = s >= MAX ? "Fertig" : bunker.darf(i) ? api.zahl(bunker.preis(s)) : "Ab Zeitalter " + Math.max(s + 1, AB[i] || 1);
+    b.querySelector("em").textContent = s >= MAX ? "Fertig" : bunker.darf(i) ? api.zahl(bunker.preis(s)) + " " + api.waehrung() : "Ab Zeitalter " + Math.max(s + 1, AB[i] || 1);
     b.classList.toggle("leer", !s);
     b.classList.toggle("bereit", bunker.darf(i) && api.guthaben() >= bunker.preis(s));
   };
@@ -104,7 +104,7 @@ export function bunkerSeite(wurzel, bunker, api) {
       const i = +b.dataset.w, s = api.wehr()[i];
       b.querySelector("span").textContent = "Stufe " + s + "/" + MAX;
       b.querySelector("i").textContent = WEHR[i][1](Math.max(1, s));
-      b.querySelector("em").textContent = s >= MAX ? "Fertig" : bunker.wehrDarf(i) ? api.zahl(bunker.preis(s)) : "Ab Zeitalter " + (s + 1);
+      b.querySelector("em").textContent = s >= MAX ? "Fertig" : bunker.wehrDarf(i) ? api.zahl(bunker.preis(s)) + " " + api.waehrung() : "Ab Zeitalter " + (s + 1);
       b.classList.toggle("bereit", bunker.wehrDarf(i) && api.guthaben() >= bunker.preis(s));
     });
     raster.hidden = offen >= 0;

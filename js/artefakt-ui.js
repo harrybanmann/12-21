@@ -114,6 +114,8 @@ export function techSeite(fenster, api) {
     if (za === null) za = Math.min(fo.baum(), api.zeitalterNummer() - 1);
     const k = fo.knoten(wahl), st = fo.stufe(za, wahl), n = fo.kaufbar(za, wahl, MENGEN[menge]), gz = fo.gesperrt(wahl), frei = !gz && !sperre() && st < 12;
     zaehlen(q("#tpunkte"), api.guthaben(), api.zahl);
+    // dieselbe Münze wie oben statt Atom-Zeichen (Tester 31.12.); volle Adresse, sonst sucht css/ sie im falschen Ordner
+    q("#tpunkte").style.setProperty("--muenze", api.geldBild().replace(/url\("?([^")]+)"?\)/, (_, u) => `url("${new URL(u, document.baseURI)}")`));
     txt(q("#tstand").firstChild, "Level " + fo.summe(za) + "/" + fo.summeMax());
     txt(q("#tstand").lastChild, "Baupläne " + api.bauplaene.tech() + "/" + TECH_PLAENE);
     reiter.forEach((b, i) => {
@@ -154,7 +156,7 @@ export function techSeite(fenster, api) {
     if (!wischt && baum.clientWidth && Math.abs(baum.scrollLeft - ziel) > 4) baum.scrollTo({ left: ziel });
     txt(q("#tname"), k.name + " " + st + "/12");
     const platz = wahl === 0 ? api.raketenPlatz() : 0;
-    txt(q("#tinfo"), gz || (sperre() ? k.text + ". " : "+" + String(+(k.prozent * st).toFixed(1)).replace(".", ",") + " % " + k.text + (k.dazu ? ", " + (k.dazuJe > 0 ? "+" : "−") + String(+Math.abs(k.dazuJe * st).toFixed(1)).replace(".", ",") + " % " + k.dazu : "")) + sperre() + (k.spaeter ? " · ab Zeitalter " + k.spaeter + ": " + k.wird : "") + (platz ? " · Raketen-Platz: Baum " + platz : ""));
+    txt(q("#tinfo"), gz || (sperre() ? k.text + ". " + (fo.offen(za) && !fo.hatPlan(za, wahl) ? "Fundort: " + api.bauplaene.quellenText("tech") + "." : "") : "+" + String(+(k.prozent * st).toFixed(1)).replace(".", ",") + " % " + k.text + (k.dazu ? ", " + (k.dazuJe > 0 ? "+" : "−") + String(+Math.abs(k.dazuJe * st).toFixed(1)).replace(".", ",") + " % " + k.dazu : "")) + sperre() + (k.spaeter ? " · ab Zeitalter " + k.spaeter + ": " + k.wird : "") + (platz ? " · Raketen-Platz: Baum " + platz : ""));
     txt(q("#tkosten"), gz ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : st >= 12 ? "Fertig" : !frei ? "Gesperrt" : preisOder(api, fo.kosten(za, wahl, 1), fo.kosten(za, wahl, Math.max(1, n))));
     q("#forschen").classList.toggle("arm", !n);
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));
@@ -500,7 +502,7 @@ export function mechSeite(fenster, api) {
       '<div class="seite" id="aussehen"><video id="mechdreh" muted playsinline preload="none" aria-hidden="true"></video><p class="lk-info">Wähle, wie dein Mech aussieht. Menüs und Knöpfe bekommen seine Farbe. Deine Werte bleiben gleich.</p><h4 class="h">Mech</h4><div id="skins" class="lk-reihe">' + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld" type="button" hidden><img alt=""><b>Evo ${i + 1}</b></button>`).join("") + SCHLOSS + "</div>" +
       LOOK.map(([art, name]) => `<h4 class="h">${name}</h4><div class="lk-reihe" role="group" data-art="${art}"><button class="lk-feld lk-mech" type="button">${art === "metall" ? "Kein Metall" : "Wie mein Mech"}</button>` + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld lk-farbe${art === "metall" ? " lk-metall" : ""}" type="button" hidden><i>${art === "schrift" ? "12:21" : art === "metall" ? METALLE[i] : ""}</i></button>`).join("") + SCHLOSS + "</div>").join("") + "</div>" +
       '<div class="seite" id="werte"><dl></dl></div>' +
-      '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:10px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an. Geld und Baupläne bringt die Sammel-Drohne</div>' +
+      '<div class="seite" id="ziel" style="overflow-y:auto"><div class="h" style="padding:6px 8px"><b style="background:#e0312e;color:#fff;border-radius:4px;padding:0 4px;font-size:12px">NEW</b> Ziel-Drohne: markiert Gegner, der Mech greift sie an. Geld und Baupläne bringt die Sammel-Drohne</div>' +
       '<canvas id="zraum" aria-label="Testraum: die Ziel-Drohne zielt auf Zielscheiben" role="img" style="display:block;width:100%;height:190px;flex:none;border-radius:10px;grid-column:1/-1"></canvas>' +
       ZIEL_UPDATES.map(() => '<button class="zu1 mkart" type="button"></button>').join("") + "</div>" +
       '<div class="seite" id="schild"><p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="skarte" class="mrahmen"><i id="sbild" aria-hidden="true"></i><div><span class="h" id="sname"></span><br><span class="mu" id="sinfo"></span></div><button class="kn" id="sbauen" type="button">Ausbauen<small id="skosten"></small></button></div><div id="schips"></div><div id="sstufen">' + Array.from({ length: SCHILD_STUFEN }, (_, i) => `<div><b>Stufe ${i + 1}</b><i></i><small></small></div>`).join("") + '</div></div>' +
@@ -699,7 +701,7 @@ export function mechSeite(fenster, api) {
     q("#rbauen").hidden = !rak.ziel;
     if (rak.ziel) {
       txt(q("#rbauen span"), rak.ziel.name + " Lv " + rak.ziel.level + " auf " + (rak.ziel.level + 1) + ": " + (rak.ziel.vorher + " auf " + rak.ziel.nachher));
-      txt(q("#rbauen small"), preisOder(api, rak.ziel.preis));
+      txt(q("#rbauen small"), api.guthaben() < rak.ziel.preis ? preisOder(api, rak.ziel.preis) : "Ausbauen · " + api.zahl(rak.ziel.preis) + " " + api.waehrung());
       q("#rbauen").classList.toggle("arm", api.guthaben() < rak.ziel.preis);
     }
     // Schild: Werte und alle Stufen (data/einstellungen.json „schild“)
@@ -719,7 +721,7 @@ export function mechSeite(fenster, api) {
   // Kleine Zeile unter jedem Platz, sein Bild und die beiden Drohnen am Mech
   function platzStand(w, e) {
     const nr = dr.nr(), rak = api.raketen(), zs = Array.from({ length: 12 }, (_, i) => api.zielDrohne.stufe(i)), zd = Math.max(...zs), sd = api.schild, off = bt.muniOffen();
-    const klein = ["Evo " + e, bt.munition().name + " " + bt.muniLevel(off - 1) + "/12", api.qualitaet(nr) + " " + dr.level() + "/12", "Evo " + (api.skin() || e), "", zd ? "Stufe " + zd : "noch keine", sd.stufe() ? "Stufe " + sd.stufe() : sd.hatPlan() ? (sd.baubar() ? "Jetzt bauen" : sd.offen() ? "Kostet " + api.zahl(sd.preis()) : "ab Zeitalter " + sd.ab()) : "🔒 Noch gesperrt. Bauplan: Boss in Zeitalter 1", "Stufe " + api.waffe().stufe, rak.offen ? (rak.anzahl ? rak.anzahl + " angelegt" : "Nichts angelegt. Tippe, um zu wählen.") : "🔒 Noch gesperrt"];
+    const klein = ["Evo " + e, bt.munition().name + " " + bt.muniLevel(off - 1) + "/12", api.qualitaet(nr) + " " + dr.level() + "/12", "Aussehen", "", zd ? "Stufe " + zd : "noch keine", sd.stufe() ? "Stufe " + sd.stufe() : sd.hatPlan() ? (sd.baubar() ? "Jetzt bauen" : sd.offen() ? "Kostet " + api.zahl(sd.preis()) : "ab Zeitalter " + sd.ab()) : "🔒 Noch gesperrt. Bauplan: Boss in Zeitalter 1", "Stufe " + api.waffe().stufe, rak.offen ? (rak.anzahl ? rak.anzahl + " angelegt" : "Nichts angelegt. Tippe, um zu wählen.") : "🔒 Noch gesperrt"];
     const muni = `url(bilder/ui/muni-12.webp) ${-42 * (off - 1)}px center/504px 21px no-repeat`;
     const bild = [teilKlein(wahl, bt.level(wahl), 28), muni, `url(bilder/sammler/${nr + 1}.webp) 0 center/300% auto no-repeat`, `url(bilder/album/mech-${api.skin() || e}.webp) center/contain no-repeat`, "", "url(bilder/drohne/ziel-01.webp) center/contain no-repeat", "url(bilder/gemini/upgrade-symbole/schutzschild.webp) center/contain no-repeat", "url(bilder/gemini/upgrade-symbole/keule.webp) center/contain no-repeat", rak.bild ? rak.bild + " center/contain no-repeat" : ""];
     reiter.forEach((t, i) => {

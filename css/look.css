@@ -22,12 +22,12 @@ html body #leiste .rund, html body #leiste .rund.an, .uhtml #herausfordern, .uht
 html body .knopf, .uhtml .kn { border-image: var(--teil-knopf, none) 40 fill / 13px stretch !important; }
 /* Reiter: für Blech mit Schrauben zu schmal, nur ein farbiger Rand */
 .uhtml .tab { background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; border: 2px solid var(--stahl) !important; border-radius: 7px !important; color: var(--neon) !important; text-shadow: none !important; }
-.uhtml #tabs .tab { font-size: 10.5px; }
+.uhtml #tabs .tab { font-size: 12px; }
 .uhtml :is(.mal, #tempo) { border-width: 4px !important; border-image-width: 6px !important; padding: 0 !important; }
 /* Bei 360 Breite sind die Knöpfe 33 breit: „MAX“ stieß an den gemalten Rahmen (Bau-Chat 1, 28.12.) */
-.uhtml :is(#karte, #tkarte, #mkarte, #dkarte) .mal { font-size: 11px !important; letter-spacing: -.3px !important; }
+.uhtml :is(#karte, #tkarte, #mkarte, #dkarte) .mal { font-size: 12px !important; letter-spacing: -.3px !important; }
 .uhtml .kn { padding: 0 3px !important; border-width: 5px !important; border-image-width: 9px 13px !important; }
-.uhtml #tkarte .mu { font-size: 11px; line-height: 12px; }
+.uhtml #tkarte .mu { font-size: 12px; line-height: 12px; }
 .uhtml :is(#wellenbalken, #evobalken, #zielbalken), html body #kopf #chip-xp { background: var(--wahl, var(--lampe)) !important; }
 .uhtml .kn::after { display: none !important; }
 
@@ -110,7 +110,7 @@ html body .schalter input:checked { background: color-mix(in srgb, var(--wahl, v
 .lk-farbe i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: var(--f); box-shadow: inset 0 0 0 1px #fff5 !important; }
 [data-art=schildFarbe] .lk-farbe i { border-radius: 50%; background: none; border: 4px solid var(--f); box-shadow: none !important; }
 [data-art=schrift] .lk-farbe i { width: auto; background: none; box-shadow: none !important; color: var(--f); font: 700 15px/20px Rajdhani, sans-serif; text-shadow: 0 0 7px var(--f) !important; }
-.lk-feld.lk-metall i:not(#_) { box-sizing: border-box; width: calc(100% - 4px); height: 32px; color: #fff; font: 700 10px/13px Rajdhani, sans-serif; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.lk-feld.lk-metall i:not(#_) { box-sizing: border-box; width: calc(100% - 4px); height: 32px; color: #fff; font: 700 12px/13px Rajdhani, sans-serif; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .lk-zu { font-size: 18px; }
 button:focus-visible { outline: 2px solid var(--wahl, var(--lampe)) !important; outline-offset: 2px; }
 html body #dungeon-liste .kachel:not(#_)::after { color: var(--neon); }
@@ -162,7 +162,7 @@ html body .lk-haupt:not(#_):disabled, .uhtml .kn.lk-haupt:not(#_):is(.arm, .zu, 
 .uhtml .tlinien .rohr { stroke: color-mix(in srgb, var(--stahl) 55%, #2b2723); stroke-width: 8; }
 .uhtml .tlinien .rand.an { stroke: color-mix(in srgb, var(--wahl, var(--lampe)) 32%, #14110f) !important; }
 .uhtml .tlinien .rohr.an { stroke: color-mix(in srgb, var(--wahl, var(--lampe)) 78%, var(--metall)) !important; stroke-width: 6; }
-.uhtml .kt { width: 80px; height: 80px; justify-content: center; font-size: 11.5px; line-height: 12px; text-shadow: none; }
+.uhtml .kt { width: 80px; height: 80px; justify-content: center; font-size: 12px; line-height: 12px; text-shadow: none; }
 .uhtml .kt:not(#_)::before { top: 0; width: 80px; height: 80px; background: var(--teil-rund, radial-gradient(closest-side, var(--stahl-dunkel) 90%, var(--stahl) 92% 98%, #0000)) center / contain no-repeat !important; animation: none; scale: 1; }
 .uhtml .kt i { scale: .54; margin-block: -19px -13px; }
 .uhtml .kt :is(span, b) { background: none; padding: 0; color: var(--stahl-schrift) !important; box-shadow: none !important; letter-spacing: -.01em; font-weight: 700; }
@@ -225,8 +225,8 @@ html body .lk-info-zeile .knopf[hidden] { display: none; }
 .uhtml #zteile .kl:not(#_) { height: auto; min-height: 0; pointer-events: auto; grid-template: 1fr 1fr / 34px 1fr; padding: 0 4px; border: 4px solid var(--stahl) !important; border-image: var(--teil-kachel, none) 74 / 9px stretch !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; }
 .uhtml #zteile { border-bottom: 0 !important; }
 .uhtml #zteile .kl.wahl:not(#_) { border-image: none !important; border: 2px solid var(--wahl, var(--lampe)) !important; border-radius: 6px; padding: 0 6px; box-shadow: 0 0 9px color-mix(in srgb, var(--wahl, var(--lampe)) 50%, #0000) !important; }
-.uhtml #zteile .kl > span { grid-area: 1 / 2; align-self: end; font: 700 10.5px/13px Rajdhani, Inter, sans-serif; letter-spacing: -.02em; white-space: nowrap; color: var(--neon); }
-.uhtml #zteile .kl > b { grid-area: 2 / 2; align-self: start; white-space: nowrap; font-size: 10.5px; padding: 0 4px; letter-spacing: -.02em; }
+.uhtml #zteile .kl > span { grid-area: 1 / 2; align-self: end; font: 700 12px/13px Rajdhani, Inter, sans-serif; letter-spacing: -.02em; white-space: nowrap; color: var(--neon); }
+.uhtml #zteile .kl > b { grid-area: 2 / 2; align-self: start; white-space: nowrap; font-size: 12px; padding: 0 4px; letter-spacing: -.02em; }
 .uhtml #zteile .kl > :is(em, small) { display: none; }
 .uhtml #zteile .g { grid-area: 1 / 1 / 3 / 2; width: 44px; height: 44px; zoom: .72; align-self: center; }
 .uhtml #zkarte { margin: 6px 0; height: 56px; }
@@ -275,7 +275,7 @@ html body #menue.fenster.seite:not(#_) > .karte { padding: 6px 6px 10px !importa
   .uhtml #tkarte:not(#_) { flex-wrap: nowrap; margin-top: 4px; }
   .uhtml #tkarte > div { flex: 1 1 0; }
   .uhtml #tkarte .kn.lk-haupt:not(#_) { width: 150px; height: 42px; font-size: 15px; border-image-width: 0 26px !important; }
-  .uhtml #tkarte .kn.lk-haupt.arm:not(#_) { flex-direction: column; gap: 0; font-size: 11.5px; line-height: 13px; }
+  .uhtml #tkarte .kn.lk-haupt.arm:not(#_) { flex-direction: column; gap: 0; font-size: 12px; line-height: 13px; }
 }
 
 /* ---------- Fenster nach ui-bildschirme-2 (Harry 28.12.2026: passt) ----------
@@ -296,7 +296,7 @@ html body .login-tag.heute:not(#_) { border: 2px solid var(--wahl, var(--lampe))
 html body .login-tag.heute:not(#_) > span:first-child { top: 1px; }
 html body #login-holen:not(#_) { margin-top: 14px; }
 html body .login-lohn:not(#_) { gap: 3px; flex-wrap: wrap; justify-content: center; }
-html body .login-lohn:not(#_) > span:not(:only-child) { font-size: 10px; }
+html body .login-lohn:not(#_) > span:not(:only-child) { font-size: 12px; }
 html body .login-lohn:not(#_) > span:not(:only-child) i { width: 24px; height: 24px; }
 
 /* Aufgaben: Truhe mit Balken, darunter die Aufgaben als Blechkarten, der große Knopf bleibt unten stehen */
@@ -327,9 +327,9 @@ html body #neu-album div button:not(#_) { border: 2px solid var(--stahl); }
 
 /* Erfolge: zwölf Medaillen in drei Spalten auf einer Blechtafel, darunter je ein Balken. Name und Bonus bleiben lesbar darunter. */
 html body .ziel-liste.erfolge:not(#_) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 4px; padding: 10px 2px 8px; border: 10px solid var(--stahl); border-image: var(--teil-schild, none) 74 / 17px stretch; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box; }
-html body .ziel-liste.erfolge .ziel:not(#_) { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0 1px 10px; border: 0; border-image: none; background: none; text-align: center; font-size: 11px; line-height: 13px; overflow: visible; }
+html body .ziel-liste.erfolge .ziel:not(#_) { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0 1px 10px; border: 0; border-image: none; background: none; text-align: center; font-size: 12px; line-height: 13px; overflow: visible; }
 html body .ziel-liste.erfolge .medaille:not(#_) { width: 68px; height: 68px; margin-bottom: 2px; }
-html body .ziel-liste.erfolge .ziel:not(#_) > b { font: 700 11px/13px Inter, sans-serif; text-transform: none; text-shadow: none; }
+html body .ziel-liste.erfolge .ziel:not(#_) > b { font: 700 12px/13px Inter, sans-serif; text-transform: none; text-shadow: none; }
 
 /* Rangliste: Plätze als Blechschilder, 1 bis 3 in Gold, Silber und Bronze, der eigene Platz mit Hologramm-Rand */
 html body #rangliste-fenster.fenster:not(#_) > .karte { position: relative; padding: 0 12px 14px !important; border: 0 !important; border-image: none !important; border-radius: 0 !important; background: var(--wand) center / cover !important; box-shadow: none !important; }
@@ -356,7 +356,7 @@ html body #einfuehrung-weiter:not(#_) { min-height: 40px; padding: 0 32px !impor
 .uhtml :is(#bauen, #mbauen):not(#_) { border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 24px stretch !important; background: none !important; box-shadow: none !important; filter: none !important; color: #15120a !important; text-shadow: none !important; }
 .uhtml :is(#bauen, #mbauen):not(#_) small { color: inherit !important; }
 /* Die Knöpfe sind nur 78 breit: schmale Streifen und kleine Schrift, sonst läuft „AUSBAUEN“ in die Streifen und links hinaus (Bau-Chat 1, 28.12.) */
-.uhtml :is(#bauen, #mbauen):not(#_) { border-image-width: 0 12px !important; padding: 0 13px !important; font-size: 11px !important; letter-spacing: 0 !important; overflow: hidden; }
+.uhtml :is(#bauen, #mbauen):not(#_) { border-image-width: 0 12px !important; padding: 0 13px !important; font-size: 12px !important; letter-spacing: 0 !important; overflow: hidden; }
 .uhtml :is(#bauen, #mbauen):not(#_):is(.arm, .zu, :disabled) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #2a2a26 !important; }
 /* „Überspringen“ ist nur Schrift, damit beide Knöpfe bei 360 Pixel in eine Zeile passen */
 html body #einfuehrung-zu:not(#_) { min-height: 40px; padding: 0 2px !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; font-size: 12px; color: var(--neon-text) !important; text-shadow: none !important; text-decoration: underline; }
@@ -419,7 +419,7 @@ html body .fenster.seite:not(#_) > .karte:not(#_) { border: 0 solid #0000 !impor
 .uhtml #tabs:not(#_) { position: relative; background: none !important; border: 0 !important; height: 62px; padding: 19px 6px 0 !important; gap: 3px; box-sizing: border-box; }
 .uhtml #tabs:not(#_)::before { content: ""; position: absolute; z-index: 3; left: 50%; top: -15px; width: 420px; height: 31px; translate: -50% 0; background: var(--teil-traeger) center / 100% 100%; }
 .uhtml #tabs:not(#_)::after { content: ""; position: absolute; z-index: 2; left: 50%; top: -52px; width: 300px; height: 104px; translate: -50% 0; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--wahl, var(--lampe)) 48%, #0000), #0000); }
-.uhtml #tabs .tab:not(#_) { height: 41px; min-height: 0; background: #0005 !important; border: 0 !important; border-radius: 4px 4px 0 0 !important; color: var(--leise) !important; padding: 0; font-size: 10.5px; }
+.uhtml #tabs .tab:not(#_) { height: 41px; min-height: 0; background: #0005 !important; border: 0 !important; border-radius: 4px 4px 0 0 !important; color: var(--leise) !important; padding: 0; font-size: 12px; }
 .uhtml #tabs .tab[aria-selected=true]:not(#_) { color: var(--creme) !important; background: linear-gradient(color-mix(in srgb, var(--wahl, var(--lampe)) 26%, #0000), #0000), #0003 !important; box-shadow: inset 0 -3px 0 var(--wahl, var(--lampe)) !important; }
 .uhtml #raster:not(#_) { gap: 5px 4px; padding: 6px 6px 4px; }
 .uhtml #raster .pl:not(#_) { background: none !important; border: 5px solid #0000 !important; border-image: var(--teil-kachel) 74 fill / 10px stretch !important; border-radius: 0 !important; box-shadow: none !important; filter: none !important; animation: none !important; outline: 0; height: 69px; padding: 0; color: var(--creme); }
@@ -444,7 +444,7 @@ html body .fenster.seite:not(#_) > .karte:not(#_) { border: 0 solid #0000 !impor
 .uhtml #evo .go:not(#_) { color: var(--creme) !important; }
 .uhtml #evo .bal:not(#_) { transform: none; background: var(--rille2) !important; border: 1px solid #000 !important; box-shadow: 0 0 0 1px var(--metall); }
 .uhtml #evobalken:not(#_) { background: var(--wahl, var(--lampe)) !important; }
-.uhtml #raster .pl:not(#_) > span { font-size: 11px; letter-spacing: -.045em; }
+.uhtml #raster .pl:not(#_) > span { font-size: 12px; letter-spacing: -.045em; }
 .uhtml #ausruestung-bereich:not(#_), .uhtml #bauteile:not(#_), .uhtml #raster:not(#_), .uhtml.einzeln:not(#_) { background: none !important; }
 html body .fenster.seite:not(#_), html body .fenster.seite:not(#_) .effekt-wirt { background: var(--grund) !important; }
 html body .fenster.seite:not(#_) :is(.karte, .effekt-wirt)::before, html body .fenster.seite:not(#_) :is(.karte, .effekt-wirt)::after, .uhtml #bauteile::before, .uhtml #ausruestung-bereich::before { background: none !important; box-shadow: none !important; }
@@ -491,7 +491,7 @@ html body #info-zu:not(#_):not(#_) { width: 44px; height: 44px; border: 0 !impor
 html body .fenster.seite:not(#_) > .karte:not(.effekt-wirt):not(#_):not(:has(> .effekt-wirt)) { padding: 6px 8px 10px !important; }
 html body :is(#tech-fenster, #zeitmaschine-fenster).fenster.seite:not(#_) .effekt-wirt:not(#_) { background: none !important; }
 html body #reiter .reiter-knopf:not(#_) { border-inline-width: 5px !important; }
-@media (max-width: 380px) { html body #leiste .rund:not(#_) .rund-name { font-size: 11.5px; letter-spacing: -.01em; } }
+@media (max-width: 380px) { html body #leiste .rund:not(#_) .rund-name { font-size: 12px; letter-spacing: -.01em; } }
 .uhtml .kt :is(span, b):not(#_) { color: var(--creme) !important; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .uhtml .tr:not(#_) { text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 html body :is(#login, #rangliste-fenster).fenster:not(#_):not(#_) > .karte, html body #info:has(.ziel-liste.tag) .info-karte:not(#_):not(#_) { padding: 0 4px 8px !important; border: 12px solid #0000 !important; border-image: var(--teil-kachel, none) 74 fill / 20px stretch !important; background: none !important; }
@@ -524,7 +524,7 @@ html body :is(#handel-inhalt,#rigs-inhalt) .reiter-knopf:not(#_) { white-space: 
   .uhtml :is(#zbuehne, #zteile):not(#_) { zoom: .92; }
   .uhtml #zsprung:not(#_) > div:not(#_) { width: 100%; max-width: 310px; margin: 4px auto 8px; padding: 4px 6px; column-gap: 8px; border: 1px solid var(--wahl, var(--lampe)) !important; border-image: none !important; border-radius: 6px; background: #100f0ee6 !important; line-height: 13px; }
   .uhtml #zsprung > div > span:first-child { font-size: 15px; line-height: 17px; }
-  .uhtml #zsprung > div > span { font-size: 11px; }
+  .uhtml #zsprung > div > span { font-size: 12px; }
 }
 /* Komplett-Test 30.12.: drei Reiter bei 320 (EN „Endless Tower“) brechen um; unterster Tech-Knoten liegt auf niedrigen Handys nicht mehr unter der Info-Leiste */
 @media (max-width: 389px) { html body #reiter .reiter-knopf:not(#_) { white-space: normal; overflow: visible; text-overflow: clip; line-height: 13px; } }
@@ -535,17 +535,20 @@ html body :is(#handel-inhalt,#rigs-inhalt) .reiter-knopf:not(#_) { white-space: 
 /* Probe 30.12. */
 .lk-feld.lk-metall:not(#_) { height: 62px; grid-template-rows: 40px 14px; }
 .lk-feld.lk-metall i:not(#_) { width: 40px; height: 40px; background: var(--kachel) center / contain no-repeat !important; box-shadow: none !important; font-size: 0; }
-.lk-feld.lk-metall::after { content: attr(data-name); font: 600 10px/12px Rajdhani, sans-serif; color: var(--creme); white-space: nowrap; }
+.lk-feld.lk-metall::after { content: attr(data-name); font: 600 12px/12px Rajdhani, sans-serif; color: var(--creme); white-space: nowrap; }
 .lk-feld.lk-metall { border-image: none !important; border: 1px solid #ffffff22 !important; }
 .lk-feld.lk-metall.wahl { border: 2px solid var(--wahl) !important; }
 /* 1: Raketen-Menü wie die Drohnen-Karten: ruhige Flächen */
 html body .neu-saetze:not(#_) .knopf:not(#_), html body #werkstatt:not(#_):not(#__) { border-image: none !important; border: 1px solid color-mix(in srgb, var(--wahl) 45%, #0000) !important; border-radius: 10px !important; background: #14171c !important; box-shadow: none !important; }
 html body #werkstatt:not(#_):not(#__) { font-size: 13px; line-height: 17px; padding: 8px 10px; }
 /* Englisch auf schmalen Handys: „TIME TRAVEL“ passt sonst nicht in die untere Leiste */
-@media (max-width: 340px) { html[lang=en] body #leiste .rund:last-child:not(#_) .rund-name:not(#_) { font-size: 9.5px; letter-spacing: -.03em; } }
+@media (max-width: 340px) { html[lang=en] body #leiste .rund:last-child:not(#_) .rund-name:not(#_) { font-size: 12px; letter-spacing: -.03em; } }
 /* 320 px Englisch: Zeitalter-Name bleibt im Kopf-Rahmen, Texte der Zeitmaschine vor dem Kachel-Rand (Tester 31.12.) */
 @media (max-width: 340px) {
   html[lang=en] body #kopf #zeitalter-name:not(#_) { font-size: 12px; line-height: 12px; }
-  html[lang=en] body #kopf #zeitalter-name:not(#_) small:not(#_) { font-size: 9px; line-height: 9.5px; }
-  .uhtml #zteile .kl :is(span, b, i, small, em) { font-size: 9px; letter-spacing: -.03em; }
+  html[lang=en] body #kopf #zeitalter-name:not(#_) small:not(#_) { font-size: 12px; line-height: 9.5px; }
+  .uhtml #zteile .kl :is(span, b, i, small, em) { font-size: 12px; letter-spacing: -.03em; }
 }
+
+/* Tester 31.12.2026: Tech-Baum zeigt die Münze, nicht das Atom */
+.uhtml #tpunkte#tpunkte::after { -webkit-mask: none; mask: none; background: var(--muenze) center / contain no-repeat; }

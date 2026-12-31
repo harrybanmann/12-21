@@ -43,7 +43,7 @@
 .gt-zeichen.btc { -webkit-mask: none; mask: none; background: none; font: 700 38px/38px Inter, sans-serif; text-align: center; color: var(--neon); text-shadow: var(--nl); }
 .gt-zeichen.btc::before { content: "₿"; }
 .gt-strahl b { font: 700 19px/21px Rajdhani, Inter, sans-serif; color: color-mix(in srgb, var(--neon) 60%, #fff); text-shadow: 0 0 6px color-mix(in srgb, var(--neon) 60%, #0000), 0 1px 2px #000; white-space: nowrap; }
-.gt-strahl small { font-size: 11px; line-height: 13px; color: var(--neon-text); white-space: nowrap; }
+.gt-strahl small { font-size: 12px; line-height: 13px; color: var(--neon-text); white-space: nowrap; }
 
 /* Balken: so viel Leben hatte der Boss noch */
 .gt-balken { position: relative; width: min(84%, 340px); aspect-ratio: 760 / 128; margin-top: -8px; background: var(--teil-balken, none) center / 100% 100% no-repeat; animation: gt-an .5s calc(var(--an) + .2s) both; }

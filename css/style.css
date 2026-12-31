@@ -332,18 +332,18 @@ textarea {
 .tier.leer { opacity: 0.6; cursor: default; }
 .tier.glanz { box-shadow: 0 0 12px 2px #4fe6fa; }
 .tier.gewaehlt { background: var(--panel-hell); outline: 3px solid #fff; }
-.tier-marke { font-size: 10px; opacity: 0.8; }
+.tier-marke { font-size: 12px; opacity: 0.8; }
 .tier-name { font-size: 12px; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; line-height: 1.1; }
-.tier-selten { font-size: 10px; }
+.tier-selten { font-size: 12px; }
 #tier-aktionen { display: flex; flex-direction: column; gap: 6px; }
 
 /* ---------- Rüstung, Lager, Sterne ---------- */
-.sterne { color: #4fe6fa; font-size: 11px; letter-spacing: 1px; }
+.sterne { color: #4fe6fa; font-size: 12px; letter-spacing: 1px; }
 #ruestung-plaetze { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .waffe.klein { padding: 5px 2px; border-width: 3px; border-radius: 12px; gap: 1px; }
-.waffe.klein .waffe-art { font-size: 10px; }
+.waffe.klein .waffe-art { font-size: 12px; }
 .waffe.klein .waffe-name { font-size: 12px; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; line-height: 1.1; }
-.waffe.klein .waffe-werte { font-size: 10px; }
+.waffe.klein .waffe-werte { font-size: 12px; }
 .waffe.klein .waffe-leer { padding: 12px 0; }
 #lager { display: flex; flex-direction: column; gap: 5px; max-height: 190px; overflow-y: auto; }
 .lager-zeile { display: flex; align-items: center; gap: 6px; }
@@ -365,7 +365,7 @@ textarea {
 #beute-text { flex: 1 1 100%; }
 #beute-streifen .knopf { flex: 1; min-height: 44px; margin: 0; }
 /* kleine Handys: Siegfeld und Hinweis lassen dem Kampf Platz, die Knöpfe bleiben 44 Pixel hoch */
-@media (max-height: 620px) { #beute-streifen { padding: 4px 6px; gap: 4px; font-size: 12px; line-height: 15px; } #beute-streifen .knopf { font-size: 12px; padding-block: 0; } html body .neu-zeile:not(#_) { font-size: 10px; top: calc(var(--rand-oben) + 122px); left: 88px; translate: none; width: calc(100% - 144px); justify-content: space-between; white-space: normal; padding-left: 4px; } html body .neu-zeile:not(#_) .zu:not(#_) { flex: none; width: 44px; margin-left: 0; padding: 0; } html body .neu-zeile:not(#_) .knopf:not(.zu):not(#_) { flex: 1; min-width: 0; margin: 0; padding-inline: 0; letter-spacing: 0; } html body .neu-zeile:not(#_) > b { display: none; } html body .neu-zeile:not(#_) .knopf:not(#_) { font-size: 11px; padding-inline: 6px; } }
+@media (max-height: 620px) { #beute-streifen { padding: 4px 6px; gap: 4px; font-size: 12px; line-height: 15px; } #beute-streifen .knopf { font-size: 12px; padding-block: 0; } html body .neu-zeile:not(#_) { font-size: 12px; top: calc(var(--rand-oben) + 122px); left: 88px; translate: none; width: calc(100% - 144px); justify-content: space-between; white-space: normal; padding-left: 4px; } html body .neu-zeile:not(#_) .zu:not(#_) { flex: none; width: 44px; margin-left: 0; padding: 0; } html body .neu-zeile:not(#_) .knopf:not(.zu):not(#_) { flex: 1; min-width: 0; margin: 0; padding-inline: 0; letter-spacing: 0; } html body .neu-zeile:not(#_) > b { display: none; } html body .neu-zeile:not(#_) .knopf:not(#_) { font-size: 12px; padding-inline: 6px; } }
 .schalter { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .schalter input { width: 22px; height: 22px; accent-color: #3fe8ff; }
 .schalter input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 26px; margin: 0; border: 1px solid #5d7487; border-radius: 13px; background: #1a2733; transition: background .2s, border-color .2s; }
@@ -389,7 +389,7 @@ textarea {
 .za-karten { display: grid; width: 100%; max-height: calc(100dvh - 400px); overflow-y: auto; -webkit-overflow-scrolling: touch; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
 .za-karte { min-height: 84px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid #1c5568; border-radius: 9px; background: #131923; color: inherit; font: 12px/1.2 Inter, system-ui, sans-serif; text-align: center; hyphens: auto; }
 .za-karte b { max-width: 100%; overflow-wrap: anywhere; }
-.za-karte small { color: var(--text-muted); font-size: 11px; }
+.za-karte small { color: var(--text-muted); font-size: 12px; }
 .za-karte.jetzt { border-color: #3fe8ff; }
 .za-karte.zu { opacity: .6; }
 .za-karte.nebel { background: linear-gradient(160deg, #232c3b, #0c1118 45%, #283244); }
@@ -414,7 +414,7 @@ textarea {
 .gegner { width: 62px; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: opacity 0.2s; }
 .gegner.weg { opacity: 0.25; }
 .gegner.boss { width: 120px; }
-.gegner-name { font-size: 10px; text-align: center; line-height: 1.1; min-height: 22px; overflow-wrap: anywhere; color: var(--htx,#d6fbff);
+.gegner-name { font-size: 12px; text-align: center; line-height: 1.1; min-height: 22px; overflow-wrap: anywhere; color: var(--htx,#d6fbff);
   text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 2px var(--umriss); }
 .figur.gegner-figur { width: 40px; height: 52px; background: #4a3b55; border-radius: 50% 50% 28% 28%; }
 .figur.gegner-figur::after {
@@ -447,7 +447,7 @@ textarea {
 .kachel.glanz { box-shadow: 0 0 12px 2px #4fe6fa; }
 .kachel.aktiv { outline: 3px solid #fff; outline-offset: -6px; }
 .kachel-symbol { font-size: 22px; line-height: 1; }
-.kachel-name { font-size: 10px; line-height: 1.05; text-align: center; overflow-wrap: anywhere; color: var(--htx,#d6fbff);
+.kachel-name { font-size: 12px; line-height: 1.05; text-align: center; overflow-wrap: anywhere; color: var(--htx,#d6fbff);
   text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 1px var(--umriss); }
 .kachel .sterne { font-size: 8px; letter-spacing: 0; text-shadow: 0 1px var(--umriss); }
 #amboss-reihe { display: flex; gap: 8px; align-items: center; }
@@ -468,7 +468,7 @@ textarea {
 .amboss-bild { font-size: 26px; }
 #amboss-rechts { flex: 0 0 132px; display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
 #schmiede-stufe-knopf { padding: 8px 4px; font-size: 15px; }
-#schmiede-zeit { font-size: 11px; color: var(--umriss); text-align: center; }
+#schmiede-zeit { font-size: 12px; color: var(--umriss); text-align: center; }
 #upgrades { max-height: none; border-top: 0; padding: 0; }
 
 /* ---------- Bitcoin ---------- */
@@ -477,7 +477,7 @@ textarea {
 .btc-kauf .knopf.klein { margin: 0; }
 #haendler-liste { display: flex; flex-direction: column; gap: 10px; }
 .dungeon.zu { opacity: 0.55; }
-.kachel-lv { position: absolute; top: 2px; left: 3px; font-size: 10px; color: var(--htx,#d6fbff);
+.kachel-lv { position: absolute; top: 2px; left: 3px; font-size: 12px; color: var(--htx,#d6fbff);
   text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 1px var(--umriss); }
 #schmuck-plaetze { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 
@@ -496,8 +496,8 @@ textarea {
 .tech-knoten:disabled { cursor: default; }
 .tech-name { font-size: 12px; line-height: 1.1; }
 .tech-stufe { font-size: 14px; color: #4fe6fa; }
-.tech-text { font-size: 10px; line-height: 1.15; opacity: 0.85; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
-.tech-preis { font-size: 10px; background: rgba(255, 255, 255, 0.12); padding: 1px 5px; border-radius: 999px; }
+.tech-text { font-size: 12px; line-height: 1.15; opacity: 0.85; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.tech-preis { font-size: 12px; background: rgba(255, 255, 255, 0.12); padding: 1px 5px; border-radius: 999px; }
 #hh-aussehen { flex-wrap: wrap; }
 #hh-aussehen .knopf.klein { width: auto; flex: 1 1 45%; }
 
@@ -506,7 +506,7 @@ textarea {
 .wert { background: #121829; border: 3px solid var(--panel-hell); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
 .wert-kopf { display: flex; align-items: baseline; gap: 6px; }
 .wert-name { font-size: 16px; flex: 1 1 auto; }
-.wert-art { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: #33426b; }
+.wert-art { font-size: 12px; padding: 1px 6px; border-radius: 999px; background: #33426b; }
 .wert-art.wild { background: #8c2620; }
 .wert-art.mittel { background: #126e7a; }
 .wert-preis { font-size: 16px; color: #4fe6fa; }
@@ -633,12 +633,12 @@ body.boese #ausruestung-bereich { background: #d9d0e4; }
 .kachel-bild { width: 66%; }
 .kachel.rund { border-radius: 50%; }
 .kachel.gewaehlt { outline: 4px solid #fff; outline-offset: -2px; }
-.kachel .sterne { position: absolute; bottom: 1px; left: 0; right: 0; text-align: center; font-size: 10px; color: #4fe6fa;
+.kachel .sterne { position: absolute; bottom: 1px; left: 0; right: 0; text-align: center; font-size: 12px; color: #4fe6fa;
   text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 1px var(--umriss); }
-.kachel-name { position: absolute; left: 0; right: 0; bottom: 12px; font-size: 10px; }
+.kachel-name { position: absolute; left: 0; right: 0; bottom: 12px; font-size: 12px; }
 .kachel.leer .kachel-name { position: static; color: #555a66; text-shadow: none; }
 .kachel.leer .kachel-bild:not([style]) { display: none; }
-.kachel-lv, .kachel-anzahl { position: absolute; top: 1px; font-size: 10px; color: var(--htx,#d6fbff);
+.kachel-lv, .kachel-anzahl { position: absolute; top: 1px; font-size: 12px; color: var(--htx,#d6fbff);
   text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 1px var(--umriss); }
 .kachel-lv { left: 3px; }
 .kachel-anzahl { right: 3px; }
@@ -755,7 +755,7 @@ details summary { cursor: pointer; padding: 6px 0; }
 #weg { height: 36px; }
 #spieler-box { width: 70px; bottom: 6px; }
 #spieler-box .balken { width: 60px; height: 13px; border-width: 2px; }
-#spieler-box .balken span { font-size: 9px; line-height: 9px; text-shadow: 0 1px var(--umriss); }
+#spieler-box .balken span { font-size: 12px; line-height: 9px; text-shadow: 0 1px var(--umriss); }
 .figur.spieler { width: 60px; height: 74px; }
 #spieler-box.reitet .figur.spieler { width: 50px; height: 62px; }
 .reittier-bild { width: 70px; height: 54px; margin-top: -30px; }
@@ -780,14 +780,14 @@ details summary { cursor: pointer; padding: 6px 0; }
 /* --- Knöpfe unter dem Kampf: Sammeln links, Fähigkeiten in der Mitte, Boss rechts --- */
 #szene-knoepfe { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rund-knopf, #verdienen, #boss-knopf { position: relative; flex: 0 0 44px; width: 44px; height: 44px; max-width: none; padding: 0; gap: 0;
-  display: flex; flex-direction: row; align-items: center; justify-content: center; color: var(--htx,#d6fbff); font: inherit; font-size: 11px; line-height: 1;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; color: var(--htx,#d6fbff); font: inherit; font-size: 12px; line-height: 1;
   border: 3px solid var(--umriss); border-radius: 50%; box-shadow: 0 4px 0 var(--umriss); cursor: pointer; }
 #verdienen { background: var(--akzent); }
 #verdienen .stein.klein { width: 28px; height: 28px; }
 #boss-knopf { background: #5d6680; }
 #boss-knopf.bereit { background: #d6483f; animation: pulsieren 0.9s ease-in-out infinite; }
 #boss-bild { width: 26px; height: 26px; background: center / contain no-repeat; }
-#verdienen-text, #boss-text { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); font-size: 11px; white-space: nowrap;
+#verdienen-text, #boss-text { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); font-size: 12px; white-space: nowrap;
   text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 2px var(--umriss); }
 @keyframes pulsieren { 0%, 100% { scale: 1; } 50% { scale: 1.12; } }
 #faehigkeit-leiste { flex: 1 1 0; display: flex; justify-content: center; gap: 6px; min-height: 30px; }
@@ -799,7 +799,7 @@ details summary { cursor: pointer; padding: 6px 0; }
 .kachel { border-width: 2.5px; border-radius: 10px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
 .kachel.matt { filter: grayscale(0.75) brightness(0.9); }
 #amboss-reihe { gap: 10px; justify-content: center; }
-#auto-knopf { flex: 0 0 44px; width: 44px; height: 44px; align-self: center; padding: 0; font-size: 10px; line-height: 1.05;
+#auto-knopf { flex: 0 0 44px; width: 44px; height: 44px; align-self: center; padding: 0; font-size: 12px; line-height: 1.05;
   border-width: 3px; border-radius: 50%; box-shadow: 0 3px 0 var(--umriss); }
 #amboss-knopf { flex: 0 1 140px; gap: 6px; padding: 4px 10px; font-size: 15px; border-width: 3px; border-radius: 14px; box-shadow: 0 4px 0 var(--umriss);
   text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 2px var(--umriss); }
@@ -808,13 +808,13 @@ details summary { cursor: pointer; padding: 6px 0; }
 #schmiede-stufe-knopf { flex: 0 0 86px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 4px; color: var(--htx,#d6fbff); font: inherit; font-size: 13px;
   background: var(--knopf); border: 3px solid var(--umriss); border-radius: 12px; box-shadow: 0 4px 0 var(--umriss); cursor: pointer;
   text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 2px var(--umriss); }
-#schmiede-zeit { font-size: 10px; color: var(--htx,#d6fbff); }
+#schmiede-zeit { font-size: 12px; color: var(--htx,#d6fbff); }
 
 /* --- Leiste unten --- */
 #leiste { padding: 6px 6px calc(var(--rand-unten) + 6px); border-top-width: 3px; }
 .rund { width: 56px; gap: 2px; }
 .rund-symbol { width: 40px; height: 40px; border-width: 3px; box-shadow: 0 3px 0 var(--umriss); }
-.rund-name { font-size: 10px; text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 2px var(--umriss); }
+.rund-name { font-size: 12px; text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 2px var(--umriss); }
 #reiter { padding: 6px 8px 5px; border-top-width: 3px; }
 .reiter-knopf { padding: 6px 2px; font-size: 12px; border-width: 2.5px; }
 .reiter-knopf.an { font-size: 13px; margin: -3px 0; }
@@ -829,7 +829,7 @@ h3 { font-size: 15px; margin-top: 2px; }
 .knopf.klein { font-size: 13px; }
 .fenster.seite .karte { padding: 10px 26px 14px; gap: 8px; }
 .kachel-raster.sechs { grid-template-columns: repeat(6, 1fr); margin-bottom: 8px; }
-.kachel-raster.namen .kachel-name { font-size: 10.5px; letter-spacing: -0.02em; line-height: 1.05; }
+.kachel-raster.namen .kachel-name { font-size: 12px; letter-spacing: -0.02em; line-height: 1.05; }
 .kachel-raster.namen .kachel .kachel-name { position: absolute; bottom: 4px; left: 2px; right: 2px; color: var(--htx,#d6fbff); }
 .kachel-raster.namen .kachel.leer .kachel-name { color: var(--mu, #8b97ab); }
 .kachel-raster.namen .kachel-bild { margin-bottom: 10px; }
@@ -837,13 +837,13 @@ h3 { font-size: 15px; margin-top: 2px; }
 .kachel-raster.vier { grid-template-columns: repeat(4, 1fr); }
 /* Name unter dem Bild, der Preis steht ganz unten */
 #upgrades .kachel { aspect-ratio: 3 / 4; padding: 12px 2px 16px; }
-.kachel-titel { min-height: 22px; font: 600 10px/11px Inter, system-ui, sans-serif; text-align: center; color: #d6fbff; }
+.kachel-titel { min-height: 22px; font: 600 12px/11px Inter, system-ui, sans-serif; text-align: center; color: #d6fbff; }
 .kachel-raster.drei { grid-template-columns: repeat(3, 1fr); padding: 0 24px; gap: 10px; }
 #dungeon-liste, #haendler-liste, #upgrades { display: grid; }
-.kachel-name { bottom: 3px; font-size: 10px; }
+.kachel-name { bottom: 3px; font-size: 12px; }
 .kachel .sterne + .kachel-name, .kachel .kachel-name + .sterne { bottom: 3px; }
 .kachel .sterne { bottom: 0; }
-.kachel-lv { font-size: 10px; }
+.kachel-lv { font-size: 12px; }
 .zahl-chip { padding: 3px 10px; font-size: 14px; background: rgba(0, 0, 0, 0.35); border-radius: 999px; white-space: nowrap; }
 .zahl-chip:empty { display: none; }
 .titel-zeile h2 { text-align: left; }
@@ -1027,7 +1027,7 @@ body:has(#dungeon-leiste) #kurzmeldung { width: max-content; max-width: 66vw; } 
 #ausruestung-raster { grid-template-columns: repeat(6, 1fr); }
 /* Version 51: Aufgaben-Liste (Ziele) neben dem Boss-Knopf, ohne Pflicht. */
 #ziele-knopf { background: #3d7a5a; font-size: 20px; }
-#ziele-text { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); font-size: 11px; white-space: nowrap;
+#ziele-text { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); font-size: 12px; white-space: nowrap;
   text-shadow: -1px 0 var(--umriss), 1px 0 var(--umriss), 0 -1px var(--umriss), 0 2px var(--umriss); }
 #ziele-knopf.neu::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: #e8475a; border: 2.5px solid var(--umriss); }
 .ziel-liste { display: flex; flex-direction: column; gap: 6px; text-align: left; }
@@ -1129,7 +1129,7 @@ h3 { font-family: var(--font-sans); font-weight: 800; font-size: 14px; color: va
 .chip.mitte { height: 28px; font-size: 12px; }
 #chip-geld { padding-left: 6px; }
 #chip-geld .stein.klein { display: inline-block; }
-.chip.btc, #zaehler-btc.chip.btc { height: 22px; font-size: 11px; color: #1addf7; padding: 0 6px; }
+.chip.btc, #zaehler-btc.chip.btc { height: 22px; font-size: 12px; color: #1addf7; padding: 0 6px; }
 .chip-bild { border: 1px solid var(--accent); border-radius: 9px; background-color: var(--accent-soft); }
 .chip.zahnrad { width: 34px; height: 34px; padding: 0; justify-content: center; flex: 0 0 34px; }
 svg.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
@@ -1145,7 +1145,7 @@ svg.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-wi
 .rund-symbol, .rund:nth-child(n) .rund-symbol { width: 22px; height: 22px; border: 0; border-radius: 0; box-shadow: none; background: none !important; color: inherit; }
 .rund.an { background: var(--accent); color: var(--accent-contrast); }
 .rund.an .rund-symbol { transform: none; }
-.rund-name { font-family: var(--font-sans); font-weight: 700; font-size: 10.5px; color: inherit; }
+.rund-name { font-family: var(--font-sans); font-weight: 700; font-size: 12px; color: inherit; }
 .rund.gesperrt { opacity: 0.45; }
 
 /* Unter-Reiter */
@@ -1177,7 +1177,7 @@ textarea, input { background: var(--bg-card-alt); color: var(--text-main); borde
 .balken, .balken.klein { background: rgba(12, 18, 26, 0.7); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 99px; padding: 0; }
 .balken .fuellung { border-radius: 99px; background: #22C55E; }
 .balken .fuellung.rot { background: #EF4444; }
-#spieler-box .balken span { color: #d6fbff; font-size: 10px; }
+#spieler-box .balken span { color: #d6fbff; font-size: 12px; }
 
 /* Info-Fenster */
 #info .karte { background: var(--bg-card); }
@@ -1189,8 +1189,8 @@ textarea, input { background: var(--bg-card-alt); color: var(--text-main); borde
 .teil-karte { background: var(--bg-card-alt); border: 2px solid var(--border); border-radius: 11px; padding: 7px 6px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .teil-karte.leer { opacity: 0.55; }
 .teil-name { font-weight: 800; font-size: 12px; }
-.teil-q, .teil-anzahl { font-size: 10.5px; color: var(--text-muted); }
-.teil-wirkung { font-family: var(--font-mono); font-size: 11px; color: var(--accent); }
+.teil-q, .teil-anzahl { font-size: 12px; color: var(--text-muted); }
+.teil-wirkung { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
 
 /* Kosmos (2.12.2026): kein Boss-Knopf, beste Welle als goldener Rand */
 body.im-kosmos #boss-knopf { display: none; }
@@ -1241,7 +1241,7 @@ body.im-kosmos #boss-knopf { display: none; }
 .muni-reihe { display: flex; gap: 2px; align-items: center; }
 .muni-kugel { width: 4px; height: 9px; border-radius: 2px 2px 1px 1px; background: linear-gradient(#ffe08a, #c99a2e); box-shadow: 0 0 0 1px rgba(46,28,18,0.7); }
 .muni-kugel.leer { background: rgba(255,255,255,0.18); box-shadow: 0 0 0 1px rgba(46,28,18,0.35); }
-.muni-zahl { font-size: 10px; font-weight: 700; color: #8deffc; text-shadow: 0 1px 0 #2e1c12; margin-left: 2px; }
+.muni-zahl { font-size: 12px; font-weight: 700; color: #8deffc; text-shadow: 0 1px 0 #2e1c12; margin-left: 2px; }
 .muni-laden { display: none; width: 46px; height: 6px; border-radius: 3px; background: rgba(0,0,0,0.45); overflow: hidden; }
 .muni-fuellung { display: block; height: 100%; width: 0; background: #4fe6fa; }
 .muni-anzeige.laedt .muni-kiste, .muni-anzeige.laedt .muni-reihe { display: none; }
@@ -1296,10 +1296,10 @@ body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: ce
 .effekt.element { --groesse: 56px; bottom: 30%; background-size: 400% 100%; }
 
 /* Echter Test mit Zeitraffer (Test-Werkzeug, 3.12.2026) */
-#raffer-band { position: fixed; top: var(--rand-oben); left: 50%; transform: translateX(-50%); z-index: 50; background: #c0392b; color: var(--htx,#d6fbff); font: 700 11px/1 var(--font-sans, sans-serif); padding: 3px 8px; border-radius: 0 0 8px 8px; pointer-events: none; }
+#raffer-band { position: fixed; top: var(--rand-oben); left: 50%; transform: translateX(-50%); z-index: 50; background: #c0392b; color: var(--htx,#d6fbff); font: 700 12px/1 var(--font-sans, sans-serif); padding: 3px 8px; border-radius: 0 0 8px 8px; pointer-events: none; }
 .raffer-reihe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 [data-raffer].an { outline: 3px solid #4fe6fa; }
-#raffer-messung { max-height: 240px; overflow: auto; font-size: 10px; background: rgba(0,0,0,.35); color: #e9edf5; padding: 6px; border-radius: 8px; white-space: pre-wrap; }
+#raffer-messung { max-height: 240px; overflow: auto; font-size: 12px; background: rgba(0,0,0,.35); color: #e9edf5; padding: 6px; border-radius: 8px; white-space: pre-wrap; }
 
 /* Tech- und Perma-Baum als Gemini-Bild (Harry 4.12.2026): Knöpfe liegen genau auf den Kreisen des Bildes */
 .baum-bild { position: relative; width: 100%; max-width: 520px; margin: 4px auto 12px; aspect-ratio: 1536 / 2752; background: center / 100% 100% no-repeat; border-radius: 14px; }
@@ -1308,7 +1308,7 @@ body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: ce
 .baum-knoten.zu { background-size: 42%; opacity: 0.55; }
 .baum-knoten.voll { box-shadow: 0 0 0 3px #4fc46a, 0 0 10px rgba(79,196,106,.6); }
 .baum-knoten.laeuft { box-shadow: 0 0 0 3px #4fe6fa; animation: pulsieren 1s ease-in-out infinite; }
-.baum-stand { position: absolute; left: 50%; bottom: -14%; transform: translateX(-50%); font: 700 10px/1 var(--font-mono, monospace); color: var(--htx,#d6fbff); white-space: nowrap;
+.baum-stand { position: absolute; left: 50%; bottom: -14%; transform: translateX(-50%); font: 700 12px/1 var(--font-mono, monospace); color: var(--htx,#d6fbff); white-space: nowrap;
   background: rgba(10, 12, 18, 0.8); padding: 1px 4px; border-radius: 6px; }
 .baum-ast { background-size: 78%; }
 .baum-ast.an { box-shadow: 0 0 0 3px #4fe6fa, 0 0 12px rgba(79,230,250, .7); }
@@ -1323,7 +1323,7 @@ body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: ce
 #test-knopf.an { background: #c0392b; border-color: #4fe6fa; color: var(--htx,#d6fbff); }
 #raffer-uhr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; }
 #raffer-uhr div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border, #4d5870); }
-#raffer-uhr span { font-size: 11px; opacity: 0.8; }
+#raffer-uhr span { font-size: 12px; opacity: 0.8; }
 #raffer-uhr b { font: 800 18px/1 var(--font-mono, monospace); color: #8deffc; }
 .raffer-reihe { grid-template-columns: repeat(5, 1fr); }
 
@@ -1361,17 +1361,17 @@ html body #kopf #chip-held { justify-self: start; display: flex; gap: 6px; paddi
 html body #kopf .chip-bild { flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid #2b8ea3; border-radius: 8px; background-color: #0c1118; }
 html body #kopf .chip-bild::before { display: none; }
 html body #kopf .chip-spalte { display: grid; gap: 2px; justify-items: start; }
-html body #kopf #chip-staerke { font: 600 11px/12px Inter, sans-serif; color: var(--a-gold); order: 2; }
+html body #kopf #chip-staerke { font: 600 12px/12px Inter, sans-serif; color: var(--a-gold); order: 2; }
 html body #kopf .xp-balken { width: 64px; height: 19px; background: none; position: relative; overflow: visible; }
 html body #kopf .xp-balken::before { content: ""; position: absolute; inset: 14px 0 0; border: 1px solid #174556; border-radius: 3px; background: #020509; }
 html body #kopf #chip-xp { top: 15px; bottom: 1px; left: 1px; max-width: 62px; border-radius: 2px; background: linear-gradient(90deg, #0e7490, #3fe8ff); }
 html body #kopf #chip-level { position: absolute; inset: 0 auto auto 0; font: 700 12px/13px Inter, sans-serif; text-align: left; }
 html body #kopf #chip-zeit { width: 118px; height: 36px; padding: 0; border: 1px solid #2b8ea3; border-radius: 8px; background: linear-gradient(#0c1118, #1c2534); box-shadow: inset 0 1px 3px #000, 0 1px 0 #ffffff14; display: grid; place-content: center; }
 html body #kopf #zeitalter-name { display: block; font: 700 14px/16px Rajdhani, Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--a-gold); text-align: center; }
-#zeitalter-name small { display: block; font: 600 11px/13px Inter, sans-serif; letter-spacing: 0; text-transform: none; color: var(--htx,#d6fbff); }
+#zeitalter-name small { display: block; font: 600 12px/13px Inter, sans-serif; letter-spacing: 0; text-transform: none; color: var(--htx,#d6fbff); }
 /* Lange Namen (Goldstandard-Bruch …) laufen über zwei Zeilen */
 html body #kopf #zeitalter-name.lang { font-size: 12px; line-height: 12px; }
-#zeitalter-name.lang small { font-size: 10px; line-height: 10.5px; white-space: normal; letter-spacing: -.02em; }
+#zeitalter-name.lang small { font-size: 12px; line-height: 10.5px; white-space: normal; letter-spacing: -.02em; }
 html body #kopf .chip-stapel { justify-self: end; }
 html body #kopf #chip-geld, html body #kopf #chip-geld.ohne-btc { height: 28px; padding: 0 7px 0 4px; border: 1px solid #1c5568; border-radius: 8px; background: #03070c; box-shadow: inset 0 1px 3px #000; display: flex; gap: 5px; align-items: center; }
 html body #kopf #zaehler-zahl { font: 700 12px/1 Inter, sans-serif; }
@@ -1391,7 +1391,7 @@ html body #boss-leben { padding: 4px 8px 6px; background: var(--a-tafel); border
 html body #spieler-box { width: 172px; padding: 5px 7px 6px; background: var(--a-tafel); border: 1px solid #2b8ea3; border-radius: 9px; box-shadow: var(--a-kante); }
 html body #spieler-box .balken { width: 100%; height: 14px; border: 1px solid #174556; border-radius: 4px; background: #020509; }
 html body #spieler-balken { background: linear-gradient(#fff6, #0000 45%), linear-gradient(90deg, #0e9f6e, #5ee6a8); border-radius: 3px; }
-html body #spieler-leben { font: 700 11px/13px Inter, sans-serif; }
+html body #spieler-leben { font: 700 12px/13px Inter, sans-serif; }
 /* Reiter und untere Leiste */
 html body #reiter { padding: 4px; gap: 4px; background: #030710; border: 0; border-top: 1px solid var(--a-rand); }
 html body .reiter-knopf { min-height: 34px; border: 1px solid #0000; border-radius: 7px; background: none; box-shadow: none; color: #94a3b8; font: 700 13px/1 Rajdhani, Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
@@ -1403,7 +1403,7 @@ html body .rund .rund-name { font: 700 12px/14px Rajdhani, Inter, sans-serif; le
 html body .rund.an { background: repeating-linear-gradient(90deg, #ffffff0a 0 1px, #0000 1px 3px), linear-gradient(#10546a, #08222e); border-color: var(--a-gold); box-shadow: inset 0 1px 0 #9df1fc80, 0 0 10px #3fe8ff59; }
 html body .rund.an .rund-symbol { filter: drop-shadow(0 0 4px #3fe8ffb0); }
 html body .rund.an .rund-name { color: var(--a-gold); }
-.rund[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; left: calc(50% + 9px); top: 1px; min-width: 17px; height: 16px; padding: 0 4px; border-radius: 8px; background: linear-gradient(#ff6b5e, #c62828); border: 1px solid #ffb4a8; font: 700 11px/14px Inter, sans-serif; color: var(--htx,#d6fbff); text-align: center; }
+.rund[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; left: calc(50% + 9px); top: 1px; min-width: 17px; height: 16px; padding: 0 4px; border-radius: 8px; background: linear-gradient(#ff6b5e, #c62828); border: 1px solid #ffb4a8; font: 700 12px/14px Inter, sans-serif; color: var(--htx,#d6fbff); text-align: center; }
 #leiste.mergbar [data-id="held"][data-n=""]::after { width: 13px; height: 13px; }
 /* Kampf-Anzeige aus dem Artefakt (js/artefakt-ui.js) ersetzt diese alten Felder */
 #anzeige { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
@@ -1446,7 +1446,7 @@ details.tafel:not([open]) { padding: 4px 12px; }
 .zurueck-teil small { color: var(--text-muted); font-size: 12px; }
 /* Login-Serie */
 #login-tage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.login-tag { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 76px; padding: 5px 2px; border: 1px solid var(--a-rand); border-radius: 8px; background: #0c1118; font-size: 11px; color: var(--text-muted); }
+.login-tag { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 76px; padding: 5px 2px; border: 1px solid var(--a-rand); border-radius: 8px; background: #0c1118; font-size: 12px; color: var(--text-muted); }
 .login-tag:last-child { grid-column: 1 / -1; border-color: #2b8ea3; }
 .login-tag.da { opacity: .45; }
 .login-tag.da::after { content: "✓"; position: absolute; right: 5px; top: 2px; color: #10b981; font-weight: 800; }
@@ -1551,7 +1551,7 @@ html body :is(#upgrades,#dungeon-liste,#raketen-plaetze,.namen,.sechs) .kachel{b
 html body :is(#upgrades,#dungeon-liste,#raketen-plaetze,.namen,.sechs) .kachel{background:var(--glas)!important}
 html body :is(#upgrades,#dungeon-liste,#raketen-plaetze,.namen,.sechs) .kachel.rund{overflow:visible}
 html body :is(#upgrades,.namen) .kachel.gewaehlt{outline:0;border-color:var(--tk);box-shadow:var(--glow-an);}
-html body #zeitalter-name small{font-size:10.5px;letter-spacing:-.02em;padding-inline:6px}
+html body #zeitalter-name small{font-size:12px;letter-spacing:-.02em;padding-inline:6px}
 
 /* ---------- V145/V147: jeder Fund fällt anders und bleibt liegen, bis die Sammel-Drohne ihn holt ---------- */
 .arena .ei-beute { bottom: 106px; animation: fund-fall 1s ease-in both; }
@@ -1625,8 +1625,8 @@ body.im-menue #dungeon-leiste { display: none; }
 .bunker-modul img { width: 100%; max-width: 92px; aspect-ratio: 1; }
 .bunker-modul.leer img { filter: grayscale(0.8) brightness(0.7); }
 .bunker-modul.bereit { border-color: #3fe8ff; box-shadow: 0 0 8px #3fe8ff66; }
-.bunker-modul b { font-size: 11.5px; line-height: 1.1; }
-.bunker-modul span, .bunker-modul i { font-size: 10.5px; font-style: normal; color: #9fb0cc; line-height: 1.15; }
+.bunker-modul b { font-size: 12px; line-height: 1.1; }
+.bunker-modul span, .bunker-modul i { font-size: 12px; font-style: normal; color: #9fb0cc; line-height: 1.15; }
 .bunker-modul em { font-style: normal; font-size: 12px; color: #3fe8ff; margin-top: auto; }
 /* TASK-207: Bunker-Module im selben Sci-Fi-Rahmen wie die anderen Karten */
 html body .bunker-modul{border:1px solid var(--kk);border-radius:9px;background:var(--glas);box-shadow:var(--glow);padding:9px 6px}
@@ -1638,15 +1638,15 @@ html body #kopf .chip-bild{flex-basis:30px;width:30px;height:30px}
 html body #leiste{padding:2px 3px calc(var(--rand-unten) * 0.65 + 2px)}
 html body #leiste .rund{height:46px;min-height:46px;gap:1px}
 html body #leiste .rund .rund-symbol{width:24px;height:24px}
-html body #leiste .rund-name{font-size:11px;line-height:13px}
+html body #leiste .rund-name{font-size:12px;line-height:13px}
 html body #ziele-knopf{background-size:34px}
 html body #boss-knopf #boss-bild{width:30px;height:30px}
 html body .bunker-raster{gap:6px}
 html body .bunker-modul{gap:1px;padding:7px 4px}
 html body .bunker-modul img{width:56px;max-width:56px}
-html body .bunker-modul b{font-size:11px}
+html body .bunker-modul b{font-size:12px}
 html body .bunker-modul em{font-size:13px}
-html body .bunker-funk{font-size:11px;margin:4px 0 6px}
+html body .bunker-funk{font-size:12px;margin:4px 0 6px}
 /* Sammel-Drohne: der Stapel hängt kleiner unter dem Greifer und liegt hinter der Drohne */
 .arena .sammler .ei-beute.getragen{z-index:-1;scale:.66;translate:0 15px}
 .arena .sammler .ei-beute.getragen::before,.arena .sammler .ei-beute.getragen::after{display:none}
@@ -1670,8 +1670,8 @@ html body .bunker-raster{isolation:isolate}html body .bunker-raster .bunker-modu
 html body .bunker-raster .bunker-leben{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 html body .bunker-raster .bunker-modul:nth-child(1).bild::after{animation-delay:-3.7s}html body .bunker-raster .bunker-modul:nth-child(2).bild::after{animation-delay:-7.4s}html body .bunker-raster .bunker-modul:nth-child(3).bild::after{animation-delay:-11.1s}html body .bunker-raster .bunker-modul:nth-child(4).bild::after{animation-delay:-14.8s}html body .bunker-raster .bunker-modul:nth-child(5).bild::after{animation-delay:-18.5s}html body .bunker-raster .bunker-modul:nth-child(6).bild::after{animation-delay:-22.2s}html body .bunker-raster .bunker-modul:nth-child(7).bild::after{animation-delay:-25.9s}html body .bunker-raster .bunker-modul:nth-child(8).bild::after{animation-delay:-29.6s}html body .bunker-raster .bunker-modul:nth-child(9).bild::after{animation-delay:-33.3s}html body .bunker-raster .bunker-modul:nth-child(10).bild::after{animation-delay:-37.0s}html body .bunker-raster .bunker-modul:nth-child(11).bild::after{animation-delay:-40.7s}html body .bunker-raster .bunker-modul:nth-child(12).bild::after{animation-delay:-44.4s}
 html body .bunker-raster .bunker-modul b{font:700 12px/1.1 Rajdhani,Inter,sans-serif;text-transform:uppercase}
-html body .bunker-raster .bunker-modul span{font-size:10px;color:#cfd9ea}
-html body .bunker-raster .bunker-modul em{font-size:11px;margin:0;line-height:1.1}
+html body .bunker-raster .bunker-modul span{font-size:12px;color:#cfd9ea}
+html body .bunker-raster .bunker-modul em{font-size:12px;margin:0;line-height:1.1}
 html body .bunker-raster .bunker-modul.bild::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0d4a5e26,#03101b8c),var(--raum) center/112% 112% no-repeat;filter:brightness(var(--hell));transition:background-image .6s}
 html[data-effekte=aus] body .bunker-raster .bunker-modul.bild::before{transition:none}
 html body .bunker-raster .bunker-modul.bild::after{content:"";position:absolute;left:30%;top:0;width:40%;height:70%;z-index:-1;mix-blend-mode:screen;background:radial-gradient(closest-side,#ffd27a66,#0000);animation:lampe 47s linear infinite}
@@ -1684,7 +1684,7 @@ html body .bunker-raster.schild::before{content:"";position:absolute;left:4%;rig
 .bunker-feld{position:fixed;left:6px;right:6px;bottom:calc(var(--unten,96px) + 4px);z-index:6;display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #2b8ea3;border-radius:9px;background:#050e17f2;color:var(--htx,#d6fbff);text-align:left}
 .bunker-feld[hidden]{display:none}
 .bunker-feld>i{flex:none;width:64px;height:40px;border-radius:4px;background:center/cover}
-.bunker-feld>div{flex:1;min-width:0;display:grid}.bunker-feld b{font:700 14px Rajdhani,Inter,sans-serif;color:#3fe8ff;text-transform:uppercase}.bunker-feld span{font-size:11px;color:#cfd9ea}
+.bunker-feld>div{flex:1;min-width:0;display:grid}.bunker-feld b{font:700 14px Rajdhani,Inter,sans-serif;color:#3fe8ff;text-transform:uppercase}.bunker-feld span{font-size:12px;color:#cfd9ea}
 .bunker-feld button{flex:none;min-height:44px;max-width:130px;padding:4px 10px;border:0;border-radius:8px;font:700 14px Rajdhani,Inter,sans-serif;text-transform:uppercase;background:linear-gradient(#57d5e6,#3dbacb);color:#032029}
 .bunker-feld button:disabled{background:#174556;color:#94a3b8}
 @media (prefers-reduced-motion:reduce){.bunker-modul,.bunker-modul::after,.bunker-raster::before{animation:none!important}}
@@ -1715,7 +1715,7 @@ html body :is(#rigs-inhalt,#handel-inhalt) .reiter-knopf:disabled{color:#7c879b;
 html body #rigs-inhalt .kachel-raster .reiter-knopf{min-height:64px}
 html body #handel-inhalt > .tech-ast-name:nth-child(2){font:22px/1 ui-monospace,Menlo,monospace;letter-spacing:0;color:#06b6d4;text-shadow:0 0 6px #06b6d488;white-space:nowrap;overflow:hidden}
 html body :is(#rigs-inhalt,#handel-inhalt) .knopf{min-height:48px}
-html body #reiter .reiter-knopf{font-size:11px!important;letter-spacing:0!important;padding-inline:2px!important;white-space:nowrap}
+html body #reiter .reiter-knopf{font-size:12px!important;letter-spacing:0!important;padding-inline:2px!important;white-space:nowrap}
 
 /* HOLO (Entwurf 24.12.): dunkles Glas, tuerkise Kanten, Gold nur fuer die Hauptaktion */
 :root{--tk:#3fe8ff;--kk:#3fe8ff66;--scan:repeating-linear-gradient(0deg,#3fe8ff0e 0 1px,#0000 1px 3px);--glas:var(--scan),linear-gradient(#12384ab8,#06131fd9);--glas-an:var(--scan),linear-gradient(#1a7f96cc,#0a3443e6);--goldg:linear-gradient(#e8ffff,#62f4ff 48%,#18bcd8);--glow:inset 0 0 10px #3fe8ff1f,0 0 6px #3fe8ff33;--glow-an:inset 0 0 14px #3fe8ff55,0 0 10px #3fe8ff99;--glow-gold:inset 0 1px 0 #fffc,0 0 14px #3fe8ffdd}
@@ -1945,7 +1945,7 @@ html[data-effekte=aus] #dungeon-liste .tor-licht{animation:none!important}
 
 /* NACHTSCHICHT 25.12., Punkt 12: Qualitaetsstufe 1-12 sichtbar. Bau setzt data-stufe="1..12" an der Kachel. */
 html body .kachel[data-stufe]{position:relative;border:2px solid var(--st)!important;box-shadow:inset 0 0 0 1px #000a,0 0 var(--stg,0px) var(--st)!important}
-html body .kachel[data-stufe]::before{content:attr(data-stufe)"/12";position:absolute;left:2px;top:2px;z-index:2;padding:0 4px;border-radius:6px;background:#03101af0;border:1px solid var(--st);color:var(--st);font:700 10px/14px Rajdhani,sans-serif}
+html body .kachel[data-stufe]::before{content:attr(data-stufe)"/12";position:absolute;left:2px;top:2px;z-index:2;padding:0 4px;border-radius:6px;background:#03101af0;border:1px solid var(--st);color:var(--st);font:700 12px/14px Rajdhani,sans-serif}
 html body .kachel[data-stufe] .kachel-lv{left:auto;right:3px;top:3px;width:auto;text-align:right} /* links steht das Schild n/12 */
 html body .kachel[data-stufe]:not(:has(.kachel-name)) .kachel-lv{top:auto;bottom:2px} /* angelegt: schmal und ohne Namen, unten ist Platz */
 .kachel[data-stufe="1"]{--st:#7D7468;--stg:0px}
@@ -1963,7 +1963,7 @@ html body .kachel[data-stufe]:not(:has(.kachel-name)) .kachel-lv{top:auto;bottom
 
 #raketen-liste{display:block}#raketen-liste .mkart.gewaehlt{filter:brightness(1.15)}
 #bauplaetze{order:-2;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:0 0 6px}
-#bauplaetze i{aspect-ratio:1.4;display:grid;place-items:end center;border:1px solid #5a6572;border-radius:6px;background:#161b21;font:600 10px/1.4 system-ui;color:#d3dde8}
+#bauplaetze i{aspect-ratio:1.4;display:grid;place-items:end center;border:1px solid #5a6572;border-radius:6px;background:#161b21;font:600 12px/1.4 system-ui;color:#d3dde8}
 #bauplaetze .bau{position:relative;z-index:0;border-color:#ffb347;background:linear-gradient(#3a2a12,#161b21)}#bauplaetze .bau::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../bilder/menue/kiste-mini.webp) center/contain no-repeat;opacity:.45;animation:bau-atmet 1.2s infinite}@keyframes bau-atmet{50%{opacity:.9}}@media (prefers-reduced-motion:reduce){#bauplaetze .bau::before{animation:none}}#bauplaetze .zu{opacity:.4}
 #speicher-hinweis{padding:4px 8px}
 /* ---------- Große Fenster (js/gross.js): Aufstieg, Boss-Niederlage, Geschafft, Zeitreise ---------- */
@@ -2130,7 +2130,10 @@ html[data-pilot="mutter"] #intro.titelbild { background-image: url(../bilder/ui/
 
 /* Kisten-Uhr im Raketen-Menü (Harry 30.12.2026) */
 #kisten-uhr { order: -2; margin: 0 0 6px; padding: 8px 10px; text-align: center; font-weight: 700; color: #d9e6f2; border: 1px solid #5a6572; border-radius: 8px; background: linear-gradient(#2a3038, #14181e); }
-#bauplaetze i { font-size: 9px; padding: 0 1px; text-align: center; }
-.neu-saetze button.knopf.klein.still { font-size: 11px; padding-inline: 2px; }
+#bauplaetze i { font-size: 12px; padding: 0 1px; text-align: center; }
+.neu-saetze button.knopf.klein.still { font-size: 12px; padding-inline: 2px; }
 #bauplaetze .fertig { color: #fff6d0; border-color: #ffd35a; background: #5a4210; box-shadow: 0 0 10px #ffb000; }
 #kisten-uhr.fertig { color: #fff6d0; border-color: #ffd35a; box-shadow: 0 0 10px #ffb00099; }
+
+/* Tester 31.12.2026: Tippflächen Ton und Tempo mindestens 44 x 44, die Knöpfe bleiben gleich groß */
+html body #ton-knopf#ton-knopf::after { inset: -2px -7px -18px; }

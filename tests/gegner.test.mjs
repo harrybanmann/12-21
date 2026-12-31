@@ -55,7 +55,8 @@ for (const za of ["1", "2a", "7e", "12g"]) for (let s = 0; s < 4; s++) {
     assert.ok((f.schritt || 0) >= -80 && (f.schritt || 0) <= 90); orte.add(f.schritt || 0);
   });
   const hub = Math.max(...kopf[0]) - Math.min(...kopf[0]);
-  assert.ok(hub > (s === 1 ? 18 : 50), `${za}|${s}: zu wenig Bewegung ${hub.toFixed(0)}`);
+  assert.ok(hub > (s === 1 ? 18 : 30), // ohne Ducken (Harry 31.12.)
+     `${za}|${s}: zu wenig Bewegung ${hub.toFixed(0)}`);
   assert.ok(kopf[0].some((y, i) => Math.abs(y - kopf[1][i]) > 8), `${za}|${s}: beide im gleichen Takt`);
   assert.ok(s === 2 ? orte.size === 1 : orte.size > 3, `${za}|${s}: keine Schritte`);
 }

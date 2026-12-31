@@ -1132,6 +1132,9 @@ function zumAusbau(gruppeId, fensterId, nummer, reiter) {
   if (!seite) return;
   const mech = fensterId === "mech-fenster";
   if (mech && reiter !== undefined) return mechZeichnen.oeffnen(reiter); // Hinweis auf Schutzschild oder Ziel-Drohne
+  // Tester 31.12.: die stärkere Waffe bringt am meisten, solange bezahlbar geht es zuerst dorthin
+  const waffe = mech && nummer === undefined && upgradesHier().find((u) => u.id === "keule");
+  if (waffe && stufe(waffe) < capOf(waffe) && guthaben() >= kosten(waffe)) return mechZeichnen.oeffnen(7);
   let teil = mech && nummer !== undefined ? seite.querySelectorAll(".pl")[nummer] : seite.querySelector(mech ? ".pl.up" : ".kt.up");
   // Der Mech-Hinweis zählt die Drohne mit: ist nur sie bezahlbar, geht es in ihren Reiter.
   const drohne = mech && !teil && seite.querySelector(".dr.up");
@@ -2029,7 +2032,7 @@ function aufgaben() {
   const fehlt = aufstiegFehlt();
   if (gegnerDaten().boss.endboss && s.endbossBesiegt) liste.push({ kopf: "Zeitalter-Boss", text: "Endboss besiegt. Du kannst ihn weiter herausfordern.", fertig: true });
   else if (fehlt === null) liste.push({ kopf: "Zeitalter-Boss", text: "Das nächste Zeitalter kommt später." });
-  else if (s.kampf.stufe < maxStufe) liste.push({ kopf: "Zeitalter-Boss", text: "Level " + s.kampf.stufe + " von 100. Auf Level 100 wartet der Boss von Zeitalter " + nr + "." });
+  else if (s.kampf.stufe < maxStufe) liste.push({ kopf: "Zeitalter-Boss", text: "Level " + s.kampf.stufe + " von 100. Schaffe Level 99, dann wartet der Boss von Zeitalter " + nr + "." });
   else liste.push({ kopf: "Zeitalter-Boss", text: fehlt.length ? "Boss wartet. Dafür fehlt noch: " + fehlt.join(", ") + "." : "Boss bereit: Tippe im Kampf auf „Boss herausfordern“.", neu: !fehlt.length });
   // 2. Dungeon des Zeitalters
   if (frei("dungeons")) {
@@ -2146,7 +2149,10 @@ function kampfEreignis(name, gegner) {
     return;
   }
   if (name === "niederlage") {
-    if (!document.querySelector(".fenster:not([hidden])")) kurzMeldung("Mech zerstört, zurück auf Level " + gegner.zurueck + ".");
+    // Ist ein Fenster offen, kommt die Meldung nach dem Schließen
+    const text = "Mech zerstört, zurück auf Level " + gegner.zurueck + ".";
+    const melden = () => (document.querySelector(".fenster:not([hidden])") ? setTimeout(melden, 500) : kurzMeldung(text));
+    melden();
     return;
   }
   if (name === "bossNiederlage") {
@@ -4418,6 +4424,7 @@ async function start() {
     bauteile, bauplaene, drohne: sammelDrohne, forschung, haushalt, farm, teile, zahl, btc, guthaben, frei, zeitreisen, zeitreiseFrei,
     abZeitalter: (name) => daten.einstellungen.freischalten[name].zeitalter,
     zeitalterNummer: hoechstes,
+    geldBild: () => grafik.waehrungBild(zeitalter()),
     zeitalterName: (nr) => daten.zeitalter[nr - 1].name,
     stand: () => seite().haushalt,
     farbe: (q) => daten.waffen.seltenheiten[q].farbe,
@@ -4473,6 +4480,7 @@ async function start() {
       const an = faehigkeiten.aktive(), i = raketeBillig(), w = i === undefined ? null : faehigkeiten.werte(i);
       return { offen: true, voll: !faehigkeiten.naechste(), frei: !!freieRakete(), anzahl: an.length, bild: an.length ? grafik.faehigkeitBild(faehigkeiten.werte(an[0])) : "", ziel: w && { name: w.name, level: w.level, vorher: w.wirkung, nachher: w.naechste, preis: faehigkeiten.levelKosten(i) } };
     },
+    waehrung: () => waehrung().name,
     raketeAusbauen: () => {
       const i = raketeBillig();
       if (i === undefined || !faehigkeiten.levelKaufen(i)) return false;
@@ -4522,7 +4530,7 @@ async function start() {
   haushaltZeichnen = haushaltSeite($("haushalt-fenster"), seitenApi);
   tradingZeichnen = tradingSeite($("trading-fenster"), seitenApi);
   miningZeichnen = miningSeite($("mining-fenster"), seitenApi);
-  bunkerZeichnen = bunkerSeite($("bunker-fenster"), bunker, { ueberfall: () => letzterUeberfall, drohne: () => sammelDrohne.nr(), stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, za: () => zeitalter().nummer, evo: () => bauteile.evo(), zahl, guthaben, gekauft: () => sichern() });
+  bunkerZeichnen = bunkerSeite($("bunker-fenster"), bunker, { ueberfall: () => letzterUeberfall, drohne: () => sammelDrohne.nr(), stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, za: () => zeitalter().nummer, evo: () => bauteile.evo(), zahl, guthaben, waehrung: () => waehrung().name, gekauft: () => sichern() });
   zeitreiseZeichnen = zeitreiseSeite($("zeitmaschine-fenster"), seitenApi);
   tiere = tierSystem({
     daten: () => daten.tiere,

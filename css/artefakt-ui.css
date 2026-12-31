@@ -113,7 +113,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* Seiten Geld und Zeitreise */
 #geld-seite,#zeit-seite{position:absolute;left:0;right:0;top:42px;bottom:48px;background:linear-gradient(#07121d,#04090f);display:none}
 .geld #geld-seite,.zeit #zeit-seite{display:block}
-.g{display:block;flex:none;width:44px;height:44px;background:url(../bilder/ui/geld-klein.webp) calc(var(--x)*100%/7) calc(var(--y)*20%)/800% 600% no-repeat}
+.g{display:block;flex:none;width:44px;height:44px;background:url(../bilder/ui/geld-klein.webp) calc(var(--x)*100%/7) calc(var(--y)*100%/6)/800% 700% no-repeat}
 .hb{display:block;flex:none;background:url(../bilder/ui/geld-haus.webp) calc(var(--za,0)*100%/11) calc(var(--r,0)*50%)/1200% 300% no-repeat}
 #gtabs{display:grid;grid-template-columns:repeat(3,1fr);height:36px;border-bottom:1px solid var(--li)}
 .gs{display:none;position:absolute;inset:36px 0 0}.gs.an{display:block}

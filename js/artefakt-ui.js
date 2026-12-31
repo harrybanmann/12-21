@@ -344,10 +344,10 @@ function teilAusbauen(api, id, danach) {
 
 export function miningSeite(fenster, api) {
   const { farm, teile, zahl } = api;
-  // Neue Arten ohne eigenes Bild zeigen vorläufig das der Art davor
+  // Neue Rechner ohne eigenes Bild zeigen vorläufig das der Art davor
   const RECHNER = ["Netbook", "Laptop", "Tower-PC", "Büro-PC", "Profi-PC", "Gaming-PC", "2× Grafik", "Grafik-Rig", "Schrank", "Server", "Halle", "Miner"], RECHNER_BILD = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5];
   const STROM = ["Steckdose", "Balkon", "Windrad", "Solar", "Solarpark", "Windpark", "Biogas", "Wasser", "Staudamm", "Erdwärme", "Fusion", "Kraftwerk"];
-  const STROM_BILD = [[6, 2], [6, 2], [6, 2], [7, 2], [7, 2], [7, 2], [7, 2], [0, 3], [0, 3], [0, 3], [0, 3], [1, 3]], R = RECHNER.length, S = STROM.length, TEILE = ["Öko-Strom", "Rechnerteil", "Netzteil", "Kühlung", "Internet", "Regal"];
+  const STROM_BILD = [[6, 2], [0, 6], [1, 6], [7, 2], [2, 6], [3, 6], [4, 6], [0, 3], [5, 6], [6, 6], [7, 6], [1, 3]], R = RECHNER.length, S = STROM.length, TEILE = ["Öko-Strom", "Rechnerteil", "Netzteil", "Kühlung", "Internet", "Regal"];
   const TEIL_ID = ["mi-oekostrom", "mi-rechnerteil", "mi-netzteil", "mi-kuehlung", "mi-internet", "mi-regal"], AUSBAU = [null, null, "netzteil", "kuehlung", "internet", "regale"];
   const q = seiteBauen(
     fenster,

@@ -2951,7 +2951,7 @@ const HKNEU = (() => {
   let EIN = [];
   const knall = (stil, x, y, k = 1, spaeter = 0, f, mehr) => { if (!aus()) EIN.push({ stil, x, y, k, d: f ? NEUE[stil].d : NEUE[stil].dauer || 8, t: TM + spaeter, s: Math.random() * 9, art: f ? 'schuss' : 'knall', f, dx: f && x - f.x, dy: f && y - f.y, ...mehr }); if (EIN.length > 40) EIN.shift(); };
   // Harry 31.12.: Z6-Höhle schießt gemalte Messing-Raketen (Grafikstil) statt flach gezeichneter
-  for (const [n, w] of [['bunkerbrecher', 82], ['streubombe', 130], ['bomblet', 62]]) NEUE[n].mal = () => { strahlTrieb(-w * 0.44, w * 0.8, w * 0.08, '255,160,70'); bild5('waechter/geschoss-z06', w); };
+  for (const [n, w] of [['bunkerbrecher', 58], ['streubombe', 130], ['bomblet', 62]]) NEUE[n].mal = () => { strahlTrieb(-w * 0.44, w * 0.8, w * 0.08, '255,160,70'); if (n === 'bunkerbrecher') cx.scale(1, -1); bild5('waechter/geschoss-z06', w); };
   for (const n in NEUE) {
     const S = NEUE[n];
     if (STIL['h' + n]) continue; // Name gehört noch dem alten Block

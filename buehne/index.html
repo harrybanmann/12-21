@@ -1215,6 +1215,9 @@ function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nic
   if(gang===1&&Math.random()<dt*.7*f.wk)PF.push({x:f.x+o.b*rnd(.5,.95),y:f.y-rnd(0,14),age:0,life:rnd(14,24),sz:rnd(20,40),vx:rnd(.5,2),vy:rnd(-1.2,-.3)})}
  if(f.hw)HWAECHTER.schritt(f,dt,f=>{wackle(5);window.HOEHLE&&HOEHLE.treffer(f.x);dirt(f.x,f.y,14)});
  if(!f.an||f.x>CW-90||f.hw&&!f.da||f.kr&&f.po<SPF)return;f.wi??=Math.floor(rnd(0,2));const w=o.qs[f.wi%o.qs.length];f.cd-=dt;if(f.cd<=0&&!f.q){f.cd=rnd(26,44); /* Harry 27.12.: schießen statt boxen, also öfter */f.q={i:0,t:0}}
+ if(f.q&&w.sturz){ /* Nahkampf: kein Geschoss, die Waffe selbst trifft */if(f.stz===undefined){HWAECHTER.sturzStart(f,bx(300),f.y-150,KG);f.stzHit=0;klang('gegner-kette')}f.stz+=dt;f.cd=Math.max(f.cd,20);
+  if(!f.stzHit&&f.stz>=HWAECHTER.HIEB){f.stzHit=1;HWAECHTER.schuss(f);const X=bx(300),Y=f.y-150;HXY=[X,Y];mechSchaden(X,Y,w.d*w.n);AIR=1;boom(X,Y,.9);AIR=0;hit(true);HXY=null;wackle(7)}
+  if(f.stz>=HWAECHTER.STURZENDE){f.stz=f.q=undefined;f.wi++}return}
  if(f.q&&f.za==='1g'&&f.s===2){if((f.q.t+=dt)>=8){abwurf(f);f.q=null}return}
  if(f.q){f.q.t+=dt;if(w.schlag&&!f.q.hieb&&f.q.t>=w.v){f.q.hieb=1;HWAECHTER.schuss(f)} /* erst zuschlagen, beim Aufprall fliegt es los */while(f.q&&f.q.t>=f.q.i*w.i+(w.v||0)+(w.schlag||0)){const{V,L}=salve(f,o,w,f.q.i);f.q.i++;f.lauf??=o.qs.flatMap(q=>q.m);if(f.hw&&!w.schlag)HWAECHTER.schuss(f);/* erst der Rückstoß, dann die Mündung */if(w.schlag&&f.q.i===1){wackle(6);dirt(f.x-200,f.y,14)}for(const[q,k]of L)bossFeuer(f,q,k);if(f.q.i>=V){f.q=null;f.wi++}}}}
 const S1=Math.sin,lad=f=>{const d=f.za==='1e'&&f.s===3?24:10;return !f.q&&f.cd<d&&f.x<CW-90&&!f.dead?1-f.cd/d:0},ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};

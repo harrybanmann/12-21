@@ -103,7 +103,7 @@ assert.equal(new Set(stile).size, 24);
 const todArt = buehne.slice(buehne.indexOf("const TOD_ART"));
 for (let n = 1; n <= 12; n++) {
   const F = W.figur(n);
-  for (const { stil, k } of F.qs) { if (k === "saege") continue; /* Sägeblatt: die Bühne malt es selbst */ assert.ok(stil, F.name + " schießt ohne eigene Munition"); stile.push(stil); if (stil[0] === "h") assert.ok(buehne.includes(`\n    ${stil.slice(1)}: `), stil); }
+  for (const { stil, k } of F.qs) { if (k === "saege" || k === "hieb") continue; /* Sägeblatt malt die Bühne selbst, beim Hieb trifft die Waffe */ assert.ok(stil, F.name + " schießt ohne eigene Munition"); stile.push(stil); if (stil[0] === "h") assert.ok(buehne.includes(`\n    ${stil.slice(1)}: `), stil); }
   const tod = todArt.match(new RegExp(`\\n    ${n}: \\{ (.*) \\},`))[1];
   assert.match(tod, /knall: '\w+'/);
   for (const [, t] of tod.matchAll(/'([a-zA-Z0-9-]+)'/g)) assert.ok(F.teile.some((q) => q.n === t) || buehne.includes(`${t}: () =>`) || buehne.includes(`\n    ${t}: { c: '`), F.name + " " + t);
@@ -160,12 +160,12 @@ for (const n of Object.keys(W.REGUNG).map(Number)) {
   const weg = (t, [x, y]) => { const p = M.map((m) => [m[t][0] * x + m[t][2] * y + m[t][4], m[t][1] * x + m[t][3] * y + m[t][5]]); p.forEach((a, i) => i && assert.ok(Math.hypot(a[0] - p[i - 1][0], a[1] - p[i - 1][1]) < 16, `${F.name}: ${t} springt`)); return Math.max(...p.map((a) => Math.hypot(a[0] - p[0][0], a[1] - p[0][1]))); };
   assert.ok(Math.max(...F.qs.flatMap((q) => q.m.map(([t, p]) => weg(t, p)))) > 5, F.name + " steht still");
   for (const t of R.gegen || []) assert.ok(weg(t, F.teile.find((q) => q.n === t).g) < 1, F.name + ": " + t + " hebt ab");
-  for (const q of F.teile) if (q.fuss) assert.ok(weg(q.n + (q.knie ? "u" : ""), q.fuss) < 4, `${F.name}: Fuß ${q.n} rutscht ` + weg(q.n + (q.knie ? "u" : ""), q.fuss));
+  for (const q of F.teile) if (q.fuss && !F.schwebt) assert.ok(weg(q.n + (q.knie ? "u" : ""), q.fuss) < 4, `${F.name}: Fuß ${q.n} rutscht ` + weg(q.n + (q.knie ? "u" : ""), q.fuss));
 }
 // Wächter 3 und 9: das Rohr senkt sich ohne Sprung auf den Mech, bleibt für alle Schüsse unten und geht weich zurück
-for (const hw of [3, 9]) for (const wi of [0, 1]) {
+for (const hw of [3, 9]) for (const wi of hw === 3 ? [1, 2] : [0, 1]) { // beim 3. ist Angriff 0 der Biss
   const F = W.laden(hw), w = F.qs[wi], f = { hw, x: 0, y: 0, stop: 0, t: 0, wk: 0, kx: 0, gg: 0, wi, cd: 40, an: 1, rk: 0, da: 1, br: 0, hz: {} }, [teil, xy] = w.m[0];
-  let vor, frei = 0; const geh = () => { W.schritt(f, 0.5); f.t += 0.5; const p = W.punkt(f, teil, xy); if (vor && frei-- <= 0) assert.ok(Math.hypot(p[0] - vor[0], p[1] - vor[1]) < 24, F.name + " springt " + Math.hypot(p[0] - vor[0], p[1] - vor[1])); vor = p; };
+  let vor, frei = 0; const geh = () => { W.schritt(f, 0.5); f.t += 0.5; const p = W.punkt(f, teil, xy); if (vor && frei-- <= 0) assert.ok(Math.hypot(p[0] - vor[0], p[1] - vor[1]) < (F.schwebt ? 32 : 24), F.name + " springt " + Math.hypot(p[0] - vor[0], p[1] - vor[1])); vor = p; };
   for (; f.cd > 0; f.cd -= 0.5) geh();
   f.cd = 35; f.q = { i: 0, t: 0 };
   while (f.q) { geh(); f.q.t += 0.5; if (f.q.t >= f.q.i * w.i + w.v) { assert.ok(W.lauf(f) > 0.25 && W.lauf(f) < 0.6, F.name + " zielt auf den Mech: " + W.lauf(f)); f.q.i++; W.schuss(f); frei = 1; if (f.q.i >= w.n) { f.q = null; f.wi++; } } }

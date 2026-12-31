@@ -43,7 +43,7 @@
       ],
     },
     2: {
-      name: 'ofenschlund', gross: 1.35, hoch: 794, breit: 900, mitte: 530, schritt: 50, hub: 34,
+      name: 'ofenschlund', gross: 1.35, hoch: 794, breit: 900, mitte: 530, schwebt: 110,
       auge: [['kopf', [406, 207], 36, '255,60,40'], ['kessel', [430, 400], 95, '255,70,40']],
       teile: [
         { n: 'schulterH', b: 'schulter', an: 'kessel', g: [360, 262], p: [60, 90], k: 0.9, fern: 1 },
@@ -66,13 +66,13 @@
       // Harry 31.12. „Animationen zu schlecht“: wieder aus Gelenken, die gemalten Haltungen sprangen beim Schießen
       qs: [
         // Harry 31.12. „Hat einen Hammer und nutzt den nicht“: hoch über den Kopf, zuschlagen, der Boden vor ihm spritzt glühend zum Mech
-        { k: 'granate', stil: 'hthermit', n: 3, i: 1, v: 10, z: 1, d: 0.03, c: '255,150,60', m: [['kessel', [70, 770]]], hol: { armH: 1.5, uarmH: 0.9, hammer: 0.5 }, los: { armH: -0.75, uarmH: -0.7, hammer: -0.45 }, schlag: 3 },
+        { k: 'hieb', sturz: 1, spitze: ['hammer', [70, 565]], n: 1, i: 1, v: 0, z: 1, d: 0.09, c: '255,150,60', m: [['hammer', [70, 565]]], hol: { armH: 1.7, uarmH: 1.0, hammer: 0.6 }, los: { armH: -0.8, uarmH: -0.7, hammer: -0.5 } },
         { k: 'granate', stil: 'hthermit', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,120,50', m: [['kanone', [680, 544]]], hol: { armH: 0.7, uarmH: 0.6, armV: -0.3, kanone: -0.25 }, los: { kanone: 0.35, armV: 0.2 }, stoss: { kanone: 45 } },
         { k: 'granate', stil: 'hsprenggranate', n: 1, i: 1, v: 7, z: 1.2, d: 0.09, c: '255,110,40', m: [['schornstein', [626, 12]]], hol: { kessel: 0.1, armH: 0.6, uarmH: 0.5, armV: 0.3, kanone: 0.3 }, los: { kessel: -0.14 }, stoss: { kessel: 34 } },
       ],
     },
     3: {
-      name: 'muenzzaehler', gross: 1.25, hoch: 795, breit: 900, mitte: 560, schritt: 46, hub: 26,
+      name: 'muenzzaehler', gross: 1.25, hoch: 795, breit: 900, mitte: 560, schwebt: 110,
       auge: [['kopf', [489, 72], 60, '90,235,225']],
       teile: [
         { n: 'bein4', b: 'bein', an: 'kasten', g: [589, 547], p: [131, 39], k: 0.88, fern: 2, bein: 0, fuss: [540, 754] },
@@ -92,6 +92,8 @@
       bruell: { arm: 0.5, obenA: 0.4, untenA: -0.4 },
       vor: 40, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
       qs: [
+        // Harry 31.12. „Zähne benutzen“: hinfliegen, Maul auf, zubeißen
+        { k: 'hieb', sturz: 1, spitze: ['obenA', [20, 535]], n: 1, i: 1, v: 0, z: 1, d: 0.045, c: '255,215,90', m: [['obenA', [20, 535]]], hol: { obenA: 0.55, untenA: -0.55, kopf: 0.1 }, los: { obenA: -0.18, untenA: 0.18, kopf: -0.08 } },
         { k: 'schuss', stil: 'hzwillingskanone', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.0075, c: '255,215,90', spin: 1, m: [['rohr1', [112, 293]], ['rohr2', [112, 377]]], ziel: { kasten: -0.1, rohr1: -0.28, rohr2: -0.28, kopf: -0.06, arm: 0.12 }, stoss: { rohr1: 40, rohr2: 40 } },
         { k: 'granate', stil: 'hpfeilgeschoss', n: 1, i: 1, v: 6, z: 0.9, d: 0.045, c: '255,190,80', spin: 0.4, m: [['rohr1', [112, 293]]], ziel: { kasten: -0.1, rohr1: -0.3, rohr2: -0.12, kopf: -0.06, arm: 0.2 }, stoss: { rohr1: 50 } },
       ],
@@ -198,7 +200,7 @@
       ],
     },
     7: {
-      name: 'saegenaffe', gross: 1.3, hoch: 898, breit: 835, mitte: 440, schritt: 56, hub: 40,
+      name: 'saegenaffe', gross: 1.3, hoch: 898, breit: 835, mitte: 440, schwebt: 110,
       auge: [['kopf', [160, 234], 32, '255,200,40'], ['kopf', [110, 243], 20, '255,200,40']],
       teile: [
         { n: 'saegeH', b: 'saegeblatt', an: 'armHu', g: [84, 619], p: [109, 108], k: 0.85, fern: 1 },
@@ -249,7 +251,7 @@
       ],
     },
     9: {
-      name: 'riesenrohr', gross: 1.15, hoch: 662, breit: 900, mitte: 560, schritt: 26, hub: 24,
+      name: 'riesenrohr', gross: 1.15, hoch: 662, breit: 900, mitte: 560, schwebt: 110,
       auge: [['kopf', [518, 260], 44, '220,240,255']],
       teile: [
         { n: 'bein3', b: 'bein-unten', an: 'sockel', g: [565, 464], p: [16, 42], k: 0.8, fern: 2, bein: 0.25, fuss: [640, 625] },
@@ -600,7 +602,7 @@
   // Wächter 7 und 8 leben über ihre Gelenke (Harrys „passt“, 29.12.2026). 3 und 9 seit 30.12.2026 auch: die Bildwechsel beim Schießen fand er komisch. Die übrigen haben echte Bewegungsbilder.
   // wiegt: wie stark der Körper mitgeht (Fahrzeuge wenig, sonst heben die Räder ab), hebt: Punkte, die er in die Knie geht, regt: { Teil: Drehung in Ruhe }, los: Kippen beim Schuss (+ = nach hinten), gegen: Räder und Ketten, die stehen bleiben, während der Aufbau federt
   const REGUNG = {
-    2: { wiegt: 0.8, hebt: 30, los: 0.16, regt: { kopf: 0.08, armH: 0.14, uarmH: 0.18, hammer: 0.1, armV: 0.06, kanone: 0.05, schornstein: 0.05, schornsteinH: 0.05 } },
+    2: { wiegt: 0.8, hebt: 30, los: 0.16, regt: { kopf: 0.08, armH: 0.14, uarmH: 0.15, hammer: 0.06, armV: 0.06, kanone: 0.05, schornstein: 0.05, schornsteinH: 0.05 } },
     3: { wiegt: 0.7, hebt: 10, los: 0.09, regt: { kopf: 0.07, arm: 0.05, obenA: 0.09, untenA: -0.09, rohr1: 0.02, rohr2: 0.02 } },
     9: { wiegt: 0.3, hebt: 26, los: 0.16, regt: { rohr: 0.03, kopf: 0.06, kran: 0.07, granate: 0.05 } },
     7: { wiegt: 0.8, hebt: 30, regt: { kopf: 0.06, kiefer: -0.09 } },
@@ -701,6 +703,17 @@
     if (dunkel > 0.02) posenBild(cx, F, p.n, dunkel, 'rgb(6,6,10)');
     cx.restore();
   }
+  // Harry 31.12. (Hammer und Zähne wirklich benutzen): ausholen, hinfliegen, zuschlagen, zurück. f.stz läuft in Takten
+  const HIEB = 16, STURZENDE = 34;
+  function sturzWeg(f) {
+    const t = f.stz, z = f.stzZiel;
+    if (t === undefined || !z) return [0, 0];
+    const sanft = (u) => u * u * (3 - 2 * u), hol = [70, -60];
+    if (t < 8) { const u = sanft(t / 8); return [hol[0] * u, hol[1] * u]; }
+    if (t < HIEB) { const u = ((t - 8) / (HIEB - 8)) ** 2; return [hol[0] + (z[0] - hol[0]) * u, hol[1] + (z[1] - hol[1]) * u - 90 * Math.sin(Math.PI * u)]; }
+    const u = sanft(Math.max(0, Math.min(1, (t - HIEB - 4) / (STURZENDE - HIEB - 4))));
+    return [z[0] * (1 - u), z[1] * (1 - u)];
+  }
   // Haltung: je Teil eine Matrix, Vorlage nach Vorlage
   function haltung(f) {
     const F = FIGUREN[f.hw], W = F.qs[(f.wi || 0) % F.qs.length], M = {}, H = f.hz || NIX, t = f.t, w = f.wk, S = Math.sin, k = f.kx / 9, br = f.br || 0;
@@ -710,7 +723,7 @@
     for (const [i, q] of F.folge.entries()) {
       let a = (H[q.n] || 0) + (q.atmet || 0) * S(t * 0.42 + (q.fern ? 0.9 : 0)), dx = 0, dy = 0;
       if (q.schwingt) a += q.schwingt * S(f.gg + (q.fern ? Math.PI : 0)) * w;
-      if (!q.an) (a += 0.03 * S(f.gg) * w + 0.035 * k + br * 0.05 * S(t * 9)), (dx = 9 * k), (dy = wipp);
+      if (!q.an) { const [sx, sy] = sturzWeg(f); (a += 0.03 * S(f.gg) * w + 0.035 * k + br * 0.05 * S(t * 9)), (dx = 9 * k + sx), (dy = wipp + sy); }
       if (L && q.bein === undefined) {
         if (!q.an) (fest = um(a, q.g, dx, dy)), (a += L.kipp), (dy += L.tief);
         a += (f.lebt.z?.[q.n] || 0) + L.teil(q.n, i) + (q.an ? f.lebt.dro * (F.bruell?.[q.n] || 0) : 0); // der Rumpf droht über kipp, sonst reißt es die Füße mit
@@ -718,8 +731,14 @@
       if (q.kopf) a += -0.05 * k + br * (0.16 + 0.05 * S(t * 11));
       if (q.rad) a = (f.dreh || 0) * q.rad;
       if (q.rollt) a = f.x / (q.rollt * mass(F) * 0.75);
+      if (q.bein !== undefined && F.schwebt) { // fliegend hängen die Beine an der Hüfte und baumeln
+        const h = mal(M[q.an] || um(0, [0, 0]), ...q.g), pendel = 0.14 + 0.06 * S(t * 0.4 + q.bein * 6);
+        M[q.n] = um(pendel, q.g, h[0] - q.g[0], h[1] - q.g[1]);
+        if (q.knie) M[q.n + 'u'] = verkettet(M[q.n], um(pendel, q.knie));
+        continue;
+      }
       if (q.bein !== undefined) {
-        const [vx, vy] = F.schwebt ? [0, wipp] : fuss(f.gg / (2 * Math.PI) + q.bein, F.schritt * w, F.hub * w); // wer fliegt, nimmt die Füße mit
+        const [vx, vy] = fuss(f.gg / (2 * Math.PI) + q.bein, F.schritt * w, F.hub * w);
         const h = mal(M[q.an] || um(0, [0, 0]), ...q.g);
         if (q.knie) {
           const [o, u] = knie(h, [q.knie[0] + h[0] - q.g[0], q.knie[1] + h[1] - q.g[1]], [q.fuss[0] + h[0] - q.g[0], q.fuss[1] + h[1] - q.g[1]], [q.fuss[0] + vx, q.fuss[1] + vy]);
@@ -886,6 +905,18 @@
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];
     },
     figur: (n) => FIGUREN[n],
+    // Sturzangriff beginnen: der Weg ist so lang, dass die Waffenspitze genau am Ziel ankommt (Bühnenpunkte)
+    sturzStart(f, X, Y, KG) {
+      const F = FIGUREN[f.hw], [teil, xy] = F.qs[(f.wi || 0) % F.qs.length].spitze;
+      f.stz = undefined;
+      const hz = f.hz; // gemessen wird in Ruhestellung, da zeigt die Waffe nach vorn
+      f.hz = {};
+      const p = this.punkt(f, teil, xy), m = mass(F) * KG;
+      f.hz = hz;
+      f.stzZiel = [(X - f.x - p[0] * KG) / m, (Y - f.y - p[1] * KG) / m];
+      f.stz = 0;
+    },
+    HIEB, STURZENDE,
     schuss(f) {
       f.rk = 1;
       const w = FIGUREN[f.hw].qs[(f.wi || 0) % FIGUREN[f.hw].qs.length];
@@ -922,7 +953,8 @@
     bis: () => warten,
     // Auftritt: kommt schwarz aus dem Dunkel, nur die Augen leuchten; am Platz brüllt er einmal. gebruell() macht Staub und Steine
     schritt(f, dt, gebruell) {
-      const F = FIGUREN[f.hw], w = F.qs[(f.wi || 0) % F.qs.length], hz = (f.hz ||= {}), aus = f.q ? +(f.q.i === 0 && !f.q.hieb) : ladung(f);
+      const F = FIGUREN[f.hw], w = F.qs[(f.wi || 0) % F.qs.length], hz = (f.hz ||= {}), aus = f.stz !== undefined ? +(f.stz < HIEB - 1) : f.q ? +(f.q.i === 0 && !f.q.hieb) : ladung(f);
+      f.aus = f.stz === undefined ? undefined : sturzWeg(f).map((v) => v * mass(F) * 0.75); // Schatten und Lebensbalken ziehen mit
       const fern = Math.max(0, Math.min(1, (f.x - f.stop - 40) / 420));
       f.dk = f.hw > 100 ? 0 : Math.min(f.dk ?? 1, fern); // kleine Gegner kommen ohne Auftritt
       if (!f.da && fern < 0.05) (f.da = 1), (f.br = 1), (f.cd = Math.max(f.cd, f.tw ? f.tw.bis - f.tw.uhr : 24)), gebruell?.(f);
@@ -985,6 +1017,11 @@
         cx.restore();
       }
       cx.globalCompositeOperation = 'lighter';
+      if (F.schwebt) for (const q of F.teile) if (q.fuss) { // Schubdüsen: daran sieht man, dass er fliegt
+        const p = mal(M[q.knie ? q.n + 'u' : q.n], ...q.fuss), z = 1 + 0.18 * Math.sin(f.t * 2.3 + q.bein * 7);
+        cx.save(); cx.translate(p[0], p[1] + 34); cx.scale(0.5, 1.5 * z);
+        radial(0, 0, 58, 'rgba(255,235,180,1)', 'rgba(255,110,20,0)', 0.9 * ein * (1 - dunkel)); cx.restore();
+      }
       for (const [teil, [x, y], r, c] of F.auge) {
         const p = mal(M[teil], x, y);
         radial(p[0], p[1], r * (1 + 0.8 * (f.br || 0) + 0.5 * dunkel), `rgba(${c},1)`, `rgba(${c},0)`, 0.3 + 0.08 * Math.sin(f.t * 0.9) + 0.5 * Math.max(dunkel, f.br || 0));

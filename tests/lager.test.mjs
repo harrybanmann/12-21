@@ -15,9 +15,10 @@ const lauf = (werkstatt) => {
   for (let t = 0; t < 3600; t += 0.5) f.schritt(0.5, kampf);
   return { n, f, seite };
 };
-const a = lauf(0), b = lauf(12), t = daten.aktiv[0].abklingen;
-assert.ok(Math.abs(a.n - 3600 / t) <= 1, "Werkstatt 0: " + a.n);
-assert.ok(Math.abs(b.n - 3600 / Math.max(12, t * 0.64)) <= 3, "Werkstatt 12: " + b.n);
+const a = lauf(0), b = lauf(12);
+// Harry 01.01.: mindestens 5 Minuten je Rakete (Werkstatt 12), ohne Werkstatt 408 Sekunden; dazu das volle Lager vom Start
+assert.ok(Math.abs(a.n - (1 + 3600 / 408)) <= 1, "Werkstatt 0: " + a.n);
+assert.ok(Math.abs(b.n - (3 + 3600 / 300)) <= 1, "Werkstatt 12: " + b.n);
 assert.equal(b.f.werkstatt().plaetze, 3);
 assert.equal(raketenPruefen(JSON.parse(JSON.stringify(b.seite.faehigkeiten.raketen || b.f.raketen()))).werkstatt, 12);
 b.f.lagerFuellen();

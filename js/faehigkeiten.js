@@ -7,11 +7,17 @@ export const LETZTE = 143;
 const ganz = (x, min) => Math.max(min, Math.floor(Number(x)) || 0);
 
 // Aus dem Spielstand: null = noch nicht umgestellt (vor V139)
+// Lager und Bau-Fortschritt werden gespeichert, sonst füllt ein Neuladen die Wartezeit auf
+const gemerkt = (r, feld) => {
+  const l = Object.entries(r[feld] && typeof r[feld] === "object" ? r[feld] : {}).filter(([, v]) => Number(v) >= 0).map(([k, v]) => [k, Number(v)]);
+  return l.length ? { [feld]: Object.fromEntries(l) } : {};
+};
+
 export function raketenPruefen(r) {
   if (!r || !Array.isArray(r.stufe)) return null;
   const stufe = Array.from({ length: ANZAHL }, (_, i) => (Number(r.stufe[i]) >= 0 ? Math.min(LETZTE, ganz(r.stufe[i], 0)) : -1));
   stufe[0] = Math.max(0, stufe[0]);
-  return { stufe, an: [...new Set(Array.isArray(r.an) ? r.an : [])].filter((i) => stufe[i] >= 0), plaetze: ganz(r.plaetze, 0), frei: ganz("frei" in r ? r.frei : r.plaetze, 1), bonus: Math.max(1, Number(r.bonus) || 1), werkstatt: Math.min(12, ganz(r.werkstatt, 0)) };
+  return { stufe, an: [...new Set(Array.isArray(r.an) ? r.an : [])].filter((i) => stufe[i] >= 0), plaetze: ganz(r.plaetze, 0), frei: ganz("frei" in r ? r.frei : r.plaetze, 1), bonus: Math.max(1, Number(r.bonus) || 1), werkstatt: Math.min(12, ganz(r.werkstatt, 0)), ...gemerkt(r, "vorrat"), ...gemerkt(r, "bau") };
 }
 
 export function faehigkeitenSystem(api) {
@@ -77,26 +83,29 @@ export function faehigkeitenSystem(api) {
 
   // Laufender Kampf-Zustand (nicht gespeichert).
   // Raketen-Lager (Nachtliste 13, Zahlen Balancing 25.12.): jede Art wird laufend gebaut und feuert aus dem Lager.
-  // shortcut: der Vorrat wird nicht gespeichert, beim Start ist das Lager voll (höchstens 210 Sekunden Bauzeit).
-  let vorrat = {}, bau = {}, letzte = {}, bis = {}, staerke = {}, brennt = [], zeit = 0;
+  // shortcut: gebaut wird nur, solange das Spiel läuft, nicht in der Offline-Zeit.
+  const vorrat = () => (r().vorrat ||= {}), bau = () => (r().bau ||= {});
+  let letzte = {}, bis = {}, staerke = {}, brennt = [], zeit = 0;
   const PAUSE = 2; // je Art höchstens alle 2 Sekunden
   const FLUG = 3.15; // Sekunden vom Abschuss bis zum Einschlag, passend zur Bühne: (5 + 40 Takte) × 70 ms
   const ABSTAND = 1.5; // zwischen zwei Raketen, gleich welcher Art (Balancing 27.12.)
   const BAU_MIN = 12; // schneller wird keine Rakete fertig, der Überschuss wird Schaden
+  const BAU_WARTEN = 300; // Harry 01.01.: jede Rakete braucht mindestens 5 Minuten (Werkstatt 12), ohne Werkstatt 6:48; der Schaden je Rakete bleibt gleich
   let flug = []; // abgeschossen, noch nicht eingeschlagen
   let letzteRakete = -ABSTAND, gebaut = 0; // gebaut: zählt fertige Raketen, für die Kisten-Uhr
   const werk = () => r().werkstatt || 0;
   const plaetzeLager = () => 1 + Math.floor(werk() / 6);
   // Kisten gleichzeitig im Bau (Harry 30.12.): eine je Zeitalter, höchstens 12. Erst die leersten Lager, dann die weiteste Kiste.
   const bauMax = () => Math.min(12, Math.max(1, api.hoechstes?.() ?? 12));
-  const imBau = () => feuernd().filter((i) => lager(i) < plaetzeLager()).sort((a, b) => lager(a) - lager(b) || (bau[b] || 0) - (bau[a] || 0)).slice(0, bauMax());
+  const imBau = () => feuernd().filter((i) => lager(i) < plaetzeLager()).sort((a, b) => lager(a) - lager(b) || (bau()[b] || 0) - (bau()[a] || 0)).slice(0, bauMax());
   // Fusion (Nachtliste 10): sind beide Raketen eines Paares angelegt, baut die Werkstatt statt der zwei die neue. Index = erste des Paares.
   const fusion = (i) => (d().fusion || []).find((f) => f.paar.includes(i) && f.paar.every((k) => aktive().includes(k))) || null;
   const feuernd = () => aktive().filter((i) => (fusion(i)?.paar[0] ?? i) === i);
   const bauRoh = (i) => (fusion(i) || d().aktiv[i]).abklingen * (1 - 0.03 * werk());
-  const bauzeit = (i) => Math.max(bauRoh(i), BAU_MIN * takt(i));
-  const schub = (i) => bauzeit(i) / bauRoh(i);
-  const lager = (i) => Math.min(plaetzeLager(), vorrat[i] ?? plaetzeLager());
+  const bauzeit = () => BAU_WARTEN * (1 + 0.03 * (12 - werk()));
+  // Schneller bauen (Tech) verkürzt die 5 Minuten nicht, es wird Schaden
+  const schub = (i) => (takt(i) * Math.max(bauRoh(i), BAU_MIN)) / bauRoh(i);
+  const lager = (i) => Math.min(plaetzeLager(), vorrat()[i] ?? plaetzeLager());
   const takt = (i) => (api.takt ? api.takt(d().aktiv[i].wert ? "schaden" : "") : 1);
   const an = (art) => zeit < (bis[art] || 0);
   const mark = () => (an("mark") ? 1 + staerke.mark : 1);
@@ -185,7 +194,7 @@ export function faehigkeitenSystem(api) {
         text: i < 12 ? a.text : a.wert ? "Verstärkung für " + a.name + ": mehr Schaden. Wirkt nur, wenn sie angelegt ist." : "Verstärkung für " + a.name + ": mehr Reparatur. Wirkt nur, wenn sie angelegt ist.",
         wirkung: s < 0 ? "" : wirkungBei(s),
         naechste: s < 0 || s >= LETZTE ? "" : wirkungBei(s + 1),
-        abklingen: i < 12 ? Math.round((bauzeit(i) / takt(i)) * 10) / 10 : 0,
+        abklingen: i < 12 ? Math.round(bauzeit(i)) : 0,
         abZeitalter: a.abZeitalter || 1,
         gefunden: s >= 0,
         rang: q,
@@ -262,11 +271,11 @@ export function faehigkeitenSystem(api) {
       for (const i of feuernd()) {
         let n = lager(i);
         if (n < plaetzeLager() && dran.includes(i)) {
-          bau[i] = (bau[i] || 0) + sekunden * takt(i);
-          while (n < plaetzeLager() && bau[i] >= bauzeit(i) - 1e-9) (bau[i] -= bauzeit(i)), n++, gebaut++;
-          if (n >= plaetzeLager()) bau[i] = 0;
+          bau()[i] = (bau()[i] || 0) + sekunden;
+          while (n < plaetzeLager() && bau()[i] >= bauzeit(i) - 1e-9) (bau()[i] -= bauzeit(i)), n++, gebaut++;
+          if (n >= plaetzeLager()) bau()[i] = 0;
         }
-        vorrat[i] = n;
+        vorrat()[i] = n;
         if (!n || zeit - (letzte[i] ?? -PAUSE) < PAUSE - 1e-9 || zeit - letzteRakete < ABSTAND - 1e-9) continue;
         const ziele = kampf.ziele(), arten = (fusion(i)?.paar || [i]).map((k) => d().aktiv[k].art).filter(Boolean);
         if (!ziele.length) continue;
@@ -275,29 +284,29 @@ export function faehigkeitenSystem(api) {
         if (laeuft.length ? laeuft.some(an) : arten.length && kampf.voll?.()) continue;
         // Fast alles besiegt: das erledigt der nächste Schuss, die Rakete bleibt für die nächsten Gegner
         if (d().aktiv[i].wert && ziele.reduce((s, g) => s + g.leben, 0) - flug.reduce((s, f) => s + f.m, 0) <= api.grundSchaden()) continue;
-        vorrat[i] = n - 1;
+        vorrat()[i] = n - 1;
         letzte[i] = letzteRakete = zeit;
         starten(i, kampf, ziele);
       }
     },
     // Kampf-Anzeige: Vorrat; ist er leer, Rest der Bauzeit in Sekunden und als Anteil.
     rest(i) {
-      const n = lager(i), offen = n ? 0 : Math.max(0, bauzeit(i) - (bau[i] || 0));
-      return { sekunden: offen / takt(i), anteil: offen / bauzeit(i), vorrat: n, lager: plaetzeLager() };
+      const n = lager(i), offen = n ? 0 : Math.max(0, bauzeit(i) - (bau()[i] || 0));
+      return { sekunden: offen, anteil: offen / bauzeit(i), vorrat: n, lager: plaetzeLager() };
     },
     feuernd,
     fusion,
     gebaut: () => gebaut,
     kisten: () => ({ bau: imBau().length, max: bauMax(), fertig: feuernd().reduce((s, i) => s + lager(i), 0) }),
     // Nächste Kiste: die angelegte Rakete, die zuerst fertig wird, auch wenn noch eine im Lager liegt; null = alle Lager voll
-    naechste: () => imBau().map((i) => ({ i, sekunden: Math.max(0, bauzeit(i) - (bau[i] || 0)) / takt(i) })).sort((a, b) => a.sekunden - b.sekunden)[0] || null,
+    naechste: () => imBau().map((i) => ({ i, sekunden: Math.max(0, bauzeit(i) - (bau()[i] || 0)), anteil: (bau()[i] || 0) / bauzeit(i) })).sort((a, b) => a.sekunden - b.sekunden)[0] || null,
     // Eigene Fusions-Paare; beste = höchste Schaden-Wertung (gerechnet, Balancing 27.12.), abwehr = Schutzschirm
     combos() {
       const l = (d().fusion || []).map((f, i) => ({ nr: i + 1, name: f.name, paar: f.paar, wert: f.wertung * d().wachstum ** Math.max(0, r().stufe[f.paar[0]]) * (1 + passivWert(Math.max(0, r().stufe[f.paar[0] + 12])) * (r().stufe[f.paar[0] + 12] >= 0)), abwehr: !!f.abwehr })).filter((f) => f.paar.every((k) => r().stufe[k] >= 0));
       const top = Math.max(...l.map((f) => f.wert));
       return l.map((f) => ({ ...f, beste: f.wert === top }));
     },
-    lagerFuellen: () => void (vorrat = {}),
+    lagerFuellen: () => void (r().vorrat = {}),
     werkstatt: () => ({ stufe: werk(), max: Math.min(12, api.hoechstes?.() ?? 12), plaetze: plaetzeLager(), kosten: werk() < 12 ? api.werkstattKosten(werk() + 1) : 0 }),
     werkstattKaufen() {
       const s = werk();

@@ -46,7 +46,7 @@ for (const [de, e] of [
   ["🔒 Bauplan fehlt. Fundort: Boss von Zeitalter 1", "🔒 No blueprint. Found in: Era 1 boss"],
   ["+0 % Schaden · Raketen-Platz: Baum 2", "+0% damage · Missile slot: Tree 2"],
   ["Energie-Schub: 2 Min. lang läuft der Kampf ×2, zusätzlich zum Tempo-Knopf oben rechts. Er wirkt nur, solange das Spiel offen ist, und die Zeit läuft auch in der Pause ab.", "Energy Boost: the battle runs at ×2 for 2 min, on top of the speed button at the top right. It only works while the game is open, and the time keeps running during pauses."],
-  ["Raketen-Werkstatt, Stufe 0 von 12: Jeder Ausbau macht deine Raketen 3 % schneller fertig (die schnellsten werden stattdessen stärker), 1 liegt je Sorte auf Vorrat. Ausbauen für 1,5M", "Missile Workshop, tier 0 of 12: each upgrade makes your missiles finish 3% faster (the fastest ones get stronger instead), 1 of each type in stock. Upgrade for 1.5M"],
+  ["Raketen-Werkstatt, Stufe 0 von 12: Jeder Ausbau macht deine Raketen 9 Sekunden schneller fertig, 1 liegt je Sorte auf Vorrat. Ausbauen für 1,5M", "Missile Workshop, tier 0 of 12: each upgrade makes your missiles finish 9 seconds faster, 1 of each type in stock. Upgrade for 1.5M"],
   ["Bauzeit 2,5 Sek.", "Build time 2.5s"],
   ["Mining +7,5 %", "Mining +7.5%"],
   ["Die Uhr war verstellt: 2 Std. 05 Min. 09 Sek. Offline-Zeit zählen nicht noch einmal.", "Your clock was changed: 2h 05m 09s of offline time won't count twice."],

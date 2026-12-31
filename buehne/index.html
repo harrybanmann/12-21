@@ -250,7 +250,7 @@ function mechAufWeg(){vgMalen();const x=bx(240),a=weg(x-150),m=a===undefined?0:(
 // Nachladen am Mech (FRAGE-204): kurzer Balken über dem Kopf, dazu Dampf aus den Läufen
 function ladeBalken(){if(!LADUNG||TOD||RUHE)return;const w=250*S,h=30*S,x=bx(225)-w/2,y=by(8);cx.save();cx.fillStyle='rgba(6,20,30,.85)';cx.fillRect(x-3,y-3,w+6,h+6);cx.fillStyle='#ffc94a';cx.fillRect(x,y,w*Math.min(1,LADUNG),h);cx.restore();
  if(window.EFFEKTE!=='aus'&&PF.length<500&&Math.random()<.3){const m=MU[Math.random()<.5?'lo':'up'];PF.push({x:bx(m[0]),y:by(m[1]),age:0,life:rnd(12,20),sz:rnd(14,24),vx:rnd(-.2,.5),vy:rnd(-1.6,-.8),dark:0})}}
-function hit(big){if(TOD)return;FO={k:big?7:6,t:big?24:10};const hx=HXY?HXY[0]:bx(rnd(160,420)),hy=HXY?HXY[1]:by(rnd(150,400));GL.push({x:hx,y:hy,t:big?6:4,big:big?1:0});for(let i=0;i<(big?26:12);i++){const a=rnd(0,PI*2),sp=rnd(3,big?12:8);SP.push({x:hx,y:hy,px:hx,py:hy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rnd(6,big?18:11),max:18,g:.35,tr:1})}if(big)for(let i=0;i<5;i++)PF.push({x:hx+rnd(-10,10),y:hy,age:0,life:rnd(20,30),sz:rnd(24,40),vx:rnd(-.4,.4),vy:rnd(-1.4,-.5),dark:1})}
+function hit(big){if(TOD)return;FO={k:big?7:6,t:big?24:10};const hx=HXY?HXY[0]:bx(rnd(160,420)),hy=HXY?HXY[1]:by(rnd(150,400));GL.push({x:hx,y:hy,t:big?6:4,big:big?1:0,c:EC});for(let i=0;i<(big?26:12);i++){const a=rnd(0,PI*2),sp=rnd(3,big?12:8);SP.push({x:hx,y:hy,px:hx,py:hy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rnd(6,big?18:11),max:18,g:.35,...(EC?{col:EC}:{tr:1})})}if(big)for(let i=0;i<5;i++)PF.push({x:hx+rnd(-10,10),y:hy,age:0,life:rnd(20,30),sz:rnd(24,40),vx:rnd(-.4,.4),vy:rnd(-1.4,-.5),dark:1})}
 const RC={lo:99,up:99,bk:99},GUN={up:[392,243],lo:[332,266]};
 // Evo 1 (rostig) und der schwarze Mech haben eigene Ankerpunkte
 const MECH={
@@ -852,7 +852,7 @@ function railMal(r){const p=bossP(r.f,r.m[0],r.m[1]),x=bx(r.to[0]),y=by(r.to[1])
  cx.globalAlpha=f*.9;cx.lineWidth=5*g;cx.strokeStyle='rgb('+r.c+')';cx.beginPath();for(let i=0;i<=L;i+=12)cx[i?'lineTo':'moveTo'](i,Math.sin(i*.045+r.s)*(16+34*u)*g);cx.stroke();if(r.stil==='speer'){cx.globalCompositeOperation='source-over';cx.globalAlpha=Math.min(1,f*2);cx.translate(Math.min(1,.35+u*1.6)*L-40,0);fp([-190,-4,10,-4,10,4,-190,4],'#8a5a2c','#2a1608',3);fp([6,-7,18,-7,18,7,6,7],'#e2b13a','#2a1608',2.5);fp([18,-15,72,0,18,15,27,0],'#dfe4ea','#15181d',3);for(const v of [-1,1])fp([-190,v*3,-206,v*17,-168,v*13,-152,v*3],'#d8262c','#3a0808',2.5)}cx.restore();cx.globalAlpha=1;
  radial(p[0],p[1],85*g,'rgba(255,255,255,1)','rgba('+r.c+',0)',f);radial(x,y,110*g,'rgba(255,255,255,1)','rgba('+r.c+',0)',f)}
 const wM=(f,w)=>f.mm&&f.mm[BO[f.boss].w.indexOf(w)]||w.m;
-function bossFeuer(f,w,i){if(TOD&&TOD.t>=TB)return;if(f.mm)w={...w,m:wM(f,w)};if(f.kr){const T=SCHMG[SCHZ-1];if(!T||!(f.wi%2))return schRakete(f,w,i);f.mg=1;const o=GD.kr[2];w={k:'schuss',z:.8,c:'255,200,90',d:w.d,m:T.map(([a,b])=>[(a-.5)*o.w,(b-1)*o.h])}}if(!f.boss)f.ru=1; /* erst zurückstoßen, dann Mündung bestimmen, sonst startet der Schuss vor dem Rohr (Harry 31.12.) */klang((f.boss?'boss'+f.boss:'gegner')+'-schuss-'+w.k);const o=BO[f.boss]||w,mi=i%w.m.length,m=bossP(f,w.m[mi][0],w.m[mi][1]),z=w.z||1,k=w.k,c=w.stil?STIL[w.stil].c:w.c||o.c,x=m[0],y=m[1];if(w.stil)STIL[w.stil].ab(x,y,f);
+function bossFeuer(f,w,i){if(TOD&&TOD.t>=TB)return;if(f.mm)w={...w,m:wM(f,w)};if(f.kr){const T=SCHMG[SCHZ-1];if(!T||!(f.wi%2))return schRakete(f,w,i);f.mg=1;const o=GD.kr[2];w={k:'schuss',z:.8,c:schF(),d:w.d,m:T.map(([a,b])=>[(a-.5)*o.w,(b-1)*o.h])}}if(!f.boss)f.ru=1; /* erst zurückstoßen, dann Mündung bestimmen, sonst startet der Schuss vor dem Rohr (Harry 31.12.) */klang((f.boss?'boss'+f.boss:'gegner')+'-schuss-'+w.k);const o=BO[f.boss]||w,mi=i%w.m.length,m=bossP(f,w.m[mi][0],w.m[mi][1]),z=w.z||1,k=w.k,c=w.stil?STIL[w.stil].c:w.c||o.c,x=m[0],y=m[1];if(w.stil)STIL[w.stil].ab(x,y,f);
  f.kx=Math.min(48,(f.kx||0)+({schuss:3,laser:3,stachel:5,lenk:6,brand:4,kristall:5,stein:z>2?44:6,rakete:9,strahl:16,blitz:12,bolzen:8}[k]||24)*(z>1&&k!=='stein'?1.4:1));
  if(!f.boss){f.kx=Math.min(9,f.kx);f.ru=1} // Gegner zucken nur kurz zurück, sonst sieht es aus wie Boxen
  ruck(f,w.m[mi],{schuss:.035,laser:.04,stachel:.05,lenk:.05,brand:.04,kristall:.05,stein:z>2?.3:.05,rakete:.06,torpedo:.1,strahl:.14,blitz:.12,bolzen:.09}[k]||.26,{schuss:7,laser:6,stachel:8,lenk:8,brand:6,kristall:8,stein:z>2?34:8,rakete:9,strahl:12,blitz:9,bolzen:14}[k]||40);
@@ -871,13 +871,16 @@ const KALIBER={schuss:.6,stachel:.7,splitter:.7,lenk:.9,brand:.9,rakete:1.3,gran
 // die dicken Geschosse des Schildknirps zählen wie Kanonen; alles Ungenannte (Laser, Säure, Frost …) explodiert nicht
 const KALIBER_STIL={kohle:1.5,hsturmkanone:2.2,hpanzerabwehr:2.2};
 const kaliber=b=>(KALIBER_STIL[b.stil]??KALIBER[b.k]??0)*(b.z||1),bumm=g=>g<1.2?0:Math.min(1.6,.35*g);
-function bossHit(b){const x=b.x,y=b.y,k=b.k,q=(b.z||1)>1.4;let e=bumm(kaliber(b));HXY=[x,y];mechSchaden(x,y,b.d);if(e){wackle(10*e);if(!/^(granate|rakete|torpedo|kugel|lenk|bombe|cluster|splitter)$/.test(k)){AIR=STILL=1;boom(x,y,e);AIR=STILL=0}}if(b.stil)STIL[b.stil].hit(b);if(hKampf.wuchtTreffer(b.f,x,y,b))e=1; // Boss-Wucht ersetzt den orangen Knall
+// Einschlag am Mech in der Farbe des Schusses (Harry 31.12., Punkt 7). Feuerfarben behalten den gemalten Feuerball, Bosse und Höhlen haben eigene Einschläge
+let EC=null;const kaltFarbe=c=>{const[r,g,b]=(c||'').split(',').map(Number);return b>=0&&!(r>200&&g>=90&&g<=220&&b<130)?c:null},kaltVon=(f,c)=>f?.boss||f?.hw?null:kaltFarbe(c),ecSetzen=(f,c)=>{EC=kaltVon(f,c)};
+const FEUERTON={},feuerTon=c=>FEUERTON[c]||=[0,.35,.6,.85].map(w=>c.split(',').map(v=>Math.round(+v+(255-v)*w)).join(','));
+function bossHit(b){ecSetzen(b.f,b.c);const x=b.x,y=b.y,k=b.k,q=(b.z||1)>1.4;let e=bumm(kaliber(b));HXY=[x,y];mechSchaden(x,y,b.d);if(e){wackle(10*e);if(!/^(granate|rakete|torpedo|kugel|lenk|bombe|cluster|splitter)$/.test(k)){AIR=STILL=1;boom(x,y,e);AIR=STILL=0}}if(b.stil)STIL[b.stil].hit(b);if(hKampf.wuchtTreffer(b.f,x,y,b))e=1; // Boss-Wucht ersetzt den orangen Knall
  GL.push({x,y,t:q?6:4,big:q||k!=='schuss'&&k!=='laser',c:b.c});if(b.f?.kr&&!wenigFx()){AIR=1;boom(x,y,.5);AIR=0}if(b.stil&&STIL[b.stil].allein)return;einschlag(x,y,k,e);if(NEU[k])return neuHit(b,q);
  if(k==='granate'||k==='rakete'||k==='torpedo'||k==='kugel'){AIR=1;boom(x,y,bumm(kaliber(b))||(b.z<1?.2:k==='torpedo'||q?.6:.32));AIR=0;hit(q||k==='torpedo'&&!(b.z<1))}
  else if(k==='stein'){shards(x,y+20,q?18:3,0,q?1.1:.6);for(let j=0;j<(q?6:1);j++)PF.push({x:x+rnd(-20,20),y:y+rnd(-20,20),age:0,life:rnd(12,20),sz:rnd(30,50)*(q?1.6:.8),vx:rnd(-1,1),vy:rnd(-1,0)});if(q)hit(true)}
  else if(k==='magma'){for(let j=0;j<16;j++)SP.push({x,y,vx:rnd(-6,8),vy:rnd(-9,1),life:rnd(12,24),max:24,g:.6,col:j%2?'255,120,20':'255,210,90'});for(let j=0;j<8;j++)SP.push({x:x+rnd(-20,20),y,vx:rnd(-1,1),vy:rnd(-4,-1),life:rnd(18,32),max:32,em:1});hit(false)}
  else if(k==='plasma'||k==='bolzen'){drops(x,y,k==='plasma'?34:9,b.c);if(k==='plasma'){RN.push({x,y,age:0,air:1,fire:1,c:b.c});hit(true)}}
- for(let j=0;j<(k==='schuss'?5:12);j++)SP.push({x,y,px:x,py:y,vx:rnd(-3,9),vy:rnd(-9,4),life:rnd(6,12),max:12,g:.6,...(BE[k]?{col:b.c}:{tr:1})})}
+ for(let j=0;j<(k==='schuss'?5:12);j++)SP.push({x,y,px:x,py:y,vx:rnd(-3,9),vy:rnd(-9,4),life:rnd(6,12),max:12,g:.6,...(BE[k]||EC?{col:b.c}:{tr:1})})}
 // Harry 31.12. „Fehlende Einschlag Animationen“: was nicht schon eine Explosion bekommt, knallt klein am Mech (nur Bild, ohne Schaden)
 function einschlag(x,y,k,e){if(e||wenigFx()||/^(granate|rakete|torpedo|kugel|lenk|bombe|cluster|splitter|magma|plasma)$/.test(k))return;teilKnall(x,y,k==='schuss'?.25:k==='laser'?.4:.8)}
 function bossShots(dt){for(const b of BF){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt}BF=BF.filter(b=>b.age<b.life);
@@ -888,12 +891,12 @@ function bossShots(dt){for(const b of BF){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt}BF
   if(NEU[b.k]||b.stil){neuFlug(b,dt);if(b.dead)continue}
   if(b.k==='magma'&&Math.random()<dt*1.3)SP.push({x:b.x+rnd(-8,8),y:b.y+8,vx:rnd(-1,1),vy:rnd(0,2),life:rnd(8,16),max:16,g:.4,col:'255,150,40'});
   if((b.k==='plasma'||b.k==='bolzen')&&Math.random()<dt*(b.k==='plasma'?1.4:.4))SP.push({x:b.x-tail,y:b.y+rnd(-16,16),vx:rnd(0,3),vy:rnd(-2,2),life:rnd(6,12),max:12,col:b.c});
-  if(u>=1){b.dead=1;bossHit(b)}}BS=BS.filter(b=>!b.dead);HXY=null;
- for(const r of BR){r.t+=dt;if(r.f.hp<=0)r.t=99;else mechSchaden(bx(r.to[0]),by(r.to[1]),r.d/r.max*dt,1);if(r.t<99&&!r.knall){r.knall=1;einschlag(bx(r.to[0]),by(r.to[1]),r.k,hKampf.wuchtTreffer(r.f,bx(r.to[0]),by(r.to[1]),r))}if(r.t<99&&Math.random()<dt*1.5){const x=bx(r.to[0]),y=by(r.to[1]);SP.push({x,y,px:x,py:y,vx:rnd(0,11),vy:rnd(-9,5),life:rnd(5,11),max:11,g:.4,col:r.c});if(Math.random()<.2)PF.push({x,y,age:0,life:rnd(10,16),sz:rnd(24,40),vx:.4,vy:-1,dark:1})}}
- BR=BR.filter(r=>r.t<r.max)}
+  if(u>=1){b.dead=1;bossHit(b)}}BS=BS.filter(b=>!b.dead);HXY=EC=null;
+ for(const r of BR){r.t+=dt;if(r.f.hp<=0)r.t=99;else mechSchaden(bx(r.to[0]),by(r.to[1]),r.d/r.max*dt,1);if(r.t<99&&!r.knall){ecSetzen(r.f,r.c);r.knall=1;einschlag(bx(r.to[0]),by(r.to[1]),r.k,hKampf.wuchtTreffer(r.f,bx(r.to[0]),by(r.to[1]),r))}if(r.t<99&&Math.random()<dt*1.5){const x=bx(r.to[0]),y=by(r.to[1]);SP.push({x,y,px:x,py:y,vx:rnd(0,11),vy:rnd(-9,5),life:rnd(5,11),max:11,g:.4,col:r.c});if(Math.random()<.2)PF.push({x,y,age:0,life:rnd(10,16),sz:rnd(24,40),vx:.4,vy:-1,dark:1})}}
+ BR=BR.filter(r=>r.t<r.max);EC=null}
 function mFlash(f){for(const e of f.fx||[]){e.t-=0;if(e.t<=0)continue;const u=e.t/e.mx,p=bossP(f,e.m[0],e.m[1]),s=(e.k==='schuss'?.55:1)*(e.z>1?1.4:Math.min(1,e.z))*(f.boss?1:GGR);if(e.stil&&STIL[e.stil].muendung){cx.save();cx.translate(p[0],p[1]);if(f.hw)cx.rotate(-HWAECHTER.lauf(f));STIL[e.stil].muendung(u,e.z,e.r);cx.restore();cx.globalAlpha=1;continue}radial(p[0]-8,p[1],80*s,'rgba('+e.c+',1)','rgba('+e.c+',0)',.7*u);
   if(BE[e.k]){radial(p[0],p[1],42*s*(1.3-u*.3),'rgba(255,255,255,1)','rgba('+e.c+',0)',u);continue}
-  cx.save();cx.translate(p[0],p[1]);cx.rotate(e.r);cx.globalAlpha=Math.min(1,u*1.4);for(const [L,H,c] of [[95,24,e.c],[62,13,'255,240,190']]){cx.fillStyle='rgba('+c+',.9)';cx.beginPath();cx.moveTo(6,-H*.4*s);cx.lineTo(-L*.35*s,-H*s);cx.lineTo(-L*.3*s,-H*.35*s);cx.lineTo(-L*s,0);cx.lineTo(-L*.3*s,H*.35*s);cx.lineTo(-L*.35*s,H*s);cx.lineTo(6,H*.4*s);cx.fill()}cx.restore();cx.globalAlpha=1}}
+  cx.save();cx.translate(p[0],p[1]);cx.rotate(e.r);cx.globalAlpha=Math.min(1,u*1.4);for(const [L,H,c] of [[95,24,e.c],[62,13,kaltVon(f,e.c)?feuerTon(e.c)[2]:'255,240,190']]){cx.fillStyle='rgba('+c+',.9)';cx.beginPath();cx.moveTo(6,-H*.4*s);cx.lineTo(-L*.35*s,-H*s);cx.lineTo(-L*.3*s,-H*.35*s);cx.lineTo(-L*s,0);cx.lineTo(-L*.3*s,H*.35*s);cx.lineTo(-L*.35*s,H*s);cx.lineTo(6,H*.4*s);cx.fill()}cx.restore();cx.globalAlpha=1}}
 function rak(L,H,body,tip){cx.fillStyle='#2b2f36';cx.beginPath();cx.moveTo(-L*.5,-H);cx.lineTo(-L*.28,-H*.4);cx.lineTo(-L*.28,H*.4);cx.lineTo(-L*.5,H);cx.fill();cx.fillStyle=body;cx.strokeStyle='#15181d';cx.lineWidth=2.5;cx.beginPath();cx.rect(-L*.45,-H*.5,L*.68,H);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(-L*.42,-H*.36,L*.62,H*.2);cx.fillStyle=tip;cx.beginPath();cx.moveTo(L*.23,-H*.5);cx.quadraticCurveTo(L*.42,-H*.4,L*.55,0);cx.quadraticCurveTo(L*.42,H*.4,L*.23,H*.5);cx.closePath();cx.fill();cx.stroke()}
 function feuerS(x,L,H,c){const g=cx.createLinearGradient(x-L,0,x,0);g.addColorStop(0,'rgba('+c+',0)');g.addColorStop(.6,'rgba('+c+',.85)');g.addColorStop(1,'rgba(255,250,220,1)');cx.globalCompositeOperation='lighter';cx.fillStyle=g;cx.beginPath();cx.moveTo(x,-H);cx.lineTo(x-L,0);cx.lineTo(x,H);cx.fill();cx.globalCompositeOperation='source-over'}
 function abgasG(x,r,c){if(window.EFFEKTE==='aus')return;cx.globalCompositeOperation='lighter';radial(x,0,r,'rgba('+c+',.8)','rgba('+c+',0)',.55+.2*Math.random());cx.globalCompositeOperation='source-over'}
@@ -903,7 +906,7 @@ function drawGeschoss(b){if(b.stil){const z=(b.z||1)*bR(b.f.boss,'geschoss')*(GR
  if(k==='stein'){cx.rotate(b.r);const R=(z>2?46:17)*(z>2?1:.8+(b.s%1)*.5);cx.beginPath();for(let i=0;i<8;i++){const a=i/8*PI*2,q=R*(.78+.22*Math.sin(b.s*9+i*2.4));cx[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}cx.closePath();cx.fillStyle='#7f7a74';cx.fill();cx.strokeStyle='#26211d';cx.lineWidth=z>2?5:3;cx.stroke();cx.fillStyle='rgba(255,255,255,.22)';cx.beginPath();cx.moveTo(-R*.6,-R*.25);cx.lineTo(-R*.05,-R*.7);cx.lineTo(R*.35,-R*.35);cx.lineTo(-R*.1,-R*.05);cx.fill();cx.fillStyle='rgba(40,30,25,.35)';cx.beginPath();cx.moveTo(R*.6,R*.2);cx.lineTo(R*.1,R*.7);cx.lineTo(-R*.3,R*.45);cx.lineTo(R*.15,R*.15);cx.fill()}
  else{cx.rotate(b.a);
   if(k==='schuss'&&b.f?.boss===4){cx.scale(z,z);/* Patrone so dick wie das Rohr, ohne Schweif */cx.lineWidth=3;cx.strokeStyle='#15181d';const g=cx.createLinearGradient(0,-13,0,13);g.addColorStop(0,'#ffe2a0');g.addColorStop(.45,'#c98a35');g.addColorStop(1,'#5a3712');cx.fillStyle=g;cx.beginPath();cx.moveTo(-22,-13);cx.lineTo(10,-13);cx.quadraticCurveTo(34,-9,38,0);cx.quadraticCurveTo(34,9,10,13);cx.lineTo(-22,13);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#7a2f35';cx.fillRect(-14,-13,7,26);cx.strokeRect(-14,-13,7,26)}
-   else if(k==='schuss'){feuerS(16,95,6,b.c);cx.fillStyle='#fff3c8';cx.beginPath();cx.ellipse(8,0,15,4.5,0,0,PI*2);cx.fill()}
+   else if(k==='schuss'){feuerS(16,95,6,b.c);cx.fillStyle=kaltVon(b.f,b.c)?'#fff':'#fff3c8';cx.beginPath();cx.ellipse(8,0,15,4.5,0,0,PI*2);cx.fill()}
    else if(k==='granate'&&(b.f?.za==='1a'||b.f?.za==='1e')){/* Harry 31.12. „Granaten, keine Raketen“: rund, taumelnd, ohne Flamme */const R=9*z;cx.rotate(b.r);cx.beginPath();cx.arc(0,0,R,0,PI*2);cx.fillStyle='#55684a';cx.fill();cx.strokeStyle='#15181d';cx.lineWidth=3;cx.stroke();cx.fillStyle='#c9ced4';cx.fillRect(-R*.3,-R*1.4,R*.6,R*.5);cx.strokeStyle='#c9ced4';cx.beginPath();cx.moveTo(R*.2,-R*1.3);cx.lineTo(R*.95,-R*.45);cx.stroke();cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(-R*.3,-R*.3,R*.25,0,PI*2);cx.fill()}
  else if(k==='granate'||k==='kugel'){/* Panzer verschießen moderne Granaten statt schwarzer Kanonenkugeln (Harry: nur moderne Waffen) */feuerS(-20*z,22*z,4*z,b.c); /* Granate, keine Rakete: kein langer Schweif (Harry 31.12.) */cx.fillStyle=b.f?.boss===3||b.f?.boss===4?'#d9a441':'#8d9098';cx.strokeStyle='#15181d';cx.lineWidth=3;cx.beginPath();cx.moveTo(-20*z,-9*z);cx.lineTo(6*z,-9*z);cx.quadraticCurveTo(22*z,-7*z,30*z,0);cx.quadraticCurveTo(22*z,7*z,6*z,9*z);cx.lineTo(-20*z,9*z);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#c98a35';cx.fillRect(-15*z,-9*z,7*z,18*z);cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(-8*z,-6*z,18*z,4*z)}
   else if(k==='rakete'){abgasG(-30,44,b.c);feuerS(-24,48+Math.random()*26,8,b.c);rak(60,17,'#d9dce2',b.c==='185,130,255'?'#9a5cff':'#d8362c')}
@@ -1211,7 +1214,10 @@ lochQ=(b,g,KG,hw)=>{const f=b.f,z=b.z||1,L=f.boss||f.hw?OEF[b.stil]:(b.lo||OEFF[
 // Boss 4, 5, 8, 11: Waffen am rechten Arm und an der Hüfte. Ihre Geschosse fliegen hinter dem Körper durch, nicht quer davor (Harry 31.12., Punkt 5)
 const BHINTEN=[4,5,8,11];
 function bsHinten(b){const f=b.f;if(!f||!BHINTEN.includes(f.boss)||b.im)return false;b.hi??=b.x>f.x-40;return b.hi&&f.hp>0&&b.x>f.x+BO[f.boss].p.s[0]}
-function bsMalen(b){if(b.im){if(ok(b.im)){cx.save();cx.translate(b.x,b.y);cx.rotate(b.a-PI);cx.drawImage(b.im,-52,-20,104,41);cx.restore()}return}if(!b.f||b.k==='harpune'){drawGeschoss(b);hKampf.schweif(b);return}let g=b.f.boss?1:ggr(b.k);g*=lochQ(b,b.f.boss?bR(b.f.boss,'geschoss'):g,KG,b.f.hw&&STIL[b.stil]?.hoehe?.(b));cx.save();cx.translate(b.x,b.y);cx.scale(g,g);cx.translate(-b.x,-b.y);drawGeschoss(b);cx.restore();hKampf.schweif(b)}
+// Granaten und Raketen der normalen Gegner waren im verkleinerten Bild nur Punkte: Leuchtspur in Bühnen-Größe, das Geschoss selbst bleibt gleich groß (Harry 31.12., Punkt 9)
+const SPUR9={granate:100,kugel:100,rakete:170,torpedo:170,lenk:150},spurLang=b=>b.f&&!b.f.boss&&!b.f.hw&&!(b.k==='granate'&&/^1[ae]$/.test(b.f.za))?Math.min(SPUR9[b.k]||0,Math.hypot(b.x-b.sx,b.y-b.sy)):0; // nie länger als der geflogene Weg; die runden Handgranaten bleiben ohne Flamme
+function leuchtSpur(b){const L=spurLang(b);if(L<8)return;cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);abgasG(-12,46,b.c);feuerS(0,L,9,b.c);feuerS(0,L*.55,4,'255,245,215');cx.restore()}
+function bsMalen(b){leuchtSpur(b);if(b.im){if(ok(b.im)){cx.save();cx.translate(b.x,b.y);cx.rotate(b.a-PI);cx.drawImage(b.im,-52,-20,104,41);cx.restore()}return}if(!b.f||b.k==='harpune'){drawGeschoss(b);hKampf.schweif(b);return}let g=b.f.boss?1:ggr(b.k);g*=lochQ(b,b.f.boss?bR(b.f.boss,'geschoss'):g,KG,b.f.hw&&STIL[b.stil]?.hoehe?.(b));cx.save();cx.translate(b.x,b.y);cx.scale(g,g);cx.translate(-b.x,-b.y);drawGeschoss(b);cx.restore();hKampf.schweif(b)}
 function drawBS(){for(const f of FOES)if(f.bang){if(f.bt)btMalen(f,bossAl(f),1);if(f.te)teileMalen(f,bossAl(f),1)}schRakMalen();for(const b of BS)if(!bsHinten(b))bsMalen(b);hKampf.einschlaege();cx.globalCompositeOperation='lighter';for(const r of BR)drawBR(r);
  for(const f of FOES)if(f.fl>0){radial(f.x,f.y-BO[f.boss].u*.5,900,'rgba(255,250,230,1)','rgba(255,170,70,0)',Math.min(.7,f.fl/8))}
  cx.globalCompositeOperation='source-over'}
@@ -1237,6 +1243,8 @@ for(const[z,s,a,...neu]of[['4e',1,[-221,-254],[-221,-254],[-191,-255]],['9b',1,[
   for(const q of GD[z][s].qs)q.m&&=q.m.flatMap(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<4?neu:[p]);
 // gemalte Waffen, die noch gar keinen Schuss hatten: Geschossart vom Geschwisterbild [Bild, Gegner, Vorbild, Waffe, Mündung]
 for(const[z,s,v,i,m]of[['9g',1,'9b',2,[-62,-281]],['9g',3,'9b',2,[-80,-219]],['6f',3,'2g',1,[102,-362]]])GD[z][s].qs.push({...GD[v][s].qs[i],m:[m]});
+// Zeitalter 11 schießt durchgehend violett, auch zweite Waffen und geerbte Schussarten (Harry 31.12., Punkt 8)
+for(const r of ['','a','b','e','f','g'])for(const o of GD['11'+r])for(const q of o.qs)q.c='185,130,255';
 // Bosse 6 und 7: dünne zweite Rohre bzw. Brust-Raketenkästen
 if(BOSS_NEU)for(const[b,i,...m]of[[6,1,[-457,613],[128,646]],[7,1,[-125,400],[61,400]]])BO[b].w[i].m=[...BO[b].w[i].m,...m];
 // Harry 31.12.: jeder Lauf feuert gleichzeitig sein eigenes Geschoss. Normale Gegner mit allen gemalten Waffen, Bosse und Wächter mit allen Läufen
@@ -1295,7 +1303,7 @@ function foeP(f,x,y){const q=f.hw?HWAECHTER.punkt(f,x,y):foeW(haltung(f),x,y);re
 // Zerplatzen: das Bild bricht in unregelmaessige Stuecke
 // Zerlegen in wenige große Teile mit Schwung, Aufprall, Funken und Rauch
 // Harry 26.12.: „Gegner sollen in Einzelteile zerfallen Arme Beine Kopf Torso und davon explodieren“. Teile je Bauart, in Anteilen der Figur.
-function teilKnall(x,y,q){if(EX.length>40)return;EX.push({air:1,x,y,q,nr:EX.length>2||window.EFFEKTE==='aus',age:0,z:klein()*(.55+.45*q)*rnd(.95,1.3),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])})}
+function teilKnall(x,y,q){if(EX.length>40)return;EX.push({c:EC,air:1,x,y,q,nr:EX.length>2||window.EFFEKTE==='aus',age:0,z:klein()*(.55+.45*q)*rnd(.95,1.3),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])})}
 // Gegner-Tod mit ganz gemalten Körperteilen (Harry 26.12.: „keine abgeschnitten Dreiecke“; nach der Soldaten-Probe alle normalen Gegner aus Zeitalter 1)
 const TEILE={'1|0':['soldat2',[['rucksack',240,70],['arm-rechts',240,135],['schulter-rechts',255,82],['bein-rechts',240,252],['bein-links',140,250],['torso',190,135],['kette',185,100],['kopf',180,52],['helm',180,48],['arm-links',130,125],['schulter-links',135,85],['waffe',120,145]]],
  '1|1':['panzer',[['rumpf',155,200],['kanone',105,64],['turm',185,64],['kette',75,190],['horn-links',19,130],['horn-rechts',151,130],['auspuff',295,184],['laufwerk-links',25,260],['laufwerk-rechts',225,270]]],
@@ -1833,7 +1841,7 @@ function launch(i,n,r,N){const sx=bx(OPEN[0])+rnd(-6,6),sy=by(OPEN[1]);
  if(!wenigFx()){wackle(5);for(let i=0;i<18&&SP.length<900;i++)SP.push({x:sx,y:sy,px:sx,py:sy,vx:rnd(-9,6),vy:rnd(-13,3),life:rnd(8,16),max:16,g:.6,tr:1});
   for(let i=0;i<14&&PF.length<600;i++)PF.push({x:sx+rnd(-45,45)*S,y:sy+rnd(-60,10)*S,age:-i*.5,life:rnd(36,60),sz:rnd(44,76),vx:rnd(-1.8,.4),vy:rnd(-1.4,-.3),dark:i%2})}}
 function bez(r,p){const q=1-p,a=q*q*q,b=3*q*q*p,c=3*q*p*p,d=p*p*p;return[a*r.sx+b*r.p1[0]+c*r.p2[0]+d*r.tx,a*r.sy+b*r.p1[1]+c*r.p2[1]+d*r.ty]}
-function boom(x,y,q=1){if(q>=.5&&window.HOEHLE)HOEHLE.treffer(x);hurt(x,y,190,14);if(q>=.3&&window.EFFEKTE!=='aus'&&RN.length<6)RN.push({x,y,age:0,air:AIR,c:'255,190,110'});const z=rnd(.95,1.3);EX.push({air:AIR,x,y,q,age:0,z:(AIR?klein():1)*z*(.55+.45*q),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])});
+function boom(x,y,q=1){if(q>=.5&&window.HOEHLE)HOEHLE.treffer(x);hurt(x,y,190,14);if(q>=.3&&window.EFFEKTE!=='aus'&&RN.length<6)RN.push({x,y,age:0,air:AIR,c:EC||'255,190,110'});const z=rnd(.95,1.3);EX.push({c:EC,air:AIR,x,y,q,age:0,z:(AIR?klein():1)*z*(.55+.45*q),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])});
  if(!AIR)SC.push({x,y:y+4,age:0,z});if(SC.length>40)SC.shift();
  if(SP.length<900)for(let i=0;i<(AIR?26:34);i++){const a=AIR?rnd(0,PI*2):rnd(PI*1.04,PI*1.96),sp=rnd(6,19)*z;SP.push({x,y:y-6,px:x,py:y-6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rnd(14,30),max:30,g:.55,tr:1})}
  if(DB.length<220)for(let i=0;i<(AIR?8:11);i++){const a=rnd(PI*1.1,PI*1.9),sp=rnd(4,12)*z;DB.push({x,y:y-4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:rnd(0,6.28),vr:rnd(-.5,.5),sz:rnd(5,11),life:rnd(26,44),g:.6,col:AIR?'#7d8790':0,l:rnd(0,1)})}
@@ -2068,16 +2076,17 @@ function laser(t){const mx=bx(LAS[0]),my=by(LAS[1]),k=.951;cx.globalCompositeOpe
 function feuerOrt(f){const r=f.w==null?rec(f.g):waffenArt()==='stoss'?Math.min(20,rec(f.g)):0,w=f.w||0;return[bx(f.m[0]-r*Math.cos(w)),by(f.m[1]-r*Math.sin(w))]}
 function rec(k){if(RUHE)return 0;if(SPIN[EVO])return SPG[k].v>.3?1.5+1.2*Math.sin(SPG[k].a*5):0;const u=RC[k]/6;if(u>=1)return 0;return (EVO==='evo8'?9:k==='bk'?9:20)*(u<.12?u/.12:Math.pow(1-(u-.12)/.88,1.6))}
 function exPass(air){
- for(const e of EX){if(!!e.air!==air||e.age<0)continue;const a=e.age,z=e.z,q=e.q;cx.globalCompositeOperation='lighter';
-  if(a<5)radial(e.x,e.y-14,170*z,'rgba(255,245,210,1)','rgba(255,150,40,0)',(1-a/5)*.55*q);
-  if(a<14&&satt()){cx.save();cx.translate(e.x,GYb+10);cx.scale(1,.2);radial(0,0,430*z,'rgba(255,170,80,1)','rgba(255,90,20,0)',(1-a/14)*.6*q);cx.restore()}
+ for(const e of EX){if(!!e.air!==air||e.age<0)continue;const a=e.age,z=e.z,q=e.q*(e.c?.5:1),T=e.c&&feuerTon(e.c),F=(h,i,al)=>T?'rgba('+T[i]+','+al+')':h; // i: 0 Schussfarbe bis 3 fast weiß; helle Farben gedämpft, damit der Mech sichtbar bleibt
+  cx.globalCompositeOperation='lighter';
+  if(a<5)radial(e.x,e.y-14,170*z,F('rgba(255,245,210,1)',3,1),F('rgba(255,150,40,0)',0,0),(1-a/5)*.55*q);
+  if(a<14&&satt()){cx.save();cx.translate(e.x,GYb+10);cx.scale(1,.2);radial(0,0,430*z,F('rgba(255,170,80,1)',0,1),F('rgba(255,90,20,0)',0,0),(1-a/14)*.6*q);cx.restore()}
   if(a<16){const rr=(30+130*(1-Math.exp(-a/4)))*z,f=Math.max(0,1-a/16)*q,Y=e.air?e.y-a:e.y-rr*.62-a*3;
-   radial(e.x,Y,rr*1.35,'rgba(255,110,20,.9)','rgba(120,20,0,0)',f*.55);
-   radial(e.x,Y,rr*1.05,'rgba(255,175,50,1)','rgba(210,60,0,0)',f*.9);
-   for(const b of e.b){const bx2=e.x+b[0]*rr*.6,by2=Y+(b[1]+.7)*rr*.6,br=rr*.62*b[2];radial(bx2,by2,br,'rgba(255,215,110,.95)','rgba(255,90,10,0)',f*.85)}
-   radial(e.x,Y+rr*.2,rr*.65,'rgba(255,255,235,1)','rgba(255,220,120,0)',Math.max(0,1-a/9)*q)}
-  const gr=e.x<VORN()?.4:1; /* am Mech bleiben die Ringe klein */for(const [d0,w] of e.nr?[]:[[0,3.5],[3,2.2]]){const aa=a-d0;if(aa>0&&aa<16){cx.globalAlpha=Math.max(0,.7*(1-aa/16));cx.strokeStyle='rgba(255,236,190,1)';cx.lineWidth=w;cx.beginPath();cx.ellipse(e.x,e.y+3,(14+aa*17)*z*gr,(e.air?14+aa*17:5+aa*4.6)*z*gr,0,0,PI*2);cx.stroke();cx.globalAlpha=1}}
-  if(a<10){radial(e.x,e.y+4,95*z,'rgba(255,170,70,.9)','rgba(255,90,0,0)',Math.max(0,1-a/10)*.45)}
+   radial(e.x,Y,rr*1.35,F('rgba(255,110,20,.9)',0,.9),F('rgba(120,20,0,0)',0,0),f*.55);
+   radial(e.x,Y,rr*1.05,F('rgba(255,175,50,1)',0,1),F('rgba(210,60,0,0)',0,0),f*.9);
+   for(const b of e.b){const bx2=e.x+b[0]*rr*.6,by2=Y+(b[1]+.7)*rr*.6,br=rr*.62*b[2];radial(bx2,by2,br,F('rgba(255,215,110,.95)',1,.95),F('rgba(255,90,10,0)',0,0),f*.85)}
+   radial(e.x,Y+rr*.2,rr*.65,F('rgba(255,255,235,1)',3,1),F('rgba(255,220,120,0)',1,0),Math.max(0,1-a/9)*q)}
+  const gr=e.x<VORN()?.4:1; /* am Mech bleiben die Ringe klein */for(const [d0,w] of e.nr?[]:[[0,3.5],[3,2.2]]){const aa=a-d0;if(aa>0&&aa<16){cx.globalAlpha=Math.max(0,.7*(1-aa/16));cx.strokeStyle=F('rgba(255,236,190,1)',2,1);cx.lineWidth=w;cx.beginPath();cx.ellipse(e.x,e.y+3,(14+aa*17)*z*gr,(e.air?14+aa*17:5+aa*4.6)*z*gr,0,0,PI*2);cx.stroke();cx.globalAlpha=1}}
+  if(a<10){radial(e.x,e.y+4,95*z,F('rgba(255,170,70,.9)',0,.9),F('rgba(255,90,0,0)',0,0),Math.max(0,1-a/10)*.45)}
   cx.globalCompositeOperation='source-over'}
 }
 function fxPass(air){
@@ -2236,7 +2245,7 @@ function fernMalen(){const jetzt=performance.now(),dt=Math.min(.1,(jetzt-FERN.t)
  if(fernLeer(jetzt))FERNB=null;if(FERNB?.q!==SCHI.q){const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=700;c.height=Math.round(700*SCHI.naturalHeight/SCHI.naturalWidth);g.imageSmoothingQuality='high';g.drawImage(SCHI,0,0,c.width,c.height);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(70,95,135,.45)';g.fillRect(0,0,c.width,c.height);FERNB={c,q:SCHI.q}}
  const m=fernMass(),al=FERN.nacht?.6:1,fx=!wenigFx()&&!WENIG;cx.save();cx.translate(m.x,m.y);cx.rotate(m.r);
  // Triebwerke: ruhiges Atmen statt Zufall je Bild, Funken blenden ein und aus
- if(fx){cx.globalCompositeOperation='lighter';const schub=1+(1-m.k)*1.8;for(const[i,[a,b]]of SCHP[SCHZ-1][2].entries()){const q=.92+.06*Math.sin(TM*1.1+i*2.3)+.04*Math.sin(TM*1.9+i*4.1),x=(a-.5)*m.w,y=(b-.5)*m.h;cx.save();cx.translate(x,y);cx.scale(2.8*q*schub,.8);radial(34,0,40,'rgba(120,200,255,1)','rgba(40,90,255,0)',.7*al);radial(12,0,18,'rgba(255,255,255,1)','rgba(150,215,255,0)',al);cx.restore();
+ if(fx){cx.globalCompositeOperation='lighter';const schub=1+(1-m.k)*1.8;for(const[i,[a,b]]of SCHP[SCHZ-1][2].entries()){const q=.92+.06*Math.sin(TM*1.1+i*2.3)+.04*Math.sin(TM*1.9+i*4.1),x=(a-.5)*m.w,y=(b-.5)*m.h;cx.save();cx.translate(x,y);cx.scale(2.8*q*schub,.8);radial(34,0,40,'rgba('+schF()+',1)','rgba('+schF()+',0)',.7*al);radial(12,0,18,'rgba(255,255,255,1)','rgba('+schF()+',0)',al);cx.restore();
    for(let k=0;k<2;k++){const u=(TM*.09*(1+k*.4)+i*.37+k*.5)%1;radial(x+(40+u*170*schub),y+(zuf(i,k+3)-.5)*34+u*u*14,9*(1-.6*u),'rgba(170,220,255,1)','rgba(60,120,255,0)',Math.sin(PI*u)*al)}}cx.globalCompositeOperation='source-over'}
  cx.globalAlpha=al;cx.drawImage(FERNB.c,-m.w/2,-m.h/2,m.w,m.h);cx.globalAlpha=1;
  if(fx){cx.globalCompositeOperation='lighter';const[a,b]=SCHP[SCHZ-1][0];radial((a-.5)*m.w,(b-.5)*m.h,56,'rgba(255,150,120,1)','rgba(255,30,10,0)',(.4+.2*Math.sin(TM*.2))*al)}cx.restore()}
@@ -2266,6 +2275,8 @@ function materie(f,P){const o=GD[f.za][f.s],s=KG*(f.sk||1),e=sanft(P.e);if(e<=0)
  cx.save();cx.globalCompositeOperation='lighter';const a=Math.sin(PI*klemm(e*1.15));cx.translate(mx,ky);cx.scale(1,.16);radial(0,0,w*.85,'rgba(255,235,215,1)','rgba(255,90,20,0)',a);cx.scale(1,.35);radial(0,0,w*.7,'rgba(255,255,255,1)','rgba(255,200,160,0)',a);cx.restore();
  cx.save();cx.globalCompositeOperation='lighter';cx.translate(mx,ky+h*e*.5);cx.scale(.6,1);radial(0,0,h*e*.6+20,'rgba(255,200,160,1)','rgba(255,90,20,0)',.5*(1-e));cx.restore();cx.globalAlpha=1}
 // Harry 31.12.: auch die gemalten Geschütztürme schießen (jede zweite Salve, sonst Raketen). Bildanteile wie SCHR; Zeitalter 1 bleibt wie abgenommen
+// Eigene Farbe je Schiff für Triebwerke, Schüsse und Raketenflammen, passend zur Bemalung (Harry 31.12., Punkt 6)
+const SCHF=['255,150,60','165,235,90','255,115,45','255,210,85','255,80,55','255,100,50','110,185,255','80,225,255','115,255,90','255,125,30','180,120,255','255,85,150'],schF=()=>SCHF[SCHZ-1]||SCHF[0];
 const SCHMG=[0,[[0.231,0.212],[0.606,0.022],[0.246,0.941]],[[0.312,0.240],[0.448,0.160],[0.294,0.892]],[[0.258,0.171],[0.573,0.028],[0.250,0.974]],[[0.431,0.121],[0.585,0.019],[0.398,0.895]],[[0.475,0.040],[0.472,0.973]],[[0.346,0.164],[0.535,0.032],[0.537,0.965]],[[0.206,0.137],[0.287,0.808]],[[0.352,0.195],[0.463,0.047],[0.469,0.950]],[[0.362,0.123],[0.525,0.020],[0.525,0.906]],[[0.291,0.283],[0.631,0.050],[0.295,0.877]],[[0.354,0.189],[0.540,0.021],[0.535,0.979]]];
 const schPunkt=(f,a,b)=>{const o=GD.kr[2];return foeP(f,(a-.5)*o.w,(b-1)*o.h)},schTor=f=>schPunkt(f,...SCHP[SCHZ-1][0]);
 // drei Schadensstufen: Ruß und glühende Risse nur auf dem Schiff selbst
@@ -2323,16 +2334,16 @@ function schKammern(dt){for(const k of KAM)k.o=Math.max(0,Math.min(1,k.o+(TM<k.b
 function schRakStep(dt){for(const b of SR){for(const p of b.sp)p.a+=dt;b.sp=b.sp.filter(p=>p.a<15);if(b.weg)continue;
   if(!b.an){if(b.f.hp<=0||!FOES.includes(b.f)){b.weg=1;continue}const v=b.v;b.v+=dt;const[x,y,a]=schMund(b.f,b),u=Math.max(0,Math.min(1,(b.v-4)/(SRV-4)));b.mx=x;b.my=y;b.a=a;b.x=x+Math.cos(a)*SRL*(1.1*u-.5);b.y=y+Math.sin(a)*SRL*(1.1*u-.5);
    if(v<4&&b.v>=4)for(let i=0;i<4;i++)PF.push({x:x+rnd(-8,8),y:y+rnd(-6,6),age:0,life:rnd(8,13),sz:rnd(14,24),vx:rnd(-3,-1),vy:rnd(0,2)});
-   if(b.v<SRV)continue;b.an=1;klang('zerstoerer-schuss');b.x0=b.x;b.y0=b.y;b.r0=[Math.cos(a)*b.q[0]*-1,Math.sin(a)*240+b.q[1]*.3];GL.push({x:b.x,y:b.y,t:3,c:'255,190,110'});if(satt())for(let i=0;i<5;i++)SP.push({x:b.x,y:b.y,px:b.x,py:b.y,vx:rnd(3,12),vy:rnd(-6,2),life:rnd(4,8),max:8,g:.3,tr:1});continue}
+   if(b.v<SRV)continue;b.an=1;klang('zerstoerer-schuss');b.x0=b.x;b.y0=b.y;b.r0=[Math.cos(a)*b.q[0]*-1,Math.sin(a)*240+b.q[1]*.3];GL.push({x:b.x,y:b.y,t:3,c:schF()});if(satt())for(let i=0;i<5;i++)SP.push({x:b.x,y:b.y,px:b.x,py:b.y,vx:rnd(3,12),vy:rnd(-6,2),life:rnd(4,8),max:8,g:.3,tr:1});continue}
   b.t+=dt/SRD;const X=bx(b.to[0]),Y=by(b.to[1]),pkt=t=>{const u=Math.pow(t,1.6),m=1-u;return[m*m*m*b.x0+3*m*m*u*(b.x0+b.r0[0])+3*m*u*u*(X+b.z[0])+u*u*u*X,m*m*m*b.y0+3*m*m*u*(b.y0+b.r0[1])+3*m*u*u*(Y+b.z[1])+u*u*u*Y]},n=Math.min(1,b.t),q=pkt(n),h=pkt(Math.max(0,n-.02)),w=Math.atan2(q[1]-h[1],q[0]-h[0]);let z=w-b.a;z=Math.atan2(Math.sin(z),Math.cos(z));b.a+=z*Math.min(1,dt*.55);
   const L=Math.hypot(q[0]-b.x,q[1]-b.y),k=Math.min(9,Math.max(1,Math.round(L/20)));for(let i=0;i<k;i++)b.sp.push({x:b.x+(q[0]-b.x)*i/k-Math.cos(b.a)*32,y:b.y+(q[1]-b.y)*i/k-Math.sin(b.a)*32,a:-i/k*dt,s:rnd(.8,1.25)});if(b.sp.length>60)b.sp.splice(0,b.sp.length-60);b.x=q[0];b.y=q[1];
-  if(b.t>=1){b.weg=1;HXY=[X,Y];mechSchaden(X,Y,b.d);AIR=1;boom(X,Y,1.2);if(satt())boom(X+rnd(-60,60),Y+rnd(-50,20),.7);AIR=0;hit(true);HXY=null;GL.push({x:X,y:Y,t:8,big:1,c:'255,180,90'});if(satt()){wackle(5);for(let i=0;i<6;i++)PF.push({x:X+rnd(-35,35),y:Y+rnd(-30,30),age:0,life:rnd(14,22),sz:rnd(34,60),vx:rnd(-3,3),vy:rnd(-3,-1),dark:1})}}}
+  if(b.t>=1){b.weg=1;HXY=[X,Y];mechSchaden(X,Y,b.d);AIR=1;boom(X,Y,1.2);if(satt())boom(X+rnd(-60,60),Y+rnd(-50,20),.7);AIR=0;hit(true);HXY=null;GL.push({x:X,y:Y,t:8,big:1,c:schF()});if(satt()){wackle(5);for(let i=0;i<6;i++)PF.push({x:X+rnd(-35,35),y:Y+rnd(-30,30),age:0,life:rnd(14,22),sz:rnd(34,60),vx:rnd(-3,3),vy:rnd(-3,-1),dark:1})}}}
  for(let i=SR.length;i--;)if(SR[i].weg&&!SR[i].sp.length)SR.splice(i,1)}
 function schRakMalen(){for(const b of SR){cx.save();cx.globalCompositeOperation='source-over';const L=satt()?b.sp:b.sp.slice(-6);
   for(const p of L){const u=Math.max(0,p.a/15);radial(p.x,p.y-6*u,(9+25*Math.sqrt(u))*p.s,'rgba(150,143,140,1)','rgba(110,104,104,0)',.75*(1-u)*(1-u))}
-  cx.globalCompositeOperation='lighter';for(const p of L)if(p.a<3)radial(p.x,p.y,14*p.s*(1-p.a/5),'rgba(255,170,70,1)','rgba(255,60,10,0)',.7*(1-p.a/3));
+  cx.globalCompositeOperation='lighter';for(const p of L)if(p.a<3)radial(p.x,p.y,14*p.s*(1-p.a/5),'rgba('+schF()+',1)','rgba('+schF()+',0)',.7*(1-p.a/3));
   if(!b.weg&&(b.an||b.v>=4)){if(!b.an){cx.translate(b.mx,b.my);cx.rotate(b.a);cx.beginPath();cx.rect(0,-40,300,80);cx.clip();cx.rotate(-b.a);cx.translate(-b.mx,-b.my)}
-   cx.translate(b.x,b.y);cx.rotate(b.a);if(b.an){const F=1+.18*Math.sin(TM*5+b.s);if(satt())radial(-34,0,62,'rgba(255,170,80,1)','rgba(255,90,20,0)',.3);for(const[l,h,c]of[[64,10,'rgba(255,90,20,.75)'],[44,7,'rgba(255,190,70,.9)'],[25,4,'rgba(255,255,235,1)']]){cx.fillStyle=c;cx.beginPath();cx.moveTo(-SRL/2,-h*.6);cx.quadraticCurveTo(-SRL/2-l*.45*F,-h,-SRL/2-l*F,0);cx.quadraticCurveTo(-SRL/2-l*.45*F,h,-SRL/2,h*.6);cx.fill()}}
+   cx.translate(b.x,b.y);cx.rotate(b.a);if(b.an){const F=1+.18*Math.sin(TM*5+b.s);if(satt())radial(-34,0,62,'rgba('+schF()+',1)','rgba('+schF()+',0)',.3);for(const[l,h,c]of[[64,10,'rgba('+schF()+',.75)'],[44,7,'rgba('+schF()+',.9)'],[34,5,'rgba(255,255,235,1)']]){cx.fillStyle=c;cx.beginPath();cx.moveTo(-SRL/2,-h*.6);cx.quadraticCurveTo(-SRL/2-l*.45*F,-h,-SRL/2-l*F,0);cx.quadraticCurveTo(-SRL/2-l*.45*F,h,-SRL/2,h*.6);cx.fill()}}
    cx.globalCompositeOperation='source-over';if(ok(SCHKI)){const[x,y,w,h]=KAMB[3],H=SRL*h/w;cx.scale(-1,1);if(Math.cos(b.a)<0)cx.scale(1,-1);cx.drawImage(SCHKI,x,y,w,h,-SRL/2,-H/2,SRL,H)}}
   cx.restore()}cx.globalAlpha=1}
 // Kammern auf der Bordwand, im Bild des Schiffs: 0 offen, 1 zu, 2 Klappe, 3 Rakete
@@ -2351,7 +2362,7 @@ function schiffMalen(f){if(!ok(SCHI))return;const tot=f.hp<=0;const P=schPortalP
  if(kommt_&&raus&&f.x+SCHB*.46>SPX)torGlut(P,GD.kr[2].h*KG*.75)}
 function schiffBild(f,tot){
  const o=GD.kr[2],h=haltung(f),[x,y]=foeP(f,0,-o.h*.5),w=SCHB,H=o.h*KG,t=TM,[T,,D,L]=SCHP[SCHZ-1];cx.save();cx.translate(x,y);cx.rotate(h.a);
- cx.globalCompositeOperation='lighter';if(!tot)for(const[a,b]of D){const q=.8+.2*Math.sin(t*3+b*9);cx.save();cx.translate((a-.5)*w,(b-.5)*H);cx.scale(2.6,1);radial(30,0,58*q,'rgba(120,200,255,1)','rgba(40,90,255,0)',.85);radial(12,0,26*q,'rgba(255,255,255,1)','rgba(150,215,255,0)',1);cx.restore()}
+ cx.globalCompositeOperation='lighter';if(!tot)for(const[a,b]of D){const q=.8+.2*Math.sin(t*3+b*9);cx.save();cx.translate((a-.5)*w,(b-.5)*H);cx.scale(2.6,1);radial(30,0,58*q,'rgba('+schF()+',1)','rgba('+schF()+',0)',.85);radial(12,0,26*q,'rgba(255,255,255,1)','rgba('+schF()+',0)',1);cx.restore()}
  cx.globalCompositeOperation='source-over';const n0=performance.now(),im=rumpf(tot?schBild(3):schRueck(rumpf(schBild(schStufe(f)),n0),f.mg||0),n0);cx.drawImage(im,-w/2,-H/2,w,H);cx.globalCompositeOperation='lighter';if(f.hit>0||tot){cx.globalAlpha=tot?.22+.2*Math.sin(f.dead*2.4):.1;cx.drawImage(im,-w/2,-H/2,w,H);cx.globalAlpha=1}
  schKamMalen(w,H,tot);if(tot)schRisse(f,w,H);
  for(let i=0;i<(tot?3:schStufe(f))*2;i++)radial((-.36+.72*zuf(i,3))*w,(-.22+.5*zuf(i,5))*H,46+14*Math.sin(t*1.7+i*2),'rgba(255,170,70,1)','rgba(255,60,10,0)',.55+.2*Math.sin(t*2.3+i)); // Brände

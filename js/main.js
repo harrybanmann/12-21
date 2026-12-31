@@ -938,6 +938,16 @@ function upgradeKategorienZeichnen() {
   if (!fbox.hidden) faehigkeitenZeichnen();
 }
 
+// Harry 01.01.: die Wartezeit läuft sichtbar ab, farbiger Balken auf Kachel und im Kauf-Fenster
+function uhrZeigen(e, u, text) {
+  const rest = bauLauf()[u.id], ganz = bauzeit(daten.einstellungen.bauzeit, stufe(u));
+  e.classList.add("bau-uhr");
+  e.style.setProperty("--f", (rest === undefined ? 0 : Math.max(0, Math.min(100, 100 - (100 * rest) / ganz))) + "%");
+  if (e.textContent !== text) e.textContent = text;
+  return e;
+}
+const wartezeitZeile = (u, e = el("p", "hinweis")) => ((e.dataset.bau = u.id), uhrZeigen(e, u, "Wartezeit " + restKurz(laeuft(u) ? bauLauf()[u.id] : bauzeit(daten.einstellungen.bauzeit, stufe(u)))));
+
 function upgradesZeichnen() {
   const liste = $("upgrades");
   liste.replaceChildren();
@@ -953,6 +963,7 @@ function upgradesZeichnen() {
       klick: () => upgradeInfo(u),
     });
     k.dataset.upgrade = u.id;
+    if (!voll && laeuft(u)) uhrZeigen(k.querySelector(".kachel-name"), u, restKurz(bauLauf()[u.id]));
     k.firstChild.after(el("span", "kachel-titel", upgradeName(u)));
     liste.append(k);
   }
@@ -990,7 +1001,7 @@ function upgradeInfo(u) {
       titel: upgradeName(u),
       bild: grafik.upgradeBild(u.wirkung),
       farbe: "var(--a-tafel)",
-      zeilen: [upgradeText(u) + " je Stufe.", ...(voll ? [] : [upgradeGewinn(u), "Wartezeit " + restKurz(laeuft(u) ? bauLauf()[u.id] : bauzeit(daten.einstellungen.bauzeit, stufe(u)))].filter(Boolean)), marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
+      zeilen: [upgradeText(u) + " je Stufe.", ...(voll ? [] : [upgradeGewinn(u), wartezeitZeile(u)].filter(Boolean)), marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
       knoepfe: [
         {
           text: voll ? "Maximum" : laeuft(u) ? "Läuft" : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
@@ -2403,11 +2414,16 @@ function bauTakt(sekunden) {
     else anzeigeAktualisieren();
     if (!$("info").hidden) infoZeichnen(); // ein offenes Fenster zeigte sonst weiter „Läuft“
     sichern();
-  } else if (offen)
-    // nur die Zahl tauschen: neu zeichnen würde Halten und Scrollen stören
+    return;
+  }
+  // nur Zahl und Balken tauschen: neu zeichnen würde Halten und Scrollen stören
+  const zeile = !$("info").hidden && $("info-inhalt").querySelector("[data-bau]");
+  const u = zeile && daten.upgrades.find((x) => x.id === zeile.dataset.bau);
+  if (u && laeuft(u)) wartezeitZeile(u, zeile);
+  if (offen)
     for (const [id, rest] of Object.entries(bauLauf())) {
-      const m = document.querySelector(`#upgrades [data-upgrade="${id}"] .kachel-name`), text = restKurz(rest);
-      if (m && m.textContent !== text) m.textContent = text;
+      const m = document.querySelector(`#upgrades [data-upgrade="${id}"] .kachel-name`), u = daten.upgrades.find((x) => x.id === id);
+      if (m && u) uhrZeigen(m, u, restKurz(rest));
     }
 }
 // Alles auf der Upgrades-Seite, was noch steigen kann: [Preis, buchen]

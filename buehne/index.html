@@ -1210,8 +1210,15 @@ function abwurf(f){const o=GD['1g'][2],q=o.qs[0];FIM['1gx']=FIM['1g']; /* dassel
 for(const[z,s,a,...neu]of[['4e',1,[-221,-254],[-221,-254],[-191,-255]],['9b',1,[-186,-206],[-186,-206],[-149,-199]],['9g',1,[-209,-224],[-209,-224],[-168,-217]],
   ['5e',2,[-132,-16],[-132,-16],[-67,-16]],['7a',3,[-182,-171],[-180,-184],[-178,-157]],['7e',3,[-204,-182],[-202,-192],[-202,-171]],
   ['2f',2,[36,-65],[-131,-102],[68,-68]],['10f',2,[-109,-20],[-109,-20],[-75,-9]],['6a',2,[-98,-16],[-98,-16],[-85,-3]],['6f',2,[-109,-16],[-109,-16],[-94,-3]],
-  ['8b',2,[-119,-12],[-119,-12],[-96,-1],[-141,-69]],['8b',2,[-11,-34],[-13,-16]],['8g',2,[-89,-7],[-89,-7],[-14,-17]]])
+  ['8b',2,[-119,-12],[-119,-12],[-96,-1],[-141,-69]],['8b',2,[-11,-34],[-13,-16]],['8g',2,[-89,-7],[-89,-7],[-14,-17]],
+  ['4e',1,[-191,-135],[-191,-135],[-72,-134]],['9b',1,[-20,-261],[-55,-259]],['2g',3,[-209,-192],[-208,-203],[-208,-179]],['2g',3,[37,-194],[38,-191],[40,-167]],
+  ['4f',2,[-126,-18],[-126,-18],[-99,-8]],['5g',2,[-119,-10],[-122,-18],[-104,-7]],['11b',2,[36,-47],[36,-47],[-109,-88]],['11g',2,[33,-50],[33,-50],[-116,-90]],
+  ['7e',2,[-25,-165],[-25,-165],[32,-44]],['7f',1,[69,-284],[69,-284],[94,-247]],['12a',2,[-111,-24],[-111,-24],[-99,-8]],['12e',2,[-131,-25],[-131,-25],[-116,-9]]])
   for(const q of GD[z][s].qs)q.m&&=q.m.flatMap(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<4?neu:[p]);
+// gemalte Waffen, die noch gar keinen Schuss hatten: Geschossart vom Geschwisterbild [Bild, Gegner, Vorbild, Waffe, Mündung]
+for(const[z,s,v,i,m]of[['9g',1,'9b',2,[-62,-281]],['9g',3,'9b',2,[-80,-219]],['6f',3,'2g',1,[102,-362]]])GD[z][s].qs.push({...GD[v][s].qs[i],m:[m]});
+// Bosse 6 und 7: dünne zweite Rohre bzw. Brust-Raketenkästen
+if(BOSS_NEU)for(const[b,i,...m]of[[6,1,[-457,613],[128,646]],[7,1,[-125,400],[61,400]]])BO[b].w[i].m=[...BO[b].w[i].m,...m];
 // Harry 31.12.: jeder Lauf feuert gleichzeitig sein eigenes Geschoss. Normale Gegner mit allen gemalten Waffen, Bosse und Wächter mit allen Läufen
 // der Waffe, die gerade dran ist, Kreuzer mit allen Türmen (Raketen kommen weiter nacheinander). Teilen sich zwei Waffen einen Lauf
 // (andere Munition), wechseln sie weiter ab. Jede Waffe behält ihre Schusszahl (Takt = welcher Schuss der Salve), der Salvenschaden bleibt gleich

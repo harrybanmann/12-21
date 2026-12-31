@@ -527,7 +527,7 @@ if(BOSS_NEU)for(const w of[BO[1].w[1],BO[2].w[2]])Object.assign(w,{k:'strahl',d:
 if(BOSS_NEU){BO[2].w[2].m=[[-271,313],[239,378]];
  for(const[b,i,p]of[[3,1,[[(675-191.5)*BO[3].p.s[2]/727+BO[3].p.s[0],(527-177)*BO[3].p.s[3]/682+BO[3].p.s[1]]]],[6,2,[[-297,717],[295,720]]],[9,1,[[296,493]]],[10,2,[[368,778]]]/* Boss 10: auch der Flammer am rechten Arm */]){const w=BO[b].w[i],m=[...w.m,...p],n=Math.max(w.n,m.length);Object.assign(w,{m,n,d:w.n*w.d/n})}}
 // Harry 31.12. („Raketen passen nicht zur Grafik“): aus den Rohren von Boss 3 und 4 kommen Granaten ohne Flammenschweif, wenige, große, einzeln; Salvenschaden bleibt
-if(BOSS_NEU){for(const[w,n,z]of[[BO[3].w[0],3,2.2],[BO[3].w[1],6,2.2],[BO[4].w[1],6,1.3]]){w.d*=w.n/n;delete w.stil;Object.assign(w,{k:'kugel',n,i:6,v:22,z,c:'255,180,80'})}
+if(BOSS_NEU){for(const[w,n,z]of[[BO[3].w[0],3,1.7],[BO[3].w[1],6,1.7],[BO[4].w[1],6,1.3]]){w.d*=w.n/n;delete w.stil;Object.assign(w,{k:'kugel',n,i:6,v:22,z,c:'255,180,80'})}
  delete BO[4].w[0].stil;Object.assign(BO[4].w[0],{v:30,z:.8,c:'255,190,70'})}
 const BSTOFF={1:['#8a8178','#6b5548'],2:['#7f9a3c','#e0cfa0'],3:['#c08a45','#7a2f35'],4:['#d8a83a','#5f5a50'],5:['#b5322a','#8b9098'],6:['#7a4238','#6e7888'],7:['#2f5c9a','#e0d2b0'],8:['#1f6470','#9a5a3a'],9:['#1f4a38','#d8a83a'],10:['#4a4540','#a0522a'],11:['#c4c8d2','#6a3fa8'],12:['#2a2430','#e0408a']}; // was abplatzt: Stein, Panzer, Messing
 const bossZ=()=>window.BOSSZ||0;

@@ -1,4 +1,5 @@
 import { rigsPruefen } from "./rigs.js?v=214";
+import { bauPruefen } from "./bauzeit.js?v=214";
 import { handelPruefen } from "./handel.js?v=214";
 import { neueForschung, forschungPruefen } from "./forschung.js?v=214";
 import { reiseExp, permaBaum } from "./perma.js?v=214";
@@ -35,6 +36,7 @@ const SCHLUESSEL_VOR_148 = "the-game-spielstand-vor-v148"; // vor der Umrechnung
 export const VERSION = 23;
 // Version 23 (Harry 31.12.2026): alle Ausbau-Leitern haben 12 Stufen. Gekaufte Stufen behalten mindestens ihre Stärke.
 const UPGRADES_12 = ["faustkeil", "sammler", "keule", "fell", "tempo", "krit", "regeneration", "kritSchaden", "beute", "raub", "rakete", "panzer", "bossjaeger"];
+const LAUF = (roh) => bauPruefen(roh, UPGRADES_12);
 export function farmAufZwoelf(farm) {
   const t = farm.teile;
   for (const k of ["kuehlung", "internet", "regale"]) if (t[k]) t[k] = Math.ceil((t[k] * 3) / 5);
@@ -48,6 +50,7 @@ export function neueSeite(startZeitalter) {
     waehrungen: {},
     geldV: 2, // Geld je Zeitalter schon umgestellt (js/geld.js)
     upgrades: { _baender: 2 },
+    upgradeLauf: {}, // laufende Wartezeiten (js/bauzeit.js)
     gesamtVerdient: 0,
     bestTempo: 0,
     tempoV: 1, // bestTempo gehört zum jetzigen Zeitalter (siehe pruefen)
@@ -203,6 +206,7 @@ export function pruefen(stand) {
       letzter: zahl(trd.letzter, 0),
       dividendeLetzter: zahl(trd.dividendeLetzter, 0),
     };
+    seite.upgradeLauf = LAUF(seite.upgradeLauf);
     const frm = seite.farm || {};
     seite.farm = { rechner: zaehlen(frm.rechner), teile: zaehlen(frm.teile), strom: Math.min(stand.version < 23 ? 3 : 11, Math.max(0, Math.floor(zahl(frm.strom, 0)))), letzter: zahl(frm.letzter, 0) };
     if (stand.version < 23) farmAufZwoelf(seite.farm);

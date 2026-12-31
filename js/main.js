@@ -6,6 +6,7 @@ import { alsPilot, pilotFragen, pilotSetzen } from "./pilot.js?v=214";
 import { fensterWache } from "./fenster.js?v=214";
 import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=214";
 import { testEnde } from "./test-ende.js?v=214";
+import { bauzeit, bauSchritt, restKurz } from "./bauzeit.js?v=214";
 import { kampfSystem } from "./kampf.js?v=214";
 import { tierSystem } from "./tiere.js?v=214";
 import { dungeonSystem } from "./dungeons.js?v=214";
@@ -157,6 +158,10 @@ const upgradeText = (u) =>
     ? u.text.replace(/^\+[\d,]+/, "+" + zahl(upgradeWert(u))).replace("{w}", waehrung().name)
     : (stufe(u) >= u.knick ? u.textDanach : u.text).replace("{w}", waehrung().name);
 const stufe = (u) => seite().upgrades[u.id] || 0;
+// Wartezeit (Harry 31.12.2026): Geld beim Start, die Stufe zählt erst, wenn die Zeit um ist
+const bauLauf = () => (seite().upgradeLauf ||= {});
+const laeuft = (u) => u.id in bauLauf();
+const kaufbar = (u) => !laeuft(u) && stufe(u) < capOf(u) && guthaben() >= kosten(u);
 // Harry 17.11.2026: Jedes Zeitalter erweitert die Upgrades um 100 Stufen (1. bis 100, 2. bis 200 …), die alten Stufen bleiben.
 // Jede Stufe zählt mit dem Wert ihres Zeitalters.
 // Harry 4.12.2026: alle Upgrades gehen bis 10 × Zeitalter, auch später dazugekommene.
@@ -466,6 +471,7 @@ function tick() {
     } while (rest > 1e-9 && !waechterAuftritt() && !bossAuftritt());
     dungeonLeisteZeichnen();
   }
+  bauTakt(pause ? gezaehlt : sekunden); // nach dem Offline-Geld: das rechnet noch mit den alten Stufen
   statZaehlen("btc", Math.max(0, btcBesitz() - btcVorher));
   btcVorher = btcBesitz();
   einfuehrungSchritt();
@@ -616,7 +622,7 @@ function anzeigeAktualisieren() {
   $("chip-xp").style.width = Math.min(100, (100 * s.xp) / xpBedarf(s.level)) + "%";
   for (const u of upgradesHier()) {
     const knopf = document.querySelector(`[data-upgrade="${u.id}"]`);
-    if (knopf) knopf.classList.toggle("matt", stufe(u) >= capOf(u) || guthaben() < kosten(u));
+    if (knopf) knopf.classList.toggle("matt", !kaufbar(u));
   }
   kampfZeichnen();
   abzeichenZeichnen();
@@ -942,8 +948,8 @@ function upgradesZeichnen() {
       farbe: "var(--a-tafel)",
       bild: grafik.upgradeBild(u.wirkung),
       lv: "Lv. " + stufe(u),
-      punkt: !voll && guthaben() >= kosten(u),
-      marke: voll ? "Max" : zahl(kosten(u)),
+      punkt: kaufbar(u),
+      marke: voll ? "Max" : laeuft(u) ? restKurz(bauLauf()[u.id]) : zahl(kosten(u)),
       klick: () => upgradeInfo(u),
     });
     k.dataset.upgrade = u.id;
@@ -984,11 +990,11 @@ function upgradeInfo(u) {
       titel: upgradeName(u),
       bild: grafik.upgradeBild(u.wirkung),
       farbe: "var(--a-tafel)",
-      zeilen: [upgradeText(u) + " je Stufe.", ...(voll ? [] : [upgradeGewinn(u)].filter(Boolean)), marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
+      zeilen: [upgradeText(u) + " je Stufe.", ...(voll ? [] : [upgradeGewinn(u), "Wartezeit " + restKurz(laeuft(u) ? bauLauf()[u.id] : bauzeit(daten.einstellungen.bauzeit, stufe(u)))].filter(Boolean)), marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
       knoepfe: [
         {
-          text: voll ? "Maximum" : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
-          aus: voll || (guthaben() < kosten(u) && fehlen(kosten(u), guthaben())),
+          text: voll ? "Maximum" : laeuft(u) ? "Läuft" : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
+          aus: voll || laeuft(u) || (guthaben() < kosten(u) && fehlen(kosten(u), guthaben())),
           aktion: () => {
             kaufen(u);
           },
@@ -1119,7 +1125,7 @@ function zumAusbau(gruppeId, fensterId, nummer, reiter) {
   if (mech && reiter !== undefined) return mechZeichnen.oeffnen(reiter); // Hinweis auf Schutzschild oder Ziel-Drohne
   // Tester 31.12.: die stärkere Waffe bringt am meisten, solange bezahlbar geht es zuerst dorthin
   const waffe = mech && nummer === undefined && upgradesHier().find((u) => u.id === "keule");
-  if (waffe && stufe(waffe) < capOf(waffe) && guthaben() >= kosten(waffe)) return mechZeichnen.oeffnen(7);
+  if (waffe && kaufbar(waffe)) return mechZeichnen.oeffnen(7);
   let teil = mech && nummer !== undefined ? seite.querySelectorAll(".pl")[nummer] : seite.querySelector(mech ? ".pl.up" : ".kt.up");
   // Der Mech-Hinweis zählt die Drohne mit: ist nur sie bezahlbar, geht es in ihren Reiter.
   const drohne = mech && !teil && seite.querySelector(".dr.up");
@@ -1213,7 +1219,7 @@ const hilfeDa = () => {
   return { hoehlen, geschuetz: zahlbar(3), bunker: stand.gemeinsam.bunker.some((_, i) => zahlbar(i)), schluessel: frei("dungeons") && !bauplaene.dungeonVoll(heute) ? dungeons.schluessel() : 0, schild: bossFehlt().schild > 1, ziel: zielDrohne.baubar(guthaben()), mech: bauteile.baubar() > 0 };
 };
 // Waffe und Werte (Reiter 7 der Kommandozentrale) zählen beim MECH-Zeichen mit, sonst sagt minutenlang nichts, dass wieder etwas geht
-const werteBezahlbar = () => upgradesHier().some((u) => stufe(u) < capOf(u) && guthaben() >= kosten(u));
+const werteBezahlbar = () => upgradesHier().some(kaufbar);
 function abzeichenZeichnen() {
   const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.baubar(t.id)).length;
   const n = {
@@ -2376,19 +2382,41 @@ function aufsteigen(boss) {
 // Bucht eine Stufe, ohne zu zeichnen
 function stufeBuchen(u) {
   const preis = kosten(u);
-  if (stufe(u) >= capOf(u) || guthaben() < preis) return false;
+  if (!kaufbar(u)) return false;
   seite().waehrungen[waehrung().id] = guthaben() - preis;
-  seite().upgrades[u.id] = stufe(u) + 1;
+  bauLauf()[u.id] = bauzeit(daten.einstellungen.bauzeit, stufe(u));
   tagZaehlen("upgrades", 1);
   return true;
+}
+// Zeit um: erst jetzt steigt die Stufe.
+function bauTakt(sekunden) {
+  const fertig = bauSchritt(bauLauf(), sekunden);
+  for (const id of fertig) {
+    const u = daten.upgrades.find((x) => x.id === id);
+    if (!u || stufe(u) >= capOf(u)) continue;
+    seite().upgrades[id] = stufe(u) + 1;
+    sprungZeigen(u);
+  }
+  const offen = !$("mech-fenster").hidden;
+  if (fertig.length) {
+    if (offen) upgradesZeichnen(), fertig.forEach((id) => blitzen(document.querySelector(`#upgrades [data-upgrade="${id}"]`)));
+    else anzeigeAktualisieren();
+    sichern();
+  } else if (offen)
+    // nur die Zahl tauschen: neu zeichnen würde Halten und Scrollen stören
+    for (const [id, rest] of Object.entries(bauLauf())) {
+      const m = document.querySelector(`#upgrades [data-upgrade="${id}"] .kachel-name`), text = restKurz(rest);
+      if (m && m.textContent !== text) m.textContent = text;
+    }
 }
 // Alles auf der Upgrades-Seite, was noch steigen kann: [Preis, buchen]
 // Reihenfolge nach Preis × Gewicht (Balancing 28.12.): Waffe und Ausdauer gehen vor, sonst schluckt die Rakete am Anfang alles Geld. Bezahlt wird der echte Preis.
 const KAUF_GEWICHT = { schaden: 0.5, leben: 0.6 }, RAKETE_GEWICHT = 2;
 const kaufListe = () => [
-  ...upgradesHier().filter((u) => stufe(u) < capOf(u)).map((u) => ({ art: 0, u, gewicht: KAUF_GEWICHT[u.wirkung] || 1, preis: () => (stufe(u) < capOf(u) ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
+  ...upgradesHier().filter((u) => stufe(u) < capOf(u) && !laeuft(u)).map((u) => ({ art: 0, u, gewicht: KAUF_GEWICHT[u.wirkung] || 1, preis: () => (stufe(u) < capOf(u) && !laeuft(u) ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
   ...(frei("faehigkeiten") ? Array.from({ length: SKILL_ANZAHL }, (_, i) => i) : [])
-    .filter((i) => skillSteigbar(i))
+    // abgelegte Raketen erst, wenn alles andere voll ist: laufende Upgrades sind noch nicht voll
+    .filter((i) => skillSteigbar(i) && (faehigkeiten.werte(i).angelegt || !Object.keys(bauLauf()).length))
     .map((i) => ({ art: 1, gewicht: RAKETE_GEWICHT, spaet: !faehigkeiten.werte(i).angelegt, preis: () => (skillSteigbar(i) ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
 ].map((x) => ({ ...x, jetzt: x.preis() }));
 const skillSteigbar = (i) => {
@@ -2416,7 +2444,7 @@ function maxKaufen() {
     n[x.art]++;
     x.jetzt = x.preis();
   }
-  if (!n[0] && !n[1]) return kurzMeldung("Dafür reicht das Geld noch nicht.");
+  if (!n[0] && !n[1]) return kurzMeldung(!liste.length && Object.keys(bauLauf()).length ? "Alles läuft schon." : "Dafür reicht das Geld noch nicht.");
   ton.spielen("kauf");
   if (n[1]) faehigkeitGeaendert();
   upgradesZeichnen();
@@ -2430,7 +2458,6 @@ function kaufen(u) {
   upgradesZeichnen();
   blitzen(document.querySelector(`#upgrades [data-upgrade="${u.id}"]`));
   mechZeichnen.ausruesten(7);
-  sprungZeigen(u);
   sichern();
   return true;
 }
@@ -2527,7 +2554,6 @@ function autoKaufen(jetzt) {
   const x = autoArt() === "stark" ? staerksterKauf(kaufListe()) : naechsterKauf(kaufListe());
   if (!x || !(x.jetzt <= guthaben()) || !x.buchen()) return;
   if (x.art) faehigkeitGeaendert();
-  if (x.u) sprungZeigen(x.u);
   if (!$("mech-fenster").hidden) upgradesZeichnen(), blitzen(x.u && document.querySelector(`#upgrades [data-upgrade="${x.u.id}"]`));
   else anzeigeAktualisieren();
   sichern();
@@ -2829,7 +2855,7 @@ const einstiegUpgrade = (id, uid, text) => {
   return {
     id, text,
     stand: () => stufe({ id: uid }),
-    bereit: () => !!u() && stufe(u()) < capOf(u()) && guthaben() >= kosten(u()),
+    bereit: () => !!u() && kaufbar(u()),
     ziel: () => knopfIn(upgradeName(u())) ?? anPlatz(7, () => document.querySelector('#upgrades [data-upgrade="' + uid + '"]')),
   };
 };

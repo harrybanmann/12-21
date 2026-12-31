@@ -3,6 +3,9 @@
 // tests/sprache.test.mjs meldet jeden Text, der hier fehlt.
 export default {
   // 12 Stufen überall (31.12.2026)
+  "Wartezeit {0}": "Wait {0}",
+  "Läuft": "Running",
+  "Alles läuft schon.": "Everything is already running.",
   "Profi-PC": "Pro PC",
   "2× Grafik": "2× GPU",
   "+8,3 {w} (Tippen gibt es nicht mehr)": "+8.3 {w} (tapping no longer exists)",

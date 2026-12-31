@@ -682,12 +682,23 @@
     cx.drawImage(ton ? gefaerbt(im, ton) : im, -F.fuss[0], -F.fuss[1]);
     cx.restore();
   }
+  // Harry 31.12. „Animationen zu schlecht“: die gemalten Haltungen leben wie Wächter 1 (Atmen, Wiegen, Ausholen, Stoß, Drohen).
+  // Alles um den Fußpunkt, damit er stehen bleibt. kipp: + = weg vom Mech; vor: Ausfallschritt zum Mech in Einheiten
+  function posenRegung({ uhr, hol, los, dro }) {
+    const S = Math.sin, ruhe = 1 - 0.6 * hol, a = S(uhr * 0.137);
+    return {
+      kipp: ruhe * (0.03 * S(uhr * 0.05) + 0.015 * S(uhr * 0.117 + 1)) + 0.08 * hol - 0.09 * los - 0.05 * dro,
+      hoch: 1 + 0.016 * a - 0.06 * hol + 0.05 * los + 0.045 * dro, breit: 1 - 0.01 * a + 0.045 * hol - 0.035 * los + 0.02 * dro,
+      vor: 16 * los,
+    };
+  }
   function posenMalen(cx, F, f, ton, ein, dunkel) {
     const p = f.fig || { n: 'stehen-1', seit: 9 }, still = window.EFFEKTE === 'aus', w = still ? 0 : f.wk || 0, S = Math.sin, rk = still ? 0 : f.rk || 0;
     const feder = still ? 0 : 0.03 * Math.exp(-p.seit * 0.5) * Math.cos(p.seit * 0.9);
     cx.save(); cx.globalAlpha = ein;
     cx.translate(9 * rk, F.schwebt ? 6 * S(f.t * 0.13) - 6 : -Math.abs(S(f.gg || 0)) * 12 * w); cx.rotate(0.02 * S(f.gg || 0) * w + 0.008 * rk);
-    cx.scale(1 + feder * 0.6, 1 - feder + (still ? 0 : 0.006 * S(f.t * 0.38)));
+    cx.scale(1 + feder * 0.6, 1 - feder);
+    if (!still && f.lebt && f.hp > 0) { const R = posenRegung(f.lebt); cx.translate(-R.vor, 0); cx.rotate(R.kipp); cx.scale(R.breit, R.hoch); }
     posenBild(cx, F, p.n, 1, ton);
     if (dunkel > 0.02) posenBild(cx, F, p.n, dunkel, 'rgb(6,6,10)');
     cx.restore();
@@ -853,7 +864,7 @@
     if (S.bild === 'funken') { cx.save(); cx.globalCompositeOperation = 'lighter'; radial(ziel[0], ziel[1], (34 + Math.random() * 26) * Q, 'rgba(225,250,255,1)', 'rgba(60,180,255,0)', 0.55 + Math.random() * 0.35); cx.restore(); }
   }
   window.HWAECHTER = {
-    FIGUREN, haltung, flugStand, ruheAnteil, leben, versatz, regung, REGUNG,
+    FIGUREN, haltung, flugStand, ruheAnteil, leben, versatz, regung, REGUNG, posenRegung,
     laden,
     // Nummer der Figur, wenn alles geladen ist, sonst 0
     bereit: (n) => { const F = laden(n); return F && Object.values(F.bilder).every(ok) ? n : 0; },
@@ -919,7 +930,7 @@
       f.br = Math.max(0, (f.br || 0) - dt / 26);
       if (f.faust) f.cd = Math.max(f.cd, HOL); // erst wenn der Arm wieder dran ist, holt er neu aus
       f.rk = (f.rk || 0) * Math.pow(0.8, dt);
-      if (REGUNG[f.hw] && window.EFFEKTE !== 'aus') {
+      if ((REGUNG[f.hw] || F.posen) && window.EFFEKTE !== 'aus') {
         const z = (f.lebt ||= { uhr: 0, hol: 0, los: 0, dro: 0 }), ruhig = !aus && !f.q && f.rk < 0.05 && !f.br && f.da, nah = (k, ziel, s) => (z[k] += (ziel - z[k]) * Math.min(1, dt * s));
         z.uhr += dt;
         if (w.ziel || z.z) { // Zielen: Feder ohne Überschwingen, läuft beim Wechsel der Waffe einfach weiter

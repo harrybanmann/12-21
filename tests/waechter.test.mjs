@@ -203,3 +203,8 @@ console.log("Kleine Höhlen-Gegner: alles grün");
 
 // Normale Gegner haben hw = 0: die Platz-Rechnung darf dann keinen Wächter nachschlagen (Absturz 30.12.2026)
 assert.ok(buehne.includes("-(f.hw&&f.hw<100?HWAECHTER.figur(f.hw).vor||0:0)"));
+// Harry 31.12.: gemalte Haltungen bewegen sich sichtbar (Ausholen lehnt zurück, Schuss stößt vor), ohne umzukippen
+{ const r = (o) => W.posenRegung({ uhr: 0, hol: 0, los: 0, dro: 0, ...o });
+  assert.ok(r({ hol: 1 }).kipp - r({}).kipp > 0.05 && r({ los: 1 }).vor > 10);
+  for (let uhr = 0; uhr < 400; uhr += 7) for (const k of ["hol", "los", "dro"]) { const R = r({ uhr, [k]: 1 }); assert.ok(Math.abs(R.kipp) < 0.2 && R.hoch > 0.9 && R.hoch < 1.1); }
+  console.log("ok haltungs-regung"); }

@@ -1,6 +1,6 @@
 // Bedienung (Harry 27.12.2026): Halten zum Bestätigen, gleitende Reiter-Markierung, Schalter, Fenster aus dem Knopf.
 // „Effekte aus“ und „weniger Bewegung“: nichts bewegt sich, Halten zeigt den Stand in drei Schritten.
-import { ruhig } from "./tipp.js?v=207";
+import { ruhig } from "./tipp.js?v=208";
 
 // Knopf für alles, was löscht oder ersetzt: 0,9 s halten. Früher loslassen lässt den Balken zurücklaufen.
 // Leertaste und Enter gehen genauso. Hilfsmittel, die nur einen Klick auslösen, bestätigen mit dem zweiten Klick.

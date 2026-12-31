@@ -1,4 +1,4 @@
-import { LOGO, MECH, funken } from "./startseite-w.js?v=211";
+import { LOGO, MECH, funken } from "./startseite-w.js?v=214";
 const B = "bilder/startseiten/2/";
 
 export default () => {

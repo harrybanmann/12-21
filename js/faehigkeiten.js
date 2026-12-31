@@ -169,7 +169,7 @@ export function faehigkeitenSystem(api) {
     // Neuer Platz durch den Tech-Baum: gleich füllen
     schrittPlaetze: () => void (r().plaetze !== plaetze() && fuellen()),
     werte(i) {
-      const s = r().stufe[i], a = d().aktiv[i % 12], q = Math.max(0, Math.floor(s / 12)), prozent = (x) => Math.round(x * 100) + " %";
+      const s = r().stufe[i], a = d().aktiv[i % 12], q = Math.max(0, Math.floor(s / 12)), prozent = (x) => (x * 100).toFixed(1).replace(".", ",") + " %"; // eine Stelle, sonst steht „+16 % auf +16 %“ da
       const neben = { frost: (s) => prozent(nebenwert(a, s)) + " langsamer", nebel: (s) => prozent(nebenwert(a, s)) + " schwächer", stoer: (s) => nebenwert(a, s).toFixed(1).replace(".", ",") + " Sek.", heil: (s) => prozent(nebenwert(a, s) * (1 + passivAn(i))) + " Leben", mark: (s) => prozent(nebenwert(a, s)) + " mehr Schaden" };
       const wirkungBei = (s) => (i >= 12 ? "+" + prozent(passivWert(s)) : [a.wert && "Schaden ×" + (a.wert * d().wachstum ** s * (1 + passivAn(i)) * schub(i)).toFixed(2).replace(".", ","), a.art && neben[a.art](s)].filter(Boolean).join(", "));
       return {
@@ -182,7 +182,7 @@ export function faehigkeitenSystem(api) {
         bild: a.bild,
         passiv: i >= 12,
         name: i < 12 ? a.name : d().passiv[i - 12],
-        text: i < 12 ? a.text : a.name + (a.wert ? " macht mehr Schaden." : " repariert mehr.") + " Wirkt nur, wenn sie angelegt ist.",
+        text: i < 12 ? a.text : a.wert ? "Verstärkung für " + a.name + ": mehr Schaden. Wirkt nur, wenn sie angelegt ist." : "Verstärkung für " + a.name + ": mehr Reparatur. Wirkt nur, wenn sie angelegt ist.",
         wirkung: s < 0 ? "" : wirkungBei(s),
         naechste: s < 0 || s >= LETZTE ? "" : wirkungBei(s + 1),
         abklingen: i < 12 ? Math.round((bauzeit(i) / takt(i)) * 10) / 10 : 0,
@@ -195,6 +195,20 @@ export function faehigkeitenSystem(api) {
         angelegt: (i < 12 ? aktive() : passive()).includes(i),
       };
     },
+    // Schaden-Plus durch ein Level (Rakete oder Verstärkung). Reine Wirk-Raketen zählen 0.
+    zuwachs(i) {
+      const s = r().stufe, n = i % 12;
+      if (!d().aktiv[n].wert) return 0;
+      const neu = [...s];
+      neu[i]++;
+      return kraft(n, neu) - kraft(n, s);
+    },
+    // Stärkste gefundene Schaden-Rakete, ohne Fund undefined
+    staerkste: () => beste(r().stufe, 12).find((i) => d().aktiv[i].wert),
+    // Alle Fusionen mit dem, was noch fehlt
+    fusionen: () => (d().fusion || []).map((f, i) => ({ nr: i + 1, name: f.name, text: f.text, paar: f.paar.map((k) => d().aktiv[k].name), aktiv: f.paar.every((k) => aktive().includes(k)), ohnePlan: f.paar.filter((k) => r().stufe[k] < 0).map((k) => d().aktiv[k].name), ab: f.paar.filter((k) => !aktive().includes(k)).map((k) => d().aktiv[k].name) })),
+    // Für die Bühne: je Rakete der Combo-Partner (-1 = keiner) und ob ihre Verstärkung angelegt ist
+    kampfArt: () => d().aktiv.map((_, i) => ({ mit: fusion(i)?.paar.find((k) => k !== i) ?? -1, plus: passive().includes(i + 12) })),
     // Gibt die Zahl der gekauften Level zurück
     levelKaufen(i, n = 1) {
       let k = 0;

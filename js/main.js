@@ -1,58 +1,58 @@
-import { sprache, spracheMerken, t as uebersetzt } from "./sprache.js?v=211"; // zuerst: übersetzt alles, was danach angezeigt wird
-import { zahl, btc, dauer } from "./format.js?v=211";
-import * as speicher from "./speicher.js?v=211";
-import { storyLeben } from "./story-leben.js?v=211";
-import { alsPilot, pilotFragen, pilotSetzen } from "./pilot.js?v=211";
-import { fensterWache } from "./fenster.js?v=211";
-import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=211";
-import { testEnde } from "./test-ende.js?v=211";
-import { kampfSystem } from "./kampf.js?v=211";
-import { tierSystem } from "./tiere.js?v=211";
-import { dungeonSystem } from "./dungeons.js?v=211";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=211";
-import { loginTag } from "./login.js?v=211";
-import { eliteWert, eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=211";
-import { techSystem } from "./tech.js?v=211";
-import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=211";
-import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=211";
-import { drohnenSystem } from "./drohne.js?v=211";
-import { zielSystem } from "./zieldrohne.js?v=211";
-import { schildSystem } from "./schild.js?v=211";
-import { NEON_FARBEN, neonFarbe } from "./farben.js?v=211";
-import { karteSetzen } from "./karte.js?v=211";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=211";
-import { tonSystem, tonWerte } from "./ton.js?v=211";
-import { erfolgeSystem } from "./erfolge.js?v=211";
-import { mechLevel } from "./statistik.js?v=211";
-import { FREI as ONLINE_FREI, onlineDienst, onlineSeite } from "./onlinestand.js?v=211";
-import { VERANTWORTLICH, rechtBereit, rechtText } from "./recht.js?v=211";
-import { allesLoeschen } from "./loeschen.js?v=211";
-import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=211";
-import { bauplanSystem } from "./bauplaene.js?v=211";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=211";
-import { blitzen, zaehlen } from "./tipp.js?v=211";
-import { gleiten, halten } from "./bedienung.js?v=211";
-import { fehlen, grau, kopieren, sagen, speichernZeigen, wackeln } from "./antwort.js?v=211";
-import { bauplanMoment } from "./bauplan-moment.js?v=211";
-import { teileSystem } from "./teile.js?v=211";
-import * as grafik from "./grafik.js?v=211";
-import { haushaltSystem } from "./haushalt.js?v=211";
-import { abhaken, dran, vonVorn, zeigen as einstiegZeigen } from "./einstieg.js?v=211";
-import { auftrittOffen, auftrittZeigen, bossHilfe, bossRat, hilfeNiederlage, hilfeSieg, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, fehlHinweis, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberLaden, ueberStand, ueberTempo, ueberZuenden, ueberSchritt, ueberErstesMal, UEBER, ziele, zielZeigen } from "./neu.js?v=211";
-import { aufstiegZeigen, bossNiederlageZeigen, geschafftZeigen, grossZu, zeitreiseErgebnis } from "./gross.js?v=211";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=211";
-import { farmSystem } from "./farm.js?v=211";
-import * as Rig from "./rigs.js?v=211";
-import * as Handel from "./handel.js?v=211";
-import { reittierSystem } from "./reittiere.js?v=211";
-import { permaSystem } from "./perma.js?v=211";
-import { G } from "./gemini.js?v=211";
-import { drohneMalen } from "./drohne-bild.js?v=211";
-import { sammelFlug } from "./sammel-flug.js?v=211";
-import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=211";
-import { lookAnwenden, lookNr, METALLE, metallFarbe } from "./look.js?v=211";
-import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=211";
-import "./ohne-netz.js?v=211";
+import { sprache, spracheMerken, t as uebersetzt } from "./sprache.js?v=214"; // zuerst: übersetzt alles, was danach angezeigt wird
+import { zahl, btc, dauer } from "./format.js?v=214";
+import * as speicher from "./speicher.js?v=214";
+import { storyLeben } from "./story-leben.js?v=214";
+import { alsPilot, pilotFragen, pilotSetzen } from "./pilot.js?v=214";
+import { fensterWache } from "./fenster.js?v=214";
+import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=214";
+import { testEnde } from "./test-ende.js?v=214";
+import { kampfSystem } from "./kampf.js?v=214";
+import { tierSystem } from "./tiere.js?v=214";
+import { dungeonSystem } from "./dungeons.js?v=214";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=214";
+import { loginTag } from "./login.js?v=214";
+import { eliteWert, eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=214";
+import { techSystem } from "./tech.js?v=214";
+import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=214";
+import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=214";
+import { drohnenSystem } from "./drohne.js?v=214";
+import { zielSystem } from "./zieldrohne.js?v=214";
+import { schildSystem } from "./schild.js?v=214";
+import { NEON_FARBEN, neonFarbe } from "./farben.js?v=214";
+import { karteSetzen } from "./karte.js?v=214";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=214";
+import { tonSystem, tonWerte } from "./ton.js?v=214";
+import { erfolgeSystem } from "./erfolge.js?v=214";
+import { mechLevel } from "./statistik.js?v=214";
+import { FREI as ONLINE_FREI, onlineDienst, onlineSeite } from "./onlinestand.js?v=214";
+import { VERANTWORTLICH, rechtBereit, rechtText } from "./recht.js?v=214";
+import { allesLoeschen } from "./loeschen.js?v=214";
+import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=214";
+import { bauplanSystem } from "./bauplaene.js?v=214";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=214";
+import { blitzen, zaehlen } from "./tipp.js?v=214";
+import { gleiten, halten } from "./bedienung.js?v=214";
+import { fehlen, grau, kopieren, sagen, speichernZeigen, wackeln } from "./antwort.js?v=214";
+import { bauplanMoment } from "./bauplan-moment.js?v=214";
+import { teileSystem } from "./teile.js?v=214";
+import * as grafik from "./grafik.js?v=214";
+import { haushaltSystem } from "./haushalt.js?v=214";
+import { abhaken, dran, vonVorn, zeigen as einstiegZeigen } from "./einstieg.js?v=214";
+import { auftrittOffen, auftrittZeigen, bossHilfe, bossRat, hilfeNiederlage, hilfeSieg, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, fehlHinweis, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberLaden, ueberStand, ueberTempo, ueberZuenden, ueberSchritt, ueberErstesMal, UEBER, ziele, zielZeigen } from "./neu.js?v=214";
+import { aufstiegZeigen, bossNiederlageZeigen, geschafftZeigen, grossZu, zeitreiseErgebnis } from "./gross.js?v=214";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=214";
+import { farmSystem } from "./farm.js?v=214";
+import * as Rig from "./rigs.js?v=214";
+import * as Handel from "./handel.js?v=214";
+import { reittierSystem } from "./reittiere.js?v=214";
+import { permaSystem } from "./perma.js?v=214";
+import { G } from "./gemini.js?v=214";
+import { drohneMalen } from "./drohne-bild.js?v=214";
+import { sammelFlug } from "./sammel-flug.js?v=214";
+import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=214";
+import { lookAnwenden, lookNr, METALLE, metallFarbe } from "./look.js?v=214";
+import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=214";
+import "./ohne-netz.js?v=214";
 
 const $ = (id) => document.getElementById(id);
 
@@ -88,7 +88,7 @@ let letztesSpeichern = Date.now();
 // ---------- Daten laden (alle Inhalte kommen aus JSON) ----------
 
 async function json(pfad) {
-  const holen = () => fetch(pfad + "?v=211"); // gleiche Nummer wie der Code, sonst träfen neue Daten auf alten Code
+  const holen = () => fetch(pfad + "?v=214"); // gleiche Nummer wie der Code, sonst träfen neue Daten auf alten Code
   const antwort = await holen().catch(holen); // ein Aussetzer im Netz soll nicht den ganzen Start verhindern
   if (!antwort.ok) throw new Error(pfad + " konnte nicht geladen werden");
   return antwort.json();
@@ -787,6 +787,7 @@ function kampfZeichnen() {
     schildFarbe: schildTon(),
     muniBild: stand.gemeinsam.figur.muniBild,
     raketen: daten.faehigkeiten.aktiv.map((a) => a.id),
+    raketenArt: faehigkeiten.kampfArt(),
     mitRaketen: frei("faehigkeiten") && faehigkeiten.aktive().length > 0,
     zeitreisen: zeitreisen(),
     befreit: !!s.endbossBesiegt,
@@ -907,6 +908,8 @@ function bildKachel(o) {
   if (o.lv) k.append(el("span", "kachel-lv", o.lv));
   if (o.anzahl > 1) k.append(el("span", "kachel-anzahl", "×" + o.anzahl));
   if (o.punkt) k.append(el("span", "kachel-punkt"));
+  if (o.plus) k.append(el("span", "kachel-plus", "＋"));
+  if (o.beste) k.append(el("span", "kachel-beste", "Beste"));
   if (o.combo) (k.dataset.combo = o.combo.nr), k.append(el("span", "kachel-combo" + (o.combo.beste ? " beste" : ""), (o.combo.beste ? "★ " : "") + "Combo " + o.combo.nr));
   if (o.stufe) k.dataset.stufe = o.stufe; // Nachtliste 12: Rahmen und „n/12“ (css/style.css)
   if (o.klick) k.addEventListener("click", o.klick);
@@ -1749,21 +1752,30 @@ const raketenPlatz = () => {
 };
 function faehigkeitenZeichnen() {
   const alle = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i));
-  const combos = faehigkeiten.combos();
-  const combo = (art, c) => c && "★ Beste " + art + "-Combo: " + c.paar.map((i) => alle[i].name).join(" + ") + " = " + c.name + ".";
-  $("combo-zeile").textContent = combos.length ? [combo("Schaden", combos.find((c) => c.beste)), combo("Abwehr", combos.find((c) => c.abwehr)), "Dazu passen die Verbesserungen mit derselben Nummer."].filter(Boolean).join(" ") : "";
+  const combos = faehigkeiten.combos(), top = faehigkeiten.staerkste();
+  // Jede Combo erklärt: welche zwei, was sie bewirkt, ob sie läuft oder was fehlt
+  $("combo-zeile").replaceChildren(el("h3", "", "Combos: beide Raketen anlegen"), ...faehigkeiten.fusionen().map((f) => {
+    const z = el("p", "combo-karte" + (f.aktiv ? " an" : ""));
+    const paar = el("span", "combo-paar");
+    paar.append(el("span", "", f.paar[0]), " + ", el("span", "", f.paar[1]));
+    const stand = el("small", "combo-stand", f.aktiv ? "✓ Aktiv" : f.ohnePlan.length ? "Fehlt: Bauplan " + f.ohnePlan[0] : "Fehlt: " + f.ab[0] + " anlegen");
+    z.append(el("b", "", f.name), paar, el("span", "", f.text), stand);
+    return z;
+  }));
   // Nur das nächste gesperrte Feld, mit einem Satz dazu (Tester 28.12.: „Angriff 2“ bis „Angriff 10“ verstand niemand)
   const naechster = raketenPlatz();
   $("platz-zeile").textContent = naechster ? "Nächster Platz: Baue im Tech-Baum " + naechster + " „Angriff“ voll aus." : "";
   const kachel = (w, marke, gewaehlt) => {
     const k = bildKachel({
-      combo: marke && w.gefunden ? combos.find((c) => c.paar.includes(w.nr % 12)) : null,
+      combo: marke && w.gefunden && !w.passiv ? combos.find((c) => c.paar.includes(w.nr)) : null,
+      plus: w.passiv, // Verstärkung: Bild der Rakete mit ＋
+      beste: w.nr === top,
       rund: !w.passiv && !marke, // in der Liste eckig, sonst schneidet der Kreis den Namen ab
       gewaehlt,
       titel: w.name,
       farbe: w.gefunden ? w.seltenheit.farbe : "",
       glanz: w.gefunden && w.seltenheit.glanz,
-      bild: grafik.faehigkeitBild(w),
+      bild: grafik.faehigkeitBild(w.passiv ? alle[w.nr - 12] : w),
       lv: w.gefunden ? "Lv. " + w.level : "🔒 Plan",
       marke,
       leer: !w.gefunden,
@@ -1787,10 +1799,12 @@ function faehigkeitenZeichnen() {
       n: w.gefunden ? w.level : 0,
       knopf: !w.gefunden ? "🔒 Plan" : w.level >= 12 ? "Fertig" : "Ausbauen\n" + zahl(preis),
     });
+    if (w.nr === top) k.querySelector(".txt").append(el("small", "mbeste", "★ Deine stärkste Rakete"));
     return k;
   };
   for (const [id, passiv] of [["raketen", false], ["passive", true]]) {
-    const an = alle.filter((w) => w.passiv === passiv && w.angelegt);
+    // Verstärkungen stehen in derselben Spalte wie ihre Rakete
+    const an = alle.filter((w) => !w.passiv && w.angelegt).map((w) => (passiv ? (alle[w.nr + 12].angelegt ? alle[w.nr + 12] : null) : w));
     $(id + "-plaetze").replaceChildren(...Array.from({ length: faehigkeiten.plaetze() + (naechster ? 1 : 0) }, (_, i) => (an[i] ? kachel(an[i], "") : bildKachel({ rund: !passiv, leer: true, marke: i < faehigkeiten.plaetze() ? "wählen" : "🔒 Tech " + naechster, klick: i < faehigkeiten.plaetze() ? () => raketenWahl(id) : null }))));
     $(id + "-liste").replaceChildren(...alle.filter((w) => w.passiv === passiv).map((w) => (passiv ? kachel(w, w.name, w.angelegt) : raketenKarte(w))));
   }
@@ -1863,7 +1877,7 @@ function faehigkeitInfo(i) {
     return {
       titel: w.name,
       titelFarbe: w.gefunden ? w.seltenheit.farbe : "",
-      bild: grafik.faehigkeitBild(w),
+      bild: grafik.faehigkeitBild(w.passiv ? faehigkeiten.werte(i - 12) : w),
       farbe: w.gefunden ? w.seltenheit.farbe : "",
       rund: !w.passiv,
       zeilen: [
@@ -2377,10 +2391,11 @@ const skillSteigbar = (i) => {
   const w = faehigkeiten.werte(i);
   return w.gefunden && !w.wartet && w.level < 12;
 };
-// Die billigste angelegte Rakete oder Verbesserung, sonst die billigste überhaupt
+// Angelegte Rakete oder Verstärkung mit dem meisten Schaden-Plus je Geld, bei Gleichstand die billigere (Harry 31.12.2026)
 const raketeBillig = () => {
   const an = Array.from({ length: SKILL_ANZAHL }, (_, i) => i).filter((i) => faehigkeiten.werte(i).angelegt && skillSteigbar(i)); // Harry 30.12.: nur ausgerüstete
-  return an.sort((a, b) => faehigkeiten.levelKosten(a) - faehigkeiten.levelKosten(b))[0];
+  const lohnt = (i) => faehigkeiten.zuwachs(i) / faehigkeiten.levelKosten(i);
+  return an.sort((a, b) => lohnt(b) - lohnt(a) || faehigkeiten.levelKosten(a) - faehigkeiten.levelKosten(b))[0];
 };
 // „Max kaufen“ (FRAGE-202): billigstes zuerst, bis das Geld nicht mehr reicht, danach eine einzige Meldung.
 // Nicht ausgerüstete Raketen kommen erst dran, wenn alles andere voll ausgebaut ist (Tester-Lauf 8).

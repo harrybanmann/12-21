@@ -1,8 +1,8 @@
 // Kampf-Bühne (Artefakt „Hintergründe und Mech“, Harry 22.12.2026): buehne/index.html zeichnet Welt, Mech, Gegner und Bosse.
 // Gerechnet wird weiter nur in kampf.js; hier werden Leben, Schaden und Treffer an die Bühne gemeldet.
-import { kreuzerNah } from "./kampf.js?v=211";
-import { zahl } from "./format.js?v=211";
-import { grossVorladen } from "./gross.js?v=211";
+import { kreuzerNah } from "./kampf.js?v=214";
+import { zahl } from "./format.js?v=214";
+import { grossVorladen } from "./gross.js?v=214";
 
 let rahmen = null, letzte = 0, voraus = 0, begonnen = false, startFertig;
 // Erst wenn Welt und Mech im Kampf zu sehen sind, darf der Rest laden (Effekte, Upgrade-Bilder, Gegner)
@@ -19,7 +19,7 @@ export function buehneStarten(szene, fertig) {
   rahmen.title = "Kampf";
   rahmen.tabIndex = -1;
   rahmen.setAttribute("aria-hidden", "true");
-  rahmen.src = "buehne/index.html?v=211";
+  rahmen.src = "buehne/index.html?v=214";
   rahmen.addEventListener("load", () => {
     rahmen.contentWindow.ZAHL = zahl;
     fertig(rahmen.contentWindow);
@@ -68,6 +68,7 @@ export function buehneZeigen(z, o) {
   w.NURMENUE = window.VERDECKT = o.verdeckt; // VERDECKT hält auch die Sammel-Drohne an (drohne-bild.js)
   w.TEMPO = o.spielTempo;
   w.RAKNAME = o.raketen; // Ton je Raketen-Typ
+  w.RAKART = o.raketenArt; // Combo und Verstärkung sichtbar (Harry 31.12.2026)
   w.OHNEZAHLEN = o.ohneZahlen;
   // Fallendes Geld fliegt zur Anzeige oben
   w.GELDORT ||= () => {

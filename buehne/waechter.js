@@ -99,7 +99,7 @@
       ],
     },
     4: {
-      name: 'schildtraeger', gross: 1.45, hoch: 898, breit: 718, mitte: 420, schritt: 56, hub: 36,
+      name: 'schildtraeger', gross: 1.45, hoch: 898, breit: 718, mitte: 420, luft: 110, schritt: 56, hub: 36,
       auge: [['kopf', [450, 87], 42, '200,235,255']],
       teile: [
         { n: 'uarmH', b: 'unterarm', an: 'gewehr', g: [420, 125], p: [40, 65], r: 0.8, fern: 1 },
@@ -132,7 +132,7 @@
       ],
     },
     5: {
-      name: 'runenspinne', gross: 0.98, hoch: 534, breit: 900, mitte: 500, schritt: 34, hub: 34,
+      name: 'runenspinne', gross: 0.98, hoch: 534, breit: 900, mitte: 500, luft: 110, schritt: 34, hub: 34,
       auge: [['kopf', [168, 186], 46, '90,235,225']],
       teile: [
         { n: 'steg4', b: 'bein-oben', an: 'rumpf', g: [685, 309], p: [28, 119], k: 1.05, r: -0.5, fern: 2 },
@@ -344,7 +344,7 @@
       ],
     },
     12: {
-      name: 'reaktorhueter', gross: 1.5, hoch: 888, breit: 674, mitte: 400, schritt: 70, hub: 46,
+      name: 'reaktorhueter', gross: 1.5, hoch: 888, breit: 674, mitte: 400, luft: 110, schritt: 70, hub: 46,
       auge: [['kopf', [335, 64], 55, '90,235,255'], ['torso', [372, 234], 85, '90,235,255']],
       teile: [
         { n: 'ruecken', b: 'ruecken', an: 'torso', g: [515, 175], p: [130, 150] },
@@ -655,6 +655,8 @@
   };
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;
   const ausListe = (L, t) => { for (const [n, d] of L) if (!d || (t -= d) < 0) return n; };
+  // Harry 31.12.: auch die gemalten Wächter mit Beinen fliegen (luft = Höhe in Einheiten der Figur)
+  const lift = (F, f) => (F.luft || 0) * mass(F) * (window.EFFEKTE === 'aus' ? 1 : 1 + 0.18 * Math.sin(f.t * 0.3));
   function posenSchritt(f, dt) {
     const p = (f.fig ||= { n: 'stehen-1', seit: 9, ruhe: 0, pause: 0 }), x = (f.wi || 0) % 2 ? 'b' : 'a', A = ABLAUF[f.hw];
     p.seit += dt; p.ruhe += dt; p.pause -= dt;
@@ -669,7 +671,7 @@
       f.krit = 0;
       if (!z && ladung(f)) (z = A.laden[x]), (p.zuckt = undefined);
       if (!z && p.zuckt !== undefined && !(z = ausListe(A.zuck, (p.zuckt += dt)))) p.zuckt = undefined;
-      z ||= f.x > f.stop + 30 ? A.geht : f.br > 0.15 ? A.wach : ausListe(A.ruhe, p.ruhe % A.ruhe.reduce((n, q) => n + q[1], 0));
+      z ||= f.x > f.stop + 30 && !FIGUREN[f.hw].luft ? A.geht : f.br > 0.15 ? A.wach : ausListe(A.ruhe, p.ruhe % A.ruhe.reduce((n, q) => n + q[1], 0));
     }
     if (window.EFFEKTE === 'aus') z = 'stehen-1';
     if (z !== p.n) (p.n = z), (p.seit = 0); // harter Schnitt, die Feder federt ihn ab: beim Überblenden sähe man zwei Figuren
@@ -698,6 +700,17 @@
     cx.save(); cx.globalAlpha = ein;
     cx.translate(9 * rk, F.schwebt ? 6 * S(f.t * 0.13) - 6 : -Math.abs(S(f.gg || 0)) * 12 * w); cx.rotate(0.02 * S(f.gg || 0) * w + 0.008 * rk);
     cx.scale(1 + feder * 0.6, 1 - feder);
+    const h = lift(F, f);
+    if (h) {
+      cx.translate(0, -h);
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      for (const dx of [-0.13, 0.13]) { // Schubdüsen
+        const x = dx * F.breit * mass(F), r = 0.09 * F.hoch * mass(F), z = 1 + 0.18 * Math.sin(f.t * 2.3 + dx * 20), g = cx.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, 'rgba(255,235,180,.95)'); g.addColorStop(1, 'rgba(255,110,20,0)');
+        cx.save(); cx.translate(x, r * 0.8); cx.scale(0.45, 1.3 * z); cx.fillStyle = g; cx.fillRect(-r, -r, 2 * r, 2 * r); cx.restore();
+      }
+      cx.restore();
+    }
     if (!still && f.lebt && f.hp > 0) { const R = posenRegung(f.lebt); cx.translate(-R.vor, 0); cx.rotate(R.kipp); cx.scale(R.breit, R.hoch); }
     posenBild(cx, F, p.n, 1, ton);
     if (dunkel > 0.02) posenBild(cx, F, p.n, dunkel, 'rgb(6,6,10)');
@@ -891,7 +904,7 @@
       const F = FIGUREN[n];
       F.klein = Math.min(1, sicht / (F.gross * MECH));
       const m = mass(F), h = F.hoch * m, b = F.breit * m;
-      return { za: id(n), gd: { w: b, h, ox: -F.mitte * m, oy: -h, oben: (F.schwebt || 0) * 1.45 * m, b: b * 0.42, x: 0, q: F.qs[0], qs: F.qs }, te: { e: [0, -h * 0.85], c: 0 }, bild: F.posen ? F.bilder['pose-stehen-1'] : F.bilder[F.teile.find((q) => !q.an && !q.takte && !q.n.endsWith('u')).b] };
+      return { za: id(n), gd: { w: b, h, ox: -F.mitte * m, oy: -h, oben: (F.schwebt || F.luft || 0) * 1.45 * m, b: b * 0.42, x: 0, q: F.qs[0], qs: F.qs }, te: { e: [0, -h * 0.85], c: 0 }, bild: F.posen ? F.bilder['pose-stehen-1'] : F.bilder[F.teile.find((q) => !q.an && !q.takte && !q.n.endsWith('u')).b] };
     },
     weite: (f) => ((FIGUREN[f.hw].schritt || 60) * mass(FIGUREN[f.hw])) * 0.75,
     // Stelle eines Teils in Gegner-Einheiten ab Fuß; mit Zahlen wie bei allen Gegnern (Zielpunkt)
@@ -900,7 +913,7 @@
       if (typeof teil === 'number') return [teil, xy];
       if (F.posen) { const n = f.fig?.n || 'stehen-1'; const o = posenOrt(F, n, F.posen[n][2] || [80, 163]); // die Mündung geht mit der Bewegung aus posenRegung mit, sonst startet der Schuss neben dem Rohr
         const R = f.lebt && window.EFFEKTE !== 'aus' ? posenRegung(f.lebt) : { kipp: 0, hoch: 1, breit: 1, vor: 0 }, x = o[0] * R.breit, y = o[1] * R.hoch, c = Math.cos(R.kipp), sn = Math.sin(R.kipp);
-        return [x * c - y * sn - R.vor + 9 * (f.rk || 0), x * sn + y * c + (F.schwebt && window.EFFEKTE !== 'aus' ? 6 * Math.sin(f.t * 0.13) - 6 : 0)]; }
+        return [x * c - y * sn - R.vor + 9 * (f.rk || 0), x * sn + y * c - lift(F, f) + (F.schwebt && window.EFFEKTE !== 'aus' ? 6 * Math.sin(f.t * 0.13) - 6 : 0)]; }
       const p = mal(haltung(f)[teil], ...xy);
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];
     },
@@ -930,10 +943,11 @@
       return Math.max(0, -Math.atan2(M[1], M[0]) - (F.teile.find((q) => q.n === n).achse || 0));
     },
     // Sturz aus gemalten Bildern statt Zerfallen: ein Eintrag für die Trümmer der Bühne
-    sturz: (f) => ({ fall: f.hw, wurf: 1, x: f.x, y: f.y, a: window.EFFEKTE === 'aus' ? 60 : 0, T: 90, L: 24 }),
+    sturz: (f) => ({ fall: f.hw, hoch: lift(FIGUREN[f.hw], f), wurf: 1, x: f.x, y: f.y, a: window.EFFEKTE === 'aus' ? 60 : 0, T: 90, L: 24 }),
     AUFPRALL,
     sturzMalen(cx, t) {
       const F = FIGUREN[t.fall], n = ausListe(STURZ, t.a);
+      if (t.hoch) cx.translate(0, -t.hoch * Math.max(0, 1 - t.a / AUFPRALL)); // fällt aus der Luft
       posenBild(cx, F, n, 1);
     },
     // Gangart wie bei den übrigen Gegnern: 0 läuft, 1 rollt oder kettet, 2 schwebt
@@ -953,7 +967,7 @@
     bis: () => warten,
     // Auftritt: kommt schwarz aus dem Dunkel, nur die Augen leuchten; am Platz brüllt er einmal. gebruell() macht Staub und Steine
     schritt(f, dt, gebruell) {
-      const F = FIGUREN[f.hw], w = F.qs[(f.wi || 0) % F.qs.length], hz = (f.hz ||= {}), aus = f.stz !== undefined ? +(f.stz < HIEB - 1) : f.q ? +(f.q.i === 0 && !f.q.hieb) : ladung(f);
+      const F = FIGUREN[f.hw], w = F.qs[(f.wi || 0) % F.qs.length], hz = (f.hz ||= {}), aus = f.stz !== undefined ? +(f.stz < HIEB - 4) : f.q ? +(f.q.i === 0 && !f.q.hieb) : ladung(f);
       f.aus = f.stz === undefined ? undefined : sturzWeg(f).map((v) => v * mass(F) * 0.75); // Schatten und Lebensbalken ziehen mit
       const fern = Math.max(0, Math.min(1, (f.x - f.stop - 40) / 420));
       f.dk = f.hw > 100 ? 0 : Math.min(f.dk ?? 1, fern); // kleine Gegner kommen ohne Auftritt
@@ -962,6 +976,7 @@
       f.br = Math.max(0, (f.br || 0) - dt / 26);
       if (f.faust) f.cd = Math.max(f.cd, HOL); // erst wenn der Arm wieder dran ist, holt er neu aus
       f.rk = (f.rk || 0) * Math.pow(0.8, dt);
+      if (f.stz >= HIEB - 4 && f.stz < HIEB + 4) f.rk = 1; // Schlag beginnt vorher, damit die Waffe bei HIEB am Mech ist
       if ((REGUNG[f.hw] || F.posen) && window.EFFEKTE !== 'aus') {
         const z = (f.lebt ||= { uhr: 0, hol: 0, los: 0, dro: 0 }), ruhig = !aus && !f.q && f.rk < 0.05 && !f.br && f.da, nah = (k, ziel, s) => (z[k] += (ziel - z[k]) * Math.min(1, dt * s));
         z.uhr += dt;

@@ -1178,7 +1178,7 @@ const OEFF={1:[0,21,0,23],'1a':[14],'1b':[0,15],'1e':[0,25,0,23],'1g':[0,15],2:[
 OEF={lochrakete:26,lochbombe:26,dorn:20,pilum:22,schrott:64,haimaul:28,adler:18,flossentorpedo:36,feder:12,hschildraketen:14,hdruckrakete:11,hraeumrakete:28,hpanzerabwehr:13,hbunkerbrecher:11,hwirbelrakete:20,hbogenrakete:13},
 BRTG={prachtrakete:62,lochrakete:62,lochbombe:81,dorn:48,pilum:40,schrott:76,haimaul:42,adler:54,flossentorpedo:60,feder:36},
 // Geschosse, die trotzdem viel dünner als ihr Rohr waren
-GROB={patrone:2.5,saeure:1.7,schrott:1.8},
+GROB={patrone:2.5,saeure:1.7,schrott:1.8,schlacke:.7},
 // Faktor 0-1 auf das fertig skalierte Geschoss; g = dessen sonstige Vergrößerung, hw = Höhe eines Wächter-Geschosses
 lochQ=(b,g,KG,hw)=>{const f=b.f,z=b.z||1,L=f.boss||f.hw?OEF[b.stil]:(b.lo||OEFF[f.za]?.[f.s]||0)*KG;if(!L)return 1;
  const w=hw||(b.stil?(BRTG[b.stil]||0)*z*(GROB[b.stil]||1):{rakete:34,torpedo:32,lenk:22*z,cluster:36*z,bombe:34*z,granate:18*z,kugel:18*z}[b.k]||0)*g;return w>L?L/w:1};
@@ -2216,7 +2216,7 @@ function schBild(n){if(SCHK[n])return SCHK[n];const c=document.createElement('ca
 // Harry 31.12.: die feuernde Waffe bewegt sich. Jedes Rohr rutscht entlang seiner Achse in den Turm und federt zurück;
 // ausgeschnitten wird nur der Streifen ab der Mündung, so bleiben weder Schatten noch Löcher
 let SRB=null;function schRueck(im,q){const G=SCHMG[SCHZ-1];if(!G||q<.03)return im;const w=im.width,h=im.height,c=SRB||(SRB=document.createElement('canvas')),g=c.getContext('2d');c.width=w;c.height=h;g.drawImage(im,0,0);
- const L=w*.105,D=w*.052,r=w*.032*Math.min(1,q),v=w*.012;for(const[a,b]of G){const t=b<.5?.34:-.34;g.save();g.translate(a*w,b*h);g.rotate(t);g.beginPath();g.rect(-v,-D/2,L+v,D);g.clip();g.clearRect(-v,-D/2,L+v,D);
+ const L=w*.085,D=w*(SCHZ===9?.078:.06),r=w*.028*Math.min(1,q),v=w*.012;for(const[a,b]of G){const t=b<.5?.34:-.34;g.save();g.translate(a*w,b*h);g.rotate(t);g.beginPath();g.rect(-v,-D/2,L+v,D);g.clip();g.clearRect(-v,-D/2,L+v,D);
   g.translate(r,0);g.beginPath();g.rect(-v,-D/2,L+v-r,D);g.clip();g.rotate(-t);g.translate(-a*w,-b*h);g.drawImage(im,0,0);g.restore()}return c}
 const schStufe=f=>{const u=f.hp/f.mx;return u>.75?0:u>.5?1:u>.25?2:3};
 // Harry 29.12.2026: „die Schlachtkreuzer sollen auch durch große Portale am Himmel raus kommen“. Das Portal reißt noch während der Anfahrt auf, der Bug kommt zuerst, und das Schiff steht so früh am Halteplatz wie vorher.

@@ -684,15 +684,30 @@
       zuck: [['zuck-1', 3], ['zuck-2', 5]] };
   }
   {
-    const F = FIGUREN[7], fuss = [670, 1048], an = (n, m = [90, 620]) => (F.posen[n] = [0.5, 0, m, 0, fuss]); // Bezug wie die Einzelteile (Mitte, Höhe)
-    F.luft = F.schwebt; delete F.schwebt; F.posen = {};
-    for (let i = 1; i <= 4; i++) { an('stehen-' + i); an('saegen-' + i); an('raketen-' + i, [830, 215]); an('flammen-' + i, [352, 508]); }
-    an('treffer-1'); an('treffer-2'); for (let i = 1; i <= 5; i++) an('tod-' + i);
-    ABLAUF[7] = { ruhe: [['stehen-1', 14], ['stehen-2', 14], ['stehen-3', 14], ['stehen-4', 14]], geht: 'stehen-1', wach: 'stehen-1',
+    // Harry 31.12. „ruckelt, alles schwebt in der Luft“: steht am Boden, EIN Ruhebild (atmen macht der Code), je Angriff nur Ausholen und Schlag.
+    // fuss je Bild am stehenden Hinterfuß gemessen, damit er beim Wechsel nicht rutscht
+    const F = FIGUREN[7], an = (n, fuss = [670, 1048], m = [90, 620]) => (F.posen[n] = [0.5, 0, m, 0, fuss]);
+    delete F.schwebt; F.posen = {};
+    an('stehen-1');
+    an('saegen-2', [681, 1053]); an('saegen-3', [776, 1053]);
+    an('raketen-2', [688, 1028]); an('raketen-3', [708, 1018], [830, 215]);
+    an('flammen-2', [672, 1047]); an('flammen-3', [701, 1046], [352, 508]);
+    for (let i = 1; i <= 5; i++) an('tod-' + i);
+    ABLAUF[7] = { ruhe: [['stehen-1', 20]], geht: 'stehen-1', wach: 'stehen-1',
       laden: { a: 'saegen-2', b: 'raketen-2', c: 'flammen-2' }, feuer: { a: ['saegen-3'], b: ['raketen-3'], c: ['flammen-3'] },
-      nach: { a: [['saegen-3', 4], ['saegen-4', 6], ['stehen-1', 8]], b: [['raketen-3', 4], ['raketen-4', 6], ['stehen-1', 8]], c: [['flammen-3', 4], ['flammen-4', 6], ['stehen-1', 8]] },
-      zuck: [['treffer-1', 3], ['treffer-2', 5]] };
+      nach: { a: [['saegen-3', 5], ['saegen-2', 3]], b: [['raketen-3', 5], ['raketen-2', 3]], c: [['flammen-3', 5], ['flammen-2', 3]] },
+      zuck: [['stehen-1', 1]] }; // Treffer zeigt der Rückstoß, die gemalten Trefferbilder sprangen
   }
+  // Harry 31.12. „ruckelt“: die Bildwechsel im Stand waren eine Diashow. Ein Ruhebild (Schweben und Atmen macht der Code),
+  // je Angriff nur Ausholen und Schuss. Wächter 7 oben ist schon so gebaut, abgenommene Wächter bleiben wie sie sind
+  for (const n of [5, 10, 11, 12]) {
+    const A = ABLAUF[n], r = A.ruhe[0][0];
+    FIGUREN[n].ruhig = 1;
+    Object.assign(A, { ruhe: [[r, 20]], geht: r, wach: r, zuck: [[r, 1]] });
+    for (const x in A.feuer) A.nach[x] = [[A.feuer[x].at(-1), 5], [A.laden[x], 3]];
+  }
+  // Flieger kippen nur zum Schuss nach vorn, sonst stehen sie gerade
+  const kipp = (F, f) => F.ruhig && f.lebt ? NEIG * Math.min(1, Math.max(f.lebt.hol, f.lebt.los)) : NEIG;
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;
   const ausListe = (L, t) => { for (const [n, d] of L) if (!d || (t -= d) < 0) return n; };
   // Harry 31.12.: auch die gemalten Wächter mit Beinen fliegen (luft = Höhe in Einheiten der Figur)
@@ -713,7 +728,7 @@
       if (!z && p.zuckt !== undefined && !(z = ausListe(A.zuck, (p.zuckt += dt)))) p.zuckt = undefined;
       z ||= f.x > f.stop + 30 && !FIGUREN[f.hw].luft ? A.geht : f.br > 0.15 ? A.wach : ausListe(A.ruhe, p.ruhe % A.ruhe.reduce((n, q) => n + q[1], 0));
     }
-    if (window.EFFEKTE === 'aus') z = FIGUREN[f.hw].posen['flug-1'] ? 'flug-1' : 'stehen-1';
+    if (window.EFFEKTE === 'aus') z = FIGUREN[f.hw].ruhig ? A.wach : FIGUREN[f.hw].posen['flug-1'] ? 'flug-1' : 'stehen-1';
     if (z !== p.n) (p.n = z), (p.seit = 0); // harter Schnitt, die Feder federt ihn ab: beim Überblenden sähe man zwei Figuren
   }
   // Stelle im Bild einer Haltung, in Gegner-Einheiten ab Fuß
@@ -741,7 +756,7 @@
     cx.translate(9 * rk, F.schwebt ? 6 * S(f.t * 0.13) - 6 : -Math.abs(S(f.gg || 0)) * 12 * w); cx.rotate(0.02 * S(f.gg || 0) * w + 0.008 * rk);
     cx.scale(1 + feder * 0.6, 1 - feder);
     cx.translate(0, -lift(F, f));
-    if (F.luft) cx.rotate(-NEIG);
+    if (F.luft) cx.rotate(-kipp(F, f));
     else if (!still && f.lebt && f.hp > 0) { const R = posenRegung(f.lebt); cx.translate(-R.vor, 0); cx.rotate(R.kipp); cx.scale(R.breit, R.hoch); }
     posenBild(cx, F, p.n, 1, ton);
     if (dunkel > 0.02) posenBild(cx, F, p.n, dunkel, 'rgb(6,6,10)');
@@ -943,7 +958,7 @@
       const F = FIGUREN[f.hw], m = mass(F);
       if (typeof teil === 'number') return [teil, xy];
       if (F.posen) { const n = f.fig?.n || 'stehen-1'; const o = posenOrt(F, n, F.posen[n][2] || [80, 163]); // die Mündung geht mit der Bewegung aus posenRegung mit, sonst startet der Schuss neben dem Rohr
-        const R = !F.luft && f.lebt && window.EFFEKTE !== 'aus' ? posenRegung(f.lebt) : { kipp: F.luft ? -NEIG : 0, hoch: 1, breit: 1, vor: 0 }, x = o[0] * R.breit, y = o[1] * R.hoch, c = Math.cos(R.kipp), sn = Math.sin(R.kipp);
+        const R = !F.luft && f.lebt && window.EFFEKTE !== 'aus' ? posenRegung(f.lebt) : { kipp: F.luft ? -kipp(F, f) : 0, hoch: 1, breit: 1, vor: 0 }, x = o[0] * R.breit, y = o[1] * R.hoch, c = Math.cos(R.kipp), sn = Math.sin(R.kipp);
         return [x * c - y * sn - R.vor + 9 * (f.rk || 0), x * sn + y * c - lift(F, f) + (F.schwebt && window.EFFEKTE !== 'aus' ? 6 * Math.sin(f.t * 0.13) - 6 : 0)]; }
       const p = mal(haltung(f)[teil], ...xy);
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];

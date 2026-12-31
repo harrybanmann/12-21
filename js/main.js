@@ -791,7 +791,7 @@ function kampfZeichnen() {
   $("spieler-balken").style.width = (100 * z.spielerLeben) / z.maxLeben + "%";
   schreib("spieler-leben", zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben)));
 
-  const beute = Math.max(0, ...z.gegner.filter((g) => !g.boss && !g.zwischen).map((g) => g.beute || 0));
+  const beute = Math.max(0, ...z.gegner.filter((g) => !g.boss && !g.zwischen && !g.farb) /* Farb-Welle zahlt ohne Gold-Bonus (Balancing) */.map((g) => g.beute || 0));
   if (beute && !heimfahrt) goldZeigen($("arena"), (c) => !!buehneFenster?.GOLDBILD?.(c, zeitalter().nummer), () => goldLohn(beute));
   // Der Vorschau-Chip „Evo n ▶“ gehört nur in den Kampf.
   const chip = $("evo-chip");

@@ -112,5 +112,5 @@
 @media (prefers-reduced-motion: reduce) { #ma *::before, #ma .ma-funke, #ma .ma-huelse { display: none !important; } }
 
 /* Harry 31.12.: „die 100% verdecken fast den kompletten Balken“: Zahl über den Balken, klein, ohne Kasten */
-.kampf #ma-zahl { position: relative; top: -13px; background: none; padding: 0 2px; font-size: 12px; line-height: 14px; }
-.kampf #ma-zahl b { font-size: 13px; line-height: 14px; }
+.kampf #ma > #ma-zahl { position: relative; top: -13px; background: none; padding: 0 2px; font-size: 12px; line-height: 14px; }
+.kampf #ma > #ma-zahl b { font-size: 13px; line-height: 14px; }

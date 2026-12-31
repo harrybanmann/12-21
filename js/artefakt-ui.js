@@ -344,15 +344,14 @@ function teilAusbauen(api, id, danach) {
 
 export function miningSeite(fenster, api) {
   const { farm, teile, zahl } = api;
-  // Neue Rechner ohne eigenes Bild zeigen vorläufig das der Art davor
-  const RECHNER = ["Netbook", "Laptop", "Tower-PC", "Büro-PC", "Profi-PC", "Gaming-PC", "2× Grafik", "Grafik-Rig", "Schrank", "Server", "Halle", "Miner"], RECHNER_BILD = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5];
+  const RECHNER = ["Netbook", "Laptop", "Tower-PC", "Büro-PC", "Profi-PC", "Gaming-PC", "2× Grafik", "Grafik-Rig", "Schrank", "Server", "Halle", "Miner"], RECHNER_BILD = [[0, 2], [0, 7], [1, 7], [1, 2], [2, 7], [2, 2], [3, 7], [3, 2], [4, 7], [4, 2], [5, 7], [5, 2]];
   const STROM = ["Steckdose", "Balkon", "Windrad", "Solar", "Solarpark", "Windpark", "Biogas", "Wasser", "Staudamm", "Erdwärme", "Fusion", "Kraftwerk"];
   const STROM_BILD = [[6, 2], [0, 6], [1, 6], [7, 2], [2, 6], [3, 6], [4, 6], [0, 3], [5, 6], [6, 6], [7, 6], [1, 3]], R = RECHNER.length, S = STROM.length, TEILE = ["Öko-Strom", "Rechnerteil", "Netzteil", "Kühlung", "Internet", "Regal"];
   const TEIL_ID = ["mi-oekostrom", "mi-rechnerteil", "mi-netzteil", "mi-kuehlung", "mi-internet", "mi-regal"], AUSBAU = [null, null, "netzteil", "kuehlung", "internet", "regale"];
   const q = seiteBauen(
     fenster,
     '<section id="geld-seite"><div class="gs an" id="mining"><div id="mraum"></div><div id="mzeile"><span><span class="mu">Ertrag</span> <b class="go"></b></span><span><span class="mu">Strom</span> <b></b></span><span><span class="mu">Plätze</span> <b></b></span></div>' +
-      '<div class="kr" id="mrechner">' + RECHNER.map((n, i) => kachel(RECHNER_BILD[i], 2, n)).join("") + '</div><div class="kr vier" id="mstrom">' + STROM.map((n, i) => kachel(...STROM_BILD[i], n)).join("") + '</div><div class="kr" id="mteile">' + TEILE.map((n, i) => kachel(2 + i, 3, n)).join("") + "</div>" +
+      '<div class="kr" id="mrechner">' + RECHNER.map((n, i) => kachel(...RECHNER_BILD[i], n)).join("") + '</div><div class="kr vier" id="mstrom">' + STROM.map((n, i) => kachel(...STROM_BILD[i], n)).join("") + '</div><div class="kr" id="mteile">' + TEILE.map((n, i) => kachel(2 + i, 3, n)).join("") + "</div>" +
       '<div class="zl" id="mkarte"><div><span class="h"></span><br><span class="mu"></span></div><button class="kn" id="mkauf" type="button"><span></span><small></small></button></div></div></section>',
   );
   let wahl = 0, raum = null;
@@ -372,7 +371,7 @@ export function miningSeite(fenster, api) {
       for (let i = re.length - 1; i >= 0; i--)
         for (let m = 0; m < re[i].anzahl && platz < 40; m++, platz++) {
           const s = platz >> 1;
-          html += `<i class="g lauf" style="--x:${RECHNER_BILD[i]};--y:2;left:${[0.207, 0.402, 0.6, 0.796][s % 4] * 405 + (platz % 2 ? 12 : -12)}px;top:${[0.387, 0.4975, 0.608, 0.719, 0.82][4 - (s >> 2)] * 225.8}px;animation-delay:-${(platz * 0.37) % 1.6}s"></i>`;
+          html += `<i class="g lauf" style="--x:${RECHNER_BILD[i][0]};--y:${RECHNER_BILD[i][1]};left:${[0.207, 0.402, 0.6, 0.796][s % 4] * 405 + (platz % 2 ? 12 : -12)}px;top:${[0.387, 0.4975, 0.608, 0.719, 0.82][4 - (s >> 2)] * 225.8}px;animation-delay:-${(platz * 0.37) % 1.6}s"></i>`;
         }
       q("#mraum").innerHTML = html;
     }

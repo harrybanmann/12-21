@@ -17,7 +17,6 @@
     1: {
       name: 'knochenbrecher', arm: 1, gross: 1.35, hoch: 878, breit: 900, mitte: 540, schwebt: 250, // Harry 31.12.: fliegt und greift aus der Luft an
       auge: [['kopf', [418, 191], 42, '255,120,30']],
-      duesen: [[692, 874, 1], [414, 861, 0.75]],
       teile: [
         { n: 'armH', b: 'oberarm', an: 'torso', g: [352, 262], p: [128, 81], r: -0.4, fern: 1 },
         { n: 'uarmH', b: 'unterarm', an: 'armH', g: [385, 423], p: [265, 69], fern: 1 },
@@ -772,48 +771,27 @@
       }
       for (const n in F.posen) F.bilder['pose-' + n] = Object.assign(new Image(), { src: `waechter/${F.name}/pose-${n}.webp` });
       if (!F.posen) for (const q of F.teile) for (const b of namen(q)) F.bilder[b] ||= Object.assign(new Image(), { src: `waechter/${F.name}/${b}.webp` });
-      if (F.arm) for (const n of ['hol', 'ab', 'offen', 'zu']) F.bilder['arm-' + n] = Object.assign(new Image(), { src: `waechter/${F.name}/arm-${n}.webp` });
+      if (F.arm) for (const n of ['schweben', 'ausholen', 'stoss', 'offen', 'funken', 'zurueck']) F.bilder['flug-' + n] = Object.assign(new Image(), { src: `waechter/${F.name}/flug-${n}.webp` });
     }
     return F;
   }
-  // Abgeschossene Greifarme (Harrys „passt“, Stand 4 vom 29.12.2026): während des Angriffs steht statt der Einzelteile ein gemaltes Ganzbild da
-  // (Wurfpose, dann Abschusspose mit Armstumpf) und der Unterarm fliegt an der Kette. Takte: am Mech zupacken (GRIFF), zurück, einrasten (RAST)
-  // Zeitleiste des abgenommenen Films (uebergabe-waechter-arm/m.py): Filmbilder zu 60 ms, 1 Takt der Bühne = 70 ms; Maße in Filmpunkten mal Q.
-  // Der Arm folgt nur der Uhr ab dem Abschuss, nie dem Geschoss: Flug 9 Bilder, Griff 9, Rückweg 18, Einrasten 8. HOL: Ausholen 10 Bilder, dann 6 halten
-  const Q = 2.867, BILD = 6 / 7, FLUG = 9, GRIFF = 9, HEIM = 18, RAST = 8, ENDE = FLUG + GRIFF + HEIM, HOL = 16 * BILD;
-  // Bildpunkte in den arm-*.webp; 1 Bildpunkt = 2 Einheiten der Figur. rast = Ellbogen, an dem der Unterarm einrastet
-  const ARM = { hol: { fuss: [247, 439], rast: [122, 149] }, ab: { fuss: [204, 439], stumpf: [11, 157] }, offen: { vorn: [21, 48], heck: [233, 32] }, zu: { vorn: [20, 48], heck: [232, 32] } };
+  // Luftangriff des ersten Waechters (Harry 31.12.: die Greif-Animation mit Kette sah schlecht aus, neue Bilder): sechs gemalte
+  // Ganzbilder mit Flammen und Funken. Takte: Stoss zum Mech (FLUG), zupacken (GRIFF), zurueckschweben (HEIM).
+  // Die Uhr laeuft ab dem Abschuss (unsichtbares Geschoss, faust() in index.html), sein Treffer faellt auf j = FLUG
+  const Q = 2.867, BILD = 6 / 7, FLUG = 9, GRIFF = 9, HEIM = 18, ENDE = FLUG + GRIFF + HEIM, HOL = 16 * BILD;
+  // Bildpunkte in flug-*.webp (halbe Groesse der Vorlage; 1 Punkt = 2 * GROSS Einheiten): Sohle und Greiferrachen
+  const GROSS = 0.92, SOHLE = [268, 564], RACHEN = [112, 405];
   const armZeigen = (F) => !!F.arm;
-  function funken(cx, radial, x, y, u, n, weit) {
-    cx.save(); cx.globalCompositeOperation = 'lighter'; cx.lineCap = 'round'; cx.strokeStyle = `rgba(255,${220 - 100 * u | 0},90,${1 - u})`; cx.lineWidth = 14 * (1 - u) + 3;
-    for (let i = 0; i < n; i++) { const a = i * 2.4, r = weit * (0.25 + u) * (0.6 + ((i * 7) % 5) / 8), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r + 170 * u * u; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(px - Math.cos(a) * 62 * (1 - u), py - Math.sin(a) * 62 * (1 - u)); cx.stroke(); }
-    radial(x, y, 130 * (1 - u) + 24, 'rgba(255,220,150,1)', 'rgba(255,90,0,0)', 0.8 * (1 - u)); cx.restore();
-  }
-  function kette(cx, p, q, sag) {
-    const n = Math.max(2, Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 49)), an = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t + 2 * t * (1 - t) * sag];
-    for (let i = 0; i < n; i++) {
-      const a = an(i / n), b = an((i + 1) / n);
-      cx.beginPath();
-      if (i % 2) cx.moveTo(...a), cx.lineTo(...b);
-      else cx.ellipse((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 38, 20, Math.atan2(b[1] - a[1], b[0] - a[0]), 0, 7);
-      cx.strokeStyle = '#1e1a18'; cx.lineWidth = i % 2 ? 23 : 17; cx.stroke(); cx.strokeStyle = '#968c80'; cx.lineWidth = i % 2 ? 11 : 8; cx.stroke();
-    }
-  }
-  // Stand des Arms zum Filmbild j ab Abschuss (j < 0: steht oder holt aus, hol = 0..1). Alles in Einheiten der Figur, ziel = Griffpunkt am Mech.
-  // Eigene Funktion ohne Zeichnen, damit tests/waechter.test.mjs sie gegen die Werte aus m.py prüft
-  function armStand(F, j, hol, ziel) {
-    const sanft = (u) => u * u * (3 - 2 * u), misch = (a, b, u) => a + (b - a) * u;
-    if (!(j >= 0) || j >= ENDE + RAST) return { pose: 'hol', dx: 34 * Q * sanft(hol), w: 0.1745 * sanft(hol), sq: 1 - 0.06 * sanft(hol) };
-    if (j >= ENDE) { const k = j - ENDE; return { pose: 'hol', dx: Math.sin(k * 1.7) * 10 * Q * Math.exp(-k / 3), w: 0, sq: 1, rast: k / RAST }; }
-    const ab = Math.exp(-j / 9), dx = -26 * Q * ab, w = -0.1222 * ab, fx = F.mitte + dx;
-    const sx = (ARM.ab.stumpf[0] - ARM.ab.fuss[0]) * 2, sy = (ARM.ab.stumpf[1] - ARM.ab.fuss[1]) * 2;
-    const stumpf = [fx + sx * Math.cos(w) - sy * Math.sin(w), F.hoch + sx * Math.sin(w) + sy * Math.cos(w)], a0 = [stumpf[0] - 95 * Q, stumpf[1]];
-    let pos, bild = 'offen', flamme = 0, sag;
-    if (j < FLUG) { const u = Math.min(1, (j + 1) / FLUG); pos = [misch(a0[0], ziel[0], u ** 1.4), misch(a0[1], ziel[1], u) - 40 * Q * Math.sin(Math.PI * u)]; flamme = 1; sag = 8; }
-    else if (j < FLUG + GRIFF) { pos = [ziel[0] + (Math.floor(j) % 2 && j < 13 ? 3 * Q : 0), ziel[1]]; if (j >= 11) bild = 'zu'; sag = 8 + Math.min(30, (j - FLUG) * 6); }
-    else { const u = sanft((j - FLUG - GRIFF) / HEIM); pos = [misch(ziel[0], a0[0], u), misch(ziel[1], a0[1], u) - 25 * Q * Math.sin(Math.PI * u)]; if (u < 0.75) bild = 'zu'; if (u > 0.55 && u < 0.93) flamme = -1; sag = 34 * (1 - u); }
-    const A = ARM[bild], ecke = [pos[0] - A.vorn[0] * 2, pos[1] - A.vorn[1] * 2];
-    return { pose: 'ab', dx, w, sq: 1, stumpf, pos, bild, flamme, sag: sag * Q, ecke, heck: [ecke[0] + A.heck[0] * 2, ecke[1] + A.heck[1] * 2] };
+  // Bild und Versatz zum Filmbild j (j < 0: schwebt oder holt aus, hol = 0..1), ziel = Griffpunkt am Mech, alles in Einheiten
+  // der Figur. Ohne Zeichnen, damit tests/waechter.test.mjs die Folge pruefen kann
+  function flugStand(F, j, hol, ziel) {
+    const sanft = (u) => u * u * (3 - 2 * u), aus = 34 * Q;
+    if (!(j >= 0) || j >= ENDE) return { bild: hol > 0.05 ? 'ausholen' : 'schweben', dx: aus * sanft(hol), dy: 0 };
+    const x = ziel[0] - (F.mitte + (RACHEN[0] - SOHLE[0]) * 2 * GROSS), y = ziel[1] - (F.hoch + (RACHEN[1] - SOHLE[1]) * 2 * GROSS);
+    if (j < FLUG) { const u = j / FLUG; return { bild: 'stoss', dx: aus + (x - aus) * u ** 1.4, dy: y * u - 40 * Q * Math.sin(Math.PI * u) }; }
+    if (j < FLUG + GRIFF) return { bild: j < FLUG + 2 ? 'offen' : 'funken', dx: x + (j >= FLUG + 2 && Math.floor(j) % 2 ? 3 * Q : 0), dy: y };
+    const u = sanft((j - FLUG - GRIFF) / HEIM);
+    return { bild: 'zurueck', dx: x * (1 - u), dy: y * (1 - u) - 25 * Q * Math.sin(Math.PI * u) };
   }
   // Zeichnet in den Einheiten der Figur; bild(name, x, y) malt das gefärbte Bild und gibt seine Größe zurück
   // Harry 29.12.2026 zu Stand 7: „ich hoffe der boss bewegt sich auch mehr im spiel“. Der gemalte Wächter lebt: er atmet,
@@ -850,35 +828,21 @@
     for (let a = 0; a < h; a += 3) { const u = Math.max(0, (fy - a - 1.5) / fy), b = 1 + V.brust * brustkorb(u); g.drawImage(im, 0, a, w, 3, R + V.bieg * u ** 1.6 + (w / 2) * (1 - b), a, w * b, 3); }
     for (let a = 0; a < T.width; a += 4) { const s = armHub(V, (a + 2 - R - w / 2) / (w / 2)); cx.drawImage(T, a, 0, 4, h, x + (a - R) * 2, y + fy * 2 * (1 - s), 8.4, h * 2 * s); }
   }
-  function arm(cx, F, f, m, TM, KG, radial, ton, bild) {
+  function arm(cx, F, f, m, TM, KG, radial, bild) {
     let st = f.faust;
-    if (st && (TM - st.ab) / BILD >= ENDE + RAST) st = f.faust = undefined;
+    if (st && (TM - st.ab) / BILD >= ENDE) st = f.faust = undefined;
     const j = st ? (TM - st.ab) / BILD : -1;
-    if (st && j >= ENDE && !st.rast) (st.rast = 1), ton?.('gegner-treffer');
     // Ausholen: die letzten Takte vor dem Schuss (f.cd läuft ab, dann wartet f.q noch v Takte)
     const v = F.qs[(f.wi || 0) % F.qs.length].v || 0, hol = st || !f.an ? 0 : Math.max(0, Math.min(1, ((f.q ? HOL - v + f.q.t : HOL - v - f.cd) * 70) / 600));
-    const S = armStand(F, j, hol, st && [(st.x - f.x) / (KG * m) + F.mitte, F.hoch - 62 * Q + (F.schwebt || 0) * (1 + 0.45 * Math.sin(f.t * 0.3))]);
-    const geht = f.x > f.stop + 6 ? Math.abs(Math.sin(f.gg || 0)) * 28 : 0; // Schritt beim Auftritt
-    const P = ARM[S.pose], fx = F.mitte + S.dx, V = leben(TM, j, hol, f.hit);
-    cx.save(); cx.translate(fx, F.hoch - geht); cx.rotate(S.w); cx.scale(1, S.sq * V.sq);
-    bild(S.pose, -P.fuss[0] * 2, -P.fuss[1] * 2, V, P.fuss[1]);
+    const ziel = st && [(st.x - f.x) / (KG * m) + F.mitte, F.hoch - 62 * Q + (F.schwebt || 0) * (1 + 0.45 * Math.sin(f.t * 0.3))];
+    const S = flugStand(F, j, hol, ziel);
+    cx.save(); cx.translate(F.mitte + S.dx, F.hoch + S.dy); cx.scale(GROSS, GROSS);
+    bild(S.bild, -SOHLE[0] * 2, -SOHLE[1] * 2, leben(TM, j, hol, f.hit), SOHLE[1]);
     cx.restore();
-    if (S.pose === 'ab') { const d = versatz(V, bild('ab')[0] / 2, P.fuss[1], ...ARM.ab.stumpf); S.stumpf = [S.stumpf[0] + d[0] * 2, S.stumpf[1] + d[1] * 2]; } // die Kette hängt am verbogenen Körper
-    if (S.rast !== undefined) return void funken(cx, radial, fx + (ARM.hol.rast[0] - ARM.hol.fuss[0]) * 2, F.hoch + (ARM.hol.rast[1] - ARM.hol.fuss[1]) * 2, S.rast, 16, 80 * Q);
-    if (S.pose !== 'ab') return;
-    kette(cx, S.stumpf, S.heck, S.sag);
-    if (S.flamme) {
-      const [bw, bh] = bild(S.bild), x0 = S.flamme > 0 ? S.heck[0] : S.ecke[0] + bw * 0.45, y0 = S.flamme > 0 ? S.heck[1] : S.ecke[1] + bh * 0.75;
-      cx.save(); cx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 5; i++) radial(x0 + S.flamme * (10 + i * 17) * Q + (Math.random() * 6 - 3) * Q, y0 + (S.flamme > 0 ? 0 : (4 + i * 3) * Q), (24 - i * 3.5) * Q, i ? 'rgba(255,150,50,1)' : 'rgba(255,245,200,1)', 'rgba(255,60,0,0)', 0.9 - i * 0.13);
-      cx.restore();
-    }
-    bild(S.bild, ...S.ecke);
-    if (j < 6) { funken(cx, radial, ...S.stumpf, j / 6, 16, 80 * Q); cx.save(); cx.globalCompositeOperation = 'lighter'; radial(S.stumpf[0] - 20 * Q, S.stumpf[1], (60 * (1 - j / 6) + 10) * Q, 'rgba(255,230,170,1)', 'rgba(255,120,0,0)', 1 - j / 6); cx.restore(); }
-    if (j >= FLUG && j < FLUG + 7) funken(cx, radial, S.pos[0] - 10 * Q, S.pos[1], (j - FLUG) / 7, 16, 70 * Q);
+    if (S.bild === 'funken') { cx.save(); cx.globalCompositeOperation = 'lighter'; radial(ziel[0], ziel[1], (34 + Math.random() * 26) * Q, 'rgba(225,250,255,1)', 'rgba(60,180,255,0)', 0.55 + Math.random() * 0.35); cx.restore(); }
   }
   window.HWAECHTER = {
-    FIGUREN, haltung, armStand, leben, versatz, regung, REGUNG,
+    FIGUREN, haltung, flugStand, leben, versatz, regung, REGUNG,
     laden,
     // Nummer der Figur, wenn alles geladen ist, sonst 0
     bereit: (n) => { const F = laden(n); return F && Object.values(F.bilder).every(ok) ? n : 0; },
@@ -978,14 +942,8 @@
       if (armZeigen(F)) {
         const hoch = F.schwebt && window.EFFEKTE !== 'aus' ? F.schwebt * (1 + 0.45 * Math.sin(f.t * 0.3)) : F.schwebt || 0; // wie wipp in haltung()
         cx.translate(0, -hoch);
-        if (ein > 0) { // Schubflammen unter den Fuessen: man soll sehen, dass er fliegt
-          cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ein;
-          for (const [x, y, g] of F.duesen || []) { const z = 1 + 0.18 * Math.sin(f.t * 2.3 + x); for (let i = 0; i < 4; i++) radial(x, y + i * 42 * g * z, (80 - i * 15) * g, 'rgba(' + (i ? '80,160,255' : '235,250,255') + ',1)', 'rgba(40,110,255,0)', 0.9 - i * 0.16); }
-          cx.restore();
-        }
-        arm(cx, F, f, m, TM, KG, radial, klang, (n, x, y, V, fy) => {
-          const im = F.bilder['arm-' + n], bx = im.naturalWidth * 2, by = im.naturalHeight * 2;
-          if (x === undefined) return [bx, by];
+        arm(cx, F, f, m, TM, KG, radial, (n, x, y, V, fy) => {
+          const im = F.bilder['flug-' + n], bx = im.naturalWidth * 2, by = im.naturalHeight * 2;
           cx.globalAlpha = ein;
           if (V && ein >= 1 && dunkel <= 0.02 && window.EFFEKTE !== 'aus') return void verformt(cx, ton ? gefaerbt(im, ton) : im, x, y, V, fy); // erst wenn er ganz da ist: durchscheinende Streifen zeigten Nähte
           cx.drawImage(ton ? gefaerbt(im, ton) : im, x, y, bx, by);

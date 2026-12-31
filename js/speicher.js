@@ -1,21 +1,21 @@
-import { rigsPruefen } from "./rigs.js?v=206";
-import { handelPruefen } from "./handel.js?v=206";
-import { neueForschung, forschungPruefen } from "./forschung.js?v=206";
-import { reiseExp, permaBaum } from "./perma.js?v=206";
-import { loginPruefen } from "./login.js?v=206";
-import { erfolgePruefen } from "./erfolge.js?v=206";
-import { raketenPruefen } from "./faehigkeiten.js?v=206";
-import { statistikPruefen } from "./statistik.js?v=206";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=206";
-import { taeglichPruefen } from "./taeglich.js?v=206";
-import { drohnePruefen } from "./drohne.js?v=206";
-import { zielPruefen } from "./zieldrohne.js?v=206";
-import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=206";
-import { uhrPruefen } from "./uhr.js?v=206";
-import { einstiegPruefen, neuerEinstieg } from "./einstieg.js?v=206";
-import { schildPruefen } from "./schild.js?v=206";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=206";
-import { pilotPruefen } from "./pilot.js?v=206";
+import { rigsPruefen } from "./rigs.js?v=207";
+import { handelPruefen } from "./handel.js?v=207";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=207";
+import { reiseExp, permaBaum } from "./perma.js?v=207";
+import { loginPruefen } from "./login.js?v=207";
+import { erfolgePruefen } from "./erfolge.js?v=207";
+import { raketenPruefen } from "./faehigkeiten.js?v=207";
+import { statistikPruefen } from "./statistik.js?v=207";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=207";
+import { taeglichPruefen } from "./taeglich.js?v=207";
+import { drohnePruefen } from "./drohne.js?v=207";
+import { zielPruefen } from "./zieldrohne.js?v=207";
+import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=207";
+import { uhrPruefen } from "./uhr.js?v=207";
+import { einstiegPruefen, neuerEinstieg } from "./einstieg.js?v=207";
+import { schildPruefen } from "./schild.js?v=207";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=207";
+import { pilotPruefen } from "./pilot.js?v=207";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 

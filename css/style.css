@@ -1355,7 +1355,7 @@ html body #kopf #chip-held { justify-self: start; display: flex; gap: 6px; paddi
 html body #kopf .chip-bild { flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid #2b8ea3; border-radius: 8px; background-color: #0c1118; }
 html body #kopf .chip-bild::before { display: none; }
 html body #kopf .chip-spalte { display: grid; gap: 2px; justify-items: start; }
-html body #kopf #chip-staerke { font: 600 12px/12px Inter, sans-serif; color: var(--a-gold); order: 2; }
+html body #kopf #chip-staerke { font: 600 12px/12px Inter, sans-serif; color: var(--a-gold); order: 2; white-space: nowrap; }
 html body #kopf .xp-balken { width: 64px; height: 19px; background: none; position: relative; overflow: visible; }
 html body #kopf .xp-balken::before { content: ""; position: absolute; inset: 14px 0 0; border: 1px solid #174556; border-radius: 3px; background: #020509; }
 html body #kopf #chip-xp { top: 15px; bottom: 1px; left: 1px; max-width: 62px; border-radius: 2px; background: linear-gradient(90deg, #0e7490, #3fe8ff); }

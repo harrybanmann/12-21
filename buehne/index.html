@@ -453,7 +453,7 @@ const BO={"1":{"w":[{"k":"rakete","m":[[-219,167]],"n":6,"i":2.4,"d":0.0442},{"k
 
 if(window.BOSS_NEU===undefined)window.BOSS_NEU=true;
 // Boss 1 bis 3: eigene Munition. Art, Schaden, Anzahl und Takt der Waffen bleiben, neu sind Aussehen (stil) und die gemalten Muendungen in Prozent des Bildes
-const BSTIL={1:[['fels',[[6.9,46.2],[10.3,44.7],[13.1,48.2],[5.9,50.6],[12.4,52.8],[9,54.1]]],['armlaser',[[8.6,62.4],[90.1,67.7]]],['brocken',[[9.5,49.3]]]],
+const BSTIL={1:[['lochrakete',[[6.9,46.2],[10.3,44.7],[13.1,48.2],[5.9,50.6],[12.4,52.8],[9,54.1]]],['armlaser',[[8.6,62.4],[90.1,67.7]]],['lochbombe',[[9.5,49.3]]]],
 2:[['saeure',[[4.2,57.4],[56.5,63]]],['dorn',[[21.7,10.7],[25.3,10.7],[19.7,14.3],[23.4,14.3],[26.4,14.3],[21.7,17.8],[25.3,17.8]]],['klauenlaser',[[5.2,67.6],[57.9,73.7]]]],
 3:[['glut',[[30.2,56],[6.2,47.5]]],['patrone',[[59.9,51.5]]],['ofen',[[48.7,28.7]]]],
 4:[['muenze',[[3.5,48],[6.5,45.5],[9.5,48.5],[9,52.5],[6.5,55.5],[3.5,53]]],['barren',[[24.1,11],[66.6,9.6],[24.1,14.5]]],['saegeblatt',[[84.2,59.3]]]],
@@ -493,6 +493,8 @@ Object.assign(BSTIL,{7:[['leuchtspur',[[4.5,49],[61,51.3]]],['adler',[[36.5,8],[
 if(BOSS_NEU)for(const b in BSTIL)BSTIL[b].forEach(([stil,m],i)=>{const q=BO[b].p.s,w=BO[b].w[i];w.stil=stil;w.m=m.map(([x,y])=>[q[0]+x*q[2]/100,q[1]+y*q[3]/100])});
 // Boss 2: die dritte Waffe kommt aus den gemalten Armlasern, also auch als Laser (Schaden je Salve bleibt)
 if(BOSS_NEU){const w=BO[2].w[2];Object.assign(w,{k:'laser',d:w.n*w.d/8,n:8,i:1.6,z:1.1,c:'90,240,240'})}
+// Harry 31.12. („richtige Laser, die den Mech treffen“): die Armlaser von Boss 1 und 2 sind durchgehende Strahlen, Schaden je Salve bleibt
+if(BOSS_NEU)for(const w of[BO[1].w[1],BO[2].w[2]])Object.assign(w,{k:'strahl',d:w.n*w.d/2,n:2,i:14,c:'90,240,240'});
 const BSTOFF={1:['#8a8178','#6b5548'],2:['#7f9a3c','#e0cfa0'],3:['#c08a45','#7a2f35'],4:['#d8a83a','#5f5a50'],5:['#b5322a','#8b9098'],6:['#7a4238','#6e7888'],7:['#2f5c9a','#e0d2b0'],8:['#1f6470','#9a5a3a'],9:['#1f4a38','#d8a83a'],10:['#4a4540','#a0522a'],11:['#c4c8d2','#6a3fa8'],12:['#2a2430','#e0408a']}; // was abplatzt: Stein, Panzer, Messing
 const bossZ=()=>window.BOSSZ||0;
 const BOH=()=>580+240*((TIPS[EVO]||{}).lo||[1]).length; // Raketen treffen immer, dazu Zahl der Rohre: etwa 25 s je Kampf
@@ -741,6 +743,9 @@ const STIL={
  // Boss 1 (Harry 31.12.): Laser aus den Rohren an beiden Armen, so tuerkis wie gemalt
  armlaser:{c:'90,240,240',mal(b){STIL.visier.mal(b)},flug(b,w){STIL.visier.flug(b,w)},hit(b){STIL.visier.hit(b)},ab(){}},
  klauenlaser:{c:'90,240,240',mal(b){STIL.visier.mal(b)},flug(b,w){STIL.visier.flug(b,w)},hit(b){STIL.visier.hit(b)},ab(){}},  // Boss 2, wie armlaser
+ // Boss 1 (Harry 31.12.: „aus den Loechern sollen die Raketen raus kommen“): Raketen statt Felsbrocken
+ lochrakete:{c:'255,170,70',h:[60,200],v:30,mal(b){STIL.prachtrakete.mal(b)},flug(b,w){STIL.prachtrakete.flug(b,w)},hit(b){STIL.prachtrakete.hit(b)},ab(x,y){STIL.prachtrakete.ab(x,y)}},
+ lochbombe:{c:'255,120,40',h:[120,260],v:24,mal(b){cx.scale(1.3,1.3);STIL.prachtrakete.mal(b)},flug(b,w){STIL.prachtrakete.flug(b,w)},hit(b){STIL.prachtrakete.hit(b)},ab(x,y){STIL.prachtrakete.ab(x,y)}},
  visier:{c:'255,60,45',
   mal(b){cx.globalCompositeOperation='lighter';for(const [k,c,a] of [[0,b.c,.35],[1,b.c,.95],[2,'255,240,225',1]]){const h=[34,25,14][k],d=[26,14,6][k];cx.globalAlpha=a;cx.fillStyle='rgb('+c+')';cx.beginPath();cx.moveTo(-d,-h);cx.quadraticCurveTo(d*2.1,0,-d,h);cx.quadraticCurveTo(d*.5,0,-d,-h);cx.fill()}cx.globalAlpha=1;for(let i=1;i<4;i++)radial(-i*20,0,26-i*5,'rgba('+b.c+',1)','rgba('+b.c+',0)',.4-i*.09);cx.globalCompositeOperation='source-over'},
   flug(b,w){if(w(.5))SP.push({x:b.x,y:b.y+rnd(-18,18),vx:rnd(0,3),vy:rnd(-1,1),life:9,max:9,col:b.c})},

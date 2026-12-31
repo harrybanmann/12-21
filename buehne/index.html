@@ -183,6 +183,7 @@ function schildModul(){if(SHAN===null||!EVO)return;const im=SHM[EVO]||(SHM[EVO]=
 // Schaden am Mech; Ablenkung laesst den Treffer abprallen. n = Anteil am vollen Leben
 function mechSchaden(x,y,n,strahl){if(TOD)return;const T=TWERT();if(!strahl&&Math.random()<T.df){GL.push({x,y,t:5,c:'110,220,255'});for(let i=0;i<6;i++)SP.push({x,y,px:x,py:y,vx:rnd(2,10),vy:rnd(-9,3),life:8,max:8,col:'130,230,255'});mzahl(0);return}
  if(schildTreffer(x,y,n,strahl))return;
+ if(!strahl)klang('mech-treffer');
  if(!strahl||MR.c<-8){MR.p=[x,y];MR.v+=Math.min(.05,.015+n*.35);if(MR.c<=0){MR.t=4;MR.c=9}
   for(let i=0;i<(n>.05?10:3);i++)SP.push({x,y,px:x,py:y,vx:rnd(1,12),vy:rnd(-11,2),life:rnd(6,13),max:13,g:.7,tr:1});if(n>.05)PF.push({x,y,age:0,life:rnd(18,28),sz:rnd(22,36),vx:rnd(-.2,.6),vy:rnd(-1.6,-.7),dark:1})}
  }
@@ -1626,6 +1627,8 @@ function rueckSchritt(dt){const t=(performance.now()-window.REV.t0)/1000,w=rueck
  if(t<RUTSCH){const v=(1-t/RUTSCH)**2;funken(bx(420),1,Math.ceil(7*v));if(v>.1&&PF.length<500)PF.push({x:bx(rnd(60,140)),y:GYb+rnd(-6,8),age:0,life:rnd(18,30),sz:rnd(28,55),vx:rnd(1,4),vy:rnd(-1.4,-.3),dark:0});FE.x=-.05*Math.min(1,t/.15)} // rutschen: Nase taucht, Funken vorn, Staub hinten, beides lässt nach
  else if(t<STAND+.35){const u=t-RUTSCH;FE.x=-.05*Math.exp(-5*u)*Math.cos(13*u)} // nachfedern
  else if(t<ZURUECK){const u=(t-STAND)/(ZURUECK-STAND);FE.x=.016*Math.sin(PI*u)*(1-u);if(u<.25&&Math.random()<dt*.5&&PF.length<500)PF.push({x:bx(78),y:by(262),age:0,life:rnd(16,26),sz:rnd(18,28),vx:rnd(-2,-1),vy:rnd(-1.6,-.8),dark:1})}
+ // beim Zurückrollen wirbeln beide Kettenenden Staub auf
+ if(t>STAND&&t<ZURUECK&&!wenigFx()&&PF.length<500)for(let n=dt*8.5+Math.random()|0;n>0;n--)PF.push({x:bx([40,120,420,490][rnd(0,4)|0]+rnd(-25,25)),y:GYb+rnd(-6,10),age:0,life:rnd(24,40),sz:rnd(80,135),vx:rnd(.8,3.5),vy:rnd(-1.3,-.3),dark:0}); /* Menge nach Zeit, nicht je Bild */
  // Harry 31.12.2026: rückwärts fährt er sichtbar bis an den linken Rand zurück, danach wie gewohnt wieder nach vorn
  if(t>STAND){const p=window.REV.p??=PL,q=p+(Math.min(p,P0)-p)*weich(Math.min(1,(t-STAND)/(ZURUECK-STAND)));KW+=Math.max(-5*dt,(q-PL)/S);PL=q}
  if(t>=ZURUECK){window.REV=null;FE.x=0;wackle(2)}}
@@ -1821,7 +1824,11 @@ function launch(i,n,r,N){const sx=bx(OPEN[0])+rnd(-6,6),sy=by(OPEN[1]);
  else if(k===1){p1=[sx+30,ap-60];p2=[tx-120,ap-50]}
  else if(k===9){p1=[sx+20,ap-40];p2=[tx-(tx-sx)*.55,ty-30]}
  RK.push({n:N,f:G,o,k,age:0,dur,r,sx,sy,p1,p2,tx,ty,em:0,x:sx,y:sy,ang:-PI/2});
- LP.push({age:0});GL.push({x:sx,y:sy,t:5,big:1})}
+ LP.push({age:0});GL.push({x:sx,y:sy,t:5,big:1});
+ klang('abschuss-'+((window.RAKNAME||[])[N]||'rucksack'));
+ // Harry 31.12.: der Start soll zu merken sein: Funken, Rauch bleibt stehen, kurzes Wackeln (Stichflamme: beim Zeichnen von LP)
+ if(!wenigFx()){wackle(5);for(let i=0;i<18&&SP.length<900;i++)SP.push({x:sx,y:sy,px:sx,py:sy,vx:rnd(-9,6),vy:rnd(-13,3),life:rnd(8,16),max:16,g:.6,tr:1});
+  for(let i=0;i<14&&PF.length<600;i++)PF.push({x:sx+rnd(-45,45)*S,y:sy+rnd(-60,10)*S,age:-i*.5,life:rnd(36,60),sz:rnd(44,76),vx:rnd(-1.8,.4),vy:rnd(-1.4,-.3),dark:i%2})}}
 function bez(r,p){const q=1-p,a=q*q*q,b=3*q*q*p,c=3*q*p*p,d=p*p*p;return[a*r.sx+b*r.p1[0]+c*r.p2[0]+d*r.tx,a*r.sy+b*r.p1[1]+c*r.p2[1]+d*r.ty]}
 function boom(x,y,q=1){if(q>=.5&&window.HOEHLE)HOEHLE.treffer(x);hurt(x,y,190,14);if(q>=.3&&window.EFFEKTE!=='aus'&&RN.length<6)RN.push({x,y,age:0,air:AIR,c:'255,190,110'});const z=rnd(.95,1.3);EX.push({air:AIR,x,y,q,age:0,z:(AIR?klein():1)*z*(.55+.45*q),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])});
  if(!AIR)SC.push({x,y:y+4,age:0,z});if(SC.length>40)SC.shift();
@@ -1915,7 +1922,7 @@ function step(dt){if(!TOD)bodenAuf();
  for(const b of BM)b.age+=dt;BM=BM.filter(b=>b.age<16);
  for(const n of RN)n.age+=dt;RN=RN.filter(n=>n.age<14);for(const l of LB)l.age+=dt;LB=LB.filter(l=>l.age<8);
  for(const p of PF){p.age+=dt;p.x+=(p.vx||0)*dt;p.y+=(p.vy||0)*dt}PF=PF.filter(p=>p.age<p.life);
- for(const l of LP)l.age+=dt;LP=LP.filter(l=>l.age<6);
+ for(const l of LP)l.age+=dt;LP=LP.filter(l=>l.age<(wenigFx()?6:14));
  for(const e of EX)e.age+=dt;EX=EX.filter(e=>e.age<16);
  for(const s of SP){s.px=s.x;s.py=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.g)s.vy+=s.g*dt;if(s.em)s.vx*=.97;s.life-=dt}SP=SP.filter(s=>s.life>0);
  for(const d of DB){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=d.g*dt;d.r+=d.vr*dt;d.life-=dt;if(d.y>GYb+14){d.y=GYb+14;d.vy*=-.35;d.vx*=.6;d.vr*=.5}}DB=DB.filter(d=>d.life>0);
@@ -2066,7 +2073,7 @@ function exPass(air){
    radial(e.x,Y,rr*1.05,'rgba(255,175,50,1)','rgba(210,60,0,0)',f*.9);
    for(const b of e.b){const bx2=e.x+b[0]*rr*.6,by2=Y+(b[1]+.7)*rr*.6,br=rr*.62*b[2];radial(bx2,by2,br,'rgba(255,215,110,.95)','rgba(255,90,10,0)',f*.85)}
    radial(e.x,Y+rr*.2,rr*.65,'rgba(255,255,235,1)','rgba(255,220,120,0)',Math.max(0,1-a/9)*q)}
-  for(const [d0,w] of e.nr?[]:[[0,3.5],[3,2.2]]){const aa=a-d0;if(aa>0&&aa<16){cx.globalAlpha=Math.max(0,.7*(1-aa/16));cx.strokeStyle='rgba(255,236,190,1)';cx.lineWidth=w;cx.beginPath();cx.ellipse(e.x,e.y+3,(14+aa*17)*z,(e.air?14+aa*17:5+aa*4.6)*z,0,0,PI*2);cx.stroke();cx.globalAlpha=1}}
+  const gr=e.x<VORN()?.4:1; /* am Mech bleiben die Ringe klein */for(const [d0,w] of e.nr?[]:[[0,3.5],[3,2.2]]){const aa=a-d0;if(aa>0&&aa<16){cx.globalAlpha=Math.max(0,.7*(1-aa/16));cx.strokeStyle='rgba(255,236,190,1)';cx.lineWidth=w;cx.beginPath();cx.ellipse(e.x,e.y+3,(14+aa*17)*z*gr,(e.air?14+aa*17:5+aa*4.6)*z*gr,0,0,PI*2);cx.stroke();cx.globalAlpha=1}}
   if(a<10){radial(e.x,e.y+4,95*z,'rgba(255,170,70,.9)','rgba(255,90,0,0)',Math.max(0,1-a/10)*.45)}
   cx.globalCompositeOperation='source-over'}
 }
@@ -2086,7 +2093,7 @@ function fxPass(air){
   if(k===10){for(const [j,q] of [[-1,.8],[1,.85],[0,1.1]]){const o=cl((a-Math.abs(j)*3)/6);if(o>0)put(x0+j*(e.f?74:112)*o,yb,w*q*o,h*q*o*(1+.1*Math.sin(a*1.7+j*2)),j>0)}}
   else put(x0,yb,w,h);cx.globalAlpha=1}
  cx.globalCompositeOperation='lighter';
- for(const n of RN){if(n.age<0||!!n.air!==air||(air&&LAST>12))continue;const a=n.age,f=1-a/14,am=n.x<VORN()?.4:1; /* Einschlag auf dem Mech bleibt klein, er soll zu sehen sein */cx.globalAlpha=f*.9*am;cx.strokeStyle='rgba('+n.c+',1)';cx.lineWidth=7*f+1;cx.beginPath();cx.ellipse(n.x,n.y-6,30+a*26,n.air?30+a*26:10+a*7,0,0,PI*2);cx.stroke();cx.lineWidth=3*f+1;if(!n.fire&&!n.air){cx.beginPath();cx.arc(n.x,n.y,20+a*24,PI,PI*2);cx.stroke()}cx.globalAlpha=1;if(a<4)radial(n.x,n.y-30,(240*(1-a/4)+60)*am,'rgba('+n.c+',1)','rgba(0,0,0,0)',(n.fire?.25:.6)*(1-a/4)*am)}
+ for(const n of RN){if(n.age<0||!!n.air!==air||(air&&LAST>12))continue;const a=n.age,f=1-a/14,am=n.x<VORN()?.4:1,gr=am<1?.45:1; /* Einschlag auf dem Mech bleibt klein, er soll zu sehen sein */cx.globalAlpha=f*.9*am;cx.strokeStyle='rgba('+n.c+',1)';cx.lineWidth=7*f+1;cx.beginPath();cx.ellipse(n.x,n.y-6,(30+a*26)*gr,(n.air?30+a*26:10+a*7)*gr,0,0,PI*2);cx.stroke();cx.lineWidth=3*f+1;if(!n.fire&&!n.air){cx.beginPath();cx.arc(n.x,n.y,20+a*24,PI,PI*2);cx.stroke()}cx.globalAlpha=1;if(a<4)radial(n.x,n.y-30,(240*(1-a/4)+60)*am,'rgba('+n.c+',1)','rgba(0,0,0,0)',(n.fire?.25:.6)*(1-a/4)*am)}
  for(const l of LB){if(!!l.air!==air)continue;const f=1-l.age/8;let z=l.seed;const R=()=>(z=(z*9301+49297)%233280)/233280;cx.lineJoin='round';cx.beginPath();let x=l.x,y=l.y;cx.moveTo(x,y);const n=7;for(let i=1;i<=n;i++){const d=l.len*i/n;x=l.x+Math.cos(l.a)*d+(R()-.5)*26;y=l.y+Math.sin(l.a)*d+(R()-.5)*26;cx.lineTo(x,y)}cx.strokeStyle='rgba(70,150,255,'+f*.55+')';cx.lineWidth=11;cx.stroke();cx.strokeStyle='rgba(235,250,255,'+f+')';cx.lineWidth=3.5;cx.stroke()}
  cx.globalCompositeOperation='source-over';
 }
@@ -2395,7 +2402,7 @@ function draw(){
  truemmerMalen();holoBoden();blitzTor();heimTor(1);if(TOD)todMal();else heimMech();heimTor(0);
  if(heimSchnitt()){dust(false);cx.restore()}else dust(false);
  window.KINO&&KINO.portale(cx,tore().map(P=>[P.x,P.y,P.h,P.a]));randRiss();durchsPortal();blitzMalen();drawLeben();zielDrohne();evMal();
- for(const l of LP){const w=(60+11*l.age)*S,a=1-l.age/6;cx.globalAlpha=a*.8;cx.drawImage(SOFT[0],bx(OPEN[0])-w/2,by(OPEN[1])-w*.6-9*l.age*S,w,w);cx.globalAlpha=1}
+ for(const l of LP){const w=(60+11*l.age)*S,a=1-l.age/(wenigFx()?6:14);if(!wenigFx()&&l.age<9){const f=1-l.age/9,x=bx(OPEN[0]),y=by(OPEN[1]);cx.save();cx.globalCompositeOperation='lighter';for(let j=0;j<5;j++)radial(x,y-j*34*S,(58-j*8)*S*(.6+.4*f),j<2?'rgba(255,240,190,1)':'rgba(255,140,40,1)','rgba(255,60,0,0)',f*(1-j*.14));cx.restore()}cx.globalAlpha=a*.8;cx.drawImage(SOFT[0],bx(OPEN[0])-w/2,by(OPEN[1])-w*.6-9*l.age*S,w,w);cx.globalAlpha=1}
  // Raketen
  for(const d of DL){const u=1-d.t/d.max;if(d.k===9){const im=IM.p9;if(ok(im)){const w=66,h=w*im.naturalHeight/im.naturalWidth;cx.drawImage(im,d.x-w/2,d.y+12-h,w,h)}const on=Math.sin(u*u*40)>0;if(on){cx.globalCompositeOperation='lighter';radial(d.x,d.y+12-22,26+u*20,'rgba(255,60,40,1)','rgba(255,0,0,0)',.9);cx.globalCompositeOperation='source-over'}}
   else if(d.k===6){const im=IM.p6;if(ok(im)&&d.f){const w=104,h=w*im.naturalHeight/im.naturalWidth;cx.save();cx.translate(d.x-62+u*46+rnd(-3,3),d.y-26+u*18+rnd(-3,3));cx.rotate(.4);cx.beginPath();cx.rect(-w,-h,w*1.5-u*46,h*2);cx.clip();cx.drawImage(im,-w/2,-h/2,w,h);cx.restore()}else if(ok(im)){const w=104,h=w*im.naturalHeight/im.naturalWidth;cx.save();cx.beginPath();cx.rect(d.x-90,d.y-200,180,212);cx.clip();cx.translate(d.x+rnd(-3,3),d.y-w*.45+u*w*1.1);cx.rotate(PI/2);cx.drawImage(im,-w/2,-h/2,w,h);cx.restore()}}

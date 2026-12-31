@@ -702,6 +702,8 @@ export default {
   "NEW: Der vierte Boss ist neu gebaut und bewegt sich an Gelenken": "NEW: The fourth boss has been rebuilt and moves on joints",
   "Der zweite Boss bewegt sich flüssiger": "The second boss moves more smoothly",
   "Aus dem Endlos-Turm geht es wieder direkt in die Höhlen": "You can go straight from the Endless Tower into the caves again",
+  "Raketen sieht und hört man besser: Stichflamme beim Start, eigener Ton je Art, Treffer am Mech, Staub beim Rückwärtsfahren": "Rockets are easier to see and hear: a flash on launch, a sound per type, hits on the mech, dust when reversing",
+  "Volles Raketen-Lager und Schild leben: Werkbank-Film und derselbe Schild wie im Kampf": "A full rocket store and the shield come alive: workbench clip and the same shield as in battle",
   "Neue Balken für Leben und Munition: Funken bei Treffern, Hülsen bei jedem Schuss": "New health and ammo bars: sparks on hits, a shell casing for every shot",
   "Die Wächter in den Höhlen bewegen sich an Gelenken und kämpfen wuchtiger": "The cave guardians now move at their joints and hit harder",
   "Farbige Portale ab dem ersten Boss: Gegner früherer Zeitalter mit mehr Beute": "Coloured portals from the first boss on: enemies from earlier ages with more loot",

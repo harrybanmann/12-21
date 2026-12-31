@@ -2667,7 +2667,7 @@ function kampfToene(z) {
       const waffe = bauteile.evo();
       ton.spielen(waffe > 1 && neuAn("sound") ? "waffe" + waffe : "schuss");
     }
-    else if (e.art === "zauber" || (e.art === "heldZauber" && e.was === "zauber")) ton.spielen("rakete");
+    else if ((e.art === "zauber" || (e.art === "heldZauber" && e.was === "zauber")) && !(buehneFenster && daten.faehigkeiten.aktiv.some((a) => a.id === (e.id || e.was)))) ton.spielen("rakete"); // Raketen tönen beim sichtbaren Start in der Bühne
     else if (e.art === "nachladen") ton.spielen("nachladen");
     else if (e.art === "heldTod") ton.spielen("tod");
   }

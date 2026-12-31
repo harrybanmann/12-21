@@ -678,8 +678,15 @@
   }
   // Harry 31.12. „ruckelt“: die Bildwechsel im Stand waren eine Diashow. Ein Ruhebild (Schweben und Atmen macht der Code),
   // je Angriff nur Ausholen und Schuss. Wächter 7 oben ist schon so gebaut, abgenommene Wächter bleiben wie sie sind
+  { // Wächter 10: Stand 2 hat Harry abgenommen (31.12. „passt“), so bleibt er
+    const A = ABLAUF[10], r = A.ruhe[0][0];
+    FIGUREN[10].ruhig = 1;
+    Object.assign(A, { ruhe: [[r, 20]], geht: r, wach: r, zuck: [[r, 1]] });
+    A.laden.a = A.laden.b = 'angriff-a-1'; A.feuer.a = A.feuer.b = ['angriff-b-5'];
+    for (const x in A.feuer) A.nach[x] = [[A.feuer[x].at(-1), 5]];
+  }
   // Wächter 5, 10 bis 12: ruhige Bilder (Grafik 2, 31.12.), Rumpf deckungsgleich. a-3/b-3 zielen, 4 Schuss, 5 Rückstoß, 6 senken (5 hat nur 3 und 4)
-  for (const [n, k, fuss, mA, mB, bis = 6] of [[5, 0.5, [726, 595], [194, 370], [175, 355], 4], [10, 1, undefined, [58, 232], [115, 340]], [11, 1, undefined, [81, 185], [50, 274]], [12, 0.375, [819, 1250], [211, 326], [772, 367]]]) {
+  for (const [n, k, fuss, mA, mB, bis = 6] of [[5, 0.5, [726, 595], [194, 370], [175, 355], 4], [11, 1, undefined, [81, 185], [50, 274]], [12, 0.375, [819, 1250], [211, 326], [772, 367]]]) {
     const F = FIGUREN[n], fliegt = n === 5 || n === 12, r = fliegt ? 'schweb-1' : 'stehen-1', an = (name, m, neig = 0) => (F.posen[name] = [k, 0, m, neig, fuss]);
     F.posen = {}; F.ruhig = 1; an('stehen-1'); an(r);
     for (const [x, m] of [['a', mA], ['b', mB]]) for (let i = 3; i <= bis; i++) an(x + '-' + i, i === 4 ? m : undefined, i === 4 && fliegt ? NEIG : 0);

@@ -63,12 +63,10 @@
         { n: 'schulterV', b: 'schulter', an: 'kessel', g: [700, 260], p: [68, 86] },
       ],
       bruell: { armH: 0.3, uarmH: 0.4, kanone: 0.35 },
-      // Gemalte Haltungen (Grafik 1, 30.12.2026), schon auf eine Größe und auf den Fußpunkt gesetzt
-      fuss: [385, 517],
-      posen: { 'stehen-1': [1, 0], 'stehen-2': [1, 0], 'stehen-3': [1, 0], 'stehen-4': [1, 0], 'angriff-a-1': [1, 0, [593, 295]], 'angriff-a-2': [1, 0, [317, 375], 0.38], 'angriff-a-3': [1, 0, [480, 395], 0.38], 'angriff-a-4': [1, 0], 'angriff-a-5': [1, 0], 'angriff-b-1': [1, 0, [419, 189]], 'angriff-b-3': [1, 0, [484, 145]], 'angriff-b-4': [1, 0], 'angriff-b-5': [1, 0], 'treffer-1': [1, 0], 'treffer-2': [1, 0], 'tod-1': [1, 0], 'tod-2': [1, 0], 'tod-3': [1, 0], 'tod-4': [1, 0], 'tod-5': [1, 0] },
+      // Harry 31.12. „Animationen zu schlecht“: wieder aus Gelenken, die gemalten Haltungen sprangen beim Schießen
       qs: [
-        { k: 'granate', stil: 'hthermit', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,120,50', m: [['kanone', [680, 544]]], hol: { armV: 0.1, kanone: 0.42 }, los: { kanone: 0.2 }, stoss: { kanone: 22 } },
-        { k: 'granate', stil: 'hsprenggranate', n: 1, i: 1, v: 7, z: 1.2, d: 0.09, c: '255,110,40', m: [['schornstein', [626, 12]]], hol: { kessel: 0.05 }, los: { kessel: -0.08 }, stoss: { kessel: 14 } },
+        { k: 'granate', stil: 'hthermit', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,120,50', m: [['kanone', [680, 544]]], hol: { armH: 0.7, uarmH: 0.6, armV: -0.3, kanone: -0.25 }, los: { kanone: 0.35, armV: 0.2 }, stoss: { kanone: 45 } },
+        { k: 'granate', stil: 'hsprenggranate', n: 1, i: 1, v: 7, z: 1.2, d: 0.09, c: '255,110,40', m: [['schornstein', [626, 12]]], hol: { kessel: 0.1, armH: 0.6, uarmH: 0.5, armV: 0.3, kanone: 0.3 }, los: { kessel: -0.14 }, stoss: { kessel: 34 } },
       ],
     },
     3: {
@@ -598,6 +596,7 @@
   // Wächter 7 und 8 leben über ihre Gelenke (Harrys „passt“, 29.12.2026). 3 und 9 seit 30.12.2026 auch: die Bildwechsel beim Schießen fand er komisch. Die übrigen haben echte Bewegungsbilder.
   // wiegt: wie stark der Körper mitgeht (Fahrzeuge wenig, sonst heben die Räder ab), hebt: Punkte, die er in die Knie geht, regt: { Teil: Drehung in Ruhe }, los: Kippen beim Schuss (+ = nach hinten), gegen: Räder und Ketten, die stehen bleiben, während der Aufbau federt
   const REGUNG = {
+    2: { wiegt: 0.8, hebt: 30, los: 0.16, regt: { kopf: 0.08, armH: 0.14, uarmH: 0.18, hammer: 0.1, armV: 0.06, kanone: 0.05, schornstein: 0.05, schornsteinH: 0.05 } },
     3: { wiegt: 0.7, hebt: 10, los: 0.09, regt: { kopf: 0.07, arm: 0.05, obenA: 0.09, untenA: -0.09, rohr1: 0.02, rohr2: 0.02 } },
     9: { wiegt: 0.3, hebt: 26, los: 0.16, regt: { rohr: 0.03, kopf: 0.06, kran: 0.07, granate: 0.05 } },
     7: { wiegt: 0.8, hebt: 30, regt: { kopf: 0.06, kiefer: -0.09 } },
@@ -617,11 +616,6 @@
   // Gemalte Haltungen (posen): welches Bild wann. Zeiten in Takten zu 70 ms
   // Geschossen wird nur in Haltungen, deren Lauf nach unten auf den Mech zeigt; die waagerechten passten nicht zur Schussbahn
   const ABLAUF = {
-    2: {
-      ruhe: [['stehen-1', 20], ['stehen-2', 14], ['stehen-1', 16], ['stehen-3', 16], ['stehen-4', 14]], geht: 'stehen-3', wach: 'stehen-2',
-      laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['angriff-a-2'], b: ['angriff-b-3'] },
-      nach: { a: [['angriff-a-2', 6], ['angriff-a-3', 4], ['angriff-a-4', 5], ['angriff-a-5', 6]], b: [['angriff-b-3', 5], ['angriff-b-4', 7], ['angriff-b-5', 5]] }, zuck: [['treffer-1', 4], ['treffer-2', 6]],
-    },
     4: {
       ruhe: [['stehen-1', 22], ['stehen-2', 13], ['stehen-1', 20], ['stehen-3', 16], ['stehen-1', 22], ['stehen-4', 14]], geht: 'stehen-4', wach: 'stehen-2',
       laden: { a: 'angriff-a-1', b: 'angriff-b-1' }, feuer: { a: ['stehen-4'], b: ['angriff-b-4'] },

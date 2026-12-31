@@ -163,7 +163,11 @@ export function bauplanSystem(api) {
     dungeon(n, heute) {
       if (heute > b().tag) Object.assign(b(), { tag: heute, dungeon: 0 });
       const beute = an("dungeon") ? dungeonFund : nurGeld; // ohne offene Welt kämen Teile sonst fast nirgends her
-      return mehrere(n, (r) => (b().dungeon++ < grenze() ? beute(r) : b().dungeon <= grenze() + d().dungeonGeldJeTag && ((r.voll = an("dungeon")), nurGeld(r))));
+      // Das Tages-Limit zählt nur, was der Sieg wirklich gebracht hat
+      return mehrere(n, (r) => {
+        if (b().dungeon < grenze()) return void (beute(r) !== false && b().dungeon++);
+        if (b().dungeon++ < grenze() + d().dungeonGeldJeTag) (r.voll = an("dungeon")), nurGeld(r);
+      });
     },
   };
 }

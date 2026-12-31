@@ -15,6 +15,7 @@ const r = s.dungeon(3, 1); // zufall 0.99 lag über fehlendAnteil: früher gab d
 assert.deepEqual([r.skills.length, r.geld, r.doppelt, geld], [2, 0, undefined, 0]);
 // gerade nichts zu finden ist nicht „alles gefunden“
 assert.deepEqual([s.dungeonLeer(), s.dungeonAlles(), s.dungeonVoll(1), s.dungeonVoll(2)], [true, false, true, true]);
+assert.equal(b.dungeon, 2); // 3 Siege, nur 2 Pläne da: nur 2 zählen (Tester 31.12.)
 offen = [3];
 assert.deepEqual([s.dungeonLeer(), s.dungeonVoll(2)], [false, false]);
 const voll = bauplanSystem({ daten: () => d, stand: () => ({ ...b, tech: Array(TECH_PLAENE) }), skills: { alleDa: () => true }, teile: { alleDa: () => true } });

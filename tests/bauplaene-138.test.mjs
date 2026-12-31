@@ -49,8 +49,12 @@ const off = zahl(s.offline(12 * 3600, 1));
 assert.ok(Math.abs(off - 12 * d.jeStunde) < 1e-9);
 b = neueBauplaene();
 baum = 12;
-assert.equal(s.dungeon(70, 5).geld, 240); // 12 Siege ohne Fund und ohne Geld, dann die Geld-Stufe (im Spiel 0)
+s.dungeon(3, 5);
+assert.equal(b.dungeon, 0); // ohne Fund zählt kein Sieg
+Object.assign(b, { tag: 5, dungeon: 12 });
+assert.equal(s.dungeon(70, 5).geld, 240); // Tageslimit voll: Geld-Stufe (im Spiel 0)
 assert.deepEqual([s.dungeonLeer(), s.dungeonVoll(5), s.dungeonVoll(6)], [true, true, true]);
+baum = 0;
 s.dungeon(1, 6);
 assert.equal(b.dungeon, 1);
 s.dungeon(1, 5); // Uhr zurückgestellt

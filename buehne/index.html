@@ -532,7 +532,10 @@ if(BOSS_NEU){for(const[w,n,z]of[[BO[3].w[0],3,1.7],[BO[3].w[1],6,1.7],[BO[4].w[1
 // Harry 31.12. „Waffen passen zu den Geschossen, Größe und Form“ (Tester-Liste): Granaten aus Kanonen, kleine Patronen aus Gatlings; Salvenschaden bleibt
 if(BOSS_NEU){for(const[b,i,n,z]of[[6,0,4,1.7],[8,0,4,1.3],[10,0,4,1.3]]){const w=BO[b].w[i];w.d*=w.n/n;delete w.stil;Object.assign(w,{k:'kugel',n,i:6,v:22,z,c:'255,180,80'})}
  for(const[b,i,z,c]of[[6,1,.8,'255,190,70'],[7,0,.8,'255,190,70'],[7,2,.8,'130,195,255']]){delete BO[b].w[i].stil;Object.assign(BO[b].w[i],{k:'schuss',v:30,z,c})}
- BO[10].w[2].je={1:{k:'brand',stil:undefined}}} // am rechten Flammenwerfer Flammen, aus dem Bauchofen bleibt Kohle
+ BO[10].w[2].je={1:{k:'brand',stil:undefined}} // am rechten Flammenwerfer Flammen, aus dem Bauchofen bleibt Kohle
+ // Boss 5 (Grafik 2, 31.12.): Kanonen verschießen die gemalte Granate, links große Raketen, rechts die kleinen aus dem Werfer
+ for(const[i,k,n]of[[0,'granate',4],[2,'kugel',2]]){const w=BO[5].w[i];w.d*=w.n/n;Object.assign(w,{k,n,stil:'hb5granate',z:1.3})}
+ BO[5].w[1].je={0:{stil:'hb5rakete'},1:{stil:'hb5klein'},2:{stil:'hb5rakete'},3:{stil:'hb5klein'}}}
 const BSTOFF={1:['#8a8178','#6b5548'],2:['#7f9a3c','#e0cfa0'],3:['#c08a45','#7a2f35'],4:['#d8a83a','#5f5a50'],5:['#b5322a','#8b9098'],6:['#7a4238','#6e7888'],7:['#2f5c9a','#e0d2b0'],8:['#1f6470','#9a5a3a'],9:['#1f4a38','#d8a83a'],10:['#4a4540','#a0522a'],11:['#c4c8d2','#6a3fa8'],12:['#2a2430','#e0408a']}; // was abplatzt: Stein, Panzer, Messing
 const bossZ=()=>window.BOSSZ||0;
 const BOH=()=>580+240*((TIPS[EVO]||{}).lo||[1]).length; // Raketen treffen immer, dazu Zahl der Rohre: etwa 25 s je Kampf
@@ -2834,6 +2837,8 @@ const HKNEU = (() => {
     knall(u) { blitz(q * 170, c)(u); if (druck) { const w = 1 - (1 - u) ** 3; ring(170 * q * w, 150 * q * w, '255,238,205', 9 * (1 - u) + 1, 0.8 * (1 - u)); } } });
   // Rakete: w = Länge, trieb = [Länge, Dicke, Farbe], rauch wie oben, weg(u, i, w) = Abweichung der i-ten Rakete, huelle = [Rumpf, Spitze] statt des Mech-Bildes
   let FOLGE = 0;
+  const BILD5 = {};
+  const bild5 = (n, w) => { const i = BILD5[n] ||= Object.assign(new Image(), { src: 'boss/figur-5/' + n + '.webp' }); if (!i.naturalWidth) return; const h = (w * i.naturalHeight) / i.naturalWidth; cx.save(); cx.scale(-1, 1); cx.drawImage(i, -w / 2, -h / 2, w, h); cx.restore(); };
   const rakete = ({ c = '255,160,70', w = 78, v = 38, h = [0, 0], huelle, trieb = [62, 7, '255,170,70'], rauch = [20, 13, 42], salve = 3, weg = () => 0, q = 0.66, F = 120, bricht, stoss = 7, druck }) => ({ w, d: 7, c, v, h, bricht,
     ab(x, y) { for (let i = 0; i < stoss; i++) dampf(x + 40 + i * 13, y + rnd(-9, 9), rnd(18, 30) * (w / 78), rnd(2, 6), rnd(-0.6, 0.2), rnd(18, 30), i % 3 === 2); funke(x + 40, y, 6, 12); },
     schuss: (u) => feuerstoss(u, F, c),
@@ -2936,6 +2941,10 @@ const HKNEU = (() => {
     teilchenstrahl: dauer({ c: '90,235,255', mehr: entladung }),
     // Todesknall: Sprengung, bei den Energie-Maschinen dazu Entladungen in ihrer Farbe
     sprengung: { c: '255,150,60', ab() {}, mal() {}, flug() {}, hit() {}, knall(u, s, e) { if (!e.los) { e.los = 1; spreng(e.x, e.y, 0.6 * e.k); if (e.c) funke(e.x, e.y, 16 * e.k, 20, e.c); } blitz(190, '255,180,90')(u); if (e.c) leucht(() => { cx.globalAlpha = 1 - u; for (let i = 0; i < 5; i++) { const a = zahl(s, i) * TAU, R = 60 + 60 * u; zacken([Math.cos(a) * 20, Math.sin(a) * 20], [Math.cos(a) * R, Math.sin(a) * R], 5, 24, s + i + Math.floor(u * 6), e.c, 2.4); } }); } },
+    // Boss 5 (Grafik 2): gemalte Geschosse aus boss/figur-5/, Spitze im Bild links, geflogen wird nach +x
+    b5granate: { ...granate({ g: 1.2, v: 36, bogen: 50, q: 0.7, F: 170 }), mal() { leucht(() => glanz(-50, 0, 44, '255,150,50', 0.85)); bild5('granate', 150) } },
+    b5klein: { ...rakete({ w: 52, v: 42, trieb: [44, 5, '255,160,70'], salve: 2 }), mal() { strahlTrieb(-34, 60, 8, '255,160,70'); bild5('rakete-klein', 80) } },
+    b5rakete: rakete({ w: 120, v: 36, huelle: ['#d9dce2', '#d8362c'], salve: 2 }),
   };
 
   // Mündungsfeuer und Lichter am Einschlag: reine Bilder über der Zeit, damit sie auch bei „Sparsam“ vollständig zu sehen sind

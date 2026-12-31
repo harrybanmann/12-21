@@ -182,6 +182,12 @@ window.BFIGUR = (() => {
       ],
       rumpf: [485, 505], hals: [487, 310], schulterL: [410, 350], ellbogenL: [382, 455], schulterR: [590, 385], ellbogenR: [650, 440],
       geschuetze: { raketen: [425, 290], werfer: [655, 310] },
+      // Waffen in Schichten (Grafik 2, 31.12.): Rohre federn zurück, Raketen verlassen die Schiene, Werfer leert sich
+      bau: {
+        kanone: [['kanone-sockel', -12, -12, 282, 263], ['kanone-rohr-oben', -12, -12, 282, 263, 'rohr'], ['kanone-rohr-unten', -12, -12, 282, 263, 'rohr'], ['kanone-manschetten', -12, -12, 282, 263]],
+        raketen: [['raketen-halter', -12, -12, 191, 120], ['rakete-1', -12, -12, 191, 120, 'rak'], ['rakete-2', -12, -12, 191, 120, 'rak']],
+        werfer: [['werfer-leer', -12, -12, 142, 114, 'leer']],
+      },
       beine: { v: [[412, 560], [382, 632], [400, 728], -1], h: [[545, 560], [560, 635], [583, 735], 1] },
       // Zwillingskanone, Raketen, Werfer
       rohre: [
@@ -212,7 +218,7 @@ window.BFIGUR = (() => {
     const a = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), b = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]), k = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
     return mal(schieb(...q0), mal(dreh([0, 0], b), mal([k, 0, 0, 1, 0, 0], mal(dreh([0, 0], -a), schieb(-p0[0], -p0[1])))));
   };
-  const lade = (F) => { if (!F.im) { F.im = {}; for (const n of [...F.teile.map((t) => t[0]), ...Object.keys(F.posen), ...Object.values(F.bau || {}).flat().map((t) => t[0]), ...(F.bau ? ['gatling-2', 'gatling-3'] : [])]) F.im[n] = Object.assign(new Image(), { src: F.ordner + n + '.webp' }); } return F.im; };
+  const lade = (F) => { if (!F.im) { F.im = {}; for (const n of [...F.teile.map((t) => t[0]), ...Object.keys(F.posen), ...Object.values(F.bau || {}).flat().map((t) => t[0]), ...(Object.values(F.bau || {}).flat().some((t) => t[5] === 'dreh') ? ['gatling-2', 'gatling-3'] : [])]) F.im[n] = Object.assign(new Image(), { src: F.ordner + n + '.webp' }); } return F.im; };
   const da = (f) => { const F = FIGUREN[f.boss]; return !!F && Object.values(lade(F)).every((i) => i.complete && i.naturalWidth); };
 
   const schwebe = (f) => (FIGUREN[f.boss].duesen && !still() ? 9 * S((f.t || 0) * 0.13) : 0);
@@ -270,6 +276,9 @@ window.BFIGUR = (() => {
     const p = (f.fig ||= { n: '', seit: 9, maul: 0 }), nr = (f.nr || 0) % 3, frost = f.st === 7 && f.stt > 0;
     if (frost) return;
     p.seit += dt;
+    p.leer ||= {};
+    for (const k in p.leer) p.leer[k] -= dt;
+    for (const e of f.fx || []) if (e.t > 0 && e.k === 'lenk') p.leer[e.m[0] > 0 ? 'werfer' : e.m[1] < 150 ? 'rakete-1' : 'rakete-2'] = 14; // Waffe bleibt kurz leer
     p.sw = (p.sw || 0) + dt * ((f.fx || []).some((e) => e.k === 'saege' && e.t > 0) ? 0.9 : 0.18); // Sägeblatt läuft immer, beim Wurf schnell
     p.wk = (p.wk || 0) + ((f.v > 0.5 ? 1 : 0) - (p.wk || 0)) * Math.min(1, dt * 0.3); p.gang = (p.gang || 0) + ((f.v || 0) * dt * Math.PI) / (2 * SCHRITT * 1.39);
     if (f.da) p.lande = (p.lande ?? 0) + dt;
@@ -331,6 +340,9 @@ window.BFIGUR = (() => {
         for (const [n, dx, dy, w, hh, art] of F.bau[t]) {
           const X = x + dx, Y = y + dy;
           if (art === 'blatt') { h.save(); h.translate(X + w / 2, Y + hh / 2); h.rotate(ruhig ? 0 : -(p.sw || 0)); h.drawImage(im[n], -w / 2, -hh / 2, w, hh); h.restore(); }
+          else if (art === 'rohr') { const e = !ruhig && (f.fx || []).find((e) => e.t > 0 && (e.k === 'granate' || e.k === 'kugel') && (e.m[1] < 590) === n.includes('oben')), d = e ? 10 * Math.min(1, e.t / e.mx) : 0; h.drawImage(im[n], X + d, Y - 0.29 * d, w, hh); }
+          else if (art === 'rak') { if (!(p.leer?.[n] > 0)) h.drawImage(im[n], X, Y, w, hh); }
+          else if (art === 'leer') { if (p.leer?.werfer > 0) h.drawImage(im[n], X, Y, w, hh); else h.drawImage(im[t], x, y); }
           else if (art === 'dreh') h.drawImage(im[!ruhig && feuert('schuss', 0, 2) /* Pause zwischen zwei Schüssen überbrücken */ ? 'gatling-' + (1 + (Math.floor(f.t * 1.5) % 3)) : n], X, Y, w, hh);
           else { const e = art === 'ruck' && !ruhig && feuert('kugel', n.includes('links') ? -1 : 1); /* jede Kanone nur bei ihrem eigenen Schuss */ h.drawImage(im[n], X + (e ? 22 * Math.min(1, e.t / e.mx) : 0), Y, w, hh); }
         }

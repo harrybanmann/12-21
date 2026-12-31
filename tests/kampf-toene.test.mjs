@@ -38,7 +38,7 @@ function welt(ergebnis, werte, code = "") {
 }
 // Schuss je Art und Boss, der Zerstörer meldet erst beim Start der Rakete
 {
-  const teil = html.match(/if\(f\.kr\)return schRakete\(f,w,i\);(klang\([^;]+\);)/)[1];
+  const teil = html.match(/function bossFeuer\(f,w,i\)\{[^\n]*?\*\/(klang\([^;]+\);)/)[1];
   const { gehoert, f } = welt("((f,w)=>{" + teil + "})", {});
   f({ boss: 4 }, { k: "saege" });
   f({ s: 0, elite: true }, { k: "laser" });

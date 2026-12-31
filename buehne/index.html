@@ -317,13 +317,15 @@ Object.assign(GD,{"12a":[{"w":262,"h":321,"ox":-131,"oy":-320,"b":131,"x":0,"q":
  G={k:'granate',n:2,i:5,z:.75,c:'255,170,70',h:[150,190]},
  R=m=>({k:'rakete',n:2,i:5,z:.9,c:'255,170,70',stil:'prachtrakete',m}),
  wespe=(stachel,augen)=>[L(3,[stachel]),F(2,augen,.55)],katze=(maul,auge)=>[F(2,[maul],1.2),L(3,[auge])];
- for(const[za,s,qs,glut]of[['1',0,[L(3)]],['1e',0,[L(3)]],['1a',0,[G]],['1a',1,[L(2)]],['1a',3,[L(4)]],['1f',0,[L(3)]],['1f',1,[L(2)]],['1f',3,[L(4)]],['1b',0,[L(3)]],['1g',0,[L(3)]],
+ for(const[za,s,qs,glut]of[['1',0,[L(3)]],['1e',0,[L(3)]],['1a',0,[G]],['1a',1,[L(2)]],['1a',3,[L(4)]],['1f',0,[L(3)]],['1f',1,[L(2)]],['1f',3,[L(4)]],['1b',0,[L(3,[[-143,-232]])],[-143,-232]],['1g',0,[L(3,[[-138,-224]])],[-138,-224]],
   ['1b',1,[R([[-20,-278],[14,-262]])]],['1g',1,[R([[-20,-296],[14,-280]])]],
   ['1b',2,wespe([6,-6],[[-73,-137],[-38,-137]]),[6,-6]],['1g',2,wespe([70,-22],[[-86,-148],[-46,-150]]),[70,-22]],
   ['1b',3,katze([-158,-195],[-147,-260])],
   // Harry 31.12.: e1 keine Raketen, e2 Feuer aus dem Auge, e3 lädt auf und schießt einen großen Feuerball
   ['1e',1,[G]],['1e',2,[F(2,[[-75,-146]],.9)],[-75,-146]],['1e',3,[{k:'brand',n:1,i:1,z:1.7,c:'255,130,35'}],[-224,-59]],['1g',3,katze([-165,-197],[-156,-267])]]){
   const o=GD[za][s],salve=o.qs[0].n*o.qs[0].d;o.qs=qs.map(w=>({i:3,z:.65,...w,m:w.m||o.q.m,d:salve/w.n}));if(glut)o.q.g=[glut]}}
+// neue Bilder 31.12. (Gewehr waagrecht): Augen sitzen anders
+for(const[k,e]of[['1b',[30,-269]],['1g',[29,-258]]])if(TE[k])TE[k][0].e=e;
 // Dieselbe Regel fuer Zeitalter 2 bis 11, je Zeile ('', a, b, e, f, g) Schuetze Panzer Flieger Schwerer:
 // s Kugeln, g Granate, k Kanonenkugel, r Rakete, l Laser, b Bolzen, t Torpedo, n Lenkrakete, q Schiene, - bleibt
 {const ART={s:{k:'schuss',n:4,i:2,z:.6,c:'255,200,90'},g:{k:'granate',n:1,i:1,z:.8,c:'255,170,70'},k:{k:'kugel',n:1,i:1,z:.8,c:'255,170,70'},r:{k:'rakete',n:2,i:5,z:.7,c:'255,170,70'},

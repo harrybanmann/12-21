@@ -29,6 +29,19 @@ export function blitzen(b) {
   f.animate([{ backgroundPosition: "100% 0", opacity: 1 }, { backgroundPosition: "0% 0", opacity: 1, offset: 0.75 }, { backgroundPosition: "0% 0", opacity: 0 }], { duration: 560, easing: "ease-in-out" }).onfinish = () => f.remove();
 }
 
+// Funken beim Halten-Kauf: n kleine Lichtpunkte springen aus der Kachel
+export function funken(b, n = 4) {
+  if (!b || ruhig()) return;
+  const r = b.getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement("i"), w = Math.random() * 6.283, weit = 26 + Math.random() * 34;
+    f.className = "tipp funke";
+    f.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
+    document.body.append(f);
+    f.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${Math.cos(w) * weit}px,${Math.sin(w) * weit - 14}px) scale(0.3)`, opacity: 0 }], { duration: 380 + Math.random() * 180, easing: "ease-out" }).onfinish = () => f.remove();
+  }
+}
+
 // Zahl läuft in 0,35 s zum neuen Wert, statt zu springen. dataset.wert ist immer der echte Wert.
 const DAUER = 350, laeufe = new WeakMap();
 export function zaehlen(e, wert, text, sofort) {

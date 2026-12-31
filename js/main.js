@@ -30,7 +30,7 @@ import { allesLoeschen } from "./loeschen.js?v=214";
 import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=214";
 import { bauplanSystem } from "./bauplaene.js?v=214";
 import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=214";
-import { blitzen, zaehlen } from "./tipp.js?v=214";
+import { blitzen, funken, zaehlen } from "./tipp.js?v=214";
 import { gleiten, halten } from "./bedienung.js?v=214";
 import { fehlen, grau, kopieren, sagen, speichernZeigen, wackeln } from "./antwort.js?v=214";
 import { bauplanMoment } from "./bauplan-moment.js?v=214";
@@ -400,6 +400,7 @@ const uhrWartet = (jetzt) => uhrFrage > 0 && jetzt >= uhrFrage && jetzt - uhrFra
 function tick() {
   storyPruefen();
   const jetzt = Date.now();
+  autoKaufen(jetzt);
   const vorher = letzterTick;
   const sekunden = Math.max(0, (jetzt - vorher) / 1000);
   letzterTick = jetzt;
@@ -951,6 +952,7 @@ function upgradesZeichnen() {
   }
   const alsNaechstes = naechsterKauf(kaufListe())?.jetzt ?? Infinity;
   $("max-kaufen").disabled = alsNaechstes === Infinity;
+  autoZeichnen();
   grau($("max-kaufen"), alsNaechstes < Infinity && alsNaechstes > guthaben() ? fehlen(alsNaechstes, guthaben()) : "");
   upgradeKategorienZeichnen();
   anzeigeAktualisieren();
@@ -958,17 +960,19 @@ function upgradesZeichnen() {
 
 // Was die nächste Stufe bringt: probeweise eine Stufe höher rechnen. Die übrigen Upgrades nennen ihren Wert schon im Text.
 const GEWINN = { schaden: ["Schaden", schaden], leben: ["Leben", () => maxLeben()], tempo: ["Schüsse", () => 1 + angriffsTempo()] };
-function upgradeGewinn(u) {
-  const [name, wert] = GEWINN[u.wirkung] || [];
-  if (!wert) return "";
-  const vorher = wert(), liste = seite().upgrades, alt = liste[u.id];
-  let nachher;
+function mitStufeMehr(u, wert) {
+  const liste = seite().upgrades, alt = liste[u.id];
   try {
     liste[u.id] = stufe(u) + 1;
-    nachher = wert();
+    return wert();
   } finally {
     liste[u.id] = alt; // nie mit der probeweisen Stufe weiterspielen
   }
+}
+function upgradeGewinn(u) {
+  const [name, wert] = GEWINN[u.wirkung] || [];
+  if (!wert) return "";
+  const vorher = wert(), nachher = mitStufeMehr(u, wert);
   const z = u.wirkung === "tempo" ? (x) => "×" + zahl2(x) : zahl;
   return nachher > vorher ? name + " " + z(vorher) + " → " + z(nachher) + " (+" + ((nachher / vorher - 1) * 100).toFixed(1).replace(".", ",") + " %)" : "";
 }
@@ -2382,7 +2386,7 @@ function stufeBuchen(u) {
 // Reihenfolge nach Preis × Gewicht (Balancing 28.12.): Waffe und Ausdauer gehen vor, sonst schluckt die Rakete am Anfang alles Geld. Bezahlt wird der echte Preis.
 const KAUF_GEWICHT = { schaden: 0.5, leben: 0.6 }, RAKETE_GEWICHT = 2;
 const kaufListe = () => [
-  ...upgradesHier().filter((u) => stufe(u) < capOf(u)).map((u) => ({ art: 0, gewicht: KAUF_GEWICHT[u.wirkung] || 1, preis: () => (stufe(u) < capOf(u) ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
+  ...upgradesHier().filter((u) => stufe(u) < capOf(u)).map((u) => ({ art: 0, u, gewicht: KAUF_GEWICHT[u.wirkung] || 1, preis: () => (stufe(u) < capOf(u) ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
   ...(frei("faehigkeiten") ? Array.from({ length: SKILL_ANZAHL }, (_, i) => i) : [])
     .filter((i) => skillSteigbar(i))
     .map((i) => ({ art: 1, gewicht: RAKETE_GEWICHT, spaet: !faehigkeiten.werte(i).angelegt, preis: () => (skillSteigbar(i) ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
@@ -2421,11 +2425,105 @@ function maxKaufen() {
   kurzMeldung("Gekauft: " + [n[0] && n[0] + (n[0] === 1 ? " Wert-Stufe" : " Wert-Stufen"), n[1] && n[1] + " Raketen-Level"].filter(Boolean).join(", "));
 }
 function kaufen(u) {
-  if (!stufeBuchen(u)) return;
+  if (!stufeBuchen(u)) return false;
   ton.spielen("kauf");
   upgradesZeichnen();
   blitzen(document.querySelector(`#upgrades [data-upgrade="${u.id}"]`));
   mechZeichnen.ausruesten(7);
+  sprungZeigen(u);
+  sichern();
+  return true;
+}
+
+// ---------- Upgrades ohne Tipp-Arbeit (Harry 31.12.2026: „man muss immer sehr viel upgraden tippen … fühlt sich nach Arbeit an“) ----------
+// HALTEN: Kachel gedrückt halten kauft weiter, jede Pause ist kürzer als die vorige. AUTO_TAKT: Abstand der Auto-Käufe.
+// SPRUNG: jede so vielte Stufe wird am Mech gefeiert. Zahlen kommen vom Balancing-Chat.
+const HALTEN = { warten: 350, start: 300, schneller: 0.85, min: 50 }, AUTO_TAKT = 500, SPRUNG = 10;
+const haltePause = (n, h = HALTEN) => Math.max(h.min, h.start * Math.pow(h.schneller, n)); // Pause nach dem n-ten Kauf
+const istSprung = (stufe, alle = SPRUNG) => stufe > 0 && stufe % alle === 0;
+
+// Jede zehnte Stufe: großer Effekt am Mech, Ton und eine Zeile, damit der Sprung zu sehen ist. Ändert keine Zahlen.
+function sprungZeigen(u) {
+  if (!istSprung(stufe(u))) return;
+  ton.spielen("level");
+  const zentrale = !$("mech-fenster").hidden;
+  const e = effekt(zentrale ? $("mech-fenster") : $("spieler-box"), "effekte-treffer/stufe-auf", { groesse: zentrale ? "240px" : "150px", dauer: 900 });
+  if (e && zentrale) e.style.bottom = "48%"; // in der Kommandozentrale steht der Mech in der oberen Hälfte
+  kurzMeldung(upgradeName(u) + ": Stufe " + stufe(u) + " erreicht!");
+}
+
+// Halten: nach kurzem Warten Kauf um Kauf, bis der Finger hebt, das Geld fehlt oder die Liste gescrollt wird
+function haltenEinrichten(liste) {
+  let lauf = null, gekauft = 0;
+  const stopp = () => (clearTimeout(lauf), (lauf = null));
+  liste.addEventListener("pointerdown", (e) => {
+    const id = e.target.closest?.("[data-upgrade]")?.dataset.upgrade, u = id && daten.upgrades.find((x) => x.id === id);
+    stopp(), (gekauft = 0);
+    if (!u || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const weiter = () => {
+      if (!kaufen(u)) return stopp();
+      funken(document.querySelector(`#upgrades [data-upgrade="${u.id}"]`), Math.min(3 + gekauft, 9));
+      lauf = setTimeout(weiter, haltePause(gekauft++));
+    };
+    lauf = setTimeout(weiter, HALTEN.warten);
+  });
+  for (const ende of ["pointerup", "pointercancel", "blur"]) addEventListener(ende, stopp);
+  liste.addEventListener("contextmenu", (e) => e.preventDefault()); // langes Drücken öffnet am Handy sonst das Menü
+  // Nach dem Halten kommt noch ein Klick: der soll nicht das Info-Fenster öffnen
+  liste.addEventListener("click", (e) => gekauft && (e.stopPropagation(), e.preventDefault(), (gekauft = 0)), true);
+}
+
+// Auto: kauft im Takt das, was „Max kaufen“ als Nächstes nähme. Der Schalter gilt für alle Spielstände des Geräts.
+// Balancing 31.12.2026: frei ab Level 10 in Zeitalter 1, danach für immer. Auto nimmt das Geld, das man sonst für Mech und Tech
+// sparen würde, deshalb ist „an“ deutlich hervorgehoben und immer mit einem Tipp abschaltbar.
+const AUTO_AB_LEVEL = 10;
+const autoFrei = () => hoechstes() > 1 || seite().level >= AUTO_AB_LEVEL;
+// Zwei Arten, höchstens eine ist an: "reihe" kauft wie „Max kaufen“, "stark" das Upgrade, das am meisten bringt
+// (Harry 31.12.2026: „Stärkste was am meisten bringt aber dazu muss man online sein“: gekauft wird nur, solange das Spiel offen und zu sehen ist)
+const autoArt = () => (autoFrei() && stand.gemeinsam.einstellungen.autoKauf) || "";
+function autoZeichnen() {
+  for (const [id, art, an, aus] of [["auto-kaufen", "reihe", "Auto-Kauf: an", "Auto-Kauf: aus"], ["auto-stark", "stark", "Auto stärkstes Upgrade: an", "Auto stärkstes Upgrade: aus"]]) {
+    const k = $(id), ist = autoArt() === art;
+    k.textContent = ist ? an : aus;
+    k.setAttribute("aria-pressed", ist);
+    k.classList.toggle("still", !ist);
+    grau(k, autoFrei() ? "" : "Ab Level " + AUTO_AB_LEVEL);
+  }
+}
+function autoSchalten(art) {
+  if (!autoFrei()) return;
+  stand.gemeinsam.einstellungen.autoKauf = autoArt() === art ? "" : art;
+  autoZeichnen();
+  sichern();
+}
+// Wie viel Kampfkraft eine Stufe mehr bringt. Anders als die Anzeige oben zählen auch Krit-Chance und Krit-Schaden mit.
+function kraftGewinn(u) {
+  const kraft = () => {
+    const w = kampfWerte();
+    return schaden() * 5 * (1 + angriffsTempo()) * (1 + w.krit * (1 + w.kritSchaden)) + maxLeben();
+  };
+  return mitStufeMehr(u, kraft) - kraft();
+}
+// Das Upgrade mit der meisten Kampfkraft fürs Geld. Reicht das Geld nicht, wird darauf gespart. Bringt keins mehr Kampfkraft
+// (z. B. nur noch Beute oder Raketen offen), geht es in der Reihenfolge von „Max kaufen“ weiter.
+function staerksterKauf(liste, gewinn = kraftGewinn) {
+  let best = null, meist = 0;
+  for (const x of liste) {
+    const g = x.u && x.jetzt < Infinity ? gewinn(x.u) / x.jetzt : 0;
+    if (g > meist) (best = x), (meist = g);
+  }
+  return best || naechsterKauf(liste);
+}
+let autoZuletzt = 0;
+function autoKaufen(jetzt) {
+  if (document.hidden || !autoArt() || jetzt - autoZuletzt < AUTO_TAKT) return;
+  autoZuletzt = jetzt;
+  const x = autoArt() === "stark" ? staerksterKauf(kaufListe()) : naechsterKauf(kaufListe());
+  if (!x || !(x.jetzt <= guthaben()) || !x.buchen()) return;
+  if (x.art) faehigkeitGeaendert();
+  if (x.u) sprungZeigen(x.u);
+  if (!$("mech-fenster").hidden) upgradesZeichnen(), blitzen(x.u && document.querySelector(`#upgrades [data-upgrade="${x.u.id}"]`));
+  else anzeigeAktualisieren();
   sichern();
 }
 
@@ -3801,6 +3899,10 @@ function knoepfeVerbinden() {
   $("einfuehrung-weiter").addEventListener("click", () => einstiegErledigt(einstiegId));
   $("einstieg-knopf").addEventListener("click", einstiegNeu);
   $("max-kaufen").addEventListener("click", maxKaufen);
+  $("auto-kaufen").addEventListener("click", () => autoSchalten("reihe"));
+  $("auto-stark").addEventListener("click", () => autoSchalten("stark"));
+  haltenEinrichten($("upgrades"));
+  autoZeichnen();
   $("profil-statistik").addEventListener("click", statistikZeigen);
   $("profil-erfolge").addEventListener("click", erfolgeZeigen);
   $("statistik-knopf").addEventListener("click", statistikZeigen);
@@ -4131,7 +4233,7 @@ async function start() {
   });
   mechZeichnen = mechSeite($("mech-fenster"), {
     ...seitenApi,
-    fremd: { waffe: [$("max-kaufen"), $("upgrades")], raketen: [$("faehigkeiten-box")] },
+    fremd: { waffe: [$("max-kaufen"), $("auto-kaufen"), $("auto-stark"), $("upgrades")], raketen: [$("faehigkeiten-box")] },
     waffe: () => ({ stufe: stufe(daten.upgrades.find((u) => u.wirkung === "schaden")), bezahlbar: werteBezahlbar() }),
     raketen: () => {
       if (!frei("faehigkeiten")) return { offen: false, anzahl: 0 };

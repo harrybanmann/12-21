@@ -118,7 +118,9 @@ html body .zurueck-teil :is(.wert-bild, .bild-teil) { flex: none; width: 40px; h
 /* V176: Meldungen untereinander, Profil-Avatare, Querformat */
 #kurzmeldung { white-space: pre-line; }
 #profil-avatare { margin: 0 0 8px; }
-#max-kaufen { width: 100%; margin: 0 0 8px; }
+#max-kaufen, #auto-kaufen, #auto-stark { width: 100%; margin: 0 0 8px; }
+html body :is(#auto-kaufen, #auto-stark)[aria-pressed="true"] { color: #ffe08a; outline: 2px solid #ffc94d; outline-offset: -3px; box-shadow: 0 0 14px #ffb34788; }
+#upgrades .kachel { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 #profil-avatare { grid-template-columns: repeat(6, 1fr); }
 #profil-avatare .rang-bild { height: 40px; }
 /* unter dem Überladungs-Ring, nicht darauf */

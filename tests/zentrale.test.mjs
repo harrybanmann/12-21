@@ -27,7 +27,7 @@ assert.deepEqual(neuOffen([8]), []);
 const html = lies("index.html"), main = lies("js/main.js");
 for (const id of ["max-kaufen", "upgrades", "faehigkeiten-box", "raketen-plaetze", "passive-plaetze", "combo-zeile", "raketen-liste", "passive-liste"]) assert.equal(html.split(`id="${id}"`).length, 2, id);
 assert.ok(!(html + main).includes("upgrades-fenster"));
-assert.match(main, /fremd: \{ waffe: \[\$\("max-kaufen"\), \$\("upgrades"\)\], raketen: \[\$\("faehigkeiten-box"\)\] \}/);
+assert.match(main, /fremd: \{ waffe: \[\$\("max-kaufen"\), \$\("auto-kaufen"\), \$\("auto-stark"\), \$\("upgrades"\)\], raketen: \[\$\("faehigkeiten-box"\)\] \}/);
 // Mehr Bewegung (28.12.): Farben nur über Variablen, damit die neue Oberfläche sie tauschen kann
 const css = lies("css/zentrale.css"), farben = css.split("\n").filter((z) => !z.startsWith(".uhtml{--z-")).join("\n") + lies("css/zentrale-effekte.css");
 assert.deepEqual(farben.match(/#[0-9a-f]{3,8}\b/gi), null);

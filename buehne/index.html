@@ -336,6 +336,30 @@ for(const[k,e]of[['1b',[30,-269]],['1g',[29,-258]]])if(TE[k])TE[k][0].e=e;
    const alt=o.qs,salve=alt.reduce((n,w)=>n+w.n*w.d,0)/alt.length,w={...ART[a],...alt.find(w=>w.k===ART[a].k)};o.kq=alt;o.qs=[{...w,m:o.q.m,d:salve/w.n}]}));
  // fuenf Flieger schossen aus Nase oder Fluegel: Muendung an die gemalte Kanone
  for(const[k,m]of[['7b',[-117,-9]],['7g',[-127,-8]],['8b',[-119,-12]],['8g',[-127,-10]],['8e',[-105,-10]]]){const o=GD[k][2];o.q.g=[m];o.qs.forEach(w=>w.m=o.q.g)}}
+// Harry 31.12.: jede gemalte Waffe schießt mit, jeder Schuss vorne aus der Mündung. Punkte je Lauf; der Salvenschaden bleibt gleich.
+// M ersetzt die Läufe, m ergänzt welche; r Raketenwerfer (lo = Öffnung), k Kanone, s Maschinengewehr, l Laser als zweite Waffe (wechselt sich ab)
+{const ZWEIT={r:{k:'rakete',n:2,i:5,z:.55,c:'255,170,70',lo:10},k:{k:'kugel',n:1,i:1,z:.7,c:'255,170,70'},s:{k:'schuss',n:3,i:2,z:.5,c:'255,200,90'},l:{k:'laser',n:3,i:3,z:.65,c:'255,60,45'}};
+ const WAFFEN={'1e|2':[['l',[[-116,-24]]]],'2a|3':[['M',[[-174,-158],[-147,-342],[44,-134]]]],'2b|2':[['M',[[-116,-23],[-66,-11]]]],
+  '2b|3':[['M',[[-183,-187],[32,-173],[-183,-165],[32,-154]]],['r',[[-47,-333]]]],
+  '2e|1':[['r',[[-99,-207]]]],'2e|2':[['m',[[-117,-6]]],['k',[[-50,-167]]]],'2e|3':[['m',[[54,-135]]],['r',[[89,-384]]]],'2f|2':[['m',[[36,-65]]]],'2f|3':[['k',[[-178,-385]]],['m',[[50,-148]]]],
+  '2g|1':[['r',[[36,-288]]]],'2g|2':[['m',[[-71,-6]]]],'2g|3':[['m',[[37,-194]]],['r',[[-58,-369]]]],
+  '3a|3':[['s',[[-154,-245]]]],'3b|1':[['M',[[-171,-258],[-124,-264]]]],'3b|2':[['m',[[-59,-6]]]],'3b|3':[['k',[[-104,-336]]]],'3g|3':[['k',[[-134,-347]]]],'3f|3':[['s',[[-172,-252]]]],
+  '3g|1':[['M',[[-197,-254],[-148,-261]]]],'3g|2':[['m',[[-68,-6]]]],'4a|1':[['s',[[-55,-272]]]],'4b|2':[['m',[[-53,-8]]]],'4f|1':[['s',[[-56,-274]]]],'4g|2':[['m',[[-56,-10]]]],'4e|1':[['s',[[-191,-135]]]],
+  '5b|2':[['m',[[-96,-4]]]],'5a|3':[['k',[[-122,-332]]]],'5b|3':[['k',[[-109,-355]]]],'5e|3':[['k',[[-122,-359]]]],'5g|3':[['k',[[-121,-383]]]],'5f|3':[['k',[[-142,-355]]]],
+  '6a|3':[['k',[[-92,-358]]]],'6b|3':[['m',[[-54,-354]]]],'6e|3':[['k',[[-109,-382]]]],'6f|3':[['k',[[-96,-387]]]],'6g|3':[['m',[[-74,-386]]]],'6b|1':[['M',[[-143,-261],[-145,-240]]]],'6g|1':[['M',[[-172,-289],[-174,-261]]]],
+  '7a|3':[['r',[[92,-356]]]],'7b|1':[['r',[[70,-213]]],['s',[[-37,-256]]]],'7b|3':[['r',[[92,-349]]]],'7e|3':[['r',[[96,-377]]]],'7e|1':[['r',[[113,-161]]]],'7e|2':[['r',[[-25,-165]]]],
+  '7f|1':[['M',[[-164,-260],[-135,-260]]],['r',[[69,-284]]]],'7f|2':[['r',[[-44,-157]]],['m',[[-72,-13]]]],'7g|3':[['r',[[105,-373]]]],'7f|3':[['M',[[-214,-190],[-214,-144]]],['r',[[107,-373]]]],
+  '7g|1':[['r',[[79,-223]]],['s',[[-45,-267]]]],'7a|2':[['r',[[-7,-29]]]],'7g|2':[['r',[[19,-65]]]],
+  '8a|3':[['k',[[-122,-358]]],['m',[[43,-176]]]],'8b|1':[['M',[[-148,-245],[-134,-219]]],['s',[[-37,-264]]]],'8b|2':[['m',[[-11,-34]]]],'8b|3':[['k',[[-65,-359]]],['r',[[53,-353]]],['m',[[74,-160]]]],
+  '8e|3':[['m',[[61,-144]]]],'8f|3':[['k',[[-157,-385]]],['r',[[73,-367]]],['m',[[59,-190]]]],'8g|3':[['k',[[-82,-383]]],['r',[[66,-380]]],['m',[[98,-173]]]],
+  '8g|1':[['M',[[-174,-267],[-158,-236]]],['s',[[-38,-289]]]],'8g|2':[['m',[[-151,-76],[-89,-7]]]],'8e|2':[['r',[[-154,-56]]]],
+  '9b|3':[['m',[[-31,-350]]],['r',[[-69,-209]]]],'9e|3':[['m',[[-31,-381]]]],'9g|3':[['m',[[-39,-360]]]],'9f|3':[['r',[[41,-366]]]],'9f|1':[['r',[[142,-258]]]],'9b|1':[['s',[[-20,-261]]]],
+  '11b|2':[['r',[[36,-47]]]],'11b|3':[['k',[[-128,-351]]]],'11g|3':[['k',[[-160,-376]]]],'11g|2':[['r',[[33,-50]]]],'11f|1':[['s',[[-4,-273]]]],
+  '12e|3':[['m',[[-106,-361],[17,-373]]]],'12b|2':[['m',[[-66,-16]]]],'12f|2':[['m',[[-69,-15]]]],'12g|2':[['m',[[-49,-6]]]]};
+ for(const[key,liste]of Object.entries(WAFFEN)){const[k,i]=key.split('|'),o=GD[k][i],w=o.qs[0],salve=w.n*w.d,neben=[];
+  for(const[art,p]of liste){if(art!=='M'&&art!=='m'){neben.push({...ZWEIT[art],m:p,d:salve/ZWEIT[art].n});continue}
+   const m=art==='M'?p:[...w.m,...p];o.qs=o.qs.map(q=>{const n=Math.max(q.n,m.length);return{...q,n,d:q.n*q.d/n,m}});o.q.g=undefined;o.q.m=m}
+  o.qs.push(...neben)}}
 // Nachtliste 15: Gräber unter der Erde sind kein Ziel
 const unter=f=>!!(f.quelle&&f.quelle.graebt>0);
 // wer noch unsichtbar im Portal wartet, ist kein Ziel (Harry 29.12.2026: erst Gegner sehen, dann schießen)
@@ -809,7 +833,7 @@ function railMal(r){const p=bossP(r.f,r.m[0],r.m[1]),x=bx(r.to[0]),y=by(r.to[1])
  cx.globalAlpha=f*.9;cx.lineWidth=5*g;cx.strokeStyle='rgb('+r.c+')';cx.beginPath();for(let i=0;i<=L;i+=12)cx[i?'lineTo':'moveTo'](i,Math.sin(i*.045+r.s)*(16+34*u)*g);cx.stroke();if(r.stil==='speer'){cx.globalCompositeOperation='source-over';cx.globalAlpha=Math.min(1,f*2);cx.translate(Math.min(1,.35+u*1.6)*L-40,0);fp([-190,-4,10,-4,10,4,-190,4],'#8a5a2c','#2a1608',3);fp([6,-7,18,-7,18,7,6,7],'#e2b13a','#2a1608',2.5);fp([18,-15,72,0,18,15,27,0],'#dfe4ea','#15181d',3);for(const v of [-1,1])fp([-190,v*3,-206,v*17,-168,v*13,-152,v*3],'#d8262c','#3a0808',2.5)}cx.restore();cx.globalAlpha=1;
  radial(p[0],p[1],85*g,'rgba(255,255,255,1)','rgba('+r.c+',0)',f);radial(x,y,110*g,'rgba(255,255,255,1)','rgba('+r.c+',0)',f)}
 const wM=(f,w)=>f.mm&&f.mm[BO[f.boss].w.indexOf(w)]||w.m;
-function bossFeuer(f,w,i){if(TOD&&TOD.t>=TB)return;if(f.mm)w={...w,m:wM(f,w)};if(f.kr)return schRakete(f,w,i);klang((f.boss?'boss'+f.boss:'gegner')+'-schuss-'+w.k);const o=BO[f.boss]||w,mi=i%w.m.length,m=bossP(f,w.m[mi][0],w.m[mi][1]),z=w.z||1,k=w.k,c=w.stil?STIL[w.stil].c:w.c||o.c,x=m[0],y=m[1];if(w.stil)STIL[w.stil].ab(x,y,f);
+function bossFeuer(f,w,i){if(TOD&&TOD.t>=TB)return;if(f.mm)w={...w,m:wM(f,w)};if(f.kr)return schRakete(f,w,i);if(!f.boss)f.ru=1; /* erst zurückstoßen, dann Mündung bestimmen, sonst startet der Schuss vor dem Rohr (Harry 31.12.) */klang((f.boss?'boss'+f.boss:'gegner')+'-schuss-'+w.k);const o=BO[f.boss]||w,mi=i%w.m.length,m=bossP(f,w.m[mi][0],w.m[mi][1]),z=w.z||1,k=w.k,c=w.stil?STIL[w.stil].c:w.c||o.c,x=m[0],y=m[1];if(w.stil)STIL[w.stil].ab(x,y,f);
  f.kx=Math.min(48,(f.kx||0)+({schuss:3,laser:3,stachel:5,lenk:6,brand:4,kristall:5,stein:z>2?44:6,rakete:9,strahl:16,blitz:12,bolzen:8}[k]||24)*(z>1&&k!=='stein'?1.4:1));
  if(!f.boss){f.kx=Math.min(9,f.kx);f.ru=1} // Gegner zucken nur kurz zurück, sonst sieht es aus wie Boxen
  ruck(f,w.m[mi],{schuss:.035,laser:.04,stachel:.05,lenk:.05,brand:.04,kristall:.05,stein:z>2?.3:.05,rakete:.06,torpedo:.1,strahl:.14,blitz:.12,bolzen:.09}[k]||.26,{schuss:7,laser:6,stachel:8,lenk:8,brand:6,kristall:8,stein:z>2?34:8,rakete:9,strahl:12,blitz:9,bolzen:14}[k]||40);
@@ -818,7 +842,7 @@ function bossFeuer(f,w,i){if(TOD&&TOD.t>=TB)return;if(f.mm)w={...w,m:wM(f,w)};if
  if(k==='strahl'||k==='blitz'||k==='rail'){BR.push({f,m:w.m[mi],k,c,to,z,stil:w.stil,d:w.d,t:0,max:k==='strahl'?13:k==='rail'?6:4.5,s:Math.random()*1e4});return}
  const h=w.h?rnd(...w.h):{rakete:rnd(150,330),torpedo:rnd(30,70),stein:z>2?200:rnd(20,70),kugel:rnd(50,90),magma:rnd(90,150)}[k]||(NEU[k]?.h?rnd(...NEU[k].h):0);
  const lf=f.hw&&HWAECHTER.lauf(f); /* gemalter Lauf: das Geschoss verlässt ihn in seiner Richtung */
- BS.push({k,stil:w.stil,x,y,sx:x,sy:y,to,u:0,h:lf?(by(to[1])-y-Math.tan(lf)*Math.abs(bx(to[0])-x))/4:STIL[w.stil]?.h?rnd(...STIL[w.stil].h):h,v:(STIL[w.stil]?.v||BV[k])*rnd(.94,1.06),c,z,r:rnd(0,6),vr:rnd(-.35,.35),a:PI,f,m:w.m[mi],s:Math.random()*6,d:w.d});
+ BS.push({k,stil:w.stil,x,y,sx:x,sy:y,to,u:0,h:lf?(by(to[1])-y-Math.tan(lf)*Math.abs(bx(to[0])-x))/4:STIL[w.stil]?.h?rnd(...STIL[w.stil].h):h,v:(STIL[w.stil]?.v||BV[k])*rnd(.94,1.06),c,z,r:rnd(0,6),vr:rnd(-.35,.35),a:PI,f,m:w.m[mi],s:Math.random()*6,d:w.d,lo:w.lo});
  if(k==='rakete'||k==='torpedo')for(let j=0;j<4;j++)smokeB(f,x+rnd(0,34),y+rnd(-10,10),rnd(24,40));
  else if(k!=='schuss'&&!BE[k])for(let j=0;j<3;j++)smokeB(f,x-rnd(0,30),y+rnd(-8,8),rnd(24,42)*z);
  for(let j=0;j<(k==='schuss'?2:9);j++)SP.push({x,y,px:x,py:y,vx:rnd(-17,-4),vy:rnd(-6,6),life:rnd(5,11),max:11,g:.3,...(BE[k]?{col:c}:{tr:1})})}
@@ -1139,7 +1163,7 @@ function drawBF(){for(const b of BF){const u=b.age/b.life,z=b.sz*(1+u*1.6);cx.gl
 const GGR=1.9,ggr=k=>/rakete|torpedo|cluster|bombe|void|ring|magma/.test(k)?1.25:GGR; // Schüsse der normalen Gegner größer, im verkleinerten Bild sonst nicht zu sehen (Harry 27.12.)
 /*LOCH*/
 // Harry 31.12.: keine Rakete ist dicker als die gemalte Öffnung. OEFF Soldaten je Satz und Platz 0-3 in Figur-Punkten, OEF Bosse und Wächter in Bühnen-Punkten, BRTG gezeichnete Breite bei z=1
-const OEFF={1:[0,21,0,23],'1a':[14],'1b':[0,15],'1e':[0,25,0,23],'1g':[0,15],2:[0,15,10,18],'2a':[0,15,10,18],'2b':[0,13,10],'2e':[0,17,10,20],'2f':[0,17,10,18],'2g':[0,15,10],
+const OEFF={1:[0,21,0,23],'1a':[14],'1b':[0,15],'1e':[0,25,0,23],'1g':[0,15],2:[0,15,10,18],'2a':[0,15,10,18],'2b':[0,13,10,10],'2e':[0,17,10,20],'2f':[0,17,10,18],'2g':[0,15,10],
  3:[0,13,10,20],'3a':[0,13,10,23],'3b':[0,13,10,12],'3e':[0,15,10,17],'3f':[0,17,10,25],'3g':[0,14,10,12],
  4:[0,17,10,11],'4a':[0,15,10,17],'4b':[0,15,10,11],'4e':[0,15,10,11],'4f':[0,15,10,18],'4g':[0,15,10,12],
  5:[0,17,18,21],'5a':[0,15,11,11],'5b':[0,15,10,11],'5e':[0,18,10,18],'5f':[0,15,11,11],'5g':[0,20,10,11],
@@ -1150,7 +1174,7 @@ const OEFF={1:[0,21,0,23],'1a':[14],'1b':[0,15],'1e':[0,25,0,23],'1g':[0,15],2:[
 OEF={lochrakete:26,lochbombe:26,dorn:20,pilum:22,schrott:36,haimaul:28,adler:18,flossentorpedo:36,feder:12,hschildraketen:14,hdruckrakete:11,hraeumrakete:28,hpanzerabwehr:13,hbunkerbrecher:11,hwirbelrakete:20,hbogenrakete:13},
 BRTG={prachtrakete:62,lochrakete:62,lochbombe:81,dorn:48,pilum:40,schrott:76,haimaul:42,adler:54,flossentorpedo:60,feder:36},
 // Faktor 0-1 auf das fertig skalierte Geschoss; g = dessen sonstige Vergrößerung, hw = Höhe eines Wächter-Geschosses
-lochQ=(b,g,KG,hw)=>{const f=b.f,z=b.z||1,L=f.boss||f.hw?OEF[b.stil]:(OEFF[f.za]?.[f.s]||0)*KG;if(!L)return 1;
+lochQ=(b,g,KG,hw)=>{const f=b.f,z=b.z||1,L=f.boss||f.hw?OEF[b.stil]:(b.lo||OEFF[f.za]?.[f.s]||0)*KG;if(!L)return 1;
  const w=hw||(b.stil?(BRTG[b.stil]||0)*z:{rakete:34,torpedo:32,lenk:22*z,cluster:36*z,bombe:34*z,granate:18*z,kugel:18*z}[b.k]||0)*g;return w>L?L/w:1};
 /*/LOCH*/
 function drawBS(){for(const f of FOES)if(f.bang){if(f.bt)btMalen(f,bossAl(f),1);if(f.te)teileMalen(f,bossAl(f),1)}schRakMalen();for(const b of BS){if(!b.f||b.k==='harpune'){drawGeschoss(b);continue}let g=b.f.boss?1:ggr(b.k);g*=lochQ(b,b.f.boss?bR(b.f.boss,'geschoss'):g,KG,b.f.hw&&STIL[b.stil]?.hoehe?.(b));cx.save();cx.translate(b.x,b.y);cx.scale(g,g);cx.translate(-b.x,-b.y);drawGeschoss(b);cx.restore()}hKampf.einschlaege();cx.globalCompositeOperation='lighter';for(const r of BR)drawBR(r);

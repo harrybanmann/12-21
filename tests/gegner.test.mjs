@@ -61,3 +61,17 @@ for (const za of ["1", "2a", "7e", "12g"]) for (let s = 0; s < 4; s++) {
   assert.ok(s === 2 ? orte.size === 1 : orte.size > 3, `${za}|${s}: keine Schritte`);
 }
 console.log("Bewegung der Gegner: alles grün");
+
+// Harry 31.12.: jede gemalte Waffe schießt mit – jeder Lauf kommt dran, der Salvenschaden je Waffe bleibt gleich
+{ const h = lies("index.html"), a = h.indexOf("{const ZWEIT="), e = h.indexOf("\n// Nachtliste 15", a);
+  const GD = new Proxy({}, { get: (c, k) => c[k] ??= [0, 1, 2, 3].map(() => ({ q: {}, qs: [{ k: "schuss", n: 1, d: 12, m: [[0, 0]] }] })) });
+  new Function("GD", h.slice(a, e))(GD);
+  let n = 0;
+  for (const k of Object.keys(GD)) for (const o of GD[k]) for (const w of o.qs) {
+    n++;
+    if (w.n < w.m.length) throw new Error(k + ": Lauf ohne Schuss");
+    if (Math.abs(w.n * w.d - 12) > 1e-9) throw new Error(k + ": Salvenschaden geändert");
+    if (w.k === "rakete" && !w.lo) throw new Error(k + ": Rakete ohne Öffnung");
+  }
+  console.log("ok zweitwaffen " + n);
+}

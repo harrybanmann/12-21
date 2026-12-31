@@ -200,7 +200,7 @@
       ],
     },
     7: {
-      name: 'saegenaffe', gross: 1.3, hoch: 898, breit: 835, mitte: 440, schwebt: 110,
+      name: 'saegenaffe', gross: 1.3, hoch: 898, breit: 835, mitte: 440, schritt: 56, hub: 40, sprung: 1,
       auge: [['kopf', [160, 234], 32, '255,200,40'], ['kopf', [110, 243], 20, '255,200,40']],
       teile: [
         { n: 'saegeH', b: 'saegeblatt', an: 'armHu', g: [84, 619], p: [109, 108], k: 0.85, fern: 1 },
@@ -222,9 +222,8 @@
       ],
       bruell: { kiefer: -0.3, torso: 0.05 },
       qs: [
-        // Harry 31.12. „gemalte Waffe wird benutzt“: beide Sägen holen aus und schleudern je ein Sägeblatt
-        { k: 'saege', n: 2, i: 6, v: 8, z: 1, d: 0.066, c: '255,200,90', m: [['saegeH', [84, 619]], ['saegeV', [386, 670]]], hol: { saegeH: 4, saegeV: 4, halter: 0.3, torso: 0.1, kopf: 0.15 }, los: { saegeH: 7, saegeV: 7, halter: -0.3, torso: -0.12 } },
-        { k: 'rakete', stil: 'hdruckrakete', n: 2, i: 7, v: 6, z: 1, d: 0.066, c: '255,180,80', spin: 1, m: [['motor', [581, 18]], ['motor', [665, 28]]], hol: { torso: 0.04 }, los: { torso: -0.06 }, stoss: { motor: 20 } },
+        // Harry 31.12.: „es ist ein Gorilla, warum springt der den Mech nicht an mit Raketenantrieb und haut drauf“. Gleicher Schaden wie vorher die Sägeblätter
+        { k: 'hieb', sturz: 1, spitze: ['armVu', [285, 890]], n: 2, i: 1, v: 0, z: 1, d: 0.066, c: '255,200,90', spin: 3, m: [['motor', [600, 60]]] },
         { k: 'brand', stil: 'hflammenwerfer', n: 6, i: 2.5, v: 6, z: 0.9, d: 0.022, c: '255,150,60', m: [['kopf', [130, 330]]], hol: { kiefer: -0.35, kopf: 0.16, torso: 0.05 }, los: { kiefer: -0.25, kopf: -0.08 } },
       ],
     },
@@ -605,6 +604,7 @@
     2: { wiegt: 0.8, hebt: 30, los: 0.16, regt: { kopf: 0.08, armH: 0.14, uarmH: 0.15, hammer: 0.06, armV: 0.06, kanone: 0.05, schornstein: 0.05, schornsteinH: 0.05 } },
     3: { wiegt: 0.7, hebt: 10, los: 0.09, regt: { kopf: 0.07, arm: 0.05, obenA: 0.09, untenA: -0.09, rohr1: 0.02, rohr2: 0.02 } },
     9: { wiegt: 0.3, hebt: 26, los: 0.16, regt: { rohr: 0.03, kopf: 0.06, kran: 0.07, granate: 0.05 } },
+    7: { wiegt: 0.8, hebt: 30, regt: { kopf: 0.06, kiefer: -0.09 } },
     8: { wiegt: 0.8, hebt: 9, gegen: ['ketteH', 'kette'], regt: { kuppel: 0.025, moerser1: 0.07, moerser2: 0.07, raeumschild: 0.07 } },
   };
   // T: eigene Uhr in Takten, hol, los, dro: Ausholen, Schuss und Drohgebärde (0 bis 1, geglättet in schritt). Takte wie in leben()
@@ -662,22 +662,8 @@
     ABLAUF[n] = { ruhe, geht: 'flug-1', wach: 'flug-1', laden: { a: 'flug-1', b: 'flug-1' }, feuer: { a: ['flug-4'], b: ['flug-5'] },
       nach: { a: [['flug-4', 4], ['flug-1', 8]], b: [['flug-5', 6], ['flug-1', 8]] }, zuck: [['flug-6', 6]] };
   }
-  // Harry 31.12.: neue gemalte Haltungen für Wächter 7 (Grafik 2)
-  {
-    // Harry 31.12. „ruckelt, alles schwebt in der Luft“: steht am Boden, EIN Ruhebild (atmen macht der Code), je Angriff nur Ausholen und Schlag.
-    // alle Bilder sind aus einem Master, ein Bezugspunkt für alle. a Säge, b Rakete, c Flammen
-    const F = FIGUREN[7], an = (n, m = [90, 620]) => (F.posen[n] = [0.5, 0, m, 0, [670, 1048]]);
-    delete F.schwebt; F.posen = {};
-    an('stehen-1'); an('a-3', [230, 100]); an('a-4', [90, 730]); an('b-3');
-    an('b-4', [880, 230]); an('flammen-2'); an('flammen-3', [352, 508]);
-    for (let i = 1; i <= 5; i++) an('tod-' + i);
-    ABLAUF[7] = { ruhe: [['stehen-1', 20]], geht: 'stehen-1', wach: 'stehen-1',
-      laden: { a: 'a-3', b: 'b-3', c: 'flammen-2' }, feuer: { a: ['a-4'], b: ['b-4'], c: ['flammen-3'] },
-      nach: { a: [['a-4', 5]], b: [['b-4', 5]], c: [['flammen-3', 5]] },
-      zuck: [['stehen-1', 1]] }; // Treffer zeigt der Rückstoß
-  }
   // Harry 31.12. „ruckelt“: die Bildwechsel im Stand waren eine Diashow. Ein Ruhebild (Schweben und Atmen macht der Code),
-  // je Angriff nur Ausholen und Schuss. Wächter 7 oben ist schon so gebaut, abgenommene Wächter bleiben wie sie sind
+  // je Angriff nur Ausholen und Schuss. Abgenommene Wächter bleiben wie sie sind
   { // Wächter 10: Stand 2 hat Harry abgenommen (31.12. „passt“), so bleibt er
     const A = ABLAUF[10], r = A.ruhe[0][0];
     FIGUREN[10].ruhig = 1;
@@ -755,22 +741,55 @@
   function sturzWeg(f) {
     const t = f.stz, z = f.stzZiel;
     if (t === undefined || !z) return [0, 0];
+    if (FIGUREN[f.hw].sprung) { const s = sprungStand(t, z); return [s.dx, s.dy]; }
     const sanft = (u) => u * u * (3 - 2 * u), hol = [70, -60];
     if (t < 8) { const u = sanft(t / 8); return [hol[0] * u, hol[1] * u]; }
     if (t < HIEB) { const u = ((t - 8) / (HIEB - 8)) ** 2; return [hol[0] + (z[0] - hol[0]) * u, hol[1] + (z[1] - hol[1]) * u - 90 * Math.sin(Math.PI * u)]; }
     const u = sanft(Math.max(0, Math.min(1, (t - HIEB - 4) / (STURZENDE - HIEB - 4))));
     return [z[0] * (1 - u), z[1] * (1 - u)];
   }
+  // Raketensprung (Wächter 7): ducken, abheben, Fäuste hoch, zuschlagen, zurück, landen. Alles an den Gelenken, kein Bildwechsel.
+  // Je Schlüsselbild: Takt, luft (0 Füße am Boden, 1 Glieder hängen an Hüfte und Schulter), tief (geht in die Knie), Drehungen je Teil,
+  // für Arme und Beine [oben, unten]. Dazwischen weich
+  const SPRUNG = { AB: 10, HIEB: 22, HALT: 27, AUF: 43, ENDE: 54 };
+  const RUHE = { luft: 0, tief: 0, torso: 0, kopf: 0, kiefer: 0, armV: [0, 0], armH: [0, 0], beinV: [0, 0], beinH: [0, 0] };
+  const BILDER = [
+    [0, RUHE],
+    [6, { ...RUHE, tief: 95, torso: 0.1, kopf: 0.12, kiefer: -0.1 }],
+    [9, { ...RUHE, tief: 105, torso: 0.13, kopf: 0.14, kiefer: -0.2 }],
+    [12, { luft: 1, tief: 0, torso: -0.12, kopf: 0.2, kiefer: -0.35, armV: [-0.55, 0.1], armH: [-0.4, 0.1], beinV: [-0.45, 0.35], beinH: [-0.3, 0.3] }],
+    [17, { luft: 1, tief: 0, torso: 0.2, kopf: -0.05, kiefer: -0.4, armV: [2.75, 0.35], armH: [2.5, 0.35], beinV: [0.75, -1.1], beinH: [0.5, -0.8] }],
+    [19.5, { luft: 1, tief: 0, torso: 0.26, kopf: -0.08, kiefer: -0.4, armV: [2.95, 0.45], armH: [2.7, 0.45], beinV: [0.85, -1.15], beinH: [0.6, -0.9] }],
+    [22, { luft: 1, tief: 0, torso: -0.26, kopf: 0.12, kiefer: -0.15, armV: [1.05, -0.35], armH: [0.95, -0.35], beinV: [-0.35, 0.1], beinH: [-0.15, 0] }],
+    [27, { luft: 1, tief: 0, torso: -0.2, kopf: 0.1, kiefer: -0.2, armV: [0.95, -0.3], armH: [0.85, -0.3], beinV: [-0.2, 0], beinH: [0, -0.1] }],
+    [34, { luft: 1, tief: 0, torso: 0.14, kopf: -0.05, kiefer: -0.1, armV: [0.6, -0.1], armH: [0.35, 0], beinV: [0.35, -0.45], beinH: [0.2, -0.3] }],
+    [43, { luft: 0.25, tief: 0, torso: 0.04, kopf: 0, kiefer: 0, armV: [0.1, 0], armH: [0.1, 0], beinV: [0.1, -0.1], beinH: [0.05, -0.05] }],
+    [46, { ...RUHE, tief: 85, torso: -0.05, kopf: 0.08 }],
+    [54, RUHE],
+  ];
+  // ziel: Weg in Einheiten der Figur, bis die Fäuste am Mech sind; schub 0..1: Raketenflamme
+  function sprungStand(t, [zx, zy]) {
+    const P = SPRUNG, sanft = (u) => u * u * (3 - 2 * u), S = Math.sin, k = Math.max(1, BILDER.findIndex(([x]) => x >= t) < 0 ? BILDER.length - 1 : BILDER.findIndex(([x]) => x >= t));
+    const [ta, a] = BILDER[k - 1], [tb, b] = BILDER[k], w = tb === P.HIEB ? Math.min(1, Math.max(0, (t - ta) / (tb - ta))) ** 1.5 : sanft(Math.min(1, Math.max(0, (t - ta) / (tb - ta)))), z = {};
+    for (const n in a) z[n] = Array.isArray(a[n]) ? a[n].map((v, i) => v + (b[n][i] - v) * w) : a[n] + (b[n] - a[n]) * w;
+    if (t < P.AB) { const u = sanft(Math.min(1, t / 7)); (z.dx = 60 * u), (z.dy = 0), (z.schub = Math.max(0, (t - 5) / 5) * 0.45); }
+    else if (t < P.HIEB) { const u = (t - P.AB) / (P.HIEB - P.AB), v = u ** 1.4; (z.dx = 60 + (zx - 60) * v), (z.dy = zy * v - 330 * S(Math.PI * u ** 0.8)), (z.schub = 1); }
+    else if (t < P.HALT) { const q = t - P.HIEB, f = Math.exp(-q / 1.7) * S(q * 1.8); (z.dx = zx + 40 * f), (z.dy = zy - 14 * f), (z.torso += 0.08 * f), (z.schub = 0.5); }
+    else { const u = Math.min(1, (t - P.HALT) / (P.AUF - P.HALT)), v = sanft(u); (z.dx = zx * (1 - v)), (z.dy = zy * (1 - v) - 210 * S(Math.PI * u)), (z.schub = u < 1 ? 0.35 + 0.5 * S(Math.PI * u) : 0); }
+    return z;
+  }
   // Haltung: je Teil eine Matrix, Vorlage nach Vorlage
   function haltung(f) {
     const F = FIGUREN[f.hw], W = F.qs[(f.wi || 0) % F.qs.length], M = {}, H = f.hz || NIX, t = f.t, w = f.wk, S = Math.sin, k = f.kx / 9, br = f.br || 0;
     const wipp = F.schwebt ? -F.schwebt * (1 + 0.45 * S(t * 0.3)) : F.schritt ? (0.5 - 0.5 * Math.cos(2 * f.gg)) * 9 * w + 3 * S(t * 0.5) * (1 - w) : 2.5 * S(t * 13) * w + 1.2 * S(t * 5);
     const L = f.lebt && REGUNG[f.hw] && regung(f.hw, f.lebt.uhr, f.lebt.hol, f.lebt.los, f.lebt.dro);
+    const J = F.sprung && f.stz !== undefined && f.stzZiel && sprungStand(f.stz, f.stzZiel);
     let fest; // Rumpf ohne Regung: daran hängen Räder und Ketten
     for (const [i, q] of F.folge.entries()) {
       let a = (H[q.n] || 0) + (q.atmet || 0) * S(t * 0.42 + (q.fern ? 0.9 : 0)), dx = 0, dy = 0;
       if (q.schwingt) a += q.schwingt * S(f.gg + (q.fern ? Math.PI : 0)) * w;
-      if (!q.an) { const [sx, sy] = sturzWeg(f); (a += 0.03 * S(f.gg) * w + 0.035 * k + br * 0.05 * S(t * 9)), (dx = 9 * k + sx), (dy = wipp + sy); }
+      if (!q.an) { const [sx, sy] = sturzWeg(f); (a += 0.03 * S(f.gg) * w + 0.035 * k + br * 0.05 * S(t * 9)), (dx = 9 * k + sx), (dy = wipp + sy + (J ? J.tief : 0)); }
+      if (J && q.bein === undefined) a += J[q.n] || 0;
       if (L && q.bein === undefined) {
         if (!q.an) (fest = um(a, q.g, dx, dy)), (a += L.kipp), (dy += L.tief);
         a += (f.lebt.z?.[q.n] || 0) + L.teil(q.n, i) + (q.an ? f.lebt.dro * (F.bruell?.[q.n] || 0) : 0); // der Rumpf droht über kipp, sonst reißt es die Füße mit
@@ -789,8 +808,9 @@
         const h = mal(M[q.an] || um(0, [0, 0]), ...q.g);
         if (q.knie) {
           const [o, u] = knie(h, [q.knie[0] + h[0] - q.g[0], q.knie[1] + h[1] - q.g[1]], [q.fuss[0] + h[0] - q.g[0], q.fuss[1] + h[1] - q.g[1]], [q.fuss[0] + vx, q.fuss[1] + vy]);
-          M[q.n] = um(o, q.g, h[0] - q.g[0], h[1] - q.g[1]);
-          M[q.n + 'u'] = verkettet(M[q.n], um(u, q.knie));
+          const l = J ? J.luft : 0, [jo, ju] = J ? J[q.n] : [0, 0], T = J ? Math.atan2(M.torso[1], M.torso[0]) : 0; // im Sprung hängen Arme und Beine am Rumpf und drehen mit
+          M[q.n] = um(o * (1 - l) + (jo + T) * l, q.g, h[0] - q.g[0], h[1] - q.g[1]);
+          M[q.n + 'u'] = verkettet(M[q.n], um(u * (1 - l) + ju * l, q.knie));
         } else M[q.n] = um(Math.atan2(-vx + (L ? h[0] - q.g[0] : 0), q.fuss[1] - q.g[1]), q.g, h[0] - q.g[0], L ? vy : h[1] - q.g[1] + vy); // steifes Bein: der Fuß bleibt stehen, der Rumpf federt darüber
         continue;
       }
@@ -927,6 +947,19 @@
     cx.restore();
     if (S.bild === 'funken') { cx.save(); cx.globalCompositeOperation = 'lighter'; radial(ziel[0], ziel[1], (34 + Math.random() * 26) * Q, 'rgba(225,250,255,1)', 'rgba(60,180,255,0)', 0.55 + Math.random() * 0.35); cx.restore(); }
   }
+  // Raketenantrieb am Rücken von Wächter 7, hinter dem Körper gemalt: die Flamme sitzt am Motor und dreht mit dem Rumpf
+  function duesen(cx, f, M, radial, s) {
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    for (const [x, y, w] of [[668, 190, 1], [640, 285, 0.8]]) {
+      const p = mal(M.torso, x, y), l = s * w * (1 + 0.16 * Math.sin(f.t * 5.3 + x) + 0.1 * Math.sin(f.t * 8.7));
+      cx.save(); cx.translate(p[0], p[1]); cx.rotate(Math.atan2(M.torso[1], M.torso[0]) - 0.85); // Achse nach rechts unten
+      for (const [b, h, c, d, a] of [[88, 330, '255,120,30', '255,60,10', 0.85], [58, 215, '255,205,110', '255,130,30', 0.95], [34, 120, '225,245,255', '120,190,255', 1]]) {
+        cx.save(); cx.translate(0, h * 0.5 * l); cx.scale(b / 100, (h * l) / 100); radial(0, 0, 100, `rgba(${c},1)`, `rgba(${d},0)`, a * Math.min(1, s * 1.4)); cx.restore();
+      }
+      cx.restore();
+    }
+    cx.restore();
+  }
   window.HWAECHTER = {
     FIGUREN, haltung, flugStand, ruheAnteil, leben, versatz, regung, REGUNG, posenRegung,
     laden,
@@ -958,12 +991,16 @@
       f.stz = undefined;
       const hz = f.hz; // gemessen wird in Ruhestellung, da zeigt die Waffe nach vorn
       f.hz = {};
+      if (F.sprung) (f.stz = SPRUNG.HIEB), (f.stzZiel = [0, 0]); // hier zählt die Faust in der Schlaghaltung
       const p = this.punkt(f, teil, xy), m = mass(F) * KG;
       f.hz = hz;
       f.stzZiel = [(X - f.x - p[0] * KG) / m, (Y - f.y - p[1] * KG) / m];
       f.stz = 0;
     },
-    HIEB, STURZENDE,
+    hieb: (f) => (FIGUREN[f.hw].sprung ? SPRUNG.HIEB : HIEB), sturzEnde: (f) => (FIGUREN[f.hw].sprung ? SPRUNG.ENDE : STURZENDE),
+    sprungStand, SPRUNG,
+    // Rauch aus dem Raketenantrieb: Stelle in Gegner-Einheiten, nur solange er schiebt
+    rauch(f) { return FIGUREN[f.hw].sprung && f.stz !== undefined && sprungStand(f.stz, f.stzZiel).schub > 0.5 && this.punkt(f, 'torso', [790, 330]); },
     schuss(f) {
       f.rk = 1;
       const w = FIGUREN[f.hw].qs[(f.wi || 0) % FIGUREN[f.hw].qs.length];
@@ -1010,7 +1047,7 @@
       f.br = Math.max(0, (f.br || 0) - dt / 26);
       if (f.faust) f.cd = Math.max(f.cd, HOL); // erst wenn der Arm wieder dran ist, holt er neu aus
       f.rk = (f.rk || 0) * Math.pow(0.8, dt);
-      if (f.stz >= HIEB - 4 && f.stz < HIEB + 4) f.rk = 1; // Schlag beginnt vorher, damit die Waffe bei HIEB am Mech ist
+      if (!F.sprung && f.stz >= HIEB - 4 && f.stz < HIEB + 4) f.rk = 1; // Schlag beginnt vorher, damit die Waffe bei HIEB am Mech ist
       if ((REGUNG[f.hw] || F.posen) && window.EFFEKTE !== 'aus') {
         const z = (f.lebt ||= { uhr: 0, hol: 0, los: 0, dro: 0 }), ruhig = !aus && !f.q && f.rk < 0.05 && !f.br && f.da, nah = (k, ziel, s) => (z[k] += (ziel - z[k]) * Math.min(1, dt * s));
         z.uhr += dt;
@@ -1057,6 +1094,8 @@
         cx.restore(); cx.globalAlpha = 1;
         return;
       }
+      const J = F.sprung && f.stz !== undefined && f.stzZiel && sprungStand(f.stz, f.stzZiel);
+      if (J && J.schub > 0.02) duesen(cx, f, M, radial, J.schub * ein);
       for (const q of F.teile) {
         const im = blatt(F, q, f);
         cx.save(); cx.transform(...M[q.n]); cx.translate(...q.g); cx.rotate(q.r || 0); cx.scale((q.k || 1) * (q.spiegel ? -1 : 1), q.k || 1);

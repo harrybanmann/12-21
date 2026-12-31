@@ -108,7 +108,20 @@ for (let n = 1; n <= 12; n++) {
   assert.match(tod, /knall: '\w+'/);
   for (const [, t] of tod.matchAll(/'([a-zA-Z0-9-]+)'/g)) assert.ok(F.teile.some((q) => q.n === t) || buehne.includes(`${t}: () =>`) || buehne.includes(`\n    ${t}: { c: '`), F.name + " " + t);
 }
-assert.equal(new Set(stile).size, 48);
+assert.equal(new Set(stile).size, 47);
+// Wächter 7 (Harry 31.12.): Raketensprung an den Mech. Weich ohne Sprung, Fäuste beim Treffer am Ziel, am Ende steht er wieder
+{
+  const P = W.SPRUNG, ziel = [-700, 200]; let vor = W.sprungStand(0, ziel), hoch = 0;
+  for (let t = 0.25; t <= P.ENDE; t += 0.25) {
+    const s = W.sprungStand(t, ziel); hoch = Math.min(hoch, s.dy);
+    assert.ok(Math.abs(s.dx - vor.dx) < 45 && Math.abs(s.dy - vor.dy) < 90 && Math.abs(s.torso - vor.torso) < 0.12 && Math.abs(s.armV[0] - vor.armV[0]) < 0.45, "Sprung bei " + t);
+    vor = s;
+  }
+  assert.ok(hoch < -150); for (const k of ["dx", "dy", "tief", "torso", "luft", "schub"]) assert.ok(Math.abs(vor[k]) < 1e-6, k);
+  const F = W.laden(7), g = { hw: 7, x: 1500, y: 0, t: 3, gg: 0, wk: 0, kx: 0, br: 0, wi: 0, hz: {} };
+  assert.ok(F.qs[0].sturz && !F.posen); W.sturzStart(g, 600, -150, 0.75); g.stz = W.hieb(g);
+  const p = W.punkt(g, ...F.qs[0].spitze); assert.ok(Math.hypot(g.x + p[0] * 0.75 - 600, p[1] * 0.75 + 150) < 25, "Faust trifft");
+}
 // Luftangriff des ersten Wächters: sechs Bilder in fester Folge, Stoss bis zum Mech und zurück, kein Sprung, jedes Bild liegt da
 {
   const fs = await import("node:fs");

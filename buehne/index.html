@@ -271,7 +271,7 @@ function ladeEvo(e){if(IM[e+'-b0'])return;const n=+e.slice(3);for(const k of 'bf
 const BKX={"evo4":165.1,"evo5":165.8,"evo6":164.6,"evo7":164.6,"evo8":156.9,"evo9":164.6,evo10:142.2,evo11:147.2,evo12:147.2,};let EVO='evo1',FACE,lidA=0,HINGE;
 // Alle 12 Stufen gleich groß (Harry 26.12.): Wurzel aus Breite × Höhe der Figur je Stufe, gemessen an evo*/b0.webp
 // (nur die Höhe anzugleichen machte Evo 1 sichtbar breiter als die anderen)
-const MECHHOCH=[732,747,748,747,749,737,737,746,746,748,749,755];
+const MECHHOCH=[691,747,748,747,749,737,737,746,746,748,749,755];
 function mass(){const m=PL>=PMID-.5;MK=.63*745/(EVO?MECHHOCH[+EVO.slice(3)-1]:745);S=560/482*MK;PMID=.36*CW-241*S;PT=GYb-426*S;PL=m?PMID:Math.min(PL,PMID)}
 function setMech(e){todEnde();EVO=e==='alt'?0:e;mass();
  // Laser nur beim schwarzen Mech; Evo 1 bis 3 haben hinten ein Geschuetz

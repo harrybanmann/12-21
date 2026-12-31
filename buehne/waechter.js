@@ -668,7 +668,7 @@
     for (let i = 1; i <= 4; i++) { an('schweb-' + i); an('gewehr-' + i, i === 2 ? [390, 390] : [185, 272], i === 2 ? NEIG : 0); an('strahl-' + i, [795, 355]); }
     an('zuck-1'); an('zuck-2');
     ABLAUF[12] = { ruhe: [['schweb-1', 12], ['schweb-2', 12], ['schweb-3', 12], ['schweb-4', 12]], geht: 'schweb-1', wach: 'schweb-1',
-      laden: { a: 'gewehr-1', b: 'strahl-2' }, feuer: { a: ['gewehr-2'], b: ['strahl-3'] },
+      laden: { a: 'gewehr-1', b: 'strahl-2' }, feuer: { a: ['gewehr-2'], b: ['strahl-2'] },
       nach: { a: [['gewehr-2', 3], ['gewehr-3', 4], ['gewehr-4', 5], ['schweb-1', 8]], b: [['strahl-3', 6], ['strahl-4', 8], ['schweb-1', 8]] },
       zuck: [['zuck-1', 3], ['zuck-2', 5]] };
   }
@@ -676,11 +676,11 @@
   {
     const F = FIGUREN[5], k = 0.5, fuss = [726, 595], an = (n, m = [175, 318], neig = 0) => (F.posen[n] = [k, 0, m, neig, fuss]);
     for (const i of [1, 2, 4]) an('schweb-' + i);
-    for (let i = 1; i <= 4; i++) { an('puls-' + i, i === 3 ? [166, 374] : undefined, i === 3 ? NEIG : 0); an('strahl-' + i, i === 3 ? [195, 264] : undefined, i === 3 ? NEIG : 0); }
+    for (let i = 1; i <= 4; i++) { an('puls-' + i, i === 3 ? [166, 374] : undefined, i === 3 ? NEIG : 0); an('strahl-' + i, i === 2 ? [185, 362] : undefined, i === 2 ? NEIG : 0); }
     an('zuck-1'); an('zuck-2'); for (let i = 1; i <= 5; i++) an('tod-' + i);
     ABLAUF[5] = { ruhe: [['schweb-1', 16], ['schweb-2', 16], ['schweb-4', 16], ['schweb-2', 16]], geht: 'schweb-1', wach: 'schweb-1',
-      laden: { a: 'puls-2', b: 'strahl-2' }, feuer: { a: ['puls-3'], b: ['strahl-3'] },
-      nach: { a: [['puls-3', 3], ['puls-4', 6], ['schweb-1', 8]], b: [['strahl-3', 5], ['strahl-4', 8], ['schweb-1', 8]] },
+      laden: { a: 'puls-2', b: 'strahl-2' }, feuer: { a: ['puls-3'], b: ['strahl-2'] },
+      nach: { a: [['puls-3', 5]], b: [['strahl-2', 5]] },
       zuck: [['zuck-1', 3], ['zuck-2', 5]] };
   }
   {
@@ -688,14 +688,12 @@
     // fuss je Bild am stehenden Hinterfuß gemessen, damit er beim Wechsel nicht rutscht
     const F = FIGUREN[7], an = (n, fuss = [670, 1048], m = [90, 620]) => (F.posen[n] = [0.5, 0, m, 0, fuss]);
     delete F.schwebt; F.posen = {};
-    an('stehen-1');
-    an('saegen-2', [681, 1053]); an('saegen-3', [776, 1053]);
-    an('raketen-2', [688, 1028]); an('raketen-3', [708, 1018], [830, 215]);
+    an('stehen-1', undefined, [600, 840]); an('raketen-1', undefined, [840, 220]); // Mündungen im Ruhebild: Säge am Arm, Auspuff
     an('flammen-2', [672, 1047]); an('flammen-3', [701, 1046], [352, 508]);
     for (let i = 1; i <= 5; i++) an('tod-' + i);
     ABLAUF[7] = { ruhe: [['stehen-1', 20]], geht: 'stehen-1', wach: 'stehen-1',
-      laden: { a: 'saegen-2', b: 'raketen-2', c: 'flammen-2' }, feuer: { a: ['saegen-3'], b: ['raketen-3'], c: ['flammen-3'] },
-      nach: { a: [['saegen-3', 5], ['saegen-2', 3]], b: [['raketen-3', 5], ['raketen-2', 3]], c: [['flammen-3', 5], ['flammen-2', 3]] },
+      laden: { a: 'stehen-1', b: 'raketen-1', c: 'flammen-2' }, feuer: { a: ['stehen-1'], b: ['raketen-1'], c: ['flammen-3'] }, // Säge- und Raketenbilder sprangen
+      nach: { a: [['stehen-1', 1]], b: [['raketen-1', 1]], c: [['flammen-3', 5]] },
       zuck: [['stehen-1', 1]] }; // Treffer zeigt der Rückstoß, die gemalten Trefferbilder sprangen
   }
   // Harry 31.12. „ruckelt“: die Bildwechsel im Stand waren eine Diashow. Ein Ruhebild (Schweben und Atmen macht der Code),
@@ -704,10 +702,14 @@
     const A = ABLAUF[n], r = A.ruhe[0][0];
     FIGUREN[n].ruhig = 1;
     Object.assign(A, { ruhe: [[r, 20]], geht: r, wach: r, zuck: [[r, 1]] });
-    for (const x in A.feuer) A.nach[x] = [[A.feuer[x].at(-1), 5], [A.laden[x], 3]];
+    // die anderen Schussbilder sprangen beim Wechsel: nur Paare, die am Rumpf deckungsgleich sind
+    if (n === 10) Object.assign(A, { laden: { a: 'angriff-a-1', b: 'angriff-a-1' }, feuer: { a: ['angriff-b-5'], b: ['angriff-b-5'] } });
+    if (n === 11) { const z = 'stehen-ziel', P = FIGUREN[11].posen; P[z] = P['angriff-a-2']; // gleiches Bild wie angriff-a-2: er bleibt im Anschlag
+      Object.assign(A, { ruhe: [[z, 20]], geht: z, wach: z, zuck: [[z, 1]], laden: { a: z, b: z }, feuer: { a: [z], b: [z] } }); }
+    for (const x in A.feuer) A.nach[x] = [[A.feuer[x].at(-1), 5]]; // nicht zurück übers Ausholen, sonst zuckt er zweimal
   }
   // Flieger kippen nur zum Schuss nach vorn, sonst stehen sie gerade
-  const kipp = (F, f) => F.ruhig && f.lebt ? NEIG * Math.min(1, Math.max(f.lebt.hol, f.lebt.los)) : NEIG;
+  const kipp = (F, f) => F.ruhig && f.lebt ? NEIG * (f.lebt.neig || 0) : NEIG;
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;
   const ausListe = (L, t) => { for (const [n, d] of L) if (!d || (t -= d) < 0) return n; };
   // Harry 31.12.: auch die gemalten Wächter mit Beinen fliegen (luft = Höhe in Einheiten der Figur)
@@ -1033,6 +1035,7 @@
           for (const n in z.rs) z.rs[n] *= Math.pow(0.8, dt);
         }
         nah('hol', aus, 0.3); nah('los', f.rk, 0.5);
+        if (F.ruhig) z.neig = (z.neig || 0) + ((f.q || aus > 0.05 ? 1 : 0) - (z.neig || 0)) * Math.min(1, dt * 0.45);
         nah('dro', ruhig && z.uhr % 96 > 74 ? 1 : 0, 0.11); // Drohgebärde alle 6,7 s, nie mitten im Angriff
       } else f.lebt = undefined;
       f.dreh = (f.dreh || 0) + dt * (0.03 + 0.35 * aus * (w.spin || 0));

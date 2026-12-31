@@ -65,6 +65,8 @@
       bruell: { armH: 0.3, uarmH: 0.4, kanone: 0.35 },
       // Harry 31.12. „Animationen zu schlecht“: wieder aus Gelenken, die gemalten Haltungen sprangen beim Schießen
       qs: [
+        // Harry 31.12. „Hat einen Hammer und nutzt den nicht“: hoch über den Kopf, zuschlagen, der Boden vor ihm spritzt glühend zum Mech
+        { k: 'granate', stil: 'hthermit', n: 3, i: 1, v: 10, z: 1, d: 0.03, c: '255,150,60', m: [['kessel', [70, 770]]], hol: { armH: 1.5, uarmH: 0.9, hammer: 0.5 }, los: { armH: -0.75, uarmH: -0.7, hammer: -0.45 }, beben: 1 },
         { k: 'granate', stil: 'hthermit', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,120,50', m: [['kanone', [680, 544]]], hol: { armH: 0.7, uarmH: 0.6, armV: -0.3, kanone: -0.25 }, los: { kanone: 0.35, armV: 0.2 }, stoss: { kanone: 45 } },
         { k: 'granate', stil: 'hsprenggranate', n: 1, i: 1, v: 7, z: 1.2, d: 0.09, c: '255,110,40', m: [['schornstein', [626, 12]]], hol: { kessel: 0.1, armH: 0.6, uarmH: 0.5, armV: 0.3, kanone: 0.3 }, los: { kessel: -0.14 }, stoss: { kessel: 34 } },
       ],

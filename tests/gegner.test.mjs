@@ -80,3 +80,11 @@ console.log("Bewegung der Gegner: alles grün");
   assert.equal(T.length, 12); assert.equal(T[0], 0);
   for (const z of T.slice(1)) assert.ok(z.length >= 2 && z.every((p) => p.every((v) => v > 0 && v < 1)));
   assert.ok(b.includes("if(!T||!(f.wi%2))return schRakete(f,w,i)")); console.log("ok kreuzer-tuerme"); }
+// Harry 31.12.: alle Läufe feuern gleichzeitig, der Salvenschaden bleibt
+{ const b = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8"), a = b.indexOf("function salve("), q = b.slice(a, b.indexOf("\nfunction foeStep(", a));
+  const salve = Function("SCHMG", "SCHZ", "wM", q + ";return salve")([0, [[1, 2], [3, 4]]], 2, () => []);
+  const g = { m: [[0, 0], [1, 1]], n: 3, d: 0.03 }, k = { m: [[2, 2]], n: 1, d: 0.09 }, dmg = (r) => r.L.reduce((s, [w]) => s + w.d, 0) * r.V;
+  for (const w of [g, k]) { const r = salve({ wi: 0 }, { qs: [g, k] }, w); assert.equal(r.L.length, 3); assert.ok(Math.abs(dmg(r) - w.n * w.d) < 1e-9); }
+  assert.equal(salve({ hw: 2, wi: 0 }, { qs: [g, k] }, g).L.length, 2);
+  assert.equal(salve({ kr: 1, wi: 0, q: { i: 1 } }, {}, g).V, 3);
+  assert.equal(salve({ kr: 1, wi: 1 }, {}, g).L.length, 2); console.log("ok salve"); }

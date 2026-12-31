@@ -32,7 +32,7 @@
     "1|3": {"R":[-202,-75,-120,-135,34,14]}
   };
   const S = Math.sin, KG = .75;
-  const daten = (f) => f.hw || f.boss || f.kr ? undefined : BEW[f.za + '|' + f.s];
+  const daten = (f) => f.hw || f.boss || f.kr ? undefined : BEW[f.za.replace?.('x', '') + '|' + f.s];
   // Winkel und Streckung eines Teils. Der Flügel schlägt und wird dabei kürzer, die Flamme flackert.
   const regung = (q, h, t) => {
     const w = q.w;
@@ -75,6 +75,8 @@
       const h = haltung0(f), d = daten(f);
       if (f.hw || f.boss || f.kr) return h;
       h.ru = f.ru || 0; h.R = d && d.R;
+      // Harry 31.12. „Animation passt nicht zum Schuss“: bei den schweren Z2-Trupps schlägt jeder Lauf selbst zurück, nicht nur der Rumpf
+      h.M = f.s === 3 && parseInt(f.za) === 2 ? f.lauf : undefined;
       if (d && d.J) { h.D = d.D; h.hub = d.hub; h.fuss = undefined; }
       if (f.s === 2) { if (d) h.F = 0; h.a += .1 * h.ru; h.ox += 16 * h.ru; if (d && d.T && d.T.some((q) => q.art === 'fluegel')) h.oy += 9 * S(f.t * .62 + 2.2); }
       else if (f.s === 1) { h.k += 22 * h.ru; h.a += .022 * h.ru; }
@@ -96,6 +98,7 @@
         q[0] += r.lehn * Math.max(0, -y / r.hoch); q[1] += r.tief * u * u * (3 - 2 * u);
         q[1] += r.ziel * ss(h.c + 20, h.c - 110, x) * Math.exp(-Math.pow((y - h.my) / 75, 2));
       }
+      if (h.ru && h.M) for (const [mx, my] of h.M) { const a = Math.hypot(x - mx - 25, y - my) / 62; q[0] += 24 * h.ru * Math.exp(-a * a * a * a); }
       if (!R || !h.ru) return q;
       const dx = R[2] - R[0], dy = R[3] - R[1], l = dx * dx + dy * dy, u = Math.max(-.2, Math.min(1, ((x - R[0]) * dx + (y - R[1]) * dy) / l));
       const a = Math.hypot(x - R[0] - u * dx, y - R[1] - u * dy) / R[4], g = Math.exp(-a * a * a * a) * (1 - ss(.55, 1, u)) * R[5] * h.ru / Math.sqrt(l);

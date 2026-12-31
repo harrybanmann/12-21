@@ -663,6 +663,16 @@
     ABLAUF[n] = { ruhe, geht: 'flug-1', wach: 'flug-1', laden: { a: 'flug-1', b: 'flug-1' }, feuer: { a: ['flug-4'], b: ['flug-5'] },
       nach: { a: [['flug-4', 4], ['flug-1', 8]], b: [['flug-5', 6], ['flug-1', 8]] }, zuck: [['flug-6', 6]] };
   }
+  // Harry 31.12.: neue gemalte Haltungen für Wächter 12 (Grafik 2): Gewehr waagerecht heben und feuern, Brust-Strahl aus dem Kern
+  {
+    const F = FIGUREN[12], k = 0.375, fuss = [819, 1250], an = (n, m, neig = 0) => (F.posen[n] = [k, 0, m, neig, fuss]);
+    for (let i = 1; i <= 4; i++) { an('schweb-' + i); an('gewehr-' + i, i === 2 ? [390, 390] : [185, 272], i === 2 ? NEIG : 0); an('strahl-' + i, [795, 355]); }
+    an('zuck-1'); an('zuck-2');
+    ABLAUF[12] = { ruhe: [['schweb-1', 12], ['schweb-2', 12], ['schweb-3', 12], ['schweb-4', 12]], geht: 'schweb-1', wach: 'schweb-1',
+      laden: { a: 'gewehr-1', b: 'strahl-2' }, feuer: { a: ['gewehr-2'], b: ['strahl-3'] },
+      nach: { a: [['gewehr-2', 3], ['gewehr-3', 4], ['gewehr-4', 5], ['schweb-1', 8]], b: [['strahl-3', 6], ['strahl-4', 8], ['schweb-1', 8]] },
+      zuck: [['zuck-1', 3], ['zuck-2', 5]] };
+  }
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;
   const ausListe = (L, t) => { for (const [n, d] of L) if (!d || (t -= d) < 0) return n; };
   // Harry 31.12.: auch die gemalten Wächter mit Beinen fliegen (luft = Höhe in Einheiten der Figur)

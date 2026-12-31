@@ -243,7 +243,7 @@
       bruell: { raeumschild: 0.18, moerser1: 0.2, moerser2: 0.2 },
       qs: [
         { k: 'granate', stil: 'hmoerserschwer', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,190,80', m: [['moerser1', [325, 22]], ['moerser2', [388, 22]]], hol: { moerser1: 0.14, moerser2: 0.14 }, los: { kuppel: 0.02, block: 0.02 }, stoss: { moerser1: 22, moerser2: 22 } },
-        { k: 'rakete', stil: 'hraeumrakete', n: 3, i: 5, v: 7, z: 1, d: 0.03, c: '255,190,80', m: [['kuppel', [520, 14]]], hol: { kuppel: 0.02 }, los: { kuppel: -0.03, block: -0.02 }, stoss: { block: -30 } },
+        { k: 'rakete', stil: 'hraeumrakete', n: 3, i: 5, v: 7, z: 1, d: 0.03, c: '255,190,80', m: [['moerser1', [325, 22]], ['moerser2', [388, 22]]], hol: { kuppel: 0.02 }, los: { kuppel: -0.03, block: -0.02 }, stoss: { block: -30 } },
       ],
     },
     9: {
@@ -267,7 +267,7 @@
       vor: 35, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
       qs: [
         { k: 'granate', stil: 'hriesengeschuetz', n: 1, i: 1, v: 8, z: 1.4, d: 0.09, c: '255,170,70', m: [['rohr', [22, 219]]], ziel: { rohr: -0.47, kran: -0.2, kopf: -0.1 }, stoss: { rohr: 70, wagen: 14 } },
-        { k: 'schuss', stil: 'hzwillingsmg', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '255,215,90', m: [['rohr', [430, 179]], ['rohr', [418, 309]]], ziel: { rohr: -0.43, kopf: -0.1 }, stoss: { rohr: 9 } },
+        { k: 'schuss', stil: 'hzwillingsmg', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '255,215,90', m: [['rohr', [456, 179]], ['rohr', [418, 309]]], ziel: { rohr: -0.43, kopf: -0.1 }, stoss: { rohr: 9 } },
       ],
     },
     10: {
@@ -881,7 +881,9 @@
     punkt(f, teil, xy) {
       const F = FIGUREN[f.hw], m = mass(F);
       if (typeof teil === 'number') return [teil, xy];
-      if (F.posen) { const n = f.fig?.n || 'stehen-1'; const o = posenOrt(F, n, F.posen[n][2] || [80, 163]); return [o[0] + 9 * (f.rk || 0), o[1] + (F.schwebt && window.EFFEKTE !== 'aus' ? 6 * Math.sin(f.t * 0.13) - 6 : 0)]; }
+      if (F.posen) { const n = f.fig?.n || 'stehen-1'; const o = posenOrt(F, n, F.posen[n][2] || [80, 163]); // die Mündung geht mit der Bewegung aus posenRegung mit, sonst startet der Schuss neben dem Rohr
+        const R = f.lebt && window.EFFEKTE !== 'aus' ? posenRegung(f.lebt) : { kipp: 0, hoch: 1, breit: 1, vor: 0 }, x = o[0] * R.breit, y = o[1] * R.hoch, c = Math.cos(R.kipp), sn = Math.sin(R.kipp);
+        return [x * c - y * sn - R.vor + 9 * (f.rk || 0), x * sn + y * c + (F.schwebt && window.EFFEKTE !== 'aus' ? 6 * Math.sin(f.t * 0.13) - 6 : 0)]; }
       const p = mal(haltung(f)[teil], ...xy);
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];
     },

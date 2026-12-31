@@ -99,7 +99,7 @@
       ],
     },
     4: {
-      name: 'schildtraeger', gross: 1.45, hoch: 898, breit: 718, mitte: 420, luft: 110, schritt: 56, hub: 36,
+      name: 'schildtraeger', gross: 1.45, hoch: 898, breit: 718, mitte: 420, schritt: 56, hub: 36,
       auge: [['kopf', [450, 87], 42, '200,235,255']],
       teile: [
         { n: 'uarmH', b: 'unterarm', an: 'gewehr', g: [420, 125], p: [40, 65], r: 0.8, fern: 1 },
@@ -132,7 +132,7 @@
       ],
     },
     5: {
-      name: 'runenspinne', gross: 0.98, hoch: 534, breit: 900, mitte: 500, luft: 110, schritt: 34, hub: 34,
+      name: 'runenspinne', gross: 0.98, hoch: 534, breit: 900, mitte: 500, schritt: 34, hub: 34,
       auge: [['kopf', [168, 186], 46, '90,235,225']],
       teile: [
         { n: 'steg4', b: 'bein-oben', an: 'rumpf', g: [685, 309], p: [28, 119], k: 1.05, r: -0.5, fern: 2 },
@@ -344,7 +344,7 @@
       ],
     },
     12: {
-      name: 'reaktorhueter', gross: 1.5, hoch: 888, breit: 674, mitte: 400, luft: 110, schritt: 70, hub: 46,
+      name: 'reaktorhueter', gross: 1.5, hoch: 888, breit: 674, mitte: 400, schritt: 70, hub: 46,
       auge: [['kopf', [335, 64], 55, '90,235,255'], ['torso', [372, 234], 85, '90,235,255']],
       teile: [
         { n: 'ruecken', b: 'ruecken', an: 'torso', g: [515, 175], p: [130, 150] },

@@ -158,6 +158,7 @@ export function faehigkeitenSystem(api) {
         return i < 12 ? (za >= (d().aktiv[i].abZeitalter || 1) ? [i] : []) : s[i - 12] >= 0 ? [i] : [];
       });
     },
+    alleDa: () => r().stufe.every((x) => x >= LETZTE),
     bauplan(i) {
       const neu = r().stufe[i] < 0;
       r().stufe[i] += 1;

@@ -50,7 +50,7 @@ assert.ok(Math.abs(off - 12 * d.jeStunde) < 1e-9);
 b = neueBauplaene();
 baum = 12;
 assert.equal(s.dungeon(70, 5).geld, 240); // 12 Siege ohne Fund und ohne Geld, dann die Geld-Stufe (im Spiel 0)
-assert.deepEqual([s.dungeonAlles(), s.dungeonVoll(5), s.dungeonVoll(6)], [true, true, true]);
+assert.deepEqual([s.dungeonLeer(), s.dungeonVoll(5), s.dungeonVoll(6)], [true, true, true]);
 s.dungeon(1, 6);
 assert.equal(b.dungeon, 1);
 s.dungeon(1, 5); // Uhr zurückgestellt

@@ -543,3 +543,9 @@ html body .neu-saetze:not(#_) .knopf:not(#_), html body #werkstatt:not(#_):not(#
 html body #werkstatt:not(#_):not(#__) { font-size: 13px; line-height: 17px; padding: 8px 10px; }
 /* Englisch auf schmalen Handys: „TIME TRAVEL“ passt sonst nicht in die untere Leiste */
 @media (max-width: 340px) { html[lang=en] body #leiste .rund:last-child:not(#_) .rund-name:not(#_) { font-size: 9.5px; letter-spacing: -.03em; } }
+/* 320 px Englisch: Zeitalter-Name bleibt im Kopf-Rahmen, Texte der Zeitmaschine vor dem Kachel-Rand (Tester 31.12.) */
+@media (max-width: 340px) {
+  html[lang=en] body #kopf #zeitalter-name:not(#_) { font-size: 12px; line-height: 12px; }
+  html[lang=en] body #kopf #zeitalter-name:not(#_) small:not(#_) { font-size: 9px; line-height: 9.5px; }
+  .uhtml #zteile .kl :is(span, b, i, small, em) { font-size: 9px; letter-spacing: -.03em; }
+}

@@ -1587,7 +1587,7 @@ let hoehleKommt = false;
 function dungeonLauf(art, zId, geladen) {
   if (kammerOffen || hoehleKommt) return;
   if (kampf.imDungeon()) return kurzMeldung("Erst den laufenden Dungeon beenden.");
-  if (bauplaene.dungeonVoll(tagHeute())) return kurzMeldung(bauplaene.dungeonAlles() ? "Alle Baupläne dieses Zeitalters gefunden. Der Schlüssel bleibt dir." : "Für heute ist die Beute leer. Morgen gibt es neue, der Schlüssel bleibt dir.");
+  if (bauplaene.dungeonVoll(tagHeute())) return kurzMeldung(bauplaene.dungeonAlles() ? "Alle Baupläne gefunden. Der Schlüssel bleibt dir." : bauplaene.dungeonLeer() ? NICHTS_DA : "Für heute ist die Beute leer. Morgen gibt es neue, der Schlüssel bleibt dir.");
   if (art !== "kaempfen") return dungeonErgebnis(dungeons[art](zId), () => dungeonLauf(art, zId));
   if (dungeons.schluessel() <= 0) return kurzMeldung("Kein Schlüssel. Um 0:00 Uhr gibt es 3 neue.");
   if (!geladen) { // erst hinein, wenn das Bild da ist, höchstens 6 Sekunden warten
@@ -1652,9 +1652,10 @@ function dungeonErgebnis(r, nochmal) {
 
 const offeneDungeons = () => daten.dungeons.sets.filter((x) => zeitalterVon(x.zeitalter).nummer <= hoechstes() && daten.zeitalter.some((z) => z.id === x.zeitalter));
 
+const NICHTS_DA = "Gerade nichts zu finden. Baue den Tech-Baum oder deine Raketen aus, dann gibt es neue Baupläne.";
 // Sichere Belohnung des nächsten Siegs; „Glück“ kann noch einen Bauplan dazugeben.
 const dungeonLohn = (zId) => {
-  if (bauplaene.dungeonVoll(tagHeute())) return bauplaene.dungeonAlles() ? "alles gefunden" : "morgen wieder";
+  if (bauplaene.dungeonVoll(tagHeute())) return bauplaene.dungeonAlles() ? "alles gefunden" : bauplaene.dungeonLeer() ? "gerade nichts" : "morgen wieder";
   if (bauplaene.dungeonNurGeld(tagHeute())) return waehrung().name;
   const n = Math.min(dungeons.lohn(dungeons.stufe(zId)), bauplaene.dungeonRest(tagHeute()));
   return n + (n === 1 ? " Bauplan" : " Baupläne");
@@ -1732,7 +1733,7 @@ function dungeonsZeichnen() {
   $("dungeon-start").disabled = $("dungeon-auto").disabled = !wahl;
   if (!wahl) return;
   if (box.offsetParent) hoehleLaden(zeitalterVon(wahl.zeitalter).nummer); // nur wenn man das Fenster sieht, nicht beim Start
-  const st = dungeons.stufe(wahl.zeitalter), zuGrund = bauplaene.dungeonVoll(tagHeute()) ? (bauplaene.dungeonAlles() ? "Alle Baupläne dieses Zeitalters gefunden" : "Beute für heute leer, morgen gibt es neue") : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
+  const st = dungeons.stufe(wahl.zeitalter), zuGrund = bauplaene.dungeonVoll(tagHeute()) ? (bauplaene.dungeonAlles() ? "Alle Baupläne gefunden" : bauplaene.dungeonLeer() ? NICHTS_DA : "Beute für heute leer, morgen gibt es neue") : k <= 0 && "Neue Schlüssel um 0:00 Uhr";
   $("dungeon-info").textContent = zuGrund || "Nächste Beute: " + dungeonLohn(wahl.zeitalter) + ". Nach " + bauplaene.dungeonGrenze() + " Bauplänen am Tag gibt es erst morgen wieder Beute.";
   $("dungeon-start").disabled = $("dungeon-auto").disabled = !!zuGrund;
   $("dungeon-start").onclick = () => dungeonLauf("kaempfen", wahl.zeitalter);
@@ -4361,8 +4362,8 @@ async function start() {
     baum: () => forschung.baum(),
     geldJeMinute: () => 60 * einkommen(),
     geldGeben: (n) => gutschreiben(n),
-    skills: { suche: (za) => faehigkeiten.suche(za), bauplan: (i) => faehigkeiten.bauplan(i) },
-    teile: { suche: (za) => teile.suche(za), bauplan: (id) => teile.bauplan(id), bonus: (w) => teile.bonus(w) },
+    skills: { suche: (za) => faehigkeiten.suche(za), alleDa: () => faehigkeiten.alleDa(), bauplan: (i) => faehigkeiten.bauplan(i) },
+    teile: { suche: (za) => teile.suche(za), alleDa: () => teile.alleDa(), bauplan: (id) => teile.bauplan(id), bonus: (w) => teile.bonus(w) },
   });
   bauplaene.mechSchritt(hoechstes(), 1);
   forschung = forschungSystem({ hoechstes: () => hoechstes(), stand: () => stand.gemeinsam.forschung, hatPlan: bauplaene.hatTech, kosten: (z) => daten.einstellungen.tech.start[z], guthaben, bezahlen });

@@ -55,6 +55,7 @@ export function teileSystem(api) {
     },
     // Teile, für die jetzt ein Bauplan fallen kann
     suche: (zeitalter) => alle().filter((t) => zeitalter >= d().teileAb[t.gruppe] && fehltPlan(t.id)).map((t) => t.id),
+    alleDa: () => alle().every((t) => besteQ(t.id) >= 11),
     bauplan(id) {
       if (stufe(id) < 0) st().stufe[id] = 0;
       else st().plan[id] = true;

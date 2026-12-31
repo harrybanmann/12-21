@@ -9,4 +9,11 @@ test('alle zwölf Bosse: beim weiten Ausschnitt groß, ganz im Bild und mit Abst
  const halt=new Function('BO','CW','PMID','S','bR','randBei','zoomGeht','ZV','return '+s.match(/const bossHalt=(.*?);\n/)[1])(G,CW,PMID,S,()=>1,randBei,()=>true,ZV);
  for(let b=1;b<=12;b++){const q=G[b].p.s,x=halt(b);if(process.env.ZEIG)console.log(b,'breit',q[2],'halt',x,'links',x+q[0]);assert.ok(x+q[0]+q[2]<=randBei(ZV)-11,'Boss '+b+' rechts');assert.ok(x+q[0]>CW-12-BO[b].p.s[2]+80,'Boss '+b+' nicht weiter weg als früher: '+(x+q[0]))}
 });
-test('Schüsse hängen nicht mehr am Haltepunkt',()=>{assert.ok(!s.includes('if(f.x>f.stop+30)return'));assert.match(s,/if\(!bossDa\(f\)\)return/)});
+test('Harry 31.12.: der Boss schießt erst, wenn er steht, und steht nach etwa 3 Sekunden',()=>{
+ const zahl=re=>+s.match(re)[1],NAH=zahl(/const NAH=window\.NAH=([\d.]+)/),ZV=zahl(/const ZV=([\d.]+)/),BG=zahl(/const BG=([\d.]+)/),CW=2680/NAH,rand=.36*CW+(CW-.36*CW)/ZV;
+ const bossSteht=new Function('return '+s.match(/const bossSteht=(.*?);\n/)[1])(),cy=new Function('f','n0','dt','bossSteht','f.cy='+s.match(/f\.cy=(bossSteht.*?);/)[1]);
+ const v=new Function('f','bossDa','bR','return '+s.match(/v=(f\.x>f\.stop\?.*?:0);/)[1]);
+ for(let b=1;b<=12;b++){const q=BO[b].p.s.map(x=>x*BG),stop=Math.min(1870,rand-12-q[0]-q[2]),f={boss:b,x:rand+380,stop,cy:28};let t=0;const da=()=>f.x+q[0]<rand-180;
+  while(!bossSteht(f)&&t<200){f.x-=v(f,da,()=>1)*.25;if(da())cy(f,f.cy,.25,bossSteht);t+=.25;if(!bossSteht(f))assert.ok(f.cy<46,'Boss '+b+' schießt beim Heranfahren')}
+  if(process.env.ZEIG)console.log(b,(t*.07).toFixed(1)+' s');assert.ok(t*.07>2&&t*.07<4,'Boss '+b+' steht nach '+t*.07+' s');cy(f,f.cy,3,bossSteht);assert.ok(f.cy>=46,'Boss '+b+' schießt gleich im Stand')}
+ const m=fs.readFileSync(new URL('../js/main.js',import.meta.url),'utf8');assert.match(m,/b\.bossKommt\(g\)/);assert.match(s,/ bossKommt\(g\)/)});

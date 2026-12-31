@@ -516,6 +516,8 @@ const bossHalt=b=>{const q=BO[b].p.s,weit=randBei(zoomGeht()?ZV:1)-12-q[0]-q[2],
 // Boss aus echten Teilen (bossfigur.js): gemerkt wird nur „ja“; bis die Bilder da sind, steht das alte Standbild
 const bFig=f=>f.bfig||(f.bfig=!!window.BFIGUR?.da(f));
 const bossDa=f=>f.x+BO[f.boss].p.s[0]<RE()-180;
+// Harry 31.12.: Der Boss schießt erst, wenn er steht. Solange wartet der ganze Kampf (main.js, bossAuftritt)
+const bossSteht=f=>f.steht||=f.x<=f.stop+4;
 Object.assign(BSTIL,{7:[['leuchtspur',[[4.5,49],[61,51.3]]],['adler',[[36.5,8],[63.5,7.7],[42,8.2],[69,8]]],['blaustern',[[4.5,49],[61,51.3]]]],
 8:[['dreizack',[[1.3,58.8],[2.6,66]]],['flossentorpedo',[[70,50.4],[71.2,55.8]]],['sonar',[[22.4,38.9]]],['eiszahn',[[54,58],[54.6,62]]]],
 9:[['kettenblitz',[[2.3,52.7],[4.9,58.6]]],['klaue',[[2.3,52.7],[4.9,58.6]]],['stachelspeer',[[2.3,52.7],[4.9,58.6]]]],
@@ -621,14 +623,14 @@ const bossO=f=>{if(!f.boss){const o=GD[f.za][f.s];return[rnd(-.3,.3)*o.b,-rnd(.3
 // linke Kante des Bosses auf Hoehe y, null = Luft
 function bossL(f,y){const o=BO[f.boss],q=o.p.s,i=Math.floor((y-bossY(f)-q[1])/q[3]*o.e.length),v=o.e[i];return v==null?null:f.x-o.l+v}
 function smokeB(f,x,y,sz,hot){if(BOSS_NEU&&BSTIL[f.boss])sz*=bR(f.boss,'rauch');if(BF.length<90)BF.push({x,y,age:0,life:rnd(14,24),sz,vx:rnd(.3,1.6),vy:rnd(-4,-2),hot})}
-function bossStep(f,dt){const sy=weg(f.x);if(sy!==undefined)f.y=sy+6;const o=BO[f.boss],v=f.x>f.stop?Math.min(11,3+(f.x-f.stop)*.14)*bR(f.boss,'anfahrt')*(bossDa(f)?1:2.2):0;
+function bossStep(f,dt){const sy=weg(f.x);if(sy!==undefined)f.y=sy+6;const o=BO[f.boss],v=f.x>f.stop?Math.min(11,3+(f.x-f.stop)*.14)*bR(f.boss,'anfahrt')*(bossDa(f)?1.9:2.2):0; // steht nach etwa 3 Sekunden
  f.v=v;gelenke(f,dt);if(bFig(f))BFIGUR.schritt(f,dt);btLeben(f,dt);btWelle(f,dt);if(BOSS_NEU&&f.boss===3&&f.cy>30&&!wenigFx()&&Math.random()<dt*1.4){const q=o.p.s,p=bossP(f,q[0]+q[2]*(Math.random()<.5?.33:.88),q[1]+q[3]*.24);smokeB(f,p[0],p[1],rnd(26,44))}f.kx=(f.kx||0)*Math.pow(.78,dt);f.big=Math.max(0,(f.big||0)-dt);f.lag=Math.max(f.hp,(f.lag??f.mx)-f.mx*.012*dt);
- const n0=f.cy||0,z=-v*.006+.018*Math.sin(f.t*.27)+(n0>30?.05*Math.min(1,(n0-30)/8):0)-f.kx*.0016;f.tl=(f.tl||0)+(z-(f.tl||0))*Math.min(1,dt*.35);
+ const n0=f.cy||0,z=-Math.min(11,v)*.006+.018*Math.sin(f.t*.27)+(n0>30?.05*Math.min(1,(n0-30)/8):0)-f.kx*.0016;f.tl=(f.tl||0)+(z-(f.tl||0))*Math.min(1,dt*.35);
  if(Math.random()<dt*.5)PF.push({x:f.x+rnd(-150,150),y:f.y+4,age:0,life:rnd(14,22),sz:rnd(30,52),vx:rnd(-4,4),vy:rnd(-.4,0),flat:1});
  const u=f.hp/f.mx;if(u<.6)for(let i=0;i<(u<.3?3:1);i++)if(Math.random()<dt*.55){const h=o.h[BT[f.boss]?Math.floor(Math.random()*o.h.length):(i*4+1)%o.h.length],p=bossP(f,h[0],h[1]);smokeB(f,p[0]+rnd(-8,8),p[1],rnd(34,60),u<.35);if(Math.random()<.35)for(let j=0;j<5;j++)SP.push({x:p[0],y:p[1],px:p[0],py:p[1],vx:rnd(-6,6),vy:rnd(-8,1),life:rnd(6,12),max:12,g:.6,tr:1})}
  if(f.nb){for(const n of f.nb)n.t-=dt;f.nb=f.nb.filter(n=>n.t>0)}
  if(!bossDa(f))return;
- const W=o.w,w=W[(f.nr||0)%W.length];f.cy=n0+dt;f.sh=Math.max(0,(f.sh||0)-dt);for(const e of f.fx||[])e.t-=dt;
+ const W=o.w,w=W[(f.nr||0)%W.length];f.cy=bossSteht(f)?n0+dt:Math.min(44,n0+dt); /* lädt beim Heranfahren schon auf */f.sh=Math.max(0,(f.sh||0)-dt);for(const e of f.fx||[])e.t-=dt;
  if(n0>30&&BE[w.k]&&Math.random()<dt*2){const q=w.m[Math.floor(Math.random()*w.m.length)],m=bossP(f,q[0],q[1]),a=rnd(0,PI*2),R=rnd(60,130);SP.push({x:m[0]+Math.cos(a)*R,y:m[1]+Math.sin(a)*R,vx:-Math.cos(a)*R/8,vy:-Math.sin(a)*R/8,life:8,max:8,col:w.c||o.c})}
  if(f.cy>=46){f.cy=0;f.nr=(f.nr||0)+1;f.q={w,i:0,t:0};f.sh=Math.max(9,w.n*w.i+3)}
  if(f.q){f.q.t+=dt;while(f.q&&f.q.t>=f.q.i*taktAbstand(f,f.q.w)){const i=f.q.i++,A=salve(f,o,f.q.w),X=f.q.w.x,B=X&&salve(f,o,X);if(B&&i<B.V)for(const[q,k]of B.L)bossFeuer(f,q,k);for(const[q,k]of A.L)bossFeuer(f,q,k);if(f.q.i>=A.V)f.q=null}}}
@@ -1886,7 +1888,7 @@ function drawLid(a){const Q=LID[EVO],[fl,fr,bl,br]=Q.p,t=Q.t,c=Math.cos(a),sn=Ma
  const e=O[0]-m11*fl[0]-m12*fl[1],f=O[1]-m21*fl[0]-m22*fl[1];
  cx.save();face([O,X,Z,Y]);cx.clip();cx.transform(m11,m21,m12,m22,bx(e)-m11*bx(0)-m12*by(0),by(f)-m21*bx(0)-m22*by(0));cx.drawImage(img,PL,PT,482*S,436*S);cx.restore();
  face([O,X,Z,Y]);if(sichtbar)spikes()}
-let HITQ=[];const istDa=f=>f.hp>0&&(f.boss?bossDa(f):!!f.an&&f.x<CW-60&&zuSehen(f));
+let HITQ=[];const istDa=f=>f.hp>0&&(f.boss?bossSteht(f):!!f.an&&f.x<CW-60&&zuSehen(f));
 function treffSchritt(){const w=HITQ[0];if(!w)return;
  if(w.ab===undefined){const l=FOES.filter(istDa);if(!l.length){if(TM-w.t>60)HITQ.shift();return}const f=l[Math.floor(Math.random()*l.length)];if(!f.boss&&!f.q){f.cd=rnd(60,105);f.q={i:0,t:0};f.wi??=0}w.ab=TM+4}
  else if(TM>=w.ab){HITQ.shift();if(w.schild)return;hit(w.gross);if(!window.OHNEZAHLEN)mzahl(w.menge,w.gross)}}
@@ -3313,7 +3315,7 @@ window.BUEHNE={
   if(ZD){const q='s/zieldrohne/'+String(Math.min(12,+o.zieldrohne)).padStart(2,'0')+'.webp';if(ZDI.q!==q)ZDI.src=ZDI.q=q}
   for(const[g,f]of GF)if(g.x<=1.02&&!f.boss&&!f.kr&&!f.schiff&&!fest(f)&&f.x>f.rein)f.x=Math.max(f.rein,f.x-4)},
  // Tester 31.12.: steht der Boss noch nicht sichtbar im Bild? Dann wartet der Kampf (js/main.js)
- bossUnsichtbar(g){const f=GF.get(g);return!f||!bossDa(f)||!ok(BI[f.boss+'s'])},
+ bossKommt(g){const f=GF.get(g);return!f||!bossSteht(f)||!ok(BI[f.boss+'s'])},
  schaden(g,menge,krit){const f=GF.get(g);if(!f||f.x>RE()-10)return;if(!window.OHNEZAHLEN)WART.push({f,v:menge,k:krit,t:TM});f.hit=krit?2:1.5;if(krit)f.krit=1},
  treffer(menge,gross){if(TOD)return;const S=window.STAT||(window.STAT={alle:0,ohne:0,offen:0});S.alle++;if(!FOES.some(istDa))S.ohne++;if(HITQ.length<6)HITQ.push({menge,gross,t:TM});if(gross&&window.HOEHLE)HOEHLE.treffer(bx(240))},
  // N = Nummer der gewählten Rakete; fliegt schon eine Salve, wartet sie (höchstens 4)

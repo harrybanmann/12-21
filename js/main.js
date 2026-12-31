@@ -1568,13 +1568,13 @@ function waechterAuftritt() {
   waechterSeit ||= performance.now();
   return h.wartet() || (h.bis() < waechterSeit && performance.now() - waechterSeit < 2500);
 }
-// Tester 31.12.: Boss trifft erst, wenn er zu sehen ist. Höchstens 3 s: zeichnet die Bühne nicht (Menü offen), geht es trotzdem weiter.
+// Harry 31.12.: Der Boss schießt erst, wenn er steht. Bis dahin wartet der ganze Kampf mit Uhr, Mech und Tränken. Höchstens 5 s: zeichnet die Bühne nicht (Menü offen), geht es trotzdem weiter.
 let bossGesehen = null, bossWarteSeit = 0;
 function bossAuftritt() {
   const z = kampf.zustand(true), g = z.boss && z.gegner[0], b = buehnenFenster()?.BUEHNE;
-  if (!g || g === bossGesehen || !imKampf() || !b?.bossUnsichtbar) return (bossWarteSeit = 0), false;
+  if (!g || g === bossGesehen || !imKampf() || !b?.bossKommt) return (bossWarteSeit = 0), false;
   bossWarteSeit ||= performance.now();
-  if (b.bossUnsichtbar(g) && performance.now() - bossWarteSeit < 3000) return true;
+  if (b.bossKommt(g) && performance.now() - bossWarteSeit < 5000) return true;
   return (bossGesehen = g), (bossWarteSeit = 0), false;
 }
 let kammerOffen = null; // nach dem Sieg kurz in der Höhle bleiben: der Wächter zerfällt, die Schatzkammer geht auf

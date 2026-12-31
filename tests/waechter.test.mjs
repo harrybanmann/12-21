@@ -198,7 +198,7 @@ console.log("Kleine Höhlen-Gegner: alles grün");
     lauf(2, { q: { i: 2, t: 4 } }); lauf(40, { q: null, wi: wi + 1 }); lauf(20, { krit: 1 });
     for (const n of sieh) assert.ok(F.posen[n], F.name + ' ' + n);
     for (const k of [1, 2, 3, 4, 5]) assert.ok(F.posen['tod-' + k]);
-    assert.match(g.fig.n, F.luft ? /^flug-[123]$/ : /^stehen/);
+    assert.match(g.fig.n, F.luft ? /^(flug|schweb)-[1-4]$/ : /^stehen/);
   }
 }
 

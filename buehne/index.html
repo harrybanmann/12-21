@@ -523,6 +523,9 @@ if(BOSS_NEU)for(const b in BSTIL)BSTIL[b].forEach(([stil,m],i)=>{const q=BO[b].p
 if(BOSS_NEU){const w=BO[2].w[2];Object.assign(w,{k:'laser',d:w.n*w.d/8,n:8,i:1.6,z:1.1,c:'90,240,240'})}
 // Harry 31.12. („richtige Laser, die den Mech treffen“): die Armlaser von Boss 1 und 2 sind durchgehende Strahlen, Schaden je Salve bleibt
 if(BOSS_NEU)for(const w of[BO[1].w[1],BO[2].w[2]])Object.assign(w,{k:'strahl',d:w.n*w.d/2,n:2,i:14,c:'90,240,240'});
+// Harry 31.12.: jede gemalte Waffe des Bosses schießt mit. Stumme Rohre bekommen einen Lauf (Salvenschaden bleibt); Boss 2 schießt aus den unteren Gatlings statt darunter
+if(BOSS_NEU){BO[2].w[2].m=[[-271,313],[239,378]];
+ for(const[b,i,p]of[[3,1,[[(675-191.5)*BO[3].p.s[2]/727+BO[3].p.s[0],(527-177)*BO[3].p.s[3]/682+BO[3].p.s[1]]]],[6,2,[[-297,717],[295,720]]],[9,1,[[296,493]]]]){const w=BO[b].w[i],m=[...w.m,...p],n=Math.max(w.n,m.length);Object.assign(w,{m,n,d:w.n*w.d/n})}}
 const BSTOFF={1:['#8a8178','#6b5548'],2:['#7f9a3c','#e0cfa0'],3:['#c08a45','#7a2f35'],4:['#d8a83a','#5f5a50'],5:['#b5322a','#8b9098'],6:['#7a4238','#6e7888'],7:['#2f5c9a','#e0d2b0'],8:['#1f6470','#9a5a3a'],9:['#1f4a38','#d8a83a'],10:['#4a4540','#a0522a'],11:['#c4c8d2','#6a3fa8'],12:['#2a2430','#e0408a']}; // was abplatzt: Stein, Panzer, Messing
 const bossZ=()=>window.BOSSZ||0;
 const BOH=()=>580+240*((TIPS[EVO]||{}).lo||[1]).length; // Raketen treffen immer, dazu Zahl der Rohre: etwa 25 s je Kampf

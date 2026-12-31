@@ -97,6 +97,8 @@ window.BFIGUR = (() => {
       rohre: [
         ['brust', [413, 548], 5, [340, 440, 500, 999], [411, 559]], ['kanone', [241, 477], 2, [-999, 330, 400, 999], [236.6, 501]],
         ['kanone', [241, 477], 2, [610, 645, 510, 545], [627, 528]], ['brust', [413, 548], 5, [543, 548, 370, 375], [545.5, 372.7]],
+        // Harry 31.12.: die rechte Kanone schießt auch selbst (Punkt [675, 527] = ihre Mündung bei [628, 527])
+        ['faust', [628, 527], 4, [650, 700, 500, 560], [675, 527]],
       ],
       auge: [558, 372],
       // Fahrzeug aus starren Teilen: alles dreht nur am Gelenk (Harry zu verformten Zwischenbildern: „Komische Animation“), gemalt ist nur der Absturz.

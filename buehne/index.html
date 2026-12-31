@@ -2203,10 +2203,13 @@ const fernMass=()=>{const w=SCHB*FERNK,h=w*SCHP[SCHZ-1][1]/1400,k=1-(1-FERN.a)**
 const fernPunkt=(m,a,b)=>{const x=(a-.5)*m.w,y=(b-.5)*m.h,c=Math.cos(m.r),s=Math.sin(m.r);return[m.x+x*c-y*s,m.y+x*s+y*c]};
 const fernDa=()=>FERN.an&&FERN.a>=1&&ok(SCHI)&&!HEIM&&!TOD;
 window.FERNDA=fernDa;
+// Harry 31.12. „Das Raumschiff sieht man nicht“: iPhone leert Zwischen-Leinwände, dann blieben nur Triebwerke und Torlicht. Einmal je Sekunde nachsehen, leer = neu bauen
+function fernLeer(jetzt){if(!FERNB||jetzt-(FERNB.t||0)<1000)return false;FERNB.t=jetzt;return !FERNB.c.getContext('2d').getImageData(FERNB.c.width>>1,Math.round(FERNB.c.height*.55),1,1).data[3]}
+for(const e of ['visibilitychange','pageshow'])addEventListener(e,()=>{FERNB=null});
 function fernMalen(){const jetzt=performance.now(),dt=Math.min(.1,(jetzt-FERN.t)/1000);FERN.t=jetzt;
  if(!FERN.an||!SCHZ||!ok(SCHI)||HEIM||TOD){FERN.a=0;return}FERN.a=Math.min(1,FERN.a+dt/2.2);
  if(FOES.some(f=>f.kr))return; // er ist nach vorn gekommen: nicht zweimal am Himmel
- if(FERNB?.q!==SCHI.q){const c=document.createElement('canvas'),g=c.getContext('2d');c.width=700;c.height=Math.round(700*SCHI.naturalHeight/SCHI.naturalWidth);g.imageSmoothingQuality='high';g.drawImage(SCHI,0,0,c.width,c.height);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(70,95,135,.45)';g.fillRect(0,0,c.width,c.height);FERNB={c,q:SCHI.q}}
+ if(fernLeer(jetzt))FERNB=null;if(FERNB?.q!==SCHI.q){const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=700;c.height=Math.round(700*SCHI.naturalHeight/SCHI.naturalWidth);g.imageSmoothingQuality='high';g.drawImage(SCHI,0,0,c.width,c.height);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(70,95,135,.45)';g.fillRect(0,0,c.width,c.height);FERNB={c,q:SCHI.q}}
  const m=fernMass(),al=FERN.nacht?.6:1,fx=!wenigFx()&&!WENIG;cx.save();cx.translate(m.x,m.y);cx.rotate(m.r);
  // Triebwerke: ruhiges Atmen statt Zufall je Bild, Funken blenden ein und aus
  if(fx){cx.globalCompositeOperation='lighter';const schub=1+(1-m.k)*1.8;for(const[i,[a,b]]of SCHP[SCHZ-1][2].entries()){const q=.92+.06*Math.sin(TM*1.1+i*2.3)+.04*Math.sin(TM*1.9+i*4.1),x=(a-.5)*m.w,y=(b-.5)*m.h;cx.save();cx.translate(x,y);cx.scale(2.8*q*schub,.8);radial(34,0,40,'rgba(120,200,255,1)','rgba(40,90,255,0)',.7*al);radial(12,0,18,'rgba(255,255,255,1)','rgba(150,215,255,0)',al);cx.restore();

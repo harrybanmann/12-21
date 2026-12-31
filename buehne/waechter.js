@@ -662,46 +662,30 @@
     ABLAUF[n] = { ruhe, geht: 'flug-1', wach: 'flug-1', laden: { a: 'flug-1', b: 'flug-1' }, feuer: { a: ['flug-4'], b: ['flug-5'] },
       nach: { a: [['flug-4', 4], ['flug-1', 8]], b: [['flug-5', 6], ['flug-1', 8]] }, zuck: [['flug-6', 6]] };
   }
-  // Harry 31.12.: neue gemalte Haltungen für Wächter 5 und 7 (Grafik 2). Wächter 5 ohne das geduckte schweben-3, das zuckte
-  {
-    const F = FIGUREN[5], k = 0.5, fuss = [726, 595], an = (n, m = [175, 318], neig = 0) => (F.posen[n] = [k, 0, m, neig, fuss]);
-    for (const i of [1, 2, 4]) an('schweb-' + i);
-    for (let i = 1; i <= 4; i++) { an('puls-' + i, i === 3 ? [166, 374] : undefined, i === 3 ? NEIG : 0); an('strahl-' + i, i === 2 ? [185, 362] : undefined, i === 2 ? NEIG : 0); }
-    an('zuck-1'); an('zuck-2'); for (let i = 1; i <= 5; i++) an('tod-' + i);
-    ABLAUF[5] = { ruhe: [['schweb-1', 16], ['schweb-2', 16], ['schweb-4', 16], ['schweb-2', 16]], geht: 'schweb-1', wach: 'schweb-1',
-      laden: { a: 'puls-2', b: 'strahl-2' }, feuer: { a: ['puls-3'], b: ['strahl-2'] },
-      nach: { a: [['puls-3', 5]], b: [['strahl-2', 5]] },
-      zuck: [['zuck-1', 3], ['zuck-2', 5]] };
-  }
+  // Harry 31.12.: neue gemalte Haltungen für Wächter 7 (Grafik 2)
   {
     // Harry 31.12. „ruckelt, alles schwebt in der Luft“: steht am Boden, EIN Ruhebild (atmen macht der Code), je Angriff nur Ausholen und Schlag.
-    // fuss je Bild am stehenden Hinterfuß gemessen, damit er beim Wechsel nicht rutscht
-    const F = FIGUREN[7], an = (n, fuss = [670, 1048], m = [90, 620]) => (F.posen[n] = [0.5, 0, m, 0, fuss]);
+    // alle Bilder sind aus einem Master, ein Bezugspunkt für alle. a Säge, b Rakete, c Flammen
+    const F = FIGUREN[7], an = (n, m = [90, 620]) => (F.posen[n] = [0.5, 0, m, 0, [670, 1048]]);
     delete F.schwebt; F.posen = {};
-    an('stehen-1', undefined, [600, 840]); an('raketen-1', undefined, [840, 220]); // Mündungen im Ruhebild: Säge am Arm, Auspuff
-    an('flammen-2', [672, 1047]); an('flammen-3', [701, 1046], [352, 508]);
+    an('stehen-1'); an('a-3', [210, 165]); an('b-3'); // das Säge-Schussbild sprang am Rumpf: er wirft aus dem Ausholbild
+    an('b-4', [880, 230]); an('flammen-2'); an('flammen-3', [352, 508]);
     for (let i = 1; i <= 5; i++) an('tod-' + i);
     ABLAUF[7] = { ruhe: [['stehen-1', 20]], geht: 'stehen-1', wach: 'stehen-1',
-      laden: { a: 'stehen-1', b: 'raketen-1', c: 'flammen-2' }, feuer: { a: ['stehen-1'], b: ['raketen-1'], c: ['flammen-3'] }, // Säge- und Raketenbilder sprangen
-      nach: { a: [['stehen-1', 1]], b: [['raketen-1', 1]], c: [['flammen-3', 5]] },
-      zuck: [['stehen-1', 1]] }; // Treffer zeigt der Rückstoß, die gemalten Trefferbilder sprangen
+      laden: { a: 'a-3', b: 'b-3', c: 'flammen-2' }, feuer: { a: ['a-3'], b: ['b-4'], c: ['flammen-3'] },
+      nach: { a: [['a-3', 5]], b: [['b-4', 5]], c: [['flammen-3', 5]] },
+      zuck: [['stehen-1', 1]] }; // Treffer zeigt der Rückstoß
   }
   // Harry 31.12. „ruckelt“: die Bildwechsel im Stand waren eine Diashow. Ein Ruhebild (Schweben und Atmen macht der Code),
   // je Angriff nur Ausholen und Schuss. Wächter 7 oben ist schon so gebaut, abgenommene Wächter bleiben wie sie sind
-  for (const n of [5]) {
-    const A = ABLAUF[n], r = A.ruhe[0][0];
-    FIGUREN[n].ruhig = 1;
-    Object.assign(A, { ruhe: [[r, 20]], geht: r, wach: r, zuck: [[r, 1]] });
-    for (const x in A.feuer) A.nach[x] = [[A.feuer[x].at(-1), 5]]; // nicht zurück übers Ausholen, sonst zuckt er zweimal
-  }
-  // Wächter 10 bis 12: ruhige Bilder (Grafik 2, 31.12.), Rumpf deckungsgleich. a-3/b-3 zielen, 4 Schuss, 5 Rückstoß, 6 senken
-  for (const [n, k, fuss, mA, mB] of [[10, 1, undefined, [58, 232], [115, 340]], [11, 1, undefined, [81, 185], [50, 274]], [12, 0.375, [819, 1250], [211, 326], [772, 367]]]) {
-    const F = FIGUREN[n], r = n === 12 ? 'schweb-1' : 'stehen-1', an = (name, m, neig = 0) => (F.posen[name] = [k, 0, m, neig, fuss]);
+  // Wächter 5, 10 bis 12: ruhige Bilder (Grafik 2, 31.12.), Rumpf deckungsgleich. a-3/b-3 zielen, 4 Schuss, 5 Rückstoß, 6 senken (5 hat nur 3 und 4)
+  for (const [n, k, fuss, mA, mB, bis = 6] of [[5, 0.5, [726, 595], [194, 370], [175, 355], 4], [10, 1, undefined, [58, 232], [115, 340]], [11, 1, undefined, [81, 185], [50, 274]], [12, 0.375, [819, 1250], [211, 326], [772, 367]]]) {
+    const F = FIGUREN[n], fliegt = n === 5 || n === 12, r = fliegt ? 'schweb-1' : 'stehen-1', an = (name, m, neig = 0) => (F.posen[name] = [k, 0, m, neig, fuss]);
     F.posen = {}; F.ruhig = 1; an('stehen-1'); an(r);
-    for (const [x, m] of [['a', mA], ['b', mB]]) for (let i = 3; i <= 6; i++) an(x + '-' + i, i === 4 ? m : undefined, i === 4 && n === 12 ? NEIG : 0);
+    for (const [x, m] of [['a', mA], ['b', mB]]) for (let i = 3; i <= bis; i++) an(x + '-' + i, i === 4 ? m : undefined, i === 4 && fliegt ? NEIG : 0);
     for (let i = 1; i <= 5; i++) an('tod-' + i);
     ABLAUF[n] = { ruhe: [[r, 20]], geht: r, wach: r, laden: { a: 'a-3', b: 'b-3' }, feuer: { a: ['a-4'], b: ['b-4'] },
-      nach: { a: [['a-4', 4], ['a-5', 3], ['a-6', 3]], b: [['b-4', 4], ['b-5', 3], ['b-6', 3]] }, zuck: [[r, 1]] };
+      nach: bis === 4 ? { a: [['a-4', 5]], b: [['b-4', 5]] } : { a: [['a-4', 4], ['a-5', 3], ['a-6', 3]], b: [['b-4', 4], ['b-5', 3], ['b-6', 3]] }, zuck: [[r, 1]] };
   }
   // Flieger kippen nur zum Schuss nach vorn, sonst stehen sie gerade
   const kipp = (F, f) => F.ruhig && f.lebt ? NEIG * (f.lebt.neig || 0) : NEIG;

@@ -329,11 +329,11 @@
         { n: 'platte1', b: 'panzerplatte', an: 'rumpf', g: [717, 97], p: [45, 38], atmet: 0.14 },
         { n: 'platte3', b: 'panzerplatte', an: 'rumpf', g: [718, 436], p: [45, 38], r: 1.75, fern: 1, atmet: 0.16 },
       ],
-      bruell: { armV: 0.3, uarmV: 0.6, kanone: 0.12, platte1: -0.6, platte3: 0.6 },
+      bruell: { kanone: 0.12, platte1: -0.6, platte3: 0.6 },
       vor: 105, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
       qs: [
-        { k: 'frost', stil: 'hrailgun', n: 1, i: 1, v: 6, z: 1.1, d: 0.045, c: '140,225,255', m: [['kanone', [18, 504]]], ziel: { armH: 0.22, kanone: -0.7, armV: 0.3, uarmV: 0.55, kopf: -0.08 }, stoss: { kanone: 60, armH: 14 } },
-        { k: 'strahl', stil: 'hkaeltestrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '140,225,255', m: [['taschenuhr', [535, 331]]], ziel: { armV: -0.55, uarmV: -2, armH: -0.25, kanone: 0.1, kopf: 0.12, platte1: -0.8, platte2: -0.6, platte3: 0.8, kegel: -0.12 }, los: { rumpf: 0.05 } },
+        { k: 'frost', stil: 'hrailgun', n: 1, i: 1, v: 6, z: 1.1, d: 0.045, c: '140,225,255', m: [['kanone', [18, 504]]], ziel: { armH: 0.22, kanone: -0.7, kopf: -0.08 }, stoss: { kanone: 60, armH: 14 } },
+        { k: 'strahl', stil: 'hkaeltestrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '140,225,255', m: [['taschenuhr', [535, 331]]], ziel: { armH: -0.2, kanone: 0.1, kopf: 0.12, platte1: -0.8, platte2: -0.6, platte3: 0.8, kegel: -0.12 }, los: { rumpf: 0.05 } },
       ],
     },
     12: {
@@ -358,11 +358,11 @@
         { n: 'uarmV', b: 'unterarm', an: 'armV', g: [640, 292], p: [193, 19], k: 0.9, r: -0.485 },
         { n: 'schulterV', b: 'schulter', an: 'torso', g: [552, 182], p: [72, 60] },
       ],
-      bruell: { armV: 0.35, uarmV: 0.4, armH: 0.25, greifarm: 0.5, werkzeug: 0.4 },
+      bruell: { armV: 0.15, armH: 0.15 },
       vor: 35, // steht etwas weiter links, sonst ragen Haltungen und Trümmer über den Bildrand
       qs: [
         { k: 'laser', stil: 'hplasmakugel', n: 6, i: 2.5, v: 5, z: 0.9, d: 0.015, c: '90,235,255', m: [['gewehrH', [14, 334]], ['gewehrV', [407, 442]]], ziel: { armH: 0.3, uarmH: 0.05, gewehrH: -0.78, armV: 0.35, uarmV: 0.5, gewehrV: -0.85, kopf: -0.07 }, stoss: { gewehrH: 34, gewehrV: 34, uarmH: 8, uarmV: 8 } },
-        { k: 'strahl', stil: 'hteilchenstrahl', n: 1, i: 1, v: 8, z: 0.9, d: 0.09, c: '90,235,255', m: [['torso', [360, 234]]], ziel: { armV: -0.6, uarmV: -0.3, armH: 0.5, uarmH: 0.1, gewehrH: -0.55, greifarm: 0.5, werkzeug: -0.5, kopf: 0.1 }, los: { torso: 0.05 } },
+        { k: 'strahl', stil: 'hteilchenstrahl', n: 1, i: 1, v: 8, z: 0.9, d: 0.09, c: '90,235,255', m: [['torso', [360, 234]]], ziel: { armV: -0.6, uarmV: -0.3, armH: 0.5, uarmH: 0.1, gewehrH: -0.55, greifarm: 0.2, werkzeug: -0.2, kopf: 0.1 }, los: { torso: 0.05 } },
       ],
     },
   };
@@ -596,8 +596,8 @@
     3: { wiegt: 0.7, hebt: 10, los: 0.09, regt: { kopf: 0.07, arm: 0.05, obenA: 0.09, untenA: -0.09, rohr1: 0.02, rohr2: 0.02 } },
     9: { wiegt: 0.3, hebt: 26, los: 0.16, regt: { rohr: 0.03, kopf: 0.06, kran: 0.07, granate: 0.05 } },
     5: { wiegt: 0.7, hebt: 16, los: 0.1, beine: 0.13, gleit: 70, regt: { kopf: 0.1, strahler: 0.05, tuch: 0.14, ring: 0.02 } },
-    11: { wiegt: 0.7, hebt: 22, los: 0.12, gleit: 80, regt: { kopf: 0.07, armV: 0.1, uarmV: 0.13, armH: 0.05, kanone: 0.05, platte1: 0.16, platte2: 0.18, platte3: 0.16, ring1: 0.06, ring2: 0.08, ring3: 0.1, kegel: 0.05 } },
-    12: { wiegt: 0.6, hebt: 14, los: 0.1, beine: 0.1, gleit: 70, regt: { kopf: 0.07, armV: 0.07, uarmV: 0.09, armH: 0.07, uarmH: 0.05, greifarm: 0.13, werkzeug: 0.12 } },
+    11: { wiegt: 0.7, hebt: 22, los: 0.12, gleit: 80, regt: { kopf: 0.07, armV: 0.015, uarmV: 0.02, armH: 0.03, kanone: 0.03, platte1: 0.16, platte2: 0.18, platte3: 0.16, ring1: 0.06, ring2: 0.08, ring3: 0.1, kegel: 0.05 } },
+    12: { wiegt: 0.6, hebt: 14, los: 0.1, beine: 0.1, gleit: 70, regt: { kopf: 0.07, armV: 0.03, uarmV: 0.03, armH: 0.04, uarmH: 0.03, greifarm: 0.05, werkzeug: 0.05 } },
     7: { wiegt: 0.8, hebt: 30, regt: { kopf: 0.06, kiefer: -0.09 } },
     8: { wiegt: 0.8, hebt: 9, gegen: ['ketteH', 'kette'], regt: { kuppel: 0.025, moerser1: 0.07, moerser2: 0.07, raeumschild: 0.07 } },
   };

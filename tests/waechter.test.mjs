@@ -223,3 +223,8 @@ assert.ok(buehne.includes("-(f.hw&&f.hw<100?HWAECHTER.figur(f.hw).vor||0:0)"));
   assert.ok(r({ hol: 1 }).kipp - r({}).kipp > 0.05 && r({ los: 1 }).vor > 10);
   for (let uhr = 0; uhr < 400; uhr += 7) for (const k of ["hol", "los", "dro"]) { const R = r({ uhr, [k]: 1 }); assert.ok(Math.abs(R.kipp) < 0.2 && R.hoch > 0.9 && R.hoch < 1.1); }
   console.log("ok haltungs-regung"); }
+{ // Boss-Wucht: Farbe und Sorte dürfen im Lager der Einschläge weder art (Zeichenart) noch d (Dauer) überschreiben, sonst bricht das Bild ab
+  const html = (await import('node:fs')).readFileSync(new URL('../buehne/index.html', import.meta.url), 'utf8');
+  const [, wucht] = html.match(/const wuchtSchuss = ([\s\S]*?)\n\n/);
+  if (/\b(art|d): /.test(wucht) || /undefined, K\)/.test(wucht)) throw new Error('Wucht überschreibt art oder d');
+}

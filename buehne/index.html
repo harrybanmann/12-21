@@ -851,6 +851,7 @@ function bossFeuer(f,w,i){if(TOD&&TOD.t>=TB)return;if(f.mm)w={...w,m:wM(f,w)};if
  if(!f.boss){f.kx=Math.min(9,f.kx);f.ru=1} // Gegner zucken nur kurz zurück, sonst sieht es aus wie Boxen
  ruck(f,w.m[mi],{schuss:.035,laser:.04,stachel:.05,lenk:.05,brand:.04,kristall:.05,stein:z>2?.3:.05,rakete:.06,torpedo:.1,strahl:.14,blitz:.12,bolzen:.09}[k]||.26,{schuss:7,laser:6,stachel:8,lenk:8,brand:6,kristall:8,stein:z>2?34:8,rakete:9,strahl:12,blitz:9,bolzen:14}[k]||40);
  f.fx=(f.fx||[]).filter(e=>e.t>0);if(!w.im)f.fx.push({m:w.m[mi],t:k==='schuss'?1.6:3.4,mx:k==='schuss'?1.6:3.4,k,z,c,stil:w.stil,r:rnd(-.2,.2)});
+ if(f.hw)hKampf.wuchtSchuss(f,w,x,y);
  const to=[rnd(330,400),rnd(180,330)];
  if(k==='strahl'||k==='blitz'||k==='rail'){BR.push({f,m:w.m[mi],k,c,to,z,stil:w.stil,d:w.d,t:0,max:k==='strahl'?13:k==='rail'?6:4.5,s:Math.random()*1e4});return}
  const h=w.h?rnd(...w.h):{rakete:rnd(150,330),torpedo:rnd(30,70),stein:z>2?200:rnd(20,70),kugel:rnd(50,90),magma:rnd(90,150)}[k]||(NEU[k]?.h?rnd(...NEU[k].h):0);
@@ -864,7 +865,7 @@ const KALIBER={schuss:.6,stachel:.7,splitter:.7,lenk:.9,brand:.9,rakete:1.3,gran
 // die dicken Geschosse des Schildknirps zählen wie Kanonen; alles Ungenannte (Laser, Säure, Frost …) explodiert nicht
 const KALIBER_STIL={kohle:1.5,hsturmkanone:2.2,hpanzerabwehr:2.2};
 const kaliber=b=>(KALIBER_STIL[b.stil]??KALIBER[b.k]??0)*(b.z||1),bumm=g=>g<1.2?0:Math.min(1.6,.35*g);
-function bossHit(b){const x=b.x,y=b.y,k=b.k,q=(b.z||1)>1.4,e=bumm(kaliber(b));HXY=[x,y];mechSchaden(x,y,b.d);if(e){wackle(10*e);if(!/^(granate|rakete|torpedo|kugel|lenk|bombe|cluster|splitter)$/.test(k)){AIR=STILL=1;boom(x,y,e);AIR=STILL=0}}if(b.stil)STIL[b.stil].hit(b);
+function bossHit(b){const x=b.x,y=b.y,k=b.k,q=(b.z||1)>1.4,e=bumm(kaliber(b));HXY=[x,y];mechSchaden(x,y,b.d);if(e){wackle(10*e);if(!/^(granate|rakete|torpedo|kugel|lenk|bombe|cluster|splitter)$/.test(k)){AIR=STILL=1;boom(x,y,e);AIR=STILL=0}}if(b.stil)STIL[b.stil].hit(b);if(b.f?.hw)hKampf.wuchtTreffer(b.f,x,y,b.stil);
  GL.push({x,y,t:q?6:4,big:q||k!=='schuss'&&k!=='laser',c:b.c});if(b.f?.kr&&!wenigFx()){AIR=1;boom(x,y,.5);AIR=0}if(b.stil&&STIL[b.stil].allein)return;einschlag(x,y,k,e);if(NEU[k])return neuHit(b,q);
  if(k==='granate'||k==='rakete'||k==='torpedo'||k==='kugel'){AIR=1;boom(x,y,bumm(kaliber(b))||(b.z<1?.2:k==='torpedo'||q?.6:.32));AIR=0;hit(q||k==='torpedo'&&!(b.z<1))}
  else if(k==='stein'){shards(x,y+20,q?18:3,0,q?1.1:.6);for(let j=0;j<(q?6:1);j++)PF.push({x:x+rnd(-20,20),y:y+rnd(-20,20),age:0,life:rnd(12,20),sz:rnd(30,50)*(q?1.6:.8),vx:rnd(-1,1),vy:rnd(-1,0)});if(q)hit(true)}
@@ -882,7 +883,7 @@ function bossShots(dt){for(const b of BF){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt}BF
   if(b.k==='magma'&&Math.random()<dt*1.3)SP.push({x:b.x+rnd(-8,8),y:b.y+8,vx:rnd(-1,1),vy:rnd(0,2),life:rnd(8,16),max:16,g:.4,col:'255,150,40'});
   if((b.k==='plasma'||b.k==='bolzen')&&Math.random()<dt*(b.k==='plasma'?1.4:.4))SP.push({x:b.x-tail,y:b.y+rnd(-16,16),vx:rnd(0,3),vy:rnd(-2,2),life:rnd(6,12),max:12,col:b.c});
   if(u>=1){b.dead=1;bossHit(b)}}BS=BS.filter(b=>!b.dead);HXY=null;
- for(const r of BR){r.t+=dt;if(r.f.hp<=0)r.t=99;else mechSchaden(bx(r.to[0]),by(r.to[1]),r.d/r.max*dt,1);if(r.t<99&&!r.knall){r.knall=1;einschlag(bx(r.to[0]),by(r.to[1]),r.k,0)}if(r.t<99&&Math.random()<dt*1.5){const x=bx(r.to[0]),y=by(r.to[1]);SP.push({x,y,px:x,py:y,vx:rnd(0,11),vy:rnd(-9,5),life:rnd(5,11),max:11,g:.4,col:r.c});if(Math.random()<.2)PF.push({x,y,age:0,life:rnd(10,16),sz:rnd(24,40),vx:.4,vy:-1,dark:1})}}
+ for(const r of BR){r.t+=dt;if(r.f.hp<=0)r.t=99;else mechSchaden(bx(r.to[0]),by(r.to[1]),r.d/r.max*dt,1);if(r.t<99&&!r.knall){r.knall=1;einschlag(bx(r.to[0]),by(r.to[1]),r.k,0);if(r.f.hw)hKampf.wuchtTreffer(r.f,bx(r.to[0]),by(r.to[1]),r.stil)}if(r.t<99&&Math.random()<dt*1.5){const x=bx(r.to[0]),y=by(r.to[1]);SP.push({x,y,px:x,py:y,vx:rnd(0,11),vy:rnd(-9,5),life:rnd(5,11),max:11,g:.4,col:r.c});if(Math.random()<.2)PF.push({x,y,age:0,life:rnd(10,16),sz:rnd(24,40),vx:.4,vy:-1,dark:1})}}
  BR=BR.filter(r=>r.t<r.max)}
 function mFlash(f){for(const e of f.fx||[]){e.t-=0;if(e.t<=0)continue;const u=e.t/e.mx,p=bossP(f,e.m[0],e.m[1]),s=(e.k==='schuss'?.55:1)*(e.z>1?1.4:Math.min(1,e.z))*(f.boss?1:GGR);if(e.stil&&STIL[e.stil].muendung){cx.save();cx.translate(p[0],p[1]);if(f.hw)cx.rotate(-HWAECHTER.lauf(f));STIL[e.stil].muendung(u,e.z,e.r);cx.restore();cx.globalAlpha=1;continue}radial(p[0]-8,p[1],80*s,'rgba('+e.c+',1)','rgba('+e.c+',0)',.7*u);
   if(BE[e.k]){radial(p[0],p[1],42*s*(1.3-u*.3),'rgba(255,255,255,1)','rgba('+e.c+',0)',u);continue}
@@ -2882,7 +2883,7 @@ const HKNEU = (() => {
     hit(b, n) { funke(b.x, b.y, 10 + 8 * g, 24, c); dampf(b.x, b.y, 16 * g, 0.6, -1, 20); knall(n, b.x, b.y, 1, 0, 0, { von: [b.sx - b.x, b.sy - b.y] }); },
     knall(u, s, e) { blitz(80 * g, c)(Math.min(1, u * 1.6)); if (!e.von) return; const [x, y] = e.von, L = Math.hypot(x, y); cx.save(); cx.rotate(Math.atan2(y, x)); leucht(() => { linie([[0, 0], [L, 0]], 'rgba(' + c + ',' + 0.5 * (1 - u) + ')', 18 * g * (1 - u) + 1); linie([[0, 0], [L, 0]], 'rgba(255,255,255,' + (1 - u) + ')', 5 * g * (1 - u) + 0.5); for (let i = 1; i <= ringe; i++) { cx.save(); cx.translate((L * i) / (ringe + 1), 0); ring((12 + 34 * u) * g, (4 + 11 * u) * g, c, 5 * (1 - u) + 1, 0.9 * (1 - u)); cx.restore(); } }); cx.restore(); } });
   // Dauerstrahl: den Strahl selbst malt die Bühne wie in der Oberwelt, hier kommt nur die eigene Art dazu
-  const dauer = ({ c, mehr }) => ({ c, d: 9, ladung: c, ab() {}, mal() {}, flug() {}, hit() {}, knall() {}, strahl(r, L, u) { const a = Math.min(1, u * 7) * Math.min(1, (1 - u) * 4); if (mehr && a > 0) leucht(() => mehr(r, L, a, c)); } });
+  const dauer = ({ c, mehr }) => ({ c, d: 9, ladung: c, ab() {}, mal() {}, flug() {}, hit() {}, knall() {}, strahl(r, L, u) { const a = Math.min(1, u * 7) * Math.min(1, (1 - u) * 4); if (a > 0 && WUCHT[r.f.hw] && !aus()) wuchtStrahl(r, L, a); if (mehr && a > 0) leucht(() => mehr(r, L, a, c)); } });
   const wellen = (r, L, a, c) => { for (const p of [0, Math.PI]) { cx.globalAlpha = a; cx.strokeStyle = 'rgb(' + c + ')'; cx.lineWidth = 4; cx.beginPath(); for (let i = 0; i <= L; i += 12) cx[i ? 'lineTo' : 'moveTo'](i, Math.sin(i * 0.045 - r.t * 2.2 + p) * 17 * Math.min(1, i / 90, (L - i) / 60)); cx.stroke(); } };
   const ziel = (r, L, a) => { cx.globalAlpha = a; const R = 34 - 12 * Math.min(1, r.t / 6); cx.translate(L, 0); kreis(0, 0, R, 0, '#ff6a58', 3); for (let i = 0; i < 4; i++) { const w = (i * Math.PI) / 2; linie([[Math.cos(w) * R * 0.7, Math.sin(w) * R * 0.7], [Math.cos(w) * R * 1.4, Math.sin(w) * R * 1.4]], '#ff6a58', 3); } };
   const kaelte = (r, L, a) => { for (let i = 0; i < 12; i++) { const t = (zahl(r.s, i) + r.t * 0.09) % 1; glanz(t * L, (zahl(r.s, i + 20) - 0.5) * 46 * t, 9 + 14 * t, '225,248,255', 0.6 * a); } if (!aus() && Math.random() < 0.7) { const q = Math.random(), p = foeP(r.f, ...r.m); dampf(p[0] + (bx(r.to[0]) - p[0]) * q, p[1] + (by(r.to[1]) - p[1]) * q + 12, 20, 0, 0.5, 22); } };
@@ -2979,12 +2980,65 @@ const HKNEU = (() => {
   const einschlaege = () => {
     EIN = EIN.filter((e) => TM - e.t < e.d && e.t - TM < 20);
     for (const e of EIN) { if (TM < e.t) continue; if (e.f && e.f.hp > 0) (e.x = e.f.x + e.dx), (e.y = e.f.y + e.dy); cx.save(); cx.translate(e.x, e.y); cx.scale(e.k, e.k); NEUE[e.stil][e.art](Math.max(0.02, (TM - e.t) / e.d), e.s, e); cx.restore(); cx.globalAlpha = 1; }
+    if (!aus()) for (const f of FOES) if (WUCHT[f.hw] && f.hp > 0) wuchtLaden(f, WUCHT[f.hw]);
     if (!aus()) for (const f of FOES) { // Energiewaffen laden sichtbar auf, bevor der erste Schuss fällt
       const a = f.wu?.a; if (!(a > 0.04) || f.q || f.hp <= 0) continue;
       const w = HWAECHTER.figur(f.hw).qs, q = w[(f.wi || 0) % w.length], c = NEUE[q.stil?.slice(1)]?.ladung; if (!c) continue;
       const p = foeP(f, ...q.m[0]), g = f.hw < 100 ? 1.5 : 1; leucht(() => { glanz(p[0], p[1], 46 * a * g, c, 0.85 * a); glanz(p[0], p[1], 15 * a * g, '255,255,255', a); });
     }
   };
+
+  // Wucht der Wächter (Harry 31.12.: „krassere Effekte für einen Boss“): lange aufladen, breiter Mündungsblitz, dicker Strahl, großer Einschlag. Nur Bild, Schaden und Tempo bleiben.
+  // art: was am Mech aufplatzt. Weitere Wächter: hier eintragen
+  const WUCHT = { 11: { c: '140,215,255', d: '20,95,185', sorte: 'eis' }, 12: { c: '90,235,255', d: '10,80,150', sorte: 'blitz' } };
+  const gross = (f, stil) => (HWAECHTER.figur(f.hw).qs.find((q) => q.stil === stil)?.n > 1 ? 0.65 : 1); // Salven: je Schuss kleiner
+  const keil = (w, r0, r1, b, f) => { const c = Math.cos(w), s = Math.sin(w); cx.fillStyle = f; cx.beginPath(); cx.moveTo(c * r0 - s * b, s * r0 + c * b); cx.lineTo(c * r1, s * r1); cx.lineTo(c * r0 + s * b, s * r0 - c * b); cx.fill(); };
+  const wuchtLaden = (f, { c, sorte }) => {
+    const Q = HWAECHTER.figur(f.hw).qs, q = Q[(f.wi || 0) % Q.length], v = q.v || 1;
+    const l = f.q ? (f.q.i ? 0 : 0.75 + 0.25 * Math.min(1, f.q.t / v)) : f.an && f.da && f.cd < 14 ? 0.75 * (1 - f.cd / 14) : 0;
+    if (l < 0.03) return;
+    const k = gross(f, q.stil) < 1 ? 0.62 : 1;
+    leucht(() => { for (const m of q.m) {
+      const [x, y] = foeP(f, ...m); cx.save(); cx.translate(x, y); cx.scale(k, k);
+      glanz(0, 0, 300 * l, c, 0.3 * l); glanz(0, 0, (60 + 110 * l) * (0.9 + 0.1 * Math.sin(TM * 2.3)), c, 0.9 * l);
+      for (let i = 0; i < 16; i++) { // Energie strömt in die Waffe
+        const u = (TM * 0.075 + zahl(3, i)) % 1, w = zahl(7, i) * TAU + TM * 0.02, r = (1 - u) * 230, d = 16 + 50 * (1 - u), a = Math.cos(w), b = Math.sin(w);
+        cx.globalAlpha = l * Math.min(1, u * 2.5); linie([[a * r, b * r], [a * (r + d), b * (r + d)]], 'rgb(' + c + ')', 6 * u + 1.5); }
+      for (const o of [0, 0.5]) { const u = (TM * 0.06 + o) % 1; ring(200 * (1 - u) * l, 200 * (1 - u) * l, c, 2 + 6 * u, u * 0.8 * l); }
+      if (sorte !== 'eis') for (let i = 0; i < 4; i++) { const s = Math.floor(TM / 1.3) + i * 11, w = zahl(s, 1) * TAU, r = (70 + 90 * zahl(s, 2)) * l; cx.globalAlpha = l; zacken([0, 0], [Math.cos(w) * r, Math.sin(w) * r], 5, 26, s, c, 2.6); }
+      glanz(0, 0, 16 + 44 * l, '255,255,255', l); cx.restore();
+    } });
+    if (Math.random() < 0.5 * l) { const [x, y] = foeP(f, ...q.m[0]); if (sorte === 'eis') dampf(x + rnd(-60, 60), y + rnd(-20, 60), rnd(18, 34), 0, rnd(0.3, 1), 20); else if (SP.length < 700) SP.push({ x: f.x + rnd(-150, 120), y: f.y, vx: 0, vy: rnd(-9, -4), life: 16, max: 16, g: 0, col: c }); }
+  };
+  const wuchtStrahl = (r, L, a) => {
+    const { c, d } = WUCHT[r.f.hw], z = 1 + 0.14 * Math.sin(r.t * 5); cx.lineCap = 'round';
+    // dunkler Unterton, sonst verschwindet das Licht vor hellen Wänden (Zeitalter 11)
+    glanz(L, 0, 250, d, 0.75 * a); for (const [b, o] of [[110, 0.25], [64, 0.55]]) { cx.globalAlpha = o * a; linie([[0, 0], [L, 0]], 'rgb(' + d + ')', b * z); }
+    cx.globalCompositeOperation = 'lighter';
+    for (const [b, f, o] of [[120, c, 0.16], [70, c, 0.32], [36, c, 0.85], [17, '255,255,255', 1]]) { cx.globalAlpha = o * a; linie([[0, 0], [L, 0]], 'rgb(' + f + ')', b * z * (0.4 + 0.6 * a)); }
+    cx.lineCap = 'butt';
+    for (let i = 0; i < 5; i++) { const x = ((r.t * 0.11 + i / 5) % 1) * L; cx.save(); cx.translate(x, 0); ring(46 + 10 * z, 15, '235,253,255', 5, 0.75 * a); cx.restore(); }
+    glanz(0, 0, 150 * z, c, 0.9 * a); glanz(0, 0, 60, '255,255,255', a); glanz(L, 0, 170 * z, c, 0.5 * a); glanz(L, 0, 55 * z, '255,255,255', 0.9 * a); cx.globalCompositeOperation = 'source-over';
+  };
+  NEUE.wuchtab = { dauer: 8, knall(u, s, e) { // Mündungsblitz mit Druckringen, nach -x gemalt
+    const c = e.c, q = 1 - u, w = 1 - q * q; cx.rotate(e.w); glanz(-50, 0, 260, e.tief, 0.7 * q); leucht(() => {
+      glanz(-40, 0, 330 * (0.5 + 0.5 * q), c, q); glanz(-10, 0, 120 * q, '255,255,255', q); cx.globalAlpha = q;
+      for (let i = 0; i < 9; i++) { const v = Math.PI + (zahl(s, i) - 0.5) * (i < 3 ? 0.35 : 2.4), l = (i < 3 ? 300 : 170) * (0.6 + 0.4 * zahl(s, i + 20)); keil(v, 8, l * (0.5 + 0.5 * w), 15 * q, i % 2 ? 'rgb(' + c + ')' : '#fff'); }
+      for (const [d, R] of [[60, 105], [150, 70]]) { cx.save(); cx.translate(-d * (0.4 + w), 0); ring(R * (0.4 + w), R * 0.36 * (0.4 + w), '235,252,255', 10 * q + 1, q); cx.restore(); }
+    }); } };
+  NEUE.wuchthit = { dauer: 17, knall(u, s, e) {
+    const c = e.c, q = 1 - u, w = 1 - q ** 3; glanz(0, 0, 330 * (0.5 + 0.5 * w), e.tief, 0.45 * q); cx.globalAlpha = q; for (const R of [290, 200]) ring(R * w, R * w, e.tief, 24 * q + 2, 0.7 * q);
+    leucht(() => {
+      glanz(0, 0, 330 * (0.6 + 0.4 * w), c, 0.6 * q * q * q); glanz(0, 0, 150 * q, '255,255,255', Math.max(0, 1 - u * 4)); // Blitz kurz, der Mech bleibt zu sehen
+      ring(290 * w, 290 * w, c, 15 * q + 1, q); ring(200 * w, 200 * w, '255,255,255', 7 * q + 1, q); cx.save(); cx.translate(0, 105); ring(62 * w, 380 * w, c, 12 * q + 1, q); cx.restore();
+      if (e.sorte === 'blitz') for (let i = 0; i < 9; i++) { const a = zahl(s, i) * TAU, r = 110 + 190 * zahl(s, i + 9) * w; cx.globalAlpha = q; zacken([Math.cos(a) * 20, Math.sin(a) * 20], [Math.cos(a) * r, Math.sin(a) * r], 7, 46, s + i + Math.floor(u * 9), c, 4 * q + 1); }
+    });
+    if (e.sorte === 'eis') for (let i = 0; i < 11; i++) { // Eiszacken schießen auf und zerfallen
+      const v = -Math.PI * (0.04 + (0.92 * i) / 10) + (zahl(s, i) - 0.5) * 0.18, l = (120 + 130 * zahl(s, i + 12)) * Math.min(1, u * 7); cx.save(); cx.translate(0, 95); cx.globalAlpha = Math.min(1, q * 2.4);
+      keil(v, 0, l, 25, '#2f6f95'); keil(v, 0, l * 0.95, 20, 'rgb(' + c + ')'); keil(v + 0.03, 0, l * 0.8, 8, '#f3fcff'); cx.restore(); }
+  } };
+  const wuchtSchuss = (f, w, x, y) => { const K = WUCHT[f.hw]; if (!K || aus()) return; const g = gross(f, w.stil), Y = f.y - 150; knall('wuchtab', x, y, g, 0, undefined, { c: K.c, tief: K.d, w: Math.atan2(Y - y, bx(300) - x) - Math.PI }); wackle(g < 1 ? 3 : 8); for (let i = 0; i < 8 * g; i++) dampf(x + rnd(-10, 60), y + rnd(-18, 18), rnd(22, 40) * g, rnd(1, 5), rnd(-1.4, 0.3), rnd(16, 28)); };
+  const wuchtTreffer = (f, x, y, stil) => { const K = f && WUCHT[f.hw]; if (!K || aus()) return; const g = gross(f, stil); if (!EIN.some((e) => e.stil === 'wuchthit' && TM - e.t < 7)) knall('wuchthit', x, y, 1, 0, undefined, { c: K.c, tief: K.d, sorte: K.sorte }); /* eine Salve, ein großer Einschlag */ GL.push({ x, y, t: 7, big: 1, c: K.c }); wackle(g < 1 ? 5 : 12); funke(x, y, 26 * g, 26, K.c); for (let i = 0; i < 9 * g; i++) dampf(x + rnd(-70, 70), y + rnd(20, 90), rnd(30, 56) * g, rnd(-3, 3), rnd(-1.2, -0.2), rnd(22, 36)); };
 
   // Sterben: hoch = fliegt weit hinauf, rollt = rollt davon, schwirrt = Rotor segelt, weg = kein festes Teil (Flamme), bricht: so viele Stücke gibt der Rumpf. klein: Krümel und ihre Zahl
   // Wächter zusätzlich: rumpf = dieses Teil bricht, blitz = Farbe der Entladungen beim Todesknall
@@ -3075,11 +3129,12 @@ const HKNEU = (() => {
     if (t.art === 'rollt' && Math.abs(t.vx) > 1.5 && t.a < t.ruht) { t.vx *= Math.pow(0.95, dt); t.vr = t.vx / Math.max(20, t.h * 1.1); return; }
     t.liegt = 1; t.T = t.a;
   };
-  return { einschlaege, zerspringen, fallen };
+  return { einschlaege, zerspringen, fallen, wuchtSchuss, wuchtTreffer };
 })();
 const HMODERN = [3, 7, 8, 9, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112];
 const hKampf = {
   einschlaege() { HKAMPF.einschlaege(); HKNEU.einschlaege(); },
+  wuchtSchuss: (...a) => HKNEU.wuchtSchuss(...a), wuchtTreffer: (...a) => HKNEU.wuchtTreffer(...a),
   zerspringen(f) { if (!HMODERN.includes(f.hw) && !HWAECHTER.figur(f.hw).posen) return HKAMPF.zerspringen(f); const da = new Set(TRUEMMER); HKNEU.zerspringen(f); for (const x of TRUEMMER) if (!da.has(x)) x.neu = 1; },
   fallen(x, dt) { (x.neu ? HKNEU : HKAMPF).fallen(x, dt); },
 };

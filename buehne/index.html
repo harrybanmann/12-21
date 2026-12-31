@@ -330,8 +330,8 @@ Object.assign(GD,{"12a":[{"w":262,"h":321,"ox":-131,"oy":-320,"b":131,"x":0,"q":
   6:'sksr skss sksg skss skss sksg',7:'sgns sgss sgsl sgss sgss sgsl',8:'sgtg sgsr ssss sgsg sgsr ssss',9:'--b- --b- --b- --b- --b- --b-',10:'sks- sks- sks- sks- skss sks-',11:'bq-- bq-- bqb- bq-- bq-- bqb-'}))
   zeilen.split(' ').forEach((z,r)=>[...z].forEach((a,i)=>{const o=GD[za+['','a','b','e','f','g'][r]]?.[i];if(!o||a==='-')return;
    const alt=o.qs,salve=alt.reduce((n,w)=>n+w.n*w.d,0)/alt.length,w={...ART[a],...alt.find(w=>w.k===ART[a].k)};o.kq=alt;o.qs=[{...w,m:o.q.m,d:salve/w.n}]}));
- // vier Flieger schossen aus Nase oder Fluegel: Muendung an die gemalte Kanone
- for(const[k,m]of[['7b',[-117,-9]],['7g',[-127,-8]],['8b',[-119,-12]],['8g',[-127,-10]]]){const o=GD[k][2];o.q.g=[m];o.qs.forEach(w=>w.m=o.q.g)}}
+ // fuenf Flieger schossen aus Nase oder Fluegel: Muendung an die gemalte Kanone
+ for(const[k,m]of[['7b',[-117,-9]],['7g',[-127,-8]],['8b',[-119,-12]],['8g',[-127,-10]],['8e',[-105,-10]]]){const o=GD[k][2];o.q.g=[m];o.qs.forEach(w=>w.m=o.q.g)}}
 // Nachtliste 15: Gräber unter der Erde sind kein Ziel
 const unter=f=>!!(f.quelle&&f.quelle.graebt>0);
 // wer noch unsichtbar im Portal wartet, ist kein Ziel (Harry 29.12.2026: erst Gegner sehen, dann schießen)
@@ -491,6 +491,8 @@ Object.assign(BSTIL,{7:[['leuchtspur',[[4.5,49],[61,51.3]]],['adler',[[36.5,8],[
 11:[['lichtlanze',[[1.8,60.5],[4.3,65.1]]],['feder',[[33.5,18.3],[67.4,18.3]]],['ringklinge',[[79.3,52.9]]]],
 12:[['schwarzloch',[[42.6,33.3]]],['sonnenfaden',[[22.4,5.8],[48,5.1]]],['splitterdorn',[[9.5,58.7]]],['herzstern',[[9.5,58.7]]]]});
 if(BOSS_NEU)for(const b in BSTIL)BSTIL[b].forEach(([stil,m],i)=>{const q=BO[b].p.s,w=BO[b].w[i];w.stil=stil;w.m=m.map(([x,y])=>[q[0]+x*q[2]/100,q[1]+y*q[3]/100])});
+// Boss 2: die dritte Waffe kommt aus den gemalten Armlasern, also auch als Laser (Schaden je Salve bleibt)
+if(BOSS_NEU){const w=BO[2].w[2];Object.assign(w,{k:'laser',d:w.n*w.d/8,n:8,i:1.6,z:1.1,c:'90,240,240'})}
 const BSTOFF={1:['#8a8178','#6b5548'],2:['#7f9a3c','#e0cfa0'],3:['#c08a45','#7a2f35'],4:['#d8a83a','#5f5a50'],5:['#b5322a','#8b9098'],6:['#7a4238','#6e7888'],7:['#2f5c9a','#e0d2b0'],8:['#1f6470','#9a5a3a'],9:['#1f4a38','#d8a83a'],10:['#4a4540','#a0522a'],11:['#c4c8d2','#6a3fa8'],12:['#2a2430','#e0408a']}; // was abplatzt: Stein, Panzer, Messing
 const bossZ=()=>window.BOSSZ||0;
 const BOH=()=>580+240*((TIPS[EVO]||{}).lo||[1]).length; // Raketen treffen immer, dazu Zahl der Rohre: etwa 25 s je Kampf

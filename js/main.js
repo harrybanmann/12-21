@@ -3569,6 +3569,7 @@ function rigsGrau() {
 }
 function rigsZeichnen() {
   $("rigs-btc").textContent = "₿ " + btc(seite().btc.menge);
+  $("rigs-fenster").querySelector(".hinweis").hidden = rigsOffen(); // der Sperr-Satz nur, solange gesperrt ist
   const box = $("rigs-inhalt");
   box.replaceChildren();
   if (!rigsOffen()) return box.append(el("div", "tech-ast-name", "Noch gesperrt."));

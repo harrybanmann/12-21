@@ -160,7 +160,7 @@ function anzeigen() {
     Date.prototype[n] = function (l, o) { return alt.call(this, "en-GB", o?.dateStyle ? { ...o, dateStyle: "medium" } : o); };
   }
 
-  const ATTRIBUTE = ["aria-label", "title", "alt", "placeholder"], fertig = new WeakMap();
+  const ATTRIBUTE = ["aria-label", "title", "alt", "placeholder", "data-name"], fertig = new WeakMap();
   const fest = (e) => !e || /^(STYLE|SCRIPT|TEXTAREA)$/i.test(e.tagName) || !!e.closest?.("[translate=no],.rang-name"); // .rang-name: Namen anderer Spieler
   const text = (n) => {
     if (fertig.get(n) === n.data || fest(n.parentElement)) return;
@@ -179,7 +179,7 @@ function anzeigen() {
   const alles = (n) => {
     if (n.nodeType === 3) return text(n);
     if (n.nodeType === 1) attribute(n);
-    n.querySelectorAll?.("[aria-label],[title],[alt],[placeholder]").forEach(attribute);
+    n.querySelectorAll?.("[aria-label],[title],[alt],[placeholder],[data-name]").forEach(attribute);
     const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) text(w.currentNode);
   };

@@ -1035,8 +1035,8 @@ function zerlege(f){const b=f.boss,q=BO[b].p.s,B=BT[b],weg=f.bw&&!B.v?B.s.slice(
   if(weg.length){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const G=c.getContext('2d');G.drawImage(im,0,0);G.globalCompositeOperation='destination-out';const l=q[2]/B.g[0],m=q[3]/B.g[1];for(const z of weg){const [a,d,i,j,e,h]=B.f[z];G.drawImage(BI[b+'t'],a,d,e,h,(i*l-X)*k,(j*m-Y)*k,e*l*k,h*m*k)}im=c}
   return{n,im,dk:russ(im),W,H,g,ab,o:[q[0]+X+W/2,q[1]+Y+H/2],br:[(u/100-.5)*W,(v/100-.5)*H],r:0,x:0,y:0,lo:0,ru:0,gl:0}})}
 const teilOrt=(p,x,y)=>[p.x+x*Math.cos(p.r)-y*Math.sin(p.r),p.y+x*Math.sin(p.r)+y*Math.cos(p.r)];
-function loesen(f,p,z){const X=p.x-f.x,Z=WENIG?.35:1;p.lo=1;const wf=bR(f.boss,'wurf');p.vx=(X*.05*z+rnd(-3,3))*Z*wf;p.vy=-rnd(8,13)*z*Z*wf;p.vr=WENIG?0:Math.sign(X||1)*rnd(.04,.11)*z/(.6+p.W*p.H/6e4);p.gl=1;if(z!==1)return;
- const b=teilOrt(p,...p.br),v=!wenigFx();AIR=1;boom(b[0],b[1],.45);AIR=0;for(const c of BSTOFF[f.boss])shards(b[0],b[1]+30,v?5:2,c,1.1);for(let j=0;j<(v?16:6);j++)SP.push({x:b[0],y:b[1],px:b[0],py:b[1],vx:rnd(-13,13),vy:rnd(-15,3),life:rnd(8,17),max:17,g:.7,tr:1});ruck(f,p.o,.35,24)}
+function loesen(f,p,z){const X=p.x-f.x,Z=WENIG?.35:1;p.lo=1;const wf=bR(f.boss,'wurf');p.vx=(X*.05*z+rnd(-3,3))*Z*wf;p.vy=-rnd(8,13)*z*Z*wf;p.vr=WENIG?0:Math.sign(X||1)*rnd(.04,.11)*z/(.6+p.W*p.H/6e4);p.gl=1;if(z===1)abriss(f,p)}
+function abriss(f,p){const b=teilOrt(p,...p.br),v=!wenigFx();AIR=1;boom(b[0],b[1],.45);AIR=0;for(const c of BSTOFF[f.boss])shards(b[0],b[1]+30,v?5:2,c,1.1);for(let j=0;j<(v?16:6);j++)SP.push({x:b[0],y:b[1],px:b[0],py:b[1],vx:rnd(-13,13),vy:rnd(-15,3),life:rnd(8,17),max:17,g:.7,tr:1});ruck(f,p.o,.35,24)}
 function teileSchritt(f,dt){const t=f.dead,v=!wenigFx();
  for(const p of f.te){
   if(!p.lo){const c=bossP(f,...p.o);p.x=c[0];p.y=c[1];p.r=(f.tl||0)+(f.g&&f.g[p.g]?f.g[p.g].a*.6:0);p.ru=Math.min(.45,t/45);if(t>=p.ab&&t<BKNALL)loesen(f,p,1);continue}
@@ -1047,7 +1047,8 @@ function teileSchritt(f,dt){const t=f.dead,v=!wenigFx();
   if(!v)continue;const b=teilOrt(p,...p.br);if(Math.random()<dt*(p.zu?.12:.5))smokeB(f,b[0],b[1],rnd(26,48),p.gl>.35);if(p.gl>.2&&Math.random()<dt*.8)SP.push({x:b[0],y:b[1],vx:rnd(-2,2),vy:rnd(-4,0),life:rnd(9,18),max:18,em:1})}}
 // vorn = ueber dem Feuerball, wie bei btMalen
 function teileMalen(f,al,vorn){if(!f.te[0].x)return;for(const p of f.te){if(!!vorn!==!!(f.bang&&!p.zu))continue;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=al;cx.drawImage(p.im,-p.W/2,-p.H/2,p.W,p.H);if(p.ru){cx.globalAlpha=al*p.ru;cx.drawImage(p.dk,-p.W/2,-p.H/2,p.W,p.H)}cx.globalAlpha=1;if(p.lo&&p.gl>0){cx.globalCompositeOperation='lighter';radial(p.br[0],p.br[1],Math.min(p.W,p.H)*.42,'rgba(255,140,40,1)','rgba(255,50,0,0)',p.gl*al*(.6+(WENIG?0:.2*Math.sin(f.dead*3))))}cx.restore()}}
-function btTod(f,dt){if(bFig(f))BFIGUR.tod(f,dt);if(!f.dq){f.dq=1;if(!bFig(f)&&teileDa(f.boss)){zerlege(f);if(!WENIG&&!wenigFx())f.fl=3;AIR=1;boom(f.x,f.y-BO[f.boss].u*.5,.9);AIR=0}}if(f.te)teileSchritt(f,dt);
+function btTod(f,dt){if(bFig(f))BFIGUR.tod(f,dt);if(!f.dq){f.dq=1;if(teileDa(f.boss)){zerlege(f);if(bFig(f)){f.tv=f.te;f.te=null} /* Figur wankt noch ganz, die Teile kommen erst beim Knall */if(!WENIG&&!wenigFx())f.fl=3;AIR=1;boom(f.x,f.y-BO[f.boss].u*.5,.9);AIR=0}}if(f.te)teileSchritt(f,dt);
+ if(f.tv&&!f.bang)for(const p of f.tv){[p.x,p.y]=bossP(f,...p.o);if(!p.kn&&f.dead>=p.ab){p.kn=1;abriss(f,p)}}
  const o=BO[f.boss],B=BT[f.boss],t=f.dead;btStep(f,dt);f.fl=Math.max(0,(f.fl||0)-dt);if(f.bang)return;gelenke(f,dt);
  const H=bFig(f)?6:.14*o.p.s[3]+26,i0=B.s.findIndex(s=>s[0]==='#'),n=B.s.length-i0-1;while(!bFig(f)&&!f.te&&f.bw&&f.bw.n<=i0)btWeg(f);
  f.bfv=(f.bfv||0)+2.1*dt;f.bfa=(f.bfa||0)+f.bfv*dt;if(f.bfa>H){f.bfa=H;if(!f.bfu){f.bfu=1;dirt(f.x-90,f.y,8);dirt(f.x+90,f.y,8);wackle(5);RN.push({x:f.x,y:f.y,age:0,c:'255,210,150'});if(f.g){f.g.S.u+=26;f.g.K.v+=.12}}f.bfv*=-.22}
@@ -1055,7 +1056,7 @@ function btTod(f,dt){if(bFig(f))BFIGUR.tod(f,dt);if(!f.dq){f.dq=1;if(!bFig(f)&&t
  while(!bFig(f)&&!f.te&&f.bw&&f.bw.n<B.s.length&&t>=5+(f.bw.n-i0-1)*(BKNALL-7)/n)btWeg(f);
  if(Math.random()<dt*(wenigFx()?.06:.16)){const h=bossO(f),p=bossP(f,h[0],h[1]);AIR=1;boom(p[0],p[1],rnd(.15,.3));AIR=0;smokeB(f,p[0],p[1],rnd(40,70),1)}
  if(t<BKNALL)return;
- f.bang=1;klang('boss-zerfall');const x=f.x,y=f.y-o.u*.5;if(f.te){for(const p of f.te)if(!p.lo)loesen(f,p,p.n==='rumpf'?.6:1.8)}else if(!bFig(f))for(const k in B.f)if(!f.bw||!(f.bt||[]).some(p=>p.n===k))if(!f.bw||B.s.findIndex(s=>s[0]===k)<0||B.s.findIndex(s=>s[0]===k)>=f.bw.n)btFlug(f,k,1);
+ if(f.tv){f.te=f.tv;for(const p of f.te)p.ru=.45}f.bang=1;klang('boss-zerfall');const x=f.x,y=f.y-o.u*.5;if(f.te){for(const p of f.te)if(!p.lo)loesen(f,p,p.n==='rumpf'?.6:1.8)}else if(!bFig(f))for(const k in B.f)if(!f.bw||!(f.bt||[]).some(p=>p.n===k))if(!f.bw||B.s.findIndex(s=>s[0]===k)<0||B.s.findIndex(s=>s[0]===k)>=f.bw.n)btFlug(f,k,1);
  AIR=1;for(const [a,b,q] of [[0,0,1.1],[-120,90,.7],[130,60,.7],[-60,-150,.6],[80,-120,.6]])boom(x+a,y+b,q);AIR=0;for(const c of ['255,235,190',o.c])RN.push({x,y,age:c===o.c?-2:0,fire:1,air:1,c});
  if(!WENIG&&!wenigFx())f.fl=7;wackle(9);shards(x,y+60,24,0,1.6);dirt(x,f.y,16);for(let i=0;i<(wenigFx()?5:14);i++)smokeB(f,x+rnd(-170,170),y+rnd(-160,200),rnd(90,150),i%2)}
 // Boss 7 bis 12, je ein Eintrag: ban/hoehe = Auftritt (k 1 bis 0), an = Ankunft, art = Bewegung im Kampf, takt/tick = Eigenart, hol = Ausholen, schlag/welle = schwerer Treffer

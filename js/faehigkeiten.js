@@ -153,9 +153,11 @@ export function faehigkeitenSystem(api) {
     // Baupläne, die jetzt gefunden werden können: neue Raketen, Verbesserungen gefundener Raketen, nächste Qualität ab Level 12
     suche(za) {
       const s = r().stufe;
+      // Harry 31.12.2026: ein Raketentyp je Zeitalter. Wer schon mehr hat, behält sie.
+      const platz = s.slice(0, 12).filter((x) => x >= 0).length < Math.max(za, api.hoechstes?.() || 0);
       return s.flatMap((x, i) => {
         if (x >= 0) return voll(i) && x < LETZTE ? [i] : [];
-        return i < 12 ? (za >= (d().aktiv[i].abZeitalter || 1) ? [i] : []) : s[i - 12] >= 0 ? [i] : [];
+        return i < 12 ? (platz && za >= (d().aktiv[i].abZeitalter || 1) ? [i] : []) : s[i - 12] >= 0 ? [i] : [];
       });
     },
     alleDa: () => r().stufe.every((x) => x >= LETZTE),

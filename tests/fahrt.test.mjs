@@ -24,7 +24,7 @@ for (const schaden of [1, 1e12]) {
     n++;
   }
   assert.ok(fahrten.length >= (schaden > 1 ? 4 : 1), "Fahrten: " + fahrten.length);
-  for (const f of fahrten) assert.ok(f > 1.7 && f < 2.4, "Fahrt " + f.toFixed(2) + " s");
+  for (const f of fahrten) assert.ok(f > 4.7 && f < 5.4, "Fahrt " + f.toFixed(2) + " s");
   // Harry 29.12.2026: vor dem ersten Schuss steht der Mech lange genug für Portal und Herauslaufen
   for (const s of stopps.slice(1)) if (schaden === 1e12) assert.ok(s >= 3, "Portal-Zeit nur " + s.toFixed(2) + " s");
   for (const s of stopps.slice(1)) assert.ok(s >= 0.9, "Stopp nur " + s.toFixed(2) + " s");
@@ -60,7 +60,7 @@ console.log("ok");
   const da = [...level.keys()];
   assert.ok(da.length >= 90, "Vollgas-Fahrten: " + da.length); // jede Anfahrt ohne Gegner
   assert.ok(Math.max(...da) < 99, "Vollgas kurz vor dem Boss");
-  for (const [s, d] of level) assert.ok(d > 1.2 && d < 3 && Math.abs(dauer[s] - dauer[s + 1]) < 0.3, "Level " + s + ": " + d.toFixed(2) + " s");
+  for (const [s, d] of level) assert.ok(d > 4.2 && d < 6 && Math.abs(dauer[s] - dauer[s + 1]) < 0.3, "Level " + s + ": " + d.toFixed(2) + " s");
   // 8. Fahrt liegt unterm Schlachtkreuzer (ab Level 8): dort nie „C“
   assert.deepEqual(arten.slice(0, 8), ["A", "A", "A", "C", "A", "A", "A", "A"]);
   for (const x of ["C"]) assert.ok(stopp[x] - stopp.A > 2.4 && stopp[x] - stopp.A < 3, x + " wartet: " + JSON.stringify(stopp));

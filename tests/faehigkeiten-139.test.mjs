@@ -8,7 +8,7 @@ const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", im
 const daten = json("faehigkeiten"), selten = json("waffen").seltenheiten;
 let level = 1, plus = 0, geld = 0; // plus = Plätze aus dem Tech-Baum
 const bezahlen = (n) => geld >= n && ((geld -= n), true);
-const system = (seite, mehr = {}) => faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => level, angriffPlaetze: () => plus, bezahlen, grundSchaden: () => 100, flug: 0, ...mehr });
+const system = (seite, mehr = {}) => faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => level, angriffPlaetze: () => plus, bezahlen, grundSchaden: () => 100, flug: 0, hoechstes: () => 12, ...mehr });
 const leer = () => ({ faehigkeiten: { punkte: 0, sammlung: [], ausgeruestet: [] } });
 
 // Start: nur die Spreng-Rakete. Verbesserung erst nach der Rakete, Zeitriss ab Zeitalter 6, nächste Qualität erst auf Level 12.

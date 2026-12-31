@@ -525,4 +525,5 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 #mrechner .kl .g{width:30px;height:30px}
 #mrechner span{font-size:11px;max-width:100%;overflow:hidden;white-space:nowrap}
 #mstrom b{white-space:nowrap;font-size:11px}
+#mstrom span{font-size:11px}
 #mkarte{position:sticky;bottom:0;z-index:2}

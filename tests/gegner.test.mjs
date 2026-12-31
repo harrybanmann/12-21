@@ -75,3 +75,8 @@ console.log("Bewegung der Gegner: alles grün");
   }
   console.log("ok zweitwaffen " + n);
 }
+// Harry 31.12.: die Kreuzer-Türme schießen ab Zeitalter 2, jede Mündung liegt im Bild
+{ const b = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8"), T = JSON.parse(b.match(/const SCHMG=(.*);\n/)[1]);
+  assert.equal(T.length, 12); assert.equal(T[0], 0);
+  for (const z of T.slice(1)) assert.ok(z.length >= 2 && z.every((p) => p.every((v) => v > 0 && v < 1)));
+  assert.ok(b.includes("if(!T||!(f.wi%2))return schRakete(f,w,i)")); console.log("ok kreuzer-tuerme"); }

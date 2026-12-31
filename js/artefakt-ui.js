@@ -937,7 +937,7 @@ export function kampfAnzeige(szene, api) {
     // Mech-Anzeige ohne Knöpfe (css/mech-anzeige.css): Raketen und Überladung lösen von allein aus, die Zeichen zeigen nur, was lädt
     '<div id="ma"><b id="ma-evo"><span>Evo </span><em></em></b><div id="ma-zahl"><span>Leben </span><b></b></div><div id="ma-z" aria-hidden="true"></div>' +
     '<div id="ma-muni"><span></span><i class="mz"></i></div><div class="ma-t"><span>Schild </span><em></em></div><div class="ma-b s"><u></u><i></i></div><div class="ma-b l"><u></u><i></i></div><div class="ma-b e"><i></i></div><div id="ma-seg" aria-hidden="true">' + "<s></s>".repeat(12) + "</div></div></div></div>";
-  let lebenVorher = 1, muniVorher = 0, evoVorher = 0, verlust = 0, verlustBis = 0;
+  let lebenVorher = 1, lebenMarke = 1, muniVorher = 0, evoVorher = 0, verlust = 0, verlustBis = 0;
   const q = (s) => schatten.querySelector(s), tafel = q(".uhtml");
   zeigenWennGeladen(schatten, tafel, true);
   new ResizeObserver(() => requestAnimationFrame(() => {
@@ -1022,8 +1022,10 @@ export function kampfAnzeige(szene, api) {
       ma.append(p);
       setTimeout(() => p.remove(), 650);
     };
+    lebenMarke = Math.max(lebenMarke, m);
     if (m > lebenVorher + 0.04) anstoss("heilt");
-    else if (m < lebenVorher - 0.02) {
+    else if (m < lebenMarke - 0.02) { // Schaden tröpfelt: ab 2 % Verlust seit dem letzten Ruck, nicht je Bild
+      lebenMarke = m;
       anstoss("treffer");
       const b = q(".ma-b.l"), x = b.offsetLeft + b.offsetWidth * (1 - m), y = b.offsetTop + b.offsetHeight; // Funken an der Abrisskante
       if (!still) for (let i = 0; i < 10; i++) teil("ma-funke", x, y, (Math.random() - 0.5) * 70, 6 + Math.random() * 26);

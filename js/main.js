@@ -18,7 +18,7 @@ import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeit
 import { drohnenSystem } from "./drohne.js?v=214";
 import { zielSystem } from "./zieldrohne.js?v=214";
 import { schildSystem } from "./schild.js?v=214";
-import { NEON_FARBEN, neonFarbe } from "./farben.js?v=214";
+import { LEBEN_SCHRIFT, LEBEN_FLUESSIG, lebenFarbe, NEON_FARBEN, neonFarbe } from "./farben.js?v=214";
 import { karteSetzen } from "./karte.js?v=214";
 import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=214";
 import { tonSystem, tonWerte } from "./ton.js?v=214";
@@ -3891,6 +3891,27 @@ function knoepfeVerbinden() {
     stand.gemeinsam.einstellungen.schadenszahlen = zahlenSchalter.checked;
     sichern();
   });
+  const probe = $("leben-probe");
+  for (const [id, key, farben, css] of [["leben-schrift", "lebenSchrift", LEBEN_SCHRIFT, "--s"], ["leben-fluessig", "lebenFarbe", LEBEN_FLUESSIG, "--f"]]) {
+    const knoepfe = farben.map(([name, f]) => {
+      const k = el("button", "farbknopf", name);
+      k.type = "button";
+      k.style.setProperty("--c", f);
+      k.addEventListener("click", () => {
+        stand.gemeinsam.einstellungen[key] = f;
+        sichern();
+        zeigen();
+      });
+      return k;
+    });
+    const zeigen = () => {
+      const f = lebenFarbe(stand.gemeinsam.einstellungen[key], farben);
+      probe.style.setProperty(css, f);
+      knoepfe.forEach((k, i) => k.setAttribute("aria-pressed", farben[i][1] === f));
+    };
+    $(id).append(...knoepfe);
+    zeigen();
+  }
   $("login-knopf").addEventListener("click", loginZeigen);
   $("ton-knopf").addEventListener("click", () => tonAendern({ aus: !tonEinst().aus }));
   $("ton-aus").addEventListener("change", (e) => tonAendern({ aus: e.target.checked }));
@@ -4221,6 +4242,7 @@ async function start() {
     ...seitenApi,
     zeitalterNummer: () => zeitalter().nummer,
     schildTon,
+    lebenFarben: () => ({ schrift: lebenFarbe(stand.gemeinsam.einstellungen.lebenSchrift, LEBEN_SCHRIFT), fluessig: lebenFarbe(stand.gemeinsam.einstellungen.lebenFarbe, LEBEN_FLUESSIG) }),
     ziele: aufgabenZeigen,
     zieleNeu: () => $("ziele-knopf").classList.contains("neu"),
     schluessel: () => dungeons.schluessel(),

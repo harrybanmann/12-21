@@ -10,7 +10,7 @@
 #ma-zahl b { font-size: 18px; line-height: 20px; }
 #ma-zahl small { font-size: 12px; opacity: .85; }
 #ma-zahl, .ma-t { padding: 0 6px; border-radius: 5px; background: var(--platte); }
-#ma-zahl { color: var(--ls); }
+#ma-zahl { color: var(--lz-s, #fff); }
 /* Neon: farbiger Schein in der Schriftfarbe, dunkler Rand für die Lesbarkeit */
 #ma-evo em, #ma-zahl b, .ma-t { text-shadow: 0 1px 2px #000, 0 0 7px currentColor; }
 #ma-evo { color: var(--neon, var(--akzent)); white-space: nowrap; }
@@ -112,5 +112,5 @@
 @media (prefers-reduced-motion: reduce) { #ma *::before, #ma .ma-funke, #ma .ma-huelse { display: none !important; } }
 
 /* Harry 31.12.: „die 100% verdecken fast den kompletten Balken“: Zahl über den Balken, klein, ohne Kasten */
-.kampf #ma > #ma-zahl { position: relative; top: -13px; background: none; padding: 0 2px; font-size: 12px; line-height: 14px; }
+.kampf #ma > #ma-zahl { position: relative; top: -13px; background: #080c14; padding: 0 5px; font-size: 12px; line-height: 14px; }
 .kampf #ma > #ma-zahl b { font-size: 13px; line-height: 14px; }

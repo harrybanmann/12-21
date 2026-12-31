@@ -1,5 +1,6 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
+import { LEBEN_FLUESSIG } from "./farben.js?v=214";
 import { METALLE } from "./look.js?v=214";
 import { KNOTEN } from "./forschung.js?v=214";
 import { BAUTEILE, MUNITION } from "./bauteile.js?v=214";
@@ -1014,6 +1015,11 @@ export function kampfAnzeige(szene, api) {
     uhr = nun;
     ma.classList.toggle("still", still);
     txt(q("#ma-zahl b"), zaehl("leben", Math.max(0, Math.min(100, m * 100)), takt) + " %"); // Harry 30.12.: Prozent wie beim Schild
+    const lz = api.lebenFarben();
+    ma.style.setProperty("--lz-s", lz.schrift);
+    // Start-Grün behält den Wechsel zu Rot bei wenig Leben, eine gewählte Farbe bleibt
+    if (lz.fluessig === LEBEN_FLUESSIG[0][1]) ma.style.removeProperty("--lf");
+    else ma.style.setProperty("--lf", lz.fluessig);
     const ton = api.schildTon();
     if (ton !== farbe) ma.style.setProperty("--sf", (farbe = ton));
     ma.style.setProperty("--ton", Math.round(m > 0.6 ? 150 : m > 0.3 ? 32 + ((m - 0.3) / 0.3) * 118 : Math.max(0, (m - 0.1) / 0.2) * 32)); // Grün über Orange zu Rot

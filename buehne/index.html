@@ -2051,7 +2051,7 @@ const SCHI=new Image(),SCHB=1500,SCHP=[
  [[0.4,0.87],613,[[0.99,0.32],[0.99,0.59]],[[0.31,0.71],[0.6,0.55],[0.54,0.77],[0.55,0.33],[0.6,0.19]],[[0.18,0.21],[0.36,0.13],[0.52,0.02],[0.52,0.91],[0.12,0.9]]],
  [[0.475,0.68],525,[[0.95,0.37],[0.98,0.52],[0.95,0.66]],[[0.24,0.44],[0.69,0.2],[0.3,0.6],[0.53,0.32],[0.55,0.57]],[[0.29,0.28],[0.63,0.05],[0.29,0.88],[0.63,0.92]]],
  [[0.48,0.76],582,[[0.94,0.32],[0.99,0.51],[0.94,0.7]],[[0.12,0.63],[0.6,0.22],[0.3,0.63],[0.45,0.6]],[[0.35,0.19],[0.54,0.03],[0.35,0.91],[0.53,0.95]]]];
-let SCHZ=0,SCHK={},TORG=false,TOR=0,TORP=null; // Zeitalter, Bilder je Schadensstufe, Tor soll auf, wie weit offen, letzter Ort
+let SFARB=0,SCHZ=0,SCHK={},TORG=false,TOR=0,TORP=null; // Zeitalter, Bilder je Schadensstufe, Tor soll auf, wie weit offen, letzter Ort
 FIM.kr=SCHI;
 function schiffWeg(za){SCHZ=za;SCHK={};TOR=0;TORP=null;KAM=[{o:0,bis:0},{o:0,bis:0}];const[,bh,,,M]=SCHP[za-1]||SCHP[0],q='s/kreuzer/z'+String(za).padStart(2,'0')+'.webp',w=SCHB/KG,h=w*bh/1400;if(SCHI.q!==q){SCHI.q=q;(function lad(n){if(SCHI.q!==q)return;if(n&&!(window.BUEHNE&&BUEHNE.fertig(+EVO.slice(3))))return setTimeout(lad,200,n-1); // erst der Mech, das Schiff kommt frühestens in Level 10
  SCHI.src=q;SCHI.decode().catch(()=>{});if(SCHT[za]){SCHTI.src=q.replace('/z','/t');SCHTI.decode().catch(()=>{})}})(300)}
@@ -2109,7 +2109,7 @@ const schStufe=f=>{const u=f.hp/f.mx;return u>.75?0:u>.5?1:u>.25?2:3};
 // f.po = Uhr des Auftritts in Takten ab SPV Strecke vor dem Rand; SPA = aufreißen, SPS = bis zum Halteplatz, SPF = ab da schießt er (wie bisher)
 let SPX=CW-225;const SPH=1750,SPE=.6,SPV=2.7,SPA=15,SPS=66,SPF=53; // Uhr in Spieltakten zu 70 ms
 // dasselbe große Portal wie in den Höhlen, in Rot und mit Wolkenlicht
-const schPortalP=f=>({x:SPX,y:f.y-GD.kr[2].h*KG*.5,h:SPH,e:SPE,a:Math.max(0,Math.min(1,f.po<SPS?f.po/SPA:1-(f.po-SPS)/15)),s:9,k:0,himmel:1});
+const schPortalP=f=>({x:SPX,y:f.y-GD.kr[2].h*KG*.5,h:SPH,e:SPE,a:Math.max(0,Math.min(1,f.po<SPS?f.po/SPA:1-(f.po-SPS)/15)),s:9,k:SFARB,himmel:1});
 function schAuftritt(f,dt){if(f.vor&&f.po===undefined){f.po=SPS+21;f.x=f.stop;f.v=75;f.vk=0;return} // er hing schon am Himmel: kein Portal, er kommt nach vorn
  if(f.po>SPS+20)return;f.po??=Math.max(0,(SPV-f.quelle.x)/.45/.07);const v=f.po;f.po+=dt;f.v=f.po<SPS?0:75;
  const u=Math.max(0,Math.min(1,(f.po-SPA+2)/(SPS-SPA+2))),e=u*u*(3-2*u);if(v<SPS)f.x=SPX+SCHB/2+30+(f.stop-SPX-SCHB/2-30)*e;
@@ -2918,6 +2918,9 @@ const GF=new Map();let SK_='',NEUE=null;
 function figur(o,g){o.quelle=g;o.elite=g.typ==='elite'||g.zwischen;Object.defineProperty(o,'hp',{get(){return o._hp},set(){}});o._hp=o.mx*Math.max(.001,g.leben/g.maxLeben);FOES.push(o);GF.set(g,o)}
 function kommt(g,za){
  if(g.boss)return figur({boss:za,x:randBei(zoomGeht()?ZV:1)+380,y:GYb+20,v:16,stop:bossHalt(za),weg:CW+380-bossHalt(za),cy:28,mx:1000,hit:0,t:0,dead:0},g);
+ // Farb-Portal (Harry 31.12.2026): Schiff und Gegner kommen aus dem Zeitalter der Portalfarbe
+ za=g.farb||za;
+ if(g.kreuzer){SFARB=g.farb||0;if(SCHZ!==za)schiffWeg(za)}
  if(g.kreuzer){SPX=randBei(zoomGeht()?ZV:1)-225; /* Portal und Halt wandern mit dem weiteren Ausschnitt */const h=SCHB*(SCHP[SCHZ-1][1])/1400;figur({za:'kr',kr:1,s:2,pl:99,x:SPX+SCHB*.6,vor:fernDa()?fernMass():null,y:GYb-1900+(NAH-1)*500+h/2,v:75,stop:SPX-750, /* halbes Schiff samt Triebwerksflammen: Heck bleibt im Bild */raus:true,mx:100,hb:SCHB*.3,cd:rnd(4,12),kx:0,wk:0,gg:0,nk:0,nv:0,hit:0,t:0,dead:0},g);FOES.sort((a,b)=>a.y-b.y);return}
  const frei=(flug,n)=>{for(let i=0;i<n;i++)if(![...GF.values()].some(f=>(f.s===2)===flug&&f.pl===i))return i;return -1};
  const elite=!g.ausSchiff&&(g.typ==='elite'||g.zwischen||!!window.WAECHTER),will=g.ausSchiff?(g.sorte%2?2:0):window.WAECHTER?3:elite?Math.floor(Math.random()*4):g.art==='fern'?2:(g.sorte||0)%4; // Elite: alle 4 Klassen (3 Blaetter = 12 Elite je Zeitalter)
@@ -3021,6 +3024,7 @@ window.BUEHNE={
   if(o.faehrt!==drive)setDrive(o.faehrt);if(o.vollgas&&!VGZ&&drive&&!o.vorschiff){window.BLITZVAR=o.anfahrtArt||'A';blitzStart()}VGZ=o.vollgas?1:0;
   // Starke Helden töten schneller, als Trümmer verschwinden: höchstens 8 gleichzeitig
   const alt=FOES.filter(f=>f.hp<=0&&!f.boss);if(alt.length>8){const weg=new Set(alt.sort((a,b)=>b.dead-a.dead).slice(0,alt.length-8));FOES=FOES.filter(f=>!weg.has(f))}
+  if(SFARB&&!o.gegner.some(g=>g.farb)&&!FOES.some(f=>f.kr))SFARB=0,schiffWeg(o.za); // nach dem Farb-Portal wieder das Schiff dieser Welt
   if(!TOD)for(const g of o.gegner){if(GF.size>=(window.HORDE?8:5))break;if(g.leben>0&&!(g.x>(g.kreuzer?SPV:(window.RANDRISS?2.1:1.45)))&&!GF.has(g)&&!(g.ausSchiff&&g.graebt>0))kommt(g,o.za)}
   TORVOR=DG&&torFrei()&&!window.WAECHTER?o.gegner.filter(g=>g.leben>0&&!GF.has(g)&&g.x<1.9).map((g,i,a)=>g.art==='fern'&&HWAECHTER.gang(100+ +DG.split('|')[0])===2?'f'+Math.min(1,a.slice(0,i).filter(q=>q.art==='fern').length):'b'):[]; // Höhle: Portal geht 1 s vor dem Gegner auf
   TORG=o.gegner.some(g=>g.ausSchiff&&g.leben>0&&g.graebt<1.3&&(g.graebt>0||GF.get(g)?.schiff));

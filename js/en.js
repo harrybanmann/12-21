@@ -565,6 +565,7 @@ export default {
   "NEW · {0}": "NEW · {0}",
   "Schlachtkreuzer": "Battlecruiser",
   "Horde!": "Horde!",
+  "Farb-Portal!": "Color portal!",
   "Nachschub-Abwurf: +50 % Beute": "Supply drop: +50% loot",
   "Meteorregen!": "Meteor shower!",
   "{0} wird wütend: Phase {1}!": "{0} is enraged: Phase {1}!",

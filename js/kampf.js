@@ -223,9 +223,11 @@ export function kampfSystem(api) {
       k().bossWartet = true;
     }
     const s = k().stufe;
+    const farb = farbDran(s);
+    farbWelle = !!farb;
     const eliteN = elite(s);
     // Nachtliste 15b: jedes 7. Level ein Ereignis, der Reihe nach (nie auf Anführer-Levels). Zahlen sind Bau-Annahmen.
-    ereignis = !k().halten && s % 7 === 0 && s % 5 !== 0 ? { art: EREIGNISSE[(s / 7 - 1) % 3], nr: (ereignis ? ereignis.nr : 0) + 1 } : null;
+    ereignis = !farb && !k().halten && s % 7 === 0 && s % 5 !== 0 ? { art: EREIGNISSE[(s / 7 - 1) % 3], nr: (ereignis ? ereignis.nr : 0) + 1 } : null;
     meteorIn = ereignis && ereignis.art === "meteor" ? 2 + (api.lauf().fahrtSekunden || 0) : 0;
     const n = anzahl(s) * (ereignis && ereignis.art === "horde" ? 2 : 1); // Horde: doppelt so viele, zusammen gleich stark
     angreiferMax = n;
@@ -280,6 +282,11 @@ export function kampfSystem(api) {
       g.bild = 1 + Math.floor(Math.random() * zeitalterNr);
       gegner.push(g);
     }
+    if (farb) {
+      farbStellen(farb, s);
+      angreiferMax = gegner.length;
+      api.hinweis("NEW · " + FARB_TEXT);
+    }
     // die neue Welle startet weiter draußen: so lange dauert die Fahrt (nie beim Start mitten im Turm oder Dungeon)
     if (l.fahrtSekunden) {
       anfahrt = true;
@@ -299,6 +306,46 @@ export function kampfSystem(api) {
   const EREIGNISSE = ["horde", "nachschub", "meteor"];
   const EREIGNIS_TEXT = { horde: "Horde!", nachschub: "Nachschub-Abwurf: +50 % Beute", meteor: "Meteorregen!" };
   const lebende = () => gegner.filter((g) => g.leben > 0);
+
+  // Harry 31.12.2026: ab dem ersten Boss ab und zu ein farbiges Portal. Ein Schlachtschiff und 15 schwächere Gegner aus einem
+  // früheren Zeitalter (je besiegtem Boss eine Farbe mehr). Eine Zusatz-Welle: danach kommt dasselbe Level normal.
+  // Zahlen (Balancing 31.12.): alle 12 bis 18 Level; 15 Gegner zusammen 50 % Leben und 40 % Schaden einer Welle,
+  // Schiff je 50 % vom normalen Schlachtkreuzer, Geld wie 2 Level (halb Schiff, halb Gegner).
+  const FARB_TEXT = "Farb-Portal!";
+  let farbWelle = false;
+  const farbAbstand = () => 12 + Math.floor(Math.random() * 7);
+  function farbDran(s) {
+    const za = api.zeitalterNummer ? api.zeitalterNummer() : 1;
+    if (za < 2 || !w().kreuzer) return 0;
+    if (!(k().farbAb <= s + 18)) k().farbAb = s + farbAbstand(); // neuer Stand, oder nach einer Zeitreise
+    if (s < k().farbAb || k().halten || s % 10 === 0 || s % 10 >= 8 || s % 7 === 0) return 0; // nie beim Schlachtkreuzer oder Ereignis
+    k().farbAb = s + farbAbstand();
+    return 1 + Math.floor(Math.random() * Math.min(12, za - 1));
+  }
+  function farbStellen(farb, s) {
+    const c = w(), l = api.lauf(), kr = c.kreuzer, d = api.gegnerDaten();
+    const gruppe = Math.min(10, (s + 1) / 2), faktor = Math.pow(c.staerkeFaktor, s - 1), beuteFaktor = Math.pow(c.beuteFaktor, s - 1);
+    const einheiten = c.beuteJeLevel * s; // je ein Level für das Schiff und für alle 15 zusammen
+    gegner = [];
+    for (let i = 0; i < 16; i++) {
+      const g = machGegner(d.typen[i ? "normal" : "elite"], i ? "normal" : "elite", faktor, beuteFaktor, false, "nah", startOrt(l, i), l.nahHalt + l.nahAbstand * i);
+      const teil = (mal, anteil, x) => (i ? (mal * gruppe * 0.5) / 15 : ((mal * gruppe) / 10) * anteil * 5 * x * 0.5);
+      // Eine normale Welle mischt schwache und normale Gegner: daran wird gemessen (Geld auch beim Schiff)
+      const misch = (x) => (d.typen.schwach[x] + d.typen.normal[x]) / 2 / d.typen[i ? "normal" : "elite"][x];
+      if (i) (g.leben = g.maxLeben *= misch("leben")), (g.schaden *= misch("schaden"));
+      g.leben = g.maxLeben *= i ? teil(c.lebenMal) : teil(c.eliteLebenMal, kr.lebenAnteil, kr.leben);
+      g.schaden *= i ? teil(c.schadenMal) * 0.8 : teil(c.eliteSchadenMal, kr.schadenAnteil, kr.schaden);
+      g.einheiten = i ? einheiten / 15 : einheiten;
+      g.beute *= g.einheiten * misch("beute");
+      g.xp *= g.einheiten * misch("xp" in d.typen.schwach ? "xp" : "beute");
+      g.sorte = i;
+      g.spur = i % spuren(l);
+      g.farb = g.bild = farb;
+      if (i) (g.ausSchiff = true), (g.graebt = kr.ersterNach + 1.2 * (i - 1));
+      else (g.kreuzer = true), (g.name = "Schlachtkreuzer"), (g.halt = kr.halt);
+      gegner.push(g);
+    }
+  }
 
   function besiegt(g) {
     // Schiff zerstört: wer noch drin ist, springt sofort ab
@@ -352,7 +399,9 @@ export function kampfSystem(api) {
     }
     tempoMessen();
     const vorher = k().stufe;
-    if (k().halten) {
+    if (farbWelle) {
+      // Farb-Portal war eine Zusatz-Welle: das Level kommt jetzt noch normal
+    } else if (k().halten) {
       // Farmen: dieses Level wird wiederholt, bis man es abschaltet.
     } else if (vorher < w().maxStufe) {
       k().stufe += 1; // jedes Level wird gespielt (Harry 23.12.2026, FRAGE-156)
@@ -360,7 +409,7 @@ export function kampfSystem(api) {
     welleStellen("voll");
     vollgas = anfahrt && k().stufe < w().maxStufe - 1; // nicht kurz vor dem Boss
     if (vollgas) {
-      art = kreuzerNah(k().stufe) ? "A" : FAHRT_ART[fahrtNr++ % FAHRT_ART.length]; // unterm Kreuzer keine offenen Portale, also kein Zurücksetzen
+      art = farbWelle || kreuzerNah(k().stufe) ? "A" : FAHRT_ART[fahrtNr++ % FAHRT_ART.length]; // unterm Kreuzer keine offenen Portale, also kein Zurücksetzen
     }
     // Harry 30.12.2026: Portale nicht im Takt. Nach jeder Welle steht er unterschiedlich lange, dann erst fährt er los (die Fahrt selbst bleibt gleich lang).
     const [von, bis] = api.lauf().portalPause || [0, 0];

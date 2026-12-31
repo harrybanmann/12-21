@@ -97,3 +97,14 @@ console.log("Bewegung der Gegner: alles grün");
     for (let i = 0; i < V; i++) { f.q.i = i + 1; for (const [x] of salve(f, o, w).L) shots++, (dmg += x.d); }
     assert.equal(shots, 6); assert.ok(Math.abs(dmg - w.n * w.d) < 1e-9); }
   console.log("ok salve"); }
+
+// Harry 31.12.: größeres Geschoss = größere Explosion am Mech
+{
+  const src = readFileSync(new URL('../buehne/index.html', import.meta.url), 'utf8');
+  const a = src.indexOf('const KALIBER='), b = src.indexOf('function bossHit', a);
+  const [kaliber, bumm] = Function(src.slice(a, b) + ';return[kaliber,bumm]')();
+  const e = (k, z) => bumm(kaliber({ k, z }));
+  assert.equal(e('schuss', 1), 0);
+  assert.equal(e('laser', 3), 0);
+  assert.ok(e('kugel', 1) > 0 && e('kugel', 1.7) > e('kugel', 1) && e('torpedo', 1.7) > e('kugel', 1.7));
+}

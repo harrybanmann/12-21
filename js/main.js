@@ -161,7 +161,9 @@ const stufe = (u) => seite().upgrades[u.id] || 0;
 // Wartezeit (Harry 31.12.2026): Geld beim Start, die Stufe zählt erst, wenn die Zeit um ist
 const bauLauf = () => (seite().upgradeLauf ||= {});
 const laeuft = (u) => u.id in bauLauf();
-const kaufbar = (u) => !laeuft(u) && stufe(u) < capOf(u) && guthaben() >= kosten(u);
+// Harry 01.01.: immer nur ein Upgrade gleichzeitig, das nächste erst nach der Wartezeit
+const bauBelegt = () => Object.keys(bauLauf()).length > 0;
+const kaufbar = (u) => !bauBelegt() && stufe(u) < capOf(u) && guthaben() >= kosten(u);
 // Harry 17.11.2026: Jedes Zeitalter erweitert die Upgrades um 100 Stufen (1. bis 100, 2. bis 200 …), die alten Stufen bleiben.
 // Jede Stufe zählt mit dem Wert ihres Zeitalters.
 // Harry 4.12.2026: alle Upgrades gehen bis 10 × Zeitalter, auch später dazugekommene.
@@ -1004,8 +1006,8 @@ function upgradeInfo(u) {
       zeilen: [upgradeText(u) + " je Stufe.", ...(voll ? [] : [upgradeGewinn(u), wartezeitZeile(u)].filter(Boolean)), marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
       knoepfe: [
         {
-          text: voll ? "Maximum" : laeuft(u) ? "Läuft" : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
-          aus: voll || laeuft(u) || (guthaben() < kosten(u) && fehlen(kosten(u), guthaben())),
+          text: voll ? "Maximum" : laeuft(u) ? "Läuft" : bauBelegt() ? "Erst fertig warten" : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
+          aus: voll || bauBelegt() || (guthaben() < kosten(u) && fehlen(kosten(u), guthaben())),
           aktion: () => {
             kaufen(u);
           },
@@ -2430,7 +2432,7 @@ function bauTakt(sekunden) {
 // Reihenfolge nach Preis × Gewicht (Balancing 28.12.): Waffe und Ausdauer gehen vor, sonst schluckt die Rakete am Anfang alles Geld. Bezahlt wird der echte Preis.
 const KAUF_GEWICHT = { schaden: 0.5, leben: 0.6 }, RAKETE_GEWICHT = 2;
 const kaufListe = () => [
-  ...upgradesHier().filter((u) => stufe(u) < capOf(u) && !laeuft(u)).map((u) => ({ art: 0, u, gewicht: KAUF_GEWICHT[u.wirkung] || 1, preis: () => (stufe(u) < capOf(u) && !laeuft(u) ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
+  ...upgradesHier().filter((u) => stufe(u) < capOf(u) && !bauBelegt()).map((u) => ({ art: 0, u, gewicht: KAUF_GEWICHT[u.wirkung] || 1, preis: () => (stufe(u) < capOf(u) && !bauBelegt() ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
   ...(frei("faehigkeiten") ? Array.from({ length: SKILL_ANZAHL }, (_, i) => i) : [])
     // abgelegte Raketen erst, wenn alles andere voll ist: laufende Upgrades sind noch nicht voll
     .filter((i) => skillSteigbar(i) && (faehigkeiten.werte(i).angelegt || !Object.keys(bauLauf()).length))
@@ -2460,9 +2462,9 @@ function maxKaufen() {
     // die Liste stammt von vorher: inzwischen laufende Upgrades sind noch nicht voll, abgelegte Raketen warten
     if ((x.spaet && Object.keys(bauLauf()).length) || !(x.jetzt <= guthaben()) || !x.buchen()) break;
     n[x.art]++;
-    x.jetzt = x.preis();
+    for (const y of liste) y.jetzt = y.preis(); // nach einem Upgrade sind alle anderen gesperrt
   }
-  if (!n[0] && !n[1]) return kurzMeldung(!liste.length && Object.keys(bauLauf()).length ? "Alles läuft schon." : "Dafür reicht das Geld noch nicht.");
+  if (!n[0] && !n[1]) return kurzMeldung(bauBelegt() ? "Erst warten, bis das laufende Upgrade fertig ist." : "Dafür reicht das Geld noch nicht.");
   ton.spielen("kauf");
   if (n[1]) faehigkeitGeaendert();
   upgradesZeichnen();

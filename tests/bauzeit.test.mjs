@@ -42,6 +42,7 @@ assert.equal(w.stufeBuchen(u), true);
 assert.deepEqual([g.geld, seite.upgrades.keule, seite.upgradeLauf.keule], [90, undefined, 5]);
 assert.equal(w.stufeBuchen(u), false, "läuft schon");
 assert.equal(g.geld, 90);
+assert.equal(w.stufeBuchen({ id: "fell", maxStufe: 12 }), false, "immer nur ein Upgrade gleichzeitig");
 w.bauTakt(4);
 assert.equal(seite.upgrades.keule, undefined);
 w.bauTakt(3600);

@@ -5,6 +5,8 @@ export default {
   // 12 Stufen überall (31.12.2026)
   "Wartezeit {0}": "Wait {0}",
   "Läuft": "Running",
+  "Erst fertig warten": "Wait for the timer",
+  "Erst warten, bis das laufende Upgrade fertig ist.": "Wait until the running upgrade is done.",
   "Alles läuft schon.": "Everything is already running.",
   "Profi-PC": "Pro PC",
   "2× Grafik": "2× GPU",

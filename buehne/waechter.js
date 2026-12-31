@@ -66,7 +66,7 @@
       // Harry 31.12. „Animationen zu schlecht“: wieder aus Gelenken, die gemalten Haltungen sprangen beim Schießen
       qs: [
         // Harry 31.12. „Hat einen Hammer und nutzt den nicht“: hoch über den Kopf, zuschlagen, der Boden vor ihm spritzt glühend zum Mech
-        { k: 'granate', stil: 'hthermit', n: 3, i: 1, v: 10, z: 1, d: 0.03, c: '255,150,60', m: [['kessel', [70, 770]]], hol: { armH: 1.5, uarmH: 0.9, hammer: 0.5 }, los: { armH: -0.75, uarmH: -0.7, hammer: -0.45 }, beben: 1 },
+        { k: 'granate', stil: 'hthermit', n: 3, i: 1, v: 10, z: 1, d: 0.03, c: '255,150,60', m: [['kessel', [70, 770]]], hol: { armH: 1.5, uarmH: 0.9, hammer: 0.5 }, los: { armH: -0.75, uarmH: -0.7, hammer: -0.45 }, schlag: 3 },
         { k: 'granate', stil: 'hthermit', n: 2, i: 6, v: 5, z: 1, d: 0.045, c: '255,120,50', m: [['kanone', [680, 544]]], hol: { armH: 0.7, uarmH: 0.6, armV: -0.3, kanone: -0.25 }, los: { kanone: 0.35, armV: 0.2 }, stoss: { kanone: 45 } },
         { k: 'granate', stil: 'hsprenggranate', n: 1, i: 1, v: 7, z: 1.2, d: 0.09, c: '255,110,40', m: [['schornstein', [626, 12]]], hol: { kessel: 0.1, armH: 0.6, uarmH: 0.5, armV: 0.3, kanone: 0.3 }, los: { kessel: -0.14 }, stoss: { kessel: 34 } },
       ],
@@ -220,6 +220,8 @@
       ],
       bruell: { kiefer: -0.3, torso: 0.05 },
       qs: [
+        // Harry 31.12. „gemalte Waffe wird benutzt“: beide Sägen holen aus und schleudern je ein Sägeblatt
+        { k: 'saege', n: 2, i: 6, v: 8, z: 1, d: 0.066, c: '255,200,90', m: [['saegeH', [84, 619]], ['saegeV', [386, 670]]], hol: { saegeH: 4, saegeV: 4, halter: 0.3, torso: 0.1, kopf: 0.15 }, los: { saegeH: 7, saegeV: 7, halter: -0.3, torso: -0.12 } },
         { k: 'rakete', stil: 'hdruckrakete', n: 2, i: 7, v: 6, z: 1, d: 0.066, c: '255,180,80', spin: 1, m: [['motor', [581, 18]], ['motor', [665, 28]]], hol: { torso: 0.04 }, los: { torso: -0.06 }, stoss: { motor: 20 } },
         { k: 'brand', stil: 'hflammenwerfer', n: 6, i: 2.5, v: 6, z: 0.9, d: 0.022, c: '255,150,60', m: [['kopf', [130, 330]]], hol: { kiefer: -0.35, kopf: 0.16, torso: 0.05 }, los: { kiefer: -0.25, kopf: -0.08 } },
       ],
@@ -887,7 +889,7 @@
     schuss(f) {
       f.rk = 1;
       const w = FIGUREN[f.hw].qs[(f.wi || 0) % FIGUREN[f.hw].qs.length];
-      if (w.ziel && f.lebt) (f.lebt.rs ||= Object.fromEntries(w.m.map(([n]) => [n, 0])))[w.m[Math.max(0, (f.q?.i || 1) - 1) % w.m.length][0]] = 1; // nur das Rohr, das gerade schoss
+      if (w.ziel && f.lebt) (f.lebt.rs ||= {}), w.m.forEach(([n]) => (f.lebt.rs[n] = 1)); // alle Rohre der Waffe feuern gleichzeitig
     },
     // Neigung des Laufs nach unten (Bogenmaß), 0 ohne gemalte Haltung
     lauf(f) {
@@ -920,7 +922,7 @@
     bis: () => warten,
     // Auftritt: kommt schwarz aus dem Dunkel, nur die Augen leuchten; am Platz brüllt er einmal. gebruell() macht Staub und Steine
     schritt(f, dt, gebruell) {
-      const F = FIGUREN[f.hw], w = F.qs[(f.wi || 0) % F.qs.length], hz = (f.hz ||= {}), aus = f.q ? +(f.q.i === 0) : ladung(f);
+      const F = FIGUREN[f.hw], w = F.qs[(f.wi || 0) % F.qs.length], hz = (f.hz ||= {}), aus = f.q ? +(f.q.i === 0 && !f.q.hieb) : ladung(f);
       const fern = Math.max(0, Math.min(1, (f.x - f.stop - 40) / 420));
       f.dk = f.hw > 100 ? 0 : Math.min(f.dk ?? 1, fern); // kleine Gegner kommen ohne Auftritt
       if (!f.da && fern < 0.05) (f.da = 1), (f.br = 1), (f.cd = Math.max(f.cd, f.tw ? f.tw.bis - f.tw.uhr : 24)), gebruell?.(f);

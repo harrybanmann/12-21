@@ -75,8 +75,8 @@
       const h = haltung0(f), d = daten(f);
       if (f.hw || f.boss || f.kr) return h;
       h.ru = f.ru || 0; h.R = d && d.R;
-      // Harry 31.12. „Animation passt nicht zum Schuss“: bei den schweren Z2-Trupps schlägt jeder Lauf selbst zurück, nicht nur der Rumpf
-      h.M = f.s === 3 && parseInt(f.za) === 2 ? f.lauf : undefined;
+      // Harry 31.12. „Animation passt nicht zum Schuss“: bei den schweren Trupps ab Z2 (Z1 ist abgenommen) schlägt jeder Lauf selbst zurück, nicht nur der Rumpf
+      h.M = f.s === 3 && parseInt(f.za) >= 2 && f.lauf?.some((m) => Math.hypot(m[0] - f.lauf[0][0], m[1] - f.lauf[0][1]) >= 25) ? f.lauf : undefined;
       if (d && d.J) { h.D = d.D; h.hub = d.hub; h.fuss = undefined; }
       if (f.s === 2) { if (d) h.F = 0; h.a += .1 * h.ru; h.ox += 16 * h.ru; if (d && d.T && d.T.some((q) => q.art === 'fluegel')) h.oy += 9 * S(f.t * .62 + 2.2); }
       else if (f.s === 1) { h.k += 22 * h.ru; h.a += .022 * h.ru; }

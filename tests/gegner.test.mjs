@@ -80,11 +80,14 @@ console.log("Bewegung der Gegner: alles grün");
   assert.equal(T.length, 12); assert.equal(T[0], 0);
   for (const z of T.slice(1)) assert.ok(z.length >= 2 && z.every((p) => p.every((v) => v > 0 && v < 1)));
   assert.ok(b.includes("if(!T||!(f.wi%2))return schRakete(f,w,i)")); console.log("ok kreuzer-tuerme"); }
-// Harry 31.12.: alle Läufe feuern gleichzeitig, der Salvenschaden bleibt
-{ const b = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8"), a = b.indexOf("function salve("), q = b.slice(a, b.indexOf("\nfunction foeStep(", a));
+// Harry 31.12.: alle Läufe feuern gleichzeitig, geteilte Läufe wechseln ab, der Salvenschaden bleibt
+{ const b = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8"), a = b.indexOf("const LAUFNAH="), q = b.slice(a, b.indexOf("\nfunction foeStep(", a));
   const salve = Function("SCHMG", "SCHZ", "wM", q + ";return salve")([0, [[1, 2], [3, 4]]], 2, () => []);
-  const g = { m: [[0, 0], [1, 1]], n: 3, d: 0.03 }, k = { m: [[2, 2]], n: 1, d: 0.09 }, dmg = (r) => r.L.reduce((s, [w]) => s + w.d, 0) * r.V;
-  for (const w of [g, k]) { const r = salve({ wi: 0 }, { qs: [g, k] }, w); assert.equal(r.L.length, 3); assert.ok(Math.abs(dmg(r) - w.n * w.d) < 1e-9); }
-  assert.equal(salve({ hw: 2, wi: 0 }, { qs: [g, k] }, g).L.length, 2);
-  assert.equal(salve({ kr: 1, wi: 0, q: { i: 1 } }, {}, g).V, 3);
-  assert.equal(salve({ kr: 1, wi: 1 }, {}, g).L.length, 2); console.log("ok salve"); }
+  const mg = { m: [[0, 0]], n: 4, d: 0.02 }, gr = { m: [[99, 0]], n: 1, d: 0.09 }, alt = { m: [[5, 5]], n: 3, d: 0.03 }, o = { qs: [mg, gr, alt] };
+  for (const w of [mg, gr]) { let shots = 0, dmg = 0; const V = salve({ wi: 0 }, o, w, 0).V;
+    for (let i = 0; i < V; i++) for (const [x] of salve({ wi: 0 }, o, w, i).L) shots++, (dmg += x.d);
+    assert.equal(V, 4); assert.equal(shots, 5); assert.ok(Math.abs(dmg - w.n * w.d) < 1e-9); }
+  assert.equal(salve({ wi: 0 }, o, alt, 0).L.length, 2, "geteilter Lauf schießt nur einmal");
+  assert.equal(salve({ hw: 2, wi: 0 }, o, gr, 0).L.length, 1);
+  assert.equal(salve({ kr: 1, wi: 0, q: { i: 1 } }, {}, mg).V, 4);
+  assert.equal(salve({ kr: 1, wi: 1 }, {}, mg, 0).L.length, 2); console.log("ok salve"); }

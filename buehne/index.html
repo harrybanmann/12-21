@@ -1193,13 +1193,17 @@ const weite=f=>f.hw?HWAECHTER.weite(f):GEGNER.weite(f)||(f.s===0||parseInt(f.za)
 // Harry 31.12. „Wenn der schon eine Rakete trägt soll der die auch fallen lassen und dann keine mehr tragen, die soll eine große Explosion machen“:
 // die Elite-Wespe wirft ihre Bombe einmal ab und fliegt dann ohne weiter ('1gx': dieselbe Figur, anderer Ausschnitt im Blatt)
 const WBOMBE=new Image();WBOMBE.src='img/wespe-bombe.webp';
-function abwurf(f){const o=GD['1g'][2],q=o.qs[0];GD['1gx']??=GD['1g'].map((a,i)=>i===2?{...a,x:1545}:a);TE['1gx']??=TE['1g'];OEFF['1gx']??=OEFF['1g'];
+function abwurf(f){const o=GD['1g'][2],q=o.qs[0];FIM['1gx']=FIM['1g']; /* dasselbe schon geladene Blatt, sonst blinkt die Wespe weg */GD['1gx']??=GD['1g'].map((a,i)=>i===2?{...a,x:1545}:a);TE['1gx']??=TE['1g'];OEFF['1gx']??=OEFF['1g'];
  bossFeuer(f,{k:'bombe',m:[[-15,-28]],z:2,h:[60,60],c:'255,150,60',d:q.n*q.d,im:WBOMBE},0);f.za='1gx'}
 // Harry 31.12.: jeder Lauf feuert gleichzeitig sein eigenes Geschoss. Normale Gegner mit allen gemalten Waffen, Bosse und Wächter mit allen Läufen
-// der Waffe, die gerade dran ist, Kreuzer mit allen Türmen (Raketen kommen weiter nacheinander). Der Salvenschaden bleibt gleich
-function salve(f,o,w){const T=f.kr&&f.wi%2&&SCHMG[SCHZ-1];if(f.kr&&!T)return{V:w.n,L:[[w,f.q.i]]};
- const wn=T?[[w,T.length]]:(f.hw||f.boss?[w]:o.qs).map(q=>[q,(f.mm?wM(f,q):q.m).length]),alle=wn.reduce((s,[,n])=>s+n,0),V=Math.max(1,Math.round(w.n/(T?T.length:w.m.length))),d=w.d*w.n/(V*alle);
- return{V,L:wn.flatMap(([q,n])=>Array.from({length:n},(_,k)=>[{...q,d},k]))}}
+// der Waffe, die gerade dran ist, Kreuzer mit allen Türmen (Raketen kommen weiter nacheinander). Teilen sich zwei Waffen einen Lauf
+// (andere Munition), wechseln sie weiter ab. Jede Waffe behält ihre Schusszahl (Takt = welcher Schuss der Salve), der Salvenschaden bleibt gleich
+const LAUFNAH=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<25;
+function salve(f,o,w,takt){const T=f.kr&&f.wi%2&&SCHMG[SCHZ-1];if(f.kr&&!T)return{V:w.n,L:[[w,f.q.i]]};
+ const laeufe=q=>T?T.length:(f.mm?wM(f,q):q.m).length,wn=[[w,laeufe(w),w.n]];
+ if(!(T||f.hw||f.boss)){const da=[...w.m];for(const q of o.qs){if(q===w)continue;const m=q.m.filter(p=>!da.some(d=>LAUFNAH(p,d)));if(m.length){da.push(...m);wn.push([{...q,m},m.length,q.n*m.length/q.m.length])}}}
+ const V=wn.map(([,l,n])=>Math.max(1,Math.round(n/l))),alle=wn.reduce((s,[,l],j)=>s+l*V[j],0),d=w.d*w.n/alle;
+ return{V:Math.max(...V),L:wn.flatMap(([q,l],j)=>takt>=V[j]?[]:Array.from({length:l},(_,k)=>[{...q,d},k]))}}
 function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nicht unsichtbar schießen */if(f.kr)schSchritt(f,dt);if(f.schiff){for(const e of f.fx||[])e.t-=dt;return schiffFlug(f,dt)}if(f.dy!==undefined)f.y=strasse(f.x)+f.dy;for(const e of f.fx||[])e.t-=dt;f.kx*=Math.pow(.84,dt);if(f.ru)f.ru*=Math.pow(.78,dt);if(drin(f)&&!f.pt&&!f.kr)return; /* wartet auf sein Portal: unsichtbar, also still */if(f.tw)torGang(f,dt);const o=GD[f.za][f.s],nah=VORN()+230,gang=f.gang??f.s;if(!f.kr&&f.stop<nah)f.stop=nah;if(!f.kr&&!f.boss&&!f.hw&&o)f.stop=Math.min(f.stop,(globalThis.SR||CW)-12-(o.ox+o.w)*KG); /* nie über den sichtbaren Rand, auch nicht durch den Mindestabstand */if(fest(f)&&!unter(f))f.stop=(f.heim??=f.x)+(f.schritt||0); // aus Portal, Schiff oder Grab gekommen: bleibt stehen
  const d=f.x-f.stop,geh=Math.abs(d)>3,sp=Math.min(Math.abs(d),f.heim!==undefined?(gang===1?5:7)*Math.min(1,.35+Math.abs(d)/60)*dt:(f.an?f.v:f.v*.8)*(f.hw>100&&f.x>CW-450?2.6:1)*(d<0?.6:1)*Math.max(.12,Math.min(1,Math.abs(d)/150))*dt),g0=Math.floor(f.gg/PI);
  f.x-=Math.sign(d)*sp;if(Math.abs(f.x-f.stop)<30||f.x<CW-420||f.raus)f.an=1; /* schießt schon beim Näherkommen, der langsame Schwere sonst erst sehr spät */f.gg+=Math.sign(d)*Math.min(.9*dt,sp*(gang===1||gang===2?.03:.6*PI/(weite(f)*Math.max(.3,f.wk))));f.wk+=((geh?Math.min(1,.25+Math.abs(d)/120):0)-f.wk)*Math.min(1,dt*.25);
@@ -1210,7 +1214,7 @@ function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nic
  if(f.hw)HWAECHTER.schritt(f,dt,f=>{wackle(5);window.HOEHLE&&HOEHLE.treffer(f.x);dirt(f.x,f.y,14)});
  if(!f.an||f.x>CW-90||f.hw&&!f.da||f.kr&&f.po<SPF)return;f.wi??=Math.floor(rnd(0,2));const w=o.qs[f.wi%o.qs.length];f.cd-=dt;if(f.cd<=0&&!f.q){f.cd=rnd(26,44); /* Harry 27.12.: schießen statt boxen, also öfter */f.q={i:0,t:0}}
  if(f.q&&f.za==='1g'&&f.s===2){if((f.q.t+=dt)>=8){abwurf(f);f.q=null}return}
- if(f.q){f.q.t+=dt;while(f.q&&f.q.t>=f.q.i*w.i+(w.v||0)){const{V,L}=salve(f,o,w);f.q.i++;f.lauf??=o.qs.flatMap(q=>q.m);if(f.hw)HWAECHTER.schuss(f);/* erst der Rückstoß, dann die Mündung */if(w.beben){wackle(6);dirt(f.x-200,f.y,14)}for(const[q,k]of L)bossFeuer(f,q,k);if(f.q.i>=V){f.q=null;f.wi++}}}}
+ if(f.q){f.q.t+=dt;if(w.schlag&&!f.q.hieb&&f.q.t>=w.v){f.q.hieb=1;HWAECHTER.schuss(f)} /* erst zuschlagen, beim Aufprall fliegt es los */while(f.q&&f.q.t>=f.q.i*w.i+(w.v||0)+(w.schlag||0)){const{V,L}=salve(f,o,w,f.q.i);f.q.i++;f.lauf??=o.qs.flatMap(q=>q.m);if(f.hw&&!w.schlag)HWAECHTER.schuss(f);/* erst der Rückstoß, dann die Mündung */if(w.schlag&&f.q.i===1){wackle(6);dirt(f.x-200,f.y,14)}for(const[q,k]of L)bossFeuer(f,q,k);if(f.q.i>=V){f.q=null;f.wi++}}}}
 const S1=Math.sin,lad=f=>{const d=f.za==='1e'&&f.s===3?24:10;return !f.q&&f.cd<d&&f.x<CW-90&&!f.dead?1-f.cd/d:0},ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 // Haltung einmal je Bild ausrechnen, foeW verbiegt damit jeden Punkt (ab Fuss): Beine, Oberkoerper, Waffe, Fluegel
 const FLUG={2:[17,4.6],3:[24,1.7],5:[34,1],6:[20,1.9],8:[20,.8],9:[17,4.6]}; // Fluegelschlag: Weite, Tempo

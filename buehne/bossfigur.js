@@ -135,6 +135,13 @@ window.BFIGUR = (() => {
       ],
       rumpf: [487, 490], hals: [500, 310], schulterL: [400, 365], ellbogenL: [396, 460], schulterR: [625, 375], ellbogenR: [690, 455],
       geschuetze: { antenne: [578, 290], 'geschuetz-links': [418, 296], 'geschuetz-rechts': [638, 296] },
+      // Teile, die sich beim Kämpfen bewegen (Harry 31.12.): [Bild, Versatz x, y zum alten Teil, Breite, Höhe, Bewegung]
+      bau: {
+        kanone: [['gatling-1', -12, -12, 273, 176, 'dreh']],
+        faust: [['saege-blatt', -1, 80, 122, 122, 'blatt'], ['saege-arm', -12, -12, 179, 236]],
+        'geschuetz-links': [['geschuetz-links-rohre', -12, -12, 181, 106, 'ruck'], ['geschuetz-links-sockel', -12, -12, 181, 106]],
+        'geschuetz-rechts': [['geschuetz-rechts-rohre', -12, -12, 158, 120, 'ruck'], ['geschuetz-rechts-sockel', -12, -12, 158, 120]],
+      },
       beine: { v: [[444, 548], [400, 632], [370, 728], -1], h: [[540, 545], [604, 614], [637, 722], 1] },
       // Drehkanone, Säge, Geschütz links, Geschütz rechts
       rohre: [
@@ -205,7 +212,7 @@ window.BFIGUR = (() => {
     const a = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), b = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]), k = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
     return mal(schieb(...q0), mal(dreh([0, 0], b), mal([k, 0, 0, 1, 0, 0], mal(dreh([0, 0], -a), schieb(-p0[0], -p0[1])))));
   };
-  const lade = (F) => { if (!F.im) { F.im = {}; for (const n of [...F.teile.map((t) => t[0]), ...Object.keys(F.posen)]) F.im[n] = Object.assign(new Image(), { src: F.ordner + n + '.webp' }); } return F.im; };
+  const lade = (F) => { if (!F.im) { F.im = {}; for (const n of [...F.teile.map((t) => t[0]), ...Object.keys(F.posen), ...Object.values(F.bau || {}).flat().map((t) => t[0]), ...(F.bau ? ['gatling-2', 'gatling-3'] : [])]) F.im[n] = Object.assign(new Image(), { src: F.ordner + n + '.webp' }); } return F.im; };
   const da = (f) => { const F = FIGUREN[f.boss]; return !!F && Object.values(lade(F)).every((i) => i.complete && i.naturalWidth); };
 
   const schwebe = (f) => (FIGUREN[f.boss].duesen && !still() ? 9 * S((f.t || 0) * 0.13) : 0);
@@ -263,6 +270,7 @@ window.BFIGUR = (() => {
     const p = (f.fig ||= { n: '', seit: 9, maul: 0 }), nr = (f.nr || 0) % 3, frost = f.st === 7 && f.stt > 0;
     if (frost) return;
     p.seit += dt;
+    p.sw = (p.sw || 0) + dt * ((f.fx || []).some((e) => e.k === 'saege' && e.t > 0) ? 0.9 : 0.18); // Sägeblatt läuft immer, beim Wurf schnell
     p.wk = (p.wk || 0) + ((f.v > 0.5 ? 1 : 0) - (p.wk || 0)) * Math.min(1, dt * 0.3); p.gang = (p.gang || 0) + ((f.v || 0) * dt * Math.PI) / (2 * SCHRITT * 1.39);
     if (f.da) p.lande = (p.lande ?? 0) + dt;
     const wut = (f.wu || 0) > 0.8, laser = f.sh > 0 && nr === 2, auf = wut ? 0.16 : laser ? 0.13 : 0.012 + 0.012 * S((f.t || 0) * 0.2);
@@ -316,7 +324,17 @@ window.BFIGUR = (() => {
       });
     };
     const ruhig = still(), feder = ruhig ? 0 : 0.045 * Math.exp(-p.seit * 0.45) * S(p.seit * 0.9), stoss = ruhig ? 0 : grenze((f.kx || 0) * 0.35, -8, 14);
-    const glieder = (h, grund) => { const L = skelett(f); for (const [t, x, y] of F.teile) { grund(); h.transform(...L[t]); h.drawImage(im[t], x, y); } };
+    const feuert = (k) => f.hp > 0 && (f.fx || []).find((e) => e.k === k && e.t > 0);
+    const glieder = (h, grund) => { const L = skelett(f); for (const [t, x, y] of F.teile) {
+        grund(); h.transform(...L[t]);
+        if (!F.bau?.[t]) { h.drawImage(im[t], x, y); continue; }
+        for (const [n, dx, dy, w, hh, art] of F.bau[t]) {
+          const X = x + dx, Y = y + dy;
+          if (art === 'blatt') { h.save(); h.translate(X + w / 2, Y + hh / 2); h.rotate(ruhig ? 0 : -(p.sw || 0)); h.drawImage(im[n], -w / 2, -hh / 2, w, hh); h.restore(); }
+          else if (art === 'dreh') h.drawImage(im[!ruhig && feuert('schuss') ? 'gatling-' + (1 + (Math.floor(f.t * 1.5) % 3)) : n], X, Y, w, hh);
+          else { const e = art === 'ruck' && !ruhig && feuert('laser'); h.drawImage(im[n], X + (e ? 20 * Math.min(1, e.t / e.mx) : 0), Y, w, hh); }
+        }
+      } };
     // Lage einer Haltung im Rahmen: [Größe quer, Größe hoch, x, y]; die Gelenke bringen ihre Lage selbst mit
     const lage = (n) => { if (!n) return [1, 1, 0, 0]; const [m, dx] = F.posen[n]; return [m * (1 + feder * 0.6), m * (1 - feder), dx + stoss, schwebe(f) * (1 - (p.fall || 0)) + (F.fall || 0) * (p.fall || 0)]; };
     const u = wechsel(f), R = regung(f, u), stelle = ([kx, ky, x, y]) => { grund(); g.translate(fx + x, fy + y); g.transform(1, 0, -R.kipp, 1, 0, 0); g.scale(kx, ky * (1 - R.atem)); g.translate(-fx, -fy); };

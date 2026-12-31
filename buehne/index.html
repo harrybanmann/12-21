@@ -751,7 +751,7 @@ const STIL={
   flug(b,w){if(w(.8))SP.push({x:b.x-20,y:b.y+rnd(-10,10),vx:rnd(0,3),vy:rnd(-1,1),life:9,max:9,col:b.c})},
   hit(b){sp(b,10,b.c,10,10,13);RN.push({x:b.x,y:b.y,age:3,air:1,c:b.c})},ab(x,y){staub(x+16,y,1,22)}},
  saegeblatt:{c:'255,215,90',
-  mal(b){saegeMal(32,-b.u*44) /* ohne Schein: matt wie die gemalte Säge (Harry 31.12.) */},
+  mal(b){const i=STIL.saegeblatt.bild||=Object.assign(new Image(),{src:'boss/figur-4/saege-blatt.webp'});if(!i.naturalWidth)return saegeMal(32,-b.u*44);cx.rotate(-b.u*44);cx.drawImage(i,-34,-34,68,68) /* dasselbe Blatt wie am Arm (Harry 31.12.) */},
   flug(b,w){if(w(1.4))SP.push({x:b.x,y:b.y+30,px:b.x,py:b.y+30,vx:rnd(2,9),vy:rnd(-5,3),life:9,max:9,g:.5,tr:1})},
   hit(b){funkenW(b,16);shards(b.x,b.y+16,3,'#a9b0b8',.9)},ab(x,y){funkenW({x,y},8)}},
  amphore:{c:'255,150,50',

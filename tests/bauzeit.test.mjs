@@ -48,4 +48,21 @@ w.bauTakt(3600);
 w.bauTakt(3600);
 assert.equal(seite.upgrades.keule, 1);
 assert.equal(w.kaufbar(u), true);
+// „Max kaufen“: Upgrades starten je einmal, abgelegte Raketen bleiben, solange etwas läuft
+let rakete = 0;
+const kauf = new Function("g", `
+  const lauf = {}, bauLauf = () => lauf, guthaben = () => 1e9;
+  const kaufListe = () => [
+    { art: 0, jetzt: 10, gewicht: 1, preis: () => (lauf.keule ? Infinity : 10), buchen: () => (lauf.keule = 5) },
+    { art: 1, jetzt: 20, gewicht: 2, spaet: true, preis: () => 20, buchen: () => ++g.rakete < 3 },
+  ];
+  const ton = { spielen() {} }, faehigkeitGeaendert = () => {}, upgradesZeichnen = () => {}, sichern = () => {}, kurzMeldung = () => {}, mechZeichnen = { ausruesten() {} };
+  ${main.match(/const naechsterKauf = [\s\S]*?\n}\);/)[0]}
+  ${teil("maxKaufen")}
+  maxKaufen();
+  return lauf;
+`);
+const zaehler = { rakete };
+assert.deepEqual(kauf(zaehler), { keule: 5 });
+assert.equal(zaehler.rakete, 0);
 console.log("bauzeit ok");

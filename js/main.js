@@ -2401,6 +2401,7 @@ function bauTakt(sekunden) {
   if (fertig.length) {
     if (offen) upgradesZeichnen(), fertig.forEach((id) => blitzen(document.querySelector(`#upgrades [data-upgrade="${id}"]`)));
     else anzeigeAktualisieren();
+    if (!$("info").hidden) infoZeichnen(); // ein offenes Fenster zeigte sonst weiter „Läuft“
     sichern();
   } else if (offen)
     // nur die Zahl tauschen: neu zeichnen würde Halten und Scrollen stören
@@ -2440,7 +2441,8 @@ function maxKaufen() {
   const liste = kaufListe();
   while (liste.length) {
     const x = naechsterKauf(liste);
-    if (!(x.jetzt <= guthaben()) || !x.buchen()) break;
+    // die Liste stammt von vorher: inzwischen laufende Upgrades sind noch nicht voll, abgelegte Raketen warten
+    if ((x.spaet && Object.keys(bauLauf()).length) || !(x.jetzt <= guthaben()) || !x.buchen()) break;
     n[x.art]++;
     x.jetzt = x.preis();
   }

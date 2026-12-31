@@ -786,12 +786,17 @@
   // der Figur. Ohne Zeichnen, damit tests/waechter.test.mjs die Folge pruefen kann
   function flugStand(F, j, hol, ziel) {
     const sanft = (u) => u * u * (3 - 2 * u), aus = 34 * Q;
-    if (!(j >= 0) || j >= ENDE) return { bild: hol > 0.05 ? 'ausholen' : 'schweben', dx: aus * sanft(hol), dy: 0 };
+    // Harry 31.12. „Angriffe und Bewegungen zu steif“: er duckt sich und lehnt zurück, kippt in den Stoß, federt beim Zupacken
+    // nach und kippt beim Rückflug nach hinten. dreh: Neigung in Bogenmaß um den Greifer (+ = weg vom Mech)
+    if (!(j >= 0) || j >= ENDE) return { bild: hol > 0.05 ? 'ausholen' : 'schweben', dx: aus * sanft(hol), dy: 20 * Q * sanft(hol), dreh: 0.13 * sanft(hol) };
     const x = ziel[0] - (F.mitte + (RACHEN[0] - SOHLE[0]) * 2 * GROSS), y = ziel[1] - (F.hoch + (RACHEN[1] - SOHLE[1]) * 2 * GROSS);
-    if (j < FLUG) { const u = j / FLUG; return { bild: 'stoss', dx: aus + (x - aus) * u ** 1.4, dy: y * u - 40 * Q * Math.sin(Math.PI * u) }; }
-    if (j < FLUG + GRIFF) return { bild: j < FLUG + 2 ? 'offen' : 'funken', dx: x + (j >= FLUG + 2 && Math.floor(j) % 2 ? 3 * Q : 0), dy: y };
+    if (j < FLUG) { const u = j / FLUG; return { bild: 'stoss', dx: aus + (x - aus) * u ** 2, dy: 20 * Q * (1 - u) + y * u - 55 * Q * Math.sin(Math.PI * u), dreh: 0.13 - 0.35 * sanft(u) }; }
+    if (j < FLUG + GRIFF) {
+      const k = j - FLUG, feder = Math.exp(-k / 1.5) * Math.sin(k * 1.8), zittern = k >= 2 ? Math.sin(k * 9) : 0;
+      return { bild: k < 2 ? 'offen' : 'funken', dx: x - 22 * Q * feder + 3 * Q * zittern, dy: y, dreh: -0.22 * Math.exp(-k / 3) + 0.03 * zittern };
+    }
     const u = sanft((j - FLUG - GRIFF) / HEIM);
-    return { bild: 'zurueck', dx: x * (1 - u), dy: y * (1 - u) - 25 * Q * Math.sin(Math.PI * u) };
+    return { bild: 'zurueck', dx: x * (1 - u), dy: y * (1 - u) - 45 * Q * Math.sin(Math.PI * u), dreh: (-0.22 * Math.exp(-GRIFF / 3)) * (1 - u) + 0.16 * Math.sin(Math.PI * u) };
   }
   // Zeichnet in den Einheiten der Figur; bild(name, x, y) malt das gefärbte Bild und gibt seine Größe zurück
   // Harry 29.12.2026 zu Stand 7: „ich hoffe der boss bewegt sich auch mehr im spiel“. Der gemalte Wächter lebt: er atmet,
@@ -837,7 +842,10 @@
     const ziel = st && [(st.x - f.x) / (KG * m) + F.mitte, F.hoch - 62 * Q + (F.schwebt || 0) * (1 + 0.45 * Math.sin(f.t * 0.3))];
     const S = flugStand(F, j, hol, ziel);
     f.aus = [S.dx * KG * m, S.dy * KG * m]; // Flugweg in Bühnenpunkten: Schattenring und Lebensbalken ziehen mit
-    cx.save(); cx.translate(F.mitte + S.dx, F.hoch + S.dy); cx.scale(GROSS, GROSS);
+    // in Ruhe schwebt er in einer weichen Acht und neigt sich mit
+    const frei = st ? 0 : 1 - hol, wx = frei * 14 * Q * Math.sin(TM * 0.055), wy = frei * 9 * Q * Math.sin(TM * 0.11);
+    const gx = (RACHEN[0] - SOHLE[0]) * 2 * GROSS, gy = (RACHEN[1] - SOHLE[1]) * 2 * GROSS;
+    cx.save(); cx.translate(F.mitte + S.dx + wx + gx, F.hoch + S.dy + wy + gy); cx.rotate(S.dreh + frei * 0.045 * Math.sin(TM * 0.055 + 0.8)); cx.translate(-gx, -gy); cx.scale(GROSS, GROSS);
     bild(S.bild, -SOHLE[0] * 2, -SOHLE[1] * 2, leben(TM, j, hol, f.hit), SOHLE[1]);
     cx.restore();
     if (S.bild === 'funken') { cx.save(); cx.globalCompositeOperation = 'lighter'; radial(ziel[0], ziel[1], (34 + Math.random() * 26) * Q, 'rgba(225,250,255,1)', 'rgba(60,180,255,0)', 0.55 + Math.random() * 0.35); cx.restore(); }

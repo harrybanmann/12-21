@@ -118,11 +118,12 @@ assert.equal(new Set(stile).size, 48);
     const s = W.flugStand(F, j, 0, ziel);
     if (folge.at(-1) !== s.bild) folge.push(s.bild);
     if (vor) assert.ok(Math.hypot(s.dx - vor.dx, s.dy - vor.dy) < 100, "Sprung bei Bild " + j);
+    if (vor) assert.ok(Math.abs(s.dreh - vor.dreh) < 0.05, "Kippsprung bei Bild " + j);
     vor = s;
   }
   assert.deepEqual(folge, ["stoss", "offen", "funken", "zurueck"]);
   assert.ok(W.flugStand(F, 9, 0, ziel).dx < -1000, "er kommt beim Mech an");
-  assert.ok(Math.hypot(vor.dx, vor.dy) < 20, "er ist wieder an seinem Platz");
+  assert.ok(Math.hypot(vor.dx, vor.dy) < 20 && Math.abs(vor.dreh) < 0.01, "er ist wieder an seinem Platz");
   assert.equal(W.flugStand(F, -1, 0).bild, "schweben");
   assert.equal(W.flugStand(F, -1, 1).bild, "ausholen");
   for (const n of ["schweben", "ausholen", "stoss", "offen", "funken", "zurueck"]) assert.ok(fs.existsSync(new URL(`../buehne/waechter/${F.name}/flug-${n}.webp`, import.meta.url)), n);

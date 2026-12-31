@@ -320,7 +320,9 @@ Object.assign(GD,{"12a":[{"w":262,"h":321,"ox":-131,"oy":-320,"b":131,"x":0,"q":
  for(const[za,s,qs,glut]of[['1',0,[L(3)]],['1e',0,[L(3)]],['1a',0,[G]],['1a',1,[L(2)]],['1a',3,[L(4)]],['1f',0,[L(3)]],['1f',1,[L(2)]],['1f',3,[L(4)]],['1b',0,[L(3)]],['1g',0,[L(3)]],
   ['1b',1,[R([[-20,-278],[14,-262]])]],['1g',1,[R([[-20,-296],[14,-280]])]],
   ['1b',2,wespe([6,-6],[[-73,-137],[-38,-137]]),[6,-6]],['1g',2,wespe([70,-22],[[-86,-148],[-46,-150]]),[70,-22]],
-  ['1b',3,katze([-158,-195],[-147,-260])],['1g',3,katze([-165,-197],[-156,-267])]]){
+  ['1b',3,katze([-158,-195],[-147,-260])],
+  // Harry 31.12.: e1 keine Raketen, e2 Feuer aus dem Auge, e3 lädt auf und schießt einen großen Feuerball
+  ['1e',1,[G]],['1e',2,[F(2,[[-75,-146]],.9)],[-75,-146]],['1e',3,[{k:'brand',n:1,i:1,z:1.7,c:'255,130,35'}],[-224,-59]],['1g',3,katze([-165,-197],[-156,-267])]]){
   const o=GD[za][s],salve=o.qs[0].n*o.qs[0].d;o.qs=qs.map(w=>({i:3,z:.65,...w,m:w.m||o.q.m,d:salve/w.n}));if(glut)o.q.g=[glut]}}
 // Dieselbe Regel fuer Zeitalter 2 bis 11, je Zeile ('', a, b, e, f, g) Schuetze Panzer Flieger Schwerer:
 // s Kugeln, g Granate, k Kanonenkugel, r Rakete, l Laser, b Bolzen, t Torpedo, n Lenkrakete, q Schiene, - bleibt
@@ -848,7 +850,7 @@ function drawGeschoss(b){if(b.stil){const z=(b.z||1)*bR(b.f.boss,'geschoss');STI
  if(k==='stein'){cx.rotate(b.r);const R=(z>2?46:17)*(z>2?1:.8+(b.s%1)*.5);cx.beginPath();for(let i=0;i<8;i++){const a=i/8*PI*2,q=R*(.78+.22*Math.sin(b.s*9+i*2.4));cx[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}cx.closePath();cx.fillStyle='#7f7a74';cx.fill();cx.strokeStyle='#26211d';cx.lineWidth=z>2?5:3;cx.stroke();cx.fillStyle='rgba(255,255,255,.22)';cx.beginPath();cx.moveTo(-R*.6,-R*.25);cx.lineTo(-R*.05,-R*.7);cx.lineTo(R*.35,-R*.35);cx.lineTo(-R*.1,-R*.05);cx.fill();cx.fillStyle='rgba(40,30,25,.35)';cx.beginPath();cx.moveTo(R*.6,R*.2);cx.lineTo(R*.1,R*.7);cx.lineTo(-R*.3,R*.45);cx.lineTo(R*.15,R*.15);cx.fill()}
  else{cx.rotate(b.a);
   if(k==='schuss'){feuerS(16,95,6,b.c);cx.fillStyle='#fff3c8';cx.beginPath();cx.ellipse(8,0,15,4.5,0,0,PI*2);cx.fill()}
-  else if(k==='granate'||k==='kugel'){/* Panzer verschießen moderne Granaten statt schwarzer Kanonenkugeln (Harry: nur moderne Waffen) */feuerS(-14*z,80*z,9*z,b.c);cx.fillStyle='#8d9098';cx.strokeStyle='#15181d';cx.lineWidth=3;cx.beginPath();cx.moveTo(-20*z,-9*z);cx.lineTo(6*z,-9*z);cx.quadraticCurveTo(22*z,-7*z,30*z,0);cx.quadraticCurveTo(22*z,7*z,6*z,9*z);cx.lineTo(-20*z,9*z);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#c98a35';cx.fillRect(-15*z,-9*z,7*z,18*z);cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(-8*z,-6*z,18*z,4*z)}
+  else if(k==='granate'||k==='kugel'){/* Panzer verschießen moderne Granaten statt schwarzer Kanonenkugeln (Harry: nur moderne Waffen) */feuerS(-20*z,22*z,4*z,b.c); /* Granate, keine Rakete: kein langer Schweif (Harry 31.12.) */cx.fillStyle='#8d9098';cx.strokeStyle='#15181d';cx.lineWidth=3;cx.beginPath();cx.moveTo(-20*z,-9*z);cx.lineTo(6*z,-9*z);cx.quadraticCurveTo(22*z,-7*z,30*z,0);cx.quadraticCurveTo(22*z,7*z,6*z,9*z);cx.lineTo(-20*z,9*z);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#c98a35';cx.fillRect(-15*z,-9*z,7*z,18*z);cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(-8*z,-6*z,18*z,4*z)}
   else if(k==='rakete'){abgasG(-30,44,b.c);feuerS(-24,48+Math.random()*26,8,b.c);rak(60,17,'#d9dce2',b.c==='185,130,255'?'#9a5cff':'#d8362c')}
   else if(k==='torpedo'){if(!b.f?.boss)cx.scale(.6,.6);/* war so lang wie ein Soldat hoch */abgasG(-52,64,'255,170,70');feuerS(-42,70+Math.random()*30,12,'255,170,70');rak(108,27,'#aeb7bf','#e04a30')}
   else if(k==='harpune'){cx.strokeStyle='#15181d';cx.lineWidth=11;cx.beginPath();cx.moveTo(-46,0);cx.lineTo(24,0);cx.stroke();cx.strokeStyle='#9aa1aa';cx.lineWidth=6;cx.stroke();cx.fillStyle='#c9ced4';cx.lineWidth=3;cx.strokeStyle='#15181d';cx.beginPath();cx.moveTo(62,0);cx.lineTo(4,-19);cx.lineTo(20,0);cx.lineTo(4,19);cx.closePath();cx.fill();cx.stroke()}
@@ -1132,7 +1134,23 @@ function drawBoss(f){const o=BO[f.boss],tot=f.hp<=0,y=bossY(f),tc=BTC[f.boss]||o
   return;const w=420,t=y-(o.p.s[1]<-60?-o.p.s[1]:0)-54,l=f.x-w/2;cx.fillStyle='#12161d';cx.fillRect(l-5,t-5,w+10,30);cx.fillStyle='#4a1d1d';cx.fillRect(l,t,w,20);cx.fillStyle='#ffd9a0';cx.fillRect(l,t,w*Math.max(0,(f.lag??f.mx)/f.mx),20);cx.fillStyle='#e0402f';cx.fillRect(l,t,w*Math.max(0,f.hp/f.mx),20);cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(l,t,w*Math.max(0,f.hp/f.mx),6)}}
 function drawBF(){for(const b of BF){const u=b.age/b.life,z=b.sz*(1+u*1.6);cx.globalAlpha=.75*(1-u)*Math.min(1,u*8);cx.drawImage(SOFTD[(b.sz|0)%2],b.x-z/2,b.y-z/2,z,z);cx.globalAlpha=1;if(b.hot&&u<.45){cx.globalCompositeOperation='lighter';radial(b.x,b.y,z*.55,'rgba(255,190,80,1)','rgba(255,70,0,0)',.9*(1-u/.45));cx.globalCompositeOperation='source-over'}}}
 const GGR=1.9,ggr=k=>/rakete|torpedo|cluster|bombe|void|ring|magma/.test(k)?1.25:GGR; // Schüsse der normalen Gegner größer, im verkleinerten Bild sonst nicht zu sehen (Harry 27.12.)
-function drawBS(){for(const f of FOES)if(f.bang){if(f.bt)btMalen(f,bossAl(f),1);if(f.te)teileMalen(f,bossAl(f),1)}schRakMalen();for(const b of BS){if(!b.f||b.f.boss||b.k==='harpune'){drawGeschoss(b);continue}cx.save();cx.translate(b.x,b.y);cx.scale(ggr(b.k),ggr(b.k));cx.translate(-b.x,-b.y);drawGeschoss(b);cx.restore()}hKampf.einschlaege();cx.globalCompositeOperation='lighter';for(const r of BR)drawBR(r);
+/*LOCH*/
+// Harry 31.12.: keine Rakete ist dicker als die gemalte Öffnung. OEFF Soldaten je Satz und Platz 0-3 in Figur-Punkten, OEF Bosse und Wächter in Bühnen-Punkten, BRTG gezeichnete Breite bei z=1
+const OEFF={1:[0,21,0,23],'1a':[10],'1b':[0,15],'1e':[0,25,0,23],'1g':[0,15],2:[0,15,10,18],'2a':[0,15,10,18],'2b':[0,13,10],'2e':[0,17,10,20],'2f':[0,17,10,18],'2g':[0,15,10],
+ 3:[0,13,10,20],'3a':[0,13,10,23],'3b':[0,13,10,12],'3e':[0,15,10,17],'3f':[0,17,10,25],'3g':[0,14,10,12],
+ 4:[0,17,10,11],'4a':[0,15,10,17],'4b':[0,15,10,11],'4e':[0,15,10,11],'4f':[0,15,10,18],'4g':[0,15,10,12],
+ 5:[0,17,18,21],'5a':[0,15,11,11],'5b':[0,15,10,11],'5e':[0,18,10,18],'5f':[0,15,11,11],'5g':[0,20,10,11],
+ 6:[0,26,0,36],'6a':[0,15,0,10],'6b':[0,11,0,15],'6e':[0,18,0,13],'6f':[0,18,0,12],'6g':[0,11,0,15],
+ 7:[0,11,10],'7a':[0,11,10],'7b':[0,11,18],'7e':[0,11,10],'7f':[0,11,10],'7g':[0,11,23],
+ 8:[0,12,18,20],'8a':[0,15,10,11],'8b':[0,11,10,10],'8e':[0,18,18,18],'8f':[0,17,10,11],'8g':[0,13,10,11],
+ 10:[0,15,10],'10a':[0,13,10],'10b':[0,13,10],'10e':[0,13,10],'10f':[0,13,10],'10g':[0,13,10]},
+OEF={lochrakete:26,lochbombe:26,dorn:20,pilum:22,schrott:36,haimaul:28,adler:18,flossentorpedo:36,feder:12,hschildraketen:14,hdruckrakete:14,hraeumrakete:28,hpanzerabwehr:13,hbunkerbrecher:11,hwirbelrakete:20,hbogenrakete:13},
+BRTG={prachtrakete:62,lochrakete:62,lochbombe:81,dorn:48,pilum:40,schrott:76,haimaul:42,adler:54,flossentorpedo:60,feder:36},
+// Faktor 0-1 auf das fertig skalierte Geschoss; g = dessen sonstige Vergrößerung, hw = Höhe eines Wächter-Geschosses
+lochQ=(b,g,KG,hw)=>{const f=b.f,z=b.z||1,L=f.boss||f.hw?OEF[b.stil]:(OEFF[f.za]?.[f.s]||0)*KG;if(!L)return 1;
+ const w=hw||(b.stil?(BRTG[b.stil]||0)*z:{rakete:34,torpedo:32,lenk:22*z,cluster:36*z,bombe:34*z,granate:18*z,kugel:18*z}[b.k]||0)*g;return w>L?L/w:1};
+/*/LOCH*/
+function drawBS(){for(const f of FOES)if(f.bang){if(f.bt)btMalen(f,bossAl(f),1);if(f.te)teileMalen(f,bossAl(f),1)}schRakMalen();for(const b of BS){if(!b.f||b.k==='harpune'){drawGeschoss(b);continue}let g=b.f.boss?1:ggr(b.k);g*=lochQ(b,b.f.boss?bR(b.f.boss,'geschoss'):g,KG,b.f.hw&&STIL[b.stil]?.hoehe?.(b));cx.save();cx.translate(b.x,b.y);cx.scale(g,g);cx.translate(-b.x,-b.y);drawGeschoss(b);cx.restore()}hKampf.einschlaege();cx.globalCompositeOperation='lighter';for(const r of BR)drawBR(r);
  for(const f of FOES)if(f.fl>0){radial(f.x,f.y-BO[f.boss].u*.5,900,'rgba(255,250,230,1)','rgba(255,170,70,0)',Math.min(.7,f.fl/8))}
  cx.globalCompositeOperation='source-over'}
 // Fernkaempfer: Bodengegner stehen am rechten Rand, Flieger darueber. Kommt der Mech naeher, weichen sie zurueck
@@ -1151,7 +1169,7 @@ function foeStep(f,dt){if(f.hp>0&&!ok(FIM[f.za]))return; /* Bild lädt noch: nic
  if(f.hw)HWAECHTER.schritt(f,dt,f=>{wackle(5);window.HOEHLE&&HOEHLE.treffer(f.x);dirt(f.x,f.y,14)});
  if(!f.an||f.x>CW-90||f.hw&&!f.da||f.kr&&f.po<SPF)return;f.wi??=Math.floor(rnd(0,2));const w=o.qs[f.wi%o.qs.length];f.cd-=dt;if(f.cd<=0&&!f.q){f.cd=rnd(26,44); /* Harry 27.12.: schießen statt boxen, also öfter */f.q={i:0,t:0}}
  if(f.q){f.q.t+=dt;while(f.q&&f.q.t>=f.q.i*w.i+(w.v||0)){bossFeuer(f,w,f.q.i++);if(f.hw)HWAECHTER.schuss(f);if(f.q.i>=w.n){f.q=null;f.wi++}}}}
-const S1=Math.sin,lad=f=>!f.q&&f.cd<10&&f.x<CW-90&&!f.dead?1-f.cd/10:0,ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const S1=Math.sin,lad=f=>{const d=f.za==='1e'&&f.s===3?24:10;return !f.q&&f.cd<d&&f.x<CW-90&&!f.dead?1-f.cd/d:0},ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 // Haltung einmal je Bild ausrechnen, foeW verbiegt damit jeden Punkt (ab Fuss): Beine, Oberkoerper, Waffe, Fluegel
 const FLUG={2:[17,4.6],3:[24,1.7],5:[34,1],6:[20,1.9],8:[20,.8],9:[17,4.6]}; // Fluegelschlag: Weite, Tempo
 function haltung(f){if(f.kr)return{s:2,H:GD.kr[2].h,b:GD.kr[2].b,a:.012*Math.sin(TM*.03)+f.nk,ox:0,oy:20*Math.sin(TM*.045),F:0,fl:0,l:0}; // Schlachtkreuzer: ruhig und starr
@@ -1421,7 +1439,7 @@ function drawFoes(nur){let blitz_=null;if(window.NEUTOD)for(const f of FOES)teil
  cx.fillStyle='rgba(0,0,0,'+(fl?.15:.28)+')';cx.beginPath();cx.ellipse(f.x+h.ox+(o.L?h.c*.6:0),fl?f.y+(GYb+16-f.y)/KG:f.y-2,o.b*(fl?.55:.85),fl?8:13,0,0,PI*2);cx.fill();
  cx.save();cx.translate(f.x+(st===3?rnd(-4,4):0),f.y);foeMesh(f,h);GEG.fahrwerk(cx,f,h,o,FIM[f.za]);
  cx.globalCompositeOperation='lighter';const q=foeW(h,e[0],e[1]),r=(f.s===3?32:22)*(1+h.l*.3);radial(q[0],q[1],r,'rgba(255,70,40,1)','rgba(255,20,0,0)',.28+.1*S(f.t*.9)+.25*h.l); // Auge glimmt, vor dem Schuss heller
- if(h.l)for(const m of o.q.g||o.q.m){const p=foeW(h,m[0],m[1]);radial(p[0],p[1],(f.s===3?46:30)*h.l,'rgba('+c+',1)','rgba('+c+',0)',h.l*.8);radial(p[0],p[1],12*h.l,'rgba(255,255,240,1)','rgba('+c+',0)',h.l)}
+ if(h.l)for(const m of o.q.g||o.q.m){const p=foeW(h,m[0],m[1]);radial(p[0],p[1],(f.za==='1e'&&f.s===3?90:f.s===3?46:30)*h.l,'rgba('+c+',1)','rgba('+c+',0)',h.l*.8);radial(p[0],p[1],12*h.l,'rgba(255,255,240,1)','rgba('+c+',0)',h.l)}
  cx.restore();blitz_=f;cx.globalCompositeOperation='source-over';if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);
  const E=IE.some(e=>e.f===f)?0:st===7?IM.e7:st===10?IM.e10:0;if(ok(E)){const w2=(st===7?150:120)*Math.max(1,o.b/90),h2=w2*E.naturalHeight/E.naturalWidth*(st===10?1+.15*S(f.x+performance.now()/70):1);cx.globalAlpha=Math.min(.9,f.stt/6);cx.drawImage(E,f.x-w2/2,f.y+8-h2-(st===10?50:0),w2,h2);cx.globalAlpha=1}if(A)cx.restore()}finally{cx.restore();if(blitz_){mFlash(blitz_);blitz_=null}}}}
 function drawLeben(){for(const f of FOES){if(f.kr&&(f.po<SPF||f.vor&&!(f.vk>=1))||torDrin(f)&&f.x>(HTOR[torName(f)]?.x??0)||f.schiff===2&&f.ft<.4||drin(f)||f.boss||f.hp<=0||f.dead||unter(f)||!ok(FIM[f.za]))continue;
@@ -2587,6 +2605,7 @@ const HKAMPF = (() => {
       mal(b) { const q = (G * GGR * 0.7 * (/schuss|laser|splitter/.test(b.k) ? 1 : 1.3) * (b.f.hw < 100 ? 1.35 : 1)) / ggr(b.k) / (b.z || 1); cx.scale(q, q); mal(b); }, // schwerer Schuss größer
       hit(b) { knall(n, b.x, b.y, (/schuss|laser|splitter/.test(b.k) ? 0.85 : 1.35) * (b.f.hw < 100 ? 1.25 : 1)); },
       muendung(u, z, r) { if (aus()) return; cx.scale(z * G * 1.7, z * G * 1.7); muendung(u, z, r); } };
+    if (S.w) STIL['h' + n].hoehe = (b) => 0.4 * S.w * G * GGR * 0.91 * (b.f.hw < 100 ? 1.35 : 1); // gezeichnete Dicke der Rakete in Bühnen-Punkten
     if (S.vor) STIL['h' + n].vor = (b) => { cx.save(); cx.translate(b.x, b.y); cx.scale(1 / ggr(b.k), 1 / ggr(b.k)); cx.translate(-b.x, -b.y); S.vor(b); cx.restore(); cx.globalAlpha = 1; }; // Spur in Bühnen-Punkten
   }
   const einschlaege = () => {
@@ -2729,7 +2748,7 @@ const HKNEU = (() => {
     knall(u) { blitz(q * 170, c)(u); if (druck) { const w = 1 - (1 - u) ** 3; ring(170 * q * w, 150 * q * w, '255,238,205', 9 * (1 - u) + 1, 0.8 * (1 - u)); } } });
   // Rakete: w = Länge, trieb = [Länge, Dicke, Farbe], rauch wie oben, weg(u, i, w) = Abweichung der i-ten Rakete, huelle = [Rumpf, Spitze] statt des Mech-Bildes
   let FOLGE = 0;
-  const rakete = ({ c = '255,160,70', w = 78, v = 38, h = [0, 0], huelle, trieb = [62, 7, '255,170,70'], rauch = [20, 13, 42], salve = 3, weg = () => 0, q = 0.66, F = 120, bricht, stoss = 7, druck }) => ({ d: 7, c, v, h, bricht,
+  const rakete = ({ c = '255,160,70', w = 78, v = 38, h = [0, 0], huelle, trieb = [62, 7, '255,170,70'], rauch = [20, 13, 42], salve = 3, weg = () => 0, q = 0.66, F = 120, bricht, stoss = 7, druck }) => ({ w, d: 7, c, v, h, bricht,
     ab(x, y) { for (let i = 0; i < stoss; i++) dampf(x + 40 + i * 13, y + rnd(-9, 9), rnd(18, 30) * (w / 78), rnd(2, 6), rnd(-0.6, 0.2), rnd(18, 30), i % 3 === 2); funke(x + 40, y, 6, 12); },
     schuss: (u) => feuerstoss(u, F, c),
     mal() { strahlTrieb(-w * 0.44, ...trieb); cx.scale(1, -1); const im = IM.rakete; if (huelle || !ok(im)) rak(w * 0.95, w * 0.2, ...(huelle || ['#d9dce2', '#d8362c'])); else { const H = (w * im.naturalHeight) / im.naturalWidth; cx.drawImage(im, -w / 2, -H / 2, w, H); } },

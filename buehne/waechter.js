@@ -668,12 +668,12 @@
     // alle Bilder sind aus einem Master, ein Bezugspunkt für alle. a Säge, b Rakete, c Flammen
     const F = FIGUREN[7], an = (n, m = [90, 620]) => (F.posen[n] = [0.5, 0, m, 0, [670, 1048]]);
     delete F.schwebt; F.posen = {};
-    an('stehen-1'); an('a-3', [210, 165]); an('b-3'); // das Säge-Schussbild sprang am Rumpf: er wirft aus dem Ausholbild
+    an('stehen-1', [600, 840]); an('b-3'); // Säge aus dem Stand: beide Säge-Bilder sprangen an Rumpf und Kopf
     an('b-4', [880, 230]); an('flammen-2'); an('flammen-3', [352, 508]);
     for (let i = 1; i <= 5; i++) an('tod-' + i);
     ABLAUF[7] = { ruhe: [['stehen-1', 20]], geht: 'stehen-1', wach: 'stehen-1',
-      laden: { a: 'a-3', b: 'b-3', c: 'flammen-2' }, feuer: { a: ['a-3'], b: ['b-4'], c: ['flammen-3'] },
-      nach: { a: [['a-3', 5]], b: [['b-4', 5]], c: [['flammen-3', 5]] },
+      laden: { a: 'stehen-1', b: 'b-3', c: 'flammen-2' }, feuer: { a: ['stehen-1'], b: ['b-4'], c: ['flammen-3'] },
+      nach: { a: [['stehen-1', 5]], b: [['b-4', 5]], c: [['flammen-3', 5]] },
       zuck: [['stehen-1', 1]] }; // Treffer zeigt der Rückstoß
   }
   // Harry 31.12. „ruckelt“: die Bildwechsel im Stand waren eine Diashow. Ein Ruhebild (Schweben und Atmen macht der Code),

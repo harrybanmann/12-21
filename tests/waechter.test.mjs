@@ -122,6 +122,9 @@ assert.equal(new Set(stile).size, 48);
     vor = s;
   }
   assert.deepEqual(folge, ["stoss", "offen", "funken", "zurueck"]);
+  // das ruhige Schweben kommt weich zurück, kein Sprung am Ende des Angriffs
+  assert.ok(W.ruheAnteil(35.99, 0) > 0.99 && W.ruheAnteil(18, 0) === 0 && W.ruheAnteil(-1, 0) === 1);
+  for (let j = 0.1; j < 36; j += 0.1) assert.ok(Math.abs(W.ruheAnteil(j, 0) - W.ruheAnteil(j - 0.1, 0)) < 0.02, "Schwebesprung bei " + j);
   assert.ok(W.flugStand(F, 9, 0, ziel).dx < -1000, "er kommt beim Mech an");
   assert.ok(Math.hypot(vor.dx, vor.dy) < 20 && Math.abs(vor.dreh) < 0.01, "er ist wieder an seinem Platz");
   assert.equal(W.flugStand(F, -1, 0).bild, "schweben");

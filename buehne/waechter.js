@@ -798,6 +798,8 @@
     const u = sanft((j - FLUG - GRIFF) / HEIM);
     return { bild: 'zurueck', dx: x * (1 - u), dy: y * (1 - u) - 45 * Q * Math.sin(Math.PI * u), dreh: (-0.22 * Math.exp(-GRIFF / 3)) * (1 - u) + 0.16 * Math.sin(Math.PI * u) };
   }
+  // Anteil des ruhigen Schwebens (0..1): blendet auf dem Rückflug wieder ein, sonst spränge er am Ende
+  const ruheAnteil = (j, hol) => { if (!(j >= 0)) return 1 - hol; const u = Math.max(0, Math.min(1, (j - FLUG - GRIFF) / HEIM)); return u * u * (3 - 2 * u); };
   // Zeichnet in den Einheiten der Figur; bild(name, x, y) malt das gefärbte Bild und gibt seine Größe zurück
   // Harry 29.12.2026 zu Stand 7: „ich hoffe der boss bewegt sich auch mehr im spiel“. Der gemalte Wächter lebt: er atmet,
   // wiegt sich, hebt Schultern und beide Arme, droht alle paar Sekunden, lehnt sich beim Ausholen zurück und wirft sich in
@@ -843,7 +845,7 @@
     const S = flugStand(F, j, hol, ziel);
     f.aus = [S.dx * KG * m, S.dy * KG * m]; // Flugweg in Bühnenpunkten: Schattenring und Lebensbalken ziehen mit
     // in Ruhe schwebt er in einer weichen Acht und neigt sich mit
-    const frei = st ? 0 : 1 - hol, wx = frei * 14 * Q * Math.sin(TM * 0.055), wy = frei * 9 * Q * Math.sin(TM * 0.11);
+    const frei = ruheAnteil(j, hol), wx = frei * 14 * Q * Math.sin(TM * 0.055), wy = frei * 9 * Q * Math.sin(TM * 0.11);
     const gx = (RACHEN[0] - SOHLE[0]) * 2 * GROSS, gy = (RACHEN[1] - SOHLE[1]) * 2 * GROSS;
     cx.save(); cx.translate(F.mitte + S.dx + wx + gx, F.hoch + S.dy + wy + gy); cx.rotate(S.dreh + frei * 0.045 * Math.sin(TM * 0.055 + 0.8)); cx.translate(-gx, -gy); cx.scale(GROSS, GROSS);
     bild(S.bild, -SOHLE[0] * 2, -SOHLE[1] * 2, leben(TM, j, hol, f.hit), SOHLE[1]);
@@ -851,7 +853,7 @@
     if (S.bild === 'funken') { cx.save(); cx.globalCompositeOperation = 'lighter'; radial(ziel[0], ziel[1], (34 + Math.random() * 26) * Q, 'rgba(225,250,255,1)', 'rgba(60,180,255,0)', 0.55 + Math.random() * 0.35); cx.restore(); }
   }
   window.HWAECHTER = {
-    FIGUREN, haltung, flugStand, leben, versatz, regung, REGUNG,
+    FIGUREN, haltung, flugStand, ruheAnteil, leben, versatz, regung, REGUNG,
     laden,
     // Nummer der Figur, wenn alles geladen ist, sonst 0
     bereit: (n) => { const F = laden(n); return F && Object.values(F.bilder).every(ok) ? n : 0; },

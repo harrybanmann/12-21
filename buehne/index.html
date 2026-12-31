@@ -1175,7 +1175,7 @@ function bossDie(f,dt){if(btBild(f))return btTod(f,dt);const o=BO[f.boss],t=f.de
  for(const p of f.fr||[]){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1.5*dt;p.r+=p.vr*dt;if(p.y>f.y-30){p.y=f.y-30;p.vy*=-.3;p.vx*=.5;p.vr*=.4}if(t<44&&Math.random()<dt*.06)smokeB(f,p.x,p.y,rnd(30,50),1)}}
 function drawBoss(f){const o=BO[f.boss],tot=f.hp<=0,y=bossY(f),tc=BTC[f.boss]||o.c;
  const al=f.bw?bossAl(f):f.dead>62?Math.max(0,(72-f.dead)/10):1;
- cx.save();cx.globalAlpha=.3*al;cx.fillStyle='#000';cx.beginPath();cx.ellipse(f.x,f.y+4,(210-12*Math.sin(f.t*.3))*BG,22*BG,0,0,PI*2);cx.fill();cx.globalAlpha=1;
+ cx.save();for(const b of BS)if(b.f===f&&bsHinten(b))bsMalen(b);cx.globalAlpha=.3*al;cx.fillStyle='#000';cx.beginPath();cx.ellipse(f.x,f.y+4,(210-12*Math.sin(f.t*.3))*BG,22*BG,0,0,PI*2);cx.fill();cx.globalAlpha=1;
  if(!tot){cx.globalCompositeOperation='lighter';cx.save();cx.translate(f.x,f.y);cx.scale(1,.22);radial(0,0,(260+18*Math.sin(f.t*5))*BG,'rgba('+tc+',.9)','rgba('+tc+',0)',.38+.08*Math.sin(f.t*7));cx.restore();cx.globalCompositeOperation='source-over'}
  if(f.te)teileMalen(f,al);else if(f.bw&&f.bang&&!bFig(f)){}else if(f.fr){const q=o.p.s,im=BI[f.boss+'s'];for(const r of f.fr){cx.save();cx.globalAlpha=al;cx.translate(r.x,r.y);cx.rotate(r.r);cx.beginPath();r.P.forEach((v,i)=>cx[i?'lineTo':'moveTo'](v[0]-r.c[0],v[1]-r.c[1]));cx.clip();cx.drawImage(im,-r.c[0],-r.c[1],q[2],q[3]);cx.fillStyle='rgba(20,12,8,.35)';cx.globalCompositeOperation='source-atop';cx.restore()}}
  else{if(bFig(f))cx.globalAlpha=al;cx.translate(f.x+(f.kx||0),y+o.u*.5);cx.rotate(f.tl||0);const F={3:[.43,.84,1,.18+.22*Math.sin(f.t*9)],5:[.43,.86,.16,.2],7:[.75,.93,1,.32],10:[1,.43,.08,.2+.08*Math.sin(f.t*6)]}[f.st];
@@ -1208,7 +1208,11 @@ GROB={patrone:2.5,saeure:1.7,schrott:1.8,schlacke:.7,niete:.8},
 lochQ=(b,g,KG,hw)=>{const f=b.f,z=b.z||1,L=f.boss||f.hw?OEF[b.stil]:(b.lo||OEFF[f.za]?.[f.s]||0)*KG;if(!L)return 1;
  const w=hw||(b.stil?(BRTG[b.stil]||0)*z*(GROB[b.stil]||1):{rakete:34,torpedo:32,lenk:22*z,cluster:36*z,bombe:34*z,granate:18*z,kugel:18*z}[b.k]||0)*g;return w>L?L/w:1};
 /*/LOCH*/
-function drawBS(){for(const f of FOES)if(f.bang){if(f.bt)btMalen(f,bossAl(f),1);if(f.te)teileMalen(f,bossAl(f),1)}schRakMalen();for(const b of BS){if(b.im){if(ok(b.im)){cx.save();cx.translate(b.x,b.y);cx.rotate(b.a-PI);cx.drawImage(b.im,-52,-20,104,41);cx.restore()}continue}if(!b.f||b.k==='harpune'){drawGeschoss(b);continue}let g=b.f.boss?1:ggr(b.k);g*=lochQ(b,b.f.boss?bR(b.f.boss,'geschoss'):g,KG,b.f.hw&&STIL[b.stil]?.hoehe?.(b));cx.save();cx.translate(b.x,b.y);cx.scale(g,g);cx.translate(-b.x,-b.y);drawGeschoss(b);cx.restore()}hKampf.einschlaege();cx.globalCompositeOperation='lighter';for(const r of BR)drawBR(r);
+// Boss 4, 5, 8, 11: Waffen am rechten Arm und an der Hüfte. Ihre Geschosse fliegen hinter dem Körper durch, nicht quer davor (Harry 31.12., Punkt 5)
+const BHINTEN=[4,5,8,11];
+function bsHinten(b){const f=b.f;if(!f||!BHINTEN.includes(f.boss)||b.im)return false;b.hi??=b.x>f.x-40;return b.hi&&f.hp>0&&b.x>f.x+BO[f.boss].p.s[0]}
+function bsMalen(b){if(b.im){if(ok(b.im)){cx.save();cx.translate(b.x,b.y);cx.rotate(b.a-PI);cx.drawImage(b.im,-52,-20,104,41);cx.restore()}return}if(!b.f||b.k==='harpune'){drawGeschoss(b);hKampf.schweif(b);return}let g=b.f.boss?1:ggr(b.k);g*=lochQ(b,b.f.boss?bR(b.f.boss,'geschoss'):g,KG,b.f.hw&&STIL[b.stil]?.hoehe?.(b));cx.save();cx.translate(b.x,b.y);cx.scale(g,g);cx.translate(-b.x,-b.y);drawGeschoss(b);cx.restore();hKampf.schweif(b)}
+function drawBS(){for(const f of FOES)if(f.bang){if(f.bt)btMalen(f,bossAl(f),1);if(f.te)teileMalen(f,bossAl(f),1)}schRakMalen();for(const b of BS)if(!bsHinten(b))bsMalen(b);hKampf.einschlaege();cx.globalCompositeOperation='lighter';for(const r of BR)drawBR(r);
  for(const f of FOES)if(f.fl>0){radial(f.x,f.y-BO[f.boss].u*.5,900,'rgba(255,250,230,1)','rgba(255,170,70,0)',Math.min(.7,f.fl/8))}
  cx.globalCompositeOperation='source-over'}
 // Fernkaempfer: Bodengegner stehen am rechten Rand, Flieger darueber. Kommt der Mech naeher, weichen sie zurueck
@@ -2994,11 +2998,11 @@ const HKNEU = (() => {
       mal(b) { const q = 1 / ggr(b.k) / (b.z || 1); cx.scale(q, q); S.mal(b); }, // hebt die Vergrößerung der Oberwelt-Schüsse auf
       hit(b) { S.hit(b, n); } };
   }
+  const schweif = (b) => { const K = !aus() && b.f?.boss && wuchtVon(b.f, b), l = K?.schweif * Math.min(1, b.u * 6); if (!(l > 0)) return;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); leucht(() => { glanz(-14, 0, 34, K.c, 0.9); cx.globalAlpha = 0.55; keil(Math.PI, 6, l, 13, 'rgb(' + K.c + ')'); cx.globalAlpha = 0.9; keil(Math.PI, 6, l * 0.55, 6, '#fff3d0'); }); cx.restore(); };
   const einschlaege = () => {
     EIN = EIN.filter((e) => TM - e.t < e.d && e.t - TM < 20);
     for (const e of EIN) { if (TM < e.t) continue; if (e.f && e.f.hp > 0) (e.x = e.f.x + e.dx), (e.y = e.f.y + e.dy); cx.save(); cx.translate(e.x, e.y); cx.scale(e.k, e.k); NEUE[e.stil][e.art](Math.max(0.02, (TM - e.t) / e.d), e.s, e); cx.restore(); cx.globalAlpha = 1; }
-    if (!aus()) for (const b of BS) { const K = b.f?.boss && wuchtVon(b.f, b), l = K?.schweif * Math.min(1, b.u * 6); if (!(l > 0)) continue;
-      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); leucht(() => { glanz(-14, 0, 34, K.c, 0.9); cx.globalAlpha = 0.55; keil(Math.PI, 6, l, 13, 'rgb(' + K.c + ')'); cx.globalAlpha = 0.9; keil(Math.PI, 6, l * 0.55, 6, '#fff3d0'); }); cx.restore(); }
     if (!aus()) for (const f of FOES) if ((WUCHT[f.hw] || BWUCHT[f.boss]) && f.hp > 0) wuchtLaden(f);
     if (!aus()) for (const f of FOES) { // Energiewaffen laden sichtbar auf, bevor der erste Schuss fällt
       const a = f.wu?.a; if (!(a > 0.04) || f.q || f.hp <= 0) continue;
@@ -3176,11 +3180,12 @@ const HKNEU = (() => {
     t.liegt = 1; t.T = t.a;
   };
   const bossStrahl = (r) => !!r.f.boss && !aus() && wuchtVon(r.f, r) && { strahl(r, L, u) { const a = Math.min(1, u * 7) * Math.min(1, (1 - u) * 4); if (a > 0) wuchtStrahl(r, L, a); } };
-  return { einschlaege, zerspringen, fallen, wuchtSchuss, wuchtTreffer, bossStrahl };
+  return { einschlaege, schweif, zerspringen, fallen, wuchtSchuss, wuchtTreffer, bossStrahl };
 })();
 const HMODERN = [3, 7, 8, 9, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112];
 const hKampf = {
   einschlaege() { HKAMPF.einschlaege(); HKNEU.einschlaege(); },
+  schweif(b) { HKNEU.schweif(b); },
   wuchtSchuss: (...a) => HKNEU.wuchtSchuss(...a), wuchtTreffer: (...a) => HKNEU.wuchtTreffer(...a), bossStrahl: (...a) => HKNEU.bossStrahl(...a),
   zerspringen(f) { if (!HMODERN.includes(f.hw) && !HWAECHTER.figur(f.hw).posen) return HKAMPF.zerspringen(f); const da = new Set(TRUEMMER); HKNEU.zerspringen(f); for (const x of TRUEMMER) if (!da.has(x)) x.neu = 1; },
   fallen(x, dt) { (x.neu ? HKNEU : HKAMPF).fallen(x, dt); },

@@ -2227,7 +2227,9 @@ const fernDa=()=>FERN.an&&FERN.a>=1&&ok(SCHI)&&!HEIM&&!TOD;
 window.FERNDA=fernDa;
 // Harry 31.12. „Das Raumschiff sieht man nicht“: iPhone leert Zwischen-Leinwände, dann blieben nur Triebwerke und Torlicht. Einmal je Sekunde nachsehen, leer = neu bauen
 function fernLeer(jetzt){if(!FERNB||jetzt-(FERNB.t||0)<1000)return false;FERNB.t=jetzt;return !FERNB.c.getContext('2d').getImageData(FERNB.c.width>>1,Math.round(FERNB.c.height*.55),1,1).data[3]}
-for(const e of ['visibilitychange','pageshow'])addEventListener(e,()=>{FERNB=null});
+// dasselbe beim Kreuzer vorn (Harry 31.12. „Wird nicht angezeigt“: Türme und Triebwerke da, Rumpf weg). Leer, auch gleich beim Bauen: ab dann das Originalbild malen (ohne Ruß und Rückstoß)
+function rumpf(im,jetzt){if(im===SCHI||jetzt-(im.t||0)<250)return im;im.t=jetzt;let a=0;try{a=im.getContext('2d').getImageData(im.width>>1,Math.round(im.height*.55),1,1).data[3]}catch{}if(a)return im;SCHK={roh:1};return SCHI}
+for(const e of ['visibilitychange','pageshow'])addEventListener(e,()=>{FERNB=null;SCHK={};for(const k in KAMF)delete KAMF[k]});
 function fernMalen(){const jetzt=performance.now(),dt=Math.min(.1,(jetzt-FERN.t)/1000);FERN.t=jetzt;
  if(!FERN.an||!SCHZ||!ok(SCHI)||HEIM||TOD){FERN.a=0;return}FERN.a=Math.min(1,FERN.a+dt/2.2);
  if(FOES.some(f=>f.kr))return; // er ist nach vorn gekommen: nicht zweimal am Himmel
@@ -2267,13 +2269,13 @@ function materie(f,P){const o=GD[f.za][f.s],s=KG*(f.sk||1),e=sanft(P.e);if(e<=0)
 const SCHMG=[0,[[0.231,0.212],[0.606,0.022],[0.246,0.941]],[[0.312,0.240],[0.448,0.160],[0.294,0.892]],[[0.258,0.171],[0.573,0.028],[0.250,0.974]],[[0.431,0.121],[0.585,0.019],[0.398,0.895]],[[0.475,0.040],[0.472,0.973]],[[0.346,0.164],[0.535,0.032],[0.537,0.965]],[[0.206,0.137],[0.287,0.808]],[[0.352,0.195],[0.463,0.047],[0.469,0.950]],[[0.362,0.123],[0.525,0.020],[0.525,0.906]],[[0.291,0.283],[0.631,0.050],[0.295,0.877]],[[0.354,0.189],[0.540,0.021],[0.535,0.979]]];
 const schPunkt=(f,a,b)=>{const o=GD.kr[2];return foeP(f,(a-.5)*o.w,(b-1)*o.h)},schTor=f=>schPunkt(f,...SCHP[SCHZ-1][0]);
 // drei Schadensstufen: Ruß und glühende Risse nur auf dem Schiff selbst
-function schBild(n){if(SCHK[n])return SCHK[n];const c=document.createElement('canvas'),w=c.width=700,h=c.height=Math.round(700*SCHI.naturalHeight/SCHI.naturalWidth),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(SCHI,0,0,w,h);g.globalCompositeOperation='source-atop';
+function schBild(n){if(SCHK.roh)return SCHI;if(SCHK[n])return SCHK[n];const c=document.createElement('canvas'),w=c.width=700,h=c.height=Math.round(700*SCHI.naturalHeight/SCHI.naturalWidth),g=c.getContext('2d',{willReadFrequently:true});if(!g){SCHK={roh:1};return SCHI}g.imageSmoothingQuality='high';g.drawImage(SCHI,0,0,w,h);g.globalCompositeOperation='source-atop';
  for(let i=0;i<n*4;i++){const x=w*(.14+.72*zuf(i,3)),y=h*(.28+.5*zuf(i,5)),r=w*(.045+.05*zuf(i,7)),G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,'rgba(8,6,6,.92)');G.addColorStop(.55,'rgba(14,10,9,.6)');G.addColorStop(1,'rgba(14,10,9,0)');g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2);
   g.lineCap='round';for(const[b,f]of[[5,'rgba(255,90,20,.5)'],[1.8,'rgba(255,205,120,.95)']]){g.strokeStyle=f;g.lineWidth=b;for(let k=0;k<3;k++){const a=zuf(i,11+k)*6.3;g.beginPath();g.moveTo(x,y);for(let j=1;j<4;j++)g.lineTo(x+Math.cos(a+(zuf(i+j,k)-.5)*.9)*r*.24*j,y+Math.sin(a+(zuf(i+j,k)-.5)*.9)*r*.24*j);g.stroke()}}}
  return SCHK[n]=c}
 // Harry 31.12.: die feuernde Waffe bewegt sich. Jedes Rohr rutscht entlang seiner Achse in den Turm und federt zurück;
 // ausgeschnitten wird nur der Streifen ab der Mündung, so bleiben weder Schatten noch Löcher
-let SRB=null;function schRueck(im,q){const G=SCHMG[SCHZ-1];if(!G||q<.03)return im;const w=im.width,h=im.height,c=SRB||(SRB=document.createElement('canvas')),g=c.getContext('2d');c.width=w;c.height=h;g.drawImage(im,0,0);
+let SRB=null;function schRueck(im,q){const G=SCHMG[SCHZ-1];if(!G||q<.03||im===SCHI)return im;const w=im.width,h=im.height,c=SRB||(SRB=document.createElement('canvas')),g=c.getContext('2d',{willReadFrequently:true});if(!g)return im;c.width=w;c.height=h;g.drawImage(im,0,0);
  const L=w*.085,D=w*(SCHZ===9?.078:.06),r=w*.028*Math.min(1,q),v=w*.012;for(const[a,b]of G){const t=b<.5?.34:-.34;g.save();g.translate(a*w,b*h);g.rotate(t);g.beginPath();g.rect(-v,-D/2,L+v,D);g.clip();g.clearRect(-v,-D/2,L+v,D);
   g.translate(r,0);g.beginPath();g.rect(-v,-D/2,L+v-r,D);g.clip();g.rotate(-t);g.translate(-a*w,-b*h);g.drawImage(im,0,0);g.restore()}return c}
 const schStufe=f=>{const u=f.hp/f.mx;return u>.75?0:u>.5?1:u>.25?2:3};
@@ -2350,7 +2352,7 @@ function schiffMalen(f){if(!ok(SCHI))return;const tot=f.hp<=0;const P=schPortalP
 function schiffBild(f,tot){
  const o=GD.kr[2],h=haltung(f),[x,y]=foeP(f,0,-o.h*.5),w=SCHB,H=o.h*KG,t=TM,[T,,D,L]=SCHP[SCHZ-1];cx.save();cx.translate(x,y);cx.rotate(h.a);
  cx.globalCompositeOperation='lighter';if(!tot)for(const[a,b]of D){const q=.8+.2*Math.sin(t*3+b*9);cx.save();cx.translate((a-.5)*w,(b-.5)*H);cx.scale(2.6,1);radial(30,0,58*q,'rgba(120,200,255,1)','rgba(40,90,255,0)',.85);radial(12,0,26*q,'rgba(255,255,255,1)','rgba(150,215,255,0)',1);cx.restore()}
- cx.globalCompositeOperation='source-over';const im=tot?schBild(3):schRueck(schBild(schStufe(f)),f.mg||0);cx.drawImage(im,-w/2,-H/2,w,H);cx.globalCompositeOperation='lighter';if(f.hit>0||tot){cx.globalAlpha=tot?.22+.2*Math.sin(f.dead*2.4):.1;cx.drawImage(im,-w/2,-H/2,w,H);cx.globalAlpha=1}
+ cx.globalCompositeOperation='source-over';const n0=performance.now(),im=rumpf(tot?schBild(3):schRueck(rumpf(schBild(schStufe(f)),n0),f.mg||0),n0);cx.drawImage(im,-w/2,-H/2,w,H);cx.globalCompositeOperation='lighter';if(f.hit>0||tot){cx.globalAlpha=tot?.22+.2*Math.sin(f.dead*2.4):.1;cx.drawImage(im,-w/2,-H/2,w,H);cx.globalAlpha=1}
  schKamMalen(w,H,tot);if(tot)schRisse(f,w,H);
  for(let i=0;i<(tot?3:schStufe(f))*2;i++)radial((-.36+.72*zuf(i,3))*w,(-.22+.5*zuf(i,5))*H,46+14*Math.sin(t*1.7+i*2),'rgba(255,170,70,1)','rgba(255,60,10,0)',.55+.2*Math.sin(t*2.3+i)); // Brände
  const tx=(T[0]-.5)*w,ty=(T[1]-.5)*H;if(TOR&&!tot){cx.save();cx.translate(tx,ty);cx.scale(1.7,.6);radial(0,0,120*TOR,'rgba(255,90,50,1)','rgba(255,20,0,0)',.75*TOR);cx.restore();const g=cx.createLinearGradient(0,ty,0,ty+420);g.addColorStop(0,'rgba(255,80,45,.42)');g.addColorStop(1,'rgba(255,40,20,0)');cx.globalAlpha=TOR;cx.fillStyle=g;cx.beginPath();cx.moveTo(tx-70,ty);cx.lineTo(tx+70,ty);cx.lineTo(tx+190,ty+420);cx.lineTo(tx-190,ty+420);cx.fill();cx.globalAlpha=1}

@@ -317,7 +317,7 @@ Object.assign(GD,{"12a":[{"w":262,"h":321,"ox":-131,"oy":-320,"b":131,"x":0,"q":
  G={k:'granate',n:2,i:5,z:.75,c:'255,170,70',h:[150,190]},
  R=m=>({k:'rakete',n:2,i:5,z:.9,c:'255,170,70',stil:'prachtrakete',m}),
  wespe=(stachel,augen)=>[L(3,[stachel]),F(2,augen,.55)],katze=(maul,auge)=>[F(2,[maul],1.2),L(3,[auge])];
- for(const[za,s,qs,glut]of[['1',0,[L(3)]],['1a',0,[G]],['1a',1,[L(2)]],['1a',3,[L(4)]],['1f',0,[L(3)]],['1f',1,[L(2)]],['1f',3,[L(4)]],['1b',0,[L(3)]],['1g',0,[L(3)]],
+ for(const[za,s,qs,glut]of[['1',0,[L(3)]],['1e',0,[L(3)]],['1a',0,[G]],['1a',1,[L(2)]],['1a',3,[L(4)]],['1f',0,[L(3)]],['1f',1,[L(2)]],['1f',3,[L(4)]],['1b',0,[L(3)]],['1g',0,[L(3)]],
   ['1b',1,[R([[-20,-278],[14,-262]])]],['1g',1,[R([[-20,-296],[14,-280]])]],
   ['1b',2,wespe([6,-6],[[-73,-137],[-38,-137]]),[6,-6]],['1g',2,wespe([70,-22],[[-86,-148],[-46,-150]]),[70,-22]],
   ['1b',3,katze([-158,-195],[-147,-260])],['1g',3,katze([-165,-197],[-156,-267])]]){
@@ -327,11 +327,11 @@ Object.assign(GD,{"12a":[{"w":262,"h":321,"ox":-131,"oy":-320,"b":131,"x":0,"q":
 {const ART={s:{k:'schuss',n:4,i:2,z:.6,c:'255,200,90'},g:{k:'granate',n:1,i:1,z:.8,c:'255,170,70'},k:{k:'kugel',n:1,i:1,z:.8,c:'255,170,70'},r:{k:'rakete',n:2,i:5,z:.7,c:'255,170,70'},
   l:{k:'laser',n:3,i:3,z:.65,c:'255,60,45'},b:{k:'bolzen',n:2,i:5,z:.55,c:'220,255,90'},t:{k:'torpedo',n:1,i:1,z:.8,c:'255,170,70'},n:{k:'lenk',n:3,i:4,z:.7,c:'255,170,70'},q:{k:'rail',n:1,i:1,z:.8,c:'185,130,255'}};
  for(const[za,zeilen]of Object.entries({2:'sgsg sgsg sgss sgsg sgsg sgss',3:'sksg sksg skss sksg sksg skss',4:'skss sksg skss skss sksg skss',5:'sgrk sgsr sgsr sgsk sgsr sgsr',
-  6:'sksr skss sksg skss skss sksg',7:'sgns sgss sgsl sgss sgss sgsl',8:'sgtg sgsr ssss sgsg sgsr ssss',9:'--b- --b- --b- --b- --b- --b-',10:'sks- sks- sks- sks- skss sks-',11:'bq-- bq-- bq-- bq-- bq-- bq--'}))
+  6:'sksr skss sksg skss skss sksg',7:'sgns sgss sgsl sgss sgss sgsl',8:'sgtg sgsr ssss sgsg sgsr ssss',9:'--b- --b- --b- --b- --b- --b-',10:'sks- sks- sks- sks- skss sks-',11:'bq-- bq-- bqb- bq-- bq-- bqb-'}))
   zeilen.split(' ').forEach((z,r)=>[...z].forEach((a,i)=>{const o=GD[za+['','a','b','e','f','g'][r]]?.[i];if(!o||a==='-')return;
    const alt=o.qs,salve=alt.reduce((n,w)=>n+w.n*w.d,0)/alt.length,w={...ART[a],...alt.find(w=>w.k===ART[a].k)};o.kq=alt;o.qs=[{...w,m:o.q.m,d:salve/w.n}]}));
  // vier Flieger schossen aus Nase oder Fluegel: Muendung an die gemalte Kanone
- for(const[k,m]of[['7b',[-117,-9]],['7g',[-127,-8]],['8b',[-119,-12]],['8g',[-127,-10]]]){const o=GD[k][2];o.q.m=[m];o.qs.forEach(w=>w.m=o.q.m)}}
+ for(const[k,m]of[['7b',[-117,-9]],['7g',[-127,-8]],['8b',[-119,-12]],['8g',[-127,-10]]]){const o=GD[k][2];o.q.g=[m];o.qs.forEach(w=>w.m=o.q.g)}}
 // Nachtliste 15: Gräber unter der Erde sind kein Ziel
 const unter=f=>!!(f.quelle&&f.quelle.graebt>0);
 // wer noch unsichtbar im Portal wartet, ist kein Ziel (Harry 29.12.2026: erst Gegner sehen, dann schießen)
@@ -454,7 +454,7 @@ const BO={"1":{"w":[{"k":"rakete","m":[[-219,167]],"n":6,"i":2.4,"d":0.0442},{"k
 if(window.BOSS_NEU===undefined)window.BOSS_NEU=true;
 // Boss 1 bis 3: eigene Munition. Art, Schaden, Anzahl und Takt der Waffen bleiben, neu sind Aussehen (stil) und die gemalten Muendungen in Prozent des Bildes
 const BSTIL={1:[['fels',[[6.9,46.2],[10.3,44.7],[13.1,48.2],[5.9,50.6],[12.4,52.8],[9,54.1]]],['armlaser',[[8.6,62.4],[90.1,67.7]]],['brocken',[[9.5,49.3]]]],
-2:[['saeure',[[4.2,57.4],[56.5,63]]],['dorn',[[21.7,10.7],[25.3,10.7],[19.7,14.3],[23.4,14.3],[26.4,14.3],[21.7,17.8],[25.3,17.8]]],['kokon',[[4.2,57.4],[56.5,63]]]],
+2:[['saeure',[[4.2,57.4],[56.5,63]]],['dorn',[[21.7,10.7],[25.3,10.7],[19.7,14.3],[23.4,14.3],[26.4,14.3],[21.7,17.8],[25.3,17.8]]],['klauenlaser',[[5.2,67.6],[57.9,73.7]]]],
 3:[['glut',[[30.2,56],[6.2,47.5]]],['patrone',[[59.9,51.5]]],['ofen',[[48.7,28.7]]]],
 4:[['muenze',[[3.5,48],[6.5,45.5],[9.5,48.5],[9,52.5],[6.5,55.5],[3.5,53]]],['barren',[[24.1,11],[66.6,9.6],[24.1,14.5]]],['saegeblatt',[[84.2,59.3]]]],
 5:[['amphore',[[2.9,52.1],[2.9,59.4]]],['pilum',[[26.3,11.8],[72,12.5],[23.2,17.4],[76.6,12.2]]],['speer',[[2.9,52.1],[2.9,59.4]]]],
@@ -738,6 +738,7 @@ const STIL={
   ab(x,y){staub(x+20,y,3,34,1);shards(x,y+10,2,'#6b5548',.5)}},
  // Boss 1 (Harry 31.12.): Laser aus den Rohren an beiden Armen, so tuerkis wie gemalt
  armlaser:{c:'90,240,240',mal(b){STIL.visier.mal(b)},flug(b,w){STIL.visier.flug(b,w)},hit(b){STIL.visier.hit(b)},ab(){}},
+ klauenlaser:{c:'90,240,240',mal(b){STIL.visier.mal(b)},flug(b,w){STIL.visier.flug(b,w)},hit(b){STIL.visier.hit(b)},ab(){}},  // Boss 2, wie armlaser
  visier:{c:'255,60,45',
   mal(b){cx.globalCompositeOperation='lighter';for(const [k,c,a] of [[0,b.c,.35],[1,b.c,.95],[2,'255,240,225',1]]){const h=[34,25,14][k],d=[26,14,6][k];cx.globalAlpha=a;cx.fillStyle='rgb('+c+')';cx.beginPath();cx.moveTo(-d,-h);cx.quadraticCurveTo(d*2.1,0,-d,h);cx.quadraticCurveTo(d*.5,0,-d,-h);cx.fill()}cx.globalAlpha=1;for(let i=1;i<4;i++)radial(-i*20,0,26-i*5,'rgba('+b.c+',1)','rgba('+b.c+',0)',.4-i*.09);cx.globalCompositeOperation='source-over'},
   flug(b,w){if(w(.5))SP.push({x:b.x,y:b.y+rnd(-18,18),vx:rnd(0,3),vy:rnd(-1,1),life:9,max:9,col:b.c})},

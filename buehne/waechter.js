@@ -605,7 +605,6 @@
     2: { wiegt: 0.8, hebt: 30, los: 0.16, regt: { kopf: 0.08, armH: 0.14, uarmH: 0.15, hammer: 0.06, armV: 0.06, kanone: 0.05, schornstein: 0.05, schornsteinH: 0.05 } },
     3: { wiegt: 0.7, hebt: 10, los: 0.09, regt: { kopf: 0.07, arm: 0.05, obenA: 0.09, untenA: -0.09, rohr1: 0.02, rohr2: 0.02 } },
     9: { wiegt: 0.3, hebt: 26, los: 0.16, regt: { rohr: 0.03, kopf: 0.06, kran: 0.07, granate: 0.05 } },
-    7: { wiegt: 0.8, hebt: 30, regt: { kopf: 0.06, kiefer: -0.09 } },
     8: { wiegt: 0.8, hebt: 9, gegen: ['ketteH', 'kette'], regt: { kuppel: 0.025, moerser1: 0.07, moerser2: 0.07, raeumschild: 0.07 } },
   };
   // T: eigene Uhr in Takten, hol, los, dro: Ausholen, Schuss und Drohgebärde (0 bis 1, geglättet in schritt). Takte wie in leben()
@@ -673,12 +672,33 @@
       nach: { a: [['gewehr-2', 3], ['gewehr-3', 4], ['gewehr-4', 5], ['schweb-1', 8]], b: [['strahl-3', 6], ['strahl-4', 8], ['schweb-1', 8]] },
       zuck: [['zuck-1', 3], ['zuck-2', 5]] };
   }
+  // Harry 31.12.: neue gemalte Haltungen für Wächter 5 und 7 (Grafik 2). Wächter 5 ohne das geduckte schweben-3, das zuckte
+  {
+    const F = FIGUREN[5], k = 0.5, fuss = [726, 595], an = (n, m = [175, 318], neig = 0) => (F.posen[n] = [k, 0, m, neig, fuss]);
+    for (const i of [1, 2, 4]) an('schweb-' + i);
+    for (let i = 1; i <= 4; i++) { an('puls-' + i, i === 3 ? [166, 374] : undefined, i === 3 ? NEIG : 0); an('strahl-' + i, i === 3 ? [195, 264] : undefined, i === 3 ? NEIG : 0); }
+    an('zuck-1'); an('zuck-2'); for (let i = 1; i <= 5; i++) an('tod-' + i);
+    ABLAUF[5] = { ruhe: [['schweb-1', 16], ['schweb-2', 16], ['schweb-4', 16], ['schweb-2', 16]], geht: 'schweb-1', wach: 'schweb-1',
+      laden: { a: 'puls-2', b: 'strahl-2' }, feuer: { a: ['puls-3'], b: ['strahl-3'] },
+      nach: { a: [['puls-3', 3], ['puls-4', 6], ['schweb-1', 8]], b: [['strahl-3', 5], ['strahl-4', 8], ['schweb-1', 8]] },
+      zuck: [['zuck-1', 3], ['zuck-2', 5]] };
+  }
+  {
+    const F = FIGUREN[7], fuss = [670, 1048], an = (n, m = [90, 620]) => (F.posen[n] = [0.5, 0, m, 0, fuss]); // Bezug wie die Einzelteile (Mitte, Höhe)
+    F.luft = F.schwebt; delete F.schwebt; F.posen = {};
+    for (let i = 1; i <= 4; i++) { an('stehen-' + i); an('saegen-' + i); an('raketen-' + i, [830, 215]); an('flammen-' + i, [352, 508]); }
+    an('treffer-1'); an('treffer-2'); for (let i = 1; i <= 5; i++) an('tod-' + i);
+    ABLAUF[7] = { ruhe: [['stehen-1', 14], ['stehen-2', 14], ['stehen-3', 14], ['stehen-4', 14]], geht: 'stehen-1', wach: 'stehen-1',
+      laden: { a: 'saegen-2', b: 'raketen-2', c: 'flammen-2' }, feuer: { a: ['saegen-3'], b: ['raketen-3'], c: ['flammen-3'] },
+      nach: { a: [['saegen-3', 4], ['saegen-4', 6], ['stehen-1', 8]], b: [['raketen-3', 4], ['raketen-4', 6], ['stehen-1', 8]], c: [['flammen-3', 4], ['flammen-4', 6], ['stehen-1', 8]] },
+      zuck: [['treffer-1', 3], ['treffer-2', 5]] };
+  }
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;
   const ausListe = (L, t) => { for (const [n, d] of L) if (!d || (t -= d) < 0) return n; };
   // Harry 31.12.: auch die gemalten Wächter mit Beinen fliegen (luft = Höhe in Einheiten der Figur)
   const lift = (F, f) => (F.luft || 0) * mass(F) * (window.EFFEKTE === 'aus' ? 1 : 1 + 0.12 * Math.sin(f.t * 0.12));
   function posenSchritt(f, dt) {
-    const p = (f.fig ||= { n: 'stehen-1', seit: 9, ruhe: 0, pause: 0 }), x = (f.wi || 0) % 2 ? 'b' : 'a', A = ABLAUF[f.hw];
+    const p = (f.fig ||= { n: 'stehen-1', seit: 9, ruhe: 0, pause: 0 }), A = ABLAUF[f.hw], x = 'abc'[(f.wi || 0) % (A.feuer.c ? 3 : 2)]; // Wächter 7 hat drei Angriffe
     p.seit += dt; p.ruhe += dt; p.pause -= dt;
     let z;
     if (f.q) {
@@ -693,7 +713,7 @@
       if (!z && p.zuckt !== undefined && !(z = ausListe(A.zuck, (p.zuckt += dt)))) p.zuckt = undefined;
       z ||= f.x > f.stop + 30 && !FIGUREN[f.hw].luft ? A.geht : f.br > 0.15 ? A.wach : ausListe(A.ruhe, p.ruhe % A.ruhe.reduce((n, q) => n + q[1], 0));
     }
-    if (window.EFFEKTE === 'aus') z = FIGUREN[f.hw].luft ? 'flug-1' : 'stehen-1';
+    if (window.EFFEKTE === 'aus') z = FIGUREN[f.hw].posen['flug-1'] ? 'flug-1' : 'stehen-1';
     if (z !== p.n) (p.n = z), (p.seit = 0); // harter Schnitt, die Feder federt ihn ab: beim Überblenden sähe man zwei Figuren
   }
   // Stelle im Bild einer Haltung, in Gegner-Einheiten ab Fuß

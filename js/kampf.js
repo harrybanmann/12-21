@@ -821,6 +821,7 @@ export function kampfSystem(api) {
     angreiferMax = 1;
     bossPhase = 1;
     heldX = 0;
+    heldLaeuft = anfahrt = vollgas = false; // sonst zeigt die Bühne während der Wartezeit noch die Fahrt
     spielerUhr = 0;
     effekte = [];
     bossKampf = true;

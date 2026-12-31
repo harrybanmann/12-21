@@ -471,7 +471,7 @@ function tick() {
     drohneSchritt(sekunden);
     tempoMerken(sekunden);
     // Zeitraffer: der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
-    const steht = heimfahrt || liestGerade() || kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen || waechterAuftritt(); // offene Schatzkammer, Auftritt des Wächters: der Kampf wartet
+    const steht = heimfahrt || liestGerade() || kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen || waechterAuftritt() || bossAuftritt(); // offene Schatzkammer, Auftritt des Wächters: der Kampf wartet
     if (!steht && !document.hidden) schubStarten();
     let rest = (steht ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
     do {
@@ -480,7 +480,7 @@ function tick() {
       ueberSchritt(d * 1000);
       kampf.schritt(d);
       rest -= d;
-    } while (rest > 1e-9 && !waechterAuftritt());
+    } while (rest > 1e-9 && !waechterAuftritt() && !bossAuftritt());
     dungeonLeisteZeichnen();
   }
   messTick();
@@ -1583,6 +1583,15 @@ function waechterAuftritt() {
   waechterSeit ||= performance.now();
   return h.wartet() || (h.bis() < waechterSeit && performance.now() - waechterSeit < 2500);
 }
+// Tester 31.12.: Boss trifft erst, wenn er zu sehen ist. Höchstens 3 s: zeichnet die Bühne nicht (Menü offen), geht es trotzdem weiter.
+let bossGesehen = null, bossWarteSeit = 0;
+function bossAuftritt() {
+  const z = kampf.zustand(true), g = z.boss && z.gegner[0], b = buehnenFenster()?.BUEHNE;
+  if (!g || g === bossGesehen || raffer || !imKampf() || !b?.bossUnsichtbar) return (bossWarteSeit = 0), false;
+  bossWarteSeit ||= performance.now();
+  if (b.bossUnsichtbar(g) && performance.now() - bossWarteSeit < 3000) return true;
+  return (bossGesehen = g), (bossWarteSeit = 0), false;
+}
 let kammerOffen = null; // nach dem Sieg kurz in der Höhle bleiben: der Wächter zerfällt, die Schatzkammer geht auf
 // Gegner und Bild dieser einen Höhle, erst wenn man sie ansieht. Die Welt dahinter bleibt verdeckt und wird nicht geladen
 const hoehleLaden = (nr) => (kulisseLaden(nr, 0, true), Promise.all([buehnenFenster()?.HOEHLE?.vorladen(nr), buehnenFenster()?.HWAECHTER?.vorladen?.(100 + nr)]));
@@ -2249,7 +2258,7 @@ function planKarten(r) {
   const karte = (q) => ({ plan: grafik.bauplanBild("q" + q), farbe: daten.waffen.seltenheiten[q].farbe, zeile: daten.waffen.seltenheiten[q].name });
   const l = r.neu.map(([z, k]) => {
     const n = anzeige(k, hoechstes());
-    return { plan: grafik.bauplanBild("tech"), bild: 'url("bilder/ui/tech-13.webp")', feld: n.bild, groesse: "1300% 100%", stelle: (n.bild / 12) * 100 + "% 0", farbe: "#3fe8ff", name: n.name, zeile: "Tech, Zeitalter " + (z + 1), ziel: knopf("fortschritt") };
+    return { plan: grafik.bauplanBild("tech"), bild: 'url("bilder/ui/tech-14.webp")', feld: n.bild, groesse: "1400% 100%", stelle: (n.bild / 13) * 100 + "% 0", farbe: "#3fe8ff", name: n.name, zeile: "Tech, Zeitalter " + (z + 1), ziel: knopf("fortschritt") };
   });
   for (const i of r.skills) l.push({ ...karte(faehigkeiten.werte(i).rang), bild: grafik.faehigkeitBild(faehigkeiten.werte(i)), name: faehigkeiten.werte(i).name, ziel: knopf("held") });
   for (const id of r.teile) {

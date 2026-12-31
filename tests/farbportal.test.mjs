@@ -37,3 +37,13 @@ for (const s of [28, 29, 30]) assert.ok(!welle(kampf(s, 3, [], 1)).some((g) => g
 const z = kampf(5, 3, [], 90);
 assert.ok(z.seite.kampf.farbAb <= 23);
 console.log("ok");
+// Laden: der Merker fürs nächste Farb-Portal bleibt (Tester 31.12.), auch in den anderen Zeitaltern
+const speicher = await import("../js/speicher.js");
+const st = speicher.neuerStand("steinzeit"), seiten = Object.values(st.seiten || { x: st });
+const s0 = seiten[0];
+s0.kampf = { stufe: 33, farbAb: 47 };
+s0.zaKampf = { 2: { stufe: 20, farbAb: 25 } };
+assert.equal(speicher.pruefen(st), null);
+assert.equal(s0.kampf.farbAb, 47);
+assert.equal(s0.zaKampf[2].farbAb, 25);
+console.log("ok Laden");

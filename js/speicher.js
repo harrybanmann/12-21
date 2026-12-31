@@ -151,6 +151,7 @@ export function pruefen(stand) {
       bossWartet: !!k.bossWartet,
       weit: Math.min(99, Math.max(1, Math.floor(Number(k.weit)) || 1, Math.floor(Number(k.stufe)) || 1)),
       halten: !!k.halten,
+      ...(k.farbAb > 0 && k.farbAb < Infinity && { farbAb: Math.floor(Number(k.farbAb)) }), // sonst würfelt jedes Laden das Farb-Portal neu
       ...(k.bossSeit > 0 && { bossSeit: Number(k.bossSeit) }),
       ...(k.bossBest >= 0 && k.bossBest <= 1 && { bossBest: Number(k.bossBest) }),
       ...(k.bossKraft > 0 && k.bossKraft < Infinity && { bossKraft: Number(k.bossKraft) }),

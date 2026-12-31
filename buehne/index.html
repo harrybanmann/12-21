@@ -3205,6 +3205,8 @@ window.BUEHNE={
   ZD=o.zieldrohne?(o.marken||[]).map(i=>GF.get(o.gegner[i])).filter(Boolean):null;
   if(ZD){const q='s/zieldrohne/'+String(Math.min(12,+o.zieldrohne)).padStart(2,'0')+'.webp';if(ZDI.q!==q)ZDI.src=ZDI.q=q}
   for(const[g,f]of GF)if(g.x<=1.02&&!f.boss&&!f.kr&&!f.schiff&&!fest(f)&&f.x>f.rein)f.x=Math.max(f.rein,f.x-4)},
+ // Tester 31.12.: steht der Boss noch nicht sichtbar im Bild? Dann wartet der Kampf (js/main.js)
+ bossUnsichtbar(g){const f=GF.get(g);return!f||!bossDa(f)||!(bFig(f)||ok(BI[f.boss+'s']))},
  schaden(g,menge,krit){const f=GF.get(g);if(!f||f.x>RE()-10)return;if(!window.OHNEZAHLEN)WART.push({f,v:menge,k:krit,t:TM});f.hit=krit?2:1.5;if(krit)f.krit=1},
  treffer(menge,gross){if(TOD)return;const S=window.STAT||(window.STAT={alle:0,ohne:0,offen:0});S.alle++;if(!FOES.some(istDa))S.ohne++;if(HITQ.length<6)HITQ.push({menge,gross,t:TM});if(gross&&window.HOEHLE)HOEHLE.treffer(bx(240))},
  // N = Nummer der gewählten Rakete; fliegt schon eine Salve, wartet sie (höchstens 4)

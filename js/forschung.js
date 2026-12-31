@@ -17,7 +17,7 @@ export const KNOTEN = [
   { name: "Krit", prozent: 1, text: "kritische Treffer", x: 202, y: 241, vor: [1, 2], wirkt: { kritFaktor: 0.01 } },
   { name: "Offline", prozent: 0.2, text: "Offline-Ertrag", x: 66, y: 48, vor: [4], wirkt: { offlineBeute: 0.002 } },
   { name: "Bunker", prozent: 0.7, text: "Bunker-Ertrag", x: 339, y: 144, vor: [10], wirkt: { bunkerErtrag: 0.007 } },
-  { name: "Zeitreise", prozent: 1, text: "Zeitreise-Punkte", x: 202, y: 48, vor: [5], wirkt: { zeitreise: 0.01, bossSchaden: 0.005 }, dazu: "Boss-Schaden", dazuJe: 0.5, neu: true, vorab: { bis: 12, name: "Boss-Jäger", text: "Boss-Schaden", prozent: 0.5, bild: 6 } },
+  { name: "Zeitreise", prozent: 1, text: "Zeitreise-Punkte", x: 202, y: 48, vor: [5], wirkt: { zeitreise: 0.01, bossSchaden: 0.005 }, dazu: "Boss-Schaden", dazuJe: 0.5, neu: true, vorab: { bis: 12, name: "Boss-Jäger", text: "Boss-Schaden", prozent: 0.5, bild: 13 } },
   { name: "Energie", prozent: 2, text: "weniger Stromkosten", x: 339, y: 241, vor: [2], wirkt: { stromSparen: 0.02, nachladen: 0.003 }, dazu: "Nachladezeit", dazuJe: -0.3, neu: true, vorab: { bis: 12, name: "Nachladen", text: "kürzere Nachladezeit", prozent: 0.3, bild: 12 } },
   { name: "Mining", prozent: 2, text: "Mining", x: 339, y: 48, vor: [10], wirkt: { rechenleistung: 0.02, schaden: 0.005 }, dazu: "Schaden", dazuJe: 0.5, neu: true, vorab: { bis: 12, name: "Feuerkraft", text: "Schaden", prozent: 0.5, bild: 0 } },
 ];

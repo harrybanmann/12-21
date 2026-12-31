@@ -655,9 +655,9 @@
   };
   const NEIG = 0.22; // Flieger neigen sich zum Mech: die gemalten Läufe sind waagerecht
   // Harry 31.12.: Wächter 4, 5, 12 fliegen in eigens gemalten Flughaltungen (Grafik 1): flug-1..3 schweben, 4/5 Schuss, 6 Treffer
-  for (const [n, fuss, k, a, b] of [[4, [620, 1045], 0.49, [245, 230], [262, 358]], [5, [726, 595], 0.5, [175, 318], [410, 155]], [12, [819, 1250], 0.375, [185, 272], [375, 328]]]) {
+  for (const [n, fuss, k, a, b, hoch] of [[4, [620, 1045], 0.49, [245, 230], [262, 358], 110], [5, [726, 595], 0.5, [175, 318], [410, 155], 250], [12, [819, 1250], 0.375, [185, 272], [375, 328], 110]]) {
     const F = FIGUREN[n];
-    F.luft = 110;
+    F.luft = hoch;
     for (let i = 1; i <= 6; i++) F.posen['flug-' + i] = [k, 0, i === 5 ? b : a, i === 4 || i === 5 ? NEIG : 0, fuss];
     const ruhe = [['flug-1', 16], ['flug-2', 16], ['flug-3', 16], ['flug-2', 16]]; // langsam: „zu hektisch“
     ABLAUF[n] = { ruhe, geht: 'flug-1', wach: 'flug-1', laden: { a: 'flug-1', b: 'flug-1' }, feuer: { a: ['flug-4'], b: ['flug-5'] },
@@ -705,7 +705,7 @@
     };
   }
   function posenMalen(cx, F, f, ton, ein, dunkel) {
-    const p = f.fig || { n: 'stehen-1', seit: 9 }, still = window.EFFEKTE === 'aus', w = still ? 0 : f.wk || 0, S = Math.sin, rk = still ? 0 : f.rk || 0;
+    const p = f.fig || { n: 'stehen-1', seit: 9 }, still = window.EFFEKTE === 'aus', w = still || F.luft ? 0 : f.wk || 0, S = Math.sin, rk = still ? 0 : f.rk || 0;
     const feder = still || F.luft ? 0 : 0.03 * Math.exp(-p.seit * 0.5) * Math.cos(p.seit * 0.9);
     cx.save(); cx.globalAlpha = ein;
     cx.translate(9 * rk, F.schwebt ? 6 * S(f.t * 0.13) - 6 : -Math.abs(S(f.gg || 0)) * 12 * w); cx.rotate(0.02 * S(f.gg || 0) * w + 0.008 * rk);
@@ -952,7 +952,7 @@
       posenBild(cx, F, n, 1);
     },
     // Gangart wie bei den übrigen Gegnern: 0 läuft, 1 rollt oder kettet, 2 schwebt
-    gang: (n) => { const F = FIGUREN[n]; return F.schwebt ? 2 : F.schritt ? 0 : 1; },
+    gang: (n) => { const F = FIGUREN[n]; return F.schwebt || F.luft ? 2 : F.schritt ? 0 : 1; },
     // Bilder der kleinen Gegner, erst beim Öffnen der Höhle; fertig, wenn alle da sind oder eines fehlt
     vorladen: (n) => { const F = laden(n); return Promise.all(F ? Object.values(F.bilder).map((b) => b.decode().catch(() => {})) : []); },
     // Der Wächter tritt aus dem Dunkel der Höhle, nicht vom Bildrand. So lange wartet der Kampf (js/main.js), Leben und Schaden bleiben gleich

@@ -15,8 +15,9 @@
   //            ziel = { Teil: Drehung } vom Laden bis nach dem letzten Schuss, weich gefedert (nur Figuren mit REGUNG)
   const FIGUREN = {
     1: {
-      name: 'knochenbrecher', arm: 1, gross: 1.35, hoch: 878, breit: 900, mitte: 540, schritt: 70, hub: 40,
+      name: 'knochenbrecher', arm: 1, gross: 1.35, hoch: 878, breit: 900, mitte: 540, schwebt: 250, // Harry 31.12.: fliegt und greift aus der Luft an
       auge: [['kopf', [418, 191], 42, '255,120,30']],
+      duesen: [[692, 874, 1], [414, 861, 0.75]],
       teile: [
         { n: 'armH', b: 'oberarm', an: 'torso', g: [352, 262], p: [128, 81], r: -0.4, fern: 1 },
         { n: 'uarmH', b: 'unterarm', an: 'armH', g: [385, 423], p: [265, 69], fern: 1 },
@@ -710,7 +711,7 @@
       if (q.rad) a = (f.dreh || 0) * q.rad;
       if (q.rollt) a = f.x / (q.rollt * mass(F) * 0.75);
       if (q.bein !== undefined) {
-        const [vx, vy] = fuss(f.gg / (2 * Math.PI) + q.bein, F.schritt * w, F.hub * w);
+        const [vx, vy] = F.schwebt ? [0, wipp] : fuss(f.gg / (2 * Math.PI) + q.bein, F.schritt * w, F.hub * w); // wer fliegt, nimmt die Füße mit
         const h = mal(M[q.an] || um(0, [0, 0]), ...q.g);
         if (q.knie) {
           const [o, u] = knie(h, [q.knie[0] + h[0] - q.g[0], q.knie[1] + h[1] - q.g[1]], [q.fuss[0] + h[0] - q.g[0], q.fuss[1] + h[1] - q.g[1]], [q.fuss[0] + vx, q.fuss[1] + vy]);
@@ -856,7 +857,7 @@
     if (st && j >= ENDE && !st.rast) (st.rast = 1), ton?.('gegner-treffer');
     // Ausholen: die letzten Takte vor dem Schuss (f.cd läuft ab, dann wartet f.q noch v Takte)
     const v = F.qs[(f.wi || 0) % F.qs.length].v || 0, hol = st || !f.an ? 0 : Math.max(0, Math.min(1, ((f.q ? HOL - v + f.q.t : HOL - v - f.cd) * 70) / 600));
-    const S = armStand(F, j, hol, st && [(st.x - f.x) / (KG * m) + F.mitte, F.hoch - 62 * Q]);
+    const S = armStand(F, j, hol, st && [(st.x - f.x) / (KG * m) + F.mitte, F.hoch - 62 * Q + (F.schwebt || 0) * (1 + 0.45 * Math.sin(f.t * 0.3))]);
     const geht = f.x > f.stop + 6 ? Math.abs(Math.sin(f.gg || 0)) * 28 : 0; // Schritt beim Auftritt
     const P = ARM[S.pose], fx = F.mitte + S.dx, V = leben(TM, j, hol, f.hit);
     cx.save(); cx.translate(fx, F.hoch - geht); cx.rotate(S.w); cx.scale(1, S.sq * V.sq);
@@ -975,6 +976,13 @@
       const ton = f.stt > 0 && TON[f.st] ? TON[f.st] : f.hit > 0 ? 'rgba(255,236,204,.1)' : '';
       cx.save(); cx.translate(f.x, f.y); cx.scale(m, m); cx.translate(-F.mitte, -F.hoch);
       if (armZeigen(F)) {
+        const hoch = F.schwebt && window.EFFEKTE !== 'aus' ? F.schwebt * (1 + 0.45 * Math.sin(f.t * 0.3)) : F.schwebt || 0; // wie wipp in haltung()
+        cx.translate(0, -hoch);
+        if (ein > 0) { // Schubflammen unter den Fuessen: man soll sehen, dass er fliegt
+          cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ein;
+          for (const [x, y, g] of F.duesen || []) { const z = 1 + 0.18 * Math.sin(f.t * 2.3 + x); for (let i = 0; i < 4; i++) radial(x, y + i * 42 * g * z, (80 - i * 15) * g, 'rgba(' + (i ? '80,160,255' : '235,250,255') + ',1)', 'rgba(40,110,255,0)', 0.9 - i * 0.16); }
+          cx.restore();
+        }
         arm(cx, F, f, m, TM, KG, radial, klang, (n, x, y, V, fy) => {
           const im = F.bilder['arm-' + n], bx = im.naturalWidth * 2, by = im.naturalHeight * 2;
           if (x === undefined) return [bx, by];

@@ -90,4 +90,10 @@ console.log("Bewegung der Gegner: alles grün");
   assert.equal(salve({ wi: 0 }, o, alt, 0).L.length, 2, "geteilter Lauf schießt nur einmal");
   assert.equal(salve({ hw: 2, wi: 0 }, o, gr, 0).L.length, 1);
   assert.equal(salve({ kr: 1, wi: 0, q: { i: 1 } }, {}, mg).V, 4);
-  assert.equal(salve({ kr: 1, wi: 1 }, {}, mg, 0).L.length, 2); console.log("ok salve"); }
+  assert.equal(salve({ kr: 1, wi: 1 }, {}, mg, 0).L.length, 2);
+  // Bosse ab Zeitalter 3: ein Geschoss je Takt (Aufruf wie im Spiel ohne Takt, q.i schon hochgezählt), Salvenschaden gleich
+  { const w = { m: [[0, 0], [9, 9]], n: 6, d: 0.01 }, f = { boss: 3, q: { i: 0 } }; let shots = 0, dmg = 0;
+    const V = salve({ boss: 3, q: { i: 1 } }, o, w).V;
+    for (let i = 0; i < V; i++) { f.q.i = i + 1; for (const [x] of salve(f, o, w).L) shots++, (dmg += x.d); }
+    assert.equal(shots, 6); assert.ok(Math.abs(dmg - w.n * w.d) < 1e-9); }
+  console.log("ok salve"); }

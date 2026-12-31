@@ -500,6 +500,8 @@ export default {
   "Beute": "Loot",
   "Baupläne aus Dungeons": "Blueprints from dungeons",
   "Glück bei Beute": "Loot luck",
+  "Chance auf Baupläne": "Blueprint chance",
+  "Zähigkeit": "Toughness",
   "Chance auf 1 Bauplan mehr": "Chance of 1 extra blueprint",
   "Baupläne": "Blueprints",
   "Krit": "Crit",

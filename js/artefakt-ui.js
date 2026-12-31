@@ -156,7 +156,7 @@ export function techSeite(fenster, api) {
     if (!wischt && baum.clientWidth && Math.abs(baum.scrollLeft - ziel) > 4) baum.scrollTo({ left: ziel });
     txt(q("#tname"), k.name + " " + st + "/12");
     const platz = wahl === 0 ? api.raketenPlatz() : 0;
-    txt(q("#tinfo"), gz || (sperre() ? k.text + ". " + (fo.offen(za) && !fo.hatPlan(za, wahl) ? "Fundort: " + api.bauplaene.quellenText("tech") + "." : "") : "+" + String(+(k.prozent * st).toFixed(1)).replace(".", ",") + " % " + k.text + (k.dazu ? ", " + (k.dazuJe > 0 ? "+" : "−") + String(+Math.abs(k.dazuJe * st).toFixed(1)).replace(".", ",") + " % " + k.dazu : "")) + sperre() + (k.spaeter ? " · ab Zeitalter " + k.spaeter + ": " + k.wird : "") + (platz ? " · Raketen-Platz: Baum " + platz : ""));
+    txt(q("#tinfo"), gz || (sperre() ? k.text + ". " + (fo.offen(za) && !fo.hatPlan(za, wahl) ? "Fundort: " + api.bauplaene.quellenText("tech") + "." : "") : "+" + String(+(k.prozent * st).toFixed(1)).replace(".", ",") + " % " + k.text + (k.dazu ? ", " + (k.dazuJe > 0 ? "+" : "−") + String(+Math.abs(k.dazuJe * st).toFixed(1)).replace(".", ",") + " % " + k.dazu : "")) + sperre() + (platz ? " · Raketen-Platz: Baum " + platz : ""));
     txt(q("#tkosten"), gz ? "Gesperrt" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : st >= 12 ? "Fertig" : !frei ? "Gesperrt" : preisOder(api, fo.kosten(za, wahl, 1), fo.kosten(za, wahl, Math.max(1, n))));
     q("#forschen").classList.toggle("arm", !n);
     mengen.forEach((m, i) => m.setAttribute("aria-pressed", i === menge));

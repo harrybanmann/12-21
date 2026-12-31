@@ -1206,6 +1206,12 @@ const weite=f=>f.hw?HWAECHTER.weite(f):GEGNER.weite(f)||(f.s===0||parseInt(f.za)
 const WBOMBE=new Image();WBOMBE.src='img/wespe-bombe.webp';
 function abwurf(f){const o=GD['1g'][2],q=o.qs[0];FIM['1gx']=FIM['1g']; /* dasselbe schon geladene Blatt, sonst blinkt die Wespe weg */GD['1gx']??=GD['1g'].map((a,i)=>i===2?{...a,x:1545}:a);TE['1gx']??=TE['1g'];OEFF['1gx']??=OEFF['1g'];
  bossFeuer(f,{k:'bombe',m:[[-15,-28]],z:2,h:[60,60],c:'255,150,60',d:q.n*q.d,im:WBOMBE},0);f.za='1gx'}
+// Harry 31.12. „2 Kanonenrohre und nur ein Geschoss“: gemalte Läufe ohne Mündung nachgetragen. [Bild, Gegner, alte Mündung, neue Mündungen …]
+for(const[z,s,a,...neu]of[['4e',1,[-221,-254],[-221,-254],[-191,-255]],['9b',1,[-186,-206],[-186,-206],[-149,-199]],['9g',1,[-209,-224],[-209,-224],[-168,-217]],
+  ['5e',2,[-132,-16],[-132,-16],[-67,-16]],['7a',3,[-182,-171],[-180,-184],[-178,-157]],['7e',3,[-204,-182],[-202,-192],[-202,-171]],
+  ['2f',2,[36,-65],[-131,-102],[68,-68]],['10f',2,[-109,-20],[-109,-20],[-75,-9]],['6a',2,[-98,-16],[-98,-16],[-85,-3]],['6f',2,[-109,-16],[-109,-16],[-94,-3]],
+  ['8b',2,[-119,-12],[-119,-12],[-96,-1],[-141,-69]],['8b',2,[-11,-34],[-13,-16]],['8g',2,[-89,-7],[-89,-7],[-14,-17]]])
+  for(const q of GD[z][s].qs)q.m&&=q.m.flatMap(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<4?neu:[p]);
 // Harry 31.12.: jeder Lauf feuert gleichzeitig sein eigenes Geschoss. Normale Gegner mit allen gemalten Waffen, Bosse und Wächter mit allen Läufen
 // der Waffe, die gerade dran ist, Kreuzer mit allen Türmen (Raketen kommen weiter nacheinander). Teilen sich zwei Waffen einen Lauf
 // (andere Munition), wechseln sie weiter ab. Jede Waffe behält ihre Schusszahl (Takt = welcher Schuss der Salve), der Salvenschaden bleibt gleich

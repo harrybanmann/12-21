@@ -490,7 +490,7 @@ const BSTIL={1:[['lochrakete',[[6.9,46.2],[10.3,44.7],[13.1,48.2],[5.9,50.6],[12
 // Regler. BALLE gilt fuer alle zwoelf Bosse, BREGLER nur fuer einen (z. B. 3:{bewegung:.7}). 1 = wie entworfen
 const BALLE={bewegung:1, // eigene Bewegung im Kampf
  auftritt:1, // Flughoehe beim Hereinkommen
- geschoss:1, // Groesse der Geschosse
+ geschoss:1.6, // Groesse der Geschosse; Harry 31.12. „passend zu den Rohren“: waren seit den 1,5-mal größeren Bossen zu klein
  spur:1, // Menge der Spur hinter den Geschossen
  rauch:1, // Groesse der Rauchwolken am Boss
  wurf:1, // wie weit die Teile beim Sterben fliegen
@@ -874,7 +874,7 @@ function mFlash(f){for(const e of f.fx||[]){e.t-=0;if(e.t<=0)continue;const u=e.
 function rak(L,H,body,tip){cx.fillStyle='#2b2f36';cx.beginPath();cx.moveTo(-L*.5,-H);cx.lineTo(-L*.28,-H*.4);cx.lineTo(-L*.28,H*.4);cx.lineTo(-L*.5,H);cx.fill();cx.fillStyle=body;cx.strokeStyle='#15181d';cx.lineWidth=2.5;cx.beginPath();cx.rect(-L*.45,-H*.5,L*.68,H);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(-L*.42,-H*.36,L*.62,H*.2);cx.fillStyle=tip;cx.beginPath();cx.moveTo(L*.23,-H*.5);cx.quadraticCurveTo(L*.42,-H*.4,L*.55,0);cx.quadraticCurveTo(L*.42,H*.4,L*.23,H*.5);cx.closePath();cx.fill();cx.stroke()}
 function feuerS(x,L,H,c){const g=cx.createLinearGradient(x-L,0,x,0);g.addColorStop(0,'rgba('+c+',0)');g.addColorStop(.6,'rgba('+c+',.85)');g.addColorStop(1,'rgba(255,250,220,1)');cx.globalCompositeOperation='lighter';cx.fillStyle=g;cx.beginPath();cx.moveTo(x,-H);cx.lineTo(x-L,0);cx.lineTo(x,H);cx.fill();cx.globalCompositeOperation='source-over'}
 function abgasG(x,r,c){if(window.EFFEKTE==='aus')return;cx.globalCompositeOperation='lighter';radial(x,0,r,'rgba('+c+',.8)','rgba('+c+',0)',.55+.2*Math.random());cx.globalCompositeOperation='source-over'}
-function drawGeschoss(b){if(b.stil){const z=(b.z||1)*bR(b.f.boss,'geschoss');STIL[b.stil].vor?.(b);cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.scale(z,z);STIL[b.stil].mal(b);cx.restore();cx.globalAlpha=1;return}if(NEU[b.k])return neuMal(b);const z=b.z||1,k=b.k;
+function drawGeschoss(b){if(b.stil){const z=(b.z||1)*bR(b.f.boss,'geschoss')*(GROB[b.stil]||1);STIL[b.stil].vor?.(b);cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.scale(z,z);STIL[b.stil].mal(b);cx.restore();cx.globalAlpha=1;return}if(NEU[b.k])return neuMal(b);const z=b.z||1,k=b.k;
  if(k==='harpune'){const p=bossP(b.f,b.m[0],b.m[1]);cx.strokeStyle='#1b1f25';cx.lineWidth=5;cx.beginPath();cx.moveTo(p[0],p[1]);cx.quadraticCurveTo((p[0]+b.x)/2,(p[1]+b.y)/2+50*(1-b.u),b.x,b.y);cx.stroke();cx.strokeStyle='#8c9199';cx.lineWidth=2;cx.stroke()}
  cx.save();cx.translate(b.x,b.y);
  if(k==='stein'){cx.rotate(b.r);const R=(z>2?46:17)*(z>2?1:.8+(b.s%1)*.5);cx.beginPath();for(let i=0;i<8;i++){const a=i/8*PI*2,q=R*(.78+.22*Math.sin(b.s*9+i*2.4));cx[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}cx.closePath();cx.fillStyle='#7f7a74';cx.fill();cx.strokeStyle='#26211d';cx.lineWidth=z>2?5:3;cx.stroke();cx.fillStyle='rgba(255,255,255,.22)';cx.beginPath();cx.moveTo(-R*.6,-R*.25);cx.lineTo(-R*.05,-R*.7);cx.lineTo(R*.35,-R*.35);cx.lineTo(-R*.1,-R*.05);cx.fill();cx.fillStyle='rgba(40,30,25,.35)';cx.beginPath();cx.moveTo(R*.6,R*.2);cx.lineTo(R*.1,R*.7);cx.lineTo(-R*.3,R*.45);cx.lineTo(R*.15,R*.15);cx.fill()}
@@ -1175,11 +1175,13 @@ const OEFF={1:[0,21,0,23],'1a':[14],'1b':[0,15],'1e':[0,25,0,23],'1g':[0,15],2:[
  7:[0,11,10],'7a':[0,11,10],'7b':[0,11,18],'7e':[0,11,10],'7f':[0,11,10],'7g':[0,11,23],
  8:[0,12,18,20],'8a':[0,15,10,11],'8b':[0,11,10,10],'8e':[0,18,18,18],'8f':[0,17,10,11],'8g':[0,13,10,11],
  10:[0,15,10],'10a':[0,13,10],'10b':[0,13,10],'10e':[0,13,10],'10f':[0,13,10],'10g':[0,13,10]},
-OEF={lochrakete:26,lochbombe:26,dorn:20,pilum:22,schrott:36,haimaul:28,adler:18,flossentorpedo:36,feder:12,hschildraketen:14,hdruckrakete:11,hraeumrakete:28,hpanzerabwehr:13,hbunkerbrecher:11,hwirbelrakete:20,hbogenrakete:13},
+OEF={lochrakete:26,lochbombe:26,dorn:20,pilum:22,schrott:64,haimaul:28,adler:18,flossentorpedo:36,feder:12,hschildraketen:14,hdruckrakete:11,hraeumrakete:28,hpanzerabwehr:13,hbunkerbrecher:11,hwirbelrakete:20,hbogenrakete:13},
 BRTG={prachtrakete:62,lochrakete:62,lochbombe:81,dorn:48,pilum:40,schrott:76,haimaul:42,adler:54,flossentorpedo:60,feder:36},
+// Geschosse, die trotzdem viel dünner als ihr Rohr waren
+GROB={patrone:2.5,saeure:1.7,schrott:1.8},
 // Faktor 0-1 auf das fertig skalierte Geschoss; g = dessen sonstige Vergrößerung, hw = Höhe eines Wächter-Geschosses
 lochQ=(b,g,KG,hw)=>{const f=b.f,z=b.z||1,L=f.boss||f.hw?OEF[b.stil]:(b.lo||OEFF[f.za]?.[f.s]||0)*KG;if(!L)return 1;
- const w=hw||(b.stil?(BRTG[b.stil]||0)*z:{rakete:34,torpedo:32,lenk:22*z,cluster:36*z,bombe:34*z,granate:18*z,kugel:18*z}[b.k]||0)*g;return w>L?L/w:1};
+ const w=hw||(b.stil?(BRTG[b.stil]||0)*z*(GROB[b.stil]||1):{rakete:34,torpedo:32,lenk:22*z,cluster:36*z,bombe:34*z,granate:18*z,kugel:18*z}[b.k]||0)*g;return w>L?L/w:1};
 /*/LOCH*/
 function drawBS(){for(const f of FOES)if(f.bang){if(f.bt)btMalen(f,bossAl(f),1);if(f.te)teileMalen(f,bossAl(f),1)}schRakMalen();for(const b of BS){if(b.im){if(ok(b.im)){cx.save();cx.translate(b.x,b.y);cx.rotate(b.a-PI);cx.drawImage(b.im,-52,-20,104,41);cx.restore()}continue}if(!b.f||b.k==='harpune'){drawGeschoss(b);continue}let g=b.f.boss?1:ggr(b.k);g*=lochQ(b,b.f.boss?bR(b.f.boss,'geschoss'):g,KG,b.f.hw&&STIL[b.stil]?.hoehe?.(b));cx.save();cx.translate(b.x,b.y);cx.scale(g,g);cx.translate(-b.x,-b.y);drawGeschoss(b);cx.restore()}hKampf.einschlaege();cx.globalCompositeOperation='lighter';for(const r of BR)drawBR(r);
  for(const f of FOES)if(f.fl>0){radial(f.x,f.y-BO[f.boss].u*.5,900,'rgba(255,250,230,1)','rgba(255,170,70,0)',Math.min(.7,f.fl/8))}

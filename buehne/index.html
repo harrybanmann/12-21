@@ -865,12 +865,14 @@ const KALIBER={schuss:.6,stachel:.7,splitter:.7,lenk:.9,brand:.9,rakete:1.3,gran
 const KALIBER_STIL={kohle:1.5,hsturmkanone:2.2,hpanzerabwehr:2.2};
 const kaliber=b=>(KALIBER_STIL[b.stil]??KALIBER[b.k]??0)*(b.z||1),bumm=g=>g<1.2?0:Math.min(1.6,.35*g);
 function bossHit(b){const x=b.x,y=b.y,k=b.k,q=(b.z||1)>1.4,e=bumm(kaliber(b));HXY=[x,y];mechSchaden(x,y,b.d);if(e){wackle(10*e);if(!/^(granate|rakete|torpedo|kugel|lenk|bombe|cluster|splitter)$/.test(k)){AIR=STILL=1;boom(x,y,e);AIR=STILL=0}}if(b.stil)STIL[b.stil].hit(b);
- GL.push({x,y,t:q?6:4,big:q||k!=='schuss'&&k!=='laser',c:b.c});if(b.f?.kr&&!wenigFx()){AIR=1;boom(x,y,.5);AIR=0}if(b.stil&&STIL[b.stil].allein)return;if(NEU[k])return neuHit(b,q);
+ GL.push({x,y,t:q?6:4,big:q||k!=='schuss'&&k!=='laser',c:b.c});if(b.f?.kr&&!wenigFx()){AIR=1;boom(x,y,.5);AIR=0}if(b.stil&&STIL[b.stil].allein)return;einschlag(x,y,k,e);if(NEU[k])return neuHit(b,q);
  if(k==='granate'||k==='rakete'||k==='torpedo'||k==='kugel'){AIR=1;boom(x,y,bumm(kaliber(b))||(b.z<1?.2:k==='torpedo'||q?.6:.32));AIR=0;hit(q||k==='torpedo'&&!(b.z<1))}
  else if(k==='stein'){shards(x,y+20,q?18:3,0,q?1.1:.6);for(let j=0;j<(q?6:1);j++)PF.push({x:x+rnd(-20,20),y:y+rnd(-20,20),age:0,life:rnd(12,20),sz:rnd(30,50)*(q?1.6:.8),vx:rnd(-1,1),vy:rnd(-1,0)});if(q)hit(true)}
  else if(k==='magma'){for(let j=0;j<16;j++)SP.push({x,y,vx:rnd(-6,8),vy:rnd(-9,1),life:rnd(12,24),max:24,g:.6,col:j%2?'255,120,20':'255,210,90'});for(let j=0;j<8;j++)SP.push({x:x+rnd(-20,20),y,vx:rnd(-1,1),vy:rnd(-4,-1),life:rnd(18,32),max:32,em:1});hit(false)}
  else if(k==='plasma'||k==='bolzen'){drops(x,y,k==='plasma'?34:9,b.c);if(k==='plasma'){RN.push({x,y,age:0,air:1,fire:1,c:b.c});hit(true)}}
  for(let j=0;j<(k==='schuss'?5:12);j++)SP.push({x,y,px:x,py:y,vx:rnd(-3,9),vy:rnd(-9,4),life:rnd(6,12),max:12,g:.6,...(BE[k]?{col:b.c}:{tr:1})})}
+// Harry 31.12. „Fehlende Einschlag Animationen“: was nicht schon eine Explosion bekommt, knallt klein am Mech (nur Bild, ohne Schaden)
+function einschlag(x,y,k,e){if(e||wenigFx()||/^(granate|rakete|torpedo|kugel|lenk|bombe|cluster|splitter|magma|plasma)$/.test(k))return;teilKnall(x,y,k==='schuss'?.25:k==='laser'?.4:.8)}
 function bossShots(dt){for(const b of BF){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt}BF=BF.filter(b=>b.age<b.life);
  schRakStep(dt);for(const b of BS){const tx=bx(b.to[0]),ty=by(b.to[1]);b.u+=b.v*dt/Math.max(200,Math.hypot(tx-b.sx,ty-b.sy))*(b.k==='rakete'||b.k==='torpedo'?.55+1.1*b.u:1);b.r+=b.vr*dt;
   const u=Math.min(1,b.u),wob=b.k==='torpedo'?12*Math.sin(u*14+b.s):b.k==='lenk'?230*u*Math.sin(u*8+b.s):0,ox=b.x,oy=b.y;b.x=b.sx+(tx-b.sx)*u;b.y=b.sy+(ty-b.sy)*u-b.h*4*u*(1-u)+wob*(1-u);if(b.stil&&STIL[b.stil].bahn)[b.x,b.y]=STIL[b.stil].bahn(b,u,b.x,b.y);if(b.x!==ox)b.a=Math.atan2(b.y-oy,b.x-ox);
@@ -880,7 +882,7 @@ function bossShots(dt){for(const b of BF){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt}BF
   if(b.k==='magma'&&Math.random()<dt*1.3)SP.push({x:b.x+rnd(-8,8),y:b.y+8,vx:rnd(-1,1),vy:rnd(0,2),life:rnd(8,16),max:16,g:.4,col:'255,150,40'});
   if((b.k==='plasma'||b.k==='bolzen')&&Math.random()<dt*(b.k==='plasma'?1.4:.4))SP.push({x:b.x-tail,y:b.y+rnd(-16,16),vx:rnd(0,3),vy:rnd(-2,2),life:rnd(6,12),max:12,col:b.c});
   if(u>=1){b.dead=1;bossHit(b)}}BS=BS.filter(b=>!b.dead);HXY=null;
- for(const r of BR){r.t+=dt;if(r.f.hp<=0)r.t=99;else mechSchaden(bx(r.to[0]),by(r.to[1]),r.d/r.max*dt,1);if(r.t<99&&Math.random()<dt*1.5){const x=bx(r.to[0]),y=by(r.to[1]);SP.push({x,y,px:x,py:y,vx:rnd(0,11),vy:rnd(-9,5),life:rnd(5,11),max:11,g:.4,col:r.c});if(Math.random()<.2)PF.push({x,y,age:0,life:rnd(10,16),sz:rnd(24,40),vx:.4,vy:-1,dark:1})}}
+ for(const r of BR){r.t+=dt;if(r.f.hp<=0)r.t=99;else mechSchaden(bx(r.to[0]),by(r.to[1]),r.d/r.max*dt,1);if(r.t<99&&!r.knall){r.knall=1;einschlag(bx(r.to[0]),by(r.to[1]),r.k,0)}if(r.t<99&&Math.random()<dt*1.5){const x=bx(r.to[0]),y=by(r.to[1]);SP.push({x,y,px:x,py:y,vx:rnd(0,11),vy:rnd(-9,5),life:rnd(5,11),max:11,g:.4,col:r.c});if(Math.random()<.2)PF.push({x,y,age:0,life:rnd(10,16),sz:rnd(24,40),vx:.4,vy:-1,dark:1})}}
  BR=BR.filter(r=>r.t<r.max)}
 function mFlash(f){for(const e of f.fx||[]){e.t-=0;if(e.t<=0)continue;const u=e.t/e.mx,p=bossP(f,e.m[0],e.m[1]),s=(e.k==='schuss'?.55:1)*(e.z>1?1.4:Math.min(1,e.z))*(f.boss?1:GGR);if(e.stil&&STIL[e.stil].muendung){cx.save();cx.translate(p[0],p[1]);if(f.hw)cx.rotate(-HWAECHTER.lauf(f));STIL[e.stil].muendung(u,e.z,e.r);cx.restore();cx.globalAlpha=1;continue}radial(p[0]-8,p[1],80*s,'rgba('+e.c+',1)','rgba('+e.c+',0)',.7*u);
   if(BE[e.k]){radial(p[0],p[1],42*s*(1.3-u*.3),'rgba(255,255,255,1)','rgba('+e.c+',0)',u);continue}

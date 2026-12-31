@@ -2895,7 +2895,7 @@ const HKNEU = (() => {
     zwillingskanone: spur({ c: '255,214,90', L: 150, h: 5.5, F: 140, form: [[0, 1, 0.1], [0.9, 0.55, 0.08], [-0.9, 0.55, 0.08]], huelse: 1 }),
     pfeilgeschoss: { ...rail({ c: '255,190,90', g: 0.9 }), v: 120, ladung: 0, mal() { leucht(() => { cx.fillStyle = verlauf(-150, -20, '255,190,90'); cx.fillRect(-150, -3, 130, 6); }); fp([-44, -9, -28, -2.5, 34, -2.5, 52, 0, 34, 2.5, -28, 2.5, -44, 9], '#c3c9d0', '#15181d', 2); } },
     sturmkanone: spur({ c: '255,200,90', L: 64, h: 11, v: 52, F: 130, huelse: 1.2, qualm: 24, treffer: 8 }), // 4: dicke Patrone aus der Kanone (Harry 31.12.)
-    panzerabwehr: granate({ c: '255,150,60', farbe: ['#23262b', '#8d9098', '#d8a83a'], g: 1.3, v: 38, bogen: 40, rauch: [12, 12, 24], q: 0.66, F: 160, stoss: 8 }),
+    panzerabwehr: granate({ c: '255,150,60', farbe: ['#23262b', '#8d9098', '#d8a83a'], g: 0.65, v: 38, bogen: 40, rauch: [12, 8, 20], q: 0.66, F: 90, stoss: 4 }), // Harry 31.12.: passt zum dünnen Rohr des Schildknirps
     minigun: spur({ c: '255,196,80', L: 190, h: 3.6, v: 92, F: 105, form: [[0, 1, 0.09], [1.1, 0.45, 0.08], [-1.1, 0.45, 0.08], [0.45, 0.6, 0.06], [-0.45, 0.6, 0.06]], huelse: 0.75, treffer: 6 }),
     schildraketen: rakete({ c: '190,215,255', w: 60, v: 50, huelle: ['#3f6fb0', '#e6f2ff'], trieb: [70, 7, '170,205,255'], rauch: [14, 14, 24], weg: (u, i, w) => [-46, 0, 46][i] * w, q: 0.7 }),
     plasmagewehr: energie({ c: '80,240,220', art: 'kugel', h: 11, v: 60 }), // 5

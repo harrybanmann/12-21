@@ -6,7 +6,7 @@ const lies = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8"), d
 const s = schildSystem({ stufe: () => 0, daten: () => d });
 assert.deepEqual([s.abStufe(0), s.abStufe(10)], [2, 12]);
 // Der Film läuft oben im Raketen-Menü (Tester 30.12.), die Werkbank ist sein Standbild
-assert.ok(lies("js/artefakt-ui.js").includes("raketen-kiste.mp4") && existsSync(new URL("../bilder/menue/werkbank.webp", import.meta.url)));
+assert.ok(lies("js/artefakt-ui.js").includes('"kiste") + ".mp4"') && existsSync(new URL("../bilder/menue/werkbank.webp", import.meta.url)));
 assert.ok(lies("js/artefakt-ui.js").includes('id="mszene"'));
 // Aus der abgenommenen Probe: Kiste im Bau atmet, Münzen steigen zur Sammel-Drohne (Harry 30.12.: Animationen fehlen)
 assert.ok(lies("css/style.css").includes("bau-atmet 1.2s") && lies("css/artefakt-ui.css").includes("mhoch 1.3s") && lies("js/artefakt-ui.js").includes("smuenze"));

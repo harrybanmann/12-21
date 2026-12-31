@@ -775,10 +775,12 @@ export function mechSeite(fenster, api) {
   const kistenNaht = Object.assign(document.createElement("canvas"), { id: "kisten-naht", width: 640, height: 360 });
   let imBild = false;
   const filmAn = () => {
+    const voll = api.raketen().voll;
+    kistenFilm.poster = voll ? "bilder/menue/werkbank-leer.jpg" : "bilder/menue/werkbank.webp"; // Standbild ohne Effekte: bei vollem Lager ohne Kiste
     if (!imBild || window.EFFEKTE === "aus") return kistenFilm.pause();
-    // Lager voll: nichts wird gebaut, also steht das Bild der Werkbank statt des Schweiß-Films (Tester 30.12.2026)
-    if (api.raketen().voll) return void (kistenFilm.getAttribute("src") && (kistenFilm.pause(), kistenFilm.removeAttribute("src"), kistenFilm.load()));
-    if (!kistenFilm.src) kistenFilm.src = "bilder/video/raketen-kiste.mp4"; // 1,4 MB erst, wenn er zu sehen ist
+    // Lager voll: leere Werkbank in Ruhe statt Standbild (Harry 31.12.2026). Film wird erst geladen, wenn er zu sehen ist
+    const datei = "bilder/video/raketen-" + (voll ? "leerlauf" : "kiste") + ".mp4";
+    if (kistenFilm.getAttribute("src") !== datei) kistenFilm.src = datei;
     kistenFilm.play().catch(() => {});
   };
   kistenFilm.addEventListener("ended", () => {
@@ -790,6 +792,19 @@ export function mechSeite(fenster, api) {
   new IntersectionObserver(([e]) => ((imBild = e.isIntersecting), filmAn())).observe(kistenFilm);
   document.addEventListener("pointerup", () => kistenFilm.paused && filmAn()); // Stromsparmodus sperrt Autoplay: der nächste Tipp startet
   setInterval(() => imBild && filmAn(), 1000); // Lager wird voll oder wieder frei
+  // Kampf-Schild im Schild-Raum: läuft nur, solange er zu sehen ist; ohne Effekte steht er still
+  function schildLaufen(c) {
+    let zuletzt = performance.now();
+    const bild = (jetzt) => {
+      if (!c.isConnected || tab !== 6) return;
+      requestAnimationFrame(bild);
+      if (jetzt - zuletzt < 33 || !c.offsetParent) return;
+      const ruhig = window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-motion:reduce)").matches;
+      api.schildMalen(c, ruhig ? 0 : Math.min(3, ((jetzt - zuletzt) / 1000) * 14));
+      zuletzt = jetzt;
+    };
+    requestAnimationFrame(bild);
+  }
   function szene() {
     const s = q("#mszene"), da = tab === 2 || tab === 8 || (tab === 6 && !!api.schild.stufe()); // ohne Ausbau bleibt die bewegte Werkstatt zu sehen
     s.hidden = !da;
@@ -798,8 +813,9 @@ export function mechSeite(fenster, api) {
     if (!da) return void (s.dataset.t = "");
     if (s.dataset.t !== String(tab)) {
       s.dataset.t = tab;
-      s.innerHTML = tab === 2 ? '<i class="boden"></i><i class="sstrahl"></i><i class="smuenze"></i><i class="smuenze"></i><i class="smuenze"></i><i class="sdrohne"></i><b class="wert"></b>' : tab === 8 ? "" : '<canvas width="810" height="692"></canvas><i class="kuppel"></i><b class="wert"></b>';
+      s.innerHTML = tab === 2 ? '<i class="boden"></i><i class="sstrahl"></i><i class="smuenze"></i><i class="smuenze"></i><i class="smuenze"></i><i class="sdrohne"></i><b class="wert"></b>' : tab === 8 ? "" : '<canvas width="810" height="705"></canvas><b class="wert"></b>';
       if (tab === 8) s.append(kistenFilm, kistenNaht), filmAn();
+      if (tab === 6) schildLaufen(s.querySelector("canvas"));
     }
     const wert = s.querySelector(".wert");
     if (tab === 2) {
@@ -808,11 +824,7 @@ export function mechSeite(fenster, api) {
       txt(wert, api.qualitaet(nr) + " " + dr.level() + "/12");
     }
     if (tab === 6) {
-      const sd = api.schild, k = s.querySelector(".kuppel");
-      api.malen(s.querySelector("canvas"));
-      k.hidden = !sd.stufe();
-      k.style.setProperty("--schild", api.schildFarbe());
-      txt(wert, "Stufe " + sd.stufe() + "/" + SCHILD_STUFEN);
+      txt(wert, "Stufe " + api.schild.stufe() + "/" + SCHILD_STUFEN);
     }
   }
   q("#wahlzu").addEventListener("click", () => oeffnen(-1));

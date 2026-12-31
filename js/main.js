@@ -4139,6 +4139,7 @@ async function start() {
     schildLeben: (anteil) => maxLeben() * anteil,
     ansicht: aussehenEvo,
     malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(aussehenEvo()) && buehneFenster.MECHBILD(c),
+    schildMalen: (c, dt) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(aussehenEvo()) && buehneFenster.SCHILDBILD(c, schildTon(), dt),
     skin: mechSkin,
     lookFarbe: (art, n) => (art === "metall" ? metallFarbe(n) : art === "rahmen" ? daten.look[n - 1] : NEON_FARBEN[n - 1].farbe),
     // „metall“ ist eine zweite Reihe für den Rahmen (13 bis 24). Steht dort eins, ist in der Farbreihe nichts gewählt

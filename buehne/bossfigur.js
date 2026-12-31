@@ -324,15 +324,15 @@ window.BFIGUR = (() => {
       });
     };
     const ruhig = still(), feder = ruhig ? 0 : 0.045 * Math.exp(-p.seit * 0.45) * S(p.seit * 0.9), stoss = ruhig ? 0 : grenze((f.kx || 0) * 0.35, -8, 14);
-    const feuert = (k) => f.hp > 0 && (f.fx || []).find((e) => e.k === k && e.t > 0);
+    const feuert = (k, x = 0, nach = 0) => f.hp > 0 && (f.fx || []).find((e) => e.k === k && e.t > -nach && (!x || Math.sign(e.m[0]) === x));
     const glieder = (h, grund) => { const L = skelett(f); for (const [t, x, y] of F.teile) {
         grund(); h.transform(...L[t]);
         if (!F.bau?.[t]) { h.drawImage(im[t], x, y); continue; }
         for (const [n, dx, dy, w, hh, art] of F.bau[t]) {
           const X = x + dx, Y = y + dy;
           if (art === 'blatt') { h.save(); h.translate(X + w / 2, Y + hh / 2); h.rotate(ruhig ? 0 : -(p.sw || 0)); h.drawImage(im[n], -w / 2, -hh / 2, w, hh); h.restore(); }
-          else if (art === 'dreh') h.drawImage(im[!ruhig && feuert('schuss') ? 'gatling-' + (1 + (Math.floor(f.t * 1.5) % 3)) : n], X, Y, w, hh);
-          else { const e = art === 'ruck' && !ruhig && feuert('laser'); h.drawImage(im[n], X + (e ? 20 * Math.min(1, e.t / e.mx) : 0), Y, w, hh); }
+          else if (art === 'dreh') h.drawImage(im[!ruhig && feuert('schuss', 0, 2) /* Pause zwischen zwei Schüssen überbrücken */ ? 'gatling-' + (1 + (Math.floor(f.t * 1.5) % 3)) : n], X, Y, w, hh);
+          else { const e = art === 'ruck' && !ruhig && feuert('kugel', n.includes('links') ? -1 : 1); // jede Kanone nur bei ihrem eigenen Schuss h.drawImage(im[n], X + (e ? 22 * Math.min(1, e.t / e.mx) : 0), Y, w, hh); }
         }
       } };
     // Lage einer Haltung im Rahmen: [Größe quer, Größe hoch, x, y]; die Gelenke bringen ihre Lage selbst mit

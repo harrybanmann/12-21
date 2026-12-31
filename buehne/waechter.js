@@ -168,7 +168,7 @@
       posen: { 'stehen-1': [1, 0], 'stehen-2': [1, 0], 'stehen-3': [1, 0], 'stehen-4': [1, 0], 'angriff-a-3': [1, 0, [138, 303]], 'angriff-a-4': [1, 0], 'angriff-a-5': [1, 0], 'angriff-b-1': [1, 0, [320, 225]], 'angriff-b-3': [1, 0, [280, 168]], 'angriff-b-4': [1, 0], 'angriff-b-5': [1, 0, [75, 271], 0.1], 'treffer-1': [1, 0], 'treffer-2': [1, 0], 'tod-1': [1, 0], 'tod-2': [1, 0], 'tod-3': [1, 0], 'tod-4': [1, 0], 'tod-5': [1, 0] },
       qs: [
         { k: 'laser', stil: 'hpulslaser', n: 3, i: 4, v: 5, z: 0.9, d: 0.015, c: '90,235,225', m: [['strahler', [6, 294]]], hol: { strahler: 0.08 }, los: { strahler: 0.1 }, stoss: { strahler: 20 } },
-        { k: 'strahl', stil: 'hionenstrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '90,235,225', m: [['ring', [465, 66]]], hol: { rumpf: 0.07 }, los: { rumpf: -0.05 } },
+        { k: 'strahl', stil: 'hionenstrahl', n: 1, i: 1, v: 8, z: 0.8, d: 0.045, c: '90,235,225', m: [['strahler', [6, 294]]], hol: { strahler: 0.08 }, los: { strahler: 0.05 } }, // Harry 31.12. „komische Schuss Animationen“: auch der Dauerstrahl kommt aus dem gemalten Geschütz
       ],
     },
     6: {

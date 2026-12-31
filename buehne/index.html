@@ -2838,7 +2838,7 @@ const HKNEU = (() => {
   // Rakete: w = Länge, trieb = [Länge, Dicke, Farbe], rauch wie oben, weg(u, i, w) = Abweichung der i-ten Rakete, huelle = [Rumpf, Spitze] statt des Mech-Bildes
   let FOLGE = 0;
   const BILD5 = {};
-  const bild5 = (n, w) => { const i = BILD5[n] ||= Object.assign(new Image(), { src: 'boss/figur-5/' + n + '.webp' }); if (!i.naturalWidth) return; const h = (w * i.naturalHeight) / i.naturalWidth; cx.save(); cx.scale(-1, 1); cx.drawImage(i, -w / 2, -h / 2, w, h); cx.restore(); };
+  const bild5 = (n, w) => { const i = BILD5[n] ||= Object.assign(new Image(), { src: (n.includes('/') ? n : 'boss/figur-5/' + n) + '.webp' }); if (!i.naturalWidth) return; const h = (w * i.naturalHeight) / i.naturalWidth; cx.save(); cx.scale(-1, 1); cx.drawImage(i, -w / 2, -h / 2, w, h); cx.restore(); };
   const rakete = ({ c = '255,160,70', w = 78, v = 38, h = [0, 0], huelle, trieb = [62, 7, '255,170,70'], rauch = [20, 13, 42], salve = 3, weg = () => 0, q = 0.66, F = 120, bricht, stoss = 7, druck }) => ({ w, d: 7, c, v, h, bricht,
     ab(x, y) { for (let i = 0; i < stoss; i++) dampf(x + 40 + i * 13, y + rnd(-9, 9), rnd(18, 30) * (w / 78), rnd(2, 6), rnd(-0.6, 0.2), rnd(18, 30), i % 3 === 2); funke(x + 40, y, 6, 12); },
     schuss: (u) => feuerstoss(u, F, c),
@@ -2950,6 +2950,8 @@ const HKNEU = (() => {
   // Mündungsfeuer und Lichter am Einschlag: reine Bilder über der Zeit, damit sie auch bei „Sparsam“ vollständig zu sehen sind
   let EIN = [];
   const knall = (stil, x, y, k = 1, spaeter = 0, f, mehr) => { if (!aus()) EIN.push({ stil, x, y, k, d: f ? NEUE[stil].d : NEUE[stil].dauer || 8, t: TM + spaeter, s: Math.random() * 9, art: f ? 'schuss' : 'knall', f, dx: f && x - f.x, dy: f && y - f.y, ...mehr }); if (EIN.length > 40) EIN.shift(); };
+  // Harry 31.12.: Z6-Höhle schießt gemalte Messing-Raketen (Grafikstil) statt flach gezeichneter
+  for (const [n, w] of [['bunkerbrecher', 82], ['streubombe', 130], ['bomblet', 62]]) NEUE[n].mal = () => { strahlTrieb(-w * 0.44, w * 0.8, w * 0.08, '255,160,70'); bild5('waechter/geschoss-z06', w); };
   for (const n in NEUE) {
     const S = NEUE[n];
     if (STIL['h' + n]) continue; // Name gehört noch dem alten Block

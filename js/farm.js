@@ -44,9 +44,9 @@ export function farmSystem(api) {
 
   // ---------- Farm ----------
   const teilStufe = (id) => fa().teile[id] || 0;
-  const plaetze = () => d().farm.startPlaetze + teilStufe("regale");
+  const plaetze = () => d().farm.startPlaetze + Math.ceil((teilStufe("regale") * 5) / 3); // 12 Stufen: 2 bis 22
   const anzahlRechner = () => Object.values(fa().rechner).reduce((a, b) => a + b, 0);
-  const energieStufe = () => Math.min(d().farm.energie.length - 1, Math.max(fa().strom || 0, Math.floor(api.tech("energie"))));
+  const energieStufe = () => Math.min(d().farm.energie.length - 1, Math.max(fa().strom || 0, [0, 3, 7, 11][Math.min(3, Math.floor(api.tech("energie")))] || 0));
   function leistung() {
     let hash = 0;
     let watt = 0;
@@ -55,8 +55,8 @@ export function farmSystem(api) {
       hash += n * r.hash;
       watt += n * r.watt;
     }
-    hash *= (1 + 0.05 * teilStufe("kuehlung")) * (1 + 0.05 * teilStufe("internet")) * (1 + api.tech("rechenleistung"));
-    watt *= Math.max(0.2, 1 - 0.05 * teilStufe("netzteil"));
+    hash *= (1 + teilStufe("kuehlung") / 12) * (1 + teilStufe("internet") / 12) * (1 + api.tech("rechenleistung"));
+    watt *= Math.max(0.2, 1 - teilStufe("netzteil") / 15);
     return { hash, watt };
   }
   const rest = () => Math.max(0, 1 - api.btcVerteilt() / api.maxBtc()); // Ertrag und Strom sinken gemeinsam

@@ -2438,11 +2438,11 @@ function kaufen(u) {
 // ---------- Upgrades ohne Tipp-Arbeit (Harry 31.12.2026: „man muss immer sehr viel upgraden tippen … fühlt sich nach Arbeit an“) ----------
 // HALTEN: Kachel gedrückt halten kauft weiter, jede Pause ist kürzer als die vorige. AUTO_TAKT: Abstand der Auto-Käufe.
 // SPRUNG: jede so vielte Stufe wird am Mech gefeiert. Zahlen kommen vom Balancing-Chat.
-const HALTEN = { warten: 350, start: 300, schneller: 0.85, min: 50 }, AUTO_TAKT = 500, SPRUNG = 10;
+const HALTEN = { warten: 350, start: 300, schneller: 0.85, min: 50 }, AUTO_TAKT = 500, SPRUNG = 12;
 const haltePause = (n, h = HALTEN) => Math.max(h.min, h.start * Math.pow(h.schneller, n)); // Pause nach dem n-ten Kauf
 const istSprung = (stufe, alle = SPRUNG) => stufe > 0 && stufe % alle === 0;
 
-// Jede zehnte Stufe: großer Effekt am Mech, Ton und eine Zeile, damit der Sprung zu sehen ist. Ändert keine Zahlen.
+// Jede zwölfte Stufe (ein volles Zeitalter): großer Effekt am Mech, Ton und eine Zeile, damit der Sprung zu sehen ist. Ändert keine Zahlen.
 function sprungZeigen(u) {
   if (!istSprung(stufe(u))) return;
   ton.spielen("level");

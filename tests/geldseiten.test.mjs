@@ -21,9 +21,9 @@ s.trading.positionen.push({ wert: "a", richtung: "short", einsatz: 50, einstieg:
 assert(f.depot("a").short);
 f.verkaufen("a", 0);
 assert.equal(Math.round(geld), 1150);
-assert.equal(f.energieKaufen(1), "Zu wenig Geld.");
+assert.equal(f.energieKaufen(3), "Zu wenig Geld.");
 geld = 2000;
-assert.equal(f.energieKaufen(1), null);
+assert.equal(f.energieKaufen(3), null);
 assert.equal(geld, 0);
 assert.equal(f.energieName(), "Solar");
 const g = { gemeinsam: { teile: { anzahl: { "zm-feder": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "zm-spule": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } } } };

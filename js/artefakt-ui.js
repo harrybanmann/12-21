@@ -344,12 +344,15 @@ function teilAusbauen(api, id, danach) {
 
 export function miningSeite(fenster, api) {
   const { farm, teile, zahl } = api;
-  const RECHNER = ["Laptop", "Büro-PC", "Gaming-PC", "Grafik-Rig", "Server", "Miner"], STROM = ["Steckdose", "Solar", "Wasser", "Kraftwerk"], TEILE = ["Öko-Strom", "Rechnerteil", "Netzteil", "Kühlung", "Internet", "Regal"];
+  // Neue Arten ohne eigenes Bild zeigen vorläufig das der Art davor
+  const RECHNER = ["Netbook", "Laptop", "Tower-PC", "Büro-PC", "Profi-PC", "Gaming-PC", "2× Grafik", "Grafik-Rig", "Schrank", "Server", "Halle", "Miner"], RECHNER_BILD = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5];
+  const STROM = ["Steckdose", "Balkon", "Windrad", "Solar", "Solarpark", "Windpark", "Biogas", "Wasser", "Staudamm", "Erdwärme", "Fusion", "Kraftwerk"];
+  const STROM_BILD = [[6, 2], [6, 2], [6, 2], [7, 2], [7, 2], [7, 2], [7, 2], [0, 3], [0, 3], [0, 3], [0, 3], [1, 3]], R = RECHNER.length, S = STROM.length, TEILE = ["Öko-Strom", "Rechnerteil", "Netzteil", "Kühlung", "Internet", "Regal"];
   const TEIL_ID = ["mi-oekostrom", "mi-rechnerteil", "mi-netzteil", "mi-kuehlung", "mi-internet", "mi-regal"], AUSBAU = [null, null, "netzteil", "kuehlung", "internet", "regale"];
   const q = seiteBauen(
     fenster,
     '<section id="geld-seite"><div class="gs an" id="mining"><div id="mraum"></div><div id="mzeile"><span><span class="mu">Ertrag</span> <b class="go"></b></span><span><span class="mu">Strom</span> <b></b></span><span><span class="mu">Plätze</span> <b></b></span></div>' +
-      '<div class="kr" id="mrechner">' + RECHNER.map((n, i) => kachel(i, 2, n)).join("") + '</div><div class="kr vier" id="mstrom">' + STROM.map((n, i) => kachel([6, 7, 0, 1][i], i < 2 ? 2 : 3, n)).join("") + '</div><div class="kr" id="mteile">' + TEILE.map((n, i) => kachel(2 + i, 3, n)).join("") + "</div>" +
+      '<div class="kr" id="mrechner">' + RECHNER.map((n, i) => kachel(RECHNER_BILD[i], 2, n)).join("") + '</div><div class="kr vier" id="mstrom">' + STROM.map((n, i) => kachel(...STROM_BILD[i], n)).join("") + '</div><div class="kr" id="mteile">' + TEILE.map((n, i) => kachel(2 + i, 3, n)).join("") + "</div>" +
       '<div class="zl" id="mkarte"><div><span class="h"></span><br><span class="mu"></span></div><button class="kn" id="mkauf" type="button"><span></span><small></small></button></div></div></section>',
   );
   let wahl = 0, raum = null;
@@ -366,10 +369,10 @@ export function miningSeite(fenster, api) {
       raum = jetzt;
       let platz = 0, html = "";
       // 4 Regale mit je 5 Böden und 2 Rechnern je Boden, die stärksten zuerst
-      for (let i = 5; i >= 0; i--)
+      for (let i = re.length - 1; i >= 0; i--)
         for (let m = 0; m < re[i].anzahl && platz < 40; m++, platz++) {
           const s = platz >> 1;
-          html += `<i class="g lauf" style="--x:${i};--y:2;left:${[0.207, 0.402, 0.6, 0.796][s % 4] * 405 + (platz % 2 ? 12 : -12)}px;top:${[0.387, 0.4975, 0.608, 0.719, 0.82][4 - (s >> 2)] * 225.8}px;animation-delay:-${(platz * 0.37) % 1.6}s"></i>`;
+          html += `<i class="g lauf" style="--x:${RECHNER_BILD[i]};--y:2;left:${[0.207, 0.402, 0.6, 0.796][s % 4] * 405 + (platz % 2 ? 12 : -12)}px;top:${[0.387, 0.4975, 0.608, 0.719, 0.82][4 - (s >> 2)] * 225.8}px;animation-delay:-${(platz * 0.37) % 1.6}s"></i>`;
         }
       q("#mraum").innerHTML = html;
     }
@@ -388,7 +391,7 @@ export function miningSeite(fenster, api) {
     });
     kinder(q("#mteile")).forEach((b, i) => {
       const t = teilZustand(api, TEIL_ID[i]);
-      // Ausbau (bis 20) steht vorn, sonst zeigt „Lv 12“ das Bauteil und die Plätze bleiben rätselhaft (Harry 26.12.)
+      // Ausbau (bis 12) steht vorn, sonst zeigt „Lv 12“ das Bauteil und die Plätze bleiben rätselhaft (Harry 26.12.)
       txt(b.lastElementChild, AUSBAU[i] ? "St. " + farm.teilStufe(AUSBAU[i]) + "/" + farm.teilMax() : t.name);
       b.style.setProperty("--q", t.g < 0 ? "#3a465c" : api.farbe(t.g));
     });
@@ -401,15 +404,15 @@ export function miningSeite(fenster, api) {
   }
   function karte() {
     const geld = api.guthaben();
-    if (wahl < 6) {
+    if (wahl < R) {
       const r = farm.rechnerListe()[wahl], p = farm.rechnerPreis(r);
-      return [r.name, "Leistung " + zahl(r.hash) + ", braucht " + r.watt + " W", "Kaufen", r.offen ? zahl(p) : "ab Zeitalter " + r.ab, !r.offen || geld < p || farm.allesVerteilt()];
+      return [r.name, "Leistung " + zahl(r.hash) + ", braucht " + String(r.watt).replace(".", ",") + " W", "Kaufen", r.offen ? zahl(p) : "ab Zeitalter " + r.ab, !r.offen || geld < p || farm.allesVerteilt()];
     }
-    if (wahl < 10) {
-      const i = wahl - 6, s = farm.energieListe()[i], da = i <= farm.energieStufe();
+    if (wahl < R + S) {
+      const i = wahl - R, s = farm.energieListe()[i], da = i <= farm.energieStufe();
       return [s.name, "Strom kostet " + String(s.preisJeWattStunde).replace(".", ",") + " je Wattstunde", da ? "Gekauft" : "Kaufen", da ? "Fertig" : zahl(s.kauf), da || geld < s.kauf || farm.allesVerteilt()];
     }
-    const i = wahl - 10, t = teilZustand(api, TEIL_ID[i]), aus = AUSBAU[i], name = teile.alle().find((x) => x.id === TEIL_ID[i]).name;
+    const i = wahl - R - S, t = teilZustand(api, TEIL_ID[i]), aus = AUSBAU[i], name = teile.alle().find((x) => x.id === TEIL_ID[i]).name;
     const bonus = t.g < 0 ? "Bauplan fehlt" : "Qualität " + (t.g + 1) + ", Level " + t.l + "/12, +" + t.prozent + " % Leistung";
     if (t.bereit || !aus) return [name, bonus, t.knopf, t.klein, !t.bereit];
     const st = farm.teilStufe(aus), voll = st >= farm.teilMax();
@@ -418,10 +421,10 @@ export function miningSeite(fenster, api) {
   tasten.forEach((b, i) => b.addEventListener("click", () => ((wahl = i), zeichnen())));
   q("#mkauf").addEventListener("click", () => {
     let fehler;
-    if (wahl < 6) fehler = farm.rechnerKaufen(farm.rechnerListe()[wahl]);
-    else if (wahl < 10) fehler = farm.energieKaufen(wahl - 6);
+    if (wahl < R) fehler = farm.rechnerKaufen(farm.rechnerListe()[wahl]);
+    else if (wahl < R + S) fehler = farm.energieKaufen(wahl - R);
     else {
-      const i = wahl - 10;
+      const i = wahl - R - S;
       if (!AUSBAU[i] || teile.baubar(TEIL_ID[i])) return teilAusbauen(api, TEIL_ID[i], zeichnen);
       fehler = farm.teilKaufen(AUSBAU[i]);
     }

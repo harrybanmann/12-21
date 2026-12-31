@@ -520,3 +520,9 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 
 /* Tester 31.12.2026: Tippfläche Tempo mindestens 44 x 44 */
 .uhtml #tempo#tempo::after{inset:-6px -12px -22px}
+/* 12 Rechner und 12 Stromarten (31.12.2026): Mining-Seite scrollt, Rechner-Kacheln etwas niedriger */
+#mining{overflow-y:auto}
+#mrechner .kl{height:62px}
+#mrechner b{font-size:11px}
+#mrechner b,#mstrom b{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#mstrom small{font-size:11px;white-space:nowrap}

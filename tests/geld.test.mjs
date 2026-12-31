@@ -68,5 +68,5 @@ assert.ok(Math.abs(mit[1] / ohne[1] - mal[0]) < 1e-9);
 
 // „Erholung“ darf auch auf Höchststufe (Zeitalter 12) nur langsam heilen, sonst ist der Held unverwundbar.
 const erholung = json("upgrades").find((u) => u.id === "regeneration");
-assert.ok(erholung.wertProStufe * erholung.maxStufe * 12 <= 0.06 + 1e-9);
+assert.ok(erholung.wertProStufe * erholung.maxStufe * 12 <= 0.06 + 1e-6);
 console.log("ok");

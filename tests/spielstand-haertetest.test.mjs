@@ -29,6 +29,16 @@ const gleich = (a, b, ausser, was) => {
 const NIE = /^$/;
 
 // ---------- Alte Stände ----------
+// Version 23: 12-Stufen-Leitern. Die Regeln selbst prüft tests/zwoelf.test.mjs.
+const zwoelf = (s) => {
+  for (const seite of Object.values(s.seiten)) {
+    if (!seite) continue;
+    for (const [k, n] of Object.entries(seite.upgrades || {})) if (k[0] !== "_" && n && !["klick", "block", "ausweichen"].includes(k)) seite.upgrades[k] = Math.ceil((n * 6) / 5);
+    if (seite.farm?.teile) speicher.farmAufZwoelf((seite.farm.strom ??= 0, seite.farm));
+  }
+  if (s.gemeinsam.schild === 11) s.gemeinsam.schild = 12;
+  return s;
+};
 const VERSIONEN = ["v120", "v138", "v150", "v165", "v172", "v173", "v174"];
 const WEG = /^(version|zuletztGespeichert)$|\.(schmiede|waffen|ruestung|schmuck|lager|sets)\.|\.btc\.|^gemeinsam\.mech\.lv|\.bestTempo$/; // Ausrüstung gibt es nicht mehr (V130)
 const einmal = {};
@@ -36,7 +46,7 @@ for (const v of VERSIONEN) {
   const text = lies("tests/staende/" + v + ".json").trim(), s = laden(text);
   assert.ok(s, v + " lädt");
   assert.equal(speicher.unlesbarerStand(), null, v);
-  gleich(JSON.parse(text), s, v === "v120" ? WEG : /^(version|zuletztGespeichert)$|^gemeinsam\.figur\.farbe|\.bestTempo$/, v); // Mech-Farben gibt es nicht mehr (28.12.2026); bestTempo wird einmal auf das gemessene Tempo begrenzt (29.12.2026)
+  gleich(zwoelf(JSON.parse(text)), s, v === "v120" ? WEG : /^(version|zuletztGespeichert)$|^gemeinsam\.figur\.farbe|\.bestTempo$/, v); // Mech-Farben gibt es nicht mehr (28.12.2026); bestTempo wird einmal auf das gemessene Tempo begrenzt (29.12.2026)
   assert.equal("farbe" in s.gemeinsam.figur, false, v);
   assert.equal(s.seiten.gut.btc.menge, { v120: 2, v173: 412345.678 }[v] ?? 1.5); // Händler-Kasse kommt dazu
   // Speichern und wieder laden ändert nichts mehr
@@ -61,7 +71,7 @@ const start = (stand) => {
 };
 for (const v of VERSIONEN) {
   const ganz = structuredClone(einmal[v]), b = start(ganz);
-  assert.deepEqual([b.upgrades.faustkeil, b.upgrades.sammler, b.upgrades.beute], v === "v173" ? [120, 120, 120] : [40, 37, 31], v);
+  assert.deepEqual([b.upgrades.faustkeil, b.upgrades.sammler, b.upgrades.beute], v === "v173" ? [144, 144, 144] : [48, 45, 38], v);
   assert.ok(b.waehrungen["rom-geld"] >= (v === "v120" ? 7.25e9 * geldFaktor(5) : 7.25e9), v);
   // Stände ab V138 ändert der Start gar nicht, und nach Speichern und zweimal Laden steht alles noch da
   if (v !== "v120") gleich(einmal[v], ganz, NIE, v + " Start");
@@ -82,7 +92,7 @@ const VOLL = lies("tests/staende/v174.json").trim(), voll = laden(VOLL);
 {
   const s = JSON.parse(VOLL);
   delete s.seiten.gut.upgrades._baender; // ohne die Marke würde jede Stufe durch 10 geteilt
-  assert.equal(start(laden(JSON.stringify(s))).upgrades.faustkeil, 40);
+  assert.equal(start(laden(JSON.stringify(s))).upgrades.faustkeil, 48);
 }
 
 // ---------- Jedes Feld einzeln beschädigt: lädt immer, und der Rest bleibt ----------

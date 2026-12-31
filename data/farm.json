@@ -81,12 +81,28 @@
     "btcJeHashProStunde": 3e-07,
     "rechner": [
       {
+        "id": "netbook",
+        "name": "Netbook",
+        "ab": 1,
+        "hash": 0.4,
+        "watt": 0.5,
+        "preis": 70
+      },
+      {
         "id": "laptop",
         "name": "Alter Laptop",
         "ab": 1,
         "hash": 1,
         "watt": 1,
         "preis": 200
+      },
+      {
+        "id": "tower",
+        "name": "Tower-PC",
+        "ab": 2,
+        "hash": 1.7,
+        "watt": 1.4,
+        "preis": 450
       },
       {
         "id": "buero",
@@ -97,12 +113,28 @@
         "preis": 1000
       },
       {
+        "id": "workstation",
+        "name": "Workstation",
+        "ab": 3,
+        "hash": 5.5,
+        "watt": 3.2,
+        "preis": 2200
+      },
+      {
         "id": "gaming",
         "name": "Gaming-PC",
         "ab": 3,
         "hash": 10,
         "watt": 5,
         "preis": 5000
+      },
+      {
+        "id": "doppel",
+        "name": "Doppel-Grafik",
+        "ab": 4,
+        "hash": 20,
+        "watt": 9,
+        "preis": 12000
       },
       {
         "id": "grafik",
@@ -113,12 +145,28 @@
         "preis": 30000
       },
       {
+        "id": "schrank",
+        "name": "Rechner-Schrank",
+        "ab": 5,
+        "hash": 77,
+        "watt": 25,
+        "preis": 77000
+      },
+      {
         "id": "server",
         "name": "Server-Rack",
         "ab": 5,
         "hash": 150,
         "watt": 40,
         "preis": 200000
+      },
+      {
+        "id": "halle",
+        "name": "Rechner-Halle",
+        "ab": 6,
+        "hash": 300,
+        "watt": 63,
+        "preis": 550000
       },
       {
         "id": "spezial",
@@ -133,28 +181,28 @@
       {
         "id": "netzteil",
         "name": "Netzteil",
-        "text": "−5 % Strom je Stufe"
+        "text": "−6,7 % Strom je Stufe"
       },
       {
         "id": "kuehlung",
         "name": "Kühlung",
-        "text": "+5 % Rechenleistung je Stufe"
+        "text": "+8,3 % Rechenleistung je Stufe"
       },
       {
         "id": "internet",
         "name": "Internet",
-        "text": "+5 % Rechenleistung je Stufe"
+        "text": "+8,3 % Rechenleistung je Stufe"
       },
       {
         "id": "regale",
         "name": "Regale",
-        "text": "+1 Platz für Rechner je Stufe"
+        "text": "Bis zu 2 Plätze für Rechner je Stufe"
       }
     ],
     "teilKosten": {
-      "grund": 300,
-      "faktor": 1.6,
-      "maxStufe": 20
+      "grund": 600,
+      "faktor": 2.19,
+      "maxStufe": 12
     },
     "startPlaetze": 2,
     "energie": [
@@ -163,12 +211,44 @@
         "preisJeWattStunde": 0.5
       },
       {
+        "name": "Balkon-Solar", "kauf": 500,
+        "preisJeWattStunde": 0.42
+      },
+      {
+        "name": "Windrad", "kauf": 1000,
+        "preisJeWattStunde": 0.33
+      },
+      {
         "name": "Solar", "kauf": 2000,
         "preisJeWattStunde": 0.25
       },
       {
+        "name": "Solarpark", "kauf": 4000,
+        "preisJeWattStunde": 0.21
+      },
+      {
+        "name": "Windpark", "kauf": 7000,
+        "preisJeWattStunde": 0.17
+      },
+      {
+        "name": "Biogas", "kauf": 12000,
+        "preisJeWattStunde": 0.135
+      },
+      {
         "name": "Wasserkraft", "kauf": 20000,
         "preisJeWattStunde": 0.1
+      },
+      {
+        "name": "Staudamm", "kauf": 35000,
+        "preisJeWattStunde": 0.08
+      },
+      {
+        "name": "Erdwärme", "kauf": 60000,
+        "preisJeWattStunde": 0.055
+      },
+      {
+        "name": "Kernfusion", "kauf": 110000,
+        "preisJeWattStunde": 0.03
       },
       {
         "name": "Superkraftwerk", "kauf": 200000,

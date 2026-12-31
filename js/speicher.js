@@ -32,7 +32,15 @@ const SCHLUESSEL_VOR_138 = "the-game-spielstand-vor-v138"; // vor den Bauplänen
 const SCHLUESSEL_VOR_139 = "the-game-spielstand-vor-v139"; // vor den Raketen-Fähigkeiten
 const SCHLUESSEL_VOR_BUNKER = "the-game-spielstand-vor-bunker"; // Stände mit Schulden oder Firma
 const SCHLUESSEL_VOR_148 = "the-game-spielstand-vor-v148"; // vor der Umrechnung von ★ und Forschungspunkten in Geld
-export const VERSION = 22;
+export const VERSION = 23;
+// Version 23 (Harry 31.12.2026): alle Ausbau-Leitern haben 12 Stufen. Gekaufte Stufen behalten mindestens ihre Stärke.
+const UPGRADES_12 = ["faustkeil", "sammler", "keule", "fell", "tempo", "krit", "regeneration", "kritSchaden", "beute", "raub", "rakete", "panzer", "bossjaeger"];
+export function farmAufZwoelf(farm) {
+  const t = farm.teile;
+  for (const k of ["kuehlung", "internet", "regale"]) if (t[k]) t[k] = Math.ceil((t[k] * 3) / 5);
+  if (t.netzteil) t.netzteil = Math.min(12, Math.ceil((t.netzteil * 3) / 4));
+  farm.strom = [0, 3, 7, 11][Math.min(3, farm.strom)];
+}
 
 export function neueSeite(startZeitalter) {
   return {
@@ -196,7 +204,8 @@ export function pruefen(stand) {
       dividendeLetzter: zahl(trd.dividendeLetzter, 0),
     };
     const frm = seite.farm || {};
-    seite.farm = { rechner: zaehlen(frm.rechner), teile: zaehlen(frm.teile), strom: Math.min(3, Math.max(0, Math.floor(zahl(frm.strom, 0)))), letzter: zahl(frm.letzter, 0) };
+    seite.farm = { rechner: zaehlen(frm.rechner), teile: zaehlen(frm.teile), strom: Math.min(stand.version < 23 ? 3 : 11, Math.max(0, Math.floor(zahl(frm.strom, 0)))), letzter: zahl(frm.letzter, 0) };
+    if (stand.version < 23) farmAufZwoelf(seite.farm);
     const mkt = seite.btcMarkt || {};
     seite.btcMarkt = {
       faktor: Math.max(0.01, zahl(mkt.faktor, 1)),
@@ -257,6 +266,7 @@ export function pruefen(stand) {
       const n = Math.floor(Number(seite.upgrades[k]));
       seite.upgrades[k] = Number.isFinite(n) && n > 0 ? n : 0;
     }
+    if (stand.version < 23) for (const k of UPGRADES_12) if (seite.upgrades[k]) seite.upgrades[k] = Math.min(Number.MAX_SAFE_INTEGER, Math.ceil((seite.upgrades[k] * 6) / 5));
   }
   // Tech-Baum ist für Gut und Böse gemeinsam (Harry 16.11.2026). Alte Spielstände hatten ihn je Seite:
   // Punkte werden zusammengezählt, je Knoten gilt die höhere Stufe, laufende Forschungen bleiben erhalten.
@@ -275,7 +285,7 @@ export function pruefen(stand) {
   stand.gemeinsam.forschung = forschungPruefen(stand.gemeinsam.forschung);
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
   stand.gemeinsam.drohne = drohnePruefen(stand.gemeinsam.drohne, stand.gemeinsam.zieldrohne);
-  stand.gemeinsam.schild = schildPruefen(stand.gemeinsam.schild);
+  stand.gemeinsam.schild = schildPruefen(stand.version < 23 && Number(stand.gemeinsam.schild) === 11 ? 12 : stand.gemeinsam.schild);
   stand.gemeinsam.bunker = bunkerPruefen(stand.gemeinsam.bunker);
   stand.gemeinsam.wehr = wehrPruefen(stand.gemeinsam.wehr);
   stand.gemeinsam.zieldrohne = zielPruefen(stand.gemeinsam.zieldrohne);

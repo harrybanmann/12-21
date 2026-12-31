@@ -1,6 +1,6 @@
-// Schutzschild (Harry 28.12.2026: ab Zeitalter 2): 11 Stufen für Geld, frei mit dem Bauplan vom ersten Boss.
-// Gespeichert: stand.gemeinsam.schild = Stufe 0 bis 11. Zahlen stehen in data/einstellungen.json unter „schild“.
-export const SCHILD_STUFEN = 11;
+// Schutzschild (Harry 28.12.2026: ab Zeitalter 2): 12 Stufen für Geld, frei mit dem Bauplan vom ersten Boss.
+// Gespeichert: stand.gemeinsam.schild = Stufe 0 bis 12. Zahlen stehen in data/einstellungen.json unter „schild“.
+export const SCHILD_STUFEN = 12;
 export const schildPruefen = (roh) => Math.min(SCHILD_STUFEN, Math.max(0, Math.floor(Number(roh)) || 0));
 
 export function schildSystem(api) {

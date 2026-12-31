@@ -14,9 +14,9 @@ for (let n = 1; n < 60; n++) assert.ok(haltePause(n) <= haltePause(n - 1) && hal
 assert.equal(haltePause(60), HALTEN.min);
 assert.ok(HALTEN.min >= 40, "schneller als 25 Käufe je Sekunde hört und sieht man nicht mehr");
 
-// Sprung: jede zehnte Stufe, nie Stufe 0
-assert.equal(SPRUNG, 10);
-assert.deepEqual([0, 1, 9, 10, 11, 20, 100, 105].map((s) => istSprung(s)), [false, false, false, true, false, true, true, false]);
+// Sprung: jede zwölfte Stufe, nie Stufe 0
+assert.equal(SPRUNG, 12);
+assert.deepEqual([0, 1, 11, 12, 13, 24, 144, 145].map((s) => istSprung(s)), [false, false, false, true, false, true, true, false]);
 
 // Auto: höchstens ein Kauf je Takt, über dieselbe Reihenfolge wie „Max kaufen“, und nur wenn der Schalter an ist
 assert.ok(AUTO_TAKT >= 150, "der Spieltakt läuft alle 150 ms");

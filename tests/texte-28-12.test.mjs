@@ -8,7 +8,7 @@ const main = lies("js/main.js"), upgrades = JSON.parse(lies("data/upgrades.json"
 
 // Boss-Treffer sind gedeckelt, darum gilt der Text nur für Level und Dungeons.
 const panzer = upgrades.find((u) => u.id === "panzer");
-assert.equal(panzer.text, "−" + String(panzer.wertProStufe * 100).replace(".", ",") + " % erlittener Schaden in Leveln und Dungeons");
+assert.equal(panzer.text, "−" + (panzer.wertProStufe * 100).toFixed(2).replace(".", ",") + " % erlittener Schaden in Leveln und Dungeons");
 
 // Familie zählt nur in der Pause, genau das steht im Rig-Shop.
 const jetzt = 1e12, rig = () => ({ ...neueRigs(), stufen: [1, ...Array(11).fill(0)], familie: 12 });

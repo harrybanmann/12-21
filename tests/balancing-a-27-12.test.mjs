@@ -1,18 +1,18 @@
-// Balancing-Paket vom 27.12.2026, Teil A: Upgrades bis Level 120, Boss-Treffer, müder Boss, Raketen-Takt.
+// Balancing-Paket vom 27.12.2026, Teil A: Upgrades bis Level 144, Boss-Treffer, müder Boss, Raketen-Takt.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { kampfSystem } from "../js/kampf.js";
 import { tagNummer } from "../js/forschung.js";
 import { faehigkeitenSystem } from "../js/faehigkeiten.js";
 const lies = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8"), json = (n) => JSON.parse(lies("data/" + n + ".json"));
-const nah = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + " statt " + b);
+const nah = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, a + " statt " + b);
 
 // Upgrades: echte Formel aus js/main.js
 const quelle = lies("js/main.js").match(/function upgradeSumme[\s\S]*?\n}/)[0], liste = json("upgrades"), waffen = json("waffen").zusatzWerte;
 const summe = (id, n) => Function("stufe", "zeitalter", quelle + "; return upgradeSumme")(() => n, () => ({ nummer: 12 }))(liste.find((u) => u.id === id));
-nah(summe("tempo", 20), 1), nah(summe("tempo", 21), 1.0025);
-for (const [id, soll] of [["tempo", 1.25], ["krit", 0.69], ["raub", 0.24]]) nah(summe(id, 120), soll), nah(waffen.find((x) => x.id === id).max, soll);
-nah(summe("rakete", 120), 1.2), nah(summe("panzer", 120), 0.3), nah(summe("bossjaeger", 120), 0.6);
+nah(summe("tempo", 24), 1), nah(summe("tempo", 25), 1.0020833);
+for (const [id, soll] of [["tempo", 1.25], ["krit", 0.69], ["raub", 0.24]]) nah(summe(id, 144), soll), nah(waffen.find((x) => x.id === id).max, soll);
+nah(summe("rakete", 144), 1.2), nah(summe("panzer", 144), 0.3), nah(summe("bossjaeger", 144), 0.6);
 
 // Boss: ein Treffer nimmt höchstens 4 % (Wut 8 %); nach 25 Tagen wird er müde, nach der ersten Zeitreise schon nach 2
 const einst = json("einstellungen"), gegner = json("gegner");

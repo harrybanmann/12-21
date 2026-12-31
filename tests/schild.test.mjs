@@ -8,13 +8,13 @@ const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", im
 const einst = json("einstellungen"), gegner = json("gegner"), zeitalter = json("zeitalter").zeitalter || json("zeitalter"), d = einst.schild;
 const nah = (a, b, was) => assert.ok(Math.abs(a - b) < 1e-6, was + ": " + a + " statt " + b);
 
-// Zahlen: 11 Stufen, alles steigt
+// Zahlen: 12 Stufen, alles steigt (die letzten zwei teilen Preis und Zeitalter)
 for (const l of [d.anteile, d.preise, d.abZeitalter]) {
-  assert.equal(l.length, 11);
-  l.forEach((x, i) => assert.ok(!i || x > l[i - 1]));
+  assert.equal(l.length, 12);
+  l.forEach((x, i) => assert.ok(!i || x > l[i - 1] || (i === 11 && x === l[i - 1])));
 }
 assert.equal(d.abZeitalter[0], 2);
-assert.deepEqual([undefined, "x", -3, 4.9, 99].map(schildPruefen), [0, 0, 0, 4, 11]);
+assert.deepEqual([undefined, "x", -3, 4.9, 99].map(schildPruefen), [0, 0, 0, 4, 12]);
 
 // Kaufen: Bauplan, Zeitalter und Geld
 let stufe = 0, geld = 0, za = 1;
@@ -31,7 +31,7 @@ geld = 1e30;
 assert.equal(s.kaufen(), false); // Stufe 2 erst später
 za = 12;
 while (s.kaufen());
-assert.deepEqual([stufe, s.fertig(), s.baubar()], [11, true, false]);
+assert.deepEqual([stufe, s.fertig(), s.baubar()], [12, true, false]);
 
 // Alter Spielstand ohne Schild lädt, kaputte Werte werden begrenzt, bossTod bleibt
 const alt = neuerStand("steinzeit");
@@ -40,7 +40,7 @@ assert.equal(ausText(alsText(alt)).stand.gemeinsam.schild, 0);
 alt.gemeinsam.schild = 999;
 alt.seiten.gut.kampf.bossTod = { dauer: 12, schild: 0.05 };
 const neu = ausText(alsText(alt)).stand;
-assert.equal(neu.gemeinsam.schild, 11);
+assert.equal(neu.gemeinsam.schild, 12);
 assert.deepEqual(neu.seiten.gut.kampf.bossTod, { dauer: 12, schild: 0.05 });
 
 // Kampf: der Gegner trifft nur, solange „trifft“ an ist
@@ -67,7 +67,7 @@ function kampf(schild, extra = {}) {
   k.neuStarten();
   return { w, k, bis };
 }
-const voll = { stufe: 11, anteil: 0.15, warten: 2, laden: 2 };
+const voll = { stufe: 12, anteil: 0.15, warten: 2, laden: 2 };
 {
   const { w, k, bis } = kampf(voll);
   bis((z) => z.schild.voll < 1);
@@ -114,7 +114,7 @@ const voll = { stufe: 11, anteil: 0.15, warten: 2, laden: 2 };
   bis((z) => !z.boss);
   assert.equal(kd.bossTod, undefined, "Zeit um: kein bossTod");
 }
-nah(d.anteile[10], 0.15, "höchste Stufe");
+nah(d.anteile[11], 0.15, "höchste Stufe");
 console.log("ok schild");
 // Der Schild wird auf der Bühne wirklich gemeldet und gezeichnet (beim Zusammenführen fast verloren gegangen)
 {

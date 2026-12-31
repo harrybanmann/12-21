@@ -114,7 +114,7 @@
       },
       {
         "id": "workstation",
-        "name": "Workstation",
+        "name": "Profi-PC",
         "ab": 3,
         "hash": 5.5,
         "watt": 3.2,
@@ -130,7 +130,7 @@
       },
       {
         "id": "doppel",
-        "name": "Doppel-Grafik",
+        "name": "2× Grafik",
         "ab": 4,
         "hash": 20,
         "watt": 9,

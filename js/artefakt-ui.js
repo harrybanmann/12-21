@@ -357,9 +357,9 @@ export function miningSeite(fenster, api) {
   );
   let wahl = 0, raum = null;
   const tasten = [...kinder(q("#mrechner")), ...kinder(q("#mstrom")), ...kinder(q("#mteile"))];
+  // Strompreise liegen oft unter 1, zahl() würde sie auf 0 runden.
+  const preisText = (x) => (x >= 100 ? zahl(x) : x.toLocaleString("de-DE", { maximumSignificantDigits: 3 }));
   function zeichnen() {
-    // Strompreise liegen oft unter 1, zahl() würde sie auf 0 runden.
-    const preisText = (x) => (x >= 100 ? zahl(x) : x.toLocaleString("de-DE", { maximumSignificantDigits: 3 }));
     const re = farm.rechnerListe(), strom = farm.energieListe(), kosten = farm.stromProStunde(), z = kinder(q("#mzeile")).map((e) => e.lastElementChild);
     txt(z[0], farm.allesVerteilt() ? "alle 21 Mio. ₿ voll" : api.btc(farm.btcProStunde()) + " ₿ / Std.");
     txt(z[1], farm.allesVerteilt() ? "aus" : farm.stromFehlt() ? "Geld fehlt" : kosten > 0 ? "−" + preisText(kosten) + " / Std." : "0 / Std.");
@@ -410,7 +410,7 @@ export function miningSeite(fenster, api) {
     }
     if (wahl < R + S) {
       const i = wahl - R, s = farm.energieListe()[i], da = i <= farm.energieStufe();
-      return [s.name, "Strom kostet " + String(s.preisJeWattStunde).replace(".", ",") + " je Wattstunde", da ? "Gekauft" : "Kaufen", da ? "Fertig" : zahl(s.kauf), da || geld < s.kauf || farm.allesVerteilt()];
+      return [s.name, "Strom kostet " + preisText(s.preisJeWattStunde) + " je Wattstunde", da ? "Gekauft" : "Kaufen", da ? "Fertig" : zahl(s.kauf), da || geld < s.kauf || farm.allesVerteilt()];
     }
     const i = wahl - R - S, t = teilZustand(api, TEIL_ID[i]), aus = AUSBAU[i], name = teile.alle().find((x) => x.id === TEIL_ID[i]).name;
     const bonus = t.g < 0 ? "Bauplan fehlt" : "Qualität " + (t.g + 1) + ", Level " + t.l + "/12, +" + t.prozent + " % Leistung";

@@ -59,9 +59,9 @@ window.UEBERGANG = (() => {
     }
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im);
   }
-  // Q = Fluss (T = Dauer in Takten), w = 0..1, A und B = { im, x, y, w, h, lebt } im selben Rahmen, Z = [x, y, Breite, Höhe] des Ausschnitts, s = Pixel je Einheit. Gibt eine Leinwand zurück oder null
+  // Q = Fluss, w = 0..1, A und B = { im, x, y, w, h, lebt } im selben Rahmen, Z = [x, y, Breite, Höhe] des Ausschnitts, s = Pixel je Einheit. Gibt eine Leinwand zurück oder null
   // zug = bis zu fünf Stellen [x, y, dx, dy], die gerade gezogen werden
-  function malen(Q, w, A, B, Z, s, T, zug) {
+  function malen(Q, w, A, B, Z, s, zug) {
     if (GL?.g?.isContextLost()) GL = undefined;
     GL ||= start();
     const G = GL, g = G.g;
@@ -79,9 +79,9 @@ window.UEBERGANG = (() => {
     // erst B, dann A: so kann das Aufräumen alter Bilder keines der beiden treffen
     g.activeTexture(g.TEXTURE1); textur(G, B.im, B.lebt); g.activeTexture(g.TEXTURE0); textur(G, A.im, A.lebt);
     g.uniform4f(G.u.z, ...Z); g.uniform4f(G.u.a, A.x, A.y, A.w, A.h); g.uniform4f(G.u.b, B.x, B.y, B.w, B.h);
-    // Von Bild zu Bild wechselt es immer gleich schnell (etwa 70 ms in der Mitte), sonst schiene die Figur bei langsamen Übergängen durch
+    // Mitten in der Bewegung springt es ganz auf das neue Bild: überblendet schien die Figur durch
     const q = new Float32Array(20); (zug || []).forEach((v, i) => q.set(v, i * 4)); g.uniform4fv(G.u.q, q);
-    g.uniform1f(G.u.w, w); g.uniform1f(G.u.m, weich(Math.max(0, Math.min(1, (w - 0.5) * T / 1.5 + 0.5))));
+    g.uniform1f(G.u.w, w); g.uniform1f(G.u.m, w < 0.5 ? 0 : 1);
     g.drawElements(g.TRIANGLES, G.n, g.UNSIGNED_SHORT, 0);
     return G.c;
   }

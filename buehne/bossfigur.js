@@ -1,4 +1,4 @@
-// Bosse aus echten Teilen an Gelenken, dazu gemalte Haltungen für die Angriffe (Grafik 1, 30.12.2026). Boss 1 ist das Muster.
+// Bosse aus echten Teilen an Gelenken, gemalt ist nur das Sterben (Grafik 1, 30.12.2026). Boss 1 ist das Muster.
 // rahmen = [Breite, Höhe, Fußpunkt x, y] aller Bilder. Antrieb sind die Federn aus gelenke() in index.html, hier wird daraus ein Skelett.
 window.BFIGUR = (() => {
   const FIGUREN = {
@@ -33,17 +33,16 @@ window.BFIGUR = (() => {
       beine: { v: [[415, 590], [400, 665], [405, 755], -1], h: [[565, 585], [574, 665], [590, 765], 1] },
       // Waffe: [Teil, ruhende Mündung, Stelle der Mündung in der Haltung, Bereich im alten Standbild als x von, bis, y von, bis, alte Mündung, falls sie woanders lag]
       rohre: [['kanone', [190, 565], 2, [-999, 215, 520, 999]]], auge: [419, 384],
+      // Starrer Mech, alles am Gelenk (gemalt ist nur noch das Sterben). Je Angriff [Rumpf, Kopf, Kanone, Faust-Ellbogen, Faust-Schulter]: Raketen, Visier, Brocken im hohen Bogen
+      halt: 0.05,
+      ziele: [[-0.05, -0.04, -0.06, -0.08, -0.06, 0], [-0.09, -0.1, -0.12, 0.1, 0.14, 0], [0.06, 0.02, 0.78, -0.12, -0.2, 0]],
+      hol: [null, [0.05, 0.06, 0.05, -0.06, -0.1, 0], [-0.07, -0.03, -0.24, 0.12, 0.16, 0]],
       // Haltung: [Größe, Versatz, Mündung der Kanone, Visier]. Der Versatz hält die Füße möglichst am Platz
       posen: {
-        'angriff-a-1': [1.035, 0, [150, 305], [387, 415]], 'angriff-a-2': [1.035, 10, [45, 460], [385, 415]], 'angriff-a-3': [1.035, 100, [60, 355], [400, 393]], 'angriff-a-4': [1.035, 0, [165, 660], [392, 423]],
-        'angriff-b-1': [1.035, -8, [250, 590], [394, 420]], 'angriff-b-2': [1.035, 0, [125, 595], [355, 411]], 'angriff-b-3': [1.035, 0, [130, 565], [374, 407]], 'angriff-b-4': [1.035, -5, [240, 725], [374, 432]],
-        'angriff-c-1': [1.035, -30, [250, 730], [440, 480]], 'angriff-c-2': [1.035, 0, [148, 269], [468, 332]], 'angriff-c-3': [1.035, 0, [115, 541], [408, 465]], 'angriff-c-4': [1.035, -8, [188, 662], [410, 402]],
-        'treffer-1': [1.035, 70, [175, 310], [508, 285]], 'treffer-2': [1.035, 0, [175, 575], [396, 410]],
         'tod-1': [1.035, -12, [240, 660], [465, 287]], 'tod-2': [1.035, 8, [200, 690], [405, 470]], 'tod-4': [1.035, -14, [65, 635], [385, 640]],
       },
     },
     2: {
-      weich: 1, // weiche Übergänge, Nachschwingen und Eigenleben (Harrys „passt“, 30.12.2026); die anderen Bosse bleiben, wie sie waren
       ordner: 'boss/figur-2/', rahmen: [1050, 770, 525, 730],
       bild: [211, 119, 686, 668], tiefer: 137, vor: 130,
       teile: [
@@ -68,27 +67,12 @@ window.BFIGUR = (() => {
       fluegel: { 'fluegel-links': [[545, 280], 1], 'fluegel-rechts': [[668, 246], -1] }, geschuetze: { werfer: [428, 252] },
       beine: { v: [[470, 535], [420, 600], [425, 690], -1], h: [[590, 530], [632, 612], [660, 690], 1] },
       rohre: [['kanone', [240, 528], 2, [-999, 300, 440, 999], [245, 493]], ['faust', [592, 556], 4, [540, 650, 480, 999], [595, 533]], ['werfer', [344, 200], 5, [-999, 400, -999, 240], [364, 206]]], auge: [480, 318],
-      angriff: [
-        { holt: ['angriff-a-1', 'angriff-a-2'], feuert: [['angriff-a-2', 99]], nach: [['angriff-a-2', 2], ['angriff-a-3', 6], ['angriff-a-4', 10]] },
-        { holt: ['angriff-b-1', 'angriff-b-2'], feuert: [['angriff-b-2', 99]], nach: [['angriff-b-2', 2], ['angriff-b-3', 5], ['angriff-b-4', 10]] },
-        { holt: ['angriff-c-1', 'angriff-c-2'], feuert: [['angriff-c-3', 99]], nach: [['angriff-c-3', 7], ['angriff-c-4', 10]] },
-      ],
+      // Starre Rüstung, alles am Gelenk: [Rumpf, Kopf, Kanone links, Ellbogen rechts, Schulter rechts, Werfer]: Säure, Raketen vom Rücken, Kokons fast flach
+      halt: 0.05,
+      ziele: [[-0.05, -0.04, 0.14, 0.12, 0.06, 0], [-0.06, -0.07, -0.05, -0.04, -0.04, -0.34], [0.04, 0.02, 0.24, 0.2, 0.06, 0]],
+      hol: [null, [0.05, 0.03, -0.05, 0.06, 0.05, 0.12], [-0.08, -0.05, -0.3, -0.34, -0.1, 0]],
       // Haltung: [Größe, Versatz, Mündung links, Visier, Mündung rechts, Werfer]
       posen: {
-        'angriff-a-1': [1, 0, [227, 530], [505, 372], [577, 577], [337, 246]],
-        'angriff-a-2': [1, 0, [132, 505], [448, 372], [337, 520], [306, 230]],
-        'angriff-a-3': [1, 0, [233, 473], [580, 290], [621, 552], [454, 189]],
-        'angriff-a-4': [1, 0, [265, 615], [501, 347], [650, 625], [344, 214]],
-        'angriff-b-1': [1, 0, [240, 568], [476, 420], [568, 590], [325, 306]],
-        'angriff-b-2': [1, 0, [227, 527], [451, 372], [583, 577], [300, 306]],
-        'angriff-b-3': [1, 0, [237, 426], [561, 268], [593, 511], [416, 205]],
-        'angriff-b-4': [1, 0, [243, 480], [489, 284], [583, 511], [347, 183]],
-        'angriff-c-1': [1, 0, [249, 621], [470, 410], [596, 637], [334, 274]],
-        'angriff-c-2': [1, 0, [230, 300], [514, 315], [609, 347], [388, 199]],
-        'angriff-c-3': [1, 0, [224, 322], [492, 363], [577, 568], [372, 230]],
-        'angriff-c-4': [1, 0, [243, 520], [495, 331], [606, 561], [347, 199]],
-        'treffer-1': [1, 0, [183, 331], [609, 237], [757, 514], [404, 158]],
-        'treffer-2': [1, 0, [211, 514], [489, 394], [583, 568], [290, 252]],
         'tod-1': [1, 0, [306, 640], [543, 196], [656, 678], [394, 158]],
         'tod-2': [1, 0, [285, 672], [470, 394], [590, 672], [330, 284]],
         'tod-4': [1, 0, [140, 615], [413, 599], [540, 694], [300, 416]],
@@ -115,34 +99,18 @@ window.BFIGUR = (() => {
         ['kanone', [241, 477], 2, [610, 645, 510, 545], [627, 528]], ['brust', [413, 548], 5, [543, 548, 370, 375], [545.5, 372.7]],
       ],
       auge: [558, 372],
-      angriff: [
-        { holt: ['angriff-a-1', 'angriff-a-2'], feuert: [['angriff-a-2', 99]], nach: [['angriff-a-2', 2], ['angriff-a-3', 6], ['angriff-a-4', 8]] },
-        { holt: ['angriff-b-1', 'angriff-b-2'], feuert: [['angriff-b-2', 99]], nach: [['angriff-b-2', 2], ['angriff-b-3', 5], ['angriff-b-4', 8]] },
-        { holt: ['angriff-c-1', 'angriff-c-2'], feuert: [['angriff-c-2', 99]], nach: [['angriff-c-2', 13], ['angriff-c-3', 5], ['angriff-c-4', 7]] },
-      ],
+      // Fahrzeug aus starren Teilen: alles dreht nur am Gelenk (Harry zu verformten Zwischenbildern: „Komische Animation“), gemalt ist nur der Absturz.
+      // Je Angriff [Rumpf, Kopf, Kanone links, Kanone rechts] beim Zielen; minus = Rohr nach unten
+      halt: 0.05, // Treffer und Rückstoß heben das Rohr höchstens so weit, auch wenn der Rumpf kippt: es bleibt auf dem Mech
+      ziele: [[-0.035, -0.05, -0.36, -0.1], [-0.02, -0.06, -0.34, -0.08], [-0.06, -0.04, 0.09, 0.08]],
       // Haltung: [Größe, Versatz, Mündung links, Visier, Mündung rechts, Bauchrohr, Düsen, falls sie woanders liegen]
       posen: {
-        'angriff-a-1': [1, 0, [363, 477], [587, 360], [730, 530], [450, 510]],
-        'angriff-a-2': [1, 0, [243, 555], [507, 355], [627, 525], [415, 557], [[715, 692], [843, 637]]],
-        'angriff-a-3': [1, 0, [163, 522], [558, 357], [522, 557], [262, 588]],
-        'angriff-a-4': [1, 0, [243, 475], [558, 372], [630, 532], [413, 548]],
-        'angriff-b-1': [1, 0, [308, 488], [588, 363], [623, 523], [487, 552]],
-        'angriff-b-2': [1, 0, [175, 588], [582, 365], [660, 523], [447, 547], [[722, 732], [855, 670]]],
-        'angriff-b-3': [1, 0, [267, 400], [608, 362], [623, 537], [417, 498], [[625, 745], [770, 745]]],
-        'angriff-b-4': [1, 0, [255, 573], [550, 363], [623, 523], [408, 547]],
-        'angriff-c-1': [1, 0, [247, 513], [510, 380], [618, 537], [417, 563]],
-        'angriff-c-2': [1, 0, [218, 342], [562, 298], [938, 353], [417, 547]],
-        'angriff-c-3': [1, 0, [270, 343], [645, 312], [650, 482], [437, 433], [[627, 748], [760, 748]]],
-        'angriff-c-4': [1, 0, [243, 672], [493, 348], [628, 688], [417, 562]],
-        'treffer-1': [1, 0, [242, 392], [635, 345], [620, 533], [402, 505], [[630, 750], [765, 750]]],
-        'treffer-2': [1, 0, [228, 538], [513, 372], [615, 553], [405, 563]],
         'tod-1': [1, 0, [358, 550], [563, 303], [727, 747], [405, 540]],
         'tod-2': [1, 0, [253, 560], [502, 332], [638, 482], [437, 542], [[760, 638], [873, 558]]],
         'tod-4': [1, 0, [250, 588], [537, 380], [632, 600], [405, 562]],
       },
     },
     4: {
-      weich: 1,
       ordner: 'boss/figur-4/', rahmen: [890, 820, 445, 780],
       bild: [178, 173, 580, 696], tiefer: 169, vor: 165,
       teile: [
@@ -173,6 +141,7 @@ window.BFIGUR = (() => {
       ],
       auge: [476, 286],
       // Starrer Mech, alles am Gelenk. Je Angriff [Rumpf, Kopf, Kanone, Säge-Ellbogen, Säge-Schulter, Geschütze]; hol = eigenes Ausholen (Säge weit nach hinten)
+      halt: 0.05,
       ziele: [[-0.05, -0.04, -0.4, -0.06, -0.05, 0], [-0.04, -0.08, -0.08, -0.05, -0.04, -0.32], [-0.12, 0.03, 0.12, 0.55, 0.85, 0]],
       hol: [null, null, [0.07, -0.03, -0.05, -0.25, -0.75, 0.05]],
       // Haltung: [Größe, Versatz, Drehkanone, Visier, Säge, Geschütz links, Geschütz rechts]
@@ -180,6 +149,46 @@ window.BFIGUR = (() => {
         'tod-1': [1, 0, [283, 675], [535, 247], [659, 632], [380, 210], [629, 238]],
         'tod-2': [1, 0, [220, 679], [440, 372], [653, 636], [278, 342], [526, 302]],
         'tod-4': [1, 0, [99, 679], [301, 589], [334, 719], [200, 476], [369, 476]],
+      },
+    },
+    5: {
+      ordner: 'boss/figur-5/', rahmen: [950, 830, 475, 790],
+      bild: [180, 168, 628, 721.5], tiefer: 178, vor: 165,
+      teile: [
+        ['raketen', 311, 233],
+        ['werfer', 570, 228],
+        ['schulter-links', 331, 293],
+        ['kanone', 176, 403],
+        ['becken', 395, 514],
+        ['fuss-v', 316, 694],
+        ['schenkel-v', 358, 540],
+        ['bein-v', 340, 596],
+        ['fuss-h', 526, 694],
+        ['schenkel-h', 500, 544],
+        ['bein-h', 518, 598],
+        ['brust', 374, 305],
+        ['kopf', 415, 164],
+        ['schulter-rechts', 514, 291],
+        ['faust', 572, 336],
+      ],
+      rumpf: [485, 505], hals: [487, 310], schulterL: [410, 350], ellbogenL: [382, 455], schulterR: [590, 385], ellbogenR: [650, 440],
+      geschuetze: { raketen: [425, 290], werfer: [655, 310] },
+      beine: { v: [[412, 560], [382, 632], [400, 728], -1], h: [[545, 560], [560, 635], [583, 735], 1] },
+      // Zwillingskanone, Raketen, Werfer
+      rohre: [
+        ['kanone', [196, 559], 2, [-999, 260, 440, 999], [192, 568.5]],
+        ['raketen', [322, 256], 4, [-999, 440, -999, 330], [340, 273]], ['werfer', [608, 262], 5, [580, 999, -999, 330], [657, 273]],
+      ],
+      auge: [480, 296],
+      // Starre Rüstung, alles am Gelenk: [Rumpf, Kopf, Kanone, Schild-Ellbogen, Schild-Schulter, Raketen und Werfer]
+      halt: 0.05, // Treffer und Rückstoß heben das Rohr höchstens so weit, auch wenn der Rumpf kippt: es bleibt auf dem Mech
+      ziele: [[-0.05, -0.04, -0.3, -0.06, -0.05, 0], [-0.03, -0.07, -0.06, 0.12, 0.28, -0.4], [-0.11, 0.02, -0.16, -0.12, -0.1, 0]],
+      hol: [null, null, [0.07, -0.03, 0.14, 0.05, 0.12, 0]],
+      // Haltung: [Größe, Versatz, Kanone, Visier, Raketen, Werfer]
+      posen: {
+        'tod-1': [1, 0, [293, 718], [535, 262], [380, 219], [685, 266]],
+        'tod-2': [1, 0, [218, 712], [460, 380], [310, 324], [605, 285]],
+        'tod-4': [1, 0, [118, 693], [370, 670], [254, 498], [423, 480]],
       },
     },
   };
@@ -201,11 +210,11 @@ window.BFIGUR = (() => {
   const SCHRITT = 40; // halbe Schrittweite im Rahmen
   // Skelett aus den Federn: Becken senkt sich, Füße bleiben stehen, Knie gehen nach außen
   function skelett(f) {
-    const F = FIGUREN[f.boss], ruhig = still(), t = ruhig ? 0 : f.t || 0, j = (n) => (ruhig || !f.g ? { a: 0, d: 0 } : f.g[n]), p = f.fig || {}, Q = j('S'), W = j('W'), A = j('A'), K = j('K'), weich = F.weich, [zS, zK, zL, zR, sR, zG] = (!ruhig && p.ziel) || [0, 0, 0, 0, 0, 0], sanft = F.ziele ? 0.6 : 1;
-    const atem = ruhig ? 0 : S(t * 0.2), lande = ruhig ? 0 : 30 * Math.exp(-(p.lande ?? 99) * 0.28), tief = ruhig ? 0 : grenze((weich ? 9 + 5 * atem : 7 + 2 * atem) - Q.d * 0.4 + lande, 0, 38), quer = ruhig ? 0 : (weich ? 9 : 6) * S(t * 0.1) + grenze(Q.a * 0.1, -7, 7);
-    const w = ruhig || F.duesen ? 0 : p.wk || 0, B = schieb(quer * (1 - w), schwebe(f) + tief + w * (5 + 5 * S((p.gang || 0) * 2))), R = mal(B, dreh(F.rumpf, grenze(Q.a / 460, -0.13, 0.13) + (weich ? (ruhig ? 0 : 0.022 * sanft) : 0.012) * S(t * 0.1 + 0.6) + zS)), heb = (weich ? -4 : -2.5) * atem, nach = (weit, spaet) => (ruhig || !weich ? 0 : weit * sanft * S(t * 0.1 + 0.6 - spaet)); // Kopf und Arme folgen dem Rumpf etwas später
-    const kopf = mal(mal(R, schieb(0, heb * 0.6)), dreh(F.hals, grenze(K.a * 0.9, -0.24, 0.2) + nach(0.03, 0.3) + zK)), nachL = nach(0.03, 0.5), armL = mal(mal(R, schieb(0, heb)), dreh(F.schulterL, W.a * 0.6 + zL * 0.3)), armR = mal(mal(R, schieb(0, heb)), dreh(F.schulterR, A.a * 0.7 + sR));
-    const kanone = mal(mal(armL, schieb(W.d * 0.35, 0)), dreh(F.ellbogenL, W.a * 0.6 + zL * 0.7 + nachL)), wF = zR + A.a * 0.8 + (ruhig ? 0 : (weich ? 0.04 : 0.03) * S(t * 0.2 - 0.9)), faust = mal(armR, dreh(F.ellbogenR, wF)), kiefer = F.kiefer && mal(kopf, dreh(F.kiefer, -(p.maul || 0)));
+    const F = FIGUREN[f.boss], ruhig = still(), t = ruhig ? 0 : f.t || 0, j = (n) => (ruhig || !f.g ? { a: 0, d: 0 } : f.g[n]), p = f.fig || {}, Q = j('S'), W = j('W'), A = j('A'), K = j('K'), [zS, zK, zL, zR, sR, zG] = (!ruhig && p.ziel) || [0, 0, 0, 0, 0, 0], Wa = F.halt ? F.halt * Math.tanh(W.a / F.halt) - 0.8 * grenze(Q.a / 460, -0.13, 0.13) : W.a;
+    const atem = ruhig ? 0 : S(t * 0.2), lande = ruhig ? 0 : 30 * Math.exp(-(p.lande ?? 99) * 0.28), tief = ruhig ? 0 : grenze(9 + 5 * atem - Q.d * 0.4 + lande, 0, 38), quer = ruhig ? 0 : 9 * S(t * 0.1) + grenze(Q.a * 0.1, -7, 7);
+    const w = ruhig || F.duesen ? 0 : p.wk || 0, B = schieb(quer * (1 - w), schwebe(f) + tief + w * (5 + 5 * S((p.gang || 0) * 2))), R = mal(B, dreh(F.rumpf, grenze(Q.a / 460, -0.13, 0.13) + (ruhig ? 0 : 0.013 * S(t * 0.1 + 0.6)) + zS)), heb = -4 * atem, nach = (weit, spaet) => (ruhig ? 0 : weit * 0.6 * S(t * 0.1 + 0.6 - spaet)); // Kopf und Arme folgen dem Rumpf etwas später
+    const kopf = mal(mal(R, schieb(0, heb * 0.6)), dreh(F.hals, grenze(K.a * 0.9, -0.24, 0.2) + nach(0.03, 0.3) + zK)), nachL = nach(0.03, 0.5), armL = mal(mal(R, schieb(0, heb)), dreh(F.schulterL, Wa * 0.6 + zL * 0.3)), armR = mal(mal(R, schieb(0, heb)), dreh(F.schulterR, A.a * 0.7 + sR));
+    const kanone = mal(mal(armL, schieb(W.d * 0.35, 0)), dreh(F.ellbogenL, Wa * 0.6 + zL * 0.7 + nachL)), wF = zR + A.a * 0.8 + (ruhig ? 0 : 0.04 * S(t * 0.2 - 0.9)), faust = mal(armR, dreh(F.ellbogenR, wF)), kiefer = F.kiefer && mal(kopf, dreh(F.kiefer, -(p.maul || 0)));
     const L = { becken: B, guertel: B, brust: R, kragen: R, schlauch: mal(armR, dreh(F.ellbogenR, wF * 0.6)), 'arm-links': armL, 'arm-rechts': armR, 'schulter-links': mal(mal(R, schieb(0, heb * 1.6)), dreh(F.schulterL, W.a * 0.25)), 'schulter-rechts': mal(mal(R, schieb(0, heb * 1.6)), dreh(F.schulterR, A.a * 0.25 + sR)), kopf, kiefer, zaehne: kiefer, kanone, faust };
     for (const n in F.fluegel) { const [w0, seite] = F.fluegel[n]; L[n] = mal(mal(R, schieb(0, heb)), dreh(w0, seite * (ruhig ? 0 : 0.045 * S(t * 0.2 - 0.7) + grenze(Q.a / 500, -0.1, 0.1) + 0.12 * w * S((p.gang || 0) * 2)))); }
     for (const n in F.geschuetze) L[n] = mal(mal(R, schieb(0, heb * 1.4)), dreh(F.geschuetze[n], W.a * 0.2 + (n === 'antenne' ? 0 : zG)));
@@ -217,28 +226,20 @@ window.BFIGUR = (() => {
     return L;
   }
 
-  // Welche Haltung wann (Takte zu 70 ms). holt = beim Aufladen, feuert = je Zeit seit dem ersten Schuss, nach = danach bis zum Stehen
-  const ANGRIFF = [
-    { holt: ['angriff-a-1', 'angriff-a-2'], feuert: [['angriff-a-2', 99]], nach: [['angriff-a-2', 2], ['angriff-a-3', 6], ['angriff-a-4', 8]] },
-    { holt: ['angriff-b-1', 'angriff-b-2'], feuert: [['angriff-b-2', 2.5], ['angriff-b-3', 99]], nach: [['angriff-b-3', 3], ['angriff-b-4', 9]] },
-    { holt: ['angriff-c-1', 'angriff-c-2'], feuert: [['angriff-c-2', 2], ['angriff-c-3', 3.5], ['angriff-c-2', 99]], nach: [['angriff-c-2', 2], ['angriff-c-3', 6], ['angriff-c-4', 8]] },
-  ];
-  const folge = (f) => FIGUREN[f.boss].angriff || ANGRIFF;
-  const TREFFER = [['treffer-1', 3], ['treffer-2', 6]], STURZ = [['tod-1', 9], ['tod-2', 17]]; // liegt genau beim großen Knall
+  // Gemalt ist nur das Sterben: Haltung und Dauer in Takten zu 70 ms
+  const STURZ = [['tod-1', 9], ['tod-2', 17]]; // liegt genau beim großen Knall
   const ausListe = (L, t) => (L.find((q) => (t -= q[1]) < 0) || [''])[0];
-  // Takte, in denen sich eine Haltung in die nächste verformt: ausholen und zurück ins Stehen langsam, fangen mittel, schießen schnell
-  const dauer = (z, q) => (q ? (/-3$/.test(z) ? 3.6 : 2.8) : !z ? 8 : /-1$/.test(z) && z[0] === 'a' ? 7 : /-2$/.test(z) && z[0] === 'a' ? 5 : /-4$/.test(z) ? 6.5 : 3.2);
-  const setze = (p, z, q) => { if (z !== p.n) (p.vor = p.n), (p.n = z), (p.seit = 0), (p.T = dauer(z, q)); };
+  const setze = (p, z) => { if (z !== p.n) (p.vor = p.n), (p.n = z), (p.seit = 0), (p.T = 3.2); };
   // Stellen einer Haltung in der Reihenfolge der posen ab Eintrag 2 (Rohre und Visier), im Stand aus den Gelenken
   const stellen = (F, n) => (n ? F.posen[n].slice(2) : [2, 3, 4, 5, 6].map((i) => (i === 3 ? F.auge : F.rohre.find((r) => r[2] === i)?.[1]))).slice(0, F.duesen ? 4 : 5);
   // Dieselben Stellen in zwei Haltungen; die Fußlinie bleibt stehen
   const paare = (b, von, nach) => { const F = FIGUREN[b], A = stellen(F, von), B = stellen(F, nach), [, , fx, fy] = F.rahmen; return [...A.map((p, i) => p && B[i] && [p[0], p[1], B[i][0], B[i][1]]).filter(Boolean), ...[-180, 0, 180].map((x) => [fx + x, fy, fx + x, fy])]; };
   // Läuft gerade ein Übergang (samt Auspendeln)? Dann { Q: Fluss, T: Dauer, w: Weg, etwas über 1 beim Nachschwingen, a: alte Haltung }
-  const wechsel = (f) => { const p = f.fig; if (!p || !FIGUREN[f.boss].weich || p.vor === undefined || p.seit >= 2.6 * p.T || still()) return null; const U = window.UEBERGANG, k = 'b' + f.boss, Q = U && (U.fluss(k, p.vor, p.n) || U.grob(k, p.vor, p.n, paare(f.boss, p.vor, p.n))); return Q && { Q, T: p.T, w: UEBERGANG.schwung(p.seit, p.T, Q.zuviel), a: p.vor }; };
+  const wechsel = (f) => { const p = f.fig; if (!p || p.vor === undefined || p.seit >= 2.6 * p.T || still()) return null; const U = window.UEBERGANG, k = 'b' + f.boss, Q = U && (U.fluss(k, p.vor, p.n) || U.grob(k, p.vor, p.n, paare(f.boss, p.vor, p.n))); return Q && { Q, T: p.T, w: UEBERGANG.schwung(p.seit, p.T, Q.zuviel), a: p.vor }; };
   // Eigenleben gemalter Haltungen: der Körper neigt sich über den Füßen und atmet, Rohre und Kopf federn mit Rückstoß und Treffern nach.
   // Im Stand machen das die Gelenke, deshalb wächst die Kraft beim Übergang von 0 auf 1
   function regung(f, u) {
-    const p = f.fig || {}, F = FIGUREN[f.boss], kraft = still() || !F.weich ? 0 : grenze(u ? (u.a ? 1 - u.w : 0) + (p.n ? u.w : 0) : p.n ? 1 : 0, 0, 1);
+    const p = f.fig || {}, F = FIGUREN[f.boss], kraft = still() ? 0 : grenze(u ? (u.a ? 1 - u.w : 0) + (p.n ? u.w : 0) : p.n ? 1 : 0, 0, 1);
     if (!kraft) return { kipp: 0, atem: 0, zug: [] };
     const t = f.t || 0, tot = !(f.hp > 0), j = (n) => (!tot && f.g?.[n]) || { a: 0, d: 0 }, A = stellen(F, p.n), V = u && stellen(F, u.a), leben = tot ? 0 : kraft;
     const feder = { 2: ['W', 1, 0.9], 3: ['K', 0.6, 0.3], 4: ['A', 1, 1.2], 5: ['W', 0.5, 0.6], 6: ['W', 0.5, 0.7] };
@@ -257,25 +258,14 @@ window.BFIGUR = (() => {
     p.ziel.forEach((w, i) => { p.zv[i] += dt * (k * ((hin[i] || 0) - w) - 1.8 * Math.sqrt(k) * p.zv[i]); p.ziel[i] += dt * p.zv[i]; });
   }
   function schritt(f, dt) {
-    const p = (f.fig ||= { n: '', seit: 9, maul: 0, pause: 0 }), nr = (f.nr || 0) % 3, frost = f.st === 7 && f.stt > 0;
+    const p = (f.fig ||= { n: '', seit: 9, maul: 0 }), nr = (f.nr || 0) % 3, frost = f.st === 7 && f.stt > 0;
     if (frost) return;
-    p.seit += dt; p.pause -= dt;
+    p.seit += dt;
     p.wk = (p.wk || 0) + ((f.v > 0.5 ? 1 : 0) - (p.wk || 0)) * Math.min(1, dt * 0.3); p.gang = (p.gang || 0) + ((f.v || 0) * dt * Math.PI) / (2 * SCHRITT * 1.39);
     if (f.da) p.lande = (p.lande ?? 0) + dt;
     const wut = (f.wu || 0) > 0.8, laser = f.sh > 0 && nr === 2, auf = wut ? 0.16 : laser ? 0.13 : 0.012 + 0.012 * S((f.t || 0) * 0.2);
     p.maul += (auf - p.maul) * Math.min(1, dt * 0.35);
-    if (FIGUREN[f.boss].ziele) { f.krit = 0; setze(p, ''); if (!still()) zielen(f, p, nr, dt); return; } // Rückstoß und Treffer federn schon in den Gelenken
-    let z = '';
-    const los = p.nr !== undefined && p.nr !== nr; p.nr = nr; // Angriff mit nur einem Schuss: f.q ist hier schon wieder leer
-    if (f.q || los) (p.art = (nr + 2) % 3), (p.uhr = 0), (z = ausListe(folge(f)[p.art].feuert, f.q ? f.q.t : 0));
-    else if (p.uhr !== undefined && !(z = ausListe(folge(f)[p.art].nach, (p.uhr += dt)))) p.uhr = undefined;
-    if (z || f.cy > 28) p.zuckt = undefined;
-    if (!z && f.cy > 28) z = folge(f)[nr].holt[f.cy > 40 ? 1 : 0];
-    if (!z && f.krit && p.pause <= 0 && (!FIGUREN[f.boss].weich || f.cy < 16)) (p.zuckt = 0), (p.pause = 70); // kritischer Treffer, höchstens alle 5 s
-    f.krit = 0;
-    if (!z && p.zuckt !== undefined && !(z = ausListe(TREFFER, (p.zuckt += dt)))) p.zuckt = undefined;
-    if (f.v > 0) (z = ''), (p.uhr = p.zuckt = undefined); // geht noch
-    if (f.q || los || p.vor === undefined || p.seit >= p.T || !wechsel(f)) setze(p, still() ? '' : z, f.q || los); // ein laufender Übergang darf fertig werden, nur Schüsse gehen vor
+    f.krit = 0; setze(p, ''); if (!still()) zielen(f, p, nr, dt); // Rückstoß und Treffer federn schon in den Gelenken
   }
   // Sterben: wankt, geht auf ein Knie, liegt ab dem großen Knall und wird dunkel
   function tod(f, dt) {
@@ -326,7 +316,7 @@ window.BFIGUR = (() => {
     const ruhig = still(), feder = ruhig ? 0 : 0.045 * Math.exp(-p.seit * 0.45) * S(p.seit * 0.9), stoss = ruhig ? 0 : grenze((f.kx || 0) * 0.35, -8, 14);
     const glieder = (h, grund) => { const L = skelett(f); for (const [t, x, y] of F.teile) { grund(); h.transform(...L[t]); h.drawImage(im[t], x, y); } };
     // Lage einer Haltung im Rahmen: [Größe quer, Größe hoch, x, y]; die Gelenke bringen ihre Lage selbst mit
-    const lage = (n) => { if (!n) return [1, 1, 0, 0]; const [m, dx] = F.posen[n]; return [m * (1 + feder * 0.6), m * (1 - feder + (ruhig || F.weich ? 0 : 0.004 * S(f.t * 0.38))), dx + stoss, schwebe(f) * (1 - (p.fall || 0)) + (F.fall || 0) * (p.fall || 0)]; };
+    const lage = (n) => { if (!n) return [1, 1, 0, 0]; const [m, dx] = F.posen[n]; return [m * (1 + feder * 0.6), m * (1 - feder), dx + stoss, schwebe(f) * (1 - (p.fall || 0)) + (F.fall || 0) * (p.fall || 0)]; };
     const u = wechsel(f), R = regung(f, u), stelle = ([kx, ky, x, y]) => { grund(); g.translate(fx + x, fy + y); g.transform(1, 0, -R.kipp, 1, 0, 0); g.scale(kx, ky * (1 - R.atem)); g.translate(-fx, -fy); };
     const duesen = (n) => (n && F.posen[n][6]) || F.duesen, zwischen = (a, b, w) => a.map((v, i) => v + (b[i] - v) * w);
     const eins = (n) => {
@@ -342,17 +332,17 @@ window.BFIGUR = (() => {
         const h = K.getContext('2d'); glieder(h, () => h.setTransform(s, 0, 0, s, RX * s, 0));
         return { im: K, x: -RX, y: 0, w: C.width / s, h: C.height / s, lebt: 1 };
       };
-      const c = UEBERGANG.malen(u.Q, u.w, bild(u.a), bild(p.n), Z, s, u.T, R.zug);
+      const c = UEBERGANG.malen(u.Q, u.w, bild(u.a), bild(p.n), Z, s, R.zug);
       if (!c) return false;
       stelle(zwischen(lage(u.a), lage(p.n), u.w)); if (F.duesen) flammen(duesen(u.a).map((d, i) => zwischen(d, duesen(p.n)[i] || d, u.w)));
       g.drawImage(c, -RX, 0, B, H);
       return true;
     };
     const ruht = !u && p.n && R.zug.length && window.UEBERGANG?.halt('b' + f.boss);
-    if (!(u || ruht) || !ueber(u || { Q: ruht, T: 1, w: 1, a: p.n })) eins(p.n);
+    if (!(u || ruht) || !ueber(u || { Q: ruht, w: 1, a: p.n })) eins(p.n);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop';
     if (farbe[3] > 0.01) { g.globalAlpha = farbe[3]; g.fillStyle = `rgb(${farbe.slice(0, 3).map((v) => Math.round(v * 255))})`; g.fillRect(0, 0, C.width, C.height); }
-    if (hell > 0.01) { g.globalAlpha = Math.min(0.6, hell * 0.55); g.fillStyle = '#fff'; g.fillRect(0, 0, C.width, C.height); }
+    if (hell > 0.01) { g.globalAlpha = Math.min(0.3, hell * 0.35); g.fillStyle = '#ffe2b0'; g.fillRect(0, 0, C.width, C.height); }
     g.globalAlpha = 1;
     cx.drawImage(C, X - (F.bild[0] + RX) * k, Y - F.bild[1] * k, C.width / dichte, C.height / dichte);
   }

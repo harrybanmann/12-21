@@ -139,7 +139,7 @@ export default {
   "Level {0}/{1}": "Level {0}/{1}",
   "Baupläne {0}/{1}": "Blueprints {0}/{1}",
   "neu": "new",
-  "🔒 Plan": "🔒 Blueprint",
+  "🔒 Plan": "🔒 Plan",
   "leer": "empty",
   "bereit": "ready",
   "· ab Zeitalter {0}: {1}": "· Era {0}+: {1}",

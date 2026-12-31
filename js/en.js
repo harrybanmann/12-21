@@ -702,6 +702,7 @@ export default {
   "NEW: Der vierte Boss ist neu gebaut und bewegt sich an Gelenken": "NEW: The fourth boss has been rebuilt and moves on joints",
   "Der zweite Boss bewegt sich flüssiger": "The second boss moves more smoothly",
   "Aus dem Endlos-Turm geht es wieder direkt in die Höhlen": "You can go straight from the Endless Tower into the caves again",
+  "Neue Balken für Leben und Munition: Funken bei Treffern, Hülsen bei jedem Schuss": "New health and ammo bars: sparks on hits, a shell casing for every shot",
   "Die Wächter in den Höhlen bewegen sich an Gelenken und kämpfen wuchtiger": "The cave guardians now move at their joints and hit harder",
   "Farbige Portale ab dem ersten Boss: Gegner früherer Zeitalter mit mehr Beute": "Coloured portals from the first boss on: enemies from earlier ages with more loot",
   "Gegner und Bosse schießen aus ihren Waffen, jedes Geschoss schlägt am Mech ein": "Enemies and bosses fire from their weapons, every shot hits the mech",

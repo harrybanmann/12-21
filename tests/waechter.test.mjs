@@ -179,15 +179,15 @@ console.log("Kleine Höhlen-Gegner: alles grün");
   const fs = await import("node:fs");
   for (const F of Object.values(W.FIGUREN)) for (const n in F.posen || {}) assert.ok(fs.existsSync(new URL(`../buehne/waechter/${F.name}/pose-${n}.webp`, import.meta.url)), F.name + " " + n);
   const f = { hw: 4, x: 0, stop: 0, y: 0, t: 0, gg: 0, wk: 0, kx: 0, cd: 50, an: 1, da: 1, wi: 0 }, geh = (n, o = {}) => { Object.assign(f, o); for (let i = 0; i < n; i++) W.schritt(f, 1, () => {}); return f.fig.n; };
-  assert.equal(geh(1), "stehen-1");
-  assert.equal(geh(1, { cd: 5 }), "angriff-a-1");
-  assert.equal(geh(1, { cd: 50, q: { i: 0, t: 0 } }), "stehen-4");
+  assert.equal(geh(1), "flug-1"); // Harry 31.12.: 4, 5, 12 fliegen
+  assert.equal(geh(1, { cd: 5 }), "flug-1");
+  assert.equal(geh(1, { cd: 50, q: { i: 0, t: 0 } }), "flug-4");
   assert.ok(W.lauf(f) > 0.2, "Lauf zeigt beim Schießen nach unten auf den Mech");
-  assert.equal(geh(5, { q: null, wi: 1 }), "angriff-a-5");
-  assert.match(geh(12), /^stehen/);
-  assert.equal(geh(1, { krit: 1 }), "treffer-1");
-  assert.match(geh(12), /^stehen/);
-  assert.equal(geh(1, { q: { i: 2, t: 9 } }), "angriff-b-4");
+  assert.equal(geh(5, { q: null, wi: 1 }), "flug-1");
+  assert.match(geh(12), /^flug-[123]$/);
+  assert.equal(geh(1, { krit: 1 }), "flug-6");
+  assert.match(geh(12), /^flug-[123]$/);
+  assert.equal(geh(1, { q: { i: 2, t: 9 } }), "flug-5");
   assert.ok(W.lauf(f) > 0.2);
   assert.equal(W.truemmer(f).length, 0);
   // Jeder gemalte Wächter: alle Bilder seines Ablaufs gibt es, und beim Schießen aus einem Lauf zeigt der nach unten auf den Mech
@@ -198,7 +198,7 @@ console.log("Kleine Höhlen-Gegner: alles grün");
     lauf(2, { q: { i: 2, t: 4 } }); lauf(40, { q: null, wi: wi + 1 }); lauf(20, { krit: 1 });
     for (const n of sieh) assert.ok(F.posen[n], F.name + ' ' + n);
     for (const k of [1, 2, 3, 4, 5]) assert.ok(F.posen['tod-' + k]);
-    assert.match(g.fig.n, /^stehen/);
+    assert.match(g.fig.n, F.luft ? /^flug-[123]$/ : /^stehen/);
   }
 }
 

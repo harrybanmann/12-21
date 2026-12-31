@@ -653,10 +653,20 @@
       nach: { a: [['angriff-a-3', 6], ['angriff-a-4', 5], ['angriff-a-5', 7]], b: [['angriff-b-3', 14], ['angriff-b-5', 8]] }, zuck: [['treffer-1', 4], ['treffer-2', 6]],
     },
   };
+  const NEIG = 0.22; // Flieger neigen sich zum Mech: die gemalten Läufe sind waagerecht
+  // Harry 31.12.: Wächter 4, 5, 12 fliegen in eigens gemalten Flughaltungen (Grafik 1): flug-1..3 schweben, 4/5 Schuss, 6 Treffer
+  for (const [n, fuss, k, a, b] of [[4, [620, 1045], 0.49, [245, 230], [262, 358]], [5, [726, 595], 0.5, [175, 318], [410, 155]], [12, [819, 1250], 0.375, [185, 272], [375, 328]]]) {
+    const F = FIGUREN[n];
+    F.luft = 110;
+    for (let i = 1; i <= 6; i++) F.posen['flug-' + i] = [k, 0, i === 5 ? b : a, i === 4 || i === 5 ? NEIG : 0, fuss];
+    const ruhe = [['flug-1', 16], ['flug-2', 16], ['flug-3', 16], ['flug-2', 16]]; // langsam: „zu hektisch“
+    ABLAUF[n] = { ruhe, geht: 'flug-1', wach: 'flug-1', laden: { a: 'flug-1', b: 'flug-1' }, feuer: { a: ['flug-4'], b: ['flug-5'] },
+      nach: { a: [['flug-4', 4], ['flug-1', 8]], b: [['flug-5', 6], ['flug-1', 8]] }, zuck: [['flug-6', 6]] };
+  }
   const STURZ = [['tod-1', 5], ['tod-2', 8], ['tod-3', 8], ['tod-4', 12], ['tod-5', 0]], AUFPRALL = 21;
   const ausListe = (L, t) => { for (const [n, d] of L) if (!d || (t -= d) < 0) return n; };
   // Harry 31.12.: auch die gemalten Wächter mit Beinen fliegen (luft = Höhe in Einheiten der Figur)
-  const lift = (F, f) => (F.luft || 0) * mass(F) * (window.EFFEKTE === 'aus' ? 1 : 1 + 0.18 * Math.sin(f.t * 0.3));
+  const lift = (F, f) => (F.luft || 0) * mass(F) * (window.EFFEKTE === 'aus' ? 1 : 1 + 0.12 * Math.sin(f.t * 0.12));
   function posenSchritt(f, dt) {
     const p = (f.fig ||= { n: 'stehen-1', seit: 9, ruhe: 0, pause: 0 }), x = (f.wi || 0) % 2 ? 'b' : 'a', A = ABLAUF[f.hw];
     p.seit += dt; p.ruhe += dt; p.pause -= dt;
@@ -673,15 +683,15 @@
       if (!z && p.zuckt !== undefined && !(z = ausListe(A.zuck, (p.zuckt += dt)))) p.zuckt = undefined;
       z ||= f.x > f.stop + 30 && !FIGUREN[f.hw].luft ? A.geht : f.br > 0.15 ? A.wach : ausListe(A.ruhe, p.ruhe % A.ruhe.reduce((n, q) => n + q[1], 0));
     }
-    if (window.EFFEKTE === 'aus') z = 'stehen-1';
+    if (window.EFFEKTE === 'aus') z = FIGUREN[f.hw].luft ? 'flug-1' : 'stehen-1';
     if (z !== p.n) (p.n = z), (p.seit = 0); // harter Schnitt, die Feder federt ihn ab: beim Überblenden sähe man zwei Figuren
   }
   // Stelle im Bild einer Haltung, in Gegner-Einheiten ab Fuß
-  const posenOrt = (F, n, [x, y]) => { const [k, dx] = F.posen[n], m = 2 * mass(F); return [((x - F.fuss[0]) * k + dx) * m, (y - F.fuss[1]) * k * m]; };
+  const posenOrt = (F, n, [x, y]) => { const [k, dx, , , fuss = F.fuss] = F.posen[n], m = 2 * mass(F); return [((x - fuss[0]) * k + dx) * m, (y - fuss[1]) * k * m]; };
   function posenBild(cx, F, n, a, ton) {
-    const im = F.bilder['pose-' + n], [k, dx] = F.posen[n], m = 2 * mass(F);
+    const im = F.bilder['pose-' + n], [k, dx, , , fuss = F.fuss] = F.posen[n], m = 2 * mass(F);
     cx.save(); cx.globalAlpha *= a; cx.translate(dx * m, 0); cx.scale(k * m, k * m);
-    cx.drawImage(ton ? gefaerbt(im, ton) : im, -F.fuss[0], -F.fuss[1]);
+    cx.drawImage(ton ? gefaerbt(im, ton) : im, -fuss[0], -fuss[1]);
     cx.restore();
   }
   // Harry 31.12. „Animationen zu schlecht“: die gemalten Haltungen leben wie Wächter 1 (Atmen, Wiegen, Ausholen, Stoß, Drohen).
@@ -696,22 +706,13 @@
   }
   function posenMalen(cx, F, f, ton, ein, dunkel) {
     const p = f.fig || { n: 'stehen-1', seit: 9 }, still = window.EFFEKTE === 'aus', w = still ? 0 : f.wk || 0, S = Math.sin, rk = still ? 0 : f.rk || 0;
-    const feder = still ? 0 : 0.03 * Math.exp(-p.seit * 0.5) * Math.cos(p.seit * 0.9);
+    const feder = still || F.luft ? 0 : 0.03 * Math.exp(-p.seit * 0.5) * Math.cos(p.seit * 0.9);
     cx.save(); cx.globalAlpha = ein;
     cx.translate(9 * rk, F.schwebt ? 6 * S(f.t * 0.13) - 6 : -Math.abs(S(f.gg || 0)) * 12 * w); cx.rotate(0.02 * S(f.gg || 0) * w + 0.008 * rk);
     cx.scale(1 + feder * 0.6, 1 - feder);
-    const h = lift(F, f);
-    if (h) {
-      cx.translate(0, -h);
-      cx.save(); cx.globalCompositeOperation = 'lighter';
-      for (const dx of [-0.13, 0.13]) { // Schubdüsen
-        const x = dx * F.breit * mass(F), r = 0.09 * F.hoch * mass(F), z = 1 + 0.18 * Math.sin(f.t * 2.3 + dx * 20), g = cx.createRadialGradient(0, 0, 0, 0, 0, r);
-        g.addColorStop(0, 'rgba(255,235,180,.95)'); g.addColorStop(1, 'rgba(255,110,20,0)');
-        cx.save(); cx.translate(x, r * 0.8); cx.scale(0.45, 1.3 * z); cx.fillStyle = g; cx.fillRect(-r, -r, 2 * r, 2 * r); cx.restore();
-      }
-      cx.restore();
-    }
-    if (!still && f.lebt && f.hp > 0) { const R = posenRegung(f.lebt); cx.translate(-R.vor, 0); cx.rotate(R.kipp); cx.scale(R.breit, R.hoch); }
+    cx.translate(0, -lift(F, f));
+    if (F.luft) cx.rotate(-NEIG);
+    else if (!still && f.lebt && f.hp > 0) { const R = posenRegung(f.lebt); cx.translate(-R.vor, 0); cx.rotate(R.kipp); cx.scale(R.breit, R.hoch); }
     posenBild(cx, F, p.n, 1, ton);
     if (dunkel > 0.02) posenBild(cx, F, p.n, dunkel, 'rgb(6,6,10)');
     cx.restore();
@@ -912,7 +913,7 @@
       const F = FIGUREN[f.hw], m = mass(F);
       if (typeof teil === 'number') return [teil, xy];
       if (F.posen) { const n = f.fig?.n || 'stehen-1'; const o = posenOrt(F, n, F.posen[n][2] || [80, 163]); // die Mündung geht mit der Bewegung aus posenRegung mit, sonst startet der Schuss neben dem Rohr
-        const R = f.lebt && window.EFFEKTE !== 'aus' ? posenRegung(f.lebt) : { kipp: 0, hoch: 1, breit: 1, vor: 0 }, x = o[0] * R.breit, y = o[1] * R.hoch, c = Math.cos(R.kipp), sn = Math.sin(R.kipp);
+        const R = !F.luft && f.lebt && window.EFFEKTE !== 'aus' ? posenRegung(f.lebt) : { kipp: F.luft ? -NEIG : 0, hoch: 1, breit: 1, vor: 0 }, x = o[0] * R.breit, y = o[1] * R.hoch, c = Math.cos(R.kipp), sn = Math.sin(R.kipp);
         return [x * c - y * sn - R.vor + 9 * (f.rk || 0), x * sn + y * c - lift(F, f) + (F.schwebt && window.EFFEKTE !== 'aus' ? 6 * Math.sin(f.t * 0.13) - 6 : 0)]; }
       const p = mal(haltung(f)[teil], ...xy);
       return [(p[0] - F.mitte) * m, (p[1] - F.hoch) * m];

@@ -541,3 +541,5 @@ html body :is(#handel-inhalt,#rigs-inhalt) .reiter-knopf:not(#_) { white-space: 
 /* 1: Raketen-Menü wie die Drohnen-Karten: ruhige Flächen */
 html body .neu-saetze:not(#_) .knopf:not(#_), html body #werkstatt:not(#_):not(#__) { border-image: none !important; border: 1px solid color-mix(in srgb, var(--wahl) 45%, #0000) !important; border-radius: 10px !important; background: #14171c !important; box-shadow: none !important; }
 html body #werkstatt:not(#_):not(#__) { font-size: 13px; line-height: 17px; padding: 8px 10px; }
+/* Englisch auf schmalen Handys: „TIME TRAVEL“ passt sonst nicht in die untere Leiste */
+@media (max-width: 340px) { html[lang=en] body #leiste .rund:last-child:not(#_) .rund-name:not(#_) { font-size: 9.5px; letter-spacing: -.03em; } }

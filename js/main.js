@@ -1600,6 +1600,7 @@ function dungeonLauf(art, zId, geladen) {
     });
     return;
   }
+  kosmosUmschalten(false); // aus dem Endlos-Turm geht es direkt in die Höhle
   const stufeVorher = dungeons.stufe(zId), werte = { nummer: zeitalterVon(zId).nummer, ...dungeons.kampfWerte(zId) };
   const start = kampf.dungeon({ ...werte, waechter: daten.dungeons.sets[werte.nummer - 1].waechter }, (gewonnen) => {
     const leiste = document.getElementById("dungeon-leiste");

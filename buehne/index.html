@@ -1416,7 +1416,7 @@ function drawFoes(nur){let blitz_=null;if(window.NEUTOD)for(const f of FOES)teil
  const A=f.auf<1&&!f.dead;if(A){f.auf=Math.min(1,f.auf+.05);huegel(f);cx.save();cx.beginPath();cx.rect(0,0,CW,f.y+24);cx.clip();cx.translate(0,(1-f.auf)**2*o.h)} // auftauchen
  if(f.dead&&f.neu)continue;
  if(f.dead){const a=Math.max(0,Math.min(1,(34-f.dead)/12)),im=zelle(f);for(const t of f.tr||[]){cx.save();cx.globalAlpha=a;cx.translate(t.x,t.y);cx.rotate(t.r);cx.beginPath();t.p.forEach((q,i)=>i?cx.lineTo(q[0]-t.mx,q[1]-t.my):cx.moveTo(q[0]-t.mx,q[1]-t.my));cx.clip();cx.drawImage(im,-t.mx,-t.my);cx.restore()}if(f.dead<16&&satt()){const u=1-f.dead/16;cx.save();cx.globalCompositeOperation='lighter';cx.translate(f.x,f.y-o.h*.45);cx.scale(.32+.3*(1-u),1.7);radial(0,0,o.h*.95,'rgba(150,245,255,1)','rgba(30,150,255,0)',u*.85);cx.restore()}continue}
- if(f.hw){cx.fillStyle='rgba(0,0,0,.34)';cx.beginPath();cx.ellipse(f.x,fl?f.y+(GYb+16-f.y)/KG:f.y-2,o.b*(fl?.6:1.05),f.hw>100?fl?8:12:17,0,0,PI*2);cx.fill();HWAECHTER.malen(cx,f,radial,TM,KG,klang);blitz_=f;if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);if(A)cx.restore();continue}
+ if(f.hw){cx.fillStyle='rgba(0,0,0,.34)';cx.beginPath();cx.ellipse(f.x+(f.aus?.[0]||0),fl?f.y+(GYb+16-f.y)/KG:f.y-2,o.b*(fl?.6:1.05),f.hw>100?fl?8:12:17,0,0,PI*2);cx.fill();HWAECHTER.malen(cx,f,radial,TM,KG,klang);blitz_=f;if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);if(A)cx.restore();continue}
  const h=haltung(f),e=TE[f.za][f.s].e,c=o.q.c;
  cx.fillStyle='rgba(0,0,0,'+(fl?.15:.28)+')';cx.beginPath();cx.ellipse(f.x+h.ox+(o.L?h.c*.6:0),fl?f.y+(GYb+16-f.y)/KG:f.y-2,o.b*(fl?.55:.85),fl?8:13,0,0,PI*2);cx.fill();
  cx.save();cx.translate(f.x+(st===3?rnd(-4,4):0),f.y);foeMesh(f,h);GEG.fahrwerk(cx,f,h,o,FIM[f.za]);
@@ -1425,7 +1425,7 @@ function drawFoes(nur){let blitz_=null;if(window.NEUTOD)for(const f of FOES)teil
  cx.restore();blitz_=f;cx.globalCompositeOperation='source-over';if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);
  const E=IE.some(e=>e.f===f)?0:st===7?IM.e7:st===10?IM.e10:0;if(ok(E)){const w2=(st===7?150:120)*Math.max(1,o.b/90),h2=w2*E.naturalHeight/E.naturalWidth*(st===10?1+.15*S(f.x+performance.now()/70):1);cx.globalAlpha=Math.min(.9,f.stt/6);cx.drawImage(E,f.x-w2/2,f.y+8-h2-(st===10?50:0),w2,h2);cx.globalAlpha=1}if(A)cx.restore()}finally{cx.restore();if(blitz_){mFlash(blitz_);blitz_=null}}}}
 function drawLeben(){for(const f of FOES){if(f.kr&&(f.po<SPF||f.vor&&!(f.vk>=1))||torDrin(f)&&f.x>(HTOR[torName(f)]?.x??0)||f.schiff===2&&f.ft<.4||drin(f)||f.boss||f.hp<=0||f.dead||unter(f)||!ok(FIM[f.za]))continue;
- const o=GD[f.za][f.s],e=f.elite,w=f.kr?560:e?190:140,h=f.kr?30:e?20:16,u=Math.min(1,f.hp/f.mx),l=Math.min((window.SR||CW)-w-12,f.x-w/2),t=f.kr?f.y-o.h*KG*.18:f.y+(o.oy-(o.oben||0))*KG-h-14-(f.s===2?0:(f.pl||0)*30); // Kreuzer: Leiste auf dem Rumpf, darüber oder darunter läge sie hinter dem Hinweis // hintereinander stehende Gegner: Balken gestaffelt
+ const o=GD[f.za][f.s],e=f.elite,w=f.kr?560:e?190:140,h=f.kr?30:e?20:16,u=Math.min(1,f.hp/f.mx),l=Math.min((window.SR||CW)-w-12,f.x+(f.aus?.[0]||0)-w/2),t=(f.aus?.[1]||0)+(f.kr?f.y-o.h*KG*.18:f.y+(o.oy-(o.oben||0))*KG-h-14-(f.s===2?0:(f.pl||0)*30)); // Kreuzer: Leiste auf dem Rumpf, darüber oder darunter läge sie hinter dem Hinweis // hintereinander stehende Gegner: Balken gestaffelt
  f.lag=Math.max(u,(f.lag??1)-.03);const k=h*.7,bar=(x,y,w,h,c)=>{if(w<=0)return;cx.fillStyle=c;cx.beginPath();cx.moveTo(x+k,y);cx.lineTo(x+w+k,y);cx.lineTo(x+w,y+h);cx.lineTo(x,y+h);cx.fill()};
  bar(l-7,t-5,w+12,h+10,e?'#ffc24a':'#ff6a5a');bar(l-4,t-3,w+7,h+6,'#0a0f17');bar(l,t,w*f.lag,h,'#ffe2b0');bar(l,t,w*u,h,e?'#ff9a2e':'#ff3d38');bar(l+k*.6,t,w*u,h*.4,e?'#ffd98a':'#ff9a8c');
  cx.strokeStyle='#0a0f17';cx.lineWidth=4;cx.beginPath();for(let i=1;i<5;i++){cx.moveTo(l+w*i/5+k,t);cx.lineTo(l+w*i/5,t+h)}cx.stroke()}}
@@ -2740,7 +2740,7 @@ const HKNEU = (() => {
   // Greifarm des Wächters: das Geschoss ist unsichtbar und trägt nur den Schaden. Der Arm läuft nach seiner Zeitleiste (waechter.js, 9 Filmbilder Flug = 540 ms),
   // deshalb kommt das Geschoss genau dann an. Ein Arm, zwei Angriffe: ein neuer Schuss beginnt erst, wenn der Arm wieder dran ist
   const faust = () => ({ d: 7, c: '255,150,60', v: 70, h: [40, 70], ab() {}, schuss() {},
-    mal(b) { if (b.arm) return; b.arm = 1; b.v = Math.max(200, Math.hypot(bx(b.to[0]) - b.sx, by(b.to[1]) - b.sy)) / (540 / 70); b.f.faust = { ab: TM, x: bx(365) }; klang('gegner-kette'); }, flug() {},
+    mal(b) { if (b.arm) return; b.arm = 1; b.v = Math.max(200, Math.hypot(bx(b.to[0]) - b.sx, by(b.to[1]) - b.sy)) / (540 / 70); b.f.faust = { ab: TM, x: bx(455) }; klang('gegner-kette'); }, flug() {},
     // Harry 31.12.: trifft die Waffe den Mech, gibt es Elektroschocks
     dauer: 14, hit(b, n) { knall(n, b.x, b.y); funke(b.x, b.y, 14, 26, '120,220,255'); },
     knall(u, s) { const w = 1 - u, z = s + Math.floor(u * 9); leucht(() => { glanz(0, 0, 95 * w, '120,220,255', w); for (let i = 0; i < 6; i++) { const a = zahl(z, i) * TAU, r = 90 + 60 * zahl(z, i + 7); cx.globalAlpha = w; zacken([Math.cos(a) * 12, Math.sin(a) * 12], [Math.cos(a) * r, Math.sin(a) * r], 6, 34, z + i, '120,220,255', 4); } }); } });

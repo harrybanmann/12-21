@@ -836,6 +836,7 @@
     const v = F.qs[(f.wi || 0) % F.qs.length].v || 0, hol = st || !f.an ? 0 : Math.max(0, Math.min(1, ((f.q ? HOL - v + f.q.t : HOL - v - f.cd) * 70) / 600));
     const ziel = st && [(st.x - f.x) / (KG * m) + F.mitte, F.hoch - 62 * Q + (F.schwebt || 0) * (1 + 0.45 * Math.sin(f.t * 0.3))];
     const S = flugStand(F, j, hol, ziel);
+    f.aus = [S.dx * KG * m, S.dy * KG * m]; // Flugweg in Bühnenpunkten: Schattenring und Lebensbalken ziehen mit
     cx.save(); cx.translate(F.mitte + S.dx, F.hoch + S.dy); cx.scale(GROSS, GROSS);
     bild(S.bild, -SOHLE[0] * 2, -SOHLE[1] * 2, leben(TM, j, hol, f.hit), SOHLE[1]);
     cx.restore();

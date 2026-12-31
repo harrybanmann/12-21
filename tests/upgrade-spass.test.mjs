@@ -38,11 +38,17 @@ assert.match(main, /haltenEinrichten\(\$\("upgrades"\)\)/);
 assert.match(lies("js/tipp.js"), /export function funken\(/);
 // „Stärkstes“ (Harry 31.12.: „Stärkste was am meisten bringt aber dazu muss man online sein“): meiste Kampfkraft fürs Geld,
 // auch wenn man darauf sparen muss; bringt keins etwas, geht es wie bei „Max kaufen“ weiter
-const staerkster = Function("naechsterKauf", main.match(/function staerksterKauf[\s\S]*?\n\}/)[0].replace("gewinn = kraftGewinn", "gewinn") + "\nreturn staerksterKauf")((l) => l.at(-1));
-const kauf = (id, jetzt, bringt) => ({ u: { id, bringt }, jetzt }), bringt = (u) => u.bringt, rakete = { jetzt: 1 };
-const waffe = kauf("waffe", 100, 50), leben = kauf("leben", 100, 10), teuer = kauf("teuer", 1e6, 1e6), beute = kauf("beute", 5, 0), voll = kauf("voll", Infinity, 99);
+const staerkster = Function("naechsterKauf", main.match(/const NEBENBEI = .*/)[0] + "\n" + main.match(/function staerksterKauf[\s\S]*?\n\}/)[0].replace("gewinn = kraftGewinn", "gewinn") + "\nreturn staerksterKauf")((l) => l.at(-1));
+const kauf = (id, jetzt, bringt) => ({ u: { id, bringt }, jetzt }), bringt = (u) => u.bringt, rakete = { jetzt: 90 };
+const waffe = kauf("waffe", 100, 50), leben = kauf("leben", 100, 10), teuer = kauf("teuer", 1e6, 1e6), beute = kauf("beute", 11, 0), voll = kauf("voll", Infinity, 99);
 assert.equal(staerkster([leben, waffe, beute, voll, rakete], bringt), waffe);
-assert.equal(staerkster([waffe, teuer, rakete], bringt), teuer, "auf das Stärkste wird gespart");
+const teureRakete = { jetzt: 2e5 }, lagerRakete = { jetzt: 1, spaet: true };
+assert.equal(staerkster([waffe, teuer, teureRakete, lagerRakete], bringt), teuer, "auf das Stärkste wird gespart");
+// Balancing: ohne Kampfkraft, aber höchstens ein Zehntel des Ziels: das billigste davon zuerst, sonst wird Beute nie gekauft
+const billig = kauf("beute", 10, 0);
+assert.equal(staerkster([waffe, billig, rakete], bringt), billig);
+assert.equal(staerkster([teuer, rakete, beute], bringt), beute);
+assert.equal(staerkster([teuer, rakete], bringt), rakete, "Raketen-Level ebenso");
 assert.equal(staerkster([beute, voll, rakete], bringt), rakete);
 assert.match(auto, /if \(document\.hidden \|\|/, "nur solange das Spiel zu sehen ist");
 console.log("upgrade-spass ok");

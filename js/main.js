@@ -2506,13 +2506,19 @@ function kraftGewinn(u) {
 }
 // Das Upgrade mit der meisten Kampfkraft fürs Geld. Reicht das Geld nicht, wird darauf gespart. Bringt keins mehr Kampfkraft
 // (z. B. nur noch Beute oder Raketen offen), geht es in der Reihenfolge von „Max kaufen“ weiter.
+// Balancing 31.12.2026: Was keine Kampfkraft zeigt (Beute, Panzer, Bossjäger, Raketen …), kommt zuerst dran, sobald es höchstens
+// ein Zehntel des Ziels kostet, das billigste davon. Sonst würde es nie gekauft und das Geld zu knapp.
+const NEBENBEI = 0.1;
 function staerksterKauf(liste, gewinn = kraftGewinn) {
-  let best = null, meist = 0;
+  let best = null, meist = 0, neben = null;
   for (const x of liste) {
-    const g = x.u && x.jetzt < Infinity ? gewinn(x.u) / x.jetzt : 0;
+    if (x.jetzt === Infinity) continue;
+    const g = x.u ? gewinn(x.u) / x.jetzt : 0;
     if (g > meist) (best = x), (meist = g);
+    if (!(g > 0) && !x.spaet && (!neben || x.jetzt < neben.jetzt)) neben = x;
   }
-  return best || naechsterKauf(liste);
+  if (!best) return naechsterKauf(liste);
+  return neben && neben.jetzt <= best.jetzt * NEBENBEI ? neben : best;
 }
 let autoZuletzt = 0;
 function autoKaufen(jetzt) {

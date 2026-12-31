@@ -2938,6 +2938,17 @@ const HKNEU = (() => {
     plasmaladung: { ...energie({ c: '255,125,35', art: 'kugel', h: 25, v: 34, F: 190 }), hit(b, n) { spreng(b.x, b.y, 0.9); funke(b.x, b.y, 14, 18, '255,150,60'); knall(n, b.x, b.y, 0.6); } },
     railgewehr: rail({ c: '130,215,255', g: 0.7 }), // 11
     kaeltegranate: granate({ c: '150,225,255', farbe: ['#2f5f78', '#d5f2ff', '#4fb4e0'], bogen: 110, rauch: [16, 12, 32], F: 110, nebel: 1 }),
+    // Harry 31.12. „Geschosse anpassen zu groß und nicht schön animiert“: der kleine Eiszeiger verschießt Eisnadeln und eine drehende Flocke
+    eisnadel: { d: 6, c: '150,225,255', v: 70, h: [0, 0], dauer: 9, ab() {}, flug() {},
+      schuss: (u) => leucht(() => glanz(0, 0, 15 * (1 - u), '150,225,255', 1 - u)),
+      mal() { cx.scale(1.5, 1.5); leucht(() => { glanz(-4, 0, 13, '120,205,255', 0.6); for (let i = 0; i < 3; i++) glanz(-20 - i * 11, Math.sin(TM * 0.7 + i * 2) * 4, 4 - i, '225,248,255', 0.9 - i * 0.25); }); cx.beginPath(); cx.moveTo(16, 0); cx.lineTo(-2, -5); cx.lineTo(-14, 0); cx.lineTo(-2, 5); cx.closePath(); cx.fillStyle = '#d9f4ff'; cx.strokeStyle = '#2b6f93'; cx.lineWidth = 2; cx.fill(); cx.stroke(); linie([[-10, 0], [13, 0]], '#fff', 1.2); },
+      hit(b, n) { funke(b.x, b.y, 5, 14, '190,240,255'); knall(n, b.x, b.y); },
+      knall(u) { leucht(() => glanz(0, 0, 20 * (1 - u), '150,225,255', 1 - u)); cx.globalAlpha = 1 - u; for (let i = 0; i < 6; i++) { const w = i * 1.05 + 0.4, r = 5 + 24 * u; linie([[Math.cos(w) * r, Math.sin(w) * r], [Math.cos(w) * (r + 7), Math.sin(w) * (r + 7)]], '#e6f8ff', 2.5 * (1 - u) + 0.5); } } },
+    eisflocke: { d: 6, c: '150,225,255', v: 34, h: [0, 0], dauer: 12, ab() {}, flug() {},
+      schuss: (u) => leucht(() => glanz(0, 0, 18 * (1 - u), '200,240,255', 1 - u)),
+      mal() { cx.scale(1.5, 1.5); leucht(() => { glanz(0, 0, 17 + 3 * Math.sin(TM * 0.5), '120,205,255', 0.55); for (let i = 1; i < 4; i++) glanz(i * -13, Math.sin(TM * 0.4 + i) * 5, 7 - i, '225,248,255', 0.5); }); cx.rotate(TM * 0.22); for (let i = 0; i < 6; i++) { cx.rotate(1.0472); linie([[0, 0], [11, 0]], '#2b6f93', 4); linie([[0, 0], [11, 0]], '#eafaff', 2); linie([[6, 0], [10, -4]], '#eafaff', 1.5); linie([[6, 0], [10, 4]], '#eafaff', 1.5); } },
+      hit(b, n) { funke(b.x, b.y, 8, 14, '190,240,255'); knall(n, b.x, b.y); },
+      knall(u) { leucht(() => glanz(0, 0, 30 * (1 - u * u), '150,225,255', 0.8 * (1 - u))); kreis(0, 0, 8 + 26 * u, 0, 'rgba(230,248,255,' + (1 - u) + ')', 3 * (1 - u) + 0.5); } },
     railgun: rail({ c: '140,215,255', g: 1.5, ringe: 6 }),
     kaeltestrahl: dauer({ c: '150,228,255', mehr: kaelte }),
     teslagewehr: energie({ c: '90,225,255', art: 'bogen', L: 84, h: 5, v: 88 }), // 12

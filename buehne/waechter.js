@@ -554,8 +554,8 @@
         { n: 'zahnrad', b: 'zahnrad', g: [519, 128], p: [31, 31], k: 2, an: 'rumpf', rad: 1.2 },
       ],
       qs: [
-        { k: 'laser', stil: 'hrailgewehr', n: 4, i: 2.5, z: 0.6, d: 0.0165, c: '120,220,255', m: [['gewehr', [330, 230]]], stoss: { gewehr: 16 } },
-        { k: 'frost', stil: 'hkaeltegranate', n: 2, i: 7, z: 0.7, d: 0.0225, c: '150,225,255', m: [['gewehr', [330, 230]]], stoss: { gewehr: 26 } },
+        { k: 'laser', stil: 'heisnadel', n: 4, i: 2.5, z: 0.6, d: 0.0165, c: '120,220,255', m: [['gewehr', [330, 230]]], stoss: { gewehr: 16 } },
+        { k: 'frost', stil: 'heisflocke', n: 2, i: 7, z: 0.7, d: 0.0225, c: '150,225,255', m: [['gewehr', [330, 230]]], stoss: { gewehr: 26 } },
       ],
     },
     112: { // Chip-Wicht

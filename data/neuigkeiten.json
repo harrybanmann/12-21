@@ -1,4 +1,5 @@
 [
+  {"version": 225, "punkte": ["Jede Farbe für das Ausbau-Schild gibt es jetzt auch umgedreht, zum Beispiel Gelb auf Schwarz", "Du findest die Wahl in den Einstellungen unter „Anzeige“"]},
   {"version": 224, "punkte": ["Auch das Muster „Ausbauen“ in den Einstellungen tauscht beim Antippen die Farben"]},
   {"version": 223, "punkte": ["Der Ausbauen-Knopf tauscht beim Antippen die Farben, passend zu deinem Schild"]},
   {"version": 222, "punkte": ["In der Rangliste stehen jetzt die Titel aller Spieler, die ihn zeigen", "Schon dabei? Schalte in der Rangliste „Alle Mitspieler dürfen meinen Titel sehen“ ein", "Ein Punkt zeigt dir den ganzen Weg zu Neuigkeiten und zur Tagesbelohnung"]},

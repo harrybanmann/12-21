@@ -1,13 +1,13 @@
 // Bunker (TASK-210 Paket C): 12 Module mit je 12 Stufen. Zahlen aus der Balancing-Notiz Abschnitt 4 (Vorschlag, außer Q57–59).
 // Stufe n gibt es ab Zeitalter n, Preis 6 × Tech-Preis. Bleibt bei Zeitreisen.
-import { alsPilot, pilot } from "./pilot.js?v=224";
-import { oberwelt } from "./oberwelt.js?v=224";
-import { roboterStarten } from "./roboter.js?v=224";
-import { stufenBild, bildHolen } from "./stufenbild.js?v=224";
-import { karte as ausbauKarte, karteHtml as ausbauHtml } from "./ausbau-karte.js?v=224";
-import { restKurz } from "./bauzeit.js?v=224";
-import { aus, schleifenFilm } from "./anim.js?v=224";
-import { querschnittLeben } from "./bunker-leben.js?v=224";
+import { alsPilot, pilot } from "./pilot.js?v=225";
+import { oberwelt } from "./oberwelt.js?v=225";
+import { roboterStarten } from "./roboter.js?v=225";
+import { stufenBild, bildHolen } from "./stufenbild.js?v=225";
+import { karte as ausbauKarte, karteHtml as ausbauHtml } from "./ausbau-karte.js?v=225";
+import { restKurz } from "./bauzeit.js?v=225";
+import { aus, schleifenFilm } from "./anim.js?v=225";
+import { querschnittLeben } from "./bunker-leben.js?v=225";
 
 // Oberwelt: Geschütz und Mauer, je 12 Stufen (Zahlen Vorschlag Bau-Chat, Balancing offen).
 export const WEHR = [["Geschütz", (n) => "Überfall-Abwehr +" + n + "\u00a0%"], ["Mauer", (n) => "Überfall nimmt " + 4 * n + "\u00a0% weniger"]];

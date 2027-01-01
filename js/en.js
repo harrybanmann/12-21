@@ -1745,6 +1745,8 @@ export default {
   "Geschafft. Schließe jetzt das Fenster.": "Done. Now close the window.",
 
   // neuigkeiten.json
+  "Jede Farbe für das Ausbau-Schild gibt es jetzt auch umgedreht, zum Beispiel Gelb auf Schwarz": "Every upgrade sign color now comes swapped too, for example yellow on black",
+  "Du findest die Wahl in den Einstellungen unter „Anzeige“": "You can find the choice in the settings under “Display”",
   "Auch das Muster „Ausbauen“ in den Einstellungen tauscht beim Antippen die Farben": "The “Upgrade” sample in the settings now swaps its colors when you tap it, too",
   "Der Ausbauen-Knopf tauscht beim Antippen die Farben, passend zu deinem Schild": "The upgrade button now swaps its colors when you tap it, matching your sign",
   "In der Rangliste stehen jetzt die Titel aller Spieler, die ihn zeigen": "The leaderboard now shows the titles of all players who share theirs",

@@ -49,7 +49,7 @@ ich = { power: 50, probe: false };
 const platz = speicher();
 const d = neu({ platz });
 await d.beitreten(" Spieler  Eins ", 3);
-assert.deepEqual(rufe.at(-1).body, { id: "u1", name: "Spieler Eins", power: 50, avatar: 3 });
+assert.deepEqual(rufe.at(-1).body, { id: "u1", name: "Spieler Eins", power: 50, avatar: 3, titel: null });
 await Promise.all([d.senden(), d.liste()]);
 // iPhones vor iOS 16 haben kein AbortSignal.timeout: Senden geht trotzdem
 {
@@ -131,4 +131,22 @@ await assert.rejects(d.loeschen(), weg);
 const mitProbe = neuerStand("steinzeit");
 mitProbe.gemeinsam.probe = true;
 assert.equal(ausText(alsText(mitProbe)).stand.gemeinsam.probe, true);
+// Titel: neue Spieler stimmen beim Mitmachen zu. Wer vorher schon dabei war, sendet ihn erst nach dem Schalter, Ausschalten löscht ihn.
+{
+  ich = { power: 50, probe: false, titel: "bosse" };
+  const neuDabei = neu();
+  await neuDabei.beitreten("Spieler", 1);
+  assert.equal(rufe.at(-1).body.titel, "bosse");
+  const p = speicher();
+  p.setItem("the-game-rangliste", JSON.stringify({ ja: true, name: "Alt", avatar: 1 }));
+  const schonDabei = neu({ platz: p });
+  await schonDabei.senden();
+  assert.ok(!("titel" in rufe.at(-1).body));
+  await schonDabei.beitreten("Alt", 2); // Name oder Avatar ändern ist keine Zustimmung
+  assert.ok(!("titel" in rufe.at(-1).body));
+  await schonDabei.titelZeigen(true);
+  assert.equal(rufe.at(-1).body.titel, "bosse");
+  await schonDabei.titelZeigen(false);
+  assert.equal(rufe.at(-1).body.titel, null);
+}
 console.log("rangliste ok");

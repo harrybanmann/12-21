@@ -1269,7 +1269,7 @@ let ranglisteImProfil = null, ranglisteDabei = () => false, ranglisteAendern = n
 let profilWahl = 0;
 const mechAlbum = (n) => "bilder/album/mech-" + n + ".webp";
 const TITEL = { gegner: "Gegner-Schreck", tech: "Kopf der Forschung", plaene: "Hüter der Baupläne", drohne: "Ass der Drohnen", bosse: "Boss-Schreck", bauteile: "Hand am Mech", raketen: "Ass der Raketen", munition: "Meister der Munition", btc: "Bitcoin-Legende", zeitreisen: "Kind der Zeit", dungeons: "Schrecken der Dungeons", truhen: "Glückspilz" };
-const titelName = () => TITEL[stand.gemeinsam.figur.titel] || "";
+const titelName = (id = stand.gemeinsam.figur.titel) => (Object.hasOwn(TITEL, id) ? TITEL[id] : "");
 function profilSchild() {
   const name = el("b", "rang-name", stand.gemeinsam.figur.name), titel = titelName();
   if (titel) name.append(el("small", "rang-titel", titel));
@@ -4141,7 +4141,7 @@ function onlineStarten() {
 // Rangliste: ohne Zugangsdaten bleibt der Knopf versteckt und es passiert nichts.
 function ranglisteStarten() {
   if (!ablage) return; // ohne Speicher entstünde bei jedem Besuch ein neuer Eintrag
-  const spieler = () => ({ power: staerke(), avatar: stand.gemeinsam.figur.avatar || bauteile.evo(), probe: istProbe() });
+  const spieler = () => ({ power: staerke(), avatar: stand.gemeinsam.figur.avatar || bauteile.evo(), titel: stand.gemeinsam.figur.titel, probe: istProbe() });
   const dienst = ranglisteDienst({ spieler });
   if (!dienst.aktiv) return;
   // Wer schon vor dem Profil in der Rangliste war, behält Name und Avatar.

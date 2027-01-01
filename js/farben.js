@@ -37,6 +37,12 @@ export const schildTeile = (n, um) => {
   const { flaeche, schrift, fleck } = SCHILDER[n], wort = schrift || "#1b1400";
   return um ? { flaeche: wort, schrift: flaeche, fleck: `linear-gradient(135deg, ${wort} 55%, ${flaeche} 55%)` } : { flaeche, schrift: wort, fleck };
 };
+// Harry 01.01.2027: die gewählte Knopf-Farbe färbt das ganze Design. "" = Gelb normal, alles wie bisher. Fast schwarze Flächen geben ihre Schriftfarbe her
+export const designTon = (n, um) => {
+  if (!n && !um) return "";
+  const t = schildTeile(n, um);
+  return helligkeit(t.flaeche) < 0.02 ? t.schrift : t.flaeche;
+};
 export const schriftGeht = (n, schild, um) => !n || kontrast(SCHILD_SCHRIFT[n].farbe, schildTeile(schild, um).flaeche) >= 4.5;
 export const schriftWahl = (wahl, schild, um) => (Number.isInteger(wahl) && SCHILD_SCHRIFT[wahl] && schriftGeht(wahl, schild, um) ? wahl : 0);
 export const schildWahl = (wahl) => (Number.isInteger(wahl) && SCHILDER[wahl] ? wahl : 0);

@@ -20,7 +20,7 @@ import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeit
 import { drohnenSystem, drohnePruefen } from "./drohne.js?v=232";
 import { zielSystem } from "./zieldrohne.js?v=232";
 import { schildSystem } from "./schild.js?v=232";
-import { LEBEN_SCHRIFT, LEBEN_FLUESSIG, lebenFarbe, NEON_FARBEN, neonFarbe, SCHILDER, schildTeile, schildWahl, SCHILD_SCHRIFT, schriftGeht, schriftWahl } from "./farben.js?v=232";
+import { LEBEN_SCHRIFT, LEBEN_FLUESSIG, lebenFarbe, NEON_FARBEN, neonFarbe, SCHILDER, schildTeile, schildWahl, SCHILD_SCHRIFT, schriftGeht, schriftWahl, designTon } from "./farben.js?v=232";
 import { karteSetzen } from "./karte.js?v=232";
 import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=232";
 import { tonSystem, tonWerte } from "./ton.js?v=232";
@@ -2721,7 +2721,7 @@ const mechSkin = () => {
   return s && s <= bauteile.evo() ? s : 0;
 };
 // Farben der Oberfläche: welcher der zwölf Töne gilt gerade für Rahmen und Schrift (Schild: schildTon)
-const look = () => ({ rahmen: lookNr(stand.gemeinsam.figur.rahmen, bauteile.evo(), mechSkin() || bauteile.evo()), schrift: lookNr(stand.gemeinsam.figur.schrift, bauteile.evo(), 0) });
+const look = () => ({ rahmen: lookNr(stand.gemeinsam.figur.rahmen, bauteile.evo(), mechSkin() || bauteile.evo()), schrift: lookNr(stand.gemeinsam.figur.schrift, bauteile.evo(), 0), ton: designTon(schildWahl(stand.gemeinsam.einstellungen.schild), stand.gemeinsam.einstellungen.schildUm === 1) });
 const aussehenEvo = () => mechSkin() || bauteile.evo();
 const schildTon = () => neonFarbe(stand.gemeinsam.figur.schildFarbe, bauteile.evo(), aussehenEvo()).farbe;
 
@@ -4080,6 +4080,7 @@ function knoepfeVerbinden() {
       stand.gemeinsam.einstellungen[key] = i;
       sichern();
       schildZeigen();
+      lookAnwenden(look());
     });
     return k;
   }));

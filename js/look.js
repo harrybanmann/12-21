@@ -45,8 +45,10 @@ export const METALLE = ["Gusseisen", "Stahl", "Edelstahl", "Aluminium", "Kupfer"
 export const metallFarbe = (n) => verlauf(METALL[n + 11][3], 1.35, 0.7);
 
 // schrift 0 = Lampe des Mechs, sonst die gewählte Neonfarbe. Sie färbt nur Lampe, Auswahl und Balken, nie das Metall oder die Schrift.
-export function variablen({ rahmen, schrift }) {
-  const [creme, leise, lampe, kante, boden] = METALL[rahmen - 1];
+const misch = (a, b, t) => hex(rgb(a).map((x, i) => x + (rgb(b)[i] - x) * t));
+export function variablen({ rahmen, schrift, ton }) {
+  let [creme, leise, lampe, kante, boden] = METALL[rahmen - 1];
+  if (ton) (lampe = misch(ton, "#ffffff", 0.3)), (kante = misch(ton, "#000000", 0.35)), (boden = misch("#17171b", ton, 0.16));
   return {
     "--creme": creme,
     "--neon": creme,
@@ -73,14 +75,34 @@ const SOFORT = ["knopf", "kachel", "cockpit"];
 let restDarf = false, rest;
 const spaeter = () => (rest ??= Promise.race([nachStart, new Promise((ok) => addEventListener("click", (e) => e.target.closest?.("#leiste, #kopf") && ok(), true))]).then(() => (restDarf = true)));
 
-let jetzt = "", gezeigt = 0, lauf = 0, unterwegs = [];
+let jetzt = "", gezeigt = "", lauf = 0, unterwegs = [];
 const da = new Map(); // Teil -> Bild des gezeigten Mechs. Das Bild wird festgehalten, damit der Browser es nicht neu entpackt
-const laden = async (evo, teil) => {
+// Umfärben in die gewählte Farbe: Helligkeit und Rost bleiben, nur der Farbton wechselt
+const getoent = new Map(); // shortcut: gefärbte Bilder bleiben bis zum Neuladen, bei 13 Farben wenige MB
+const toenen = async (b, ton) => {
+  const c = Object.assign(document.createElement("canvas"), { width: b.naturalWidth, height: b.naturalHeight }), g = c.getContext("2d");
+  g.drawImage(b, 0, 0);
+  g.globalCompositeOperation = "color";
+  g.fillStyle = ton;
+  g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = "destination-in";
+  g.drawImage(b, 0, 0);
+  const neu = new Image();
+  neu.src = URL.createObjectURL(await new Promise((ok) => c.toBlob(ok)));
+  await neu.decode();
+  return neu;
+};
+const laden = async (evo, teil, ton) => {
+  const key = evo + teil + ton;
+  if (getoent.has(key)) return [teil, getoent.get(key)];
   const b = new Image();
   unterwegs.push(b);
   b.src = new URL(`../bilder/look/metall/${evo}/${teil}.webp${new URL(import.meta.url).search}`, import.meta.url).href;
   await b.decode();
-  return [teil, b];
+  if (!ton) return [teil, b];
+  const neu = await toenen(b, ton);
+  getoent.set(key, neu);
+  return [teil, neu];
 };
 
 // Ein geladenes Bild fehlt als CSS-Hintergrund trotzdem noch ein Bild lang. Darum wird es vor dem Wechsel einmal unsichtbar klein gezeichnet
@@ -99,26 +121,26 @@ const vorzeichnen = async (teile) => {
 // Darf bei jedem Bild aufgerufen werden: ohne neue Wahl passiert nichts.
 // Wechselt der Mech, bleibt das alte Aussehen ganz stehen, bis alle neuen Teile da sind. Farben und Metall wechseln dann in einem Zug.
 export function lookAnwenden(wahl) {
-  const { rahmen } = wahl, neu = rahmen + "/" + wahl.schrift, stil = document.documentElement.style;
+  const { rahmen, ton = "" } = wahl, satz = rahmen + ton, neu = satz + "/" + wahl.schrift, stil = document.documentElement.style;
   if (neu === jetzt) return;
   jetzt = neu;
-  const nr = ++lauf, wechsel = gezeigt && gezeigt !== rahmen;
+  const nr = ++lauf, wechsel = gezeigt && gezeigt !== satz;
   for (const b of unterwegs) if (!b.complete) b.src = ""; // was noch zu einer alten Wahl lädt, bricht ab
   unterwegs = [];
   const farben = () => {
     for (const [k, v] of Object.entries(variablen(wahl))) stil.setProperty(k, v);
-    gezeigt = rahmen;
+    gezeigt = satz;
   };
   const einsetzen = (teile) => {
     if (nr !== lauf) return;
-    if (gezeigt !== rahmen) farben(), da.clear();
+    if (gezeigt !== satz) farben(), da.clear();
     // Ohne eigene Zusatzteile nehmen Kopfzeile und Reiter Schild und Knopf desselben Mechs
     for (const [t, ersatz] of [["reiter", "knopf"], ["kopf", "schild"]]) if (!GEMALT[rahmen]) stil.setProperty("--teil-" + t, `var(--teil-${ersatz})`);
     for (const [t, b] of teile) da.set(t, b), stil.setProperty("--teil-" + t, `url("${b.src}")`);
   };
   // Ohne Netz bleibt das alte Aussehen (beim Start der einfache Rand aus css/look.css), nach 10 Sekunden der nächste Versuch
   const nochmal = () => nr === lauf && setTimeout(() => nr === lauf && (jetzt = ""), 10000);
-  const holen = (teile) => Promise.all(teile.map((t) => laden(rahmen, t))).then((teile) => (nr === lauf && wechsel ? vorzeichnen(teile) : teile)).then(einsetzen);
+  const holen = (teile) => Promise.all(teile.map((t) => laden(rahmen, t, ton))).then((teile) => (nr === lauf && wechsel ? vorzeichnen(teile) : teile)).then(einsetzen);
   if (!wechsel) farben();
   const fehlt = TEILE.concat(GEMALT[rahmen] || []).filter((t) => wechsel || !da.has(t));
   if (wechsel && da.size > SOFORT.length) return void holen(fehlt).catch(nochmal);

@@ -1,10 +1,10 @@
 // Online-Spielstand (Harry 27.12.2026) über das Supabase der Rangliste, ohne Bibliothek. Freiwillig.
 // Der Stand auf dem Gerät führt immer: ohne Netz oder Server geht das Spiel normal weiter, hier wird nie etwas still ersetzt.
 // Der Code verlässt das Gerät nie, der Server bekommt nur einen Hash davon. Keine Verbindung zum Namen in der Rangliste.
-import { ZUGANG, frist } from "./rangliste.js?v=221";
-import { halten } from "./bedienung.js?v=221";
-import { kopieren, speichernZeigen, wackeln } from "./antwort.js?v=221";
-import { ausText, kappen, VERSION } from "./speicher.js?v=221";
+import { ZUGANG, frist } from "./rangliste.js?v=222";
+import { halten } from "./bedienung.js?v=222";
+import { kopieren, speichernZeigen, wackeln } from "./antwort.js?v=222";
+import { ausText, kappen, VERSION } from "./speicher.js?v=222";
 
 // Erst auf true, wenn supabase-onlinestand.sql im Supabase ausgeführt ist und Harry Ja gesagt hat.
 export const FREI = false;

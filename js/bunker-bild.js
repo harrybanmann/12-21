@@ -1,6 +1,6 @@
 // Bunker als Querschnitt (Grafik-Chat, TASK-214). Nur Aussehen: Kaufen und Zahlen bleiben in bunker.js.
 // Antippen öffnet seit Nachtliste 22 die Raum-Ansicht (bunker.js), darum fängt diese Datei keine Klicks mehr ab.
-import { stufenBild, bildHolen } from "./stufenbild.js?v=221";
+import { stufenBild, bildHolen } from "./stufenbild.js?v=222";
 const BILD = Array.from({ length: 12 }, (_, i) => "bilder/bunker/raum-" + String(i + 1).padStart(2, "0") + ".webp");
 const stufe = (k) => +(k.querySelector("span")?.textContent.match(/\d+/) || [0])[0];
 

@@ -64,8 +64,8 @@ export function ausbauBuchen(g, { art, i, n }, s) {
   }
   if (art === "perma" && g.perma?.baum?.[i[0]]?.[i[1]] >= 0) g.perma.baum[i[0]][i[1]] = Math.min(12, g.perma.baum[i[0]][i[1]] + 1);
   if (art === "schild") g.schild = Math.min(12, g.schild + n);
-  if (art === "drohne") g.drohne.stufe = Math.min(144, g.drohne.stufe + n);
-  if (art === "ziel" && i in g.zieldrohne) g.zieldrohne[i] = Math.min(12, g.zieldrohne[i] + n);
+  if (art === "drohne" && i in g.drohne.lv) g.drohne.lv[i] = Math.min(12, g.drohne.lv[i] + n);
+  if (art === "ziel" && i in g.ziel2.lv) g.ziel2.lv[i] = Math.min(12, g.ziel2.lv[i] + n);
   if (art === "tech" && g.forschung.stufen[i[0]]?.[i[1]] >= 0) g.forschung.stufen[i[0]][i[1]] = Math.min(12, g.forschung.stufen[i[0]][i[1]] + n);
 }
 

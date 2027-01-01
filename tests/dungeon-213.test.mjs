@@ -57,6 +57,6 @@ assert.equal(d.sieg("steinzeit"), null);
   const b = bauteilSystem({ stand: () => neuerMech(), rabatt: () => 0 });
   if (Math.abs(b.kosten(1, 12) / b.basisKosten(1, 12, 1.6) - 30) > 1e-9 || b.kosten(1, 11) !== b.basisKosten(1, 11, 1.6)) throw new Error("Evo-12-Preis falsch");
   const { drohnenSystem } = await import("../js/drohne.js");
-  const preis = (stufe) => drohnenSystem({ stand: () => ({ stufe }), daten: () => ({ preisMal: 1 }), kosten: () => 1, plaene: () => 12 }).preis(1);
+  const preis = (s) => drohnenSystem({ stand: () => ({ evo: Math.floor(s / 12) + 1, lv: Array(12).fill(s % 12) }), daten: () => ({ preisMal: 1 }), kosten: () => 12, plaene: () => 12 }).preis(0);
   if (preis(119) !== 1 || preis(120) !== 20) throw new Error("Drohnen-Preis falsch");
 }

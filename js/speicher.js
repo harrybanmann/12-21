@@ -10,7 +10,7 @@ import { statistikPruefen } from "./statistik.js?v=229";
 import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=229";
 import { taeglichPruefen } from "./taeglich.js?v=229";
 import { drohnePruefen } from "./drohne.js?v=229";
-import { zielPruefen } from "./zieldrohne.js?v=229";
+import { zielPruefen, ziel2Pruefen } from "./zieldrohne.js?v=229";
 import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=229";
 import { uhrPruefen } from "./uhr.js?v=229";
 import { einstiegPruefen, neuerEinstieg } from "./einstieg.js?v=229";
@@ -90,6 +90,7 @@ export function neuerStand(startZeitalter) {
       bunker: bunkerPruefen(),
       wehr: wehrPruefen(),
       zieldrohne: zielPruefen(),
+      ziel2: ziel2Pruefen(),
       bauplaene: neueBauplaene(),
       perma: { punkte: 0, stufen: {}, baum: permaBaum(), neustarts: 0, exp: 0, durchlaeufe: 0 },
       rigs: rigsPruefen(),
@@ -290,12 +291,20 @@ export function pruefen(stand) {
   stand.gemeinsam.tech = tech;
   stand.gemeinsam.forschung = forschungPruefen(stand.gemeinsam.forschung);
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
+  // Ein noch laufender Drohnen-Ausbau aus der Zeit vor den Evos wird gratis fertig gebucht, dann wird umgerechnet
+  const lauf = stand.gemeinsam.ausbauLauf, dr = stand.gemeinsam.drohne, zl = stand.gemeinsam.zieldrohne;
+  for (const a of lauf?.art ? [lauf] : Object.values(lauf || {})) {
+    const n = Math.min(12, Math.max(0, Math.floor(Number(a?.n)) || 0));
+    if (a?.art === "drohne" && dr && !Array.isArray(dr.lv)) (dr.stufe = (Number(dr.stufe) || 1) + n), (a.n = 0);
+    if (a?.art === "ziel" && !stand.gemeinsam.ziel2 && Array.isArray(zl) && a.i in zl) (zl[a.i] = Math.min(12, (Number(zl[a.i]) || 0) + n)), (a.n = 0);
+  }
   stand.gemeinsam.drohne = drohnePruefen(stand.gemeinsam.drohne, stand.gemeinsam.zieldrohne);
   stand.gemeinsam.schild = schildPruefen(stand.version < 23 && Number(stand.gemeinsam.schild) === 11 ? 12 : stand.gemeinsam.schild);
   stand.gemeinsam.ausbauLauf = ausbauPruefen(stand.gemeinsam.ausbauLauf);
   stand.gemeinsam.bunker = bunkerPruefen(stand.gemeinsam.bunker);
   stand.gemeinsam.wehr = wehrPruefen(stand.gemeinsam.wehr);
   stand.gemeinsam.zieldrohne = zielPruefen(stand.gemeinsam.zieldrohne);
+  stand.gemeinsam.ziel2 = ziel2Pruefen(stand.gemeinsam.ziel2, stand.gemeinsam.zieldrohne, stand.gemeinsam.schild);
   stand.gemeinsam.uhr = uhrPruefen(stand.gemeinsam.uhr);
   stand.gemeinsam.login = loginPruefen(stand.gemeinsam.login);
   stand.gemeinsam.taeglich = taeglichPruefen(stand.gemeinsam.taeglich);

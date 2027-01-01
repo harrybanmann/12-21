@@ -17,7 +17,7 @@ import { eliteWert, eventRest, eventSekunden, taeglichSystem } from "./taeglich.
 import { techSystem } from "./tech.js?v=229";
 import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=229";
 import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=229";
-import { drohnenSystem } from "./drohne.js?v=229";
+import { drohnenSystem, drohnePruefen } from "./drohne.js?v=229";
 import { zielSystem } from "./zieldrohne.js?v=229";
 import { schildSystem } from "./schild.js?v=229";
 import { LEBEN_SCHRIFT, LEBEN_FLUESSIG, lebenFarbe, NEON_FARBEN, neonFarbe, SCHILDER, schildTeile, schildWahl, SCHILD_SCHRIFT, schriftGeht, schriftWahl } from "./farben.js?v=229";
@@ -175,7 +175,7 @@ const bauRest = (art, i) => ausbauLauf(art, i).rest;
 const warten = (art) => ({
   belegt: () => bauBelegt(art),
   starten: (i, n, von) => {
-    const ganz = ausbauDauer(daten.einstellungen.bauzeit, von, n);
+    const ganz = ausbauDauer(daten.einstellungen[art === "drohne" || art === "ziel" ? "bauzeitDrohne" : "bauzeit"], von, n);
     laeufe()[kategorie(art, i)] = { art, i, n, rest: ganz, ganz };
   },
 });
@@ -816,7 +816,7 @@ function kampfZeichnen() {
   buehneZeigen(kammerOffen ? { ...z, gegner: [] } : z, {
     marken: z.marken, // Ziel-Drohne: diese Gegner bekommen Laser und Fadenkreuz
     zieldrohne: zielDrohne.ausbau(),
-    zielkampf: { marke: Math.round(100 * zielDrohne.marke()), schwach: zielDrohne.stufe(3), stoer: z.stoerung, schild: zielDrohne.schild() && z.schild && z.schild.laedt ? 1 : 0 },
+    zielkampf: { marke: Math.round(100 * zielDrohne.marke()), schwach: zielDrohne.wert(3), stoer: z.stoerung, schild: zielDrohne.schild() && z.schild && z.schild.laedt ? 1 : 0 },
     za: zeitalter().nummer,
     dungeon: kampf.imDungeon() || kammerOffen,
     evo: aussehenEvo(),
@@ -1243,7 +1243,7 @@ function abzeichenZeichnen() {
   const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && !bauBelegt("teile", t.id) && teile.baubar(t.id)).length;
   // Läuft in einer Kategorie ein Ausbau, zählt sie nicht: es geht ja gerade nichts (Harry 01.01.2027)
   const n = {
-    held: teileFrei() + (!bauBelegt("drohne") && sammelDrohne.kaufbar(1) && guthaben() >= sammelDrohne.preis(1) ? 1 : 0) + (!bauBelegt("schild") && schild.baubar() ? 1 : 0) + (werteBezahlbar() ? 1 : 0),
+    held: teileFrei() + (!bauBelegt("drohne") && sammelDrohne.baubar(guthaben()) ? 1 : 0) + (!bauBelegt("schild") && schild.baubar() ? 1 : 0) + (werteBezahlbar() ? 1 : 0),
     fortschritt: techFrei(),
     geld: (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
@@ -4241,7 +4241,7 @@ async function start() {
     },
   });
   sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.basisKosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen, ...warten("drohne") });
-  zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), schildDa: () => schild.hatPlan(), schildStufe: () => schild.stufe(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen, ...warten("ziel") });
+  zielDrohne = zielSystem({ stand: () => stand.gemeinsam.ziel2, schildDa: () => schild.hatPlan(), schildStufe: () => schild.stufe(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen, ...warten("ziel") });
   schild = schildSystem({ stufe: () => stand.gemeinsam.schild, setzen: (n) => (stand.gemeinsam.schild = n), daten: () => daten.einstellungen.schild, schneller: () => zielDrohne.schild(), hoechstes: () => hoechstes(), guthaben, bezahlen, ...warten("schild") });
   lookAnwenden(look()); // schon vor dem ersten Kampfbild, sonst sind die Menüs kurz farblos
   kampf = kampfSystem({
@@ -4382,6 +4382,7 @@ async function start() {
     meldung: (t) => kurzMeldung(t),
     ausbauLauf,
     bauzeit: (von) => bauzeit(daten.einstellungen.bauzeit, von),
+    bauzeitDrohne: (von) => bauzeit(daten.einstellungen.bauzeitDrohne, von),
     zaehlen: tagZaehlen,
     geaendert: () => {
       anzeigeAktualisieren();

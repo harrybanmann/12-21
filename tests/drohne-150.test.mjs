@@ -8,26 +8,27 @@ import { farmSystem } from "../js/farm.js";
 const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", import.meta.url)));
 const einst = json("einstellungen"), nah = (a, b) => assert.ok(Math.abs(a / b - 1) < 1e-9, a + " statt " + b);
 {
-  assert.deepEqual([drohnePruefen(), drohnePruefen({ stufe: 999 }), drohnePruefen({ stufe: "x" })].map((d) => d.stufe), [1, 144, 1]);
+  assert.deepEqual([drohnePruefen(), drohnePruefen({ stufe: 999 }), drohnePruefen({ stufe: "x" })].map((d) => [d.evo, d.lv[0], d.stufe]), [[1, 0, 1], [12, 12, 144], [1, 0, 1]]);
+  // Alter Stand: kein Verlust, Stufe 30 wird Evo 3 mit allen zwölf auf 6; volle 12 bleiben erst mit Bauplan in der nächsten Evo
+  assert.deepEqual([drohnePruefen({ stufe: 30 }).evo, drohnePruefen({ stufe: 30 }).lv[11], drohnePruefen({ stufe: 24 }).evo, drohnePruefen({ stufe: 24 }).lv[0]], [3, 6, 2, 12]);
   let geld = 1e30, plaene = 1;
   const st = drohnePruefen(), kosten = (l, e) => l + 100 * e;
   const d = drohnenSystem({ stand: () => st, daten: () => einst.drohne, kosten, plaene: () => plaene, bezahlen: (n) => (geld >= n ? ((geld -= n), true) : false) });
-  assert.deepEqual([d.nr(), d.level(), d.geld()], [0, 1, 0]);
-  assert.equal(d.preis(1), 3 * kosten(2, 1));
-  assert.equal(d.bauen(12), 11); // ohne Bauplan ist bei Level 12 Schluss
-  assert.deepEqual([d.nr(), d.level(), d.kaufbar(1)], [0, 12, 0]);
+  assert.deepEqual([d.evo(), d.level(), d.geld()], [1, 0, 0]);
+  nah(d.preis(0), (3 * kosten(2, 1)) / 12);
+  for (let i = 0; i < 12; i++) assert.equal(d.bauen(i, 99), 12);
+  assert.deepEqual([d.evo(), d.level(), d.kaufbar(0)], [1, 12, 0]); // ohne Bauplan bleibt sie bei Evo 1
+  nah(d.geld(), (143 * einst.drohne.geldJeStufe) / 12);
   plaene = 2;
-  assert.equal(d.preis(1), 3 * kosten(1, 2));
-  assert.equal(d.bauen(1), 1);
-  assert.deepEqual([d.nr(), d.level()], [1, 1]);
+  assert.deepEqual([d.evo(), d.level(), d.kaufbar(0)], [2, 0, 1]);
   geld = 0;
-  assert.equal(d.bauen(1), 0);
+  assert.equal(d.bauen(0), 0);
   geld = 1e30;
   plaene = 12;
-  while (d.bauen(12));
-  assert.ok(d.fertig() && d.nr() === 11 && d.level() === 12);
-  nah(d.geld(), 143 * einst.drohne.geldJeStufe);
+  while (!d.fertig()) for (let i = 0; i < 12; i++) d.bauen(i, 12);
+  nah(d.geld(), 143 * einst.drohne.geldJeStufe); // Endwirkung wie früher
   nah(d.bauplaene(), 143 * einst.drohne.plaeneJeStufe);
+  assert.equal(st.stufe, 144);
 }
 {
   // Neueste voll, ältere 30 %; ein weiterer Gegner bekommt nie mehr als den vollen Schaden.

@@ -29,20 +29,20 @@ assert.ok(s.kaufen(12));
 assert.deepEqual([geld, g.schild, lauf.n], [970, 0, 2]);
 
 // Solange etwas läuft, nimmt niemand Geld
-const z = zielSystem({ stand: () => g.zieldrohne, hoechstes: () => 4, kosten: (n) => n, bezahlen, ...warten("ziel") });
+const z = zielSystem({ stand: () => g.ziel2, kosten: () => 12, bezahlen, ...warten("ziel") });
 const d = drohnenSystem({ stand: () => g.drohne, daten: () => ({ preisMal: 1 }), kosten: () => 1, plaene: () => 12, bezahlen, ...warten("drohne") });
 assert.ok(!z.kaufen(1) && !d.bauen(1));
 assert.equal(geld, 970);
 fertig();
 assert.equal(g.schild, 2);
-assert.ok(z.kaufen(1, 12));
-assert.deepEqual([geld, lauf.n], [960, 4]); // 1+2+3+4, mehr gibt Zeitalter 4 nicht her
+assert.ok(z.kaufen(1, 4));
+assert.deepEqual([geld, lauf.n], [966, 4]); // je Kauf ein Zwölftel
 fertig();
-assert.equal(g.zieldrohne[1], 4);
-assert.equal(d.bauen(3), 3);
-assert.deepEqual([g.drohne.stufe, lauf.von], [1, 0]);
+assert.equal(g.ziel2.lv[1], 4);
+assert.equal(d.bauen(5, 3), 3);
+assert.deepEqual([g.drohne.lv[5], lauf.von, lauf.i], [0, 0, 5]);
 fertig();
-assert.equal(g.drohne.stufe, 4);
+assert.equal(g.drohne.lv[5], 3);
 ausbauBuchen(g, { art: "tech", i: [0, 2], n: 3 });
 assert.equal(g.forschung.stufen[0][2], 3);
 

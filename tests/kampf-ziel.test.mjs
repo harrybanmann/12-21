@@ -7,7 +7,7 @@ const json = (n) => JSON.parse(readFileSync(new URL("../data/" + n + ".json", im
 const einst = json("einstellungen"), gegner = json("gegner");
 const lauf = (stufen) => {
   const seite = { kampf: { stufe: 10, welle: 1, raten: {}, rate: 0 }, traenke: 0, dungeons: {} };
-  const st = zielPruefen(stufen), zd = zielSystem({ stand: () => st, hoechstes: () => 12, kosten: () => 1, bezahlen: () => true });
+  const st = { evo: 1, lv: Array(12).fill(0), alt: zielPruefen(stufen) }, zd = zielSystem({ stand: () => st, hoechstes: () => 12, kosten: () => 1, bezahlen: () => true });
   let siege = 0, markiert = 0, falsch = 0, schritte = 0;
   const k = kampfSystem({
     seite: () => seite, seitenName: () => "gut", gegnerDaten: () => gegner.steinzeit, schaden: () => 8, maxLeben: () => 1e12, schlagZeit: () => 1,

@@ -2,11 +2,10 @@
 // Je Level kommen 3 bis 6 Gegner; Level 5, 15, 25 … bringen 1, 2, 3 … Elite-Gegner, jedes 10. Level bringt fünf (Q42).
 // Tod: zurück zum letzten 10er-Level (Q44). Boss: 30 Sekunden Zeit und Wut-Leiste, sonst zurück auf Level 99 (Q43, Q55).
 
-import { zielFolge } from "./zieldrohne.js?v=218";
-import { tagNummer } from "./forschung.js?v=218";
+import { zielFolge } from "./zieldrohne.js?v=219";
+import { tagNummer } from "./forschung.js?v=219";
 
-const ZURUECK_SEKUNDEN = 2.7; // so lange setzt der Mech zurück: die Gegner warten so viel länger (Harry 30.12.)
-const FAHRT_ART = ["A", "A", "A", "C"]; // A Blitze, davor bremsen (die sieht er kommen); C Portale stehen schon offen: vorbei und zurück (Harry 30.12.)
+const TOD_SEKUNDEN = 5; // kleine Strafe: so lange fehlt der Mech nach dem Tod (Harry 01.01.2027)
 const PORTAL_SEKUNDEN = 3.2; // so lange steht der Mech, während die Portale aufgehen und die Gegner herauskommen
 // Harry 30.12.: ab Level 8, 18 … 88 hängt der nächste Schlachtkreuzer schon hinten am Himmel, auf Level 10 bis 90 kommt er nach vorn
 export const kreuzerNah = (s) => s <= 90 && (s % 10 >= 8 || (s > 0 && s % 10 === 0));
@@ -36,8 +35,7 @@ export function kampfSystem(api) {
   const staerker = () => (api.gegnerFaktor ? api.gegnerFaktor() : 1); // Zeitreise
   let heldX = 0;
   let heldLaeuft = false;
-  let art = null, fahrtNr = 0; // welche Art die laufende Vollgas-Fahrt ist, und der Zähler dazu
-  const wartet = () => (art && art !== "A" ? ZURUECK_SEKUNDEN : 0);
+  let art = null; // Art der laufenden Vollgas-Fahrt. Immer „A“: er hält vor den Portalen und setzt nie zurück (Spieler-Meldung 01.01.2027)
   let vollgas = false; // Harry: ohne Gegner gibt der Mech Vollgas, bis welche kommen. Nur Anzeige, die Fahrt dauert genauso lang
   let anfahrt = false; // nach besiegter Welle fährt der Mech, bis die nächsten Gegner in Reichweite sind (Harry 26.12.)
   let effekte = []; // nur für die Anzeige: Schüsse und Schläge seit dem letzten Zeichnen
@@ -413,14 +411,11 @@ export function kampfSystem(api) {
     } else if (!k().bossWartet) return bossStarten(); // beim ersten Mal kommt der Boss von selbst
     welleStellen("mit");
     vollgas = anfahrt && k().stufe < w().maxStufe - 1; // nicht kurz vor dem Boss
-    if (vollgas) {
-      art = farbWelle || kreuzerNah(k().stufe) ? "A" : FAHRT_ART[fahrtNr++ % FAHRT_ART.length]; // unterm Kreuzer keine offenen Portale, also kein Zurücksetzen
-    }
+    if (vollgas) art = "A";
     // Harry 30.12.2026: Portale nicht im Takt. Nach jeder Welle steht er unterschiedlich lange, dann erst fährt er los (die Fahrt selbst bleibt gleich lang).
     const [von, bis] = api.lauf().portalPause || [0, 0];
     pause = anfahrt ? von + Math.random() * (bis - von) : 0;
-    const spaeter = pause + (vollgas ? wartet() : 0);
-    for (const g of gegner) (g.x += api.lauf().tempo * spaeter), g.graebt > 0 && (g.graebt += spaeter);
+    for (const g of gegner) (g.x += api.lauf().tempo * pause), g.graebt > 0 && (g.graebt += pause);
     if (meteorIn > 0) meteorIn += pause;
   }
 
@@ -443,10 +438,10 @@ export function kampfSystem(api) {
     k().halten = false;
   }
 
-  // Fehlerliste SPR-008 (Harry 3.12.2026): Der Held stirbt sichtbar. Kurze Pause, dann geht es weiter.
+  // Fehlerliste SPR-008 (Harry 3.12.2026): Der Held stirbt sichtbar. Pause mit Uhr, dann geht es weiter.
   let todPause = 0, trefferBegrenzt = false;
   function niederlage() {
-    todPause = 1.4;
+    todPause = TOD_SEKUNDEN;
     api.faehigkeiten().kampfStart();
     heldTod();
     if (dg) {
@@ -684,7 +679,7 @@ export function kampfSystem(api) {
     }
     // erst kurz stehen: sonst gehen zwei Fahrten ineinander über, wenn die Welle sofort fällt
     // Harry 29.12.2026: erst Portal offen und Gegner zu sehen, dann Angriff. Darum hält der Mech früher; der erste Schuss fällt so spät wie bisher
-    heldLaeuft = (anfahrt && !bossKampf && seitWelle >= (l.standSekunden || 0) + pause && !(!dg && lebende().some((g) => g.x <= reichWeit() + l.tempo * (PORTAL_SEKUNDEN + wartet())))) || Math.abs(heldX - altX) > 1e-6;
+    heldLaeuft = (anfahrt && !bossKampf && seitWelle >= (l.standSekunden || 0) + pause && !(!dg && lebende().some((g) => g.x <= reichWeit() + l.tempo * PORTAL_SEKUNDEN))) || Math.abs(heldX - altX) > 1e-6;
     if (bossKampf && gegner[0] && gegner[0].leben > 0) {
       const g = gegner[0], r = api.bossRegeln();
       if (kampfZeit >= r.sekunden) {
@@ -884,6 +879,7 @@ export function kampfSystem(api) {
     // Nur Abfrage, ob gerade ein Boss-Kampf läuft. zustand() verbraucht die Effekte (Schüsse, Hiebe)
     // und darf deshalb nur vom Zeichnen aufgerufen werden, sonst fehlen Pfeile und Schläge.
     istBoss: () => bossKampf,
+    todRest: () => Math.max(0, todPause),
     istKosmos: () => kosmos,
     imDungeon: () => (dg ? { nummer: dg.nummer, kammer: dg.kammer, waechter: dg.kammer === KAMMERN.length, faehrt: anfahrt } : null),
     // werte: { nummer, leben, schaden }, ende(sieg). Die normale Welle beginnt danach auf demselben Level neu.
@@ -932,6 +928,7 @@ export function kampfSystem(api) {
         haelt: !bossKampf && !kosmos && !!k().halten, // „Hier bleiben“ ist an
         gesamt: gegner.length,
         lebend: lebende().length,
+        tod: Math.max(0, todPause), // Sekunden bis zum Wiedereinstieg
         heldX,
         heldLaeuft,
         anfahrtArt: art,

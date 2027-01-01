@@ -1,31 +1,30 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { LEBEN_FLUESSIG } from "./farben.js?v=218";
-import { METALLE } from "./look.js?v=218";
-import { KNOTEN } from "./forschung.js?v=218";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=218";
-import { DROHNEN } from "./drohne.js?v=218";
-import { ZIEL_UPDATES } from "./zieldrohne.js?v=218";
-import { SCHILD_STUFEN } from "./schild.js?v=218";
-import { TECH_PLAENE } from "./bauplaene.js?v=218";
-import { blitzen, zaehlen } from "./tipp.js?v=218";
-import { stufenBild, bildHolen } from "./stufenbild.js?v=218";
-import { zielRaum } from "./zielraum.js?v=218";
-import { pilotBild } from "./pilot.js?v=218";
-import { gleiten } from "./bedienung.js?v=218";
-import { fehlen } from "./antwort.js?v=218";
-import { karte as ausbauKarte, karteHtml as ausbauHtml, knopfUhr, laufText } from "./ausbau-karte.js?v=218";
-import { restKurz } from "./bauzeit.js?v=218";
-import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=218";
-import { schleifenFilm } from "./anim.js?v=218";
-import { gebaut as teilGebaut, karteHtml, leuchten, naechster } from "./bauteil-ansicht.js?v=218";
-import { teilKlein, teilZeigen } from "./teil-bild.js?v=218";
-import { armAuftrag, armTakt } from "./zentrale-arme.js?v=218";
-import { holoHtml, holoTakt } from "./zentrale-holo.js?v=218";
-import "./intro.js?v=218";
+import { LEBEN_FLUESSIG } from "./farben.js?v=219";
+import { METALLE } from "./look.js?v=219";
+import { KNOTEN } from "./forschung.js?v=219";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=219";
+import { DROHNEN } from "./drohne.js?v=219";
+import { ZIEL_UPDATES } from "./zieldrohne.js?v=219";
+import { SCHILD_STUFEN } from "./schild.js?v=219";
+import { TECH_PLAENE } from "./bauplaene.js?v=219";
+import { blitzen, zaehlen } from "./tipp.js?v=219";
+import { stufenBild, bildHolen } from "./stufenbild.js?v=219";
+import { zielRaum } from "./zielraum.js?v=219";
+import { pilotBild } from "./pilot.js?v=219";
+import { gleiten } from "./bedienung.js?v=219";
+import { fehlen } from "./antwort.js?v=219";
+import { karte as ausbauKarte, karteHtml as ausbauHtml, knopfUhr, laufText, wirkungZeigen } from "./ausbau-karte.js?v=219";
+import { restKurz } from "./bauzeit.js?v=219";
+import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=219";
+import { schleifenFilm } from "./anim.js?v=219";
+import { gebaut as teilGebaut, karteHtml, leuchten, naechster } from "./bauteil-ansicht.js?v=219";
+import { teilKlein, teilZeigen } from "./teil-bild.js?v=219";
+import { armAuftrag, armTakt } from "./zentrale-arme.js?v=219";
+import { holoHtml, holoTakt } from "./zentrale-holo.js?v=219";
+import "./intro.js?v=219";
 
 // Preis im Knopf; reicht das Geld nicht einmal für eine Stufe, steht dort, wie viel fehlt
-const preisOder = (api, eine, alle = eine) => (api.guthaben() < eine ? fehlen(eine, api.guthaben()) : api.zahl(alle));
 
 // Läuft schon ein Ausbau, sagt es die Meldung
 const wartet = (api, art, i) => api.ausbauLauf(art, i) && (api.meldung("Erst fertig warten: noch " + restKurz(api.ausbauLauf(art, i).rest)), true);
@@ -45,7 +44,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=218"><link rel="stylesheet" href="css/ausbau-karte.css?v=218"><link rel="stylesheet" href="css/karten.css?v=218"><link rel="stylesheet" href="css/holo-b.css?v=218"><link rel="stylesheet" href="css/look.css?v=218"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=219"><link rel="stylesheet" href="css/ausbau-karte.css?v=219"><link rel="stylesheet" href="css/karten.css?v=219"><link rel="stylesheet" href="css/holo-b.css?v=219"><link rel="stylesheet" href="css/look.css?v=219"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   zeigenWennGeladen(schatten, tafel);
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -102,11 +101,11 @@ export function techSeite(fenster, api) {
   const fo = api.forschung;
   const q = seiteBauen(
     fenster,
-    '<section id="tech-seite"><div id="toben"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go" id="tpunkte"></b><small>Baum fertig = nächster öffnet</small></span><span id="tstand"><b></b><small></small></span></div>' +
+    '<section id="tech-seite"><div id="toben"><div id="tkopf"><span class="ik" style="--i:0"></span><span><b class="go zellen" id="tpunkte"></b><small>Baum fertig = nächster öffnet</small></span><span id="tstand"><b></b><small></small></span></div>' +
       '<div id="treiter" role="tablist">' + mal12((i) => `<button class="tr" role="tab" type="button" aria-label="Zeitalter ${i + 1}"><i style="background-position:${-22 * i}px 0"></i><span>${i + 1}</span></button>`) + "</div>" +
       '<div id="tfeld"><div id="tbaum">' + mal12(() => '<div class="tp"><div class="tin"><svg class="tlinien" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true">' +
       KNOTEN.map((k, i) => [...k.vor, ...k.vor.flatMap((v) => KNOTEN[v].vor)].flatMap((v) => ["rand", "rohr"].map((art) => `<path class="${art}" data-v="${v}" data-n="${i}" d="M${KNOTEN[v].x} ${KNOTEN[v].y}V${KNOTEN[v].y - 48}H${k.x}V${k.y}"/>`)).join("")).join("") +
-      '</svg><svg class="tlinien lauf" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true"></svg>' + KNOTEN.map((k, i) => `<button class="kt" type="button" style="left:${k.x}px;top:${(k.y / 482) * 100}%"><i style="background-position:${-66 * i}px 0"></i><span>${k.name}</span><u class="glut"></u><b></b></button>`).join("") + "</div></div>") + "</div></div></div>" +
+      '</svg><svg class="tlinien lauf" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true"></svg>' + KNOTEN.map((k, i) => `<button class="kt" type="button" style="left:${k.x}px;top:${(k.y / 482) * 100}%"><i style="background-position:${-66 * i}px 0"></i><span>${k.name}</span><u class="pfeil" aria-hidden="true">↑</u><u class="glut"></u><b></b></button>`).join("") + "</div></div>") + "</div></div></div>" +
       ausbauHtml("t", []) + '</section>',
   );
   let za = null, wahl = 0, wischt = 0, lief = null;
@@ -118,7 +117,7 @@ export function techSeite(fenster, api) {
   function zeichnen() {
     if (za === null) za = Math.min(fo.baum(), api.zeitalterNummer() - 1);
     const k = fo.knoten(wahl), st = fo.stufe(za, wahl), gz = fo.gesperrt(wahl), frei = !gz && !sperre() && st < 12;
-    zaehlen(q("#tpunkte"), api.guthaben(), api.zahl);
+    zaehlen(q("#tpunkte"), api.guthaben(), api.zahlRuhig);
     // dieselbe Münze wie oben statt Atom-Zeichen (Tester 31.12.); volle Adresse, sonst sucht css/ sie im falschen Ordner
     q("#tpunkte").style.setProperty("--muenze", api.geldBild().replace(/url\("?([^")]+)"?\)/, (_, u) => `url("${new URL(u, document.baseURI)}")`));
     txt(q("#tstand").firstChild, "Level " + fo.summe(za) + "/" + fo.summeMax());
@@ -511,7 +510,7 @@ export function mechSeite(fenster, api) {
   const p = (v) => String(Math.round(v * 1000) / 10).replace(".", ",") + " %";
   const q = seiteBauen(
     fenster,
-    '<link rel="stylesheet" href="css/zentrale.css?v=218"><link rel="stylesheet" href="css/zentrale-effekte.css?v=218"><link rel="stylesheet" href="css/zentrale-holo.css?v=218"><link rel="stylesheet" href="css/bauteil-ansicht.css?v=218"><link rel="stylesheet" href="css/teil-bild.css?v=218"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
+    '<link rel="stylesheet" href="css/zentrale.css?v=219"><link rel="stylesheet" href="css/zentrale-effekte.css?v=219"><link rel="stylesheet" href="css/zentrale-holo.css?v=219"><link rel="stylesheet" href="css/bauteil-ansicht.css?v=219"><link rel="stylesheet" href="css/teil-bild.css?v=219"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
       '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="pultbild" alt=""><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '<div id="mszene" hidden></div></div>' + platzHtml() +
       '<div id="auswahl" hidden><div id="wahlkopf"><b class="h" id="wahltitel"></b><button id="wahlzu" type="button" aria-label="Auswahl schließen">✕</button></div><p id="vatersatz" hidden></p>' +
       '<div class="seite" id="bauteile">' + karteHtml +
@@ -623,14 +622,14 @@ export function mechSeite(fenster, api) {
     bk.style.setProperty("--q", api.farbe(l - 1));
     bk.classList.toggle("ohne", sperre);
     txt(q("#kname"), name[0]);
-    txt(q("#kart"), name[1] + ", Stufe " + l);
+    wirkungZeigen(q(".bk-zeile"), name[1], l);
     zaehlen(q("#kwert"), bt.wert(wahl), dez, gezeigt !== wahl); // anderes Teil: springen, sonst sieht es wie ein Rückschritt aus
     gezeigt = wahl;
     txt(q("#kneu"), sperre || l >= 12 ? "" : "› " + dez(bt.wert(wahl, bis)));
     [...q(".bk-stufen").children].forEach((s, i) => (s.className = i < l ? "an" : i < bis && !sperre ? "neu" : ""));
     txt(q("#kinfo"), sperre ? gesucht(e) : l < 12 ? "" : e >= 12 ? "Fertig" : bt.hatPlan(wahl, e + 1) ? `Bauplan Evo ${e + 1} da` : gesucht(e + 1));
     const tUhr = plan.length ? laufText(api.ausbauLauf("teil"), "teil", wahl) : null, tArm = !!plan.length && api.guthaben() < bt.preis(plan);
-    txt(q("#kosten"), tUhr ? tUhr.text : plan.length ? preisOder(api, bt.preis(plan)) + (tArm ? "" : " · Bauzeit " + restKurz(api.bauzeit(l - 1))) : fehlt() ? "🔒 Bauplan fehlt" : "Fertig");
+    txt(q("#kosten"), tUhr?.hier ? tUhr.text : plan.length ? zahl(bt.preis(plan)) + " · " + (tUhr ? tUhr.text : tArm ? fehlen(bt.preis(plan), api.guthaben()) : "Bauzeit " + restKurz(api.bauzeit(l - 1))) : fehlt() ? "🔒 Bauplan fehlt" : "Fertig");
     knopfUhr(q("#bauen"), tUhr);
     q("#bauen").classList.toggle("zu", !plan.length);
     q("#bauen").classList.toggle("arm", tArm || !!tUhr);
@@ -935,7 +934,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=218"><link rel="stylesheet" href="css/karten.css?v=218"><link rel="stylesheet" href="css/holo-b.css?v=218"><link rel="stylesheet" href="css/mech-anzeige.css?v=218"><link rel="stylesheet" href="css/look.css?v=218"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=219"><link rel="stylesheet" href="css/karten.css?v=219"><link rel="stylesheet" href="css/holo-b.css?v=219"><link rel="stylesheet" href="css/mech-anzeige.css?v=219"><link rel="stylesheet" href="css/look.css?v=219"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

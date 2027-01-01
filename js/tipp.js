@@ -49,7 +49,12 @@ export function zaehlen(e, wert, text, sofort) {
   laeufe.set(e, l);
   if (!sofort && e.dataset.wert === String(wert) && l.bild) return;
   e.dataset.wert = wert;
-  const setze = (t) => e.textContent !== t && (e.textContent = t);
+  // Klasse „zellen“: jede Ziffer in einem gleich breiten Feld, sonst zuckt die Zahl beim Zählen (die Schrift hat keine gleich breiten Ziffern, Harry 01.01.2027)
+  // text() gibt dort schon die übersetzte Fassung, weil js/sprache.js nur ganze Texte kennt
+  const setze = (t) => {
+    if (!e.classList?.contains("zellen")) return e.textContent !== t && (e.textContent = t);
+    if (e.textContent !== t) e.replaceChildren(...[...t].map((z) => (/\d/.test(z) ? Object.assign(document.createElement("i"), { textContent: z }) : z)));
+  };
   // Über mehr als das Tausendfache (Zeitalter-Wechsel, Geschenk) wäre das Zählen nur Flimmern
   const riesig = Math.max(wert, l.jetzt) > 1000 * Math.min(wert, l.jetzt) + 1000;
   Object.assign(l, { von: l.jetzt, ziel: wert, start: performance.now() });

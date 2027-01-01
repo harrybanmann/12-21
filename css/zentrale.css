@@ -5,13 +5,13 @@
 .uhtml #ausruestung-bereich #werte-zeile{flex:none;height:44px;padding-right:0}
 #wertknopf{height:44px;padding:0 10px;color:var(--z-holo)}#wertknopf small{display:none}
 /* Bilder von Grafik 1: 1080 breit gemalt, hier mal 0,375. Alles hängt am unteren Rand, bei wenig Höhe fällt oben die Decke weg. */
-.uhtml #ausruestung-bereich #buehne{flex:1 1 0;min-height:0;height:auto;position:relative;overflow:hidden;background:url(../bilder/zentrale/hintergrund.webp?v=218) 0 calc(100% + 22px)/405px auto no-repeat,var(--z-halle)}
+.uhtml #ausruestung-bereich #buehne{flex:1 1 0;min-height:0;height:auto;position:relative;overflow:hidden;background:url(../bilder/zentrale/hintergrund.webp?v=219) 0 calc(100% + 22px)/405px auto no-repeat,var(--z-halle)}
 .uhtml #ausruestung-bereich.offen #buehne{flex:0 0 43%}
 /* Halle je Mech-Evo (js/stufenbild.js): Stufenbilder sind 1215 x 810, sie füllen die Bühne von unten. Weich überblenden, bei „Effekte aus“ ohne. */
 .uhtml #ausruestung-bereich #buehne{transition:background-image .6s}
 .uhtml #ausruestung-bereich #buehne.stufe{background:var(--werkstatt) center bottom/cover no-repeat,var(--z-halle)}
 :host([data-effekte=aus]) #ausruestung-bereich #buehne{transition:none}
-#plattform{position:absolute;z-index:0;left:76px;bottom:17px;width:285px;height:121px;background:url(../bilder/zentrale/plattform.webp?v=218) center/100% 100%}
+#plattform{position:absolute;z-index:0;left:76px;bottom:17px;width:285px;height:121px;background:url(../bilder/zentrale/plattform.webp?v=219) center/100% 100%}
 /* Die Ketten liegen auf der Linie 58 unter der Plattform-Oberkante (Mitte der Fläche), also 80 über dem Bühnenrand, und mittig bei 218.
    --ku, --kx, --kw kommen je Evo aus KETTE in js/zentrale.js. Der Schatten hängt an der Plattform und fährt so mit der Hebebühne. */
 .uhtml #ausruestung-bereich #mechbild{position:absolute;z-index:1;left:calc(218px - var(--kx,.5)*224px);bottom:calc(80px - (1 - var(--ku,1))*191px);width:224px;height:191px;max-width:none;margin:0;translate:none;scale:1}
@@ -30,7 +30,7 @@
 /* „Munitions-Lader“ und „Energie-Magazin“ stießen bei 360 Breite an den Kachelrand */
 .uhtml #raster span{font-size:12px;letter-spacing:-.045em}
 #zname{position:absolute;z-index:4;left:50%;top:8px;translate:-50% 0;padding:2px 10px;border-radius:8px;background:var(--z-schild);white-space:nowrap;font-size:14px;color:var(--z-text)}
-#farbe{position:absolute;z-index:3;right:6px;top:6px;width:56px;height:52px;display:grid;place-items:center;border:1px solid var(--z-rand);border-radius:10px;background:var(--z-knopf)}#farbe small{font-size:12px;color:var(--z-text-leise)}
+#farbe{position:absolute;z-index:3;right:6px;top:6px;width:56px;height:52px;display:grid;place-items:center;border:1px solid var(--z-rand);border-radius:10px;background:var(--z-knopf)}#farbe small{font:600 12px/14px "Rajdhani schmal",Inter,sans-serif!important;color:var(--z-text-leise)}
 .pb{display:block;width:36px;height:28px;flex:none}
 
 /* Sechs große Kacheln und die Waffe, mit dem Daumen erreichbar */
@@ -68,15 +68,15 @@ i.arm{position:absolute;z-index:3;left:48px;bottom:307px;width:0;height:0;pointe
 i.arm.r{bottom:330px;left:357px;scale:-1 1}
 i.arm i{position:absolute;width:0;height:0;transform-origin:0 0}
 i.arm i:not(.teil)::before{content:"";position:absolute;background-size:100% 100%}
-i.arm i.sl{left:-44px;top:-15.3px;width:55.4px;height:33.7px}i.arm i.sl::before{inset:0;filter:drop-shadow(3px 6px 3px var(--z-boden));background-image:url(../bilder/zentrale/schulterlager.webp?v=218)}
-.oa{transform:rotate(-62deg)}.oa::before{left:-22.9px;top:-23.1px;width:136.7px;height:54.5px;transform-origin:22.9px 23.1px;rotate:-.93deg;background-image:url(../bilder/zentrale/oberarm.webp?v=218)!important}
-.ua{left:100px;top:0;z-index:1;transform:rotate(74deg)}.ua::before{left:-16.2px;top:-16.4px;width:126.1px;height:33.1px;clip-path:inset(0 9% 0 0);background-image:url(../bilder/zentrale/unterarm.webp?v=218)!important}
-.gr{left:91.4px;top:0;transform:rotate(62deg)}.gr::before{left:2.9px;top:-20.7px;width:46px;height:40.8px;z-index:1;background-image:url(../bilder/zentrale/greifer-koerper.webp?v=218)!important}
+i.arm i.sl{left:-44px;top:-15.3px;width:55.4px;height:33.7px}i.arm i.sl::before{inset:0;filter:drop-shadow(3px 6px 3px var(--z-boden));background-image:url(../bilder/zentrale/schulterlager.webp?v=219)}
+.oa{transform:rotate(-62deg)}.oa::before{left:-22.9px;top:-23.1px;width:136.7px;height:54.5px;transform-origin:22.9px 23.1px;rotate:-.93deg;background-image:url(../bilder/zentrale/oberarm.webp?v=219)!important}
+.ua{left:100px;top:0;z-index:1;transform:rotate(74deg)}.ua::before{left:-16.2px;top:-16.4px;width:126.1px;height:33.1px;clip-path:inset(0 9% 0 0);background-image:url(../bilder/zentrale/unterarm.webp?v=219)!important}
+.gr{left:91.4px;top:0;transform:rotate(62deg)}.gr::before{left:2.9px;top:-20.7px;width:46px;height:40.8px;z-index:1;background-image:url(../bilder/zentrale/greifer-koerper.webp?v=219)!important}
 i.arm i:is(.bo,.bu){z-index:0;transform-origin:0 0}i.arm i.bo{left:37.4px;top:-6.9px}i.arm i.bu{left:37.4px;top:6.1px}
-i.arm i.bo::before{left:-4.4px;top:-8.4px;width:39.9px;height:14.5px;background-image:url(../bilder/zentrale/greifer-backe-oben.webp?v=218)}
-i.arm i.bu::before{left:-4.1px;top:-6.8px;width:40px;height:15.3px;background-image:url(../bilder/zentrale/greifer-backe-unten.webp?v=218)}
+i.arm i.bo::before{left:-4.4px;top:-8.4px;width:39.9px;height:14.5px;background-image:url(../bilder/zentrale/greifer-backe-oben.webp?v=219)}
+i.arm i.bu::before{left:-4.1px;top:-6.8px;width:40px;height:15.3px;background-image:url(../bilder/zentrale/greifer-backe-unten.webp?v=219)}
 i.arm .teil{left:48px;top:-14px;height:28px;opacity:0}
-i.arm.r i:is(.bo,.bu,.teil){display:none}i.arm.r .gr::before{left:2.5px;top:-11.8px;width:70.6px;height:25.4px;background-image:url(../bilder/zentrale/schweisskopf.webp?v=218)!important}
+i.arm.r i:is(.bo,.bu,.teil){display:none}i.arm.r .gr::before{left:2.5px;top:-11.8px;width:70.6px;height:25.4px;background-image:url(../bilder/zentrale/schweisskopf.webp?v=219)!important}
 @media (prefers-reduced-motion:no-preference){:host(:not([data-effekte=aus])) .zd{animation:schweben 3.2s ease-in-out infinite alternate}#zd-kampf{animation-delay:-1.4s!important}:host(:not([data-effekte=aus])) #auswahl:not([hidden]){animation:blatt .2s ease-out}:host(:not([data-effekte=aus])) #zlinien g.an path{stroke-dasharray:1;animation:linie .3s ease-out}:host(:not([data-effekte=aus])) .aufgegangen{animation:auf .7s ease-out}}
 @keyframes blatt{from{transform:translateY(40%)}}@keyframes linie{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes auf{40%{scale:1.08}}
 @keyframes schweben{from{translate:0 -3px}to{translate:0 4px}}

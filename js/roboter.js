@@ -773,9 +773,10 @@ export function roboterStarten(flaeche, nr, datei) {
   const lauf = (jetzt) => {
     if (c.isConnected) lief = true;
     else if (lief) return; // Raum geschlossen oder neu gezeichnet
+    if (!c.offsetParent) return void setTimeout(requestAnimationFrame, 500, lauf); // Bunker zu: nicht in jedem Bild nachsehen
     requestAnimationFrame(lauf);
     const leise = window.EFFEKTE === "aus";
-    if (!c.offsetParent || jetzt - vorher < (leise ? 80 : 33)) return; // Akku: bei „aus“ nur etwa 12 Bilder je Sekunde
+    if (jetzt - vorher < (leise ? 80 : 33)) return; // Akku: bei „aus“ nur etwa 12 Bilder je Sekunde
     const dt = Math.min(0.1, (jetzt - vorher) / 1000 || 0), t = ruhig ? 0 : jetzt / 1000;
     vorher = jetzt;
     if (!da(hinten)) return;

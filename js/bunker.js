@@ -1,13 +1,13 @@
 // Bunker (TASK-210 Paket C): 12 Module mit je 12 Stufen. Zahlen aus der Balancing-Notiz Abschnitt 4 (Vorschlag, außer Q57–59).
 // Stufe n gibt es ab Zeitalter n, Preis 6 × Tech-Preis. Bleibt bei Zeitreisen.
-import { alsPilot, pilot } from "./pilot.js?v=218";
-import { oberwelt } from "./oberwelt.js?v=218";
-import { roboterStarten } from "./roboter.js?v=218";
-import { stufenBild, bildHolen } from "./stufenbild.js?v=218";
-import { karte as ausbauKarte, karteHtml as ausbauHtml } from "./ausbau-karte.js?v=218";
-import { restKurz } from "./bauzeit.js?v=218";
-import { aus, schleifenFilm } from "./anim.js?v=218";
-import { querschnittLeben } from "./bunker-leben.js?v=218";
+import { alsPilot, pilot } from "./pilot.js?v=219";
+import { oberwelt } from "./oberwelt.js?v=219";
+import { roboterStarten } from "./roboter.js?v=219";
+import { stufenBild, bildHolen } from "./stufenbild.js?v=219";
+import { karte as ausbauKarte, karteHtml as ausbauHtml } from "./ausbau-karte.js?v=219";
+import { restKurz } from "./bauzeit.js?v=219";
+import { aus, schleifenFilm } from "./anim.js?v=219";
+import { querschnittLeben } from "./bunker-leben.js?v=219";
 
 // Oberwelt: Geschütz und Mauer, je 12 Stufen (Zahlen Vorschlag Bau-Chat, Balancing offen).
 export const WEHR = [["Geschütz", (n) => "Überfall-Abwehr +" + n + "\u00a0%"], ["Mauer", (n) => "Überfall nimmt " + 4 * n + "\u00a0% weniger"]];
@@ -82,7 +82,7 @@ export function bunkerSystem(api) {
 // Sitzt die Mutter am Steuerpult, steht der Vater im Quartier (sein Bild ist höher geschnitten, deshalb 46 %)
 const familie = () => '<img class="familie" src="' + (pilot() === "mutter" ? 'bilder/familie/vater-stehend.webp" alt="" style="height:46%' : 'bilder/familie/mutter.webp" alt="" style="height:43%') + ';left:73%"><img class="familie" src="bilder/familie/tochter.webp" alt="" style="height:28%;left:64%">';
 // Gemalter Film statt Code-Robotern (Harry-Abnahme 01.01.2027), Räume 2 bis 12 auf der Anfangsstufe, Raum 2 auch auf Stufe 2 und 3
-export const FILME = Object.fromEntries(["02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "02-02", "02-03"].map((n) => ["raum-" + n, "bilder/video/bunker-raum-" + n + ".mp4"]));
+export const FILME = Object.fromEntries(["02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "02-02", "02-03", "02-04"].map((n) => ["raum-" + n, "bilder/video/bunker-raum-" + n + ".mp4"]));
 function raumFilm(flaeche, src, ersatz) {
   const v = schleifenFilm(src, ersatz);
   v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";

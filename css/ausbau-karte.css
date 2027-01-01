@@ -20,6 +20,7 @@
 .ab-zeile { display: flex; align-items: center; gap: 10px; min-height: 16px; font: 600 13px/16px Inter, sans-serif; color: #b3a995; }
 .ab-zeile > div { flex: 1; display: flex; gap: 2px; }
 .ab-zeile i { flex: 1; height: 8px; border-radius: 2px; background: #0b0a09; box-shadow: inset 0 0 0 1px #4a463e; }
+.ab-zeile > span > b, #kart > b { font: 700 17px/18px Rajdhani, Inter, sans-serif; color: var(--w, inherit); }
 .ab-zeile i.an { background: #ffc93d; }
 .ab-zeile i.neu { background: #4c7f2b; }
 :is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-info:not(#_) { margin: 4px 0 0; min-height: 16px; font: 500 12px/16px Inter, sans-serif; color: #b3a995; }
@@ -36,3 +37,5 @@
 :is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .kt.laeuft:not(#_) > b { background: #ffc62b !important; font-family: "Rajdhani schmal", Inter, sans-serif !important; color: #1b1400 !important; text-shadow: none !important; }
 /* Mining: die Kacheln füllen das Bild, der Knopf bleibt trotzdem immer sichtbar */
 #m-ab { position: sticky; bottom: 0; z-index: 3; background: #0e0c0a; }
+/* Zählende Zahlen (js/tipp.js): gleich breite Felder je Ziffer */
+.zellen > i { display: inline-block; width: .62em; text-align: center; font-style: normal; }

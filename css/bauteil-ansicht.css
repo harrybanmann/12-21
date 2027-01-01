@@ -2,14 +2,14 @@
    :not(#_) zählt wie eine Kennung: Die alten Kachel-Regeln für .pl in css/look.css sind genauso stark geschrieben. */
 /* Auf kleinen Handys wird der Mech so viel kleiner, dass der Kopf im Bild bleibt */
 .teileplan #buehne { container-type: size; }
-.teileplan #buehne > * { --mb: min(280px, calc((100cqh - 88px) * 1.171)); --mx: 260px; }
+.teileplan #buehne > * { --mb: min(254px, calc((100cqh - 88px) * 1.171)); --mx: 245px; } /* ganze Plattform zwischen den Schienen (Harry 01.01.2027: „etwas abgeschnitten“) */
 .uhtml #ausruestung-bereich.teileplan #buehne:not(#_) { flex: 1 1 0; min-height: 236px; cursor: pointer; }
 .uhtml #ausruestung-bereich.teileplan #auswahl:not(#_) { position: relative; inset: auto; height: auto; flex: none; overflow: visible; padding-bottom: 8px; }
 .teileplan #plaetze, .teileplan #zlinien { display: none; }
 /* Der Mech kommt näher: 280 statt 224 breit, die Ketten bleiben auf derselben Linie. .bk-licht liegt deckungsgleich auf #mechbild. */
 .uhtml #ausruestung-bereich.teileplan :is(#mechbild, .bk-licht):not(#_) { position: absolute; left: calc(var(--mx) - var(--kx, .5) * var(--mb)); bottom: calc(80px - (1 - var(--ku, 1)) * var(--mb) * .8537); width: var(--mb); height: calc(var(--mb) * .8537); max-width: none; }
-.teileplan #plattform { left: 94px; bottom: 7px; width: 331px; height: 141px; }
-.teileplan #plattform::after { left: calc(50% - var(--kw, .6) * 145px); width: calc(var(--kw, .6) * 290px); top: 57px; }
+.teileplan #plattform { left: 95px; bottom: 14px; width: 300px; height: 128px; }
+.teileplan #plattform::after { left: calc(50% - var(--kw, .6) * 131px); width: calc(var(--kw, .6) * 262px); top: 51px; }
 
 /* Antippen: Nur das Metall rund um die echte Stelle wird kurz hell */
 .uhtml .teileplan .bk-licht:not(#_) { z-index: 4; pointer-events: none; filter: brightness(2.1) saturate(1.25); -webkit-mask: radial-gradient(circle 42px at var(--ort), #000 35%, #0000); mask: radial-gradient(circle 42px at var(--ort), #000 35%, #0000); }
@@ -46,7 +46,7 @@
 .bk-stufen { flex: 1; display: flex; gap: 2px; }
 .teileplan :is(.bk-wert, .bk-stufen)[hidden] { display: none; }
 .bk-stufen i { flex: 1; height: 8px; border-radius: 2px; background: #0b0a09; box-shadow: inset 0 0 0 1px #4a463e; }
-.bk-stufen i.an { background: var(--q, #ffc93d); box-shadow: 0 0 5px color-mix(in srgb, var(--q, #ffc93d) 60%, #0000); }
+.bk-stufen i.an { background: var(--w, #ffc93d); box-shadow: 0 0 5px color-mix(in srgb, var(--w, #ffc93d) 60%, #0000); }
 .bk-stufen i.neu { background: color-mix(in srgb, #8df04f 45%, #0b0a09); }
 .uhtml #bk #kinfo:not(#_) { display: block; min-height: 16px; font: 500 12px/16px Inter, system-ui, sans-serif; color: var(--leise, #b3a995); }
 .bk-unten { display: flex; gap: 6px; margin-top: 6px; }

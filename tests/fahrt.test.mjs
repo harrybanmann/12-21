@@ -41,18 +41,13 @@ console.log("ok");
     faehigkeiten: () => ({ kampfStart() {}, schritt() {}, schadenFaktor: () => 1, schutzFaktor: () => 1, flaeche: () => 1 }),
   });
   const level = new Map(), dauer = {};
-  const arten = [], stopp = {}; // Harry 30.12.: zurück nur bei offenen Portalen (C); dann warten die Gegner, bis er zurück ist
-  let fuhr = false, seit = 0, art = null;
+  const arten = [];
+  let fuhr = false;
   for (let i = 0; i < 40000 && !k.zustand(true).boss; i++) {
     k.schritt(0.05);
     const z = k.zustand(true);
     if (z.heldLaeuft) dauer[z.stufe] = (dauer[z.stufe] || 0) + 0.05;
-    if (z.heldLaeuft && !fuhr && z.anfahrtArt) {
-      arten.push(z.anfahrtArt);
-      art = z.anfahrtArt;
-    }
-    if (z.heldLaeuft) seit = 0;
-    else if (art && z.gegner.some((g) => g.leben > 0)) stopp[art] = Math.max(stopp[art] || 0, (seit += 0.05));
+    if (z.heldLaeuft && !fuhr && z.anfahrtArt) arten.push(z.anfahrtArt);
     fuhr = z.heldLaeuft;
     if (z.vollgas) level.set(z.stufe, (level.get(z.stufe) || 0) + 0.05);
     assert.ok(!(z.vollgas && z.gegner.some((g) => g.leben > 0 && g.x <= 1.45)), "Vollgas, obwohl Gegner im Bild sind");
@@ -61,9 +56,7 @@ console.log("ok");
   assert.ok(da.length >= 90, "Vollgas-Fahrten: " + da.length); // jede Anfahrt ohne Gegner
   assert.ok(Math.max(...da) < 99, "Vollgas kurz vor dem Boss");
   for (const [s, d] of level) assert.ok(d > 4.2 && d < 6 && Math.abs(dauer[s] - dauer[s + 1]) < 0.3, "Level " + s + ": " + d.toFixed(2) + " s");
-  // 8. Fahrt liegt unterm Schlachtkreuzer (ab Level 8): dort nie „C“
-  assert.deepEqual(arten.slice(0, 8), ["A", "A", "A", "C", "A", "A", "A", "A"]);
-  for (const x of ["C"]) assert.ok(stopp[x] - stopp.A > 2.4 && stopp[x] - stopp.A < 3, x + " wartet: " + JSON.stringify(stopp));
+  assert.ok(arten.length > 80 && arten.every((a) => a === "A"), "setzt nie zurück (Spieler-Meldung 01.01.2027)");
 }
 // Harry 30.12.2026 („viel zu schnell“): keine Fahrt-Art darf das Vollgas noch einmal vervielfachen
 assert.ok(!/BOOST/.test((await import("node:fs")).readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8")));

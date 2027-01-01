@@ -1,7 +1,8 @@
 // Ausbau-Fenster nach dem Bauteile-Muster (Harry 01.01.2027: „so sollen alle Menüs aussehen“): Kacheln mit grünem Pfeil, Name,
 // vorher › nachher, zwölf Stufen und ein Metall-Knopf. Immer nur eine Stufe. Aussehen: css/ausbau-karte.css.
-import { fehlen } from "./antwort.js?v=218";
-import { restKurz } from "./bauzeit.js?v=218";
+import { fehlen } from "./antwort.js?v=219";
+import { restKurz } from "./bauzeit.js?v=219";
+import { wirkungFarbe } from "./farben.js?v=219";
 
 // Läuft gerade etwas: Text für den Knopf und der Fortschritt. null = frei
 export function laufText(lauf, art, i = 0) {
@@ -12,6 +13,15 @@ export function laufText(lauf, art, i = 0) {
 export function knopfUhr(knopf, l) {
   knopf.classList.toggle("laeuft", !!l?.hier);
   knopf.style.setProperty("--f", (l?.anteil || 0) + "%");
+}
+
+// „Leben, Stufe 7“: die Wirkung groß und in ihrer Farbe, auch der Balken daneben
+export function wirkungZeigen(zeile, was, stufe) {
+  const [text] = zeile.children, neu = was + "|" + stufe;
+  if (text.dataset.t === neu) return;
+  text.dataset.t = neu;
+  text.replaceChildren(Object.assign(document.createElement("b"), { textContent: was }), ", Stufe " + stufe);
+  zeile.style.setProperty("--w", wirkungFarbe(was) || "inherit");
 }
 
 export const karteHtml = (id, kacheln, klasse = "") =>
@@ -43,15 +53,20 @@ export function karte(box, { waehlen, kaufen, neu }) {
       setzen(kopf.firstChild, d.name);
       setzen(kopf.lastChild.firstChild, d.wert);
       setzen(kopf.lastChild.lastChild, geht && d.nachher ? "› " + d.nachher : "");
-      setzen(zeile.firstChild, d.zeile || d.was + ", Stufe " + d.stufe);
+      d.zeile ? setzen(zeile.firstChild, d.zeile) : wirkungZeigen(zeile, d.was, d.stufe);
       const an = d.balken ?? d.stufe;
       [...zeile.lastChild.children].forEach((s, i) => (s.className = i < an ? "an" : geht && i === an ? "neu" : ""));
       // Jedes Stück ein eigenes Element, sonst kennt js/sprache.js den zusammengesetzten Satz nicht (Tester 01.01.2027: halb deutsch)
       const [jetzt, danach] = [].concat(d.info || ""), stuecke = [jetzt, danach && (jetzt ? " › " : "› "), danach, ...[].concat(d.zusatz || "").filter(Boolean).flatMap((z, i) => [(jetzt || danach || i) && " · ", z])].filter(Boolean), alles = stuecke.join("|");
-      if (info.dataset.t !== alles) (info.dataset.t = alles), info.replaceChildren(...stuecke.map((t) => (/^\W+$/.test(t) ? t : Object.assign(document.createElement("span"), { textContent: t }))));
+      if (info.dataset.t !== alles) (info.dataset.t = alles), info.replaceChildren(...stuecke.map((t) => {
+        if (/^\W+$/.test(t)) return t;
+        const s = Object.assign(document.createElement("span"), { textContent: t }), farbe = (t === jetzt || t === danach) && !t.includes(", ") && wirkungFarbe(t); // Aufzählungen nennen mehrere Wirkungen
+        if (farbe) s.style.color = farbe, s.style.fontWeight = 700;
+        return s;
+      }));
       const l = laufText(d.lauf, d.art, d.i);
       setzen(bau.firstChild, l?.hier || geht ? d.knopf || "Ausbauen" : d.grund);
-      setzen(bau.lastChild, l && (l.hier || geht) ? l.text : !geht ? "" : teuer ? d.fehlt || fehlen(d.preis, d.geld) : zahl(d.preis) + (d.zeit ? " · Bauzeit " + restKurz(d.zeit) : ""));
+      setzen(bau.lastChild, l?.hier ? l.text : !geht ? "" : [zahl(d.preis), l ? l.text : teuer ? d.fehlt || fehlen(d.preis, d.geld) : d.zeit && "Bauzeit " + restKurz(d.zeit)].filter(Boolean).join(" · ")); // der Preis steht immer da (Harry 01.01.2027)
       bau.classList.toggle("arm", !geht || teuer || !!l);
       knopfUhr(bau, l);
     },

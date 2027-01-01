@@ -11,6 +11,6 @@ console.log("ok");
 {
   const { FILME } = await import("../js/bunker.js");
   const { existsSync } = await import("node:fs");
-  if (Object.keys(FILME).length !== 13) throw new Error("13 Raumfilme erwartet");
+  if (Object.keys(FILME).length !== 14) throw new Error("14 Raumfilme erwartet");
   for (const pfad of Object.values(FILME)) if (!existsSync(new URL("../" + pfad, import.meta.url))) throw new Error("Film fehlt: " + pfad);
 }

@@ -35,3 +35,11 @@ export const kontrast = (a, b) => {
 export const schriftGeht = (n, schild) => !n || kontrast(SCHILD_SCHRIFT[n].farbe, SCHILDER[schild].flaeche) >= 4.5;
 export const schriftWahl = (wahl, schild) => (Number.isInteger(wahl) && SCHILD_SCHRIFT[wahl] && schriftGeht(wahl, schild) ? wahl : 0);
 export const schildWahl = (wahl) => (Number.isInteger(wahl) && SCHILDER[wahl] ? wahl : 0);
+
+// Je Wirkung eine eigene Farbe, in allen Ausbau-Fenstern gleich (Harry 01.01.2027). Die erste Zeile, die passt, gilt
+const WIRKUNG = [
+  [/krit\S*schaden|schaden bei krit/i, "#ff7bd0"], [/krit/i, "#ffe14d"], [/rüstung|schild|hält aus|erlittener/i, "#6fb2ff"], [/rakete/i, "#ff6f61"], [/schaden/i, "#ff9a3d"],
+  [/reparatur|leben pro sekunde/i, "#b6ec5a"], [/leben/i, "#4fe08a"], [/feuerrate|tempo/i, "#5fe3f0"], [/genauigkeit/i, "#c9a6ff"], [/skill/i, "#a78bff"], [/bauzeit|nachlade/i, "#e0b38a"],
+  [/ablenkung|überfall/i, "#9fd0c8"], [/bauplan|baupläne/i, "#8fd3ff"], [/zeitreise/i, "#e08bff"], [/strom/i, "#f4f08a"], [/geld|beute|bitcoin|ertrag|mining/i, "#ffc93d"],
+];
+export const wirkungFarbe = (text) => WIRKUNG.find(([was]) => was.test(text))?.[1] || "";

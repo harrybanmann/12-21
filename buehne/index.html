@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bühne</title>
 <!-- Erzeugt von _backen/buehne-bau/bau.py aus dem Artefakt „Hintergründe und Mech“ (1797975893-64b5). Änderungen dort machen. -->
-<link rel="stylesheet" href="../css/schriften.css?v=218">
+<link rel="stylesheet" href="../css/schriften.css?v=219">
 <style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}#view{position:relative;width:100%;height:100%;overflow:hidden}
 #welt{position:absolute;inset:0;background:#2c3039 center/100% 100% no-repeat}
 #welt{container-type:inline-size}#tz,#tz div{position:absolute;inset:0;pointer-events:none}#tz .hi{bottom:auto;background-size:cover;background-repeat:no-repeat}#tz .la{background-size:100% 100%;background-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%}#tz .li{mix-blend-mode:screen}#tz img{position:absolute;pointer-events:none}#tz .ri{inset:0;width:100%;height:100%}#tz .mo{width:19%;translate:-50% -50%}
@@ -13,13 +13,13 @@ body[data-heil='2'] #stim{opacity:.9}body[data-heil='3'] #stim{opacity:.8}body[d
 #view .weit{position:absolute;top:0;left:-68.52%;width:237.04%;height:100%;background:center/100% 100% no-repeat;transition:none}#view .weit{isolation:isolate}#view .weit>.wl,#view .weit>.wu,#view .weit>.wn{will-change:transform}#view .weit>*{position:absolute;left:0;top:0;width:100%;height:100%}#view .weit .wh{background-size:cover;background-repeat:no-repeat}#view .weit .wl{background-size:100% 100%;background-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%}#view .weit .wr{left:28.906%;width:42.19%}#view.scrollt #tz{display:none}#view.scrollt #welt{background:#0b1220!important}#view.scrollt .weit>.wh,#view.scrollt .weit>.wl{transition:opacity .35s}.turm .weit{display:none}.turm #stim{display:none}body.turm #view #welt{background:none!important}.turm #tz,.turm #rs{display:none!important}</style>
 <style>#wetter{display:none!important}/* Schwebepunkte aus (Harry 26.12.) */body[data-effekte=aus] #wetter{display:none!important}#wetter{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4;display:none}@media (prefers-reduced-motion:no-preference){#wetter{display:block}#wetter::before{content:'';position:absolute;inset:-320px;opacity:.3;animation:w linear infinite}@keyframes w{to{transform:translate(var(--dx),var(--dy))}}body[data-wetter='1'] #wetter::before{background:radial-gradient(1.5px 1.5px at 10% 12%,#e8d2a0 60%,#0000),radial-gradient(1.5px 1.5px at 38% 64%,#e8d2a0 60%,#0000),radial-gradient(1.5px 1.5px at 66% 28%,#e8d2a0 60%,#0000),radial-gradient(1.5px 1.5px at 84% 80%,#e8d2a0 60%,#0000),radial-gradient(1.5px 1.5px at 22% 88%,#e8d2a0 60%,#0000),radial-gradient(1.5px 1.5px at 55% 5%,#e8d2a0 60%,#0000);background-size:144px 144px;--dx:144px;--dy:0px;animation-duration:13.2s}body[data-wetter='2'] #wetter::before{background:radial-gradient(3px 1.8px at 10% 12%,#b8c95a 60%,#0000),radial-gradient(3px 1.8px at 38% 64%,#b8c95a 60%,#0000),radial-gradient(3px 1.8px at 66% 28%,#b8c95a 60%,#0000),radial-gradient(3px 1.8px at 84% 80%,#b8c95a 60%,#0000),radial-gradient(3px 1.8px at 22% 88%,#b8c95a 60%,#0000),radial-gradient(3px 1.8px at 55% 5%,#b8c95a 60%,#0000);background-size:180px 180px;--dx:180px;--dy:180px;animation-duration:8.4s}body[data-wetter='3'] #wetter::before{background:radial-gradient(4px 0.9px at 10% 12%,#e0b870 60%,#0000),radial-gradient(4px 0.9px at 38% 64%,#e0b870 60%,#0000),radial-gradient(4px 0.9px at 66% 28%,#e0b870 60%,#0000),radial-gradient(4px 0.9px at 84% 80%,#e0b870 60%,#0000),radial-gradient(4px 0.9px at 22% 88%,#e0b870 60%,#0000),radial-gradient(4px 0.9px at 55% 5%,#e0b870 60%,#0000);background-size:132px 132px;--dx:132px;--dy:0px;animation-duration:3.6s}body[data-wetter='4'] #wetter::before{background:radial-gradient(3px 1.8px at 10% 12%,#b8c95a 60%,#0000),radial-gradient(3px 1.8px at 38% 64%,#b8c95a 60%,#0000),radial-gradient(3px 1.8px at 66% 28%,#b8c95a 60%,#0000),radial-gradient(3px 1.8px at 84% 80%,#b8c95a 60%,#0000),radial-gradient(3px 1.8px at 22% 88%,#b8c95a 60%,#0000),radial-gradient(3px 1.8px at 55% 5%,#b8c95a 60%,#0000);background-size:180px 180px;--dx:180px;--dy:180px;animation-duration:8.4s}body[data-wetter='5'] #wetter::before{background:radial-gradient(0.8px 9px at 10% 12%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 38% 64%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 66% 28%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 84% 80%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 22% 88%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 55% 5%,#bcd8ff 60%,#0000);background-size:120px 120px;--dx:0px;--dy:120px;animation-duration:0.54s}body[data-wetter='6'] #wetter::before{background:radial-gradient(0.8px 9px at 10% 12%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 38% 64%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 66% 28%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 84% 80%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 22% 88%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 55% 5%,#bcd8ff 60%,#0000);background-size:120px 120px;--dx:0px;--dy:120px;animation-duration:0.54s}body[data-wetter='7'] #wetter::before{background:radial-gradient(2px 2px at 10% 12%,#ffffff 60%,#0000),radial-gradient(2px 2px at 38% 64%,#ffffff 60%,#0000),radial-gradient(2px 2px at 66% 28%,#ffffff 60%,#0000),radial-gradient(2px 2px at 84% 80%,#ffffff 60%,#0000),radial-gradient(2px 2px at 22% 88%,#ffffff 60%,#0000),radial-gradient(2px 2px at 55% 5%,#ffffff 60%,#0000);background-size:156px 156px;--dx:0px;--dy:156px;animation-duration:5.4s}body[data-wetter='8'] #wetter::before{background:radial-gradient(2px 2px at 10% 12%,#ffffff 60%,#0000),radial-gradient(2px 2px at 38% 64%,#ffffff 60%,#0000),radial-gradient(2px 2px at 66% 28%,#ffffff 60%,#0000),radial-gradient(2px 2px at 84% 80%,#ffffff 60%,#0000),radial-gradient(2px 2px at 22% 88%,#ffffff 60%,#0000),radial-gradient(2px 2px at 55% 5%,#ffffff 60%,#0000);background-size:156px 156px;--dx:0px;--dy:156px;animation-duration:5.4s}body[data-wetter='9'] #wetter::before{background:radial-gradient(1.4px 1.4px at 10% 12%,#ffa45a 60%,#0000),radial-gradient(1.4px 1.4px at 38% 64%,#ffa45a 60%,#0000),radial-gradient(1.4px 1.4px at 66% 28%,#ffa45a 60%,#0000),radial-gradient(1.4px 1.4px at 84% 80%,#ffa45a 60%,#0000),radial-gradient(1.4px 1.4px at 22% 88%,#ffa45a 60%,#0000),radial-gradient(1.4px 1.4px at 55% 5%,#ffa45a 60%,#0000);background-size:144px 144px;--dx:144px;--dy:-144px;animation-duration:6.6s}body[data-wetter='10'] #wetter::before{background:radial-gradient(1.4px 1.4px at 10% 12%,#ffa45a 60%,#0000),radial-gradient(1.4px 1.4px at 38% 64%,#ffa45a 60%,#0000),radial-gradient(1.4px 1.4px at 66% 28%,#ffa45a 60%,#0000),radial-gradient(1.4px 1.4px at 84% 80%,#ffa45a 60%,#0000),radial-gradient(1.4px 1.4px at 22% 88%,#ffa45a 60%,#0000),radial-gradient(1.4px 1.4px at 55% 5%,#ffa45a 60%,#0000);background-size:144px 144px;--dx:144px;--dy:-144px;animation-duration:6.6s}body[data-wetter='11'] #wetter::before{background:radial-gradient(0.8px 9px at 10% 12%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 38% 64%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 66% 28%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 84% 80%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 22% 88%,#bcd8ff 60%,#0000),radial-gradient(0.8px 9px at 55% 5%,#bcd8ff 60%,#0000);background-size:120px 120px;--dx:0px;--dy:120px;animation-duration:0.54s}body[data-wetter='12'] #wetter::before{background:radial-gradient(1px 5px at 10% 12%,#5ff0ff 60%,#0000),radial-gradient(1px 5px at 38% 64%,#5ff0ff 60%,#0000),radial-gradient(1px 5px at 66% 28%,#5ff0ff 60%,#0000),radial-gradient(1px 5px at 84% 80%,#5ff0ff 60%,#0000),radial-gradient(1px 5px at 22% 88%,#5ff0ff 60%,#0000),radial-gradient(1px 5px at 55% 5%,#5ff0ff 60%,#0000);background-size:156px 156px;--dx:0px;--dy:-156px;animation-duration:3.0s}}</style>
 <div id="view"><div id="wetter"></div><div id="welt"><div id="tz" hidden><div class="hi"></div><img class="mo" src="tz/mond.webp" alt="" loading="lazy"><div class="la"></div><div class="li"></div><img class="ri" alt=""></div><div id="stim"></div><canvas id="sc"></canvas></div></div>
-<script src="../js/bild-neu.js?v=218"></script>
-<script src="hauslicht.js?v=218"></script>
-<script src="animation.js?v=218"></script>
-<script src="gegner.js?v=218"></script>
-<script>window.WETTER=window.WETTER||'zufall'</script><script src="wetter.js?v=218"></script><script src="himmel.js?v=218"></script>
-<script>window.LEUCHTEN=false /* Harry 26.12.: „Der mech soll nicht leuchten“ */</script><script src="leuchten.js?v=218"></script>
-<script src="kino.js?v=218"></script>
+<script src="../js/bild-neu.js?v=219"></script>
+<script src="hauslicht.js?v=219"></script>
+<script src="animation.js?v=219"></script>
+<script src="gegner.js?v=219"></script>
+<script>window.WETTER=window.WETTER||'zufall'</script><script src="wetter.js?v=219"></script><script src="himmel.js?v=219"></script>
+<script>window.LEUCHTEN=false /* Harry 26.12.: „Der mech soll nicht leuchten“ */</script><script src="leuchten.js?v=219"></script>
+<script src="kino.js?v=219"></script>
 <script>
 (function(){
 const cv=document.getElementById('sc'),cx_=cv.getContext('2d');let cx=cx_;
@@ -283,7 +283,7 @@ function setMech(e){todEnde();EVO=e==='alt'?0:e;mass();
 if(parent===window)ladeEvo('evo1'),setTimeout(()=>raketenBilder());setMech('evo1'); // im Spiel nennt erst stand() den Mech, sonst lädt Evo 1 für alle mit
 const raketenBilder=()=>{for(const k in IM)if(/^[pe]\d/.test(k)&&!IM[k].src)IM[k].src='s/'+k+'.webp'};
 // Höhlen und Wächter erst, wenn der Mech steht. DG='' setzt einen schon betretenen Dungeon dann noch einmal
-(function spaeter(){if(!window.BUEHNE?.fertig(+EVO.slice(3)))return setTimeout(spaeter,100);for(const n of ['hoehle','uebergang','uebergang-daten','waechter','bossfigur'])document.head.append(Object.assign(document.createElement('script'),{src:n+'.js?v=218',onload(){DG=''}}))})();
+(function spaeter(){if(!window.BUEHNE?.fertig(+EVO.slice(3)))return setTimeout(spaeter,100);for(const n of ['hoehle','uebergang','uebergang-daten','waechter','bossfigur'])document.head.append(Object.assign(document.createElement('script'),{src:n+'.js?v=219',onload(){DG=''}}))})();
 let CS=[],BU=[],FL=[],RK=[],PF=[],LP=[],EX=[],SP=[],WS=[],GL=[],DB=[],SC=[],DU=[];const DA={h:0,b:0,k:0};
 const rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
 // Gegner (Bilder aus dem Spiel, Zeitalter 1): kommen in Wellen; ohne Gegner stehen alle Waffen
@@ -1608,7 +1608,7 @@ function antennen(im){(AT[EVO]||[]).forEach((q,i)=>{const a=AN.u*(i?.8:1)+.016*M
 // Weiche Fahrt: von Harry abgenommen (26.12.), an. Gegner-Tod mit Einzelteilen (NEUTOD): alle Gegner aller Zeitalter haben eigene Teile
 window.NEUFAHRT=true;window.NEUTOD=true;
 let VZ=0,FE={x:0,v:0};
-function tempo_(z,dt){if(!window.NEUFAHRT)return VD+(z-VD)*Math.min(1,dt*(drive?.22:.4));VZ+=(z-VZ)*Math.min(1,dt*(drive?.07:.13));return VD+(VZ-VD)*Math.min(1,dt*(drive?.1:.2))}
+function tempo_(z,dt){if(!window.NEUFAHRT)return VD+(z-VD)*Math.min(1,dt*(drive?.22:.4));VZ+=(z-VZ)*Math.min(1,dt*(drive?.07:.08));return VD+(VZ-VD)*Math.min(1,dt*(drive?.1:.13))} // ausrollen statt scharf bremsen (Spieler-Meldung 01.01.2027)
 // Federung: Nase hebt beim Anfahren, taucht beim Bremsen; Kettenstaub hinten. Kein Hüpfen.
 function federn(a,dt){if(!window.NEUFAHRT)return;const q=Math.min(1,dt);FE.v+=(-a*.022-FE.x*.09-FE.v*.22)*q;FE.x=Math.max(-.05,Math.min(.05,FE.x+FE.v*q));
  if(VD>.4&&Math.random()<dt*VD*.11&&PF.length<500)PF.push({x:bx(rnd(60,150)),y:GYb+rnd(-4,8),age:0,life:rnd(14,24),sz:rnd(14,26),vx:rnd(-2.4,-.6)*VD*.4,vy:rnd(-.7,-.15),dark:0});
@@ -1619,7 +1619,7 @@ function federn(a,dt){if(!window.NEUFAHRT)return;const q=Math.min(1,dt);FE.v+=(-
 // Der Mech faehrt vom Rand zum Halteplatz und schiesst dabei. Die Welt rollt nur mit dem Rest, so bleibt sein Tempo auf der Strasse gleich. Auf der Reise nur bis zur Haelfte, den Rest faehrt er schiessend, sobald Gegner da sind. Dort angekommen steht er still.
 // Vollgas (Harry 29.12.2026): VG 0 bis 1 weich hoch und runter. Harry zu Stand 2: keine Schleifen und Punkte, sondern laufende Ketten, Staubwolken, Boden in Bewegung, leichtes Wippen
 let VG=0,VGZ=0,STAUB=[],STEINE=[];
-function vollgas(dt){const z=drive&&!TOD&&!window.HOEHLE?.an?VGZ:0;VG+=(z-VG)*Math.min(1,dt*(z?.08:.13));if(VG<.004&&!z)VG=0;if(!VG||!satt())return void(STAUB.length=STEINE.length=0);
+function vollgas(dt){const z=drive&&!TOD&&!window.HOEHLE?.an?VGZ:0;VG+=(z-VG)*Math.min(1,dt*.08);if(VG<.004&&!z)VG=0;if(!VG||!satt())return void(STAUB.length=STEINE.length=0);
  if(STAUB.length<60&&heimSicht()>=1&&Math.random()<dt*VG*3.6)STAUB.push({x:bx(rnd(20,120)),y:GYb+rnd(-14,4),t:0,T:rnd(11,19),r:rnd(55,90),v:rnd(20,34)});
  if(STEINE.length<9&&Math.random()<dt*VG*.8)STEINE.push({x:CW*1.1,y:GYb+rnd(50,170),r:rnd(24,46),v:rnd(80,110)});
  for(const s of STAUB){s.t+=dt;s.x-=s.v*dt;s.y-=2.2*dt}STAUB=STAUB.filter(s=>s.t<s.T);for(const s of STEINE)s.x-=s.v*dt;STEINE=STEINE.filter(s=>s.x>-CW*.2)}
@@ -1647,7 +1647,7 @@ function rueckSchritt(dt){const t=(performance.now()-window.REV.t0)/1000,w=rueck
 function blitzSchritt(){const d=window.BLD||0;window.BLD=0; // so weit ist die Welt seit dem letzten Schritt gerollt
  if((BLF||VD)&&!HEIM)window.BLS=(window.BLS||0)+d; // samt Ausrollen nach dem Halt
  for(const b of window.BL)b.x-=d;const jetzt=performance.now(),s=(jetzt-BLT)/1000;if(s>.12){BLV=BLW/s;BLT=jetzt;BLW=0}BLW+=d; // BLV: Tempo der Welt je Sekunde
- if(BLF&&!drive){BLF=false;if(window.BL.length&&!HEIM&&!window.HOEHLE?.an){if(window.BLITZVAR!=='A'){const F=BLV*.3;window.REV={t0:performance.now(),w:0,F,R:Math.max(0,window.BL[0].tx-(window.BL[0].x-F))}}else{funken(bx(420),1,45);FE.v-=.012}}}}
+ if(BLF&&!drive){BLF=false;if(window.BL.length&&!HEIM&&!window.HOEHLE?.an){if(window.BLITZVAR!=='A'){const F=BLV*.3;window.REV={t0:performance.now(),w:0,F,R:Math.max(0,window.BL[0].tx-(window.BL[0].x-F))}}}}}
 // Variante C: keine Blitze, die Portale stehen gleich offen auf dem Boden, er fährt vorbei und zurück. Hinter dem Mech gemalt.
 function blitzTor(){if(window.BLITZVAR!=='C'||!satt())return;const jetzt=performance.now(),genutzt=window.BLN;
  for(const b of window.BL||[]){if(b.tor)continue;if(!b.auf){if(b.x>(window.SR||CW)-150)continue;b.auf=jetzt}
@@ -1912,7 +1912,7 @@ function step(dt){if(!TOD)bodenAuf();
  // jeder Lauf eigener Takt, oberer um gut ein Drittel versetzt, leicht unregelmaessig
  const mini=!!SPIN[EVO];// jede Waffe dreht nur, solange aus ihr Kugeln kommen (6 Rohre je .55), in der Pause steht sie
  for(const k in SPG){const g=SPG[k],w=RC[k]<IV()-1?1.7:0;g.v+=(w-g.v)*Math.min(1,dt*(w?1.2:1.6));if(g.v<.05)g.v=0;g.a+=g.v*dt}
- foes(dt);kippen(dt);evSchritt(dt);const feuer=!TOD&&alive().length>0;mechStep(dt,feuer);todStep(dt*(!TOD?2:TOD.t<TB?7:TOD.t<TN2?11:5.5)); /* Tod etwa 1,4 s wie die Pause im Spiel (1,4 s) */
+ foes(dt);kippen(dt);evSchritt(dt);const feuer=!TOD&&alive().length>0;mechStep(dt,feuer);todStep(dt*(!TOD?2:TOD.t<TB?7:TOD.t<TN2?11:5.5)); /* Tod etwa 1,4 s; das Wrack brennt, bis die Uhr im Spiel fast um ist (TODREST), dann rollt der neue Mech herein */
  if(on.mg&&feuer){MGT+=dt*rate.mg*(window.RAUSCH?2:1)*TR();for(const k of ['lo','bk','up'])while(MGT>=MGN[k]){shoot(k);MGN[k]+=IV()*(mini?1:rnd(.95,1.05))}}else{MGT=0;MGN.lo=0;MGN.bk=IV()/3;MGN.up=IV()*2/3}
  if(ph)run(dt);else if(!TOD&&single||(gap<=0&&feuer))startNext();else gap-=dt*TWERT().rt;
  if(ph&&ph.n==='laser'&&ph.t>=9&&ph.t<22){let n=dt*.6;while(n>0){if(Math.random()<Math.min(1,n))SP.push({x:CW-20,y:by(LAS[1])+rnd(-6,6),vx:rnd(-9,-3),vy:rnd(-5,5),life:rnd(4,8),max:8,c:1});n-=1}}
@@ -2140,7 +2140,7 @@ window.SCHILDBILD=(c,ton,dt)=>{const kampf=[SHF,SHAN,SHV,SHL,SHP,SHG,SHB,SHZ,SHW
    const r=RUHE;RUHE=0;schildModul();schildMal();RUHE=r},540,470,395)}
  finally{Object.assign(d,{AN:SHAN,V:SHV,L:SHL,P:SHP,G:SHG,B:SHB,Z:SHZ,W:SHW1,T:SHT});[SHF,SHAN,SHV,SHL,SHP,SHG,SHB,SHZ,SHW1,SHT,SHE,TOD]=kampf}};
 // ---- Mech stirbt: Treffer, Ausfall, Explosion in Einzelteile, Wrack brennt, neuer Mech rollt rein. Zeit in Schritten, 14 = 1 s
-var TOD=null,STILL=0;var LADUNG=0;const TQ=1.3,TB=44,TW=104,TN2=118;
+var TOD=null,TODREST=0,STILL=0;var LADUNG=0;const TQ=1.3,TB=44,TW=104,TN2=118;
 // Schnittlinien in Mech-Punkten: Kopf, Rucksack, Rumpf. Der Rest ist das Fahrgestell
 const TS=[{kopf:[[165,50],[372,50],[372,192],[345,198],[290,196],[240,185],[222,173],[212,159],[165,112]],ruck:[[60,150],[214,158],[214,190],[202,206],[195,236],[196,270],[191,300],[186,322],[60,322]],rumpf:[[180,150],[372,150],[372,322],[330,335],[190,335],[180,320]]},
  {kopf:[[130,45],[395,45],[395,198],[332,217],[285,213],[250,197],[226,181],[206,165],[140,112]],ruck:[[60,140],[207,164],[204,214],[197,240],[194,290],[190,330],[60,330]],rumpf:[[180,150],[395,150],[395,322],[340,342],[190,342],[180,328]]}];
@@ -2170,7 +2170,7 @@ function sterben(){raeumen();if(TOD||!ok(IM[EVO?EVO+'-b0':'b0']))return;TOD={t:0
 function todEnde(){if(!TOD)return;TOD=null;PL=P0;cv.style.translate='';FO=null;ph=null;gap=4;idle=0;setDrive(false)}
 function todTreffer(x,y){const X=bx(x),Y=by(y);AIR=STILL=1;boom(X,Y,.45);AIR=STILL=0;AN.v+=.05;TOD.st=5}
 function blitz_(n,w){for(let i=0;i<n;i++)LB.push({air:1,x:todX()+rnd(-w,w),y:by(rnd(150,330)),a:rnd(0,PI*2),len:rnd(50,130),age:0,seed:Math.random()*1000})}
-function todStep(dt){const D=TOD;if(!D)return;const v=D.t,t=D.t+=dt,auf=z=>v<z&&t>=z,X=todX(),p=r=>Math.random()<r*dt;D.st=Math.max(0,(D.st||0)-dt);
+function todStep(dt){const D=TOD;if(!D)return;const v=D.t,t=D.t=TODREST>.6&&v<TW?Math.min(TW-1,v+dt):v+dt,auf=z=>v<z&&t>=z,X=todX(),p=r=>Math.random()<r*dt;D.st=Math.max(0,(D.st||0)-dt);
  if(auf(5)){todTreffer(230,290);D.l=.6}if(auf(9)){todTreffer(290,160);D.l=.12}
  if(auf(10)){D.T=teile();blitz_(3,60)}
  if(t>10&&t<TB&&D.T){if(p(.5))blitz_(1,90);if(p(.9))PF.push({x:X+rnd(-90,70),y:by(rnd(180,300)),age:0,life:rnd(26,40),sz:rnd(26,46),vx:rnd(-.6,.3),vy:rnd(-2.2,-1),dark:1});if(p(1.2))SP.push({x:X+rnd(-70,70),y:by(rnd(170,320)),px:X,py:by(250),vx:rnd(-6,6),vy:rnd(-8,-1),life:rnd(8,16),max:16,g:.6,em:1})}
@@ -3314,7 +3314,7 @@ window.BUEHNE={
   kBild();if(!IM.p1.src)setTimeout(raketenBilder); // Reihenfolge beim Start: Mech samt Kette, Welt (js/buehne.js), Raketen, Gegner
   const k=o.za+'|'+o.boss;if(k!==SK_){SK_=k;HITQ=[];WART=[];FOES=[];TRUEMMER=[];BS=[];BR=[];SR.length=0;HTOR={};GF.clear();raeumen();fremdeWeg(o.za);schiffWeg(o.za)}
   dungeonBild(o.dungeon);if(window.ZA!==o.za&&!TOD)PL=P0,VOR=0; /* neue Welt: er faehrt wieder vom Rand herein */ZK=o.zielkampf||{};if(window.ZA!==o.za)window.BFIGUR?.hol(o.za); /* Bilder des Bosses schon jetzt holen, sonst steht im ersten Kampf noch die alte Figur */window.ZA=o.za;FERN.an=!!o.vorschiff;FERN.nacht=o.zeit===3;window.WAEHRUNG=o.waehrung||o.za;geldLaden();window.BOSSZ=o.boss?o.za:0;window.SZENE&&SZENE(o.za,o.heil,o.zeit);document.body.classList.toggle('turm',!!o.turm);
-  window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;LADUNG=o.laden?Math.max(.02,o.ladung||0):0;on.rocket=!o.raketen;if(!TOD)MHP=Math.max(.01,o.leben);if(o.schildFarbe)SHF=[1,3,5].map(i=>parseInt(o.schildFarbe.slice(i,i+2),16)).join();schildStand(o.schild);
+  window.TECH=Object.assign({},T0,{r:Math.max(.7,Math.min(3,o.tempo)),z:.05});on.mg=!o.laden;LADUNG=o.laden?Math.max(.02,o.ladung||0):0;on.rocket=!o.raketen;TODREST=o.tod||0;if(!TOD)MHP=Math.max(.01,o.leben);if(o.schildFarbe)SHF=[1,3,5].map(i=>parseInt(o.schildFarbe.slice(i,i+2),16)).join();schildStand(o.schild);
   if(o.faehrt!==drive)setDrive(o.faehrt);if(o.vollgas&&!VGZ&&drive&&!o.vorschiff){window.BLITZVAR=o.anfahrtArt||'A';blitzStart()}VGZ=o.vollgas?1:0;
   // Starke Helden töten schneller, als Trümmer verschwinden: höchstens 8 gleichzeitig
   const alt=FOES.filter(f=>f.hp<=0&&!f.boss);if(alt.length>8){const weg=new Set(alt.sort((a,b)=>b.dead-a.dead).slice(0,alt.length-8));FOES=FOES.filter(f=>!weg.has(f))}

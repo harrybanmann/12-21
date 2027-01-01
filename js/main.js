@@ -1,60 +1,60 @@
-import { sprache, spracheMerken, t as uebersetzt } from "./sprache.js?v=218"; // zuerst: übersetzt alles, was danach angezeigt wird
-import { zahl, btc, dauer } from "./format.js?v=218";
-import * as speicher from "./speicher.js?v=218";
-import { storyLeben } from "./story-leben.js?v=218";
-import { alsPilot, pilotFragen, pilotSetzen } from "./pilot.js?v=218";
-import { fensterWache } from "./fenster.js?v=218";
-import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=218";
-import { testEnde } from "./test-ende.js?v=218";
-import { karte as ausbauKarte, karteHtml as ausbauHtml } from "./ausbau-karte.js?v=218";
-import { RIG_EXTRA, ausbauBuchen, ausbauDauer, bauzeit, bauSchritt, kategorie, restKurz } from "./bauzeit.js?v=218";
-import { kampfSystem } from "./kampf.js?v=218";
-import { tierSystem } from "./tiere.js?v=218";
-import { dungeonSystem } from "./dungeons.js?v=218";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=218";
-import { loginTag } from "./login.js?v=218";
-import { eliteWert, eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=218";
-import { techSystem } from "./tech.js?v=218";
-import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=218";
-import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=218";
-import { drohnenSystem } from "./drohne.js?v=218";
-import { zielSystem } from "./zieldrohne.js?v=218";
-import { schildSystem } from "./schild.js?v=218";
-import { LEBEN_SCHRIFT, LEBEN_FLUESSIG, lebenFarbe, NEON_FARBEN, neonFarbe, SCHILDER, schildWahl, SCHILD_SCHRIFT, schriftGeht, schriftWahl } from "./farben.js?v=218";
-import { karteSetzen } from "./karte.js?v=218";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=218";
-import { tonSystem, tonWerte } from "./ton.js?v=218";
-import { erfolgeSystem } from "./erfolge.js?v=218";
-import { mechLevel } from "./statistik.js?v=218";
-import { FREI as ONLINE_FREI, onlineDienst, onlineSeite } from "./onlinestand.js?v=218";
-import { VERANTWORTLICH, rechtBereit, rechtText } from "./recht.js?v=218";
-import { allesLoeschen } from "./loeschen.js?v=218";
-import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=218";
-import { bauplanSystem } from "./bauplaene.js?v=218";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=218";
-import { blitzen, funken, zaehlen } from "./tipp.js?v=218";
-import { gleiten, halten } from "./bedienung.js?v=218";
-import { einkommenMelden, fehlen, grau, kopieren, sagen, speichernZeigen, wackeln } from "./antwort.js?v=218";
-import { bauplanMoment } from "./bauplan-moment.js?v=218";
-import { teileSystem } from "./teile.js?v=218";
-import * as grafik from "./grafik.js?v=218";
-import { haushaltSystem } from "./haushalt.js?v=218";
-import { abhaken, dran, vonVorn, zeigen as einstiegZeigen } from "./einstieg.js?v=218";
-import { auftrittOffen, auftrittZeigen, bossHilfe, bossRat, hilfeNiederlage, hilfeSieg, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, fehlHinweis, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberLaden, ueberStand, ueberTempo, ueberZuenden, ueberSchritt, ueberErstesMal, UEBER, ziele, zielZeigen } from "./neu.js?v=218";
-import { aufstiegZeigen, bossNiederlageZeigen, geschafftZeigen, grossZu, zeitreiseErgebnis } from "./gross.js?v=218";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=218";
-import { farmSystem } from "./farm.js?v=218";
-import * as Rig from "./rigs.js?v=218";
-import * as Handel from "./handel.js?v=218";
-import { reittierSystem } from "./reittiere.js?v=218";
-import { permaSystem } from "./perma.js?v=218";
-import { G } from "./gemini.js?v=218";
-import { drohneMalen } from "./drohne-bild.js?v=218";
-import { sammelFlug } from "./sammel-flug.js?v=218";
-import { buehneStarten, buehneZeigen, buehnenFenster, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=218";
-import { lookAnwenden, lookNr, METALLE, metallFarbe } from "./look.js?v=218";
-import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=218";
-import "./ohne-netz.js?v=218";
+import { sprache, spracheMerken, t as uebersetzt } from "./sprache.js?v=219"; // zuerst: übersetzt alles, was danach angezeigt wird
+import { zahl, zahlFest, btc, dauer } from "./format.js?v=219";
+import * as speicher from "./speicher.js?v=219";
+import { storyLeben } from "./story-leben.js?v=219";
+import { alsPilot, pilotFragen, pilotSetzen } from "./pilot.js?v=219";
+import { fensterWache } from "./fenster.js?v=219";
+import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=219";
+import { testEnde } from "./test-ende.js?v=219";
+import { karte as ausbauKarte, karteHtml as ausbauHtml } from "./ausbau-karte.js?v=219";
+import { RIG_EXTRA, ausbauBuchen, ausbauDauer, bauzeit, bauSchritt, kategorie, restKurz } from "./bauzeit.js?v=219";
+import { kampfSystem } from "./kampf.js?v=219";
+import { tierSystem } from "./tiere.js?v=219";
+import { dungeonSystem } from "./dungeons.js?v=219";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=219";
+import { loginTag } from "./login.js?v=219";
+import { eliteWert, eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=219";
+import { techSystem } from "./tech.js?v=219";
+import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=219";
+import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=219";
+import { drohnenSystem } from "./drohne.js?v=219";
+import { zielSystem } from "./zieldrohne.js?v=219";
+import { schildSystem } from "./schild.js?v=219";
+import { LEBEN_SCHRIFT, LEBEN_FLUESSIG, lebenFarbe, NEON_FARBEN, neonFarbe, SCHILDER, schildWahl, SCHILD_SCHRIFT, schriftGeht, schriftWahl } from "./farben.js?v=219";
+import { karteSetzen } from "./karte.js?v=219";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=219";
+import { tonSystem, tonWerte } from "./ton.js?v=219";
+import { erfolgeSystem } from "./erfolge.js?v=219";
+import { mechLevel } from "./statistik.js?v=219";
+import { FREI as ONLINE_FREI, onlineDienst, onlineSeite } from "./onlinestand.js?v=219";
+import { VERANTWORTLICH, rechtBereit, rechtText } from "./recht.js?v=219";
+import { allesLoeschen } from "./loeschen.js?v=219";
+import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=219";
+import { bauplanSystem } from "./bauplaene.js?v=219";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=219";
+import { blitzen, funken, zaehlen } from "./tipp.js?v=219";
+import { gleiten, halten } from "./bedienung.js?v=219";
+import { einkommenMelden, fehlen, grau, kopieren, sagen, speichernZeigen, wackeln } from "./antwort.js?v=219";
+import { bauplanMoment } from "./bauplan-moment.js?v=219";
+import { teileSystem } from "./teile.js?v=219";
+import * as grafik from "./grafik.js?v=219";
+import { haushaltSystem } from "./haushalt.js?v=219";
+import { abhaken, dran, vonVorn, zeigen as einstiegZeigen } from "./einstieg.js?v=219";
+import { auftrittOffen, auftrittZeigen, bossHilfe, bossRat, hilfeNiederlage, hilfeSieg, bossUrsache, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, fehlHinweis, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberLaden, ueberStand, ueberTempo, ueberZuenden, ueberSchritt, ueberErstesMal, UEBER, ziele, zielZeigen } from "./neu.js?v=219";
+import { aufstiegZeigen, bossNiederlageZeigen, geschafftZeigen, grossZu, zeitreiseErgebnis } from "./gross.js?v=219";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=219";
+import { farmSystem } from "./farm.js?v=219";
+import * as Rig from "./rigs.js?v=219";
+import * as Handel from "./handel.js?v=219";
+import { reittierSystem } from "./reittiere.js?v=219";
+import { permaSystem } from "./perma.js?v=219";
+import { G } from "./gemini.js?v=219";
+import { drohneMalen } from "./drohne-bild.js?v=219";
+import { sammelFlug } from "./sammel-flug.js?v=219";
+import { buehneStarten, buehneZeigen, buehnenFenster, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=219";
+import { lookAnwenden, lookNr, METALLE, metallFarbe } from "./look.js?v=219";
+import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=219";
+import "./ohne-netz.js?v=219";
 
 const $ = (id) => document.getElementById(id);
 
@@ -90,7 +90,7 @@ let letztesSpeichern = Date.now();
 // ---------- Daten laden (alle Inhalte kommen aus JSON) ----------
 
 async function json(pfad) {
-  const holen = () => fetch(pfad + "?v=218"); // gleiche Nummer wie der Code, sonst träfen neue Daten auf alten Code
+  const holen = () => fetch(pfad + "?v=219"); // gleiche Nummer wie der Code, sonst träfen neue Daten auf alten Code
   const antwort = await holen().catch(holen); // ein Aussetzer im Netz soll nicht den ganzen Start verhindern
   if (!antwort.ok) throw new Error(pfad + " konnte nicht geladen werden");
   return antwort.json();
@@ -481,7 +481,8 @@ function tick() {
     // Der Kampf rechnet in kleinen Schritten, damit große Sprünge nichts überspringen.
     const steht = heimfahrt || liestGerade() || kartenOffen() || auftrittOffen() || $("intro") || !$("zurueck").hidden || kammerOffen || waechterAuftritt() || bossAuftritt(); // offene Schatzkammer, Auftritt des Wächters: der Kampf wartet
     if (!steht && !document.hidden) schubStarten();
-    let rest = (steht ? 0 : sekunden) * spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1);
+    // Die Strafzeit nach dem Tod sind echte Sekunden, auch bei doppeltem Tempo
+    let rest = (steht ? 0 : sekunden) * (kampf.todRest() > 0 ? 1 : spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1));
     do {
       const d = Math.min(0.3, rest);
       seitSieg += d;
@@ -627,7 +628,7 @@ const schreib = (id, text) => {
 function anzeigeAktualisieren() {
   if (document.hidden) return;
   const s = seite();
-  zaehlen($("zaehler-zahl"), guthaben(), zahl);
+  zaehlen($("zaehler-zahl"), guthaben(), zahlRuhig);
   const btcDa = frei("bitcoin");
   $("zaehler-btc").hidden = !btcDa;
   // Harry 1.12.2026: Bitcoin gibt es nur in Zeitalter 12. Vorher zeigt der Geld-Zähler die Währung des Zeitalters, nicht die ₿-Münze.
@@ -658,6 +659,9 @@ function anzeigeAktualisieren() {
 // Nach einem Knopfdruck wird das Fenster neu gebaut, damit die Zahlen stimmen.
 let infoBauen = null;
 
+function zahlRuhig(n) {
+  return uebersetzt(zahlFest(n));
+}
 function infoZeigen(bauen) {
   infoBauen = bauen;
   if (infoZeichnen()) $("info").hidden = false;
@@ -765,7 +769,7 @@ function mechBildHolen() {
 // Eine Story-Karte deckt das ganze Bild zu und hält den Kampf an. 3 Sekunden Vorlauf, damit neue Welt und letzter Rauch darunter noch fertig werden.
 let karteSeit = 0;
 function karteDeckt() {
-  if (!kartenOffen() && $("gross").hidden) return !!(karteSeit = 0); // auch hinter der Sieg-Karte ruht die Bühne
+  if (!kartenOffen() && $("gross").hidden && ["info", "profil-fenster", "login", "intro"].every((id) => $(id)?.hidden !== false)) return !!(karteSeit = 0); // auch hinter der Sieg-Karte ruht die Bühne
   karteSeit ||= performance.now();
   return performance.now() - karteSeit > 3000;
 }
@@ -793,6 +797,8 @@ function kampfZeichnen() {
         punkte.append(el("span", "punkt klein" + (i < ko.welle ? " fertig" : i === ko.welle ? " jetzt" : "") + (i === ko.beste ? " beste" : "")));
     }
   }
+  $("tod-uhr").hidden = !z.tod;
+  if (z.tod) schreib("tod-zahl", String(Math.ceil(z.tod)));
   $("spieler-balken").style.width = (100 * z.spielerLeben) / z.maxLeben + "%";
   schreib("spieler-leben", zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben)));
 
@@ -2107,7 +2113,7 @@ function aufgaben() {
   if (gegnerDaten().boss.endboss && s.endbossBesiegt) liste.push({ kopf: "Zeitalter-Boss", text: "Endboss besiegt. Du kannst ihn weiter herausfordern.", fertig: true });
   else if (fehlt === null) liste.push({ kopf: "Zeitalter-Boss", text: "Das nächste Zeitalter kommt später." });
   else if (s.kampf.stufe < maxStufe) liste.push({ kopf: "Zeitalter-Boss", text: "Level " + s.kampf.stufe + " von 100. Schaffe Level 99, dann wartet der Boss von Zeitalter " + nr + "." });
-  else liste.push({ kopf: "Zeitalter-Boss", text: fehlt.length ? "Boss wartet. Dafür fehlt noch: " + fehlt.join(", ") + "." : "Boss bereit: Tippe im Kampf auf „Boss herausfordern“.", neu: !fehlt.length });
+  else liste.push({ kopf: "Zeitalter-Boss", text: fehlt.length ? "Boss wartet. Dafür fehlt noch: " + fehlt.join(", ") + "." : "Boss bereit: Tippe im Kampf auf „Boss herausfordern“." });
   // 2. Dungeon des Zeitalters
   if (frei("dungeons")) {
     const d = offeneDungeons().find((x) => x.zeitalter === zeitalter().id);
@@ -2121,7 +2127,7 @@ function aufgaben() {
   liste.push(
     bauteile.fertig()
       ? { kopf: "Mech", text: "Evo 12, alle Bauteile auf Level 12.", fertig: true }
-      : { kopf: "Mech", text: "Evo " + bauteile.evo() + ", " + lv + " von 144 Bauteil-Leveln." + (bauteile.evo() < 12 ? " Sind alle 12 Bauteile auf Level 12, kommt Evo " + (bauteile.evo() + 1) + "." : "") + (bauplaene.mech() < 144 ? " Nächster Bauplan: " + bauplaene.fundort(bauplaene.mech()) + "." : ""), neu: bauteile.baubar() > 0 }
+      : { kopf: "Mech", text: "Evo " + bauteile.evo() + ", " + lv + " von 144 Bauteil-Leveln." + (bauteile.evo() < 12 ? " Sind alle 12 Bauteile auf Level 12, kommt Evo " + (bauteile.evo() + 1) + "." : "") + (bauplaene.mech() < 144 ? " Nächster Bauplan: " + bauplaene.fundort(bauplaene.mech()) + "." : "") }
   );
   // 4. Begleitung durch die 12 Zeitalter
   const naechstes = daten.zeitalter.find((z) => z.nummer === nr + 1);
@@ -2144,7 +2150,7 @@ function aufgabenZeigen() {
 let zieleTakt = 0;
 function zieleKnopfZeichnen() {
   if (++zieleTakt % 8 !== 1) return; // nicht bei jedem Tick neu rechnen
-  $("ziele-knopf").classList.toggle("neu", taeglich.truheBereit() || taeglich.blitzBereit(wahreZeit()) || aufgaben().some((a) => a.neu));
+  $("ziele-knopf").classList.toggle("neu", taeglich.truheBereit() || taeglich.blitzBereit(wahreZeit())); // nur, wenn es in der Liste etwas abzuholen gibt (Harry 01.01.2027)
 }
 
 // ---------- Kampf: Boss und Aufstieg ----------
@@ -4311,6 +4317,7 @@ async function start() {
   });
   // Seiten aus dem Artefakt (Harry 22.12.2026): zeichnen nur, gerechnet wird in den Systemen oben.
   const seitenApi = {
+    zahlRuhig,
     raketenPlatz,
     bauteile, bauplaene, drohne: sammelDrohne, forschung, haushalt, farm, teile, zahl, btc, guthaben, frei, zeitreisen, zeitreiseFrei,
     abZeitalter: (name) => daten.einstellungen.freischalten[name].zeitalter,

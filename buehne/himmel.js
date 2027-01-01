@@ -39,7 +39,9 @@ void main(){vec2 p=vec2(${LINKS}+v.x*${BREIT},v.y)*K,u=(p-D.zw)/D.xy;
  // Das Bild fließt: zwei Fassungen laufen seitlich und blenden ineinander, zum Horizont hin steht es
  float ruhe=smoothstep(1.,.6,u.y),k=t/22.,k1=fract(k),k2=fract(k+.5);vec2 weg=vec2(fluss*ruhe,0.);
  vec3 c=mix(b(u-weg*(k2-.5)),b(u-weg*(k1-.5)),1.-abs(2.*k1-1.));
- if(stern>.5){float x=max(c.r,max(c.g,c.b));c*=1.+smoothstep(.35,.7,x)*(.5*sin(t*1.7+floor(u.x*90.)*2.7+floor(u.y*70.)*1.9)-.1);}
+ // Funkeln nur an echten Sternen: heller Punkt in dunklem Himmel. Ohne die Nachbar-Probe lag ein Karomuster ueber hellem Himmel (Harry 01.01.2027)
+ if(stern>.5){float x=max(c.r,max(c.g,c.b));vec3 l=b(u-vec2(.012,0.)),r=b(u+vec2(.012,0.));float um=max(max(l.r,max(l.g,l.b)),max(r.r,max(r.g,r.b)));
+ c*=1.+smoothstep(.35,.7,x)*smoothstep(.06,.2,x-um)*smoothstep(.55,.35,um)*(.5*sin(t*1.7+floor(u.x*90.)*2.7+floor(u.y*70.)*1.9)-.1);}
  // Ziehende Wolken je Welt
  vec2 q=vec2(p.x/(K.y*.62*strecke),p.y/(K.y*.2));q.x-=t*.017/strecke;float m=w(q+w(q*1.7+3.)*.5),s=w(q+vec2(.05,-.16)+w(q*1.7+3.)*.5);
  float d=smoothstep(.6-menge*.3,.8-menge*.3,m)*smoothstep(1.02,.55,v.y)*smoothstep(-.1,.18,v.y);

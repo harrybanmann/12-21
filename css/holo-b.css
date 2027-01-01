@@ -110,7 +110,7 @@ html body .zurueck-teil :is(.wert-bild, .bild-teil) { flex: none; width: 40px; h
 @keyframes zr-rein { from { opacity: 0; scale: .94; } }
 /* Profil */
 #profil-bild { width: 96px; height: 84px; margin: 0 auto 8px; background: center / contain no-repeat; }
-.profil-feld { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; }
+.profil-feld { white-space: nowrap; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; }
 .profil-feld .feld { flex: 0 1 200px; color: #eaf6ff; min-width: 0; min-height: 44px; margin: 0; }
 #profil-werte { margin: 8px 0; }
 @media (prefers-reduced-motion: reduce) { html body #zurueck { animation: none; } }

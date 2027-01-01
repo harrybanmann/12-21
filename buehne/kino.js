@@ -148,7 +148,7 @@ body.ruht #kino>*{animation-play-state:paused}
     const w = WELTEN[name] || SONST, welt = wl(), bild = bilder[name];
     ebene = Object.assign(document.createElement('div'), { id: 'kino', className: nacht ? 'nacht' : '' });
     ebene.innerHTML = '<div class="dunst"></div><div class="stimmung"></div>';
-    const d = ebene.firstChild;
+    const d = ebene.children[0];
     d.style.backgroundImage = url(dunst(nacht ? '255,190,130' : '255,232,196'));
     d.style.opacity = nacht ? 0.42 : 0.6;
     document.getElementById('stim').before(ebene); // vor der Welt, hinter Mech, Gegnern und Zahlen

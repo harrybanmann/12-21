@@ -2171,3 +2171,6 @@ html body span.bau-uhr.bau-uhr { display: block; padding: 3px 6px; }
 #rwahl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 6px; }
 #rwahl button { height: 48px; padding: 0; border: 2px solid #3a4660; border-radius: 8px; background: #101725 center / 85% no-repeat; }
 #rwahl button[aria-pressed="true"] { border-color: #ffb03a; box-shadow: 0 0 10px #ffb03a88; }
+
+#raketen-sammeln { display: block; width: 100%; min-height: 44px; margin: 0 0 8px; order: -1; border: 1px solid #4a463e; border-radius: 10px; background: #1d1b22 !important; color: #e4dccb; font: 600 13px/16px Inter, sans-serif; }
+#raketen-sammeln[aria-pressed="true"] { border: 2px solid #ffc93d; color: #ffc93d; }

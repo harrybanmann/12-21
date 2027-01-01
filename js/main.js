@@ -1800,6 +1800,10 @@ const raketenPlatz = () => {
   return faehigkeiten.plaetze() > alle.length ? 0 : offen[faehigkeiten.plaetze() - 1 - (alle.length - offen.length)] || 0;
 };
 function faehigkeitenZeichnen() {
+  const sammelt = faehigkeiten.sammeln(), sk = $("raketen-sammeln");
+  sk.textContent = sammelt ? "Sammeln: an · feuert nur auf Elite und Boss" : "Sammeln: aus";
+  sk.setAttribute("aria-pressed", sammelt);
+  sk.onclick = () => (faehigkeiten.sammelnSchalten(), faehigkeitenZeichnen(), sichern());
   const alle = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i));
   const combos = faehigkeiten.combos(), top = faehigkeiten.staerkste();
   // Jede Combo erklärt: welche zwei, was sie bewirkt, ob sie läuft oder was fehlt

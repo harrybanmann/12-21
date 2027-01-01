@@ -1246,6 +1246,8 @@ export default {
   "Der Name braucht 3 bis 16 Zeichen.": "The name needs 3 to 16 characters.",
   "Nur Buchstaben, Zahlen, Leerzeichen, Punkt, _ und -.": "Only letters, numbers, spaces, periods, _ and -.",
   "Dieser Name geht nicht.": "This name isn't allowed.",
+  "Sammeln: aus": "Stockpile: off",
+  "Sammeln: an · feuert nur auf Elite und Boss": "Stockpile: on · fires only at elites and bosses",
   "Treibladung": "Propellant",
   "Leitflossen": "Guide fins",
   "Brennkammer": "Combustion chamber",

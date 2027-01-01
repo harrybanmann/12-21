@@ -1,0 +1,11 @@
+// Harry 01.01.2027: Der gewählte Titel steht unter dem eigenen Namen. Er bleibt auf dem Gerät, fremde Zeilen haben keinen.
+import assert from "node:assert/strict";
+import { ranglisteSeite } from "../js/rangliste.js";
+const el = (tag, klasse = "", text = "") => ({ tag, klasse, text, kinder: [], style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, append(...k) { this.kinder.push(...k); }, addEventListener() {}, replaceChildren(...k) { this.kinder = k; } });
+globalThis.document ??= { createElement: (t) => el(t) };
+const box = el("div");
+const dienst = { daten: () => ({ ja: true }), senden: async () => {}, liste: async () => ({ anzahl: 2, platz: 2, top: [{ name: "Nova", power: 9, avatar: 1, titel: "<b>" }, { name: "Ich", power: 1, avatar: 1, ich: true }] }) };
+await ranglisteSeite({ box, dienst, el, zahl: String, spieler: () => ({}), evo: () => 1, name: () => "Ich", avatar: () => 1, titel: () => "Boss-Schreck" })();
+const zeilen = box.kinder.find((k) => k.klasse === "rang-liste").kinder.map((z) => z.kinder.find((k) => k.klasse === "rang-name"));
+assert.deepEqual(zeilen.map((n) => [n.text, n.kinder.map((k) => k.text)]), [["Nova", []], ["Ich", ["Boss-Schreck"]]]);
+console.log("titel-anzeige: ok");

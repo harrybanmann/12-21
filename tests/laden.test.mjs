@@ -47,5 +47,5 @@ assert.equal(geladen, 1);
 // Datenschutz: kein fremder Server außer Supabase (Rangliste, Sicherung), Schriften liegen im Spiel
 // Ausgenommen: Adresse und Bild der Link-Vorschau, die liest nur WhatsApp und Co., das Spiel lädt sie nicht
 for (const n of ["index.html", "buehne/index.html", ...["js", "css", "buehne"].flatMap((o) => readdirSync(new URL("../" + o, import.meta.url)).filter((f) => /\.(js|css)$/.test(f)).map((f) => o + "/" + f))])
-  for (const [a] of lies(n).replace(/<a class="knopf still" href="https:\/\/(discord\.gg|hblabs1221\.github\.io)\/\w*" target="_blank" rel="noopener">/g, "").replace(/<meta property="og:(url|image)" content="https:\/\/harrybanmann\.github\.io\/12-21\/[^"]*">/g, "").matchAll(/(?:https?|wss?):\/\/[\w.-]+/g)) assert.match(a, /\/\/(www\.w3\.org|\w+\.supabase\.co)$/, n + " ruft " + a);
+  for (const [a] of lies(n).replace(/<a class="menue-kachel" href="https:\/\/(discord\.gg|hblabs1221\.github\.io)\/\w*" target="_blank" rel="noopener">/g, "").replace(/<meta property="og:(url|image)" content="https:\/\/harrybanmann\.github\.io\/12-21\/[^"]*">/g, "").matchAll(/(?:https?|wss?):\/\/[\w.-]+/g)) assert.match(a, /\/\/(www\.w3\.org|\w+\.supabase\.co)$/, n + " ruft " + a);
 for (const [, f] of lies("css/schriften.css").matchAll(/url\(\.\.\/([^)]+)\)/g)) assert.ok(existsSync(new URL("../" + f, import.meta.url)), f);

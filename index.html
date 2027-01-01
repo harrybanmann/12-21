@@ -50,13 +50,13 @@
   <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="bilder/start/start-1668x2420.jpg">
   <link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="bilder/start/start-2048x2732.jpg">
   <link rel="apple-touch-startup-image" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="bilder/start/start-2064x2752.jpg">
-  <link rel="stylesheet" href="css/schriften.css?v=219">
-  <link rel="stylesheet" href="css/style.css?v=219">
-  <link rel="stylesheet" href="css/karten.css?v=219">
-  <link rel="stylesheet" href="css/holo-b.css?v=219">
-  <link rel="stylesheet" href="css/look.css?v=219">
-  <link rel="stylesheet" href="css/look-kampf.css?v=219">
-  <link rel="stylesheet" href="css/ausbau-karte.css?v=219">
+  <link rel="stylesheet" href="css/schriften.css?v=220">
+  <link rel="stylesheet" href="css/style.css?v=220">
+  <link rel="stylesheet" href="css/karten.css?v=220">
+  <link rel="stylesheet" href="css/holo-b.css?v=220">
+  <link rel="stylesheet" href="css/look.css?v=220">
+  <link rel="stylesheet" href="css/look-kampf.css?v=220">
+  <link rel="stylesheet" href="css/ausbau-karte.css?v=220">
   <script>
     // Startseite wählen (js/intro.js zeigt sie): jedes Mal die nächste, beim allerersten Start die leichteste. Vorgeladen wird nur, was sie braucht
     (function () {
@@ -85,114 +85,114 @@
         l.href = href;
         document.head.appendChild(l);
       }, kern = nr >= 6 ? "" : "-w";
-      vor("preload", "css/startseite" + kern + ".css?v=219", "style");
-      vor("preload", "css/startseite-" + nr + ".css?v=219", "style");
-      vor("modulepreload", "js/startseite" + kern + ".js?v=219");
-      vor("modulepreload", "js/startseite-" + nr + ".js?v=219");
+      vor("preload", "css/startseite" + kern + ".css?v=220", "style");
+      vor("preload", "css/startseite-" + nr + ".css?v=220", "style");
+      vor("modulepreload", "js/startseite" + kern + ".js?v=220");
+      vor("modulepreload", "js/startseite-" + nr + ".js?v=220");
       (seite[1] + " gemeinsam/schild").split(" ").forEach(function (b) {
         vor("preload", "bilder/startseiten/" + b.replace("@", innerWidth > innerHeight ? "quer" : "hoch") + ".webp", "image");
       });
     })();
   </script>
   <!-- tests/laden.test.mjs prüft, dass hier alle Module und Daten stehen -->
-  <link rel="modulepreload" href="js/main.js?v=219">
-  <link rel="modulepreload" href="js/look.js?v=219">
-  <link rel="modulepreload" href="js/farben.js?v=219">
-  <link rel="modulepreload" href="js/sprache.js?v=219">
-  <link rel="modulepreload" href="js/format.js?v=219">
-  <link rel="modulepreload" href="js/speicher.js?v=219">
-  <link rel="modulepreload" href="js/schild.js?v=219">
-  <link rel="modulepreload" href="js/bauzeit.js?v=219">
-  <link rel="modulepreload" href="js/story-leben.js?v=219">
-  <link rel="modulepreload" href="js/rigs.js?v=219">
-  <link rel="modulepreload" href="js/handel.js?v=219">
-  <link rel="modulepreload" href="js/forschung.js?v=219">
-  <link rel="modulepreload" href="js/perma.js?v=219">
-  <link rel="modulepreload" href="js/pilot.js?v=219">
-  <link rel="modulepreload" href="js/login.js?v=219">
-  <link rel="modulepreload" href="js/erfolge.js?v=219">
-  <link rel="modulepreload" href="js/faehigkeiten.js?v=219">
-  <link rel="modulepreload" href="js/statistik.js?v=219">
-  <link rel="modulepreload" href="js/bauplaene.js?v=219">
-  <link rel="modulepreload" href="js/taeglich.js?v=219">
-  <link rel="modulepreload" href="js/drohne.js?v=219">
-  <link rel="modulepreload" href="js/antwort.js?v=219">
-  <link rel="modulepreload" href="js/zieldrohne.js?v=219">
-  <link rel="modulepreload" href="js/gross.js?v=219">
-  <link rel="modulepreload" href="js/bunker.js?v=219">
-  <link rel="modulepreload" href="js/oberwelt.js?v=219">
-  <link rel="modulepreload" href="js/mauer.js?v=219">
-  <link rel="modulepreload" href="js/hintergrund.js?v=219">
-  <link rel="modulepreload" href="js/bunker-beute.js?v=219">
-  <link rel="modulepreload" href="js/roboter.js?v=219">
-  <link rel="modulepreload" href="js/bunker-leben.js?v=219">
-  <link rel="modulepreload" href="js/bauteile.js?v=219">
-  <link rel="modulepreload" href="js/fenster.js?v=219">
-  <link rel="modulepreload" href="js/kampf.js?v=219">
-  <link rel="modulepreload" href="js/tiere.js?v=219">
-  <link rel="modulepreload" href="js/dungeons.js?v=219">
-  <link rel="modulepreload" href="js/tech.js?v=219">
-  <link rel="modulepreload" href="js/geld.js?v=219">
-  <link rel="modulepreload" href="js/ton-kampf.js?v=219">
-  <link rel="modulepreload" href="js/ton.js?v=219">
-  <link rel="modulepreload" href="js/onlinestand.js?v=219">
-  <link rel="modulepreload" href="js/rangliste.js?v=219">
-  <link rel="modulepreload" href="js/recht.js?v=219">
-  <link rel="modulepreload" href="js/tipp.js?v=219">
-  <link rel="modulepreload" href="js/bedienung.js?v=219">
-  <link rel="modulepreload" href="js/bauplan-moment.js?v=219">
-  <link rel="modulepreload" href="js/karte.js?v=219">
-  <link rel="modulepreload" href="js/artefakt-ui.js?v=219">
-  <link rel="modulepreload" href="js/intro.js?v=219">
-  <link rel="modulepreload" href="js/teile.js?v=219">
-  <link rel="modulepreload" href="js/grafik.js?v=219">
-  <link rel="modulepreload" href="js/fernwaffen.js?v=219">
-  <link rel="modulepreload" href="js/gemini.js?v=219">
-  <link rel="modulepreload" href="js/haushalt.js?v=219">
-  <link rel="modulepreload" href="js/neu.js?v=219">
-  <link rel="modulepreload" href="js/einstieg.js?v=219">
-  <link rel="modulepreload" href="js/farm.js?v=219">
-  <link rel="modulepreload" href="js/reittiere.js?v=219">
-  <link rel="modulepreload" href="js/drohne-bild.js?v=219">
-  <link rel="modulepreload" href="js/sammel-flug.js?v=219">
-  <link rel="modulepreload" href="js/bunker-bild.js?v=219">
-  <link rel="modulepreload" href="js/stufenbild.js?v=219">
-  <link rel="modulepreload" href="js/zielraum.js?v=219">
-  <link rel="modulepreload" href="js/buehne.js?v=219">
-  <link rel="modulepreload" href="js/version.js?v=219">
-  <link rel="modulepreload" href="js/uhr.js?v=219">
-  <link rel="modulepreload" href="js/test-ende.js?v=219">
-  <link rel="modulepreload" href="js/ohne-netz.js?v=219">
-  <link rel="modulepreload" href="js/loeschen.js?v=219">
-  <link rel="modulepreload" href="js/anim.js?v=219">
-  <link rel="modulepreload" href="js/anim-dungeon.js?v=219">
-  <link rel="modulepreload" href="js/anim-belohnung.js?v=219">
-  <link rel="modulepreload" href="js/anim-fusion.js?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/einstellungen.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/zeitalter.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/upgrades.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/gegner.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/waffen.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/tiere.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/dungeons.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/faehigkeiten.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/bitcoin.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/tech.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/haushalt.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/farm.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/reittiere.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/perma.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/teile.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/look.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/neuigkeiten.json?v=219">
-  <link rel="preload" as="fetch" crossorigin href="data/karten.json?v=219">
-  <link rel="modulepreload" href="js/zentrale.js?v=219">
-  <link rel="modulepreload" href="js/zentrale-effekte.js?v=219">
-  <link rel="modulepreload" href="js/zentrale-holo.js?v=219">
-  <link rel="modulepreload" href="js/ausbau-karte.js?v=219">
-  <link rel="modulepreload" href="js/bauteil-ansicht.js?v=219">
-  <link rel="modulepreload" href="js/teil-bild.js?v=219">
-  <link rel="modulepreload" href="js/zentrale-arme.js?v=219">
+  <link rel="modulepreload" href="js/main.js?v=220">
+  <link rel="modulepreload" href="js/look.js?v=220">
+  <link rel="modulepreload" href="js/farben.js?v=220">
+  <link rel="modulepreload" href="js/sprache.js?v=220">
+  <link rel="modulepreload" href="js/format.js?v=220">
+  <link rel="modulepreload" href="js/speicher.js?v=220">
+  <link rel="modulepreload" href="js/schild.js?v=220">
+  <link rel="modulepreload" href="js/bauzeit.js?v=220">
+  <link rel="modulepreload" href="js/story-leben.js?v=220">
+  <link rel="modulepreload" href="js/rigs.js?v=220">
+  <link rel="modulepreload" href="js/handel.js?v=220">
+  <link rel="modulepreload" href="js/forschung.js?v=220">
+  <link rel="modulepreload" href="js/perma.js?v=220">
+  <link rel="modulepreload" href="js/pilot.js?v=220">
+  <link rel="modulepreload" href="js/login.js?v=220">
+  <link rel="modulepreload" href="js/erfolge.js?v=220">
+  <link rel="modulepreload" href="js/faehigkeiten.js?v=220">
+  <link rel="modulepreload" href="js/statistik.js?v=220">
+  <link rel="modulepreload" href="js/bauplaene.js?v=220">
+  <link rel="modulepreload" href="js/taeglich.js?v=220">
+  <link rel="modulepreload" href="js/drohne.js?v=220">
+  <link rel="modulepreload" href="js/antwort.js?v=220">
+  <link rel="modulepreload" href="js/zieldrohne.js?v=220">
+  <link rel="modulepreload" href="js/gross.js?v=220">
+  <link rel="modulepreload" href="js/bunker.js?v=220">
+  <link rel="modulepreload" href="js/oberwelt.js?v=220">
+  <link rel="modulepreload" href="js/mauer.js?v=220">
+  <link rel="modulepreload" href="js/hintergrund.js?v=220">
+  <link rel="modulepreload" href="js/bunker-beute.js?v=220">
+  <link rel="modulepreload" href="js/roboter.js?v=220">
+  <link rel="modulepreload" href="js/bunker-leben.js?v=220">
+  <link rel="modulepreload" href="js/bauteile.js?v=220">
+  <link rel="modulepreload" href="js/fenster.js?v=220">
+  <link rel="modulepreload" href="js/kampf.js?v=220">
+  <link rel="modulepreload" href="js/tiere.js?v=220">
+  <link rel="modulepreload" href="js/dungeons.js?v=220">
+  <link rel="modulepreload" href="js/tech.js?v=220">
+  <link rel="modulepreload" href="js/geld.js?v=220">
+  <link rel="modulepreload" href="js/ton-kampf.js?v=220">
+  <link rel="modulepreload" href="js/ton.js?v=220">
+  <link rel="modulepreload" href="js/onlinestand.js?v=220">
+  <link rel="modulepreload" href="js/rangliste.js?v=220">
+  <link rel="modulepreload" href="js/recht.js?v=220">
+  <link rel="modulepreload" href="js/tipp.js?v=220">
+  <link rel="modulepreload" href="js/bedienung.js?v=220">
+  <link rel="modulepreload" href="js/bauplan-moment.js?v=220">
+  <link rel="modulepreload" href="js/karte.js?v=220">
+  <link rel="modulepreload" href="js/artefakt-ui.js?v=220">
+  <link rel="modulepreload" href="js/intro.js?v=220">
+  <link rel="modulepreload" href="js/teile.js?v=220">
+  <link rel="modulepreload" href="js/grafik.js?v=220">
+  <link rel="modulepreload" href="js/fernwaffen.js?v=220">
+  <link rel="modulepreload" href="js/gemini.js?v=220">
+  <link rel="modulepreload" href="js/haushalt.js?v=220">
+  <link rel="modulepreload" href="js/neu.js?v=220">
+  <link rel="modulepreload" href="js/einstieg.js?v=220">
+  <link rel="modulepreload" href="js/farm.js?v=220">
+  <link rel="modulepreload" href="js/reittiere.js?v=220">
+  <link rel="modulepreload" href="js/drohne-bild.js?v=220">
+  <link rel="modulepreload" href="js/sammel-flug.js?v=220">
+  <link rel="modulepreload" href="js/bunker-bild.js?v=220">
+  <link rel="modulepreload" href="js/stufenbild.js?v=220">
+  <link rel="modulepreload" href="js/zielraum.js?v=220">
+  <link rel="modulepreload" href="js/buehne.js?v=220">
+  <link rel="modulepreload" href="js/version.js?v=220">
+  <link rel="modulepreload" href="js/uhr.js?v=220">
+  <link rel="modulepreload" href="js/test-ende.js?v=220">
+  <link rel="modulepreload" href="js/ohne-netz.js?v=220">
+  <link rel="modulepreload" href="js/loeschen.js?v=220">
+  <link rel="modulepreload" href="js/anim.js?v=220">
+  <link rel="modulepreload" href="js/anim-dungeon.js?v=220">
+  <link rel="modulepreload" href="js/anim-belohnung.js?v=220">
+  <link rel="modulepreload" href="js/anim-fusion.js?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/einstellungen.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/zeitalter.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/upgrades.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/gegner.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/waffen.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/tiere.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/dungeons.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/faehigkeiten.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/bitcoin.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/tech.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/haushalt.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/farm.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/reittiere.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/perma.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/teile.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/look.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/neuigkeiten.json?v=220">
+  <link rel="preload" as="fetch" crossorigin href="data/karten.json?v=220">
+  <link rel="modulepreload" href="js/zentrale.js?v=220">
+  <link rel="modulepreload" href="js/zentrale-effekte.js?v=220">
+  <link rel="modulepreload" href="js/zentrale-holo.js?v=220">
+  <link rel="modulepreload" href="js/ausbau-karte.js?v=220">
+  <link rel="modulepreload" href="js/bauteil-ansicht.js?v=220">
+  <link rel="modulepreload" href="js/teil-bild.js?v=220">
+  <link rel="modulepreload" href="js/zentrale-arme.js?v=220">
 </head>
 <body>
   <div id="spiel">
@@ -283,28 +283,32 @@
         </details>
       </section>
       <section class="tafel" data-teil="spiel">
-        <h3>12:21</h3>
-        <div class="knopf-paar">
-          <button id="erfolge-knopf" class="knopf still" type="button">Erfolge</button>
-          <button id="statistik-knopf" class="knopf still" type="button">Statistik</button>
-          <button id="rangliste-knopf" class="knopf still" type="button" hidden>Rangliste</button>
-          <button id="neuigkeiten-knopf" class="knopf still" type="button">Neuigkeiten</button>
-          <button id="geschichte-knopf" class="knopf still" type="button">Geschichte</button>
-          <button id="einstieg-knopf" class="knopf still" type="button">Einstieg zeigen</button>
-          <button id="feedback-knopf" class="knopf still" type="button">Feedback / Bug</button>
-          <button id="recht-knopf" class="knopf still" type="button" hidden>Impressum &amp; Datenschutz</button>
+        <h3>Dein Fortschritt</h3>
+        <div class="menue-kacheln">
+          <button id="erfolge-knopf" class="menue-kachel" type="button"><i style="background-image:url(bilder/ui/stern.webp)"></i><b>Erfolge</b><small>Belohnungen abholen</small></button>
+          <button id="statistik-knopf" class="menue-kachel" type="button"><i style="background-image:url(bilder/ui/ziel/04.webp)"></i><b>Statistik</b><small>Deine Zahlen</small></button>
+          <button id="rangliste-knopf" class="menue-kachel" type="button" hidden><i style="background-image:url(bilder/ui/sym0.webp)"></i><b>Rangliste</b><small>Wer ist stärker?</small></button>
+          <button id="login-knopf" class="menue-kachel" type="button"><i style="background-image:url(bilder/ui/sym3.webp)"></i><b>12-Tage-Serie</b><small>Tägliche Belohnung</small></button>
         </div>
-        <button id="syndikat-knopf" class="knopf still matt" type="button">🔒 Syndikat <small>Kommt bald</small></button>
       </section>
       <section class="tafel" data-teil="spiel">
-        <h3>Social Media</h3>
-        <div class="knopf-paar">
-          <a class="knopf still" href="https://discord.gg/xH2WQfuuT7" target="_blank" rel="noopener">Discord</a>
-          <a class="knopf still" href="https://hblabs1221.github.io/" target="_blank" rel="noopener">Website</a>
-          <button class="knopf still matt" type="button" disabled>Instagram <small>Kommt bald</small></button>
-          <button class="knopf still matt" type="button" disabled>YouTube <small>Kommt bald</small></button>
-          <button class="knopf still matt" type="button" disabled>TikTok <small>Kommt bald</small></button>
+        <h3>12:21</h3>
+        <div class="menue-kacheln">
+          <button id="neuigkeiten-knopf" class="menue-kachel" type="button"><i style="background-image:url(bilder/ui/ziel/02.webp)"></i><b>Neuigkeiten</b><small>Neu in dieser Version</small></button>
+          <button id="geschichte-knopf" class="menue-kachel" type="button"><i class="voll" style="background-image:url(bilder/geschichte/z01-2.webp)"></i><b>Geschichte</b><small>Alle Szenen nochmal</small></button>
+          <button id="einstieg-knopf" class="menue-kachel" type="button"><i class="kopf" style="background-image:url(bilder/familie/vater-stehend.webp)"></i><b>Einstieg</b><small>Hinweise von vorn</small></button>
+          <button id="feedback-knopf" class="menue-kachel" type="button"><i style="background-image:url(bilder/ui/ziel/09.webp)"></i><b>Feedback / Bug</b><small>Schreib uns</small></button>
+          <button id="recht-knopf" class="menue-kachel breit" type="button" hidden><b>Impressum &amp; Datenschutz</b></button>
         </div>
+      </section>
+      <section class="tafel" data-teil="spiel">
+        <h3>Gemeinschaft</h3>
+        <div class="menue-kacheln">
+          <a class="menue-kachel" href="https://discord.gg/xH2WQfuuT7" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8ea1ff" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path stroke="#12141c" stroke-width="3" stroke-linecap="round" d="M8 10.5h0M12 10.5h0M16 10.5h0"/></svg><b>Discord</b><small>Mit anderen reden</small></a>
+          <a class="menue-kachel" href="https://hblabs1221.github.io/" target="_blank" rel="noopener"><i class="voll" style="background-image:url(bilder/ui/hb-labs.webp)"></i><b>Website</b><small>HB Labs</small></a>
+          <button id="syndikat-knopf" class="menue-kachel breit matt" type="button"><b>🔒 Syndikat</b><small>Kommt bald</small></button>
+        </div>
+        <p class="hinweis">Kommt bald: Instagram, YouTube, TikTok</p>
       </section>
       <section class="tafel" data-teil="anzeige">
         <h3>Anzeige</h3>
@@ -324,10 +328,6 @@
         <p class="hinweis">Gesperrte Farben kann man auf diesem Schild nicht gut lesen.</p>
         <label class="schalter">Effekte <select id="effekte-wahl" class="knopf klein"><option value="voll">Voll</option><option value="sparsam">Sparsam</option><option value="aus">Aus</option></select></label>
         <label class="schalter">Wetter-Effekte <select id="wetter-wahl" class="knopf klein"><option value="keine">Keine</option><option value="selten">Sehr wenig</option><option value="wenig">Wenig</option><option value="viel">Viel</option></select></label>
-      </section>
-      <section class="tafel" data-teil="spiel">
-        <h3>Tägliche Belohnung</h3>
-        <button id="login-knopf" class="knopf still" type="button">12-Tage-Serie ansehen</button>
       </section>
       <section class="tafel" data-teil="spielstand">
         <h3>Neu anfangen</h3>
@@ -509,7 +509,7 @@
   </section>
   <section id="zurueck" aria-label="Willkommen zurück" hidden>
     <div class="zurueck-rahmen">
-      <img class="zurueck-bild" src="bilder/ui/willkommen.webp?v=219" width="1344" height="756" alt="" loading="lazy">
+      <img class="zurueck-bild" src="bilder/ui/willkommen.webp?v=220" width="1344" height="756" alt="" loading="lazy">
       <video id="zurueck-film" class="zurueck-bild" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
     </div>
     <div class="zurueck-kopf"><b>Willkommen zurück</b><span id="zurueck-zeit"></span></div>
@@ -530,11 +530,11 @@
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script src="js/bild-neu.js?v=219"></script>
-  <script type="module" src="js/intro.js?v=219"></script>
-  <script type="module" src="js/main.js?v=219"></script>
-  <script type="module" src="js/anim.js?v=219"></script>
-  <script type="module" src="js/anim-fusion.js?v=219"></script>
+  <script src="js/bild-neu.js?v=220"></script>
+  <script type="module" src="js/intro.js?v=220"></script>
+  <script type="module" src="js/main.js?v=220"></script>
+  <script type="module" src="js/anim.js?v=220"></script>
+  <script type="module" src="js/anim-fusion.js?v=220"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {

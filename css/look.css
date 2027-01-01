@@ -545,6 +545,10 @@ html body #kopf :is(#zaehler-zahl, #chip-staerke, #chip-level, #zeitalter-name s
 html body .knopf.klein.still:not(#_):not(#_) { font-family: "Rajdhani schmal", Inter, sans-serif; }
 @media (max-width: 360px) { html[lang=en] body #leiste .rund-name:not(#_):not(#_) { font-family: "Rajdhani schmal", Inter, sans-serif; } }
 /* Harry 01.01.2027 „Beheben“: Texte auf schmalen Handys */
+@media (max-width: 389px) {
+  .uhtml #plaetze .platz b:not(#_) { font-family: "Rajdhani schmal", Inter, sans-serif; text-transform: uppercase; letter-spacing: -.03em; white-space: nowrap; }
+  .uhtml #plaetze .platz small:not(#_):not(#_) { letter-spacing: -.03em; }
+}
 .uhtml #stufe-text.lang:not(#_) { font-family: "Rajdhani schmal", Inter, sans-serif; white-space: nowrap; letter-spacing: 0; }
 @media (orientation: portrait) { .kampf #boss-knopf:not(#_) { left: 98px; } } /* Abstand zur Energie, auch mit „10:48“ */
 .uhtml #zteile .kl:not(#_) { grid-template-columns: 30px 1fr; padding: 0 2px 0 0; }
@@ -553,7 +557,6 @@ html body .knopf.klein.still:not(#_):not(#_) { font-family: "Rajdhani schmal", I
 @media (max-width: 340px) {
   html body #leiste .rund .rund-name:not(#_):not(#_) { font-family: "Rajdhani schmal", Inter, sans-serif; }
   html[lang=en] body #leiste .rund:last-child:not(#_) .rund-name:not(#_):not(#_) { letter-spacing: -.05em; }
-  .uhtml #plaetze .platz b:not(#_) { font-family: "Rajdhani schmal", Inter, sans-serif; text-transform: uppercase; letter-spacing: -.03em; white-space: nowrap; }
   #handel-inhalt .kachel-raster.drei:not(#_) { padding-inline: 4px; gap: 6px; }
   #handel-inhalt .kachel-raster.drei:has(> :nth-child(4):last-child):not(#_) { grid-template-columns: 1fr 1fr; }
   .kampf #boss-knopf:not(#_) { left: 114px; }

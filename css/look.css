@@ -225,7 +225,7 @@ html body .lk-info-zeile .knopf[hidden] { display: none; }
 .uhtml #zteile .kl:not(#_) { height: auto; min-height: 0; pointer-events: auto; grid-template: 1fr 1fr / 34px 1fr; padding: 0 4px; border: 4px solid var(--stahl) !important; border-image: var(--teil-kachel, none) 74 / 9px stretch !important; background: linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) padding-box !important; }
 .uhtml #zteile { border-bottom: 0 !important; }
 .uhtml #zteile .kl.wahl:not(#_) { border-image: none !important; border: 2px solid var(--wahl, var(--lampe)) !important; border-radius: 6px; padding: 0 6px; box-shadow: 0 0 9px color-mix(in srgb, var(--wahl, var(--lampe)) 50%, #0000) !important; }
-.uhtml #zteile .kl > span { grid-area: 1 / 2; align-self: end; font: 700 12px/13px Rajdhani, Inter, sans-serif; letter-spacing: -.02em; white-space: nowrap; color: var(--neon); }
+.uhtml #zteile .kl > span { grid-area: 1 / 2; align-self: end; font: 700 12px/13px "Rajdhani schmal", Inter, sans-serif; letter-spacing: -.02em; white-space: nowrap; color: var(--neon); /* Bungee ist hier zu breit: „Kondensator“ */ }
 .uhtml #zteile .kl > b { grid-area: 2 / 2; align-self: start; white-space: nowrap; font-size: 12px; padding: 0 4px; letter-spacing: -.02em; }
 .uhtml #zteile .kl > :is(em, small) { display: none; }
 .uhtml #zteile .g { grid-area: 1 / 1 / 3 / 2; width: 44px; height: 44px; zoom: .72; align-self: center; }
@@ -552,3 +552,8 @@ html body #werkstatt:not(#_):not(#__) { font-size: 13px; line-height: 17px; padd
 
 /* Tester 31.12.2026: Tech-Baum zeigt die Münze, nicht das Atom */
 .uhtml #tpunkte#tpunkte::after { -webkit-mask: none; mask: none; background: var(--muenze) center / contain no-repeat; }
+/* Harry 01.01.: Bungee auch in der oberen Leiste und in der zweiten Zeile der Mech-Kacheln, wie in seiner gewählten Probe („Rajdhani“ ist jetzt Bungee, siehe schriften.css) */
+html body #kopf :is(#zaehler-zahl, #chip-staerke, #chip-level, #zeitalter-name small):not(#_), .uhtml #plaetze .platz small:not(#_) { font-family: Rajdhani, Inter, sans-serif; }
+/* Hier ist Bungee zu breit: „Speichern“ bei den Raketen, „Time Travel“ auf schmalen Handys */
+html body .knopf.klein.still:not(#_):not(#_) { font-family: "Rajdhani schmal", Inter, sans-serif; }
+@media (max-width: 360px) { html[lang=en] body #leiste .rund-name:not(#_):not(#_) { font-family: "Rajdhani schmal", Inter, sans-serif; } }

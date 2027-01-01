@@ -2350,7 +2350,7 @@ function planKarten(r) {
     const n = anzeige(k, hoechstes(), z);
     return { plan: grafik.bauplanBild("tech"), bild: 'url("bilder/ui/tech-14.webp")', feld: n.bild, groesse: "1400% 100%", stelle: (n.bild / 13) * 100 + "% 0", farbe: "#3fe8ff", name: n.name, zeile: "Tech, Zeitalter " + (z + 1), ziel: knopf("fortschritt") };
   });
-  for (const i of r.skills) l.push({ ...karte(faehigkeiten.werte(i).rang), zeile: evoText(faehigkeiten.werte(i)), bild: grafik.faehigkeitBild(faehigkeiten.werte(i)), name: faehigkeiten.werte(i).name, ziel: knopf("held") });
+  for (const i of r.skills) l.push({ ...karte(faehigkeiten.werte(i).rang), zeile: evoText(faehigkeiten.werte(i)), lang: /erreicht/.test(evoText(faehigkeiten.werte(i))), bild: grafik.faehigkeitBild(faehigkeiten.werte(i)), name: faehigkeiten.werte(i).name, ziel: knopf("held") });
   for (const id of r.teile) {
     const t = teile.alle().find((x) => x.id === id), q = teile.besteQ(id) + (teile.level(id) === 12 ? 1 : 0); // Level 12: der Fund ist die nächste Qualität
     l.push({ ...karte(q), bild: G(teilBildDatei(id)), name: t.name, ziel: knopf(t.gruppe === "zeit" ? "zeitreise" : "geld") });

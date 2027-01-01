@@ -167,7 +167,7 @@ export function bauplanMoment(karten, kurz, danach = () => {}) {
   if (karten.length > HOECHSTENS) neu("bp-mehr", buehne, "+" + (karten.length - HOECHSTENS) + " weitere");
 
   // Zeit zum Lesen: eine Karte 1,3 s, jede weitere 0,35 s mehr
-  const fertig = kurz ? 1100 : 1000 + (zeigen.length - 1) * 130 + 1300 + (zeigen.length - 1) * 350 + (zeigen.some((k) => k.geld) ? 500 : 0);
+  const fertig = kurz ? 1100 : 1000 + (zeigen.length - 1) * 130 + 1300 + (zeigen.length - 1) * 350 + (zeigen.some((k) => k.geld) ? 500 : 0) + (zeigen.some((k) => k.lang) ? 2000 : 0); // lang: neue Evo, in Ruhe lesen
   if (still) return spaeter(weg, fertig + 600);
   // Der Ablauf hängt an den Animationen, nicht an der Uhr: ruckelt das Handy, wartet das Fliegen, bis alles zu sehen war
   buehne.animate([{ opacity: 1 }, { opacity: 1 }], fertig).onfinish = () => {

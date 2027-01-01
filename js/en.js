@@ -1762,6 +1762,8 @@ export default {
   "Evo {0}{1} ·": "Evo {0}{1} ·",
   "{0}Level {1}/12": "{0}Level {1}/12",
   // neuigkeiten.json
+  "Neu: Online-Sicherung mit Code unter Einstellungen → Spielstand, damit holst du dein Spiel auf ein anderes Gerät oder nach einem Verlust zurück": "New: online backup with a code under Settings → Save game, to bring your game to another device or back after a loss",
+  "Rangliste: Wer dabei sein will, braucht die Online-Sicherung": "Leaderboard: taking part now requires the online backup",
   "Rangliste: Unmögliche Sprünge werden jetzt erkannt und für andere ausgeblendet": "Leaderboard: impossible jumps are now detected and hidden from others",
   "Rangliste: Nach einem Gerätewechsel mit deinem Spielstand stehst du nicht mehr doppelt in der Liste": "Leaderboard: after switching devices with your save game, you are no longer listed twice",
   "Raketen sind in höchstens einer Minute fertig und das Lager füllt sich auch, während das Spiel zu ist": "Missiles are ready in at most one minute, and storage fills up while the game is closed",

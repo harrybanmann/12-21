@@ -133,7 +133,13 @@ export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStora
 }
 
 // Seite. el und zahl kommen aus main.js; Namen anderer Spieler werden nur als Text eingesetzt.
-export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avatar, profil }) {
+export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avatar, titel = () => "", profil }) {
+  // Name, darunter der gewählte Titel. Er bleibt auf dem Gerät, deshalb steht er nur in der eigenen Zeile.
+  const namensFeld = (text, unten) => {
+    const b = el("b", "rang-name", text);
+    if (unten) b.append(el("small", "rang-titel", unten));
+    return b;
+  };
   const bild = (n) => Object.assign(el("img", "rang-bild"), { src: "bilder/album/mech-" + avatarZahl(n) + ".webp", alt: "" });
   const knopf = (text, klasse, tun) => {
     const k = Object.assign(el("button", "knopf " + klasse, text), { type: "button" });
@@ -147,7 +153,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
     const fehler = nameFehler(name());
     if (fehler) return box.replaceChildren(hinweis(profil ? "Gib dir zuerst im Profil einen Namen." : "Gib dir oben einen Namen und tippe auf „Speichern“. Dann kannst du hier mitmachen."), ...(profil ? [knopf("Profil öffnen", "", profil)] : []));
     const zeile = el("div", "rang-ich");
-    zeile.append(bild(avatar() || evo()), el("b", "rang-name", nameSauber(name())));
+    zeile.append(bild(avatar() || evo()), namensFeld(nameSauber(name()), titel()));
     const ja = Object.assign(el("input"), { type: "checkbox" });
     const schalter = el("label", "schalter");
     schalter.append(ja, " Ja, ich will in die Rangliste.");
@@ -194,7 +200,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
       const liste = el("ol", "rang-liste");
       r.top.forEach((z, i) => {
         const zeile = el("li", z.ich ? "ich" : "");
-        zeile.append(bild(z.avatar), el("span", "", i + 1 + "."), el("span", "rang-name", String(z.name)), el("b", "", "⚔ " + zahl(Number(z.power) || 0)));
+        zeile.append(bild(z.avatar), el("span", "", i + 1 + "."), namensFeld(String(z.name), z.ich && titel()), el("b", "", "⚔ " + zahl(Number(z.power) || 0)));
         liste.append(zeile);
       });
       box.replaceChildren(

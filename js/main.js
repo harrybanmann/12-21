@@ -1266,6 +1266,12 @@ let ranglisteImProfil = null, ranglisteDabei = () => false, ranglisteAendern = n
 let profilWahl = 0;
 const mechAlbum = (n) => "bilder/album/mech-" + n + ".webp";
 const TITEL = { gegner: "Gegner-Schreck", tech: "Kopf der Forschung", plaene: "Hüter der Baupläne", drohne: "Ass der Drohnen", bosse: "Boss-Schreck", bauteile: "Hand am Mech", raketen: "Ass der Raketen", munition: "Meister der Munition", btc: "Bitcoin-Legende", zeitreisen: "Kind der Zeit", dungeons: "Schrecken der Dungeons", truhen: "Glückspilz" };
+const titelName = () => TITEL[stand.gemeinsam.figur.titel] || "";
+function profilSchild() {
+  const name = el("b", "rang-name", stand.gemeinsam.figur.name), titel = titelName();
+  if (titel) name.append(el("small", "rang-titel", titel));
+  $("profil-schild").replaceChildren(name);
+}
 function heldInfo() {
   const s = seite(), fig = stand.gemeinsam.figur;
   $("beute-streifen").hidden = true;
@@ -1289,6 +1295,7 @@ function heldInfo() {
   const da = erfolge.reihen().filter((r) => r.stufe > 0 && TITEL[r.id]);
   $("profil-titel").replaceChildren(...[["", da.length ? "kein Titel" : "kommt mit Erfolgen"], ...da.map((r) => [r.id, TITEL[r.id]])].map(([id, name]) => Object.assign(el("option", "", name), { value: id })));
   $("profil-titel").value = da.some((r) => r.id === fig.titel) ? fig.titel : "";
+  profilSchild();
   $("profil-name").value = fig.name;
   $("profil-geschlecht").value = fig.geschlecht;
   $("profil-meldung").textContent = "";
@@ -1308,6 +1315,7 @@ function profilSpeichern() {
   fig.geschlecht = $("profil-geschlecht").value;
   fig.titel = $("profil-titel").value;
   fig.avatar = profilWahl;
+  profilSchild();
   $("profil-meldung").textContent = "";
   speichernZeigen($("profil-speichern"), () => sichern() || (woanders || !fenster.meins() ? "Nicht gespeichert. Das Spiel ist in einem anderen Fenster offen." : "Nicht gespeichert. Der Speicher im Browser ist voll oder gesperrt."));
   if (ranglisteDabei()) ranglisteAendern();
@@ -4136,7 +4144,7 @@ function ranglisteStarten() {
   // Wer schon vor dem Profil in der Rangliste war, behält Name und Avatar.
   const fig = () => stand.gemeinsam.figur, alt = dienst.daten(); // stand wechselt beim Laden eines Spielstands
   if (alt.ja && !fig().name) (fig().name = alt.name), (fig().avatar = Math.min(alt.avatar || 0, bauteile.evo()));
-  const teile = { dienst, el, zahl, spieler, evo: () => bauteile.evo(), name: () => fig().name, avatar: () => fig().avatar };
+  const teile = { dienst, el, zahl, spieler, evo: () => bauteile.evo(), name: () => fig().name, avatar: () => fig().avatar, titel: titelName };
   const zeigen = ranglisteSeite({ ...teile, box: $("rangliste-inhalt"), profil: () => (fensterSchliessen("rangliste-fenster"), heldInfo()) });
   ranglisteImProfil = ranglisteSeite({ ...teile, box: $("profil-rangliste") });
   ranglisteDabei = () => dienst.daten().ja;

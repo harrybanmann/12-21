@@ -175,7 +175,7 @@ const bauRest = (art, i) => ausbauLauf(art, i).rest;
 const warten = (art) => ({
   belegt: () => bauBelegt(art),
   starten: (i, n, von) => {
-    const ganz = ausbauDauer(art === "muni" ? MUNI_ZEIT : daten.einstellungen[["drohne", "ziel", "rakete"].includes(art) ? "bauzeitDrohne" : "bauzeit"], von, n);
+    const ganz = ausbauDauer(daten.einstellungen.bauzeit, von, n); // eine Leiter für alles (Harry 01.01.2027: „Ja, angleichen“)
     laeufe()[kategorie(art, i)] = { art, i, n, rest: ganz, ganz };
   },
 });
@@ -196,7 +196,6 @@ const guthaben = () => seite().waehrungen[waehrung().id] || 0;
 // Zeitreise und bleiben dann für immer offen. Die Zeitreise selbst öffnet der erste Sieg über den Boss von Zeitalter 12 (Q40).
 const zeitreisen = () => (stand && stand.gemeinsam && stand.gemeinsam.perma ? stand.gemeinsam.perma.neustarts || 0 : 0);
 const zeitreiseFrei = () => !!seite().endbossBesiegt || zeitreisen() > 0;
-const MUNI_ZEIT = Array(12).fill(5); // Balancing 01.01.: fest 5 s je Kauf
 function frei(name) {
   if (name === "reittiere" || name === "tiere") return false; // pausiert (FRAGE-095)
   if (name === "dungeons") return hoechstes() >= 3; // FRAGE-196
@@ -1939,7 +1938,7 @@ function raketenAusbau() {
   rKarte.zeigen({
     art: "rakete", i: [w.nr, rUp], lauf: ausbauLauf("rakete"), geld, wahl: rUp,
     kacheln: w.lv.map((x, k) => ({ text: "Lv " + x, fertig: x >= 12, up: x < 12 && geld >= w.preise[k] })),
-    name: RAKETEN_UPDATES[rUp][0], zeile: evo(w) + "Level " + st + "/12", balken: st, preis: voll ? 0 : preis, zeit: bauzeit(daten.einstellungen.bauzeitDrohne, st),
+    name: RAKETEN_UPDATES[rUp][0], zeile: evo(w) + "Level " + st + "/12", balken: st, preis: voll ? 0 : preis, zeit: bauzeit(daten.einstellungen.bauzeit, st),
     wert: kurz(w.wirkung), nachher: voll || w.nachher(rUp) === w.wirkung ? "" : kurz(w.nachher(rUp)), info: w.name,
     zusatz: w.rang < 11 ? "Alle 12 auf Level 12, dann kommt Evo " + (w.rang + 2) + "." : "",
     grund: w.wartet ? "🔒 Bauplan fehlt" : voll ? "Fertig" : "",
@@ -4429,7 +4428,6 @@ async function start() {
     meldung: (t) => kurzMeldung(t),
     ausbauLauf,
     bauzeit: (von) => bauzeit(daten.einstellungen.bauzeit, von),
-    bauzeitDrohne: (von) => bauzeit(daten.einstellungen.bauzeitDrohne, von),
     zaehlen: tagZaehlen,
     geaendert: () => {
       anzeigeAktualisieren();

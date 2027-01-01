@@ -650,7 +650,7 @@ export function mechSeite(fenster, api) {
     mKarte.zeigen({
       art: "muni", i: [mWahl, mUp], lauf: api.ausbauLauf("muni"), geld: mGeld, wahl: mUp,
       kacheln: mu.lv.map((l, k) => ({ text: zu ? "" : "Lv " + l, zu, fertig: l >= 12, up: !zu && l < 12 && mGeld >= bt.muniPreis(mWahl, k) })),
-      name: MUNI_UPDATES[mUp][0], zeile: bt.munition(mWahl).name + " · Evo " + mu.evo + " · Level " + (zu ? 0 : ml) + "/12", balken: zu ? 0 : ml, preis: mGeht ? bt.muniPreis(mWahl, mUp) : 0, zeit: 5,
+      name: MUNI_UPDATES[mUp][0], zeile: bt.munition(mWahl).name + " · Evo " + mu.evo + " · Level " + (zu ? 0 : ml) + "/12", balken: zu ? 0 : ml, preis: mGeht ? bt.muniPreis(mWahl, mUp) : 0, zeit: api.bauzeit(zu ? 0 : ml),
       wert: schadenUp ? dreiStellen(bt.muniProzent(mWahl)) : "", nachher: schadenUp && mGeht ? dreiStellen(bt.muniProzent(mWahl, mUp)) : "",
       info: zu ? muniZu() : schadenUp ? "Mehr Schaden. " + mText : [mText, mGeht && bt.muniText(mWahl, mUp) !== mText && bt.muniText(mWahl, mUp)],
       zusatz: !zu && mWahl < offen - 1 ? "Wirkt zu 30 %" : !zu && mu.evo < 12 && "Alle 12 auf Level 12, dann kommt Evo " + (mu.evo + 1) + ".",
@@ -666,7 +666,7 @@ export function mechSeite(fenster, api) {
     dKarte.zeigen({
       art: "drohne", i: dWahl, lauf: api.ausbauLauf("drohne"), geld, wahl: dWahl,
       kacheln: drohnen.map((_, i) => ({ text: "Lv " + dr.stufe(i), fertig: dr.stufe(i) >= 12, up: !!dr.kaufbar(i) && geld >= dr.preisBei(i) })),
-      name: SAMMEL_UPDATES[dWahl][0], zeile: "Evo " + dEvo + " · Level " + dSt + "/12", balken: dSt, preis: dGeht ? dr.preisBei(dWahl) : 0, zeit: api.bauzeitDrohne(dSt),
+      name: SAMMEL_UPDATES[dWahl][0], zeile: "Evo " + dEvo + " · Level " + dSt + "/12", balken: dSt, preis: dGeht ? dr.preisBei(dWahl) : 0, zeit: api.bauzeit(dSt),
       wert: dez(100 * wirk()), nachher: dGeht ? dez(100 * wirk(dWahl)) : "",
       info: ["Geld " + prozent(dr.geld, dWahl), "Beute " + prozent(dr.beute, dWahl), (api.bauplaene.welt() ? "Baupläne " : "Baupläne aus Dungeons ") + prozent(dr.bauplaene, dWahl)][gruppe],
       zusatz: dr.plaene() < dEvo ? "Nächste: Boss Zeitalter " + dEvo : naechste,
@@ -696,7 +696,7 @@ export function mechSeite(fenster, api) {
     zKarte.zeigen({
       art: "ziel", i: zWahl, lauf: api.ausbauLauf("ziel"), geld, wahl: zWahl,
       kacheln: ZIEL_UPDATES.map((_, i) => ({ text: "Lv " + zd.stufe(i), zu: zd.gesperrt(i), fertig: zd.stufe(i) >= 12, weg: !zd.sichtbar(i), up: !zGrund(i) && geld >= zd.preis(i) })),
-      name: ZIEL_UPDATES[zWahl][0], zeile: "Evo " + zd.evo() + " · Level " + zSt + "/12", balken: zSt, preis: zGeht ? zd.preis(zWahl) : 0, zeit: api.bauzeitDrohne(zSt),
+      name: ZIEL_UPDATES[zWahl][0], zeile: "Evo " + zd.evo() + " · Level " + zSt + "/12", balken: zSt, preis: zGeht ? zd.preis(zWahl) : 0, zeit: api.bauzeit(zSt),
       wert: "", info: [zd.wert(zWahl) > 0 && ZIEL_UPDATES[zWahl][1](zd.wert(zWahl)), zGeht && ZIEL_UPDATES[zWahl][1](zd.wert(zWahl, 1))],
       zusatz: zd.evo() < 12 ? "Alle 12 auf Level 12, dann kommt Evo " + (zd.evo() + 1) + "." : "",
       grund: zGrund(zWahl),

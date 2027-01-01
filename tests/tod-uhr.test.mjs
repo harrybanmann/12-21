@@ -26,4 +26,13 @@ for (let i = 0; i < 4; i++) k.schritt(0.1);
 assert.equal(k.todRest(), 0);
 assert.equal(k.zustand(true).spielerLeben, 1);
 assert.match(readFileSync(new URL("../js/main.js", import.meta.url), "utf8"), /kampf\.todRest\(\) > 0 \? 1 : spielTempo\(\)/, "echte Sekunden, auch bei doppeltem Tempo");
+// Wrackteile: auch bei wenig Bildern pro Sekunde kommt jedes Teil zur Ruhe (Harry: „wackeln die irgendwie so blöde“)
+const buehne = readFileSync(new URL("../buehne/index.html", import.meta.url), "utf8");
+const auf = buehne.match(/if\(q\.y>b\)\{(const f=.*?)q\.vx\*=/)[1].replace(/if\(f>7\)\{.*?\}/, "if(f>7)beben++;");
+const bild = new Function("q", "dt", "b", "let beben=0;q.vy+=2.1*dt;q.y+=q.vy*dt;if(q.y>b){" + auf + "q.am=1}return beben");
+for (const fps of [60, 30, 13]) {
+  const q = { y: 0, vy: -33 }, dt = (1000 / fps / 70) * 11;
+  for (let i = 0; i < 2 * fps; i++) bild(q, dt, 100);
+  for (let i = 0; i < fps; i++) { assert.equal(bild(q, dt, 100), 0, "kein Beben mehr bei " + fps); assert.equal(q.y, 100, "liegt still bei " + fps); }
+}
 console.log("tod-uhr: ok");

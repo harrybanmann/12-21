@@ -2183,7 +2183,7 @@ function todStep(dt){const D=TOD;if(!D)return;const v=D.t,t=D.t=TODREST>.6&&v<TW
   for(const[z,x,y,q]of [[47,190,200,.7],[51,340,290,.7],[64,150,330,.3],[78,300,320,.35],[92,230,320,.25]])if(auf(z)){AIR=STILL=1;boom(bx(x),by(y),q);AIR=STILL=0}
   for(const n in T){const q=T[n];if(!q.frei)continue;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=2.1*dt;q.r+=q.vr*dt;
    const h=(Math.abs(Math.sin(q.r))*q.w+Math.abs(Math.cos(q.r))*q.h)*.46*S,b=GYb+(n==='kopf'?16:n==='ruck'?4:22)-h;
-   if(q.y>b){q.y=b;if(q.vy>7){dirt(q.x,GYb+8,6);D.st=Math.max(D.st,3)}q.vy=q.vy>4?-q.vy*.32:0;q.vx*=.62;q.vr*=.5;q.am=1}
+   if(q.y>b){const f=q.vy-2.1*dt; /* Tempo ohne den Fall dieses Bildes, sonst prallt ein liegendes Teil ewig neu ab. Jedes Teil federt nur einmal */q.y=b;if(f>7){dirt(q.x,GYb+8,6);D.st=Math.max(D.st,3)}q.vy=f>4&&!q.am?-f*.32:0;q.vx*=.62;q.vr*=.5;q.am=1}
    if(q.am){const z=Math.round(q.r/q.mod)*q.mod+.09;q.r+=(z-q.r)*Math.min(1,.16*dt);q.vx*=Math.pow(.9,dt)}
    if(!q.am&&PF.length<640&&p(1.1))PF.push({x:q.x,y:q.y,age:0,life:rnd(18,28),sz:rnd(22,38),vx:rnd(-.3,.3),vy:rnd(-.6,0),dark:1,hot:1})}
   const u=Math.min(1,(t-TB)/9),s=1-(1-u)*(1-u);T.rumpf.r=.2*s;T.rumpf.y=by(T.rumpf.m[1]+34*s);T.wanne.r=-.022*s;T.wanne.y=by(T.wanne.m[1]+4*s);

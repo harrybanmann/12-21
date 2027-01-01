@@ -8,7 +8,7 @@ import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?
 import { testEnde } from "./test-ende.js?v=220";
 import { karte as ausbauKarte, karteHtml as ausbauHtml } from "./ausbau-karte.js?v=220";
 import { RIG_EXTRA, ausbauBuchen, ausbauDauer, bauzeit, bauSchritt, kategorie, restKurz } from "./bauzeit.js?v=220";
-import { kampfSystem } from "./kampf.js?v=220";
+import { kampfSystem, TOD_SEKUNDEN } from "./kampf.js?v=220";
 import { tierSystem } from "./tiere.js?v=220";
 import { dungeonSystem } from "./dungeons.js?v=220";
 import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=220";
@@ -798,7 +798,10 @@ function kampfZeichnen() {
     }
   }
   $("tod-uhr").hidden = !z.tod;
-  if (z.tod) schreib("tod-zahl", String(Math.ceil(z.tod)));
+  if (z.tod) {
+    schreib("tod-zahl", String(Math.ceil(z.tod)));
+    $("tod-uhr").style.setProperty("--f", 100 * (1 - z.tod / TOD_SEKUNDEN) + "%");
+  }
   $("spieler-balken").style.width = (100 * z.spielerLeben) / z.maxLeben + "%";
   schreib("spieler-leben", zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben)));
 

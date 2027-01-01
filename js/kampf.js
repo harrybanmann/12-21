@@ -5,7 +5,7 @@
 import { zielFolge } from "./zieldrohne.js?v=220";
 import { tagNummer } from "./forschung.js?v=220";
 
-const TOD_SEKUNDEN = 5; // kleine Strafe: so lange fehlt der Mech nach dem Tod (Harry 01.01.2027)
+export const TOD_SEKUNDEN = 5; // kleine Strafe: so lange fehlt der Mech nach dem Tod (Harry 01.01.2027)
 const PORTAL_SEKUNDEN = 3.2; // so lange steht der Mech, während die Portale aufgehen und die Gegner herauskommen
 // Harry 30.12.: ab Level 8, 18 … 88 hängt der nächste Schlachtkreuzer schon hinten am Himmel, auf Level 10 bis 90 kommt er nach vorn
 export const kreuzerNah = (s) => s <= 90 && (s % 10 >= 8 || (s > 0 && s % 10 === 0));

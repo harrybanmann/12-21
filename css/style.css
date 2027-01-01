@@ -294,10 +294,13 @@ textarea {
   padding: 8px 18px; font-size: 16px; text-align: center;
 }
 /* Uhr nach dem Tod des Mechs: hell auf dunkel, gut lesbar (Harry 01.01.2027) */
-#tod-uhr { position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 6; padding: 8px 20px; text-align: center; color: #fff; background: #0b0f16e6; border: 2px solid #ffb347; border-radius: 10px; pointer-events: none; }
+/* Uhr nach dem Mech-Tod: dasselbe Schild wie „Ausbauen“, samt gewählter Farbe und Balken (Harry 01.01.2027) */
+#tod-uhr { position: fixed; left: 50%; top: 44%; translate: -50% -50%; z-index: 6; box-sizing: border-box; width: min(330px, 92vw); height: 74px; padding: 0 46px 8px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0 solid #0000; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 48px stretch; color: var(--schild-ton, #1b1400); font: 700 21px/1 Rajdhani, Inter, sans-serif; text-transform: uppercase; white-space: nowrap; filter: drop-shadow(0 6px 10px #000a); pointer-events: none; animation: tod-schild .3s cubic-bezier(.2, .9, .3, 1); }
 #tod-uhr[hidden], body.im-menue #tod-uhr { display: none; }
-#tod-uhr span { display: block; font-size: 16px; }
-#tod-uhr b { display: block; font-size: 52px; line-height: 1; color: #ffb347; }
+#tod-uhr b { min-width: .62em; font-size: 46px; line-height: 1; text-align: center; }
+#tod-uhr::after { content: ""; position: absolute; inset: auto 52px 9px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, currentColor var(--f, 0%), color-mix(in srgb, currentColor 22%, #0000) var(--f, 0%)); }
+@keyframes tod-schild { from { opacity: 0; transform: translateY(-24px); } }
+@media (prefers-reduced-motion: reduce) { #tod-uhr { animation: none; } }
 @media (max-height: 500px) { #tod-uhr { top: 30%; } }
 #lade-fehler {
   position: fixed; inset: 0; z-index: 30;

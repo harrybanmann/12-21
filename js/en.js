@@ -1745,6 +1745,7 @@ export default {
   "Geschafft. Schließe jetzt das Fenster.": "Done. Now close the window.",
 
   // neuigkeiten.json
+  "Auch das Muster „Ausbauen“ in den Einstellungen tauscht beim Antippen die Farben": "The “Upgrade” sample in the settings now swaps its colors when you tap it, too",
   "Der Ausbauen-Knopf tauscht beim Antippen die Farben, passend zu deinem Schild": "The upgrade button now swaps its colors when you tap it, matching your sign",
   "In der Rangliste stehen jetzt die Titel aller Spieler, die ihn zeigen": "The leaderboard now shows the titles of all players who share theirs",
   "Schon dabei? Schalte in der Rangliste „Alle Mitspieler dürfen meinen Titel sehen“ ein": "Already on it? Turn on “All players may see my title” in the leaderboard",

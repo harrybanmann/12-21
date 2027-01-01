@@ -1,8 +1,8 @@
 // Ausbau-Fenster nach dem Bauteile-Muster (Harry 01.01.2027: „so sollen alle Menüs aussehen“): Kacheln mit grünem Pfeil, Name,
 // vorher › nachher, zwölf Stufen und ein Metall-Knopf. Immer nur eine Stufe. Aussehen: css/ausbau-karte.css.
-import { fehlen } from "./antwort.js?v=223";
-import { restKurz } from "./bauzeit.js?v=223";
-import { wirkungFarbe } from "./farben.js?v=223";
+import { fehlen } from "./antwort.js?v=224";
+import { restKurz } from "./bauzeit.js?v=224";
+import { wirkungFarbe } from "./farben.js?v=224";
 
 // Läuft gerade etwas: Text für den Knopf und der Fortschritt. null = frei
 export function laufText(lauf, art, i = 0) {

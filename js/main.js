@@ -6,7 +6,7 @@ import { alsPilot, pilotFragen, pilotSetzen } from "./pilot.js?v=215";
 import { fensterWache } from "./fenster.js?v=215";
 import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=215";
 import { testEnde } from "./test-ende.js?v=215";
-import { bauzeit, bauSchritt, restKurz } from "./bauzeit.js?v=215";
+import { ausbauBuchen, ausbauDauer, bauzeit, bauSchritt, restKurz } from "./bauzeit.js?v=215";
 import { kampfSystem } from "./kampf.js?v=215";
 import { tierSystem } from "./tiere.js?v=215";
 import { dungeonSystem } from "./dungeons.js?v=215";
@@ -162,7 +162,18 @@ const stufe = (u) => seite().upgrades[u.id] || 0;
 const bauLauf = () => (seite().upgradeLauf ||= {});
 const laeuft = (u) => u.id in bauLauf();
 // Harry 01.01.: immer nur ein Upgrade gleichzeitig, das nächste erst nach der Wartezeit
-const bauBelegt = () => Object.keys(bauLauf()).length > 0;
+const bauBelegt = () => !!stand.gemeinsam.ausbauLauf || Object.keys(bauLauf()).length > 0;
+const bauRest = () => stand.gemeinsam.ausbauLauf?.rest ?? Object.values(bauLauf())[0]; // Restzeit von dem, was gerade läuft
+// Für die Ausbau-Fenster: was läuft, auch wenn es ein Upgrade von „Waffe und Werte“ ist
+const ausbauLauf = () => stand.gemeinsam.ausbauLauf || (bauBelegt() ? { art: "upgrade", rest: bauRest() } : null);
+// Tech-Baum, Drohnen und Schild warten wie die Upgrades (Harry 01.01.2027)
+const warten = (art) => ({
+  belegt: bauBelegt,
+  starten: (i, n, von) => {
+    const ganz = ausbauDauer(daten.einstellungen.bauzeit, von, n);
+    stand.gemeinsam.ausbauLauf = { art, i, n, rest: ganz, ganz };
+  },
+});
 const kaufbar = (u) => !bauBelegt() && stufe(u) < capOf(u) && guthaben() >= kosten(u);
 // Harry 17.11.2026: Jedes Zeitalter erweitert die Upgrades um 100 Stufen (1. bis 100, 2. bis 200 …), die alten Stufen bleiben.
 // Jede Stufe zählt mit dem Wert ihres Zeitalters.
@@ -1007,7 +1018,7 @@ function upgradeInfo(u) {
       zeilen: [upgradeText(u) + " je Stufe.", ...(voll ? [] : [upgradeGewinn(u), wartezeitZeile(u)].filter(Boolean)), marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
       knoepfe: [
         {
-          text: voll ? "Maximum" : laeuft(u) ? "Läuft · " + restKurz(bauLauf()[u.id]) : bauBelegt() ? "Erst fertig warten · " + restKurz(Object.values(bauLauf())[0]) : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
+          text: voll ? "Maximum" : laeuft(u) ? "Läuft · " + restKurz(bauLauf()[u.id]) : bauBelegt() ? "Erst fertig warten · " + restKurz(bauRest()) : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
           aus: voll || bauBelegt() || (guthaben() < kosten(u) && fehlen(kosten(u), guthaben())),
           aktion: () => {
             kaufen(u);
@@ -2480,6 +2491,14 @@ function stufeBuchen(u) {
 }
 // Zeit um: erst jetzt steigt die Stufe.
 function bauTakt(sekunden) {
+  const a = stand.gemeinsam.ausbauLauf;
+  if (a && (a.rest -= sekunden) <= 0) {
+    stand.gemeinsam.ausbauLauf = null;
+    ausbauBuchen(stand.gemeinsam, a);
+    kurzMeldung("Ausbau fertig: " + { tech: "Tech-Baum", drohne: "Sammel-Drohne", ziel: "Ziel-Drohne", schild: "Schutzschild" }[a.art]);
+    anzeigeAktualisieren();
+    sichern();
+  }
   const fertig = bauSchritt(bauLauf(), sekunden);
   for (const id of fertig) {
     const u = daten.upgrades.find((x) => x.id === id);
@@ -2500,7 +2519,7 @@ function bauTakt(sekunden) {
   const u = zeile && daten.upgrades.find((x) => x.id === zeile.dataset.bau);
   if (u && laeuft(u)) wartezeitZeile(u, zeile);
   if (u && bauBelegt()) {
-    const knopf = $("info-knoepfe").firstElementChild, text = (laeuft(u) ? "Läuft · " : "Erst fertig warten · ") + restKurz(laeuft(u) ? bauLauf()[u.id] : Object.values(bauLauf())[0]);
+    const knopf = $("info-knoepfe").firstElementChild, text = (laeuft(u) ? "Läuft · " : "Erst fertig warten · ") + restKurz(laeuft(u) ? bauLauf()[u.id] : bauRest());
     if (knopf && knopf.textContent !== text) knopf.textContent = text;
   }
   if (offen)
@@ -4215,9 +4234,9 @@ async function start() {
       return g.statistik[id];
     },
   });
-  sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.basisKosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen });
-  zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), schildDa: () => schild.hatPlan(), schildStufe: () => schild.stufe(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen });
-  schild = schildSystem({ stufe: () => stand.gemeinsam.schild, setzen: (n) => (stand.gemeinsam.schild = n), daten: () => daten.einstellungen.schild, schneller: () => zielDrohne.schild(), hoechstes: () => hoechstes(), guthaben, bezahlen });
+  sammelDrohne = drohnenSystem({ stand: () => stand.gemeinsam.drohne, daten: () => daten.einstellungen.drohne, kosten: (l, evo) => bauteile.basisKosten(l, evo), plaene: () => bauplaene.drohnen(), bezahlen, ...warten("drohne") });
+  zielDrohne = zielSystem({ stand: () => stand.gemeinsam.zieldrohne, hoechstes: () => hoechstes(), schildDa: () => schild.hatPlan(), schildStufe: () => schild.stufe(), kosten: (n) => 2 * daten.einstellungen.tech.kosten[n - 1], bezahlen, ...warten("ziel") });
+  schild = schildSystem({ stufe: () => stand.gemeinsam.schild, setzen: (n) => (stand.gemeinsam.schild = n), daten: () => daten.einstellungen.schild, schneller: () => zielDrohne.schild(), hoechstes: () => hoechstes(), guthaben, bezahlen, ...warten("schild") });
   lookAnwenden(look()); // schon vor dem ersten Kampfbild, sonst sind die Menüs kurz farblos
   kampf = kampfSystem({
     zeitreisen, // für die Boss-Müdigkeit: nach einer Zeitreise gilt die zweite Regel
@@ -4287,7 +4306,7 @@ async function start() {
     teile: { suche: (za) => teile.suche(za), alleDa: () => teile.alleDa(), bauplan: (id) => teile.bauplan(id), bonus: (w) => teile.bonus(w) },
   });
   bauplaene.mechSchritt(hoechstes(), 1);
-  forschung = forschungSystem({ hoechstes: () => hoechstes(), stand: () => stand.gemeinsam.forschung, hatPlan: bauplaene.hatTech, kosten: (z) => daten.einstellungen.tech.start[z], guthaben, bezahlen });
+  forschung = forschungSystem({ hoechstes: () => hoechstes(), stand: () => stand.gemeinsam.forschung, hatPlan: bauplaene.hatTech, kosten: (z) => daten.einstellungen.tech.start[z], guthaben, bezahlen, ...warten("tech") });
   const techWert = tech.wert;
   // Zeitmaschine und Mining-Zubehör wirken auf dieselben Werte wie Tech- und Perma-Baum.
   bunker = bunkerSystem({ stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, hoechstes: () => hoechstes(), kosten: (s) => daten.einstellungen.tech.kosten[s], bezahlen });
@@ -4351,6 +4370,8 @@ async function start() {
     zeitreise: zeitreiseInfo,
     reise: () => ({ level: perma.reiseLevel(), ertrag: perma.ertrag() }),
     meldung: (t) => kurzMeldung(t),
+    ausbauLauf,
+    bauzeit: (von, n) => ausbauDauer(daten.einstellungen.bauzeit, von, n),
     zaehlen: tagZaehlen,
     geaendert: () => {
       anzeigeAktualisieren();

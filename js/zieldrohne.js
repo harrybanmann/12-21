@@ -25,16 +25,19 @@ export const zielFolge = (gegner, wahl) =>
 export function zielSystem(api) {
   const w = (i) => api.stand()[i];
   const hoechstStufe = () => Math.min(12, api.hoechstes());
-  const preis = (i) => (w(i) < 12 ? api.kosten(w(i) + 1) : 0);
+  const preis = (i, mehr = 0) => (w(i) + mehr < 12 ? api.kosten(w(i) + mehr + 1) : 0);
   return {
     stufe: w,
     max: hoechstStufe,
     sichtbar: (i) => i !== SCHILD_HILFE || !!api.schildDa?.(),
     gesperrt: (i) => i === SCHILD_HILFE && !api.schildStufe?.(), // erst den Schutzschild kaufen, gekaufte Stufen bleiben
     preis,
-    kaufen(i) {
-      if (this.gesperrt(i) || w(i) >= hoechstStufe() || !api.bezahlen(preis(i))) return false;
-      api.stand()[i]++;
+    kaufen(i, menge = 1) {
+      if (api.belegt?.() || this.gesperrt(i)) return false;
+      let k = 0;
+      while (k < menge && w(i) + k < hoechstStufe() && api.bezahlen(preis(i, k))) k++;
+      if (!k) return false;
+      api.starten ? api.starten(i, k, w(i)) : (api.stand()[i] += k);
       return true;
     },
     baubar: (guthaben) => ZIEL_UPDATES.some((_, i) => (i !== SCHILD_HILFE || !!api.schildStufe?.()) && w(i) < hoechstStufe() && guthaben >= preis(i)),

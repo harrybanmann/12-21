@@ -1,5 +1,5 @@
 import { rigsPruefen } from "./rigs.js?v=215";
-import { bauPruefen } from "./bauzeit.js?v=215";
+import { ausbauPruefen, bauPruefen } from "./bauzeit.js?v=215";
 import { handelPruefen } from "./handel.js?v=215";
 import { neueForschung, forschungPruefen } from "./forschung.js?v=215";
 import { reiseExp, permaBaum } from "./perma.js?v=215";
@@ -86,6 +86,7 @@ export function neuerStand(startZeitalter) {
       mech: neuerMech(),
       drohne: drohnePruefen(),
       schild: 0,
+      ausbauLauf: null, // laufender Ausbau von Tech-Baum, Drohnen oder Schild (js/bauzeit.js)
       bunker: bunkerPruefen(),
       wehr: wehrPruefen(),
       zieldrohne: zielPruefen(),
@@ -291,6 +292,7 @@ export function pruefen(stand) {
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
   stand.gemeinsam.drohne = drohnePruefen(stand.gemeinsam.drohne, stand.gemeinsam.zieldrohne);
   stand.gemeinsam.schild = schildPruefen(stand.version < 23 && Number(stand.gemeinsam.schild) === 11 ? 12 : stand.gemeinsam.schild);
+  stand.gemeinsam.ausbauLauf = ausbauPruefen(stand.gemeinsam.ausbauLauf);
   stand.gemeinsam.bunker = bunkerPruefen(stand.gemeinsam.bunker);
   stand.gemeinsam.wehr = wehrPruefen(stand.gemeinsam.wehr);
   stand.gemeinsam.zieldrohne = zielPruefen(stand.gemeinsam.zieldrohne);

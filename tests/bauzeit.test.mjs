@@ -27,6 +27,7 @@ const teil = (n) => main.match(new RegExp("function " + n + "\\([\\s\\S]*?\\n}")
 let geld = 100;
 const seite = { upgrades: {}, waehrungen: {}, upgradeLauf: {} }, u = { id: "keule", maxStufe: 12 };
 const welt = new Function("seite", "u", "g", "zeiten", "bauzeit", "bauSchritt", "restKurz", `
+  const stand = { gemeinsam: { ausbauLauf: null } };
   const stufe = () => seite.upgrades.keule || 0, capOf = () => 12, kosten = () => 10, guthaben = () => g.geld, waehrung = () => ({ id: "w" });
   ${main.match(/const bauLauf = [\s\S]*?const kaufbar = .*/)[0].replace("seite().", "seite.").replace("seite()", "seite")}
   const daten = { upgrades: [u], einstellungen: { bauzeit: zeiten } }, testModus = false;

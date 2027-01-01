@@ -25,15 +25,17 @@ export function drohnenSystem(api) {
       return Math.max(d().plaeneJeStufe * n, (1 + 0.0025 * n) * (1 + 0.005 * alt(1)) - 1); // rechts: Wert vor dem 28.12.2026
     },
     kaufbar: (menge) => plan(menge).length,
+    preisBei: (mehr) => preis(s().stufe + mehr),
     preis: (menge) => plan(menge).reduce((a, x) => a + preis(x), 0),
     // Baut, solange Geld und Bauplan reichen. Gibt die Zahl der gebauten Level zurück.
     bauen(menge) {
+      if (api.belegt?.()) return 0;
       let n = 0;
       for (const x of plan(menge)) {
         if (!api.bezahlen(preis(x))) break;
-        s().stufe = x + 1;
         n++;
       }
+      if (n) api.starten ? api.starten(0, n, s().stufe - 1) : (s().stufe += n);
       return n;
     },
   };

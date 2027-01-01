@@ -116,8 +116,8 @@ export function forschungSystem(api) {
     },
     forschen(z, k, wunsch) {
       const n = kaufbar(z, k, wunsch);
-      if (!n || !api.bezahlen(preis(z, k, n))) return 0;
-      f().stufen[z][k] += n;
+      if (api.belegt?.() || !n || !api.bezahlen(preis(z, k, n))) return 0;
+      api.starten ? api.starten([z, k], n, stufe(z, k)) : (f().stufen[z][k] += n);
       return n;
     },
     // Es zählt nur die höchste Marke, deshalb bringt Zurückfallen nichts.

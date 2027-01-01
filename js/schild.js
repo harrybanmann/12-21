@@ -12,13 +12,18 @@ export function schildSystem(api) {
     hatPlan: () => api.hoechstes() >= d().abZeitalter[0], // Boss 1 gibt ihn sicher, so haben ihn auch alte Spielstände
     ab,
     abStufe: (i) => d().abZeitalter[i],
-    preis: () => d().preise[n()] || 0,
+    preis: (mehr = 0) => d().preise[n() + mehr] || 0,
+    // so viele Stufen gibt das erreichte Zeitalter gerade her
+    grenze: () => (system.hatPlan() ? d().abZeitalter.slice(n(), SCHILD_STUFEN).filter((z) => api.hoechstes() >= z).length : 0),
     anteil: (stufe = n()) => (stufe > 0 ? d().anteile[stufe - 1] : 0), // vom Leben des Mechs
     offen: () => !system.fertig() && api.hoechstes() >= ab(),
     baubar: () => system.offen() && api.guthaben() >= system.preis(),
-    kaufen() {
-      if (!system.offen() || !api.bezahlen(system.preis())) return false;
-      api.setzen(n() + 1);
+    kaufen(menge = 1) {
+      if (api.belegt?.() || !system.offen()) return false;
+      let k = 0;
+      while (k < Math.min(menge, system.grenze()) && api.bezahlen(system.preis(k))) k++;
+      if (!k) return false;
+      api.starten ? api.starten(0, k, n()) : api.setzen(n() + k);
       return true;
     },
     // für js/kampf.js; schneller = Schild-Hilfe der Ziel-Drohne, die Wartezeit bleibt immer gleich

@@ -10,9 +10,9 @@ const MERKER = "the-game-rangliste"; // eigener Schlüssel: Name, Zustimmung und
 // Jeder Buchstabe darf verdoppelt sein. LANG gilt auch über Leerzeichen und Punkte hinweg, KURZ nur im einzelnen Wort
 // (sonst wäre „Lena Zimmer“ gesperrt), EXAKT nur als ganzes Wort („Barsch“, „Hancock“ bleiben frei).
 const dehnen = (woerter) => woerter.split(",").map((w) => [...w].map((c) => c + "+").join("")).join("|");
-export const LANG = dehnen("pimmel,sackratte,sacksau,sackgesicht,arschloch,arschgeige,arschgesicht,arschkrampe,schlampe,hurensohn,scheiss,schwuchtel,missgeburt,motherfucker,asshole,dickhead,cocksucker,siegheil,hitler,faggot,bastard,bollocks,moderator,hblabs");
+export const LANG = dehnen("pimmel,sackratte,sacksau,sackgesicht,arschloch,arschgeige,arschgesicht,arschkrampe,schlampe,hurensohn,scheiss,schwuchtel,missgeburt,motherfucker,asshole,dickhead,cocksucker,siegheil,hitler,faggot,bastard,bollocks,moderator,hblabs,ritzenlurch,arschritze,schwanzlutscher,drecksau,drecksack,hackfresse,pissnelke,pissgesicht,nuttensohn,hurenbock");
 export const KURZ = [dehnen("fuck,shit,fotz,wichs,wixx,wixer,nigg,porn,penis,vagina,fick,muschi,titte,nutte,kacke,pisse,möse,bitch,whore,slut,cunt,dildo,pussy,wanker,retard,spast,kanake,admin"), "(^|[^c])h+u+r+e+", "(^|[^g])n+a+z+i+($|[^fmr])"].join("|");
-export const EXAKT = dehnen("arsch,sex,anal,anus,cock,rape,rapist,fag,kys,twat,mongo");
+export const EXAKT = dehnen("arsch,sex,anal,anus,cock,rape,rapist,fag,kys,twat,mongo,ritze,pisser,spacko,nutten");
 // iPhones vor iOS 16 kennen AbortSignal.timeout nicht: Rangliste und Online-Sicherung meldeten dort immer „Keine Verbindung“.
 // shortcut: dort ohne eigene Zeitgrenze, der Browser bricht selbst ab; mit eigenem Zeitgeber nachrüsten, falls Anfragen dort hängen bleiben
 export const frist = (ms) => AbortSignal.timeout?.(ms);

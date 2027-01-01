@@ -34,6 +34,7 @@ const welt = new Function("seite", "u", "g", "zeiten", "bauzeit", "bauSchritt", 
   const daten = { upgrades: [u], einstellungen: { bauzeit: zeiten } }, testModus = false;
   const protokoll = () => {}, upgradeName = () => "", tagZaehlen = () => {}, sprungZeigen = () => {}, anzeigeAktualisieren = () => {}, sichern = () => {};
   const $ = () => ({ hidden: true });
+  const evoStand = () => [], evoMelden = () => {};
   ${teil("stufeBuchen").replace("seite().waehrungen[waehrung().id] = guthaben() - preis;", "g.geld -= preis;")}
   ${teil("bauTakt").replace("seite().upgrades", "seite.upgrades").replace("a, seite()", "a, seite")}
   return { stufeBuchen, bauTakt, kaufbar, warten, bauBelegt, stand, meldungen };

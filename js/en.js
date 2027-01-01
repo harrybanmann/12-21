@@ -97,6 +97,7 @@ export default {
   "Geld": "Money",
   "Basis": "Base",
   "Raum ansehen": "View room",
+  "Neue Evo erreicht": "New evo reached",
   "Menü und Einstellungen": "Menu and settings",
   "Energie": "Energy",
   "Ton aus": "Sound off",

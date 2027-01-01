@@ -2518,23 +2518,34 @@ function stufeBuchen(u) {
   return true;
 }
 const AUSBAU_NAME = { tech: "Tech-Baum", drohne: "Sammel-Drohne", ziel: "Ziel-Drohne", schild: "Schutzschild", teil: "Bauteil", muni: "Munition", rakete: "Rakete", werkstatt: "Raketen-Werkstatt", bunker: "Bunker", wehr: "Verteidigung", firma: "Firma", farm: "Mining", teile: "Zubehör", rig: "Rig-Shop", perma: "Perma-Baum" };
+// Alle Evo-Stufen auf einen Blick, für das Fenster „Neue Evo erreicht“ (Harry 01.01.2027)
+const evoStand = () => [
+  ["Bauteile", bauteile.evo()],
+  ...Array.from({ length: bauteile.muniOffen() }, (_, i) => [bauteile.munition(i).name, bauteile.muniStand(i).evo]),
+  ["Sammel-Drohne", sammelDrohne.evo()], ["Ziel-Drohne", zielDrohne.evo()],
+  ...faehigkeiten.aktive().map((i) => faehigkeiten.werte(i)).map((w) => [w.name, w.rang + 1]),
+];
+// Nicht über ein offenes Fenster (z. B. „Willkommen zurück“) legen, sondern danach zeigen
+const evoMelden = (zeilen) => (document.querySelector(".fenster:not([hidden])") ? setTimeout(() => evoMelden(zeilen), 500) : infoZeigen(() => ({ titel: "Neue Evo erreicht", zeilen, knoepfe: [{ text: "Weiter", zu: true, aktion: () => {} }] })));
 // Zeit um: erst jetzt steigt die Stufe.
 function bauTakt(sekunden) {
   const da = [], evoDa = [];
   for (const [k, a] of Object.entries(laeufe())) {
     if ((a.rest -= sekunden) > 0) continue;
     delete laeufe()[k];
-    const evo = bauteile.evo(), muni = bauteile.muniOffen(), wert = a.art === "teil" ? bauteile.wert(a.i) : 0;
+    const vorher = new Map(evoStand()), muni = bauteile.muniOffen(), evo = bauteile.evo(), wert = a.art === "teil" ? bauteile.wert(a.i) : 0;
     ausbauBuchen(stand.gemeinsam, a, seite());
     const neu = bauteile.evo() > evo;
-    if (neu) evoDa.push("EVO " + bauteile.evo() + "!" + (bauteile.muniOffen() > muni ? " Neue Munition: " + bauteile.munition().name : ""));
-    else da.push(AUSBAU_NAME[a.art]);
+    for (const [name, e] of evoStand()) if (vorher.has(name) && e > vorher.get(name)) evoDa.push(name + ": Evo " + e);
+    if (bauteile.muniOffen() > muni) evoDa.push("Neue Munition: " + bauteile.munition().name);
+    if (!neu) da.push(AUSBAU_NAME[a.art]);
     if (a.art === "teil") mechZeichnen.teilFertig(a.i, neu ? 0 : bauteile.wert(a.i) - wert);
     if (a.art === "rakete" || a.art === "werkstatt") faehigkeitenZeichnen();
   }
   if (da.length || evoDa.length) {
     // mehrere auf einmal fertig (nach einer Pause): eine Meldung, die neue Evo geht vor
-    kurzMeldung(evoDa[0] || (da.length > 1 ? "Ausbau fertig: " + da.length + " Stück" : "Ausbau fertig: " + da[0]));
+    if (evoDa.length) evoMelden(evoDa);
+    else kurzMeldung(da.length > 1 ? "Ausbau fertig: " + da.length + " Stück" : "Ausbau fertig: " + da[0]);
     anzeigeAktualisieren();
     if (!$("info").hidden) infoZeichnen();
     sichern();

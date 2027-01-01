@@ -513,7 +513,7 @@ export function mechSeite(fenster, api) {
   const q = seiteBauen(
     fenster,
     '<link rel="stylesheet" href="css/zentrale.css?v=232"><link rel="stylesheet" href="css/zentrale-effekte.css?v=232"><link rel="stylesheet" href="css/zentrale-holo.css?v=232"><link rel="stylesheet" href="css/bauteil-ansicht.css?v=232"><link rel="stylesheet" href="css/teil-bild.css?v=232"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
-      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="pultbild" alt=""><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '<div id="mszene" hidden></div></div>' + platzHtml() +
+      '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><i id="vschatten" aria-hidden="true"></i><img id="pultbild" alt=""><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '<div id="mszene" hidden></div></div>' + platzHtml() +
       '<div id="auswahl" hidden><div id="wahlkopf"><b class="h" id="wahltitel"></b><button id="wahlzu" type="button" aria-label="Auswahl schließen">✕</button></div><p id="vatersatz" hidden></p>' +
       '<div class="seite" id="bauteile">' + karteHtml +
       '<div id="evo"><b class="go" id="evotext"></b><div class="bal"><i id="evobalken"></i></div><span id="evozahl"></span></div></div>' +

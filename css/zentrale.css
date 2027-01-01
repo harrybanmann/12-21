@@ -11,7 +11,7 @@
 .uhtml #ausruestung-bereich #buehne{transition:background-image .6s}
 .uhtml #ausruestung-bereich #buehne.stufe{background:var(--werkstatt) center bottom/cover no-repeat,var(--z-halle)}
 :host([data-effekte=aus]) #ausruestung-bereich #buehne{transition:none}
-#plattform{position:absolute;z-index:0;left:76px;bottom:17px;width:285px;height:121px;background:url(../bilder/zentrale/plattform.webp?v=232) center/100% 100%}
+#plattform{position:absolute;z-index:0;left:76px;bottom:17px;width:285px;height:121px}
 /* Die Ketten liegen auf der Linie 58 unter der Plattform-Oberkante (Mitte der Fläche), also 80 über dem Bühnenrand, und mittig bei 218.
    --ku, --kx, --kw kommen je Evo aus KETTE in js/zentrale.js. Der Schatten hängt an der Plattform und fährt so mit der Hebebühne. */
 .uhtml #ausruestung-bereich #mechbild{position:absolute;z-index:1;left:calc(218px - var(--kx,.5)*224px);bottom:calc(80px - (1 - var(--ku,1))*191px);width:224px;height:191px;max-width:none;margin:0;translate:none;scale:1}
@@ -22,6 +22,8 @@
    Das Pult endet bei 117, die Ketten beginnen bei 124. Neues Bild gleicher Größe: nur die Datei tauschen. */
 #pultbild{position:absolute;z-index:3;left:8px;bottom:6px;width:109px;height:169px;pointer-events:none}
 .uhtml #ausruestung-bereich #vater{z-index:3;left:8px;bottom:6px;width:109px;height:169px;background:none}
+#vschatten{position:absolute;z-index:2;left:0;bottom:0;width:132px;height:24px;border-radius:50%;background:radial-gradient(closest-side,#000c 30%,#0007 65%,#0000);pointer-events:none}
+#buehne :is(#pultbild,#vater,#vatertipp,#vatertipp2){filter:brightness(.84) saturate(.8) sepia(.1) drop-shadow(6px 1px 5px #000a)}
 /* Dasselbe Bild mit tippendem Zeigefinger liegt deckungsgleich darüber und blendet beim Tippen ein */
 #vatertipp2,#vatertipp{position:absolute;z-index:3;left:8px;bottom:6px;width:109px;height:169px;pointer-events:none;opacity:0}
 /* Mann und Pult liegen eine Ebene über den Linien (#zlinien, 2): Die Linie zum Mech lief sonst quer über das Pult (Schaltzentrale 28.12.) */
@@ -82,12 +84,12 @@ i.arm.r i:is(.bo,.bu,.teil){display:none}i.arm.r .gr::before{left:2.5px;top:-11.
 @keyframes schweben{from{translate:0 -3px}to{translate:0 4px}}
 
 /* ---------- Mehr Bewegung (Harry 28.12.: „Hoffe kommen noch mehr Animationen rein“). Der Mech selbst steht ruhig. ---------- */
-/* Scheinwerfer: drei Kegel von der Decke, gehen beim Öffnen nacheinander an (Klasse „auf“ setzt js/zentrale.js) */
-.zkegel{position:absolute;z-index:1;top:12px;width:104px;height:74%;pointer-events:none;mix-blend-mode:screen;opacity:.26;background:linear-gradient(var(--z-licht),var(--z-licht-0) 92%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+/* Aus (Harry 01.01.: Licht ohne Lampe): die gemalten Hallen bringen ihre Lampen mit. Früher Scheinwerfer: drei Kegel von der Decke, gehen beim Öffnen nacheinander an (Klasse „auf“ setzt js/zentrale.js) */
+.zkegel{display:none;position:absolute;z-index:1;top:12px;width:104px;height:74%;pointer-events:none;mix-blend-mode:screen;opacity:.26;background:linear-gradient(var(--z-licht),var(--z-licht-0) 92%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
 .zkegel.n0{left:61px}.zkegel.n1{left:144px}.zkegel.n2{left:227px}
 /* Lämpchen am Rand der Hebebühne und am Pult, Monitore flimmern */
 .zlampe,.zled,.zmon{position:absolute;pointer-events:none;mix-blend-mode:screen}
-.zlampe{width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(var(--z-led) 25%,transparent 70%);opacity:.55}
+.zlampe{display:none;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(var(--z-led) 25%,transparent 70%);opacity:.55}
 .zled{width:4px;height:4px;border-radius:50%;background:var(--z-led);box-shadow:0 0 4px var(--z-led)}.zled.w{background:var(--z-led-warn);box-shadow:0 0 4px var(--z-led-warn)}
 .zmon{border-radius:4px;background:linear-gradient(transparent 40%,var(--z-holo-hell) 50%,transparent 60%) 0 0/100% 300%,radial-gradient(var(--z-holo),transparent 75%);opacity:.32}
 /* Er bedient das Pult: Unter seiner Hand leuchten die Tasten im Takt auf */

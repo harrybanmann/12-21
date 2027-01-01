@@ -42,7 +42,8 @@ export function zielSystem(api) {
   };
   // Wirk-Stufe 0 bis 12
   const w = (i, mehr = 0) => Math.max(s().alt[i], ((s().evo - 1) * 12 + s().lv[i] + mehr) / 12);
-  const preis = (i, mehr = 0) => (s().lv[i] + mehr < 12 ? api.kosten(s().evo) / 12 : 0);
+  // günstiger Anlauf (balancing-raketen.md): der Preis steigt mit dem Level, Summe je Evo wie vorher
+  const preis = (i, mehr = 0) => (s().lv[i] + mehr < 12 ? Math.max(1, Math.round(((api.kosten(s().evo) / 12) * (s().lv[i] + mehr + 1)) / 6.5)) : 0);
   const aktiv = () => [...Array(12).keys()].some((i) => w(i) > 0);
   return {
     stufe: (i) => s().lv[i],

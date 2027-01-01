@@ -1,28 +1,33 @@
 // Fähigkeiten (TASK-202, Harry 23.12.2026): 12 Raketen aus dem Rucksack und 12 passive Verbesserungen, je 6 angelegt.
 // Nummer 0 bis 11 = Rakete, 12 bis 23 = Verbesserung der Rakete (Nummer − 12).
-// Harry 01.01.2027: je Rakete 12 Evos × 12 Upgrades × Level 0 bis 12, ab Zeitalter 1, ohne Bauplan (Zahlen: balancing-raketen-und-3-6-12.md).
-// Gespeichert: up[Rakete] = { evo, lv[12] }. stufe[i] ist das abgerundete Mittel (0 bis 143, −1 = Bauplan fehlt) und trägt die Wirkung;
-// die Verstärkung (i + 12) läuft mit der Rakete, ein höherer alter Wert bleibt.
+// Harry 01.01.2027: je Rakete 12 Evos × 12 Upgrades × Level 0 bis 12, ab Fund (Zahlen: balancing-raketen.md).
+// Gespeichert: up[Rakete] = { evo, lv[12], plan, alt: { a, p } }. Upgrade 1 bis 8 (Kern) tragen die Stufe A, 9 bis 12 die Verstärkung P.
+// stufe[i] ist das abgerundete A (0 bis 143, −1 = Bauplan fehlt); stufe[i + 12] ist die alte Verstärkung und wird nur noch beim Umrechnen gelesen.
 export const ANZAHL = 24;
 export const LETZTE = 143;
 const ganz = (x, min) => Math.max(min, Math.floor(Number(x)) || 0);
 
-// [Name, Symbol]: die zwölf Upgrades jeder Rakete
-export const RAKETEN_UPDATES = [["Sprengkopf", "kritSchaden"], ["Zünder", "krit"], ["Treibstoff", "tempo"], ["Düse", "perma-zeitalter-tempo"], ["Leitwerk", "ausweichen"], ["Zielsensor", "bossjaeger"], ["Gehäuse", "block"], ["Ladung", "perma-startstaerke"], ["Lenkrechner", "sammler"], ["Kühlung", "regeneration"], ["Stabilisator", "schutzschild"], ["Splittermantel", "raub"]];
-const neuesUp = (s) => ({ evo: Math.floor(s / 12) + 1, lv: Array(12).fill(s % 12) });
-const upPruefen = (u) => (Array.isArray(u?.lv) ? { evo: Math.min(12, ganz(u.evo, 1)), lv: Array.from({ length: 12 }, (_, k) => Math.min(12, ganz(u.lv[k], 0))) } : null);
-// Genaue Stufe 0 bis 143 aus den zwölf Upgrades
-const mittel12 = (u) => Math.min(LETZTE, (u.evo - 1) * 12 + u.lv.reduce((a, b) => a + b, 0) / 12);
-// Die Upgrades der Rakete i, bei Bedarf aus der alten Stufe; alle auf 12: nächste Evo
-function upVon(r, i) {
-  const u = ((r.up ||= Array(12).fill(null))[i] ||= neuesUp(r.stufe[i]));
-  while (u.evo < 12 && u.lv.every((v) => v >= 12)) u.evo++, u.lv.fill(0);
+// [Name, Symbol]: die zwölf Upgrades jeder Rakete, die letzten vier sind die Verstärkung
+export const RAKETEN_UPDATES = [["Sprengkopf", "kritSchaden"], ["Treibladung", "tempo"], ["Zünder", "krit"], ["Splittermantel", "raub"], ["Leitflossen", "ausweichen"], ["Brennkammer", "perma-zeitalter-tempo"], ["Suchkopf", "bossjaeger"], ["Hülle", "block"], ["Zusatzladung", "perma-startstaerke"], ["Wolfram-Kern", "schutzschild"], ["Brandsatz", "beute"], ["Steuer-Chip", "sammler"]];
+export const KERN = 8;
+const zahl01 = (x) => Math.max(0, Number(x) || 0);
+const upPruefen = (u) => (Array.isArray(u?.lv) ? { evo: Math.min(12, ganz(u.evo, 1)), lv: Array.from({ length: 12 }, (_, k) => Math.min(12, ganz(u.lv[k], 0))), plan: !!u.plan, alt: { a: Math.min(LETZTE, zahl01(u.alt?.a)), p: Math.min(1, zahl01(u.alt?.p)) } } : null);
+// Alte Stufe a und alte Verstärkung b (−1 = keine) in Upgrades: nichts wird schwächer. pAlt = deren Wirkung
+const neuesUp = (a, pAlt) => {
+  const n = a ? a + 1 : 0, voll = n > 0 && n % 12 === 0, evo = voll ? n / 12 : Math.floor(n / 12) + 1;
+  return { evo, lv: Array(12).fill(n - (evo - 1) * 12), plan: false, alt: { a, p: pAlt } };
+};
+const summe = (u, von, bis) => u.lv.slice(von, bis).reduce((x, v) => x + (u.evo - 1) * 12 + v, 0);
+// A: genaue Stufe 0 bis 143
+const stufeA = (u) => Math.max(u.alt.a, (LETZTE * summe(u, 0, KERN)) / 1152);
+const vollUp = (u) => u.lv.every((v) => v >= 12);
+// Die Upgrades der Rakete i, bei Bedarf aus dem alten Stand (pAus: Wirkung einer alten Verstärkungs-Stufe). Alle auf 12 und Bauplan: nächste Evo
+function upVon(r, i, pAus = () => 0) {
+  const u = ((r.up ||= Array(12).fill(null))[i] ||= neuesUp(r.stufe[i], r.stufe[i + 12] >= 0 ? pAus(r.stufe[i + 12]) : 0));
+  if (u.evo < 12 && u.plan && vollUp(u)) u.evo++, u.lv.fill(0), (u.plan = false);
   return u;
 }
-function gleichen(r, i) {
-  r.stufe[i] = Math.max(0, Math.floor(mittel12(upVon(r, i))));
-  if (r.stufe[i + 12] >= 0) r.stufe[i + 12] = Math.max(r.stufe[i + 12], r.stufe[i]);
-}
+const gleichen = (r, i) => (r.stufe[i] = Math.floor(stufeA(upVon(r, i))));
 // Wartezeit um: das bezahlte Level gutschreiben
 export function raketeBuchen(r, [i, k], n) {
   if (!(r?.stufe[i] >= 0) || !(k >= 0 && k < 12)) return;
@@ -31,7 +36,6 @@ export function raketeBuchen(r, [i, k], n) {
   gleichen(r, i);
 }
 
-// Aus dem Spielstand: null = noch nicht umgestellt (vor V139)
 // Lager und Bau-Fortschritt werden gespeichert, sonst füllt ein Neuladen die Wartezeit auf
 const gemerkt = (r, feld) => {
   const l = Object.entries(r[feld] && typeof r[feld] === "object" ? r[feld] : {}).filter(([, v]) => Number(v) >= 0).map(([k, v]) => [k, Number(v)]);
@@ -52,13 +56,13 @@ export function faehigkeitenSystem(api) {
   const offen = (liste) => liste.filter((ab) => api.level() >= ab).length;
   // Plätze je Art: 1 am Anfang, je voll erforschtem Angriff-Knoten einer mehr (FRAGE-158). „frei“ = vor V148 schon offene Plätze bleiben.
   const plaetze = () => Math.min(d().plaetzeAngriff.length + 1, Math.max(r().frei, 1 + api.angriffPlaetze()));
-  const paar = (i) => (i < 12 ? i + 12 : i - 12);
   const passivWert = (s) => (s < 0 ? 0 : d().passivStart + d().passivJeLevel * s);
   // Schaden je Sekunde in normalen Schüssen, Flächenschaden zählt 40 %
-  const kraft = (i, stufe, mitPassiv = true) => {
+  const rohKraft = (i, A, P) => {
     const a = d().aktiv[i];
-    return ((a.wert * (1 + (a.flaeche || 0) * 0.4)) / a.abklingen) * d().wachstum ** stufe[i] * (mitPassiv ? 1 + passivWert(stufe[i + 12]) : 1);
+    return ((a.wert * (1 + (a.flaeche || 0) * 0.4)) / a.abklingen) * d().wachstum ** A * (1 + P);
   };
+  const kraft = (i, stufe, mitPassiv = true) => rohKraft(i, stufe[i], mitPassiv ? passivWert(stufe[i + 12]) : 0);
   const beste = (stufe, n) => [...Array(12).keys()].filter((i) => stufe[i] >= 0).sort((a, b) => kraft(b, stufe) - kraft(a, stufe)).slice(0, n);
 
   // Alter Stand: jede alte Art schaltet ihre Rakete frei, dann gratis Level, bis die Kraft 3-mal so hoch ist wie vorher.
@@ -92,24 +96,25 @@ export function faehigkeitenSystem(api) {
   }
   const r = () => f().raketen || (f().raketen = umrechnen(f()));
   const aktive = () => r().an.filter((i) => i < 12).slice(0, plaetze());
-  const passive = () => r().an.filter((i) => i >= 12).slice(0, plaetze());
-  const passivAn = (i) => (passive().includes(i + 12) ? passivWert(wirk(i + 12)) : 0);
+  const up = (i) => upVon(r(), i % 12, passivWert);
+  const da = (i) => r().stufe[i % 12] >= 0;
+  // A: genaue Stufe (mit Bruchteil), −1 = nicht gefunden. P: Verstärkung aus den Upgrades 9 bis 12
+  const wirk = (i) => (da(i) ? stufeA(up(i)) : -1);
+  const pVon = (u) => Math.max(u.alt.p, ((d().passivStart + d().passivJeLevel * LETZTE) * summe(u, KERN, 12)) / 576);
+  const passivAn = (i) => (da(i) ? pVon(up(i)) : 0);
   const nebenwert = (a, s) => a.von + ((a.bis - a.von) * s) / LETZTE;
-  const up = (i) => upVon(r(), i % 12);
-  // Genaue Stufe (mit Bruchteil), −1 = nicht gefunden
-  const wirk = (i) => (r().stufe[i] < 0 ? -1 : i < 12 ? mittel12(up(i)) : Math.max(r().stufe[i], r().stufe[i - 12] >= 0 ? mittel12(up(i)) : 0));
-  const wirkAlle = () => r().stufe.map((_, i) => wirk(i));
   const salve = (i) => d().aktiv[i].wert * d().wachstum ** wirk(i) * (1 + passivAn(i));
-  const levelKosten = (i) => Math.ceil(d().kosten[up(i).evo - 1] / 6);
+  // Preis je Kauf: günstiger Anlauf, je Upgrade steigt er mit dem Level
+  const levelKosten = (i, k) => Math.max(1, Math.round(((d().kosten[up(i).evo - 1] / 6) * (up(i).lv[k ?? naechstes(i)] + 1)) / 6.5));
   // Ohne Angabe: das niedrigste Upgrade
   const naechstes = (i) => up(i).lv.indexOf(Math.min(...up(i).lv));
-  const fertig = (i) => up(i).evo >= 12 && up(i).lv.every((v) => v >= 12);
+  const fertig = (i) => up(i).evo >= 12 && vollUp(up(i));
+  const wartet = (i) => up(i).evo < 12 && vollUp(up(i));
 
   // Freie Plätze füllen: erst die stärksten Raketen, dann die Verbesserungen angelegter Raketen
   function fuellen() {
     const x = r(), n = plaetze();
     for (const i of beste(x.stufe, 12)) if (aktive().length < n && !x.an.includes(i)) x.an.push(i);
-    for (const i of aktive()) if (passive().length < n && x.stufe[i + 12] >= 0 && !x.an.includes(i + 12)) x.an.push(i + 12);
     x.plaetze = n;
   }
 
@@ -203,29 +208,29 @@ export function faehigkeitenSystem(api) {
     naechstes,
     aktive,
     raketen: r,
-    // Baupläne, die jetzt gefunden werden können: neue Raketen und Verbesserungen gefundener Raketen
+    // Baupläne, die jetzt gefunden werden können: neue Raketen und die nächste Evo voller Raketen
     suche(za) {
       const s = r().stufe;
       // Harry 31.12.2026: ein Raketentyp je Zeitalter. Wer schon mehr hat, behält sie.
       const platz = s.slice(0, 12).filter((x) => x >= 0).length < Math.max(za, api.hoechstes?.() || 0);
-      return s.flatMap((x, i) => {
-        if (x >= 0) return []; // Evos brauchen keinen Bauplan mehr
-        return i < 12 ? (platz && za >= (d().aktiv[i].abZeitalter || 1) ? [i] : []) : s[i - 12] >= 0 ? [i] : [];
+      return s.slice(0, 12).flatMap((x, i) => {
+        if (x >= 0) return wartet(i) && !up(i).plan ? [i] : [];
+        return platz && za >= (d().aktiv[i].abZeitalter || 1) ? [i] : [];
       });
     },
-    alleDa: () => r().stufe.every((x) => x >= 0),
+    alleDa: () => r().stufe.slice(0, 12).every((x, i) => x >= 0 && up(i).evo >= 12),
     bauplan(i) {
-      const neu = r().stufe[i] < 0;
-      if (!neu) return;
-      r().stufe[i] = i < 12 ? 0 : Math.max(0, r().stufe[i - 12]);
-      fuellen();
+      if (i >= 12) return;
+      if (r().stufe[i] < 0) return (r().stufe[i] = 0), fuellen();
+      up(i).plan = true;
+      up(i); // volle Rakete steigt sofort auf
     },
     // Neuer Platz durch den Tech-Baum: gleich füllen
     schrittPlaetze: () => void (r().plaetze !== plaetze() && fuellen()),
     werte(i) {
-      const s = wirk(i), a = d().aktiv[i % 12], da = s >= 0, u = da && up(i), q = da ? u.evo - 1 : 0, prozent = (x) => (x * 100).toFixed(1).replace(".", ",") + " %"; // eine Stelle, sonst steht „+16 % auf +16 %“ da
+      const m = i % 12, s = wirk(m), a = d().aktiv[m], gefunden = s >= 0, u = gefunden && up(m), q = gefunden ? u.evo - 1 : 0, p = passivAn(m), prozent = (x) => (x * 100).toFixed(1).replace(".", ",") + " %"; // eine Stelle, sonst steht „+16 % auf +16 %“ da
       const neben = { frost: (s) => prozent(nebenwert(a, s)) + " langsamer", nebel: (s) => prozent(nebenwert(a, s)) + " schwächer", stoer: (s) => nebenwert(a, s).toFixed(1).replace(".", ",") + " Sek.", heil: (s) => prozent(nebenwert(a, s) * JE * (1 + passivAn(i))) + " Leben", mark: (s) => prozent(nebenwert(a, s)) + " mehr Schaden" };
-      const wirkungBei = (s) => (i >= 12 ? "+" + prozent(passivWert(s)) : [a.wert && "Schaden ×" + (a.wert * JE * d().wachstum ** s * (1 + passivAn(i)) * schub(i)).toFixed(2).replace(".", ","), a.art && neben[a.art](s)].filter(Boolean).join(", "));
+      const wirkungBei = (s, p) => [a.wert && "Schaden ×" + (a.wert * JE * d().wachstum ** s * (1 + p) * schub(i)).toFixed(2).replace(".", ","), a.art && neben[a.art](s)].filter(Boolean).join(", ");
       return {
         nr: i,
         sorte: i < 12 ? a.sorte || "" : "",
@@ -237,33 +242,39 @@ export function faehigkeitenSystem(api) {
         passiv: i >= 12,
         name: i < 12 ? a.name : d().passiv[i - 12],
         text: i < 12 ? a.text : a.wert ? "Verstärkung für " + a.name + ": mehr Schaden. Wirkt nur, wenn sie angelegt ist." : "Verstärkung für " + a.name + ": mehr Reparatur. Wirkt nur, wenn sie angelegt ist.",
-        wirkung: da ? wirkungBei(s) : "",
-        naechste: da && s < LETZTE ? wirkungBei(Math.min(LETZTE, s + 1 / 12)) : "",
+        wirkung: gefunden && i < 12 ? wirkungBei(s, p) : "",
+        // Was das nächste Level des Upgrades k bringt
+        nachher: (k) => {
+          if (!gefunden || u.lv[k] >= 12) return "";
+          const neu = { ...u, lv: u.lv.map((v, j) => (j === k ? v + 1 : v)) };
+          return wirkungBei(stufeA(neu), pVon(neu));
+        },
         abklingen: i < 12 ? Math.round(bauzeit(i)) : 0,
         abZeitalter: a.abZeitalter || 1,
-        gefunden: s >= 0,
+        gefunden,
         rang: q,
         seltenheit: api.seltenheiten()[q],
-        level: da ? Math.floor(u.lv.reduce((x, y) => x + y, 0) / 12) : 0,
-        lv: da ? [...u.lv] : [],
-        fertig: da && fertig(i),
-        angelegt: (i < 12 ? aktive() : passive()).includes(i),
+        level: gefunden ? Math.floor(u.lv.reduce((x, y) => x + y, 0) / 12) : 0,
+        lv: gefunden ? [...u.lv] : [],
+        preise: gefunden ? u.lv.map((_, k) => levelKosten(m, k)) : [],
+        fertig: gefunden && fertig(m),
+        wartet: gefunden && wartet(m),
+        angelegt: i < 12 && aktive().includes(i),
       };
     },
-    // Schaden-Plus durch ein Level. Reine Wirk-Raketen zählen 0.
+    // Schaden-Plus durch das nächste Level. Reine Wirk-Raketen zählen 0.
     zuwachs(i) {
-      const n = i % 12;
-      if (!d().aktiv[n].wert) return 0;
-      const s = wirkAlle(), neu = [...s];
-      neu[i] += 1 / 12;
-      return kraft(n, neu) - kraft(n, s);
+      const m = i % 12;
+      if (!d().aktiv[m].wert || !da(m)) return 0;
+      const u = up(m), k = naechstes(m), neu = { ...u, lv: u.lv.map((v, j) => (j === k ? Math.min(12, v + 1) : v)) };
+      return rohKraft(m, stufeA(neu), pVon(neu)) - rohKraft(m, stufeA(u), pVon(u));
     },
     // Stärkste gefundene Schaden-Rakete, ohne Fund undefined
     staerkste: () => beste(r().stufe, 12).find((i) => d().aktiv[i].wert),
     // Alle Fusionen mit dem, was noch fehlt
     fusionen: () => (d().fusion || []).map((f, i) => ({ nr: i + 1, name: f.name, text: f.text, paar: f.paar.map((k) => d().aktiv[k].name), aktiv: f.paar.every((k) => aktive().includes(k)), ohnePlan: f.paar.filter((k) => r().stufe[k] < 0).map((k) => d().aktiv[k].name), ab: f.paar.filter((k) => !aktive().includes(k)).map((k) => d().aktiv[k].name) })),
     // Für die Bühne: je Rakete der Combo-Partner (-1 = keiner) und ob ihre Verstärkung angelegt ist
-    kampfArt: () => d().aktiv.map((_, i) => ({ mit: fusion(i)?.paar.find((k) => k !== i) ?? -1, plus: passive().includes(i + 12) })),
+    kampfArt: () => d().aktiv.map((_, i) => ({ mit: fusion(i)?.paar.find((k) => k !== i) ?? -1, plus: passivAn(i) > 0 })),
     // Gibt die Zahl der gekauften Level zurück. k = Upgrade 0 bis 11, ohne Angabe das niedrigste; i + 12 baut an derselben Rakete
     levelKaufen(i, n = 1, k) {
       if (api.belegt?.("rakete") || !(r().stufe[i] >= 0)) return 0;
@@ -271,34 +282,32 @@ export function faehigkeitenSystem(api) {
       let gekauft = 0;
       while (gekauft < n && !fertig(m)) {
         const ziel = k ?? naechstes(m);
-        if (up(m).lv[ziel] >= 12 || !api.bezahlen(levelKosten(m))) break;
+        if (up(m).lv[ziel] >= 12 || !api.bezahlen(levelKosten(m, ziel))) break;
         if (api.starten) return api.starten("rakete", [m, ziel], up(m).lv[ziel]), 1;
         raketeBuchen(r(), [m, ziel], 1);
         gekauft++;
       }
       return gekauft;
     },
-    // Rakete und Verbesserung gehören zusammen: beide werden gemeinsam an- und abgelegt.
     ausruesten(i) {
-      if (r().stufe[i] < 0) return false;
-      const n = i % 12, rest = r().an.filter((x) => x % 12 !== n);
-      const raketen = rest.filter((x) => x < 12);
+      if (i >= 12 || r().stufe[i] < 0) return false;
+      const raketen = r().an.filter((x) => x < 12 && x !== i);
       const weg = raketen.length >= plaetze() ? raketen[0] : -1;
-      const vorher = fusion(n);
-      r().an = rest.filter((x) => x % 12 !== weg).concat([n, n + 12].filter((x) => r().stufe[x] >= 0));
-      const f = fusion(n);
+      const vorher = fusion(i);
+      r().an = raketen.filter((x) => x !== weg).concat(i);
+      const f = fusion(i);
       if (f && !vorher) globalThis.dispatchEvent?.(new CustomEvent("fusion", { detail: { nr: d().fusion.indexOf(f) + 1, paar: f.paar, name: f.name } }));
       return true;
     },
     // Für die Fähigkeiten-Sätze (js/neu.js): was angelegt ist, und einen gemerkten Satz wieder anlegen.
     belegung: () => [...r().an],
     belegen(liste) {
-      const gut = [...new Set(liste)].filter((i) => r().stufe[i] >= 0);
+      const gut = [...new Set(liste)].filter((i) => i < 12 && r().stufe[i] >= 0);
       if (gut.length) r().an = gut;
       return gut.length > 0;
     },
     ablegen(i) {
-      r().an = r().an.filter((x) => x !== i && x !== paar(i));
+      r().an = r().an.filter((x) => x !== i);
     },
     // ---------- Kampf ----------
     kampfStart() {
@@ -357,7 +366,7 @@ export function faehigkeitenSystem(api) {
     naechste: () => imBau().map((i) => ({ i, sekunden: Math.max(0, bauzeit(i) - (bau()[i] || 0)), anteil: (bau()[i] || 0) / bauzeit(i) })).sort((a, b) => a.sekunden - b.sekunden)[0] || null,
     // Eigene Fusions-Paare; beste = höchste Schaden-Wertung (gerechnet, Balancing 27.12.), abwehr = Schutzschirm
     combos() {
-      const l = (d().fusion || []).map((f, i) => ({ nr: i + 1, name: f.name, paar: f.paar, wert: f.wertung * d().wachstum ** Math.max(0, r().stufe[f.paar[0]]) * (1 + passivWert(Math.max(0, r().stufe[f.paar[0] + 12])) * (r().stufe[f.paar[0] + 12] >= 0)), abwehr: !!f.abwehr })).filter((f) => f.paar.every((k) => r().stufe[k] >= 0));
+      const l = (d().fusion || []).map((f, i) => ({ nr: i + 1, name: f.name, paar: f.paar, wert: f.wertung * d().wachstum ** Math.max(0, r().stufe[f.paar[0]]) * (1 + passivAn(f.paar[0])), abwehr: !!f.abwehr })).filter((f) => f.paar.every((k) => r().stufe[k] >= 0));
       const top = Math.max(...l.map((f) => f.wert));
       return l.map((f) => ({ ...f, beste: f.wert === top }));
     },

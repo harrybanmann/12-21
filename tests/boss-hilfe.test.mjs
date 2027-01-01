@@ -54,8 +54,8 @@ for (const t of texte) assert.doesNotMatch(String(en(t)), /[äöüß]|Schlüssel
 // Ziel-Drohne: nur wenn ein Update bezahlbar und nicht gesperrt ist
 const drohne = (lv, schild, evo = 1) => zielSystem({ stand: () => ({ evo, lv: [...lv], alt: Array(12).fill(0) }), schildDa: () => true, schildStufe: () => schild, kosten: (n) => 120 * n, bezahlen: () => true });
 const nix = Array(12).fill(0), voll = Array(12).fill(12);
-assert.equal(drohne(nix, 0).baubar(9), false);
-assert.equal(drohne(nix, 0).baubar(10), true);
+assert.equal(drohne(nix, 0).baubar(1), false); // erster Kauf: 10 × 1/6,5, gerundet 2
+assert.equal(drohne(nix, 0).baubar(2), true);
 assert.equal(drohne(voll, 1, 12).baubar(1e9), false);
 const nurHilfe = voll.map((n, i) => (i === 9 ? 0 : n));
 assert.equal(drohne(nurHilfe, 0, 12).baubar(1e9), false);

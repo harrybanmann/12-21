@@ -11,30 +11,30 @@ const bezahlen = (n) => geld >= n && ((geld -= n), true);
 const system = (seite, mehr = {}) => faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => level, angriffPlaetze: () => plus, bezahlen, grundSchaden: () => 100, flug: 0, hoechstes: () => 12, ...mehr });
 const leer = () => ({ faehigkeiten: { punkte: 0, sammlung: [], ausgeruestet: [] } });
 
-// Start: nur die Spreng-Rakete. Verbesserung erst nach der Rakete, Zeitriss ab Zeitalter 6. Zwölf Upgrades × 12 ab Zeitalter 1, ohne Bauplan.
+// Start: nur die Spreng-Rakete. Zeitriss ab Zeitalter 6. Zwölf Upgrades × 12 ab Fund, günstiger Anlauf, nächste Evo mit Bauplan.
 let s = leer(), f = system(s);
 assert.deepEqual(f.raketen().an, [0]);
-assert.deepEqual(f.suche(1), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
+assert.deepEqual(f.suche(1), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 assert.ok(f.suche(6).includes(11));
 geld = 1e9;
+assert.equal(f.levelKosten(0, 3), 4); // 150 / 6 × 1 / 6,5
 assert.equal(f.levelKaufen(0, 50, 3), 12); // ein Upgrade geht bis 12
-assert.equal(geld, 1e9 - 12 * 25);
-assert.deepEqual([f.werte(0).level, f.werte(0).rang, f.werte(0).lv[3], f.raketen().stufe[0]], [1, 0, 12, 1]);
-assert.equal(f.levelKaufen(0, 132), 132); // alle zwölf voll: nächste Evo
-assert.deepEqual([f.werte(0).level, f.werte(0).rang, f.levelKosten(0), f.raketen().stufe[0]], [0, 1, Math.ceil(5000 / 6), 12]);
-assert.ok(!f.suche(1).includes(0));
-assert.equal(f.raketen().stufe[12], -1);
+assert.equal(geld, 1e9 - 300); // zwölf Käufe zusammen so viel wie zwei alte Level
+assert.equal(f.levelKaufen(0, 500), 132);
+assert.deepEqual([f.werte(0).level, f.werte(0).rang, f.werte(0).wartet, f.raketen().stufe[0]], [12, 0, true, 11]);
+assert.ok(f.suche(1).includes(0));
+f.bauplan(0);
+assert.deepEqual([f.werte(0).level, f.werte(0).rang, f.levelKosten(0), f.raketen().stufe[0]], [0, 1, Math.round(5000 / 6 / 6.5), 11]); // keine Wirkung geht verloren
 
 // Plätze: Rakete und Verbesserung gehören zusammen, neue Plätze füllen sich
-f.bauplan(12);
 f.bauplan(1);
-assert.deepEqual(f.raketen().an, [0, 12]);
+assert.deepEqual(f.raketen().an, [0]);
 level = 99; // das Spieler-Level öffnet keine Plätze mehr
 f.schrittPlaetze();
-assert.deepEqual(f.raketen().an, [0, 12]);
+assert.deepEqual(f.raketen().an, [0]);
 plus = 1;
 f.schrittPlaetze();
-assert.deepEqual(f.raketen().an, [0, 12, 1]);
+assert.deepEqual(f.raketen().an, [0, 1]);
 f.bauplan(2);
 f.ausruesten(2);
 assert.deepEqual(f.raketen().an, [1, 2]);
@@ -111,9 +111,9 @@ for (let i = 0; i < 3000; i++) {
   bp.belohnung(1);
   for (let k = 0; k < 24; k++) g.levelKaufen(k, 1728);
 }
-assert.ok(g.raketen().stufe.every((k) => k === 143));
+assert.ok(g.raketen().stufe.slice(0, 12).every((k) => k === 143));
 assert.deepEqual(g.suche(12), []);
-assert.equal(g.raketen().an.length, 12);
+assert.equal(g.raketen().an.length, 6);
 // Stand aus V138: vor dem Umrechnen einmal unverändert gesichert, Sicherung wird nie überschrieben
 const speicher = new Map();
 globalThis.localStorage = { getItem: (k) => speicher.get(k) ?? null, setItem: (k, v) => void speicher.set(k, v), removeItem: (k) => void speicher.delete(k) };
@@ -162,7 +162,9 @@ console.log("ok");
   alt.seiten.gut.faehigkeiten.raketen = { stufe: st, an: [0, 12], plaetze: 1, frei: 1, bonus: 1, werkstatt: 0 };
   alt.gemeinsam.ausbauLauf = { rakete: { art: "rakete", i: 0, n: 1, rest: 5, ganz: 10 } };
   const neu = ausText(alsText(alt)).stand, g = system(neu.seiten.gut);
-  assert.deepEqual([g.werte(0).rang, g.werte(0).lv[0], g.raketen().stufe[0], g.raketen().stufe[12]], [2, 7, 31, 40]);
-  assert.deepEqual([g.werte(1).rang, g.werte(1).lv[0], g.werte(1).fertig, g.raketen().stufe[1]], [11, 11, false, 143]);
+  assert.deepEqual([g.werte(0).rang, g.werte(0).lv[0], g.raketen().stufe[0]], [2, 8, 31]); // 30 + der laufende Ausbau
+  assert.equal(g.werte(0).wirkung, system({ faehigkeiten: { raketen: structuredClone(neu.seiten.gut.faehigkeiten.raketen) } }).werte(0).wirkung);
+  assert.ok(neu.seiten.gut.faehigkeiten.raketen.up[0].alt.p > 0.2); // alte Verstärkung 40 bleibt
+  assert.deepEqual([g.werte(1).rang, g.werte(1).lv[0], g.werte(1).fertig, g.raketen().stufe[1]], [11, 12, true, 143]);
   console.log("ok alt");
 }

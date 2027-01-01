@@ -1829,7 +1829,7 @@ function faehigkeitenZeichnen() {
       marke,
       leer: !w.gefunden,
       stufe: w.gefunden ? w.rang + 1 : 0,
-      punkt: w.gefunden && w.angelegt && !w.fertig && guthaben() >= faehigkeiten.levelKosten(w.nr),
+      punkt: w.gefunden && w.angelegt && !w.fertig && !w.wartet && guthaben() >= faehigkeiten.levelKosten(w.nr),
       klick: () => faehigkeitInfo(w.nr),
     });
     k.dataset.rakete = w.nr;
@@ -1841,17 +1841,18 @@ function faehigkeitenZeichnen() {
     k.dataset.rakete = w.nr;
     k.onclick = () => faehigkeitInfo(w.nr);
     karteSetzen(k, {
-      art: !w.gefunden ? "zu" : w.fertig ? "max" : guthaben() >= preis ? "frei" : "teuer",
+      art: !w.gefunden ? "zu" : w.fertig || w.wartet ? "max" : guthaben() >= preis ? "frei" : "teuer",
       bild: grafik.faehigkeitBild(w),
       name: w.name,
       satz: w.text,
       n: w.gefunden ? w.level : 0,
-      knopf: !w.gefunden ? "🔒 Plan" : w.fertig ? "Fertig" : "Ausbauen\n" + zahl(preis),
+      knopf: !w.gefunden || w.wartet ? "🔒 Plan" : w.fertig ? "Fertig" : "Ausbauen\n" + zahl(preis),
     });
     if (w.nr === top) k.querySelector(".txt").append(el("small", "mbeste", "★ Deine stärkste Rakete"));
     return k;
   };
-  for (const [id, passiv] of [["raketen", false], ["passive", true]]) {
+  $("verst-kopf").hidden = $("passive-plaetze").hidden = true; // die Verstärkung steckt jetzt in den Upgrades
+  for (const [id, passiv] of [["raketen", false]]) {
     // Verstärkungen stehen in derselben Spalte wie ihre Rakete
     const an = alle.filter((w) => !w.passiv && w.angelegt).map((w) => (passiv ? (alle[w.nr + 12].angelegt ? alle[w.nr + 12] : null) : w));
     $(id + "-plaetze").replaceChildren(...Array.from({ length: faehigkeiten.plaetze() + (naechster ? 1 : 0) }, (_, i) => (an[i] ? kachel(an[i], "") : bildKachel({ rund: !passiv, leer: true, marke: i < faehigkeiten.plaetze() ? "wählen" : "🔒 Tech " + naechster, klick: i < faehigkeiten.plaetze() ? () => raketenWahl(id) : null }))));
@@ -1886,6 +1887,7 @@ function raketenAusbau() {
       waehlen: (k) => (rUp = k),
       kaufen() {
         const w = faehigkeiten.werte(rWahl);
+        if (w.wartet) return kurzMeldung("🔒 Bauplan fehlt");
         if (w.fertig || w.lv[rUp] >= 12) return kurzMeldung("Schon auf höchster Stufe");
         if (bauBelegt("rakete")) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest("rakete")));
         if (!faehigkeiten.levelKaufen(rWahl, 1, rUp)) return kurzMeldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
@@ -1913,14 +1915,14 @@ function raketenAusbau() {
     }));
   }
   [...wahl.children].forEach((k, i) => k.setAttribute("aria-pressed", da[i].nr === rWahl));
-  const w = da.find((x) => x.nr === rWahl), kurz = (t) => t.replace(/^Schaden /, ""), st = w.lv[rUp], voll = w.fertig || st >= 12, preis = faehigkeiten.levelKosten(rWahl);
+  const w = da.find((x) => x.nr === rWahl), kurz = (t) => t.replace(/^Schaden /, ""), st = w.lv[rUp], voll = w.fertig || st >= 12, preis = w.preise[rUp];
   rKarte.zeigen({
     art: "rakete", i: [w.nr, rUp], lauf: ausbauLauf("rakete"), geld, wahl: rUp,
-    kacheln: w.lv.map((x) => ({ text: "Lv " + x, fertig: x >= 12, up: x < 12 && geld >= preis })),
+    kacheln: w.lv.map((x, k) => ({ text: "Lv " + x, fertig: x >= 12, up: x < 12 && geld >= w.preise[k] })),
     name: RAKETEN_UPDATES[rUp][0], zeile: evo(w) + "Level " + st + "/12", balken: st, preis: voll ? 0 : preis, zeit: bauzeit(daten.einstellungen.bauzeitDrohne, st),
-    wert: kurz(w.wirkung), nachher: voll || w.naechste === w.wirkung ? "" : kurz(w.naechste), info: w.name, // ein Level ist nur 1/12 Stufe, oft unter der Anzeige
+    wert: kurz(w.wirkung), nachher: voll || w.nachher(rUp) === w.wirkung ? "" : kurz(w.nachher(rUp)), info: w.name,
     zusatz: w.rang < 11 ? "Alle 12 auf Level 12, dann kommt Evo " + (w.rang + 2) + "." : "",
-    grund: voll ? "Fertig" : "",
+    grund: w.wartet ? "🔒 Bauplan fehlt" : voll ? "Fertig" : "",
   }, zahl);
 }
 
@@ -1994,14 +1996,14 @@ function faehigkeitInfo(i) {
         w.fusion ? "Fusion mit " + w.fusion.mit + (w.fusion.aktiv ? " (aktiv)" : "") + ": " + w.fusion.name + ", 2 Stück. " + w.fusion.text : null,
         w.gefunden ? marken([...(w.sorte ? [[w.sorte]] : []), ...(w.rang ? [["Evo " + (w.rang + 1), w.seltenheit.farbe]] : []), [w.seltenheit.name, w.seltenheit.farbe], ["Level " + w.level + "/12"], [w.wirkung], w.abklingen ? ["Bauzeit " + restKurz(w.abklingen)] : null].filter(Boolean)) : null,
         w.gefunden && !w.angelegt ? "Wirkt erst, wenn angelegt." : null,
-        w.gefunden && w.naechste ? "Nächstes Level bringt: " + w.naechste : null,
-        !w.gefunden ? "🔒 Bauplan fehlt. " + (fehlt || "Fundort: " + bauplaene.quellenText("skill") + ".") : null,
+        w.wartet ? "Nächste Qualitätsstufe (Bauplan nötig)" : null,
+        !w.gefunden || w.wartet ? "🔒 Bauplan fehlt. " + (fehlt || "Fundort: " + bauplaene.quellenText("skill") + ".") : null,
       ].filter(Boolean),
       knoepfe: w.gefunden
         ? [
             w.angelegt ? { text: "Andere wählen", zu: true, aktion: () => raketenWahl(w.passiv ? "passive" : "raketen") } : null,
             w.angelegt ? { text: "Ablegen", rot: true, aktion: tun(() => faehigkeiten.ablegen(i)) } : { text: "Anlegen", zu: true, aktion: tun(() => (faehigkeiten.ausruesten(i), mechZeichnen.ausruesten(8))) },
-            !w.fertig ? { text: "Level +1 · " + zahl(kosten), aus: bauBelegt("rakete") ? "Erst fertig warten" : geld < kosten && fehlen(kosten, geld), aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
+            !w.fertig && !w.wartet ? { text: "Level +1 · " + zahl(kosten), aus: bauBelegt("rakete") ? "Erst fertig warten" : geld < kosten && fehlen(kosten, geld), aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
           ].filter(Boolean)
         : [],
     };
@@ -2546,7 +2548,7 @@ const kaufListe = () => [
 ].map((x) => ({ ...x, jetzt: x.preis() }));
 const skillSteigbar = (i) => {
   const w = faehigkeiten.werte(i);
-  return w.gefunden && !w.fertig;
+  return w.gefunden && !w.fertig && !w.wartet;
 };
 // Angelegte Rakete oder Verstärkung mit dem meisten Schaden-Plus je Geld, bei Gleichstand die billigere (Harry 31.12.2026)
 const raketeBillig = () => {

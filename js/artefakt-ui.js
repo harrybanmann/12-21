@@ -17,6 +17,7 @@ import { fehlen } from "./antwort.js?v=215";
 import { karte as ausbauKarte, karteHtml as ausbauHtml, knopfUhr, laufText, soviel } from "./ausbau-karte.js?v=215";
 import { restKurz } from "./bauzeit.js?v=215";
 import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=215";
+import { schleifenFilm } from "./anim.js?v=215";
 import { gebaut as teilGebaut, karteHtml, leuchten, naechster } from "./bauteil-ansicht.js?v=215";
 import { teilKlein, teilZeigen } from "./teil-bild.js?v=215";
 import { armAuftrag, armTakt } from "./zentrale-arme.js?v=215";
@@ -456,7 +457,7 @@ export function zeitreiseSeite(fenster, api) {
       '<div class="zl" id="zkarte"><div><span class="h"></span><br><span class="mu"></span></div><button class="kn" id="zbau" type="button"><span></span><small></small></button></div>' +
       '<div id="zsprung"><div><span>Alles bleibt</span><span id="zgegner"></span><span>Start in Zeitalter 1</span></div><button class="kn lk-haupt" id="zstart" type="button">Zeitreise<small></small></button></div></section>',
   );
-  let wahl = 0;
+  let wahl = 0, film;
   const karten = kinder(q("#zteile"));
   function zeichnen() {
     const da = ids.filter((t) => teile.besteQ(t.id) >= 0).length, auf = api.zeitreiseFrei();
@@ -464,6 +465,12 @@ export function zeitreiseSeite(fenster, api) {
     txt(q("#zperma"), api.permaPunkte() + " Perma-Punkte");
     q("#zmaschine").style.setProperty("--m", da === ids.length ? 2 : da ? 1 : 0);
     q("#zwirbel").classList.toggle("an", da === ids.length);
+    if (da === ids.length && !film && !ruhig()) { // fertige Maschine als Film (Harry-Abnahme 01.01.2027), bis er läuft bleibt das Bild
+      const m = q("#zmaschine");
+      film = schleifenFilm("bilder/video/zeitmaschine.mp4", () => m.classList.remove("film"));
+      film.onplaying = () => m.classList.add("film");
+      m.append(film);
+    }
     txt(q("#zstand"), da === ids.length ? "Zeitmaschine läuft" : da + "/" + ids.length + " Teile");
     karten.forEach((b, i) => {
       const t = teilZustand(api, ids[i].id);

@@ -6,6 +6,14 @@ import "./anim-dungeon.js?v=215";
 import "./anim-belohnung.js?v=215";
 import { blitzen, geradeGekauft } from "./tipp.js?v=215";
 export const aus = () => window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Stummer Film in Schleife, läuft nur, solange man ihn sieht. Lädt er nicht, verschwindet er und fehler() springt ein
+export function schleifenFilm(src, fehler) {
+  const v = Object.assign(document.createElement("video"), { muted: true, playsInline: true, loop: true, src });
+  v.setAttribute("aria-hidden", "true");
+  v.onerror = () => (v.remove(), fehler());
+  new IntersectionObserver(([e]) => (e.isIntersecting && !aus() ? v.play().catch(() => {}) : v.pause())).observe(v);
+  return v;
+}
 // Harry 25.12.: nur gezeichnete Formen sehen billig aus. Diese Effekte bleiben aus, bis gemalte Bilder da sind.
 export const OHNE_BILD = false;
 // noch nicht von Harry abgenommen (Artefakt "12:21 Abnahme"): nur mit globalThis.ANIM_PROBE

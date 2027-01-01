@@ -156,7 +156,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #zbuehne{position:relative;height:276px;overflow:hidden;background:radial-gradient(150px 22px at 50% 262px,#000c,#0000),radial-gradient(210px 190px at 50% 45%,#234a6d,#0000),linear-gradient(#101722,#1b2636 88%,#0c1119 88%)}
 #zmaschine{position:absolute;left:67px;top:3px;width:270px;height:270px;background:url(../bilder/ui/zeitmaschine.webp) calc(var(--m,0)*50%) 0/300% 100% no-repeat}
 #zwirbel{position:absolute;left:157.4px;top:68.8px;width:104px;height:104px;border-radius:50%;background:url(../bilder/ui/zeitmaschine.webp) -630.4px -65.8px/810px 270px no-repeat;-webkit-mask:radial-gradient(#000 52%,#0000 70%);mask:radial-gradient(#000 52%,#0000 70%);animation:dreh 7s linear infinite}@keyframes dreh{to{rotate:-360deg}}
-#zwirbel:not(.an){display:none}
+#zwirbel:not(.an),#zmaschine.film+#zwirbel{display:none}
+/* Film auf Schwarz: „lighten“ lässt das Schwarz verschwinden, die schwarze Form darunter hält die dunklen Teile der Maschine deckend */
+.uhtml #zmaschine.film{background:none}
+#zmaschine.film::before{content:"";position:absolute;inset:0;background:url(../bilder/ui/zeitmaschine-form.webp) 0 0/100% 100% no-repeat}
+#zmaschine video{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:lighten}
+#zmaschine:not(.film) video{opacity:0}
 #zstand{position:absolute;left:10px;top:8px;font-size:13px;color:var(--gold)}
 #zsprung{margin:7px 8px 0;height:74px;border:1px solid #2b8ea3;border-radius:12px;background:linear-gradient(#1d2c42,#131b28);display:flex;align-items:center;gap:8px;padding:0 9px 0 11px;font-size:12px}
 #zsprung>div{flex:1;display:grid;gap:1px;line-height:16px}#zstart{height:50px;min-width:104px;font-size:15px}#zstart.zu{filter:grayscale(.9) brightness(.7)}

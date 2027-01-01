@@ -4,7 +4,7 @@ import { alsPilot, pilot } from "./pilot.js?v=215";
 import { oberwelt } from "./oberwelt.js?v=215";
 import { roboterStarten } from "./roboter.js?v=215";
 import { stufenBild, bildHolen } from "./stufenbild.js?v=215";
-import { aus } from "./anim.js?v=215";
+import { aus, schleifenFilm } from "./anim.js?v=215";
 import { querschnittLeben } from "./bunker-leben.js?v=215";
 
 // Oberwelt: Geschütz und Mauer, je 12 Stufen (Zahlen Vorschlag Bau-Chat, Balancing offen).
@@ -78,14 +78,11 @@ export function bunkerSystem(api) {
 // Frau und Tochter wohnen im Quartier; die Roboter laufen davor vorbei
 // Sitzt die Mutter am Steuerpult, steht der Vater im Quartier (sein Bild ist höher geschnitten, deshalb 46 %)
 const familie = () => '<img class="familie" src="' + (pilot() === "mutter" ? 'bilder/familie/vater-stehend.webp" alt="" style="height:46%' : 'bilder/familie/mutter.webp" alt="" style="height:43%') + ';left:73%"><img class="familie" src="bilder/familie/tochter.webp" alt="" style="height:28%;left:64%">';
-// Gemalter Film statt Code-Robotern (Harry-Abnahme 01.01.2027), bisher nur Werkstatt auf der Anfangsstufe. Läuft nur, solange man ihn sieht
+// Gemalter Film statt Code-Robotern (Harry-Abnahme 01.01.2027), bisher nur Werkstatt auf der Anfangsstufe
 const FILME = { "raum-05": "bilder/video/bunker-raum-05.mp4" };
 function raumFilm(flaeche, src, ersatz) {
-  const v = Object.assign(document.createElement("video"), { muted: true, playsInline: true, loop: true, src });
-  v.setAttribute("aria-hidden", "true");
+  const v = schleifenFilm(src, ersatz);
   v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
-  v.onerror = () => (v.remove(), ersatz());
-  new IntersectionObserver(([e]) => (e.isIntersecting && !aus() ? v.play().catch(() => {}) : v.pause())).observe(v);
   flaeche.append(v);
 }
 export function bunkerSeite(wurzel, bunker, api) {

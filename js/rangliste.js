@@ -162,7 +162,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
     const meldung = hinweis(dienst.daten().alt ? VERLOREN : "");
     box.replaceChildren(
       zeile,
-      hinweis("Datenschutz: Erst wenn du mitmachst, werden Spielername, Titel, Power, Avatar-Nummer und zwei zufällige Kennungen an unseren Speicher bei Supabase (EU) gesendet. Eine Kennung steckt in deinem Spielstand, damit du nach einem Gerätewechsel nicht doppelt in der Liste stehst. Dabei wird technisch auch deine IP-Adresse verarbeitet; gegen Missbrauch zählen wir neue Einträge kurz unter einem Hash davon. Name, Titel, Power und Avatar sehen alle Mitspieler. Nimm nicht deinen echten Namen. Du kannst deinen Eintrag hier jederzeit löschen. Fragen zum Datenschutz: HB Labs, 1221game.hblabs@gmail.com"),
+      hinweis("Datenschutz: Erst wenn du mitmachst, werden Spielername, Titel, Power, Avatar-Nummer und zwei zufällige Kennungen an unseren Speicher bei Supabase (EU) gesendet. Eine Kennung steckt in deinem Spielstand, damit du nach einem Gerätewechsel nicht doppelt in der Liste stehst. Dabei wird technisch auch deine IP-Adresse verarbeitet; gegen Missbrauch zählen wir neue Einträge kurz unter einem Hash davon. Name, Titel, Power und Avatar sehen alle Mitspieler. Gegen Schummeln wird die Power auf Glaubwürdigkeit geprüft (dafür werden dein höchster Wert und die Zeit deiner letzten Meldung gespeichert); unglaubwürdige Einträge werden für andere ausgeblendet. Nimm nicht deinen echten Namen. Du kannst deinen Eintrag hier jederzeit löschen. Fragen zum Datenschutz: HB Labs, 1221game.hblabs@gmail.com"),
       schalter,
       knopf("Mitmachen", "", async () => {
         if (!ja.checked) return (meldung.textContent = "Ohne dein Ja wird nichts gesendet.");

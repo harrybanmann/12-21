@@ -20,7 +20,7 @@ import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeit
 import { drohnenSystem } from "./drohne.js?v=215";
 import { zielSystem } from "./zieldrohne.js?v=215";
 import { schildSystem } from "./schild.js?v=215";
-import { LEBEN_SCHRIFT, LEBEN_FLUESSIG, lebenFarbe, NEON_FARBEN, neonFarbe } from "./farben.js?v=215";
+import { LEBEN_SCHRIFT, LEBEN_FLUESSIG, lebenFarbe, NEON_FARBEN, neonFarbe, SCHILDER, schildWahl } from "./farben.js?v=215";
 import { karteSetzen } from "./karte.js?v=215";
 import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=215";
 import { tonSystem, tonWerte } from "./ton.js?v=215";
@@ -4029,6 +4029,25 @@ function knoepfeVerbinden() {
     $(id).append(...knoepfe);
     zeigen();
   }
+  const schilder = SCHILDER.map(({ name, fleck }, i) => {
+    const k = el("button", "farbknopf", name);
+    k.type = "button";
+    k.style.setProperty("--c", fleck);
+    k.addEventListener("click", () => {
+      stand.gemeinsam.einstellungen.schild = i;
+      sichern();
+      schildZeigen();
+    });
+    return k;
+  });
+  // Variablen am Wurzel-Element wirken auch in den Schattenfenstern; ohne sie gilt das gelbe Original
+  const schildZeigen = () => {
+    const n = schildWahl(stand.gemeinsam.einstellungen.schild), stil = document.documentElement.style;
+    for (const [k, w] of [["--schild", n && `url("${new URL(`bilder/look/schild-${String(n).padStart(2, "0")}.webp`, document.baseURI)}")`], ["--schild-ton", n && SCHILDER[n].schrift]]) w ? stil.setProperty(k, w) : stil.removeProperty(k);
+    schilder.forEach((k, i) => k.setAttribute("aria-pressed", i === n));
+  };
+  $("schild-farbe").append(...schilder);
+  schildZeigen();
   $("login-knopf").addEventListener("click", loginZeigen);
   $("ton-knopf").addEventListener("click", () => tonAendern({ aus: !tonEinst().aus }));
   $("ton-aus").addEventListener("change", (e) => tonAendern({ aus: e.target.checked }));

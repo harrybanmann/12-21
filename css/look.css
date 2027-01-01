@@ -139,10 +139,10 @@ html body .lk-schluessel::after, .uhtml :is(#tpunkte, #zpunkte)::after { content
 .uhtml #zpunkte { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 6l5 5 5-8 5 8 5-5-2.5 12h-15zM4.5 19.5h15V22h-15z'/%3E%3C/svg%3E"); }
 
 /* Der eine große Knopf */
-html body .lk-haupt:not(#_), .uhtml .kn.lk-haupt:not(#_) { box-sizing: border-box; flex: none; width: 100%; height: 54px; min-height: 0; margin: 0; padding: 0 !important; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 65px stretch !important; background: none !important; box-shadow: none !important; filter: none !important;
-  font: 700 24px/1 Rajdhani, Inter, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #15120a !important; text-shadow: none !important; }
+html body .lk-haupt:not(#_), .uhtml .kn.lk-haupt:not(#_) { box-sizing: border-box; flex: none; width: 100%; height: 54px; min-height: 0; margin: 0; padding: 0 !important; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0 solid #0000 !important; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 65px stretch !important; background: none !important; box-shadow: none !important; filter: none !important;
+  font: 700 24px/1 Rajdhani, Inter, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--schild-ton, #15120a) !important; text-shadow: none !important; }
 .uhtml .kn.lk-haupt small { font: inherit; text-transform: inherit; color: inherit !important; }
-html body .lk-haupt:not(#_):disabled, .uhtml .kn.lk-haupt:not(#_):is(.arm, .zu, :disabled) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; }
+html body .lk-haupt:not(#_):disabled, .uhtml .kn.lk-haupt:not(#_):is(.arm, .zu, :disabled) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #15120a !important; }
 .uhtml .kn.lk-haupt.arm:not(#_) { font-size: 17px; }
 .lk-haupt:active { translate: 0 2px; }
 
@@ -280,7 +280,7 @@ html body #menue.fenster.seite:not(#_) > .karte { padding: 6px 6px 10px !importa
 
 /* ---------- Fenster nach ui-bildschirme-2 (Harry 28.12.2026: passt) ----------
    Wand, hängende Tafel, runder Schließen-Knopf und Warnknopf kommen von oben. Inhalt und Logik bleiben, wie sie waren. */
-html body .lk-haupt.still:not(#_) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; }
+html body .lk-haupt.still:not(#_) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #15120a !important; }
 
 /* Tägliche Belohnung: zwölf Felder auf einer Blechtafel, heute mit Hologramm-Rand */
 html body #login.fenster:not(#_) > .karte { position: relative; padding: 0 12px 14px !important; border: 0 !important; border-image: none !important; border-radius: 0 !important; background: var(--wand) center / cover !important; box-shadow: none !important; }
@@ -350,10 +350,10 @@ html body #einfuehrung:not(#_) { box-sizing: border-box; min-height: 84px; flex-
 /* Sitzt die Mutter am Steuerpult (js/pilot.js), steht sie im Kasten */
 html[data-pilot="mutter"] body #einfuehrung:not(#_) { background-image: url(../bilder/familie/mutter-stehend.webp), linear-gradient(var(--stahl-dunkel), var(--stahl-tief)) !important; }
 html body #einfuehrung-text:not(#_) { flex: 1 1 100%; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--wahl, var(--lampe)) 55%, #0000); border-radius: 4px; background: #0e0c0acc; font: 600 13px/17px Inter, system-ui, sans-serif; color: var(--neon); }
-html body #einfuehrung-weiter:not(#_) { min-height: 40px; padding: 0 32px !important; border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 29px stretch !important; background: none !important; font: 700 15px/1 Rajdhani, Inter, sans-serif; text-transform: uppercase; color: #15120a !important; text-shadow: none !important; }
+html body #einfuehrung-weiter:not(#_) { min-height: 40px; padding: 0 32px !important; border: 0 solid #0000 !important; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 29px stretch !important; background: none !important; font: 700 15px/1 Rajdhani, Inter, sans-serif; text-transform: uppercase; color: var(--schild-ton, #15120a) !important; text-shadow: none !important; }
 
 /* Kaufen auf der Mech-Seite: „Ausbauen“ ist der gelbe Warnknopf, zu teuer = ausgeschaltet. Die Karte selbst bleibt, bis die Kommandozentrale abgenommen ist. */
-.uhtml :is(#bauen, #mbauen):not(#_) { border: 0 solid #0000 !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 24px stretch !important; background: none !important; box-shadow: none !important; filter: none !important; color: #15120a !important; text-shadow: none !important; }
+.uhtml :is(#bauen, #mbauen):not(#_) { border: 0 solid #0000 !important; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 24px stretch !important; background: none !important; box-shadow: none !important; filter: none !important; color: var(--schild-ton, #15120a) !important; text-shadow: none !important; }
 .uhtml :is(#bauen, #mbauen):not(#_) small { color: inherit !important; }
 /* Die Knöpfe sind nur 78 breit: schmale Streifen und kleine Schrift, sonst läuft „AUSBAUEN“ in die Streifen und links hinaus (Bau-Chat 1, 28.12.) */
 .uhtml :is(#bauen, #mbauen):not(#_) { border-image-width: 0 12px !important; padding: 0 13px !important; font-size: 12px !important; letter-spacing: 0 !important; overflow: hidden; }

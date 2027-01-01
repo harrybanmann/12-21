@@ -52,7 +52,7 @@
 .bk-unten { display: flex; gap: 6px; margin-top: 6px; }
 .uhtml #bk .mal:not(#_) { flex: 0 0 46px; height: 50px; min-height: 0; border: 1px solid #0b0a09; border-radius: 4px; background: #0b0a09b0; color: var(--leise, #b3a995); font-size: 13px; }
 .uhtml #bk .mal[aria-pressed=true]:not(#_) { color: var(--creme, #f3e9d2); box-shadow: inset 0 -3px 0 var(--lampe, #ffb03a); }
-.uhtml #bk #bauen:not(#_):not(#_) { flex: 1; min-width: 0; width: auto; height: 50px; min-height: 0; padding: 0 28px !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 26px stretch !important; font: 700 16px/19px Rajdhani, Inter, sans-serif !important; }
+.uhtml #bk #bauen:not(#_):not(#_) { flex: 1; min-width: 0; width: auto; height: 50px; min-height: 0; padding: 0 28px !important; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 26px stretch !important; font: 700 16px/19px Rajdhani, Inter, sans-serif !important; }
 .uhtml #bk #bauen:is(.arm, .zu):not(#_):not(#_) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #e4dccb !important; }
 #bk #bauen span, #bk #bauen small { display: block; white-space: nowrap; letter-spacing: 0; }
 #bk #bauen small { font-size: 13px; line-height: 16px; text-transform: none; }

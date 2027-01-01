@@ -374,6 +374,8 @@ textarea {
 .farbwahl .farbknopf { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; margin: 0; padding: 0 8px; border: 2px solid #8886; border-radius: 10px; background: #141a26; color: #fff; font-size: 13px; }
 .farbwahl .farbknopf::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
 .farbwahl .farbknopf[aria-pressed="true"] { border-color: #fff; }
+#schild-farbe .farbknopf::before { width: 22px; height: 22px; box-sizing: border-box; border: 1px solid #aab; background-origin: border-box; }
+#schild-probe { height: 50px; margin: 8px 0; display: grid; place-items: center; border: 0 solid #0000; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 26px stretch; color: var(--schild-ton, #1b1400); font: 700 16px/19px Rajdhani, Inter, sans-serif; text-transform: uppercase; }
 .schalter input { width: 22px; height: 22px; accent-color: #3fe8ff; }
 .schalter input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 26px; margin: 0; border: 1px solid #5d7487; border-radius: 13px; background: #1a2733; transition: background .2s, border-color .2s; }
 .schalter input[type=checkbox]::before { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 10px; background: #b8c6d4; transition: left .2s ease-out, translate .2s ease-out, background .2s; }
@@ -2165,7 +2167,7 @@ html body #rausbau .rk-kachel[aria-pressed="true"] { border-color: #ffb03a; box-
 #rausbau .rk-mal { display: flex; gap: 6px; margin-top: 4px; }
 html body #rausbau .rk-mal .knopf { flex: 0 0 46px; width: 46px; height: 56px; min-height: 0; padding: 0; }
 #rausbau .rk-mal [aria-pressed="true"] { box-shadow: inset 0 -3px 0 #ffb03a; }
-html body #rausbau .rk-bau { flex: 1; min-width: 0; height: 56px; border: 0 solid #0000; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 26px stretch; background: none; color: #1b1400; font-weight: 800; font-size: 16px; text-transform: uppercase; }
+html body #rausbau .rk-bau { flex: 1; min-width: 0; height: 56px; border: 0 solid #0000; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 26px stretch; background: none; color: var(--schild-ton, #1b1400); font-weight: 800; font-size: 16px; text-transform: uppercase; }
 html body #rausbau .rk-bau.arm { border-image-source: url(../bilder/look/warnknopf-aus.webp); color: #111; }
 #rausbau .rk-bau span, #rausbau .rk-bau small { display: block; white-space: nowrap; text-transform: none; }
 #rausbau .rk-bau small { font-size: 14px; }

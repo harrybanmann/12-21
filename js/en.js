@@ -2412,4 +2412,9 @@ export default {
   "Lebens-Anzeige: Schrift": "Health display: text",
   "Lebens-Anzeige: Flüssigkeit": "Health display: liquid",
   "Leben 100 %": "Health 100%",
+  "Ausbau-Schild: Farbe": "Upgrade sign: color",
+  "Giftgrün": "Toxic green",
+  "Cyan": "Cyan",
+  "Schwarz": "Black",
+  "Petrol": "Petrol",
 };

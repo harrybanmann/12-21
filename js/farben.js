@@ -15,3 +15,11 @@ export const LEBEN_FLUESSIG = [
 ];
 // Fremde oder alte Spielstände: alles Unbekannte ist die Start-Farbe
 export const lebenFarbe = (wahl, farben) => (farben.some(([, f]) => f === wahl) ? wahl : farben[0][1]);
+
+// Ausbau-Schild (Harry 01.01.2027: „alle geil, die will ich“): Name, Farbfleck der Auswahl, Schrift auf dem Schild. Bild = bilder/look/schild-<Nummer>.webp, 0 = Original
+export const SCHILDER = [
+  ["Gelb", "#f7c31c", "#17130c", ""], ["Cyan", "#22d3ee", "#0b1220", "#06141a"], ["Orange", "#ff8a1f", "#17100a", "#1a0d00"], ["Giftgrün", "#a3e635", "#10140a", "#0f1a00"],
+  ["Rot", "#c81e1e", "#12080a", "#ffffff"], ["Blau", "#1d4ed8", "#f4f7ff", "#ffffff"], ["Violett", "#6d28d9", "#f5f3ff", "#ffffff"], ["Pink", "#ff5fb0", "#1a0a14", "#240012"],
+  ["Grün", "#166534", "#f0fdf4", "#ffffff"], ["Weiß", "#eef2f6", "#b91c1c", "#111111"], ["Schwarz", "#17181d", "#facc15", "#ffd829"], ["Petrol", "#0f4c5c", "#8ef6ff", "#eaffff"], ["Stahl", "#b8c2cc", "#101a30", "#0b1220"],
+].map(([name, flaeche, streifen, schrift]) => ({ name, fleck: `linear-gradient(135deg, ${flaeche} 55%, ${streifen} 55%)`, schrift }));
+export const schildWahl = (wahl) => (Number.isInteger(wahl) && SCHILDER[wahl] ? wahl : 0);

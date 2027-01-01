@@ -1787,6 +1787,9 @@ export default {
   "Evo {0}{1} ·": "Evo {0}{1} ·",
   "{0}Level {1}/12": "{0}Level {1}/12",
   // neuigkeiten.json
+  "Drohnen: Jede hat jetzt 12 Upgrades mit je 12 Stufen, dann kommt die nächste Evo": "Drones: each now has 12 upgrades with 12 levels each, then comes the next evo",
+  "Profil: 144 neue Avatare und ein eigener Name für deinen Mech": "Profile: 144 new avatars and your own name for your mech",
+  "Rangliste: Beleidigende Namen werden abgelehnt": "Leaderboard: offensive names are rejected",
   "Neu: Online-Sicherung mit Code unter Einstellungen → Spielstand, damit holst du dein Spiel auf ein anderes Gerät oder nach einem Verlust zurück": "New: online backup with a code under Settings → Save game, to bring your game to another device or back after a loss",
   "Rangliste: Wer dabei sein will, braucht die Online-Sicherung": "Leaderboard: taking part now requires the online backup",
   "Rangliste: Unmögliche Sprünge werden jetzt erkannt und für andere ausgeblendet": "Leaderboard: impossible jumps are now detected and hidden from others",

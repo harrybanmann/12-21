@@ -1,4 +1,4 @@
-import "./bunker-bild.js?v=229";
+import "./bunker-bild.js?v=230";
 // Sammel-Drohne gezeichnet wie in der abgenommenen Vorschau (TASK-210, 23.12.2026): Düsen-Glut, Neigung, Lichtspur.
 const B = 184, H = 150;
 // Neuer Satz (Abnahme drohnen-satz-1, 30.12.2026): Düsen statt Rotoren, das Bild bleibt ganz. Je Drohne die Mündungen in Bild-Pixeln.

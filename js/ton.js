@@ -9,7 +9,7 @@ export const tonWerte = (roh, e = roh || {}) => ({
 });
 export const lautstaerke = (w) => ({ fx: w.aus || w.fxAus ? 0 : w.fx / 100, musik: w.aus || w.musikAus ? 0 : w.musik / 100 });
 
-import { klang, platz, GEGNER, LEISER } from "./ton-kampf.js?v=229";
+import { klang, platz, GEGNER, LEISER } from "./ton-kampf.js?v=230";
 
 // Je Ton: [Mindestabstand in Sekunden, Noten…], Note = [Form, Hz am Anfang, Hz am Ende, Dauer, Stärke, Start]. „rauschen“: Hz = Filter.
 export const TOENE = {

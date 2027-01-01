@@ -42,7 +42,10 @@ export function nameFehler(roh) {
   if (nameGesperrt(n)) return "Dieser Name geht nicht.";
   return "";
 }
-export const avatarZahl = (a) => Math.min(12, Math.max(1, Math.floor(Number(a)) || 1));
+// 1 bis 12 = Mech der Evo, 101 bis 244 = die 144 Avatar-Bilder (Harry 01.01.2027)
+export const eigenerAvatar = (a) => Number.isInteger(a) && a >= 101 && a <= 244;
+export const avatarZahl = (a) => (eigenerAvatar(Math.floor(Number(a))) ? Math.floor(Number(a)) : Math.min(12, Math.max(1, Math.floor(Number(a)) || 1)));
+export const avatarBild = (n) => (eigenerAvatar(avatarZahl(n)) ? "bilder/avatare/" + String(avatarZahl(n) - 100).padStart(3, "0") : "bilder/album/mech-" + avatarZahl(n)) + ".webp";
 
 // Die Anmeldung zum alten Eintrag ist weg: Von diesem Gerät aus lässt er sich nicht mehr löschen, das wird nie als „gelöscht“ gemeldet.
 export const VERLOREN = "Ein älterer Eintrag von dir steht vielleicht noch in der Rangliste und lässt sich von hier nicht mehr löschen. Schreib uns dafür deinen Spielnamen über „Feedback“ im Menü.";
@@ -163,7 +166,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
     if (unten) b.append(el("small", "rang-titel", unten));
     return b;
   };
-  const bild = (n) => Object.assign(el("img", "rang-bild"), { src: "bilder/album/mech-" + avatarZahl(n) + ".webp", alt: "" });
+  const bild = (n) => Object.assign(el("img", "rang-bild"), { src: avatarBild(n), alt: "" });
   const knopf = (text, klasse, tun) => {
     const k = Object.assign(el("button", "knopf " + klasse, text), { type: "button" });
     k.addEventListener("click", tun);

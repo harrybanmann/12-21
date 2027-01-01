@@ -23,3 +23,13 @@ assert.equal(statistikPruefen(alt.gemeinsam.statistik, alt).abgewehrt, 0);
 const reihen = JSON.parse(lies("data/einstellungen.json")).erfolge.liste.map((r) => r.id);
 for (const id of main.match(/const TITEL = \{(.*)\};/)[1].matchAll(/(\w+): "/g)) assert.ok(reihen.includes(id[1]), id[1]);
 console.log("ok");
+
+// Die 144 Avatar-Bilder (101 bis 244) überstehen Speichern und Laden, und jedes Bild ist da
+{
+  const { existsSync } = await import("node:fs"), { avatarBild } = await import("../js/rangliste.js");
+  const { neuerStand, alsText, ausText } = await import("../js/speicher.js");
+  const x = neuerStand("steinzeit");
+  x.gemeinsam.figur.avatar = 244;
+  assert.equal(ausText(alsText(x)).stand.gemeinsam.figur.avatar, 244);
+  for (let n = 101; n <= 244; n++) assert.ok(existsSync(new URL("../" + avatarBild(n), import.meta.url)), avatarBild(n));
+}

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ZUGANG, ranglisteDienst, nameFehler, nameSauber, avatarZahl } from "../js/rangliste.js";
+import { ZUGANG, ranglisteDienst, nameFehler, nameSauber, avatarZahl, avatarBild } from "../js/rangliste.js";
 import { neuerStand, alsText, ausText } from "../js/speicher.js";
 
 // Nie einen geheimen Schlüssel ausliefern.
@@ -11,7 +11,8 @@ assert.equal(nameFehler("Jäger_7"), "");
 for (const n of ["PimmelPeter", "Pimmel Peter", "Sackratte", "S4ck.R4tte", "p i m m e l", "P1mmel", "Piiimmmel", "Pim-Mel", "fu ck", "Fuuuck", "Sch1ampe", "Arsch", "Nazi88", "N4zi_Peter", "xHurex", "Scheiße", "B1tch", "Ass hole"]) assert.equal(nameFehler(n), "Dieser Name geht nicht.", n);
 for (const n of ["Lena Zimmer", "Nazif", "Ignazio", "Barsch", "Marschall", "Hancock", "Peacock", "Dickmann", "DickerBär", "Analyst", "Janus", "Sussex", "Grape", "Moses", "Schurek", "Pik Ass", "Eva Gina", "Nova", "Rostbert", "Harald", "Kassandra", "Peter Pan", "Max 2000"]) assert.equal(nameFehler(n), "", n);
 for (const n of ["ab", "x".repeat(17), "<img src=x>", "H1tler", "f.u.c.k", "Admin"]) assert.ok(nameFehler(n), n);
-assert.deepEqual([avatarZahl("x"), avatarZahl(99), avatarZahl(3.7)], [1, 12, 3]);
+assert.deepEqual([avatarZahl("x"), avatarZahl(99), avatarZahl(3.7), avatarZahl(101), avatarZahl(244), avatarZahl(245)], [1, 12, 3, 101, 244, 12]);
+assert.deepEqual([avatarBild(3), avatarBild(101), avatarBild(244)], ["bilder/album/mech-3.webp", "bilder/avatare/001.webp", "bilder/avatare/144.webp"]);
 
 const speicher = () => {
   const m = new Map();

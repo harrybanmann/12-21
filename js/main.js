@@ -29,7 +29,7 @@ import { mechLevel } from "./statistik.js?v=229";
 import { FREI as ONLINE_FREI, onlineDienst, onlineSeite } from "./onlinestand.js?v=229";
 import { VERANTWORTLICH, rechtBereit, rechtText } from "./recht.js?v=229";
 import { allesLoeschen } from "./loeschen.js?v=229";
-import { nameFehler, nameGesperrt, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=229";
+import { avatarBild, eigenerAvatar, nameFehler, nameGesperrt, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=229";
 import { bauplanSystem } from "./bauplaene.js?v=229";
 import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=229";
 import { blitzen, funken, zaehlen } from "./tipp.js?v=229";
@@ -1274,6 +1274,8 @@ function allesZeichnen() {
 let ranglisteImProfil = null, ranglisteDabei = () => false, ranglisteAendern = null;
 let profilWahl = 0;
 const mechAlbum = (n) => "bilder/album/mech-" + n + ".webp";
+// Höchstens der erreichte Mech; die 144 Bilder sind immer frei
+const avatarErlaubt = (n) => (eigenerAvatar(n) ? n : Math.min(n, bauteile.evo()));
 const TITEL = { gegner: "Gegner-Schreck", tech: "Kopf der Forschung", plaene: "Hüter der Baupläne", drohne: "Ass der Drohnen", bosse: "Boss-Schreck", bauteile: "Hand am Mech", raketen: "Ass der Raketen", munition: "Meister der Munition", btc: "Bitcoin-Legende", zeitreisen: "Kind der Zeit", dungeons: "Schrecken der Dungeons", truhen: "Glückspilz" };
 const titelName = (id = stand.gemeinsam.figur.titel) => (Object.hasOwn(TITEL, id) ? TITEL[id] : "");
 function profilSchild() {
@@ -1286,20 +1288,21 @@ function profilSchild() {
 function heldInfo() {
   const s = seite(), fig = stand.gemeinsam.figur;
   $("beute-streifen").hidden = true;
-  // Avatar: 0 = immer der eigene Mech, sonst ein schon erreichter. Titel kommen aus den Erfolgen.
-  profilWahl = Math.min(fig.avatar, bauteile.evo());
-  const bilder = Array.from({ length: bauteile.evo() }, (_, i) => {
+  // Avatar: 0 = immer der eigene Mech, sonst ein schon erreichter oder eines der 144 Bilder. Titel kommen aus den Erfolgen.
+  profilWahl = avatarErlaubt(fig.avatar);
+  const wahl = [...Array.from({ length: bauteile.evo() }, (_, i) => i + 1), ...Array.from({ length: 144 }, (_, i) => 101 + i)];
+  const bilder = wahl.map((nr, i) => {
     const k = el("button", "knopf still klein");
     k.type = "button";
     k.setAttribute("aria-label", "Avatar " + (i + 1));
-    k.append(Object.assign(el("img", "rang-bild"), { src: mechAlbum(i + 1), alt: "" }));
-    k.addEventListener("click", () => ((profilWahl = i + 1), malen()));
+    k.append(Object.assign(el("img", "rang-bild"), { loading: "lazy", src: avatarBild(nr), alt: "" }));
+    k.addEventListener("click", () => ((profilWahl = nr), malen()));
     return k;
   });
   const malen = () => {
     const n = profilWahl || bauteile.evo();
-    $("profil-bild").style.backgroundImage = `url(${mechAlbum(n)})`;
-    bilder.forEach((k, i) => (k.classList.toggle("gewaehlt", i + 1 === n), k.setAttribute("aria-pressed", i + 1 === n)));
+    $("profil-bild").style.backgroundImage = `url(${avatarBild(n)})`;
+    bilder.forEach((k, i) => (k.classList.toggle("gewaehlt", wahl[i] === n), k.setAttribute("aria-pressed", wahl[i] === n)));
   };
   $("profil-avatare").replaceChildren(...bilder);
   malen();
@@ -4179,7 +4182,7 @@ function ranglisteStarten() {
   if (!dienst.aktiv) return;
   // Wer schon vor dem Profil in der Rangliste war, behält Name und Avatar.
   const fig = () => stand.gemeinsam.figur, alt = dienst.daten(); // stand wechselt beim Laden eines Spielstands
-  if (alt.ja && !fig().name) (fig().name = alt.name), (fig().avatar = Math.min(alt.avatar || 0, bauteile.evo()));
+  if (alt.ja && !fig().name) (fig().name = alt.name), (fig().avatar = avatarErlaubt(alt.avatar || 0));
   const teile = { dienst, el, zahl, spieler, evo: () => bauteile.evo(), name: () => fig().name, avatar: () => fig().avatar, titel: titelName, online: () => onlineSicherung };
   spiel(); // vor der ersten Sicherung, damit jeder Online-Stand die Kennung trägt
   const zeigen = ranglisteSeite({ ...teile, box: $("rangliste-inhalt"), profil: () => (fensterSchliessen("rangliste-fenster"), heldInfo()) });

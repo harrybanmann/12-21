@@ -4026,10 +4026,11 @@ function knoepfeVerbinden() {
     });
     return k;
   }));
+  document.addEventListener("touchstart", () => {}, { passive: true }); // ohne Zuhörer zeigt Safari am iPhone kein :active
   // Variablen am Wurzel-Element wirken auch in den Schattenfenstern; ohne sie gilt das gelbe Original
   const schildZeigen = () => {
     const n = schildWahl(stand.gemeinsam.einstellungen.schild), s = schriftWahl(stand.gemeinsam.einstellungen.schildSchrift, n), stil = document.documentElement.style;
-    for (const [k, w] of [["--schild", n && `url("${new URL(`bilder/look/schild-${String(n).padStart(2, "0")}.webp`, document.baseURI)}")`], ["--schild-ton", SCHILD_SCHRIFT[s].farbe || SCHILDER[n].schrift]]) w ? stil.setProperty(k, w) : stil.removeProperty(k);
+    for (const [k, w] of [["--schild", n && `url("${new URL(`bilder/look/schild-${String(n).padStart(2, "0")}.webp`, document.baseURI)}")`], ["--schild-ton", SCHILD_SCHRIFT[s].farbe || SCHILDER[n].schrift], ["--schild-flaeche", n && SCHILDER[n].flaeche]]) w ? stil.setProperty(k, w) : stil.removeProperty(k);
     schilder.forEach((k, i) => k.setAttribute("aria-pressed", i === n));
     schriften.forEach((k, i) => (k.setAttribute("aria-pressed", i === s), (k.disabled = !schriftGeht(i, n))));
     schriften[0].style.setProperty("--c", SCHILDER[n].schrift || "#1b1400");

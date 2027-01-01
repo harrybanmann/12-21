@@ -1744,6 +1744,8 @@ export default {
   "Geschafft. Schließe jetzt das Fenster.": "Done. Now close the window.",
 
   // neuigkeiten.json
+  "Nach dem Tod liegen die Teile deines Mechs still": "After a defeat, the parts of your mech lie still",
+  "Die Uhr bis zum neuen Mech ist jetzt ein Schild in deiner Schild-Farbe": "The timer until the new mech is now a sign in your chosen sign colour",
   "Dein Titel steht jetzt unter deinem Namen, im Profil und in deiner Zeile der Rangliste": "Your title now appears below your name, in your profile and in your leaderboard row",
   "Der Reiter „12:21“ in den Einstellungen hat jetzt Kacheln mit Bildern": "The “12:21” tab in the settings now has picture tiles",
   "Der Mech fährt nicht mehr zurück und rollt weicher aus": "The mech no longer drives backwards and slows down more gently",

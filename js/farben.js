@@ -32,8 +32,13 @@ export const kontrast = (a, b) => {
   const [hell, dunkel] = [helligkeit(a), helligkeit(b)].sort((x, y) => y - x);
   return (hell + 0.05) / (dunkel + 0.05);
 };
-export const schriftGeht = (n, schild) => !n || kontrast(SCHILD_SCHRIFT[n].farbe, SCHILDER[schild].flaeche) >= 4.5;
-export const schriftWahl = (wahl, schild) => (Number.isInteger(wahl) && SCHILD_SCHRIFT[wahl] && schriftGeht(wahl, schild) ? wahl : 0);
+// Umgedreht (Harry 01.01.2027): Fläche und Wort tauschen dauerhaft, Bild = bilder/look/schild-<Nummer>-um.webp, 00 = Gelb
+export const schildTeile = (n, um) => {
+  const { flaeche, schrift, fleck } = SCHILDER[n], wort = schrift || "#1b1400";
+  return um ? { flaeche: wort, schrift: flaeche, fleck: `linear-gradient(135deg, ${wort} 55%, ${flaeche} 55%)` } : { flaeche, schrift: wort, fleck };
+};
+export const schriftGeht = (n, schild, um) => !n || kontrast(SCHILD_SCHRIFT[n].farbe, schildTeile(schild, um).flaeche) >= 4.5;
+export const schriftWahl = (wahl, schild, um) => (Number.isInteger(wahl) && SCHILD_SCHRIFT[wahl] && schriftGeht(wahl, schild, um) ? wahl : 0);
 export const schildWahl = (wahl) => (Number.isInteger(wahl) && SCHILDER[wahl] ? wahl : 0);
 
 // Je Wirkung eine eigene Farbe, in allen Ausbau-Fenstern gleich (Harry 01.01.2027). Die erste Zeile, die passt, gilt

@@ -20,7 +20,7 @@ import { abwehrErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeit
 import { drohnenSystem } from "./drohne.js?v=224";
 import { zielSystem } from "./zieldrohne.js?v=224";
 import { schildSystem } from "./schild.js?v=224";
-import { LEBEN_SCHRIFT, LEBEN_FLUESSIG, lebenFarbe, NEON_FARBEN, neonFarbe, SCHILDER, schildWahl, SCHILD_SCHRIFT, schriftGeht, schriftWahl } from "./farben.js?v=224";
+import { LEBEN_SCHRIFT, LEBEN_FLUESSIG, lebenFarbe, NEON_FARBEN, neonFarbe, SCHILDER, schildTeile, schildWahl, SCHILD_SCHRIFT, schriftGeht, schriftWahl } from "./farben.js?v=224";
 import { karteSetzen } from "./karte.js?v=224";
 import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=224";
 import { tonSystem, tonWerte } from "./ton.js?v=224";
@@ -4015,10 +4015,10 @@ function knoepfeVerbinden() {
     $(id).append(...knoepfe);
     zeigen();
   }
-  const [schilder, schriften] = [["schild", SCHILDER.map((s) => [s.name, s.fleck])], ["schildSchrift", SCHILD_SCHRIFT.map((s) => [s.name, s.farbe])]].map(([key, farben]) => farben.map(([name, fleck], i) => {
+  const [schilder, seiten, schriften] = [["schild", SCHILDER.map((s) => [s.name, s.fleck])], ["schildUm", [["Normal"], ["Umgedreht"]]], ["schildSchrift", SCHILD_SCHRIFT.map((s) => [s.name, s.farbe])]].map(([key, farben]) => farben.map(([name, fleck], i) => {
     const k = el("button", "farbknopf", name);
     k.type = "button";
-    k.style.setProperty("--c", fleck);
+    if (fleck) k.style.setProperty("--c", fleck);
     k.addEventListener("click", () => {
       stand.gemeinsam.einstellungen[key] = i;
       sichern();
@@ -4037,13 +4037,16 @@ function knoepfeVerbinden() {
   for (const art of ["pointerup", "pointercancel"]) document.addEventListener(art, loslassen, true);
   // Variablen am Wurzel-Element wirken auch in den Schattenfenstern; ohne sie gilt das gelbe Original
   const schildZeigen = () => {
-    const n = schildWahl(stand.gemeinsam.einstellungen.schild), s = schriftWahl(stand.gemeinsam.einstellungen.schildSchrift, n), stil = document.documentElement.style;
-    for (const [k, w] of [["--schild", n && `url("${new URL(`bilder/look/schild-${String(n).padStart(2, "0")}.webp`, document.baseURI)}")`], ["--schild-ton", SCHILD_SCHRIFT[s].farbe || SCHILDER[n].schrift], ["--schild-flaeche", n && SCHILDER[n].flaeche]]) w ? stil.setProperty(k, w) : stil.removeProperty(k);
+    const e = stand.gemeinsam.einstellungen, n = schildWahl(e.schild), um = e.schildUm === 1, s = schriftWahl(e.schildSchrift, n, um), teile = schildTeile(n, um), stil = document.documentElement.style;
+    for (const [k, w] of [["--schild", (n || um) && `url("${new URL(`bilder/look/schild-${String(n).padStart(2, "0")}${um ? "-um" : ""}.webp`, document.baseURI)}")`], ["--schild-ton", SCHILD_SCHRIFT[s].farbe || teile.schrift], ["--schild-flaeche", teile.flaeche]]) w ? stil.setProperty(k, w) : stil.removeProperty(k);
+    seiten.forEach((k, i) => (k.setAttribute("aria-pressed", i === +um), k.style.setProperty("--c", schildTeile(n, !!i).fleck)));
+    schilder.forEach((k, i) => k.style.setProperty("--c", schildTeile(i, um).fleck));
     schilder.forEach((k, i) => k.setAttribute("aria-pressed", i === n));
-    schriften.forEach((k, i) => (k.setAttribute("aria-pressed", i === s), (k.disabled = !schriftGeht(i, n))));
-    schriften[0].style.setProperty("--c", SCHILDER[n].schrift || "#1b1400");
+    schriften.forEach((k, i) => (k.setAttribute("aria-pressed", i === s), (k.disabled = !schriftGeht(i, n, um))));
+    schriften[0].style.setProperty("--c", teile.schrift);
   };
   $("schild-farbe").append(...schilder);
+  $("schild-um").append(...seiten);
   $("schild-schrift").append(...schriften);
   schildZeigen();
   $("login-knopf").addEventListener("click", loginZeigen);

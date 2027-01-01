@@ -29,7 +29,7 @@ import { mechLevel } from "./statistik.js?v=229";
 import { FREI as ONLINE_FREI, onlineDienst, onlineSeite } from "./onlinestand.js?v=229";
 import { VERANTWORTLICH, rechtBereit, rechtText } from "./recht.js?v=229";
 import { allesLoeschen } from "./loeschen.js?v=229";
-import { nameFehler, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=229";
+import { nameFehler, nameGesperrt, nameSauber, ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=229";
 import { bauplanSystem } from "./bauplaene.js?v=229";
 import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=229";
 import { blitzen, funken, zaehlen } from "./tipp.js?v=229";
@@ -1310,7 +1310,7 @@ function heldInfo() {
   $("profil-name").value = fig.name;
   $("profil-mechname").value = fig.mechName;
   $("profil-geschlecht").value = fig.geschlecht;
-  $("profil-meldung").textContent = "";
+  $("profil-meldung").textContent = fig.name && nameGesperrt(fig.name) ? "Dieser Name geht nicht." : "";
   $("profil-werte").replaceChildren(
     marken([["Evo " + bauteile.evo()], ["Level " + s.level + " · " + Math.floor((100 * s.xp) / xpBedarf(s.level)) + " %"], ["Stärke " + zahl(staerke())]]),
     marken(kernwerte().map(([name, wert]) => [name + " " + wert])),
@@ -1322,6 +1322,7 @@ function heldInfo() {
 function profilSpeichern() {
   const fig = stand.gemeinsam.figur, name = nameSauber($("profil-name").value), fehler = name ? nameFehler(name) : "";
   if (fehler) return wackeln($("profil-name")), ($("profil-meldung").textContent = fehler);
+  if (nameGesperrt($("profil-mechname").value)) return wackeln($("profil-mechname")), ($("profil-meldung").textContent = "Dieser Name geht nicht.");
   if (!name && ranglisteDabei()) return ($("profil-meldung").textContent = "Du stehst in der Rangliste, dafür brauchst du einen Namen.");
   fig.name = name;
   fig.mechName = $("profil-mechname").value.replace(/[<>]/g, "").trim().slice(0, 16);

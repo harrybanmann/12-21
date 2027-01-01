@@ -6,19 +6,40 @@ import { halten } from "./bedienung.js?v=229";
 export const ZUGANG = { url: "https://ghjbatbqycnvhstvsgpe.supabase.co", key: "sb_publishable__iIExxDEKDpCzA9gIMLDyQ_pvSc8CXs", frei: true };
 
 const MERKER = "the-game-rangliste"; // eigener Schlüssel: Name, Zustimmung und Anmeldung gehören nicht in den Spielstand
-const SPERRE = /hitler|nazi|siegheil|nigg|fuck|shit|hure|fotze|wichs|arschloch|schlampe|penis|vagina|porn|admin|moderator|hblabs/;
+// Namenssperre DE+EN. Dieselben Muster stehen in supabase-namenssperre.sql (rangliste/), immer beide ändern.
+// Jeder Buchstabe darf verdoppelt sein. LANG gilt auch über Leerzeichen und Punkte hinweg, KURZ nur im einzelnen Wort
+// (sonst wäre „Lena Zimmer“ gesperrt), EXAKT nur als ganzes Wort („Barsch“, „Hancock“ bleiben frei).
+const dehnen = (woerter) => woerter.split(",").map((w) => [...w].map((c) => c + "+").join("")).join("|");
+export const LANG = dehnen("pimmel,sackratte,sacksau,sackgesicht,arschloch,arschgeige,arschgesicht,arschkrampe,schlampe,hurensohn,scheiss,schwuchtel,missgeburt,motherfucker,asshole,dickhead,cocksucker,siegheil,hitler,faggot,bastard,bollocks,moderator,hblabs");
+export const KURZ = [dehnen("fuck,shit,fotz,wichs,wixx,wixer,nigg,porn,penis,vagina,fick,muschi,titte,nutte,kacke,pisse,möse,bitch,whore,slut,cunt,dildo,pussy,wanker,retard,spast,kanake,admin"), "(^|[^c])h+u+r+e+", "(^|[^g])n+a+z+i+($|[^fmr])"].join("|");
+export const EXAKT = dehnen("arsch,sex,anal,anus,cock,rape,rapist,fag,kys,twat,mongo");
 // iPhones vor iOS 16 kennen AbortSignal.timeout nicht: Rangliste und Online-Sicherung meldeten dort immer „Keine Verbindung“.
 // shortcut: dort ohne eigene Zeitgrenze, der Browser bricht selbst ab; mit eigenem Zeitgeber nachrüsten, falls Anfragen dort hängen bleiben
 export const frist = (ms) => AbortSignal.timeout?.(ms);
 export const POWER_MAX = 1e18; // wie in supabase-rangliste-schutz.sql; höchstens möglich sind rund 1,9e17 (Balancing 28.12.2026). Mit Zeitalter 13 oder höheren Upgrade-Stufen mitwachsen lassen, beide Stellen
 
 export const nameSauber = (roh) => String(roh || "").replace(/\s+/g, " ").trim();
+export function nameGesperrt(roh) {
+  const lang = new RegExp(LANG), kurz = new RegExp(KURZ), exakt = new RegExp("^(" + EXAKT + ")$");
+  return ["oieastbg", "oleastbg"].some((leet) => {
+    const text = String(roh || "").toLowerCase().replace(/ß/g, "ss").replace(/[01345789]/g, (z) => leet["01345789".indexOf(z)]);
+    const ganz = text.replace(/[^a-zäöü]/g, "");
+    if (lang.test(ganz) || new RegExp("^(" + KURZ + "|" + EXAKT + ")$").test(ganz)) return true;
+    // „p i m m e l“: einzelne Buchstaben zu einem Wort zusammenziehen
+    const woerter = [];
+    let einzeln = "";
+    for (const w of [...text.split(/[^a-zäöü]+/), ".."]) {
+      if (w.length === 1) einzeln += w;
+      else woerter.push(einzeln, w), (einzeln = "");
+    }
+    return woerter.some((w) => lang.test(w) || kurz.test(w) || exakt.test(w));
+  });
+}
 export function nameFehler(roh) {
   const n = nameSauber(roh);
   if (n.length < 3 || n.length > 16) return "Der Name braucht 3 bis 16 Zeichen.";
   if (!/^[A-Za-z0-9ÄÖÜäöüß _.-]+$/.test(n)) return "Nur Buchstaben, Zahlen, Leerzeichen, Punkt, _ und -.";
-  const zahlen = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t" };
-  if (SPERRE.test(n.toLowerCase().replace(/[ _.-]/g, "").replace(/[013457]/g, (z) => zahlen[z]))) return "Dieser Name geht nicht.";
+  if (nameGesperrt(n)) return "Dieser Name geht nicht.";
   return "";
 }
 export const avatarZahl = (a) => Math.min(12, Math.max(1, Math.floor(Number(a)) || 1));
@@ -161,7 +182,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
   // Name und Avatar kommen immer aus dem Profil, damit es sie nur einmal gibt.
   function formular() {
     const fehler = nameFehler(name());
-    if (fehler) return box.replaceChildren(hinweis(profil ? "Gib dir zuerst im Profil einen Namen." : "Gib dir oben einen Namen und tippe auf „Speichern“. Dann kannst du hier mitmachen."), ...(profil ? [knopf("Profil öffnen", "", profil)] : []));
+    if (fehler) return box.replaceChildren(hinweis(nameGesperrt(name()) ? fehler : profil ? "Gib dir zuerst im Profil einen Namen." : "Gib dir oben einen Namen und tippe auf „Speichern“. Dann kannst du hier mitmachen."), ...(profil ? [knopf("Profil öffnen", "", profil)] : []));
     const zeile = el("div", "rang-ich");
     zeile.append(bild(avatar() || evo()), namensFeld(nameSauber(name()), titel()));
     const ja = Object.assign(el("input"), { type: "checkbox" });
@@ -212,7 +233,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
       const liste = el("ol", "rang-liste");
       r.top.forEach((z, i) => {
         const zeile = el("li", z.ich ? "ich" : "");
-        zeile.append(bild(z.avatar), el("span", "", i + 1 + "."), namensFeld(String(z.name), z.ich ? titel() : titel(z.titel || null)), el("b", "", "⚔ " + zahl(Number(z.power) || 0)));
+        zeile.append(bild(z.avatar), el("span", "", i + 1 + "."), namensFeld(!z.ich && nameGesperrt(z.name) ? "Spieler" : String(z.name), z.ich ? titel() : titel(z.titel || null)), el("b", "", "⚔ " + zahl(Number(z.power) || 0)));
         liste.append(zeile);
       });
       const an = Object.assign(el("input"), { type: "checkbox", checked: !!dienst.daten().titelJa });
@@ -240,6 +261,8 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
           m,
         );
       }
+      if (r.umbenennen || nameGesperrt(dienst.daten().name))
+        fehlt.unshift(hinweis("Dein Name geht nicht mehr. Bitte gib dir einen neuen. Bis dahin sehen andere „Spieler“."), ...(profil ? [knopf("Namen ändern", "", profil)] : []));
       box.replaceChildren(
         ...fehlt,
         hinweis("Spieler in der Rangliste: " + r.anzahl + (r.platz ? " · Dein Platz: " + r.platz : "")),

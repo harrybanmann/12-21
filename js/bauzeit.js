@@ -1,4 +1,4 @@
-import { mechPruefen } from "./bauteile.js?v=215";
+import { mechPruefen } from "./bauteile.js?v=216";
 
 // Wartezeit je Geld-Upgrade-Stufe (Harry 31.12.2026). Gespeichert sind die Restsekunden je Upgrade (seite.upgradeLauf),
 // sie laufen mit derselben uhr-geschützten Zeit wie das Offline-Geld. Die Zeiten stehen in data/einstellungen.json „bauzeit“.

@@ -91,6 +91,7 @@ export function faehigkeitenSystem(api) {
   const ABSTAND = 1.5; // zwischen zwei Raketen, gleich welcher Art (Balancing 27.12.)
   const BAU_MIN = 12; // schneller wird keine Rakete fertig, der Überschuss wird Schaden
   const BAU_WARTEN = 44; // Harry 01.01. abends: höchstens 1 Minute je Rakete (ohne Werkstatt 60 s, mit Werkstatt 12 44 s)
+  const JE = BAU_WARTEN / 300; // Balancing 01.01.: kürzere Bauzeit, je Rakete entsprechend weniger, Schaden und Reparatur je Zeit bleiben
   let flug = []; // abgeschossen, noch nicht eingeschlagen
   let letzteRakete = -ABSTAND, gebaut = 0; // gebaut: zählt fertige Raketen, für die Kisten-Uhr
   const werk = () => r().werkstatt || 0;
@@ -131,7 +132,7 @@ export function faehigkeitenSystem(api) {
     for (let n = f ? 2 : 1; n > 0; n--) {
       if (a.wert) {
         const staerkeSalve = f ? f.wert * d().wachstum ** s * (1 + mittel(passivAn)) : salve(i);
-        const m = api.grundSchaden() * staerkeSalve * schub(i) * mark() * (a.gross && (z.boss || z.zwischen || z.typ === "elite") ? 1 + a.gross : 1);
+        const m = api.grundSchaden() * staerkeSalve * JE * schub(i) * mark() * (a.gross && (z.boss || z.zwischen || z.typ === "elite") ? 1 + a.gross : 1);
         kampf.zeigen("zauber", a.id); // Abschuss: Bild und Ton
         schlag(m, z, true);
         if (a.flaeche) for (const g of liste.slice(1, 1 + (a.hoechstens || Infinity))) schlag(m * a.flaeche, g);
@@ -139,7 +140,7 @@ export function faehigkeitenSystem(api) {
       }
       for (const k of teile) {
         const art = d().aktiv[k].art, x = d().aktiv[k];
-        if (art === "heil") kampf.heilen(nebenwert(x, s) * (1 + passivAn(k)), "heilung", x.id);
+        if (art === "heil") kampf.heilen(nebenwert(x, s) * JE * (1 + passivAn(k)), "heilung", x.id);
         else if (art) {
           staerke[art] = nebenwert(x, s);
           // EMP-Kälte: erst lahm, danach langsamer
@@ -190,8 +191,8 @@ export function faehigkeitenSystem(api) {
     schrittPlaetze: () => void (r().plaetze !== plaetze() && fuellen()),
     werte(i) {
       const s = r().stufe[i], a = d().aktiv[i % 12], q = Math.max(0, Math.floor(s / 12)), prozent = (x) => (x * 100).toFixed(1).replace(".", ",") + " %"; // eine Stelle, sonst steht „+16 % auf +16 %“ da
-      const neben = { frost: (s) => prozent(nebenwert(a, s)) + " langsamer", nebel: (s) => prozent(nebenwert(a, s)) + " schwächer", stoer: (s) => nebenwert(a, s).toFixed(1).replace(".", ",") + " Sek.", heil: (s) => prozent(nebenwert(a, s) * (1 + passivAn(i))) + " Leben", mark: (s) => prozent(nebenwert(a, s)) + " mehr Schaden" };
-      const wirkungBei = (s) => (i >= 12 ? "+" + prozent(passivWert(s)) : [a.wert && "Schaden ×" + (a.wert * d().wachstum ** s * (1 + passivAn(i)) * schub(i)).toFixed(2).replace(".", ","), a.art && neben[a.art](s)].filter(Boolean).join(", "));
+      const neben = { frost: (s) => prozent(nebenwert(a, s)) + " langsamer", nebel: (s) => prozent(nebenwert(a, s)) + " schwächer", stoer: (s) => nebenwert(a, s).toFixed(1).replace(".", ",") + " Sek.", heil: (s) => prozent(nebenwert(a, s) * JE * (1 + passivAn(i))) + " Leben", mark: (s) => prozent(nebenwert(a, s)) + " mehr Schaden" };
+      const wirkungBei = (s) => (i >= 12 ? "+" + prozent(passivWert(s)) : [a.wert && "Schaden ×" + (a.wert * JE * d().wachstum ** s * (1 + passivAn(i)) * schub(i)).toFixed(2).replace(".", ","), a.art && neben[a.art](s)].filter(Boolean).join(", "));
       return {
         nr: i,
         sorte: i < 12 ? a.sorte || "" : "",

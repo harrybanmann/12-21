@@ -55,21 +55,21 @@ const lauf = (nr, sekunden, ziele, mehr) => {
   for (let t = 0; t < sekunden; t += 0.5) g.schritt(0.5, kampf);
   return { treffer: treffer.map((x) => Math.round(x)), heil, g };
 };
-assert.deepEqual(lauf(0, 1, [{}, {}, {}, {}]).treffer, [300, 150, 150, 150]);
-assert.deepEqual(lauf(3, 1, [{}, {}, {}, {}]).treffer, [200, 200, 200, 200]);
-assert.deepEqual(lauf(5, 1, [{}, {}, {}, {}]).treffer, [250, 125, 125, 0]);
-assert.deepEqual(lauf(1, 1, [{ boss: true }]).treffer, [600]);
-assert.deepEqual(lauf(2, 3, [{}, {}]).treffer, [200, 0]); // ein Schritt mehr: Einschlag kommt nach dem Abschuss
-assert.deepEqual(lauf(2, 6, [{}, {}]).treffer, [400, 0]);
-assert.ok(Math.abs(lauf(9, 1, [{}]).heil - 0.12) < 1e-9);
+assert.deepEqual(lauf(0, 1, [{}, {}, {}, {}]).treffer, [44, 22, 22, 22]);
+assert.deepEqual(lauf(3, 1, [{}, {}, {}, {}]).treffer, [29, 29, 29, 29]);
+assert.deepEqual(lauf(5, 1, [{}, {}, {}, {}]).treffer, [37, 18, 18, 0]);
+assert.deepEqual(lauf(1, 1, [{ boss: true }]).treffer, [88]);
+assert.deepEqual(lauf(2, 3, [{}, {}]).treffer, [29, 0]); // ein Schritt mehr: Einschlag kommt nach dem Abschuss
+assert.deepEqual(lauf(2, 6, [{}, {}]).treffer, [59, 0]);
+assert.ok(Math.abs(lauf(9, 1, [{}]).heil - 0.12 * 44 / 300) < 1e-9);
 assert.equal(lauf(7, 1, [{}]).g.schutzFaktor(), 0);
 assert.ok(Math.abs(lauf(6, 1, [{}]).g.schutzFaktor() - 0.6) < 1e-9);
 assert.equal(lauf(6, 5, [{}]).g.schutzFaktor(), 1);
 assert.equal(lauf(10, 1, [{}]).g.schadenFaktor(), 1.25);
 // Ohne Knöpfe (Harry 28.12.2026): Raketen feuern immer von allein, nur nicht, wenn der nächste Schuss ohnehin alles besiegt
 assert.deepEqual(lauf(0, 5, [{ leben: 60 }, { leben: 40 }]).treffer, [0, 0]);
-assert.deepEqual(lauf(0, 1, [{ leben: 60 }, { leben: 41 }]).treffer, [300, 150]);
-assert.ok(Math.abs(lauf(9, 1, [{ leben: 1 }]).heil - 0.12) < 1e-9, "Reparatur wartet nicht");
+assert.deepEqual(lauf(0, 1, [{ leben: 60 }, { leben: 41 }]).treffer, [44, 22]);
+assert.ok(Math.abs(lauf(9, 1, [{ leben: 1 }]).heil - 0.12 * 44 / 300) < 1e-9, "Reparatur wartet nicht");
 
 // Alte Fähigkeiten: umgerechnet, alte Sammlung bleibt, Speichern und Laden ändert nichts mehr
 const st = neuerStand("steinzeit"), seite = st.seiten.gut;

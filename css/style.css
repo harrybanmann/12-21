@@ -2174,3 +2174,7 @@ html body span.bau-uhr.bau-uhr { display: block; padding: 3px 6px; }
 
 #raketen-sammeln { display: block; width: 100%; min-height: 44px; margin: 0 0 8px; order: -1; border: 1px solid #4a463e; border-radius: 10px; background: #1d1b22 !important; color: #e4dccb; font: 600 13px/16px Inter, sans-serif; }
 #raketen-sammeln[aria-pressed="true"] { border: 2px solid #ffc93d; color: #ffc93d; }
+/* Bunker: gewählter Raum im Querschnitt, Ausbau-Leiste klebt unten (Harry 01.01.2027) */
+html body .bunker-raster .bunker-modul.wahl:not(#_){outline:2px solid #ffd24a;outline-offset:0}
+.bunker-leiste{position:sticky;bottom:0;z-index:5;background:#08131dee;border-top:1px solid #4abac9;border-radius:9px 9px 0 0;padding:4px}
+.bunker-leiste[hidden]{display:none}

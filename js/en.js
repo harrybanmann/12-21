@@ -96,6 +96,7 @@ export default {
   "Zeitalter": "Era",
   "Geld": "Money",
   "Basis": "Base",
+  "Raum ansehen": "View room",
   "Menü und Einstellungen": "Menu and settings",
   "Energie": "Energy",
   "Ton aus": "Sound off",

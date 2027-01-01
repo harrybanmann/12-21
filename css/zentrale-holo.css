@@ -1,6 +1,6 @@
 /* Kommandozentrale: Hologramm über dem Pult (js/zentrale-holo.js). --zh ist das Holo-Blau, gleich für jeden Mech.
    Es schwebt über dem Kopf des Mannes und links vom Mech: Gesicht, Ketten und die Punkte der Plätze bleiben frei. */
-#zholo{--zh:#52e5ff;position:absolute;z-index:2;left:10px;bottom:118px;width:104px;height:172px;pointer-events:none;transform-origin:50% 0;transform-origin:78% 100%;opacity:0;transition:opacity .4s}
+#zholo{--zh:#52e5ff;position:absolute;z-index:4;left:10px;bottom:118px;width:104px;height:172px;pointer-events:none;transform-origin:50% 0;transform-origin:78% 100%;opacity:0;transition:opacity .4s}
 #zholo.da{opacity:1}
 /* Lichtkegel vom Bildschirm des Pults (bei 93/57 der Bühne), rechts am Gesicht vorbei */
 .zh-kegel{position:absolute;left:0;bottom:0;width:104px;height:78px;background:linear-gradient(0deg,color-mix(in srgb,var(--zh) 75%,#fff),color-mix(in srgb,var(--zh) 45%,#0000) 30%,#0000);clip-path:polygon(77% 100%,85% 100%,97% 0,44% 0);opacity:.55}
@@ -14,8 +14,9 @@
 .zh-linien{position:absolute;left:4px;bottom:70px;width:96px;height:82px;overflow:visible;fill:none;stroke:var(--zh);stroke-width:.9;opacity:.95}
 .zh-linien path{opacity:.4}.zh-linien .zh-teil{opacity:.8;stroke-width:1.2}.zh-linien .kuppel{opacity:.35;stroke-dasharray:3 2}
 .zh-linien path.an{opacity:1;filter:drop-shadow(0 0 2px var(--zh));stroke:color-mix(in srgb,var(--zh) 45%,#fff);stroke-width:1.7}.zh-linien .kuppel.an{stroke-dasharray:none;stroke-width:2.6;filter:drop-shadow(0 0 3px var(--zh))}
+/* z-index 4: vor dem Roboterarm (3), sonst verdeckt er die Anzeige (Harry 01.01.) */
 /* Lange Zeilen wachsen nach rechts: links ist der Bildrand nur 4 Punkte weg */
-.zh-wert{position:absolute;left:-6px;min-width:116px;width:max-content;bottom:154px;height:17px;display:flex;justify-content:center;align-items:baseline;gap:5px;white-space:nowrap;font:700 16px/17px Rajdhani,Inter,sans-serif;color:#fff;text-shadow:0 0 6px var(--zh),0 1px 2px #000}
+.zh-wert{position:absolute;border-radius:6px;background:#06121ecc;padding:0 5px;box-sizing:border-box;left:-6px;min-width:116px;width:max-content;bottom:154px;height:17px;display:flex;justify-content:center;align-items:baseline;gap:5px;white-space:nowrap;font:700 16px/17px Rajdhani,Inter,sans-serif;color:#fff;text-shadow:0 0 6px var(--zh),0 1px 2px #000}
 .zh-wert small{font-size:13px;color:color-mix(in srgb,var(--zh) 60%,#fff)}
 .zh-scan{position:absolute;left:6px;bottom:70px;width:92px;height:9px;opacity:0;background:linear-gradient(#0000,color-mix(in srgb,var(--zh) 70%,#fff),#0000)}
 @media (prefers-reduced-motion:no-preference){

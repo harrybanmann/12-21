@@ -193,7 +193,7 @@ export function kampfSystem(api) {
     const fertig = dg.ende;
     dg = null;
     api.faehigkeiten().kampfStart();
-    welleStellen("voll");
+    welleStellen("mit");
     fertig(sieg);
   }
 
@@ -296,8 +296,13 @@ export function kampfSystem(api) {
     heldX = 0; // jede Welle beginnt am Startplatz: Held und Gegner laufen neu aufeinander zu
     bossKampf = false;
     const max = api.maxLeben();
+    // Harry 01.01.: das Leben geht ins nächste Level mit, auch nach dem Neuladen. Voll wird es nur mit "voll" (Tod, Boss).
     if (heilen === "voll") lebenVoll();
-    else spielerLeben = Math.min(max, spielerLeben + max * c.heilungZwischen);
+    else {
+      spielerLeben = max * (k().lebenAnteil ?? 1);
+      (schildVoll = 1), (schildRuhe = Infinity); // der Schild lädt wie bisher je Level voll
+    }
+    k().lebenAnteil = spielerLeben / max;
     seitWelle = 0;
     beuteWelle = 0;
     siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0, kopf: 0 };
@@ -406,7 +411,7 @@ export function kampfSystem(api) {
     } else if (vorher < w().maxStufe) {
       k().stufe += 1; // jedes Level wird gespielt (Harry 23.12.2026, FRAGE-156)
     } else if (!k().bossWartet) return bossStarten(); // beim ersten Mal kommt der Boss von selbst
-    welleStellen("voll");
+    welleStellen("mit");
     vollgas = anfahrt && k().stufe < w().maxStufe - 1; // nicht kurz vor dem Boss
     if (vollgas) {
       art = farbWelle || kreuzerNah(k().stufe) ? "A" : FAHRT_ART[fahrtNr++ % FAHRT_ART.length]; // unterm Kreuzer keine offenen Portale, also kein Zurücksetzen
@@ -444,7 +449,10 @@ export function kampfSystem(api) {
     todPause = 1.4;
     api.faehigkeiten().kampfStart();
     heldTod();
-    if (dg) return dungeonEnde(false);
+    if (dg) {
+      delete k().lebenAnteil; // nach dem Tod wie bisher: volles Leben
+      return dungeonEnde(false);
+    }
     if (kosmos) {
       // Überforderung: zurück um einige Wellen (Vorschlag 5), Hinweis auf Ausrüstung und Tech-Baum.
       const st = ks();
@@ -840,13 +848,15 @@ export function kampfSystem(api) {
 
   return {
     schritt(sekunden) {
-      if (!gegner.length) welleStellen("voll");
+      if (!gegner.length) welleStellen("mit");
       seitWelle += sekunden;
       let rest = Math.min(sekunden, 20 * api.schlagZeit()); // nie mehr als 20 Schläge auf einmal nachholen
       while (rest > 1e-9) {
         const dt = Math.min(0.1, rest);
         rest -= dt;
-        if (zeitschritt(dt) === "halt") return;
+        const halt = zeitschritt(dt) === "halt";
+        if (!dg && !kosmos && !bossKampf) k().lebenAnteil = Math.max(0, Math.min(1, spielerLeben / api.maxLeben()));
+        if (halt) return;
       }
     },
     bossStarten,
@@ -869,7 +879,7 @@ export function kampfSystem(api) {
       api.faehigkeiten().kampfStart(); // nicht bei jeder Welle, sonst lädt bei kurzen Wellen keine Fähigkeit auf
       takt = 0;
       heldX = 0;
-      welleStellen("voll");
+      welleStellen("mit");
     },
     // Nur Abfrage, ob gerade ein Boss-Kampf läuft. zustand() verbraucht die Effekte (Schüsse, Hiebe)
     // und darf deshalb nur vom Zeichnen aufgerufen werden, sonst fehlen Pfeile und Schläge.
@@ -896,11 +906,11 @@ export function kampfSystem(api) {
       api.faehigkeiten().kampfStart();
       takt = 0;
       heldX = 0;
-      welleStellen("voll");
+      welleStellen(an ? "voll" : "mit");
     },
     // nurLesen: für Messungen, die Effekte bleiben für das Zeichnen liegen.
     zustand(nurLesen) {
-      if (!gegner.length) welleStellen("voll");
+      if (!gegner.length) welleStellen("mit");
       const max = api.maxLeben();
       return {
         gegner,

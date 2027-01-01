@@ -1,10 +1,10 @@
 // Spiel-Effekte (Animations-Chat, Harry 25.12.). Haengt sich nur an Klicks und DOM-Aenderungen an, aendert keinen Spiel-Code.
 // Effekte aus: nichts; sparsam: halb so viele Teilchen. Gezeichnet wird nur, solange etwas laeuft (iPhone-Akku).
 // Weitere Effekte; nur hier geladen, damit index.html eine Zeile behaelt. ?v ueberall gleich wie in index.html.
-import { buehnenFenster, nachGegnern } from "./buehne.js?v=230";
-import "./anim-dungeon.js?v=230";
-import "./anim-belohnung.js?v=230";
-import { blitzen, geradeGekauft } from "./tipp.js?v=230";
+import { buehnenFenster, nachGegnern } from "./buehne.js?v=231";
+import "./anim-dungeon.js?v=231";
+import "./anim-belohnung.js?v=231";
+import { blitzen, geradeGekauft } from "./tipp.js?v=231";
 export const aus = () => window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Stummer Film in Schleife, läuft nur, solange man ihn sieht. Lädt er nicht, verschwindet er und fehler() springt ein
 export function schleifenFilm(src, fehler) {

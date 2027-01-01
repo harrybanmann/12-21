@@ -2,7 +2,7 @@
 // Gemalte Teile mit festen Längen. Nicht die Gelenke werden verstellt, sondern die Werkzeugspitze fährt eine Bahn, die Winkel folgen daraus
 // (Umkehr-Kinematik). Der Ellbogen knickt immer nach derselben Seite, weich los, weich an, leicht nachschwingend.
 // Links der Greifer (bringt das Teil und zieht fest), rechts der Schweißkopf. Einer nach dem anderen (Harry 28.12.2026). armTakt() läuft bei jedem gemalten Bild.
-import { einrasten } from "./zentrale-effekte.js?v=230";
+import { einrasten } from "./zentrale-effekte.js?v=231";
 
 // Schulter–Ellbogen und Ellbogen–Handgelenk, gleicher Maßstab wie in css/zentrale.css (Bildpunkte mal 0,1157)
 export const ARM = 100, UNTERARM = 91.4;

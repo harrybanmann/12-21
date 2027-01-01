@@ -26,6 +26,7 @@ export default {
   "🔒 Gesperrt": "🔒 Locked",
   "· Bauzeit {0}": "· build time {0}",
   "{0} · Bauzeit {1}": "{0} · build time {1}",
+  "Ausbau fertig: {0} Stück": "Upgrades done: {0}",
   "Ausbau fertig: {0}": "Upgrade done: {0}",
   "Stufe {0}/12": "Tier {0}/12",
   "Rig {0}{1}": "Rig {0}{1}",

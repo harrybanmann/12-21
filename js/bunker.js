@@ -52,12 +52,12 @@ export function bunkerSystem(api) {
     darf,
     wehrDarf: (i) => api.wehr()[i] < MAX && api.wehr()[i] < api.hoechstes(),
     wehrKaufen(i) {
-      if (!this.wehrDarf(i) || api.belegt?.() || !api.bezahlen(preis(api.wehr()[i]))) return false;
+      if (!this.wehrDarf(i) || api.belegt?.("wehr") || !api.bezahlen(preis(api.wehr()[i]))) return false;
       api.starten ? api.starten("wehr", i, api.wehr()[i]) : (api.wehr()[i] += 1);
       return true;
     },
     kaufen(i) {
-      if (!darf(i) || api.belegt?.() || !api.bezahlen(preis(api.stand()[i]))) return false;
+      if (!darf(i) || api.belegt?.("bunker") || !api.bezahlen(preis(api.stand()[i]))) return false;
       api.starten ? api.starten("bunker", i, api.stand()[i]) : (api.stand()[i] += 1);
       return true;
     },
@@ -101,7 +101,7 @@ export function bunkerSeite(wurzel, bunker, api) {
   let offen = -1, gezeigt = 0, wWahl = 0, raumKarte = null, laedt = "";
   // Kaufen in beiden Karten gleich; ab = Zeitalter der nächsten Stufe
   const bauen = (stufe, ab, darf, tun) => {
-    const lauf = api.ausbauLauf();
+    const lauf = api.ausbauLauf("bunker");
     if (stufe >= MAX) return api.meldung("Schon auf höchster Stufe");
     if (!darf) return api.meldung("Die nächste Stufe gibt es ab Zeitalter " + ab);
     if (lauf) return api.meldung("Erst fertig warten: noch " + restKurz(lauf.rest));
@@ -109,7 +109,7 @@ export function bunkerSeite(wurzel, bunker, api) {
     api.gekauft();
   };
   const stand = (art, i, s, ab, darf, text) => ({
-    art, i, lauf: api.ausbauLauf(), geld: api.guthaben(), kacheln: [], zeile: "Stufe " + s + "/" + MAX, balken: s, preis: darf ? bunker.preis(s) : 0, zeit: api.bauzeit(s), wert: "",
+    art, i, lauf: api.ausbauLauf(art), geld: api.guthaben(), kacheln: [], zeile: "Stufe " + s + "/" + MAX, balken: s, preis: darf ? bunker.preis(s) : 0, zeit: api.bauzeit(s), wert: "",
     info: [s && text(s), darf && text(s + 1)], grund: s >= MAX ? "Fertig" : darf ? "" : "ab Zeitalter " + ab,
   });
   const abRaum = (i) => Math.max(api.stand()[i] + 1, AB[i] || 1);

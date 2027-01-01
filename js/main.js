@@ -7,7 +7,7 @@ import { fensterWache } from "./fenster.js?v=215";
 import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=215";
 import { testEnde } from "./test-ende.js?v=215";
 import { karte as ausbauKarte, karteHtml as ausbauHtml } from "./ausbau-karte.js?v=215";
-import { RIG_EXTRA, ausbauBuchen, ausbauDauer, bauzeit, bauSchritt, restKurz } from "./bauzeit.js?v=215";
+import { RIG_EXTRA, ausbauBuchen, ausbauDauer, bauzeit, bauSchritt, kategorie, restKurz } from "./bauzeit.js?v=215";
 import { kampfSystem } from "./kampf.js?v=215";
 import { tierSystem } from "./tiere.js?v=215";
 import { dungeonSystem } from "./dungeons.js?v=215";
@@ -162,25 +162,25 @@ const stufe = (u) => seite().upgrades[u.id] || 0;
 // Wartezeit (Harry 31.12.2026): Geld beim Start, die Stufe zählt erst, wenn die Zeit um ist
 const bauLauf = () => (seite().upgradeLauf ||= {});
 const laeuft = (u) => u.id in bauLauf();
-// Harry 01.01.: immer nur ein Upgrade gleichzeitig, das nächste erst nach der Wartezeit
-const bauBelegt = () => !!stand.gemeinsam.ausbauLauf || Object.keys(bauLauf()).length > 0;
-const bauRest = () => stand.gemeinsam.ausbauLauf?.rest ?? Object.values(bauLauf())[0]; // Restzeit von dem, was gerade läuft
-// Für die Ausbau-Fenster: was läuft, auch wenn es ein Upgrade von „Waffe und Werte“ ist
-const ausbauLauf = () => {
-  if (stand.gemeinsam.ausbauLauf) return stand.gemeinsam.ausbauLauf;
+// Je Kategorie ein Ausbau, verschiedene laufen gleichzeitig (Harry 01.01.2027). Was in der Kategorie von art gerade läuft, sonst null
+const laeufe = () => (stand.gemeinsam.ausbauLauf ||= {});
+const ausbauLauf = (art, i) => {
+  if (art !== "upgrade") return laeufe()[kategorie(art, i)] || null;
   const [id, rest] = Object.entries(bauLauf())[0] || [];
-  return id ? { art: "upgrade", i: id, rest, ganz: bauzeit(daten.einstellungen.bauzeit, stufe({ id })) } : null;
+  return id ? { art, i: id, rest, ganz: bauzeit(daten.einstellungen.bauzeit, stufe({ id })) } : null;
 };
+const bauBelegt = (art, i) => !!ausbauLauf(art, i);
+const bauRest = (art, i) => ausbauLauf(art, i).rest;
 // Jeder Ausbau wartet wie die Upgrades (Harry 01.01.2027: „ohne Ausnahme“)
 const warten = (art) => ({
-  belegt: bauBelegt,
+  belegt: () => bauBelegt(art),
   starten: (i, n, von) => {
     const ganz = ausbauDauer(daten.einstellungen.bauzeit, von, n);
-    stand.gemeinsam.ausbauLauf = { art, i, n, rest: ganz, ganz };
+    laeufe()[kategorie(art, i)] = { art, i, n, rest: ganz, ganz };
   },
 });
 const wartenAlle = { belegt: bauBelegt, starten: (art, i, von) => warten(art).starten(i, 1, von) }; // für Systeme mit mehreren Arten
-const kaufbar = (u) => !bauBelegt() && stufe(u) < capOf(u) && guthaben() >= kosten(u);
+const kaufbar = (u) => !bauBelegt("upgrade") && stufe(u) < capOf(u) && guthaben() >= kosten(u);
 // Harry 17.11.2026: Jedes Zeitalter erweitert die Upgrades um 100 Stufen (1. bis 100, 2. bis 200 …), die alten Stufen bleiben.
 // Jede Stufe zählt mit dem Wert ihres Zeitalters.
 // Harry 4.12.2026: alle Upgrades gehen bis 10 × Zeitalter, auch später dazugekommene.
@@ -970,7 +970,7 @@ function upgradeKarteZeichnen() {
       waehlen: (i) => (uWahl = upgradesHier()[i].id),
       kaufen() {
         const u = upgradesHier().find((x) => x.id === uWahl);
-        if (bauBelegt()) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest()));
+        if (bauBelegt("upgrade")) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest("upgrade")));
         if (stufe(u) >= capOf(u)) return kurzMeldung("Schon auf höchster Stufe");
         if (!kaufen(u)) kurzMeldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
       },
@@ -979,7 +979,7 @@ function upgradeKarteZeichnen() {
   const u = liste.find((x) => x.id === uWahl) || liste[0], st = stufe(u), voll = st >= capOf(u), [vorher, nachher] = upgradeGewinn(u);
   uWahl = u.id;
   uKarte.zeigen({
-    art: "upgrade", i: u.id, lauf: ausbauLauf(), geld: guthaben(), wahl: liste.indexOf(u),
+    art: "upgrade", i: u.id, lauf: ausbauLauf("upgrade"), geld: guthaben(), wahl: liste.indexOf(u),
     kacheln: liste.map((x) => ({ text: "Lv " + stufe(x), fertig: stufe(x) >= capOf(x), up: stufe(x) < capOf(x) && guthaben() >= kosten(x) })),
     name: upgradeName(u), zeile: "Stufe " + st + "/" + capOf(u), balken: voll ? 12 : st % 12, n: voll ? 0 : 1,
     preis: voll ? 0 : kosten(u), zeit: bauzeit(daten.einstellungen.bauzeit, st),
@@ -1866,7 +1866,7 @@ function raketenAusbau() {
       kaufen() {
         const w = faehigkeiten.werte(rWahl);
         if (w.level >= 12) return kurzMeldung(w.wartet ? "🔒 Bauplan fehlt" : "Schon auf höchster Stufe");
-        if (bauBelegt()) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest()));
+        if (bauBelegt("rakete")) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest("rakete")));
         if (!faehigkeiten.levelKaufen(rWahl)) return kurzMeldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
         ton.spielen("kauf");
         faehigkeitGeaendert();
@@ -1876,7 +1876,7 @@ function raketenAusbau() {
   }
   const w = da.find((x) => x.nr === rWahl), kurz = (t) => t.replace(/^Schaden /, ""), voll = w.level >= 12;
   rKarte.zeigen({
-    art: "rakete", i: w.nr, lauf: ausbauLauf(), geld, wahl: da.indexOf(w),
+    art: "rakete", i: w.nr, lauf: ausbauLauf("rakete"), geld, wahl: da.indexOf(w),
     kacheln: da.map((x) => ({ text: "Lv " + x.level, fertig: x.level >= 12, up: x.level < 12 && geld >= faehigkeiten.levelKosten(x.nr) })),
     name: w.name, zeile: "Level " + w.level + "/12", balken: w.level, preis: voll ? 0 : faehigkeiten.levelKosten(w.nr), zeit: bauzeit(daten.einstellungen.bauzeit, w.level - 1),
     wert: kurz(w.wirkung), nachher: voll ? "" : kurz(w.naechste), info: w.text, grund: voll ? (w.wartet ? "🔒 Bauplan fehlt" : "Fertig") : "",
@@ -1960,7 +1960,7 @@ function faehigkeitInfo(i) {
         ? [
             w.angelegt ? { text: "Andere wählen", zu: true, aktion: () => raketenWahl(w.passiv ? "passive" : "raketen") } : null,
             w.angelegt ? { text: "Ablegen", rot: true, aktion: tun(() => faehigkeiten.ablegen(i)) } : { text: "Anlegen", zu: true, aktion: tun(() => (faehigkeiten.ausruesten(i), mechZeichnen.ausruesten(8))) },
-            w.level < 12 ? { text: "Level +1 · " + zahl(kosten), aus: bauBelegt() ? "Erst fertig warten" : geld < kosten && fehlen(kosten, geld), aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
+            w.level < 12 ? { text: "Level +1 · " + zahl(kosten), aus: bauBelegt("rakete") ? "Erst fertig warten" : geld < kosten && fehlen(kosten, geld), aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
           ].filter(Boolean)
         : [],
     };
@@ -1980,7 +1980,7 @@ function werkstattZeichnen() {
       kaufen() {
         const w = faehigkeiten.werkstatt();
         if (w.stufe >= w.max) return kurzMeldung(w.stufe >= 12 ? "Schon auf höchster Stufe" : "Die nächste Stufe gibt es ab Zeitalter " + (w.stufe + 1));
-        if (bauBelegt()) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest()));
+        if (bauBelegt("werkstatt")) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest("werkstatt")));
         if (!faehigkeiten.werkstattKaufen()) return kurzMeldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
         ton.spielen("fund");
         faehigkeitGeaendert();
@@ -1990,7 +1990,7 @@ function werkstattZeichnen() {
   }
   const w = faehigkeiten.werkstatt(), zu = w.stufe >= w.max;
   wKarte.zeigen({
-    art: "werkstatt", i: 0, lauf: ausbauLauf(), geld: guthaben(), kacheln: [],
+    art: "werkstatt", i: 0, lauf: ausbauLauf("werkstatt"), geld: guthaben(), kacheln: [],
     name: "Raketen-Werkstatt", zeile: "Stufe " + w.stufe + "/12", balken: w.stufe, preis: zu ? 0 : w.kosten, zeit: bauzeit(daten.einstellungen.bauzeit, w.stufe),
     wert: 9 * w.stufe + " s", nachher: zu ? "" : 9 * (w.stufe + 1) + " s", info: "So viel schneller sind deine Raketen fertig", zusatz: "Vorrat je Sorte: " + w.plaetze,
     grund: w.stufe >= 12 ? "Fertig" : zu ? "ab Zeitalter " + (w.stufe + 1) : "",
@@ -2455,15 +2455,21 @@ function stufeBuchen(u) {
 const AUSBAU_NAME = { tech: "Tech-Baum", drohne: "Sammel-Drohne", ziel: "Ziel-Drohne", schild: "Schutzschild", teil: "Bauteil", muni: "Munition", rakete: "Rakete", werkstatt: "Raketen-Werkstatt", bunker: "Bunker", wehr: "Verteidigung", firma: "Firma", farm: "Mining", teile: "Zubehör", rig: "Rig-Shop", perma: "Perma-Baum" };
 // Zeit um: erst jetzt steigt die Stufe.
 function bauTakt(sekunden) {
-  const a = stand.gemeinsam.ausbauLauf;
-  if (a && (a.rest -= sekunden) <= 0) {
-    stand.gemeinsam.ausbauLauf = null;
+  const da = [], evoDa = [];
+  for (const [k, a] of Object.entries(laeufe())) {
+    if ((a.rest -= sekunden) > 0) continue;
+    delete laeufe()[k];
     const evo = bauteile.evo(), muni = bauteile.muniOffen(), wert = a.art === "teil" ? bauteile.wert(a.i) : 0;
     ausbauBuchen(stand.gemeinsam, a, seite());
     const neu = bauteile.evo() > evo;
-    kurzMeldung(neu ? "EVO " + bauteile.evo() + "!" + (bauteile.muniOffen() > muni ? " Neue Munition: " + bauteile.munition().name : "") : "Ausbau fertig: " + AUSBAU_NAME[a.art]);
+    if (neu) evoDa.push("EVO " + bauteile.evo() + "!" + (bauteile.muniOffen() > muni ? " Neue Munition: " + bauteile.munition().name : ""));
+    else da.push(AUSBAU_NAME[a.art]);
     if (a.art === "teil") mechZeichnen.teilFertig(a.i, neu ? 0 : bauteile.wert(a.i) - wert);
     if (a.art === "rakete" || a.art === "werkstatt") faehigkeitenZeichnen();
+  }
+  if (da.length || evoDa.length) {
+    // mehrere auf einmal fertig (nach einer Pause): eine Meldung, die neue Evo geht vor
+    kurzMeldung(evoDa[0] || (da.length > 1 ? "Ausbau fertig: " + da.length + " Stück" : "Ausbau fertig: " + da[0]));
     anzeigeAktualisieren();
     if (!$("info").hidden) infoZeichnen();
     sichern();
@@ -2483,17 +2489,17 @@ function bauTakt(sekunden) {
     sichern();
     return;
   }
-  if (offen && bauBelegt()) upgradeKarteZeichnen(); // Restzeit und Balken laufen mit
+  if (offen && bauBelegt("upgrade")) upgradeKarteZeichnen(); // Restzeit und Balken laufen mit
 }
 // Alles auf der Upgrades-Seite, was noch steigen kann: [Preis, buchen]
 // Reihenfolge nach Preis × Gewicht (Balancing 28.12.): Waffe und Ausdauer gehen vor, sonst schluckt die Rakete am Anfang alles Geld. Bezahlt wird der echte Preis.
 const KAUF_GEWICHT = { schaden: 0.5, leben: 0.6 }, RAKETE_GEWICHT = 2;
 const kaufListe = () => [
-  ...upgradesHier().filter((u) => stufe(u) < capOf(u) && !bauBelegt()).map((u) => ({ art: 0, u, gewicht: KAUF_GEWICHT[u.wirkung] || 1, preis: () => (stufe(u) < capOf(u) && !bauBelegt() ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
+  ...upgradesHier().filter((u) => stufe(u) < capOf(u) && !bauBelegt("upgrade")).map((u) => ({ art: 0, u, gewicht: KAUF_GEWICHT[u.wirkung] || 1, preis: () => (stufe(u) < capOf(u) && !bauBelegt("upgrade") ? kosten(u) : Infinity), buchen: () => stufeBuchen(u) })),
   ...(frei("faehigkeiten") ? Array.from({ length: SKILL_ANZAHL }, (_, i) => i) : [])
     // abgelegte Raketen erst, wenn alles andere voll ist: laufende Upgrades sind noch nicht voll
     .filter((i) => skillSteigbar(i) && (faehigkeiten.werte(i).angelegt || !Object.keys(bauLauf()).length))
-    .map((i) => ({ art: 1, gewicht: RAKETE_GEWICHT, spaet: !faehigkeiten.werte(i).angelegt, preis: () => (skillSteigbar(i) && !bauBelegt() ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
+    .map((i) => ({ art: 1, gewicht: RAKETE_GEWICHT, spaet: !faehigkeiten.werte(i).angelegt, preis: () => (skillSteigbar(i) && !bauBelegt("rakete") ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
 ].map((x) => ({ ...x, jetzt: x.preis() }));
 const skillSteigbar = (i) => {
   const w = faehigkeiten.werte(i);
@@ -2519,9 +2525,9 @@ function maxKaufen() {
     // die Liste stammt von vorher: inzwischen laufende Upgrades sind noch nicht voll, abgelegte Raketen warten
     if ((x.spaet && Object.keys(bauLauf()).length) || !(x.jetzt <= guthaben()) || !x.buchen()) break;
     n[x.art]++;
-    for (const y of liste) y.jetzt = y.preis(); // nach einem Upgrade sind alle anderen gesperrt
+    for (const y of liste) y.jetzt = y.preis(); // je ein Upgrade und eine Rakete, dann ist die Kategorie gesperrt
   }
-  if (!n[0] && !n[1]) return kurzMeldung(bauBelegt() ? "Erst warten, bis das laufende Upgrade fertig ist." : "Dafür reicht das Geld noch nicht.");
+  if (!n[0] && !n[1]) return kurzMeldung(bauBelegt("upgrade") || bauBelegt("rakete") ? "Erst warten, bis das laufende Upgrade fertig ist." : "Dafür reicht das Geld noch nicht.");
   ton.spielen("kauf");
   if (n[1]) faehigkeitGeaendert();
   upgradesZeichnen();
@@ -2949,7 +2955,7 @@ const EINSTIEG = [
   {
     // Wer schon in der Kommandozentrale steht, soll sie nicht mehr „öffnen“ (Tester 29.12.2026)
     id: "bauteil", text: () => (offenerReiter === "mech-fenster" ? "Baue ein Teil aus. So wird dein Mech stärker." : "Öffne die Kommandozentrale und baue ein Teil aus. So wird dein Mech stärker."),
-    stand: () => mechLevel(stand.gemeinsam.mech), bereit: () => !bauBelegt() && bauteile.baubar() > 0,
+    stand: () => mechLevel(stand.gemeinsam.mech), bereit: () => !bauBelegt("teil") && bauteile.baubar() > 0,
     ziel: () => ($("info").hidden ? anPlatz(0, (s) => (s(".pl.up.wahl") ? s("#bauen") : s(".pl.up"))) : false),
   },
   {
@@ -3697,7 +3703,7 @@ function rigsZeichnen() {
       kaufen() {
         const r = stand.gemeinsam.rigs, art = gWahl < 12 ? "rig" : RIG_EXTRA[gWahl - 12];
         if (Rig.preis(r, art, gWahl) === null) return kurzMeldung("Schon auf höchster Stufe");
-        if (bauBelegt()) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest()));
+        if (bauBelegt("rig")) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest("rig")));
         const bezahlt = Rig.kaufen(r, seite().btc.menge, art, gWahl, (von) => wartenAlle.starten("rig", gWahl, von));
         if (bezahlt === null) return kurzMeldung("Zu wenig Bitcoin.");
         seite().btc.menge -= bezahlt;
@@ -3710,7 +3716,7 @@ function rigsZeichnen() {
   const i = gWahl, n = lv(i), preis = Rig.preis(r, was(i), i), voll = preis === null;
   const wert = (n) => (i < 12 ? "₿ " + btc(Rig.ertragJeTag(n)) : i === 12 ? Math.round(Rig.stromAnteil({ ...r, strom: n }) * 100) + " %" : "+" + (i === 13 ? 3 : 1) * n + " %");
   gKarte.zeigen({
-    art: "rig", i, lauf: ausbauLauf(), geld: da, wahl: i,
+    art: "rig", i, lauf: ausbauLauf("rig"), geld: da, wahl: i,
     kacheln: RIG_BILD.map((_, k) => { const p = Rig.preis(r, was(k), k); return { text: "Lv " + lv(k), fertig: p === null, up: p !== null && p <= da, zu: !lv(k) }; }),
     name: name(i), zeile: "Stufe " + n + "/" + (i < 12 ? Rig.MAX_STUFE : 12), balken: i < 12 ? (voll ? 12 : n % 12) : n, preis: voll ? 0 : preis, zeit: bauzeit(daten.einstellungen.bauzeit, n),
     wert: wert(n), nachher: voll ? "" : wert(n + 1), grund: voll ? "Fertig" : "", fehlt: "Dir fehlen ₿ " + btc(preis - da),
@@ -3814,7 +3820,7 @@ function permaSeiteZeichnen() {
       neu: permaSeiteZeichnen,
       waehlen: (i) => (pWahl = i),
       kaufen() {
-        if (bauBelegt()) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest()));
+        if (bauBelegt("perma")) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest("perma")));
         const fehler = perma.kaufen(permaReiter, pWahl);
         if (fehler) return kurzMeldung(fehler);
         ton.spielen("kauf");
@@ -3827,7 +3833,7 @@ function permaSeiteZeichnen() {
   const r = permaReiter, offen = perma.offen(r), k = knoten[pWahl], st = perma.stufe(r, pWahl), voll = st >= perma.max(), preis = perma.preis(r), da = perma.punkte();
   const je = k.voll / (perma.reiter() * perma.max()), wert = (n) => (k.wirkung === "energieZeit" ? "+" + je * n : (k.wirkung === "rabatt" ? "" : "+") + (je * n * 100).toFixed(2).replace(".", ",") + " %");
   pKarte.zeigen({
-    art: "perma", i: [r, pWahl], lauf: ausbauLauf(), geld: da, wahl: pWahl,
+    art: "perma", i: [r, pWahl], lauf: ausbauLauf("perma"), geld: da, wahl: pWahl,
     kacheln: knoten.map((_, i) => { const n = perma.stufe(r, i); return { text: "Lv " + n, fertig: n >= perma.max(), zu: !offen, up: offen && n < perma.max() && da >= preis }; }),
     name: k.name, zeile: "Stufe " + st + "/" + perma.max(), balken: st, preis: voll ? 0 : preis, zeit: bauzeit(daten.einstellungen.bauzeit, st),
     wert: wert(st), nachher: voll ? "" : wert(st + 1), info: k.text, zusatz: offen ? "Bleibt für immer, auch nach jeder Zeitreise." : "Gesperrt: erst alle Knoten im Reiter davor auf 12 bringen.",

@@ -103,7 +103,7 @@ export function bauteilSystem(api) {
     muniSchaden: () => MUNI_SCHADEN * m().muni.reduce((s, l) => s + l - 1, 0),
     // Baut, solange das Geld reicht. Gibt die Zahl der gebauten Level zurück.
     muniBauen(i, menge) {
-      if (api.belegt?.()) return 0;
+      if (api.belegt?.("muni")) return 0;
       let gebaut = 0;
       for (const l of muniPlan(i, api.starten ? 1 : menge)) {
         if (!api.bezahlen(kosten(l, i + 1))) break;
@@ -119,7 +119,7 @@ export function bauteilSystem(api) {
     baubar: () => m().lv.filter((l, i) => l < 12 && hatPlan(i) && api.guthaben() >= kosten(l)).length,
     // Baut, solange das Geld reicht. Gibt { gebaut, evo } zurück; evo = neue Evo oder 0. Mit Wartezeit (api.starten) startet genau eine Stufe.
     bauen(teil, menge) {
-      if (api.belegt?.()) return { gebaut: 0, evo: 0 };
+      if (api.belegt?.("teil")) return { gebaut: 0, evo: 0 };
       let gebaut = 0;
       for (const [i, l] of api.starten ? plan(teil, 1).slice(0, 1) : plan(teil, menge)) {
         if (!api.bezahlen(kosten(l))) break;

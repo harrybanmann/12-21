@@ -86,7 +86,7 @@ export function neuerStand(startZeitalter) {
       mech: neuerMech(),
       drohne: drohnePruefen(),
       schild: 0,
-      ausbauLauf: null, // laufender Ausbau von Tech-Baum, Drohnen oder Schild (js/bauzeit.js)
+      ausbauLauf: {}, // laufende Ausbauten, einer je Kategorie (js/bauzeit.js)
       bunker: bunkerPruefen(),
       wehr: wehrPruefen(),
       zieldrohne: zielPruefen(),

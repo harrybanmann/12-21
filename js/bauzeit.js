@@ -17,13 +17,26 @@ export function bauSchritt(lauf, sekunden) {
 export const bauPruefen = (roh, ids, hoechstens = 7200) =>
   Object.fromEntries(Object.entries(roh && typeof roh === "object" ? roh : {}).filter(([id, s]) => ids.includes(id) && Number(s) > 0).map(([id, s]) => [id, Math.min(hoechstens, Number(s))]));
 
-// Jeder Ausbau außer „Waffe und Werte“ (Harry 01.01.2027: „ohne Ausnahme“). Immer nur einer und nur eine Stufe, gespeichert in stand.gemeinsam.ausbauLauf,
-// damit eine Zeitreise den bezahlten Ausbau nicht löscht: { art, i, n, rest, ganz }. i = Platz, beim Tech-Baum und Perma-Baum [Baum, Knoten],
+// Jeder Ausbau außer „Waffe und Werte“ (Harry 01.01.2027: „ohne Ausnahme“). Je Kategorie läuft einer, verschiedene Kategorien laufen gleichzeitig
+// (Harry: „Eine Kategorie hat Wartezeit, nicht alle zusammen eine“). Gespeichert in stand.gemeinsam.ausbauLauf = { Kategorie: Ausbau },
+// damit eine Zeitreise den bezahlten Ausbau nicht löscht. Ausbau = { art, i, n, rest, ganz }, immer eine Stufe. i = Platz, beim Tech-Baum und Perma-Baum [Baum, Knoten],
 // bei Farm und Teilen der Name. n > 1 gibt es nur noch aus Ständen von V215.
 const AUSBAU_ARTEN = ["tech", "drohne", "ziel", "schild", "teil", "muni", "rakete", "werkstatt", "bunker", "wehr", "firma", "farm", "teile", "rig", "perma"], MIT_NAME = ["farm", "teile"];
+// Kategorie = ein Ausbau-Fenster: Raketen mit ihrer Werkstatt, Bunker mit Verteidigung, Mining mit seinen Teilen
+const KATEGORIE = { werkstatt: "rakete", wehr: "bunker", farm: "mining" };
+export const kategorie = (art, i) => (art === "teile" ? (String(i).startsWith("zm-") ? "zeitmaschine" : "mining") : KATEGORIE[art] || art);
 export const RIG_EXTRA = ["strom", "familie", "signal"]; // i 12 bis 14 bei "rig", davor die zwölf Rechner
 export const ausbauDauer = (liste, von, n) => Array.from({ length: n }, (_, k) => bauzeit(liste, von + k)).reduce((a, b) => a + b, 0);
-export function ausbauPruefen(roh, hoechstens = 14655) {
+// Bis V216 lief nur ein Ausbau für alle zusammen: { art, … } statt { Kategorie: { art, … } }
+export function ausbauPruefen(roh) {
+  const gut = {};
+  for (const x of roh?.art ? [roh] : Object.values(roh && typeof roh === "object" ? roh : {})) {
+    const a = einPruefen(x);
+    if (a) gut[kategorie(a.art, a.i)] ||= a;
+  }
+  return gut;
+}
+function einPruefen(roh, hoechstens = 14655) {
   const zahlen = [].concat(roh?.i ?? 0), n = Number(roh?.n), rest = Number(roh?.rest);
   if (!AUSBAU_ARTEN.includes(roh?.art) || !(n >= 1 && n <= 12) || !(rest > 0)) return null;
   if (MIT_NAME.includes(roh.art) ? typeof roh.i !== "string" || !/^[a-z][\w-]{0,39}$/i.test(roh.i) : zahlen.length !== (["tech", "perma"].includes(roh.art) ? 2 : 1) || !zahlen.every((x) => Number.isInteger(x) && x >= 0 && x < 100)) return null;

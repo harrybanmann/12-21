@@ -1,7 +1,7 @@
 // Wartezeit je Geld-Upgrade (31.12.2026): Zeiten je Stufe, Ablauf, Speichern, Einbau in js/main.js
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bauzeit, bauSchritt, bauPruefen, restKurz } from "../js/bauzeit.js";
+import { ausbauBuchen, ausbauDauer, bauzeit, bauSchritt, bauPruefen, kategorie, restKurz } from "../js/bauzeit.js";
 import { neuerStand, alsText, ausText } from "../js/speicher.js";
 const lies = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const zeiten = JSON.parse(lies("data/einstellungen.json")).bauzeit, main = lies("js/main.js");
@@ -26,30 +26,38 @@ assert.deepEqual(ausText(alsText(s)).stand.seiten.gut.upgradeLauf, { keule: 37.5
 const teil = (n) => main.match(new RegExp("function " + n + "\\([\\s\\S]*?\\n}"))[0];
 let geld = 100;
 const seite = { upgrades: {}, waehrungen: {}, upgradeLauf: {} }, u = { id: "keule", maxStufe: 12 };
-const welt = new Function("seite", "u", "g", "zeiten", "bauzeit", "bauSchritt", "restKurz", `
-  const stand = { gemeinsam: { ausbauLauf: null } };
+const welt = new Function("seite", "u", "g", "zeiten", "bauzeit", "bauSchritt", "restKurz", "kategorie", "ausbauDauer", "ausbauBuchen", `
+  const stand = { gemeinsam: { ausbauLauf: null, schild: 0, bunker: [0] } }, bauteile = { evo: () => 1, muniOffen: () => 1, wert: () => 0 }, meldungen = [], kurzMeldung = (t) => meldungen.push(t), faehigkeitenZeichnen = () => {};
+  ${main.match(/const AUSBAU_NAME = .*/)[0]}
   const stufe = () => seite.upgrades.keule || 0, capOf = () => 12, kosten = () => 10, guthaben = () => g.geld, waehrung = () => ({ id: "w" });
   ${main.match(/const bauLauf = [\s\S]*?const kaufbar = .*/)[0].replace("seite().", "seite.").replace("seite()", "seite")}
   const daten = { upgrades: [u], einstellungen: { bauzeit: zeiten } }, testModus = false;
   const protokoll = () => {}, upgradeName = () => "", tagZaehlen = () => {}, sprungZeigen = () => {}, anzeigeAktualisieren = () => {}, sichern = () => {};
   const $ = () => ({ hidden: true });
   ${teil("stufeBuchen").replace("seite().waehrungen[waehrung().id] = guthaben() - preis;", "g.geld -= preis;")}
-  ${teil("bauTakt").replace("seite().upgrades", "seite.upgrades")}
-  return { stufeBuchen, bauTakt, kaufbar };
+  ${teil("bauTakt").replace("seite().upgrades", "seite.upgrades").replace("a, seite()", "a, seite")}
+  return { stufeBuchen, bauTakt, kaufbar, warten, bauBelegt, stand, meldungen };
 `);
 const g = { geld };
-const w = welt(seite, u, g, zeiten, bauzeit, bauSchritt, restKurz);
+const w = welt(seite, u, g, zeiten, bauzeit, bauSchritt, restKurz, kategorie, ausbauDauer, ausbauBuchen);
 assert.equal(w.stufeBuchen(u), true);
 assert.deepEqual([g.geld, seite.upgrades.keule, seite.upgradeLauf.keule], [90, undefined, 5]);
 assert.equal(w.stufeBuchen(u), false, "läuft schon");
 assert.equal(g.geld, 90);
-assert.equal(w.stufeBuchen({ id: "fell", maxStufe: 12 }), false, "immer nur ein Upgrade gleichzeitig");
+assert.equal(w.stufeBuchen({ id: "fell", maxStufe: 12 }), false, "nur ein Upgrade von Waffe und Werte gleichzeitig");
+// Andere Kategorien laufen daneben, jede mit ihrer eigenen Restzeit
+assert.ok(!w.bauBelegt("schild") && !w.bauBelegt("bunker"));
+w.warten("schild").starten(0, 1, 0); // 5 s
+w.warten("bunker").starten(0, 1, 11); // 7200 s
+assert.ok(w.bauBelegt("schild") && w.bauBelegt("wehr") && !w.bauBelegt("tech"));
 w.bauTakt(4);
 assert.equal(seite.upgrades.keule, undefined);
 w.bauTakt(3600);
 w.bauTakt(3600);
 assert.equal(seite.upgrades.keule, 1);
 assert.equal(w.kaufbar(u), true);
+assert.deepEqual([w.stand.gemeinsam.schild, w.stand.gemeinsam.bunker[0], w.bauBelegt("schild"), w.bauBelegt("bunker")], [1, 1, false, false]);
+assert.deepEqual(w.meldungen, ["Ausbau fertig: Schutzschild", "Ausbau fertig: Bunker"]);
 // „Max kaufen“: Upgrades starten je einmal, abgelegte Raketen bleiben, solange etwas läuft
 let rakete = 0;
 const kauf = new Function("g", `

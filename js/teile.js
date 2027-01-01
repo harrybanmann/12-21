@@ -61,7 +61,7 @@ export function teileSystem(api) {
       else st().plan[id] = true;
     },
     ausbauen(id) {
-      if (fehltPlan(id) || fertig(id) || api.belegt?.() || !api.bezahlen(kosten(id))) return false;
+      if (fehltPlan(id) || fertig(id) || api.belegt?.("teile", id) || !api.bezahlen(kosten(id))) return false;
       if (api.starten) return api.starten("teile", id, stufe(id)), true;
       if (level(id) === 12) delete st().plan[id];
       st().stufe[id] = stufe(id) + 1;

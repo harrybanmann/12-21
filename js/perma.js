@@ -71,7 +71,7 @@ export function permaSystem(api) {
       if (!offen(r)) return "Erst alle Knoten im Reiter davor auf 12 bringen.";
       if (stufe(r, k) >= d().max) return "Schon auf Höchststufe.";
       if (p().punkte < preis(r)) return "Zu wenig Perma-Punkte. Die gibt es nur durch eine Zeitreise.";
-      if (api.belegt?.()) return "Erst warten, bis das laufende Upgrade fertig ist.";
+      if (api.belegt?.("perma")) return "Erst warten, bis das laufende Upgrade fertig ist.";
       p().punkte -= preis(r);
       if (api.starten) api.starten("perma", [r, k], stufe(r, k));
       else p().baum[r][k]++;

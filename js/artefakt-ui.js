@@ -28,7 +28,7 @@ import "./intro.js?v=215";
 const preisOder = (api, eine, alle = eine) => (api.guthaben() < eine ? fehlen(eine, api.guthaben()) : api.zahl(alle));
 
 // Läuft schon ein Ausbau, sagt es die Meldung
-const wartet = (api) => api.ausbauLauf() && (api.meldung("Erst fertig warten: noch " + restKurz(api.ausbauLauf().rest)), true);
+const wartet = (api, art, i) => api.ausbauLauf(art, i) && (api.meldung("Erst fertig warten: noch " + restKurz(api.ausbauLauf(art, i).rest)), true);
 
 // Tafel erst mit fertigem Aussehen zeigen. Lädt eine CSS-Datei nicht (schlechtes Netz): einmal neu anfordern, nach 4 Sekunden trotzdem zeigen
 function zeigenWennGeladen(schatten, tafel, letzte) {
@@ -159,7 +159,7 @@ export function techSeite(fenster, api) {
     funken(felder, za, wahl);
     const baum = q("#tbaum"), ziel = felder[za].offsetLeft - felder[0].offsetLeft;
     if (!wischt && baum.clientWidth && Math.abs(baum.scrollLeft - ziel) > 4) baum.scrollTo({ left: ziel });
-    const platz = wahl === 0 ? api.raketenPlatz() : 0, lauf = api.ausbauLauf(), pr = (x) => String(+x.toFixed(1)).replace(".", ",") + " %";
+    const platz = wahl === 0 ? api.raketenPlatz() : 0, lauf = api.ausbauLauf("tech"), pr = (x) => String(+x.toFixed(1)).replace(".", ",") + " %";
     tKarte.zeigen({
       art: "tech", i: [za, wahl], lauf, geld: api.guthaben(), kacheln: [], name: k.name, zeile: "Stufe " + st + "/12", balken: st,
       wert: "+" + pr(k.prozent * st), nachher: frei ? "+" + pr(k.prozent * (st + 1)) : "", preis: frei ? fo.kosten(za, wahl, 1) : 0, zeit: api.bauzeit(st),
@@ -168,7 +168,7 @@ export function techSeite(fenster, api) {
     }, api.zahl);
     // Erste Stufe fertig: die Knoten dahinter gehen auf
     if (lief && !lauf && fo.stufe(...lief.i) === lief.n) aufgehen(felder[lief.i[0]], lief.i[1], KNOTEN.map((_, i) => i).filter((i) => fo.vor(i).includes(lief.i[1]) && !fo.stufe(lief.i[0], i) && fo.sichtbar(lief.i[0], i)));
-    lief = lauf?.art === "tech" ? lauf : null;
+    lief = lauf;
     felder.forEach((p, z) => p.querySelectorAll(".kt").forEach((b, i) => {
       const hier = lauf?.art === "tech" && lauf.i[0] === z && lauf.i[1] === i;
       b.classList.toggle("laeuft", hier);
@@ -202,7 +202,7 @@ export function techSeite(fenster, api) {
       if (fo.gesperrt(wahl)) return api.meldung(fo.gesperrt(wahl));
       if (fo.stufe(za, wahl) >= 12) return api.meldung("Schon auf Stufe 12");
       if (sperre()) return api.meldung(sperre() + (fo.hatPlan(za, wahl) || !fo.offen(za) ? "" : ". Fundort: " + api.bauplaene.quellenText("tech")));
-      if (wartet(api)) return;
+      if (wartet(api, "tech")) return;
       const n = fo.forschen(za, wahl, 1);
       if (!n) return api.meldung("Zu wenig Geld");
       api.zaehlen("forschung", n);
@@ -239,7 +239,7 @@ export function haushaltSeite(fenster, api) {
     kaufen() {
       if (!api.frei("firma")) return api.meldung("Die Firma kommt mit Zeitalter " + api.abZeitalter("firma"));
       if (haushalt.firmaVoll()) return api.meldung("Höchste Stufe");
-      if (wartet(api)) return;
+      if (wartet(api, "firma")) return;
       if (!haushalt.firmaAusbauen()) return api.meldung("Zu wenig Geld");
       api.geaendert();
     },
@@ -256,7 +256,7 @@ export function haushaltSeite(fenster, api) {
     txt(q("#hjob>b"), "+" + zahl(lohn) + " / Std.");
     const jeStd = (n) => "+" + zahl(haushalt.firmaEinkommenProMinute(n) * 60) + " / Std.";
     hKarte.zeigen({
-      art: "firma", i: 0, lauf: api.ausbauLauf(), geld: api.guthaben(), kacheln: [], name: j.firma, zeile: "Stufe " + h.firma, balken: voll ? 12 : h.firma % 12,
+      art: "firma", i: 0, lauf: api.ausbauLauf("firma"), geld: api.guthaben(), kacheln: [], name: j.firma, zeile: "Stufe " + h.firma, balken: voll ? 12 : h.firma % 12,
       knopf: h.firma ? "" : "Gründen", preis: firmaDa && !voll ? haushalt.firmaKosten() : 0, zeit: api.bauzeit(h.firma), wert: jeStd(h.firma), nachher: firmaDa && !voll ? jeStd(h.firma + 1) : "",
       info: h.firma || !firmaDa ? "" : "Noch nicht gegründet", grund: !firmaDa ? "ab Zeitalter " + api.abZeitalter("firma") : voll ? "Fertig" : "",
     }, zahl);
@@ -354,7 +354,7 @@ function teilZustand(api, id) {
 function teilAusbauen(api, id) {
   if (api.teile.fertig(id)) return api.meldung("Schon auf höchster Stufe");
   if (api.teile.fehltPlan(id)) return api.meldung("🔒 Bauplan fehlt. Fundort: " + api.bauplaene.quellenText("teil") + ". Zeitmaschine ab Zeitalter 10, Mining ab Zeitalter 12");
-  if (wartet(api)) return;
+  if (wartet(api, "teile", id)) return;
   if (!api.teile.ausbauen(id)) return api.meldung("Zu wenig Geld");
   api.geaendert();
 }
@@ -424,7 +424,7 @@ export function miningSeite(fenster, api) {
       const i = wahl - R, s = farm.energieListe()[i], da = i <= farm.energieStufe();
       return { name: s.name, knopf: "Kaufen", zeile: "Stufe " + (i + 1) + "/12", balken: i + 1, wert: "", info: "Strom kostet " + preisText(s.preisJeWattStunde) + " je Wattstunde", preis: s.kauf, grund: da ? "Gekauft" : alles };
     }
-    const i = wahl - R - S, t = teilZustand(api, TEIL_ID[i]), aus = AUSBAU[i], name = teile.alle().find((x) => x.id === TEIL_ID[i]).name, lauf = api.ausbauLauf();
+    const i = wahl - R - S, t = teilZustand(api, TEIL_ID[i]), aus = AUSBAU[i], name = teile.alle().find((x) => x.id === TEIL_ID[i]).name, lauf = api.ausbauLauf("farm");
     if (!aus || (lauf?.art === "teile" ? lauf.i === TEIL_ID[i] : t.bereit)) return { ...t.karte, lauf, name, info: "Leistung" };
     const st = farm.teilStufe(aus), voll = st >= farm.teilMax();
     return { art: "farm", i: aus, lauf, name, zeile: "Stufe " + st + "/" + farm.teilMax(), balken: st, wert: "", info: farm.teileListe().find((x) => x.id === aus).text, zusatz: "Leistung " + t.prozent, preis: voll ? 0 : farm.teilKosten(aus), zeit: api.bauzeit(st), grund: voll ? "Höchste Stufe" : "" };
@@ -439,7 +439,7 @@ export function miningSeite(fenster, api) {
       else {
         const i = wahl - R - S;
         if (!AUSBAU[i] || teile.baubar(TEIL_ID[i])) return teilAusbauen(api, TEIL_ID[i]);
-        if (wartet(api)) return;
+        if (wartet(api, "farm")) return;
         fehler = farm.teilKaufen(AUSBAU[i]);
       }
       if (fehler) return api.meldung(fehler);
@@ -486,7 +486,7 @@ export function zeitreiseSeite(fenster, api) {
       b.setAttribute("aria-pressed", wahl === i);
     });
     const t = teilZustand(api, ids[wahl].id);
-    zmKarte.zeigen({ ...t.karte, lauf: api.ausbauLauf(), geld: api.guthaben(), name: ids[wahl].name, info: ids[wahl].text }, api.zahl);
+    zmKarte.zeigen({ ...t.karte, lauf: api.ausbauLauf("teile", ids[wahl].id), geld: api.guthaben(), name: ids[wahl].name, info: ids[wahl].text }, api.zahl);
     txt(q("#zpunkte"), "+" + api.neuePunkte());
     txt(q("#zgegner"), api.gegnerFaktor() > 1 ? "Gegner ×" + api.gegnerFaktor().toFixed(2).replace(".", ",") : "Gegner gleich stark");
     q("#zstart").classList.toggle("zu", !auf);
@@ -628,7 +628,7 @@ export function mechSeite(fenster, api) {
     txt(q("#kneu"), sperre || l >= 12 ? "" : "› " + dez(bt.wert(wahl, bis)));
     [...q(".bk-stufen").children].forEach((s, i) => (s.className = i < l ? "an" : i < bis && !sperre ? "neu" : ""));
     txt(q("#kinfo"), sperre ? gesucht(e) : l < 12 ? "" : e >= 12 ? "Fertig" : bt.hatPlan(wahl, e + 1) ? `Bauplan Evo ${e + 1} da` : gesucht(e + 1));
-    const tUhr = plan.length ? laufText(api.ausbauLauf(), "teil", wahl) : null, tArm = !!plan.length && api.guthaben() < bt.preis(plan);
+    const tUhr = plan.length ? laufText(api.ausbauLauf("teil"), "teil", wahl) : null, tArm = !!plan.length && api.guthaben() < bt.preis(plan);
     txt(q("#kosten"), tUhr ? tUhr.text : plan.length ? preisOder(api, bt.preis(plan)) + (tArm ? "" : " · Bauzeit " + restKurz(api.bauzeit(l - 1))) : fehlt() ? "🔒 Bauplan fehlt" : "Fertig");
     knopfUhr(q("#bauen"), tUhr);
     q("#bauen").classList.toggle("zu", !plan.length);
@@ -640,7 +640,7 @@ export function mechSeite(fenster, api) {
     const mGeld = api.guthaben(), ml = bt.muniLevel(mWahl), zu = mWahl >= offen;
     const mGeht = !zu && ml < 12, mText = bt.munition(mWahl).text, mNeu = bt.munition(mWahl, ml + mGeht).text;
     mKarte.zeigen({
-      art: "muni", i: mWahl, lauf: api.ausbauLauf(), geld: mGeld, wahl: mWahl,
+      art: "muni", i: mWahl, lauf: api.ausbauLauf("muni"), geld: mGeld, wahl: mWahl,
       kacheln: munis.map((_, i) => ({ text: i < offen ? "Lv " + bt.muniLevel(i) : "", zu: i >= offen, fertig: bt.muniLevel(i) >= 12, up: i < offen && bt.muniLevel(i) < 12 && mGeld >= bt.muniPreis(i, 1) })),
       name: bt.munition(mWahl).name, was: "Schaden", stufe: zu ? 0 : ml, preis: mGeht ? bt.muniPreis(mWahl, 1) : 0, zeit: api.bauzeit(ml - 1),
       wert: dez(0.5 * (ml - 1)), nachher: mGeht ? dez(0.5 * ml) : "",
@@ -649,11 +649,11 @@ export function mechSeite(fenster, api) {
     }, api.zahl);
     const bild = api.muniBild() || bt.evo();
     txt(q("#mbild"), zu ? "Aussehen: erst freischalten" : bild === mWahl + 1 ? "✓ Schüsse sehen so aus" : "Dieses Aussehen benutzen");
-    const geld = api.guthaben(), lauf = api.ausbauLauf();
+    const geld = api.guthaben();
     const nr = dr.nr(), dLv = dr.level(), dGrenze = dr.kaufbar(1);
     const je = (f) => (dGrenze && dez(f(1)) !== dez(f()) ? dez(f()) + " › " + dez(f(1)) : dez(f())), hundert = (f) => (n) => 100 * f(n); // alter Bonus kann höher sein, dann ändert die Stufe nichts
     dKarte.zeigen({
-      art: "drohne", i: 0, lauf, geld, wahl: nr,
+      art: "drohne", i: 0, lauf: api.ausbauLauf("drohne"), geld, wahl: nr,
       kacheln: drohnen.map((_, i) => ({ text: i < nr ? "Lv 12" : i === nr ? "Lv " + dLv : "", zu: i > nr, fertig: i < nr, up: i === nr && !!dGrenze && geld >= dr.preisBei(0) })),
       name: api.qualitaet(nr), was: "Geld", stufe: dLv, preis: dGrenze ? dr.preisBei(0) : 0, zeit: api.bauzeit(dLv - 1),
       wert: dez(100 * dr.geld()), nachher: dGrenze ? dez(100 * dr.geld(1)) : "",
@@ -682,7 +682,7 @@ export function mechSeite(fenster, api) {
     const zd = api.zielDrohne, zGrund = (i) => (zd.stufe(i) >= 12 ? "Fertig" : zd.gesperrt(i) ? "Erst Schutzschild kaufen" : zd.stufe(i) >= zd.max() ? "ab Zeitalter " + (zd.stufe(i) + 1) : "");
     const zSt = zd.stufe(zWahl), zGeht = !zGrund(zWahl);
     zKarte.zeigen({
-      art: "ziel", i: zWahl, lauf, geld, wahl: zWahl,
+      art: "ziel", i: zWahl, lauf: api.ausbauLauf("ziel"), geld, wahl: zWahl,
       kacheln: ZIEL_UPDATES.map((_, i) => ({ text: "Lv " + zd.stufe(i), zu: zd.stufe(i) < 12 && !!zGrund(i), fertig: zd.stufe(i) >= 12, weg: !zd.sichtbar(i), up: !zGrund(i) && geld >= zd.preis(i) })),
       name: ZIEL_UPDATES[zWahl][0], was: "Ziel-Drohne", stufe: zSt, preis: zGeht ? zd.preis(zWahl) : 0, zeit: api.bauzeit(zSt),
       wert: "", info: [zSt && ZIEL_UPDATES[zWahl][1](zSt), zGeht && ZIEL_UPDATES[zWahl][1](zSt + 1)],
@@ -691,7 +691,7 @@ export function mechSeite(fenster, api) {
     const sd = api.schild, sn = sd.stufe(), sGrenze = sd.grenze();
     const haelt = (n) => zahl(api.schildLeben(sd.anteil(n)));
     sKarte.zeigen({
-      art: "schild", i: 0, lauf, geld, wahl: Math.max(0, sn - 1),
+      art: "schild", i: 0, lauf: api.ausbauLauf("schild"), geld, wahl: Math.max(0, sn - 1),
       kacheln: Array.from({ length: SCHILD_STUFEN }, (_, i) => ({ text: p(sd.anteil(i + 1)), zu: i >= sn, fertig: i < sn, up: i === sn && sd.baubar() })),
       name: "Schutzschild", was: "Hält aus", stufe: sn, preis: sGrenze ? sd.preis() : 0, zeit: api.bauzeit(sn),
       wert: sn ? p(sd.anteil()) : "0 %", nachher: sGrenze ? p(sd.anteil(sn + 1)) : "",
@@ -838,7 +838,7 @@ export function mechSeite(fenster, api) {
   })).observe(q("#buehne"));
   zielRaum(q("#zraum"), () => Math.max(1, ...Array.from({ length: 12 }, (_, i) => api.zielDrohne.stufe(i))));
   // Läuft schon etwas, sagt der Knopf es; sonst Wartezeit starten (js/main.js „warten“)
-  const besetzt = () => wartet(api);
+  const besetzt = (art) => wartet(api, art);
   const gestartet = (n, feld, platz) => {
     if (!n) return api.meldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
     api.zaehlen("mech", 1);
@@ -849,7 +849,7 @@ export function mechSeite(fenster, api) {
   const dKarte = ausbauKarte(q("#d-ab"), {
     neu: () => zeichnen(),
     kaufen() {
-      if (besetzt()) return;
+      if (besetzt("drohne")) return;
       if (dr.fertig()) return api.meldung("Schon auf höchster Stufe");
       if (!dr.kaufbar(1)) return api.meldung("Der Bauplan der nächsten Drohne kommt vom Boss von Zeitalter " + (dr.nr() + 1));
       gestartet(dr.bauen(1), drohnen[dr.nr()], 2);
@@ -860,7 +860,7 @@ export function mechSeite(fenster, api) {
     waehlen: (i) => (zWahl = i),
     kaufen() {
       const zd = api.zielDrohne;
-      if (besetzt()) return;
+      if (besetzt("ziel")) return;
       if (zd.stufe(zWahl) >= 12) return api.meldung("Schon auf höchster Stufe");
       if (zd.gesperrt(zWahl)) return api.meldung("Erst Schutzschild kaufen");
       if (zd.stufe(zWahl) >= zd.max()) return api.meldung("Die nächste Stufe gibt es ab Zeitalter " + (zd.stufe(zWahl) + 1));
@@ -871,7 +871,7 @@ export function mechSeite(fenster, api) {
     neu: () => zeichnen(),
     kaufen() {
       const sd = api.schild;
-      if (besetzt()) return;
+      if (besetzt("schild")) return;
       if (sd.fertig()) return api.meldung("Schon auf höchster Stufe");
       if (!sd.hatPlan()) return api.meldung("Den Bauplan gibt der Boss von Zeitalter 1");
       if (!sd.offen()) return api.meldung("Die nächste Stufe gibt es ab Zeitalter " + sd.ab());
@@ -900,13 +900,13 @@ export function mechSeite(fenster, api) {
     kaufen() {
       if (mWahl >= bt.muniOffen()) return api.meldung(muniZu());
       if (bt.muniLevel(mWahl) >= 12) return api.meldung("Schon auf Level 12");
-      if (besetzt()) return;
+      if (besetzt("muni")) return;
       gestartet(bt.muniBauen(mWahl, 1), munis[mWahl], 1);
     },
   });
   q("#bauen").addEventListener("click", () => {
     if (!bt.plan(wahl, 1).length) return api.meldung(fehlt() ? "🔒 Bauplan fehlt. Fundort: " + api.bauplaene.fundort(bt.nummer(wahl)) : "Schon auf Level 12");
-    if (besetzt()) return;
+    if (besetzt("teil")) return;
     gestartet(bt.bauen(wahl, 1).gebaut, teile[wahl], 0);
     zeichnen();
   });

@@ -149,7 +149,7 @@ export function farmSystem(api) {
     },
     teilKaufen(id) {
       if (teilStufe(id) >= d().farm.teilKosten.maxStufe) return "Schon auf Höchststufe.";
-      if (api.belegt?.()) return "Erst fertig warten";
+      if (api.belegt?.("farm")) return "Erst fertig warten";
       if (!api.bezahlen(teilKosten(id))) return "Zu wenig Geld.";
       api.starten ? api.starten("farm", id, teilStufe(id)) : (fa().teile[id] = teilStufe(id) + 1);
       return null;

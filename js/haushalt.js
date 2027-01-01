@@ -74,7 +74,7 @@ export function haushaltSystem(api) {
       }
     },
     firmaAusbauen() {
-      if (!offen("firma") || h().firma >= d().firma.maxStufe || api.belegt?.() || !api.bezahlen(firmaKosten())) return false;
+      if (!offen("firma") || h().firma >= d().firma.maxStufe || api.belegt?.("firma") || !api.bezahlen(firmaKosten())) return false;
       api.starten ? api.starten("firma", 0, h().firma) : (h().firma += 1);
       return true;
     },

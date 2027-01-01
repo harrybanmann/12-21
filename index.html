@@ -251,19 +251,20 @@
   <div id="menue" class="fenster" hidden>
     <div class="karte">
       <div class="lk-kopf"><h2 class="lk-tafel">Einstellungen</h2><button id="menue-zu" class="lk-x" type="button" aria-label="Schließen"></button></div>
-      <section class="tafel">
+      <nav id="menue-reiter" aria-label="Abschnitte"><button class="reiter-knopf" type="button" data-teil="ton">Ton</button><button class="reiter-knopf" type="button" data-teil="aussehen">Aussehen</button><button class="reiter-knopf" type="button" data-teil="spielstand">Spielstand</button><button class="reiter-knopf" type="button" data-teil="spiel">12:21</button><button class="reiter-knopf" type="button" data-teil="anzeige">Anzeige</button></nav>
+      <section class="tafel" data-teil="ton">
         <h3>Ton</h3>
         <label class="schalter"><input id="ton-aus" type="checkbox"> Alles stumm</label>
         <div class="ton-zeile"><label class="schalter"><input id="ton-fx-an" type="checkbox"> Effekte</label><input id="ton-fx" type="range" min="0" max="100" step="5" aria-label="Lautstärke Effekte"><span id="ton-fx-zahl"></span></div>
         <div class="ton-zeile"><label class="schalter"><input id="ton-musik-an" type="checkbox"> Musik</label><input id="ton-musik" type="range" min="0" max="100" step="5" aria-label="Lautstärke Musik"><span id="ton-musik-zahl"></span></div>
         <label class="schalter"><input id="vibration" type="checkbox"> Vibration</label>
       </section>
-      <section class="tafel">
+      <section class="tafel" data-teil="aussehen">
         <h3>Aussehen</h3>
         <div id="look-wahl" class="lk-reihe" role="group" aria-label="Rahmen"></div>
         <p class="hinweis">Schrift und Schild wählst du beim Mech unter „Aussehen“.</p>
       </section>
-      <section class="tafel">
+      <section class="tafel" data-teil="spielstand">
         <h3>Spielstand</h3>
         <p id="speicher-hinweis" class="hinweis"></p>
         <div class="knopf-paar">
@@ -280,7 +281,7 @@
           <button id="import-knopf" class="knopf still" type="button">Text laden</button>
         </details>
       </section>
-      <section class="tafel">
+      <section class="tafel" data-teil="spiel">
         <h3>12:21</h3>
         <div class="knopf-paar">
           <button id="erfolge-knopf" class="knopf still" type="button">Erfolge</button>
@@ -294,7 +295,7 @@
         </div>
         <button id="syndikat-knopf" class="knopf still matt" type="button">🔒 Syndikat <small>Kommt bald</small></button>
       </section>
-      <section class="tafel">
+      <section class="tafel" data-teil="anzeige">
         <h3>Anzeige</h3>
         <label class="schalter">Sprache / Language <select id="sprache-wahl" class="knopf klein"><option value="de">Deutsch</option><option value="en">English</option></select></label>
         <label class="schalter">Wer sitzt am Steuerpult? <select id="pilot-wahl" class="knopf klein"><option value="mutter">Die Mutter</option><option value="vater">Der Vater</option></select></label>
@@ -313,11 +314,11 @@
         <label class="schalter">Effekte <select id="effekte-wahl" class="knopf klein"><option value="voll">Voll</option><option value="sparsam">Sparsam</option><option value="aus">Aus</option></select></label>
         <label class="schalter">Wetter-Effekte <select id="wetter-wahl" class="knopf klein"><option value="keine">Keine</option><option value="selten">Sehr wenig</option><option value="wenig">Wenig</option><option value="viel">Viel</option></select></label>
       </section>
-      <section class="tafel">
+      <section class="tafel" data-teil="spiel">
         <h3>Tägliche Belohnung</h3>
         <button id="login-knopf" class="knopf still" type="button">12-Tage-Serie ansehen</button>
       </section>
-      <section class="tafel">
+      <section class="tafel" data-teil="spielstand">
         <h3>Neu anfangen</h3>
         <p class="hinweis">Löscht deinen Fortschritt. Vorher entsteht eine Sicherung.</p>
         <button id="neu-anfangen" class="knopf rot" type="button">Alles löschen</button>

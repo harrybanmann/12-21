@@ -103,6 +103,7 @@ export default {
   "Aufgaben-Liste": "Task list",
   "Boss": "Boss",
   "Reiter": "Tabs",
+  "Abschnitte": "Sections",
   "Hauptleiste": "Main bar",
   "Spielstand-Text hier einfügen": "Paste save text here",
   "Lautstärke Effekte": "Effects volume",

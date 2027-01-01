@@ -561,3 +561,10 @@ html body .knopf.klein.still:not(#_):not(#_) { font-family: "Rajdhani schmal", I
   #handel-inhalt .kachel-raster.drei:has(> :nth-child(4):last-child):not(#_) { grid-template-columns: 1fr 1fr; }
   .kampf #boss-knopf:not(#_) { left: 114px; }
 }
+/* Einstellungen: Reiter oben, bleiben beim Scrollen stehen (Harry 1.1.2027) */
+#menue-reiter { position: sticky; top: -6px; z-index: 3; display: flex; margin: 8px -6px 22px; padding: 4px 4px 0; background: var(--grund-unten); }
+html body #menue-reiter .reiter-knopf:not(#_) { flex: 1 1 auto; height: 44px; margin: 0; padding: 0 2px; white-space: nowrap; font-family: Rajdhani, Inter, sans-serif !important; font-size: clamp(10px, 3.3vw, 13px); letter-spacing: 0;
+  border: 6px solid #0000 !important; border-width: 6px 3px 0 !important; border-image: var(--teil-reiter, none) 56 56 0 fill / 13px 13px 0 stretch !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; filter: brightness(.72); }
+html body #menue-reiter .reiter-knopf.an:not(#_) { position: relative; filter: none; color: var(--wahl, var(--lampe)) !important; }
+html body #menue-reiter .reiter-knopf.an:not(#_)::after { content: ""; position: absolute; inset: auto 6px 2px; height: 3px; border-radius: 2px; background: var(--wahl, var(--lampe)); }
+html body #menue .tafel[hidden]:not(#_) { display: none !important; }

@@ -3904,6 +3904,13 @@ function knoepfeVerbinden() {
   $("profil-speichern").addEventListener("click", profilSpeichern);
   // Zahnrad oben rechts: Menü (Harry 1.12.2026, UI-Redesign)
   $("menue-zu").addEventListener("click", seiteSchliessen);
+  // Reiter oben in den Einstellungen: je Reiter nur seine Abschnitte (Harry 1.1.2027)
+  const menueTeil = (teil) => {
+    for (const k of $("menue-reiter").children) k.classList.toggle("an", k.dataset.teil === teil), k.setAttribute("aria-pressed", k.dataset.teil === teil);
+    for (const t of document.querySelectorAll("#menue .tafel")) t.hidden = (t.dataset.teil || "spiel") !== teil;
+    $("menue").querySelector(".karte").scrollTop = 0;
+  };
+  $("menue-reiter").addEventListener("click", (e) => e.target.dataset.teil && menueTeil(e.target.dataset.teil));
   $("menue-speichern").addEventListener("click", () => (sichern(), kurzMeldung("Gespeichert")));
   $("menue-knopf").addEventListener("click", () => (offeneGruppe === "menue" ? seiteSchliessen() : seiteOeffnen("menue")));
   $("chip-geld").addEventListener("click", geldInfo);
@@ -4029,6 +4036,7 @@ function knoepfeVerbinden() {
   onlineStarten();
   $("erfolge-knopf").addEventListener("click", erfolgeZeigen);
   neuListe(document.querySelector("#menue .karte"), () => ({ evo: bauteile.evo(), za: zeitalter().nummer }));
+  $("menue-reiter").firstElementChild.click();
   // 3 Karten je Zeitalter (Story von Brainstorming), Nummer 13 ist die Schluss-Karte nach dem Boss von Zeitalter 12.
   let karten = {};
   json("data/karten.json").then((k) => (karten = k)).catch(() => {});

@@ -3127,7 +3127,7 @@ const NEUSTE = () => daten.neuigkeiten[0].version;
 // Der Punkt zeigt den ganzen Weg: Zahnrad, Reiter „12:21“, Kachel (Harry 01.01.2027)
 const menuePunkte = () => {
   const neu = !(stand.gemeinsam.einstellungen.gesehen >= NEUSTE());
-  const lohn = !testModus && !raffer && stand.gemeinsam.einfuehrung !== 0 && !!loginTag(stand.gemeinsam.login, tagHeute());
+  const lohn = stand.gemeinsam.einfuehrung !== 0 && !!loginTag(stand.gemeinsam.login, tagHeute());
   for (const [k, an] of [[$("neuigkeiten-knopf"), neu], [$("login-knopf"), lohn], [$("menue-knopf"), neu || lohn], [$("menue-reiter").querySelector('[data-teil="spiel"]'), neu || lohn]]) k.classList.toggle("neu-punkt", an);
 };
 function neuigkeitenZeigen() {

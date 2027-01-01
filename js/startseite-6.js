@@ -1,5 +1,5 @@
 // Startseite 6: Invasion. Nacht, rote Portale, Schlachtkreuzer mit Suchscheinwerfern, davor klein Mech 1
-import { LOGO, mech } from "./startseite.js?v=226";
+import { LOGO, mech } from "./startseite.js?v=227";
 const b = (n) => (/^(logo|rad-)/.test(n) ? "bilder/startseiten/gemeinsam/" : "bilder/startseiten/mech/") + n + ".webp";
 const funken = Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;--d:${(-i * 0.73).toFixed(2)}s;--t:${5 + (i % 5)}s;--w:${(i % 3) - 1}"></i>`).join("");
 export default {

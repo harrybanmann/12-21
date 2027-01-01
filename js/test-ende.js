@@ -1,6 +1,6 @@
 // Release ohne Test-Werkzeuge: Lief beim Umstieg noch der Test-Modus oder der Zeitraffer, liegt der echte Stand in deren
 // Sicherung. Er kommt hier einmal zurück, vor speicher.laden(), das ihn wie jeden Stand prüft. Danach sind die Schalter weg.
-import { geldUmstellen } from "./geld.js?v=226";
+import { geldUmstellen } from "./geld.js?v=227";
 const STAND = "the-game-spielstand", SCHALTER = "the-game-testmodus", RAFFER = "the-game-echter-test";
 
 export function testEnde(ablage, zeitalter) {

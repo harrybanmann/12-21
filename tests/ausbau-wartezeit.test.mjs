@@ -86,7 +86,7 @@ assert.equal(laufText({ art: "upgrade", rest: 5 }, "ziel", 2).text, "Erst fertig
     ["teil", () => mech.bauen(0, 12).gebaut, () => g.mech.lv[0], 1], ["muni", () => mech.muniBauen(0, 12), () => g.mech.muni[0], 1],
     ["bunker", () => bunker.kaufen(0), () => g.bunker[0], 0], ["wehr", () => bunker.wehrKaufen(1), () => g.wehr[1], 0],
     ["firma", () => firma.firmaAusbauen(), () => s.haushalt.firma, 0], ["teile", () => teile.ausbauen("zm-kern"), () => g.teile.stufe["zm-kern"], 11],
-    ["rakete", () => rak.levelKaufen(0, 12), () => s.faehigkeiten.raketen.stufe[0], 0], ["werkstatt", () => rak.werkstattKaufen(), () => s.faehigkeiten.raketen.werkstatt, 0],
+    ["rakete", () => rak.levelKaufen(0, 12), () => (s.faehigkeiten.raketen.up?.[0]?.lv.reduce((a, b) => a + b, 0) ?? 0), 0], ["werkstatt", () => rak.werkstattKaufen(), () => s.faehigkeiten.raketen.werkstatt, 0],
     ["farm", () => farm.teilKaufen("kuehlung") === null, () => s.farm.teile.kuehlung || 0, 0],
   ];
   for (const [art, kaufen, stufe, vorher] of faelle) {

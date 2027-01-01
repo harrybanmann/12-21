@@ -11,17 +11,19 @@ const bezahlen = (n) => geld >= n && ((geld -= n), true);
 const system = (seite, mehr = {}) => faehigkeitenSystem({ daten: () => daten, seltenheiten: () => selten, seite: () => seite, level: () => level, angriffPlaetze: () => plus, bezahlen, grundSchaden: () => 100, flug: 0, hoechstes: () => 12, ...mehr });
 const leer = () => ({ faehigkeiten: { punkte: 0, sammlung: [], ausgeruestet: [] } });
 
-// Start: nur die Spreng-Rakete. Verbesserung erst nach der Rakete, Zeitriss ab Zeitalter 6, nächste Qualität erst auf Level 12.
+// Start: nur die Spreng-Rakete. Verbesserung erst nach der Rakete, Zeitriss ab Zeitalter 6. Zwölf Upgrades × 12 ab Zeitalter 1, ohne Bauplan.
 let s = leer(), f = system(s);
 assert.deepEqual(f.raketen().an, [0]);
 assert.deepEqual(f.suche(1), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
 assert.ok(f.suche(6).includes(11));
 geld = 1e9;
-assert.equal(f.levelKaufen(0, 50), 11);
-assert.equal(geld, 1e9 - 11 * 150);
-assert.ok(f.werte(0).wartet && f.suche(1).includes(0));
-f.bauplan(0);
-assert.deepEqual([f.werte(0).level, f.werte(0).rang, f.levelKosten(0)], [1, 1, 5000]);
+assert.equal(f.levelKaufen(0, 50, 3), 12); // ein Upgrade geht bis 12
+assert.equal(geld, 1e9 - 12 * 25);
+assert.deepEqual([f.werte(0).level, f.werte(0).rang, f.werte(0).lv[3], f.raketen().stufe[0]], [1, 0, 12, 1]);
+assert.equal(f.levelKaufen(0, 132), 132); // alle zwölf voll: nächste Evo
+assert.deepEqual([f.werte(0).level, f.werte(0).rang, f.levelKosten(0), f.raketen().stufe[0]], [0, 1, Math.ceil(5000 / 6), 12]);
+assert.ok(!f.suche(1).includes(0));
+assert.equal(f.raketen().stufe[12], -1);
 
 // Plätze: Rakete und Verbesserung gehören zusammen, neue Plätze füllen sich
 f.bauplan(12);
@@ -107,7 +109,7 @@ assert.equal(anzahl(bp.skillSchritt(13, 1)), 50);
 geld = 1e30;
 for (let i = 0; i < 3000; i++) {
   bp.belohnung(1);
-  for (let k = 0; k < 24; k++) g.levelKaufen(k, 12);
+  for (let k = 0; k < 24; k++) g.levelKaufen(k, 1728);
 }
 assert.ok(g.raketen().stufe.every((k) => k === 143));
 assert.deepEqual(g.suche(12), []);
@@ -150,4 +152,17 @@ console.log("ok");
   assert.deepEqual([lauf(1).bau, lauf(1).max], [1, 1]);
   assert.deepEqual([lauf(2).bau, lauf(2).max, lauf(30).max], [2, 2, 12]);
   console.log("ok kisten");
+}
+
+// Alter Stand ohne Upgrades (auch mit laufendem Ausbau): jede Stufe bleibt genau erhalten
+{
+  const { alsText, ausText } = await import("../js/speicher.js");
+  const alt = neuerStand("steinzeit"), st = Array(24).fill(-1);
+  st[0] = 30, st[12] = 40, st[1] = 143;
+  alt.seiten.gut.faehigkeiten.raketen = { stufe: st, an: [0, 12], plaetze: 1, frei: 1, bonus: 1, werkstatt: 0 };
+  alt.gemeinsam.ausbauLauf = { rakete: { art: "rakete", i: 0, n: 1, rest: 5, ganz: 10 } };
+  const neu = ausText(alsText(alt)).stand, g = system(neu.seiten.gut);
+  assert.deepEqual([g.werte(0).rang, g.werte(0).lv[0], g.raketen().stufe[0], g.raketen().stufe[12]], [2, 7, 31, 40]);
+  assert.deepEqual([g.werte(1).rang, g.werte(1).lv[0], g.werte(1).fertig, g.raketen().stufe[1]], [11, 11, false, 143]);
+  console.log("ok alt");
 }

@@ -251,6 +251,9 @@ export function pruefen(stand) {
       ausgeruestet: [...new Set(Array.isArray(fa.ausgeruestet) ? fa.ausgeruestet : [])].filter((id) => ids.has(id)).filter((k, i, a) => !a.slice(i + 1).some((x) => x.split("@")[0] === k.split("@")[0])), // jede Fähigkeit nur einmal (FRAGE-137)
     };
     if (fa.v2) seite.faehigkeiten.v2 = true;
+    // Ein noch laufender Raketen-Ausbau aus der Zeit vor den Upgrades wird gratis fertig gebucht
+    const alterLauf = stand.gemeinsam?.ausbauLauf?.art === "rakete" ? stand.gemeinsam.ausbauLauf : stand.gemeinsam?.ausbauLauf?.rakete;
+    if (alterLauf && !Array.isArray(alterLauf.i) && Array.isArray(fa.raketen?.stufe) && !fa.raketen.up && fa.raketen.stufe[alterLauf.i] >= 0) fa.raketen.stufe[alterLauf.i] = Number(fa.raketen.stufe[alterLauf.i]) + 1;
     const raketen = raketenPruefen(fa.raketen);
     if (raketen) seite.faehigkeiten.raketen = raketen; // fehlt: faehigkeiten.js rechnet die alte Sammlung um
     // Dungeons (V30): Schlüssel statt Tages-Tickets, Stufe je Zeitalter. Alte Tickets werden zu Schlüsseln,

@@ -2167,3 +2167,7 @@ html body .kachel.matt:has(.bau-uhr) { filter: none !important; } /* sonst macht
 html body span.bau-uhr.bau-uhr { display: block; padding: 3px 6px; }
 
 /* Raketen ausbauen (Harry 01.01.2027): Kacheln mit grünem Pfeil, darunter der Metall-Knopf in Gelb (geht) oder Grau (Geld fehlt) */
+
+#rwahl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 6px; }
+#rwahl button { height: 48px; padding: 0; border: 2px solid #3a4660; border-radius: 8px; background: #101725 center / 85% no-repeat; }
+#rwahl button[aria-pressed="true"] { border-color: #ffb03a; box-shadow: 0 0 10px #ffb03a88; }

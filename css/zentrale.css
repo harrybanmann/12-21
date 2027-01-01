@@ -22,8 +22,8 @@
    Das Pult endet bei 117, die Ketten beginnen bei 124. Neues Bild gleicher Größe: nur die Datei tauschen. */
 #pultbild{position:absolute;z-index:3;left:8px;bottom:6px;width:109px;height:169px;pointer-events:none}
 .uhtml #ausruestung-bereich #vater{z-index:3;left:8px;bottom:6px;width:109px;height:169px;background:none}
-#vschatten{position:absolute;z-index:2;left:0;bottom:0;width:132px;height:24px;border-radius:50%;background:radial-gradient(closest-side,#000c 30%,#0007 65%,#0000);pointer-events:none}
-#buehne :is(#pultbild,#vater,#vatertipp,#vatertipp2){filter:brightness(.84) saturate(.8) sepia(.1) drop-shadow(6px 1px 5px #000a)}
+#vschatten{position:absolute;z-index:2;left:0;bottom:0;width:132px;height:24px;border-radius:50%;background:radial-gradient(closest-side,var(--z-boden) 30%,var(--z-boden-2) 65%,var(--z-boden-0));pointer-events:none}
+#buehne :is(#pultbild,#vater,#vatertipp,#vatertipp2){filter:brightness(.84) saturate(.8) sepia(.1) drop-shadow(6px 1px 5px var(--z-boden))}
 /* Dasselbe Bild mit tippendem Zeigefinger liegt deckungsgleich darüber und blendet beim Tippen ein */
 #vatertipp2,#vatertipp{position:absolute;z-index:3;left:8px;bottom:6px;width:109px;height:169px;pointer-events:none;opacity:0}
 /* Mann und Pult liegen eine Ebene über den Linien (#zlinien, 2): Die Linie zum Mech lief sonst quer über das Pult (Schaltzentrale 28.12.) */

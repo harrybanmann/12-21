@@ -4026,7 +4026,15 @@ function knoepfeVerbinden() {
     });
     return k;
   }));
-  document.addEventListener("touchstart", () => {}, { passive: true }); // ohne Zuhörer zeigt Safari am iPhone kein :active
+  // Gedrückte Ausbau-Knöpfe und das Muster tauschen die Farben (css/ausbau-karte.css). pointerdown statt :active, das Safari am iPhone nicht sicher zeigt
+  let druck = null;
+  const loslassen = () => (druck?.classList.remove("druck"), (druck = null));
+  document.addEventListener("pointerdown", (e) => {
+    loslassen();
+    druck = e.composedPath()[0].closest?.(".ab-bau, #bauen, #mbauen, #schild-probe");
+    druck?.classList.add("druck");
+  }, true);
+  for (const art of ["pointerup", "pointercancel"]) document.addEventListener(art, loslassen, true);
   // Variablen am Wurzel-Element wirken auch in den Schattenfenstern; ohne sie gilt das gelbe Original
   const schildZeigen = () => {
     const n = schildWahl(stand.gemeinsam.einstellungen.schild), s = schriftWahl(stand.gemeinsam.einstellungen.schildSchrift, n), stil = document.documentElement.style;

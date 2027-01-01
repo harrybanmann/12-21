@@ -1224,7 +1224,7 @@ function drawBS(){for(const f of FOES)if(f.bang){if(f.bt)btMalen(f,bossAl(f),1);
  for(const f of FOES)if(f.fl>0){radial(f.x,f.y-BO[f.boss].u*.5,900,'rgba(255,250,230,1)','rgba(255,170,70,0)',Math.min(.7,f.fl/8))}
  cx.globalCompositeOperation='source-over'}
 // Fernkaempfer: Bodengegner stehen am rechten Rand, Flieger darueber. Kommt der Mech naeher, weichen sie zurueck
-function welle(){const za=window.ZA||1,R=[0,1,3].sort(()=>Math.random()-.5),A=(s,x,y,i)=>FOES.push({za,s,x:CW+200+i*230,y,v:GV[s]*rnd(.92,1.1),stop:x,pl:i,hp:GHP[s],hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0});
+function welle(){const za=window.ZA||1,R=[0,1,3].sort(()=>Math.random()-.5),A=(s,x,y,i)=>FOES.push({za,s,x:CW+200+i*230,y,v:GV[s]*rnd(.92,1.1),stop:x,pl:i,hp:GHP[s],hb:GD[za][s].b*.69,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0});
  R.forEach((s,i)=>A(s,1150+i*225+rnd(-15,15),GYb+(s===0?rnd(24,36):s===3?rnd(4,12):rnd(-10,0)),i));
  A(2,rnd(1200,1330),GYb-rnd(385,430),0);if(Math.random()<.5)A(2,rnd(1480,1600),GYb-rnd(430,500),1);FOES.sort((a,b)=>a.y-b.y)}
 // Gang: 60 % des Schritts steht der Fuss fest am Boden (Weg = Koerperweg, kein Rutschen), 40 % schwingt er vor
@@ -1300,7 +1300,7 @@ function beinH(h,b){const[hx,hy,kx,ky,ax,ay]=b.p,D=h.D,ph=((h.p/(2*PI)+b.f)%1+1)
  return{H,K,A:[tx,ty],p:b.p,a:[Math.cos(a),S1(a)],c:[Math.cos(c),S1(c)],r:[Math.cos(r),S1(r)],n:[nx/n,ny/n],m:h.D===28?[(ax-kx)/l2,(ay-ky)/l2]:[0,1],e:h.s===3?12:8}}
 function beinW(q,x,y){const p=q.p,dreh=(P,c,ox,oy)=>[P[0]+(x-ox)*c[0]-(y-oy)*c[1],P[1]+(x-ox)*c[1]+(y-oy)*c[0]],w=ss(-q.e,q.e,(x-p[2])*q.n[0]+(y-p[3])*q.n[1]),v=ss(-q.e,q.e*.6,(x-p[4])*q.m[0]+(y-p[5])*q.m[1]);
  let P=w<1?dreh(q.H,q.a,p[0],p[1]):[0,0];if(w>0){const Q=dreh(q.K,q.c,p[2],p[3]);P=[P[0]*(1-w)+Q[0]*w,P[1]*(1-w)+Q[1]*w]}if(v>0){const Q=dreh(q.A,q.r,p[4],p[5]);P=[P[0]*(1-v)+Q[0]*v,P[1]*(1-v)+Q[1]*v]}return P}
-const KG=.75; // Gegner kleiner, passend zum Mech (Harry 26.12.); Bosse bleiben gross
+const KG=.9375; // Gegner kleiner, passend zum Mech (Harry 26.12.); Bosse bleiben gross
 function foeP(f,x,y){const q=f.hw?HWAECHTER.punkt(f,x,y):foeW(haltung(f),x,y);return[f.x+q[0]*KG,f.y+q[1]*KG]}
 // Zerplatzen: das Bild bricht in unregelmaessige Stuecke
 // Zerlegen in wenige große Teile mit Schwung, Aufprall, Funken und Rauch
@@ -3224,7 +3224,7 @@ function kommt(g,za){
  // Bodengegner stehen auf der Straße (Harry 26.12.): dy = Abstand zur Fahrbahnlinie, die hintere Reihe nur knapp darüber
  let hw=kl;if(window.WAECHTER&&window.HWAECHTER&&(hw=HWAECHTER.bereit(+DG.split('|')[0]))){s=3;const sz=window.frameElement?.parentElement,e=HWAECHTER.eintrag(hw,sz?sz.clientHeight/frameElement.clientHeight*CH*.44/KG:undefined);za=e.za;if(drive)return; /* erst anhalten, dann der Auftritt */GD[za]=[,,,e.gd];TE[za]=[,,,e.te];FIM[za]=e.bild}
  const dy=pl%2||pl>2?-rnd(8,16):s===0?rnd(24,36):s===3?rnd(8,16):rnd(0,8),y=s===2?GYb-(pl===1?rnd(1200,1300):pl===2?rnd(1000,1080):rnd(780,860)):strasse(CW)+dy;
- figur({za,s,dy:s===2?undefined:dy,x:CW+20-GD[za][s].ox+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:REICHWEITE[s]+pl*85-(window.RANDRISS?220:0),pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0,hw,gang,da:kl?1:0},g);if(hw&&!kl){const f=FOES[FOES.length-1];HWAECHTER.auftritt(f,Math.min(f.stop,(window.SR||CW)-12-GD[za][3].ox-GD[za][3].w));torAuftritt(f)}if(g.ausSchiff&&TORP){const f=FOES[FOES.length-1];Object.assign(f,{elite:false,raus:true,schiff:2,ft:0,sk:.25,zy:f.y,fx0:TORP[0],fy0:TORP[1],x:TORP[0],y:TORP[1]})}
+ figur({za,s,dy:s===2?undefined:dy,x:CW+20-GD[za][s].ox+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:REICHWEITE[s]+pl*85-(window.RANDRISS?220:0),pl,mx:100,hb:GD[za][s].b*.69,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0,hw,gang,da:kl?1:0},g);if(hw&&!kl){const f=FOES[FOES.length-1];HWAECHTER.auftritt(f,Math.min(f.stop,(window.SR||CW)-12-GD[za][3].ox-GD[za][3].w));torAuftritt(f)}if(g.ausSchiff&&TORP){const f=FOES[FOES.length-1];Object.assign(f,{elite:false,raus:true,schiff:2,ft:0,sk:.25,zy:f.y,fx0:TORP[0],fy0:TORP[1],x:TORP[0],y:TORP[1]})}
  FOES.sort((a,b)=>a.y-b.y)}
 // Am Boden gleichmaessig nebeneinander zwischen Mech und rechtem Rand; kurze Reichweite vorne. Flieger getrennt darueber.
 // TASK-213: Dungeon-Kammer als dunkler Innenraum mit Fackellicht, Kammer-Anzeige und kurzem Übergang

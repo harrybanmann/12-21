@@ -31,7 +31,7 @@
     "1|0": {"R":[-139,-169,20,-180,24,13]},
     "1|3": {"R":[-202,-75,-120,-135,34,14]}
   };
-  const S = Math.sin, KG = .75;
+  const S = Math.sin, KG = .9375;
   const daten = (f) => f.hw || f.boss || f.kr ? undefined : BEW[f.za.replace?.('x', '') + '|' + f.s];
   // Winkel und Streckung eines Teils. Der Flügel schlägt und wird dabei kürzer, die Flamme flackert.
   const regung = (q, h, t) => {

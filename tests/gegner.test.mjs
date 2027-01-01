@@ -19,7 +19,7 @@ for (const [k, d] of Object.entries(G.BEW)) {
     assert.ok(drin(q.v, ax, ay), `${k}: Knöchel liegt nicht im Bein`);
     assert.ok(q.cut < ay, `${k}: Schnitt liegt unter dem Knöchel`);
   }
-  if (d.J) { assert.ok(d.D > 0 && d.hub > 0, `${k}: Schrittweite fehlt`); assert.equal(new Set(d.J.map((q) => q.f)).size, d.J.length, `${k}: zwei Beine im gleichen Takt`); assert.equal(G.weite({ za, s: +s }), d.D * .75, `${k}: Fuß rutscht`); }
+  if (d.J) { assert.ok(d.D > 0 && d.hub > 0, `${k}: Schrittweite fehlt`); assert.equal(new Set(d.J.map((q) => q.f)).size, d.J.length, `${k}: zwei Beine im gleichen Takt`); assert.equal(G.weite({ za, s: +s }), d.D * .9375, `${k}: Fuß rutscht`); }
 }
 // Zeitalter 1 ist das Muster: jede der 24 Figuren bewegt sich
 for (const za of ["1", "1a", "1b", "1e", "1f", "1g"]) for (let s = 0; s < 4; s++) assert.ok(G.BEW[za + "|" + s], `${za}|${s} fehlt`);

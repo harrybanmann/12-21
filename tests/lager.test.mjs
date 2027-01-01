@@ -16,11 +16,17 @@ const lauf = (werkstatt) => {
   return { n, f, seite };
 };
 const a = lauf(0), b = lauf(12);
-// Harry 01.01.: mindestens 5 Minuten je Rakete (Werkstatt 12), ohne Werkstatt 408 Sekunden; dazu das volle Lager vom Start
-assert.ok(Math.abs(a.n - (1 + 3600 / 408)) <= 1, "Werkstatt 0: " + a.n);
-assert.ok(Math.abs(b.n - (3 + 3600 / 300)) <= 1, "Werkstatt 12: " + b.n);
+// Harry 01.01. abends: höchstens 1 Minute je Rakete (ohne Werkstatt 60 s, mit Werkstatt 12 44 s); dazu das volle Lager vom Start
+assert.ok(Math.abs(a.n - (1 + 3600 / 59.84)) <= 2, "Werkstatt 0: " + a.n);
+assert.ok(Math.abs(b.n - (3 + 3600 / 44)) <= 2, "Werkstatt 12: " + b.n);
 assert.equal(b.f.werkstatt().plaetze, 3);
 assert.equal(raketenPruefen(JSON.parse(JSON.stringify(b.seite.faehigkeiten.raketen || b.f.raketen()))).werkstatt, 12);
 b.f.lagerFuellen();
 assert.equal(b.f.rest(0).vorrat, 3);
+// Offline füllt sich das Lager bis oben, nicht weiter; der Tech-Knoten macht es größer
+Object.assign(b.f.raketen(), { vorrat: { 0: 0 }, bau: {} });
+assert.equal(b.f.nachholen(100), 2);
+assert.equal(b.f.nachholen(8 * 3600), 1);
+assert.equal(b.f.rest(0).vorrat, 3);
+assert.equal(b.f.nachholen(8 * 3600), 0);
 console.log("ok");

@@ -1744,6 +1744,14 @@ export default {
   "Der Einstieg läuft. Der nächste Hinweis kommt, sobald etwas dran ist.": "The tutorial is on. The next tip appears when it's time.",
   "Geschafft. Schließe jetzt das Fenster.": "Done. Now close the window.",
 
+  // Raketen-Lager und Evo
+  "Evo {0} erreicht": "Evo {0} reached",
+  "Raketen-Lager": "Missile Storage",
+  "Rakete mehr im Lager": "more missile in storage",
+  "Rakete ins Lager": "Missile stored",
+  "Raketen ins Lager": "Missiles stored",
+  "Evo {0}{1} ·": "Evo {0}{1} ·",
+  "{0}Level {1}/12": "{0}Level {1}/12",
   // neuigkeiten.json
   "Jede Farbe für das Ausbau-Schild gibt es jetzt auch umgedreht, zum Beispiel Gelb auf Schwarz": "Every upgrade sign color now comes swapped too, for example yellow on black",
   "Du findest die Wahl in den Einstellungen unter „Anzeige“": "You can find the choice in the settings under “Display”",

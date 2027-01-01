@@ -57,6 +57,10 @@ for (const [de, e] of [
   ["Stufe 1 hält 10 % des Lebens (99) aus", "Tier 1 absorbs 10% of health (99)"],
   ["Geld +5 %, Beute +5 %, Baupläne aus Dungeons +5 %. Nächste: Boss Zeitalter 2", "Money +5%, Loot +5%, Blueprints from dungeons +5%. Next: Era 2 boss"],
   ["Neu: Bauplan Schutzschild. Baue ihn in der Kommandozentrale am Platz „Schild“.", "New: Shield blueprint. Build it in the Command Center, in the “Shield” slot."],
+  ["Neu: Dungeons, Handel und Mining", "New: Dungeons, Trading and Mining"], // Name mit „und“ in einer Aufzählung
+  ["Geschlüpft: Solide – Lama", "Hatched: Solid – Lama"],
+  ["Evo 2 erreicht · Solide", "Evo 2 reached · Solid"],
+  ["Evo 2 · Level 3/12", "Evo 2 · Level 3/12"],
   ["3 angelegt", "3 equipped"],
   ["noch keine", "none yet"],
   ["Das ist ein neues Zeitalter. Die Gegner sind stärker und es gibt anderes Geld. Ab Zeitalter 3 kommen die Dungeons dazu.", "This is a new era. Enemies are stronger and there's a different currency. Dungeons unlock in Era 3."],

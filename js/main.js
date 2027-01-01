@@ -465,7 +465,9 @@ function tick() {
     const d = (ueberfall = bunker.ueberfall(menge, gezaehlt, einkommen()));
     if (d > 0) gutschreiben(d), statZaehlen("abgewehrt", 1);
     else if (d < 0) bezahlen(Math.min(-d, guthaben()));
+    const raketen = faehigkeiten.nachholen(gezaehlt);
     const beute = offlineBeute(gezaehlt, extra);
+    beute.raketen = raketen;
     statZaehlen("gegner", beute.siege);
     beute.energie = stand.gemeinsam.energie.wert - energieVorher;
     beute.ueberfall = ueberfall;
@@ -1897,8 +1899,8 @@ function raketenAusbau() {
   const w = da.find((x) => x.nr === rWahl), kurz = (t) => t.replace(/^Schaden /, ""), voll = w.level >= 12;
   rKarte.zeigen({
     art: "rakete", i: w.nr, lauf: ausbauLauf("rakete"), geld, wahl: da.indexOf(w),
-    kacheln: da.map((x) => ({ text: "Lv " + x.level, fertig: x.level >= 12, up: x.level < 12 && geld >= faehigkeiten.levelKosten(x.nr) })),
-    name: w.name, zeile: "Level " + w.level + "/12", balken: w.level, preis: voll ? 0 : faehigkeiten.levelKosten(w.nr), zeit: bauzeit(daten.einstellungen.bauzeit, w.level - 1),
+    kacheln: da.map((x) => ({ text: (x.rang ? "E" + (x.rang + 1) + " · " : "") + "Lv " + x.level, fertig: x.level >= 12, up: x.level < 12 && geld >= faehigkeiten.levelKosten(x.nr) })),
+    name: w.name, zeile: evo(w) + "Level " + w.level + "/12", balken: w.level, preis: voll ? 0 : faehigkeiten.levelKosten(w.nr), zeit: bauzeit(daten.einstellungen.bauzeit, w.level - 1),
     wert: kurz(w.wirkung), nachher: voll ? "" : kurz(w.naechste), info: w.text, grund: voll ? (w.wartet ? "🔒 Bauplan fehlt" : "Fertig") : "",
   }, zahl);
 }
@@ -1971,7 +1973,7 @@ function faehigkeitInfo(i) {
       zeilen: [
         w.text,
         w.fusion ? "Fusion mit " + w.fusion.mit + (w.fusion.aktiv ? " (aktiv)" : "") + ": " + w.fusion.name + ", 2 Stück. " + w.fusion.text : null,
-        w.gefunden ? marken([...(w.sorte ? [[w.sorte]] : []), [w.seltenheit.name, w.seltenheit.farbe], ["Level " + w.level + "/12"], [w.wirkung], w.abklingen ? ["Bauzeit " + restKurz(w.abklingen)] : null].filter(Boolean)) : null,
+        w.gefunden ? marken([...(w.sorte ? [[w.sorte]] : []), ...(w.rang ? [["Evo " + (w.rang + 1), w.seltenheit.farbe]] : []), [w.seltenheit.name, w.seltenheit.farbe], ["Level " + w.level + "/12"], [w.wirkung], w.abklingen ? ["Bauzeit " + restKurz(w.abklingen)] : null].filter(Boolean)) : null,
         w.gefunden && !w.angelegt ? "Wirkt erst, wenn angelegt." : null,
         w.gefunden && w.naechste ? (w.wartet ? "Nächste Qualitätsstufe (Bauplan nötig): " : "Nächstes Level bringt: ") + w.naechste : null,
         !w.gefunden || w.wartet ? "🔒 Bauplan fehlt. " + (fehlt || "Fundort: " + bauplaene.quellenText("skill") + ".") : null,
@@ -2336,16 +2338,19 @@ const geldGrund = (r) => {
 };
 // Mit Bonus bringt ein Sieg bis zu 20 Baupläne, alle Namen passen nicht in den Streifen
 const kurzeListe = (l) => (l.length > 4 ? [...l.slice(0, 3), l.length - 3 + " weitere Baupläne"] : l);
-const planText = (r) => kurzeListe(r.neu.map(([z, k]) => "Bauplan „" + anzeige(k, hoechstes()).name + "“ (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.teile.map((id) => "Bauplan " + teile.alle().find((t) => t.id === id).name))).concat(r.geld ? geldGrund(r) + "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
+const planText = (r) => kurzeListe(r.neu.map(([z, k]) => "Bauplan „" + anzeige(k, hoechstes(), z).name + "“ (Tech, Zeitalter " + (z + 1) + ")").concat(r.skills.map((i) => "Bauplan " + faehigkeiten.werte(i).name + " (" + faehigkeiten.werte(i).seltenheit.name + ")"), r.teile.map((id) => "Bauplan " + teile.alle().find((t) => t.id === id).name))).concat(r.geld ? geldGrund(r) + "+" + zahl(r.geld) + " " + waehrung().name : []).join(", ");
+// Level 1 in einer höheren Qualität gibt es nur direkt nach dem Sprung
+const evoText = (w) => [w.rang && w.level === 1 && `Evo ${w.rang + 1} erreicht`, w.seltenheit.name].filter(Boolean).join(" · ");
+const evo = (w) => (w.rang ? "Evo " + (w.rang + 1) + " · " : "");
 // Karten für den Bauplan-Moment. Tech-Baupläne haben keine Qualität, dort steht der Baum.
 function planKarten(r) {
   const knopf = (id) => () => $("leiste").querySelector(`[data-id="${id}"]`);
   const karte = (q) => ({ plan: grafik.bauplanBild("q" + q), farbe: daten.waffen.seltenheiten[q].farbe, zeile: daten.waffen.seltenheiten[q].name });
   const l = r.neu.map(([z, k]) => {
-    const n = anzeige(k, hoechstes());
+    const n = anzeige(k, hoechstes(), z);
     return { plan: grafik.bauplanBild("tech"), bild: 'url("bilder/ui/tech-14.webp")', feld: n.bild, groesse: "1400% 100%", stelle: (n.bild / 13) * 100 + "% 0", farbe: "#3fe8ff", name: n.name, zeile: "Tech, Zeitalter " + (z + 1), ziel: knopf("fortschritt") };
   });
-  for (const i of r.skills) l.push({ ...karte(faehigkeiten.werte(i).rang), bild: grafik.faehigkeitBild(faehigkeiten.werte(i)), name: faehigkeiten.werte(i).name, ziel: knopf("held") });
+  for (const i of r.skills) l.push({ ...karte(faehigkeiten.werte(i).rang), zeile: evoText(faehigkeiten.werte(i)), bild: grafik.faehigkeitBild(faehigkeiten.werte(i)), name: faehigkeiten.werte(i).name, ziel: knopf("held") });
   for (const id of r.teile) {
     const t = teile.alle().find((x) => x.id === id), q = teile.besteQ(id) + (teile.level(id) === 12 ? 1 : 0); // Level 12: der Fund ist die nächste Qualität
     l.push({ ...karte(q), bild: G(teilBildDatei(id)), name: t.name, ziel: knopf(t.gruppe === "zeit" ? "zeitreise" : "geld") });
@@ -2760,6 +2765,7 @@ function offlineMeldung(wegSekunden, gezaehlt, menge, beute) {
   eintrag(grafik.symbolBild("schluessel"), beute.schluessel, "Schlüssel");
   eintrag(grafik.symbolBild("tiere"), beute.reittiere, beute.reittiere === 1 ? "Reittier" : "Reittiere");
   eintrag(grafik.symbolBild("blitz"), beute.energie, "Energie");
+  eintrag(grafik.faehigkeitBild(faehigkeiten.werte(0)), beute.raketen, beute.raketen === 1 ? "Rakete ins Lager" : "Raketen ins Lager");
   if (!zaehler.length && !beute.ueberfall) return; // nichts dazugekommen, also auch kein leeres Fenster
   if (!$("login").hidden) ($("login").hidden = true), (loginGezeigt = 0); // nacheinander, die Tagesbelohnung kommt danach wieder
   $("zurueck-zeit").textContent = dauer(gezaehlt).replace(/ \d+ Sek\.$/, "").replace(" 00 Min.", "") + (wegSekunden > gezaehlt + 60 ? " (Höchstzeit)" : "") +
@@ -4347,6 +4353,7 @@ async function start() {
   // Seiten aus dem Artefakt (Harry 22.12.2026): zeichnen nur, gerechnet wird in den Systemen oben.
   const seitenApi = {
     zahlRuhig,
+    raketenBild: () => grafik.faehigkeitBild(faehigkeiten.werte(0)),
     raketenPlatz,
     bauteile, bauplaene, drohne: sammelDrohne, forschung, haushalt, farm, teile, zahl, btc, guthaben, frei, zeitreisen, zeitreiseFrei,
     abZeitalter: (name) => daten.einstellungen.freischalten[name].zeitalter,
@@ -4490,6 +4497,7 @@ async function start() {
     seite,
     seitenName: () => stand.aktiveSeite,
     level: () => seite().level,
+    lagerPlus: () => forschung.wert("lager"),
     angriffPlaetze: () => daten.faehigkeiten.plaetzeAngriff.filter((z) => forschung.voll(z - 1, 0)).length,
     bezahlen,
     ...wartenAlle,

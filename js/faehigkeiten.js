@@ -83,18 +83,18 @@ export function faehigkeitenSystem(api) {
 
   // Laufender Kampf-Zustand (nicht gespeichert).
   // Raketen-Lager (Nachtliste 13, Zahlen Balancing 25.12.): jede Art wird laufend gebaut und feuert aus dem Lager.
-  // shortcut: gebaut wird nur, solange das Spiel läuft, nicht in der Offline-Zeit.
+  // Harry 01.01.: das Lager füllt sich auch in der Offline-Zeit (nachholen).
   const vorrat = () => (r().vorrat ||= {}), bau = () => (r().bau ||= {});
   let letzte = {}, bis = {}, staerke = {}, brennt = [], zeit = 0;
   const PAUSE = 2; // je Art höchstens alle 2 Sekunden
   const FLUG = 3.15; // Sekunden vom Abschuss bis zum Einschlag, passend zur Bühne: (5 + 40 Takte) × 70 ms
   const ABSTAND = 1.5; // zwischen zwei Raketen, gleich welcher Art (Balancing 27.12.)
   const BAU_MIN = 12; // schneller wird keine Rakete fertig, der Überschuss wird Schaden
-  const BAU_WARTEN = 300; // Harry 01.01.: jede Rakete braucht mindestens 5 Minuten (Werkstatt 12), ohne Werkstatt 6:48; der Schaden je Rakete bleibt gleich
+  const BAU_WARTEN = 44; // Harry 01.01. abends: höchstens 1 Minute je Rakete (ohne Werkstatt 60 s, mit Werkstatt 12 44 s)
   let flug = []; // abgeschossen, noch nicht eingeschlagen
   let letzteRakete = -ABSTAND, gebaut = 0; // gebaut: zählt fertige Raketen, für die Kisten-Uhr
   const werk = () => r().werkstatt || 0;
-  const plaetzeLager = () => 1 + Math.floor(werk() / 6);
+  const plaetzeLager = () => 1 + Math.floor(werk() / 6) + (api.lagerPlus?.() || 0); // lagerPlus: Tech-Knoten „Raketen-Lager“, bis 24
   // Kisten gleichzeitig im Bau (Harry 30.12.): eine je Zeitalter, höchstens 12. Erst die leersten Lager, dann die weiteste Kiste.
   const bauMax = () => Math.min(12, Math.max(1, api.hoechstes?.() ?? 12));
   const imBau = () => feuernd().filter((i) => lager(i) < plaetzeLager()).sort((a, b) => lager(a) - lager(b) || (bau()[b] || 0) - (bau()[a] || 0)).slice(0, bauMax());
@@ -103,12 +103,23 @@ export function faehigkeitenSystem(api) {
   const feuernd = () => aktive().filter((i) => (fusion(i)?.paar[0] ?? i) === i);
   const bauRoh = (i) => (fusion(i) || d().aktiv[i]).abklingen * (1 - 0.03 * werk());
   const bauzeit = () => BAU_WARTEN * (1 + 0.03 * (12 - werk()));
-  // Schneller bauen (Tech) verkürzt die 5 Minuten nicht, es wird Schaden
+  // Schneller bauen (Tech) verkürzt die Wartezeit nicht, es wird Schaden
   const schub = (i) => (takt(i) * Math.max(bauRoh(i), BAU_MIN)) / bauRoh(i);
   const lager = (i) => Math.min(plaetzeLager(), vorrat()[i] ?? plaetzeLager());
   const takt = (i) => (api.takt ? api.takt(d().aktiv[i].wert ? "schaden" : "") : 1);
   const an = (art) => zeit < (bis[art] || 0);
   const mark = () => (an("mark") ? 1 + staerke.mark : 1);
+
+  // Baut die Raketen im Bau weiter
+  function bauen(dran, sekunden) {
+    for (const i of dran) {
+      let n = lager(i);
+      bau()[i] = (bau()[i] || 0) + sekunden;
+      while (n < plaetzeLager() && bau()[i] >= bauzeit(i) - 1e-9) (bau()[i] -= bauzeit(i)), n++, gebaut++;
+      if (n >= plaetzeLager()) bau()[i] = 0;
+      vorrat()[i] = n;
+    }
+  }
 
   function starten(i, kampf, ziele) {
     const f = fusion(i), teile = f ? f.paar : [i], a = f ? { ...f, id: d().aktiv[i].id } : d().aktiv[i];
@@ -269,15 +280,9 @@ export function faehigkeitenSystem(api) {
       }
       brennt = brennt.filter((b) => b.rest > 1e-9 && b.g.leben > 0);
       einschlagen(kampf);
-      const dran = imBau();
+      bauen(imBau(), sekunden);
       for (const i of feuernd()) {
-        let n = lager(i);
-        if (n < plaetzeLager() && dran.includes(i)) {
-          bau()[i] = (bau()[i] || 0) + sekunden;
-          while (n < plaetzeLager() && bau()[i] >= bauzeit(i) - 1e-9) (bau()[i] -= bauzeit(i)), n++, gebaut++;
-          if (n >= plaetzeLager()) bau()[i] = 0;
-        }
-        vorrat()[i] = n;
+        const n = (vorrat()[i] = lager(i));
         if (!n || zeit - (letzte[i] ?? -PAUSE) < PAUSE - 1e-9 || zeit - letzteRakete < ABSTAND - 1e-9) continue;
         const ziele = kampf.ziele(), arten = (fusion(i)?.paar || [i]).map((k) => d().aktiv[k].art).filter(Boolean);
         if (!ziele.length) continue;
@@ -295,6 +300,16 @@ export function faehigkeitenSystem(api) {
     rest(i) {
       const n = lager(i), offen = n ? 0 : Math.max(0, bauzeit(i) - (bau()[i] || 0));
       return { sekunden: offen, anteil: offen / bauzeit(i), vorrat: n, lager: plaetzeLager() };
+    },
+    // Offline: bis zum nächsten fertigen Stück springen, dann die freien Bauplätze neu verteilen. Gibt die Zahl der neuen Raketen zurück.
+    nachholen(sekunden) {
+      const vorher = gebaut;
+      for (let offen = sekunden, dran; offen > 1e-9 && (dran = imBau()).length; ) {
+        const s = Math.min(offen, Math.max(0.01, Math.min(...dran.map((i) => bauzeit(i) - (bau()[i] || 0)))));
+        bauen(dran, s);
+        offen -= s;
+      }
+      return gebaut - vorher;
     },
     feuernd,
     fusion,

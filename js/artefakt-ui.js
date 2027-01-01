@@ -112,11 +112,11 @@ export function techSeite(fenster, api) {
   const zu = (z) => !fo.offen(z) && !fo.summe(z);
   const zuText = (z) => (z < api.zeitalterNummer() ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : "Kommt mit Zeitalter " + (z + 1));
   // Warum der gewählte Knoten noch nicht geht, sonst ""
-  const sperre = () => (!fo.offen(za) ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : fo.erreichbar(za, wahl) ? "" : "Erst " + fo.vor(wahl).map((v) => fo.knoten(v).name).join(" oder ") + " erforschen");
+  const sperre = () => (!fo.offen(za) ? "Erst Baum " + (fo.baum() + 1) + " ganz ausbauen" : !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : fo.erreichbar(za, wahl) ? "" : "Erst " + fo.vor(wahl).map((v) => fo.knoten(v, za).name).join(" oder ") + " erforschen");
   const reiter = [...q("#treiter").children], felder = [...q("#tbaum").children];
   function zeichnen() {
     if (za === null) za = Math.min(fo.baum(), api.zeitalterNummer() - 1);
-    const k = fo.knoten(wahl), st = fo.stufe(za, wahl), gz = fo.gesperrt(wahl), frei = !gz && !sperre() && st < 12;
+    const k = fo.knoten(wahl, za), st = fo.stufe(za, wahl), gz = fo.gesperrt(wahl), frei = !gz && !sperre() && st < 12;
     zaehlen(q("#tpunkte"), api.guthaben(), api.zahlRuhig);
     // dieselbe Münze wie oben statt Atom-Zeichen (Tester 31.12.); volle Adresse, sonst sucht css/ sie im falschen Ordner
     q("#tpunkte").style.setProperty("--muenze", api.geldBild().replace(/url\("?([^")]+)"?\)/, (_, u) => `url("${new URL(u, document.baseURI)}")`));
@@ -137,9 +137,11 @@ export function techSeite(fenster, api) {
       p.querySelectorAll(".kt").forEach((b, i) => {
         const s = fo.stufe(z, i);
         b.hidden = !fo.sichtbar(z, i);
-        const a = fo.knoten(i);
+        const a = fo.knoten(i, z);
         txt(b.children[1], a.name);
-        b.firstElementChild.style.backgroundPosition = -66 * a.bild + "px 0";
+        // Raketen-Lager hat kein eigenes Knoten-Bild: die erste Rakete
+        if (a.stueck) b.firstElementChild.style.background = api.raketenBild() + " center/contain no-repeat";
+        else (b.firstElementChild.style.background = ""), (b.firstElementChild.style.backgroundPosition = -66 * a.bild + "px 0");
         txt(b.lastElementChild, fo.gesperrt(i) || fo.hatPlan(z, i) ? s + "/12" : "🔒 Plan");
         b.classList.toggle("leer", !s);
         b.classList.toggle("schloss", !s && (!!fo.gesperrt(i) || !fo.hatPlan(z, i) || !fo.erreichbar(z, i)));
@@ -162,7 +164,7 @@ export function techSeite(fenster, api) {
     const platz = wahl === 0 ? api.raketenPlatz() : 0, lauf = api.ausbauLauf("tech"), pr = (x) => String(+x.toFixed(1)).replace(".", ",") + " %";
     tKarte.zeigen({
       art: "tech", i: [za, wahl], lauf, geld: api.guthaben(), kacheln: [], name: k.name, zeile: "Stufe " + st + "/12", balken: st,
-      wert: "+" + pr(k.prozent * st), nachher: frei ? "+" + pr(k.prozent * (st + 1)) : "", preis: frei ? fo.kosten(za, wahl, 1) : 0, zeit: api.bauzeit(st),
+      wert: "+" + (k.stueck ? st : pr(k.prozent * st)), nachher: frei ? "+" + (k.stueck ? st + 1 : pr(k.prozent * (st + 1))) : "", preis: frei ? fo.kosten(za, wahl, 1) : 0, zeit: api.bauzeit(st),
       info: gz || k.text, zusatz: [!gz && k.dazu && (k.dazuJe > 0 ? "+" : "−") + pr(Math.abs(k.dazuJe * st)) + " " + k.dazu, !gz && sperre() && (fo.offen(za) && !fo.hatPlan(za, wahl) ? "Fundort: " + api.bauplaene.quellenText("tech") + "." : sperre()), platz && "Raketen-Platz: Baum " + platz],
       grund: frei ? "" : gz ? "Gesperrt" : st >= 12 ? "Fertig" : fo.offen(za) && !fo.hatPlan(za, wahl) ? "🔒 Bauplan fehlt" : "Gesperrt",
     }, api.zahl);

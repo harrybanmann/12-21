@@ -79,14 +79,16 @@ export function uebersetzer(woerter) {
   function kern(s, tief) {
     if (genau.has(sauber(s)) || tief > 5) return direkt(s, tief);
     // Aufzählung zuerst: „Dungeons ab Zeitalter 3, Boss von Zeitalter 4 und Tages-Belohnungen“, „A + B = C“
-    if (LISTE.test(s)) {
-      const liste = s.split(LISTE).map((x, i) => (i % 2 ? [x === " und " ? " and " : x, true] : stueck(x, tief + 1)));
+    // erst nur am Komma: „Handel und Mining“ ist ein Name und darf nicht am „und“ zerfallen
+    for (const r of [/(, )/, LISTE]) {
+      if (!r.test(s)) continue;
+      const liste = s.split(r).map((x, i) => (i % 2 ? [x === " und " ? " and " : x, true] : stueck(x, tief + 1)));
       if (liste.every((x) => x[1])) return [liste.map((x) => x[0]).join(""), true];
     }
     const [text, ganz] = direkt(s, tief);
     if (ganz) return [text, true];
     let best = text === s ? null : text;
-    for (const [trenner, mit] of [[/\s*\n\s*/, "\n"], [/\s*·\s*/, " · "], [/([.!?:]) +(?=\S)/g, " "]]) {
+    for (const [trenner, mit] of [[/\s*\n\s*/, "\n"], [/\s*·\s*/, " · "], [/\s+–\s+/, " – "], [/([.!?:]) +(?=\S)/g, " "]]) {
       const teile = trenner.global ? s.replace(trenner, "$1\u0001").split("\u0001") : s.split(trenner);
       if (teile.length < 2) continue;
       // Ein Eintrag kann mehrere Sätze lang sein: immer den längsten nehmen, der passt

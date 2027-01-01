@@ -766,8 +766,8 @@ export function mechSeite(fenster, api) {
   mtabs.append(...MENUE.map(([nr, name]) => Object.assign(document.createElement("button"), { type: "button", textContent: name, onclick: () => oeffnen(nr) })));
   q("#auswahl").prepend(mtabs);
   // Produktions-Film oben (Tester 30.12.): läuft nur, solange er zu sehen ist und Effekte an sind, sonst steht die Werkbank
-  const kistenFilm = Object.assign(document.createElement("video"), { id: "kisten-video", className: "bank", muted: true, playsInline: true, preload: "none", poster: "bilder/menue/werkbank.webp" });
-  // Anfang und Ende passen nicht aneinander: das letzte Bild blendet über dem neuen Durchlauf aus
+  const kistenFilm = Object.assign(document.createElement("video"), { id: "kisten-video", className: "bank", muted: true, playsInline: true, loop: true, preload: "none", poster: "bilder/menue/werkbank.webp" });
+  // Kiste weg oder wieder da: das letzte Bild blendet über dem neuen Film aus
   const kistenNaht = Object.assign(document.createElement("canvas"), { id: "kisten-naht", width: 640, height: 360 });
   let imBild = false;
   const filmAn = () => {
@@ -775,16 +775,16 @@ export function mechSeite(fenster, api) {
     kistenFilm.poster = voll ? "bilder/menue/werkbank-leer.jpg" : "bilder/menue/werkbank.webp"; // Standbild ohne Effekte: bei vollem Lager ohne Kiste
     if (!imBild || window.EFFEKTE === "aus") return kistenFilm.pause();
     // Lager voll: leere Werkbank in Ruhe statt Standbild (Harry 31.12.2026). Film wird erst geladen, wenn er zu sehen ist
-    const datei = "bilder/video/raketen-" + (voll ? "leerlauf" : "kiste") + ".mp4";
-    if (kistenFilm.getAttribute("src") !== datei) kistenFilm.src = datei;
+    const datei = "bilder/video/raketen-" + (voll ? "leerlauf" : "kiste-3") + ".mp4"; // kiste-3: Endbild gleich Startbild, läuft in Schleife
+    if (kistenFilm.getAttribute("src") !== datei) {
+      if (kistenFilm.readyState > 1) {
+        kistenNaht.getContext("2d").drawImage(kistenFilm, 0, 0, 640, 360);
+        kistenNaht.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: 1000, fill: "forwards" });
+      }
+      kistenFilm.src = datei;
+    }
     kistenFilm.play().catch(() => {});
   };
-  kistenFilm.addEventListener("ended", () => {
-    kistenNaht.getContext("2d").drawImage(kistenFilm, 0, 0, 640, 360);
-    kistenNaht.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: "forwards" });
-    kistenFilm.currentTime = 0;
-    filmAn();
-  });
   new IntersectionObserver(([e]) => ((imBild = e.isIntersecting), filmAn())).observe(kistenFilm);
   document.addEventListener("pointerup", () => kistenFilm.paused && filmAn()); // Stromsparmodus sperrt Autoplay: der nächste Tipp startet
   setInterval(() => imBild && filmAn(), 1000); // Lager wird voll oder wieder frei

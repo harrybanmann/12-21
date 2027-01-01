@@ -989,10 +989,7 @@ function upgradeKarteZeichnen() {
 
 function upgradesZeichnen() {
   upgradeKarteZeichnen();
-  const alsNaechstes = naechsterKauf(kaufListe())?.jetzt ?? Infinity;
-  $("max-kaufen").disabled = alsNaechstes === Infinity;
   autoZeichnen();
-  grau($("max-kaufen"), alsNaechstes < Infinity && alsNaechstes > guthaben() ? fehlen(alsNaechstes, guthaben()) : "");
   upgradeKategorienZeichnen();
   anzeigeAktualisieren();
 }
@@ -2511,30 +2508,12 @@ const raketeBillig = () => {
   const lohnt = (i) => faehigkeiten.zuwachs(i) / faehigkeiten.levelKosten(i);
   return an.sort((a, b) => lohnt(b) - lohnt(a) || faehigkeiten.levelKosten(a) - faehigkeiten.levelKosten(b))[0];
 };
-// „Max kaufen“ (FRAGE-202): billigstes zuerst, bis das Geld nicht mehr reicht, danach eine einzige Meldung.
+// Reihenfolge für „Auto-Kauf“: billigstes zuerst. Den Knopf „Max kaufen“ gibt es nicht mehr (Harry 01.01.2027), es startet ohnehin nur ein Ausbau.
 // Nicht ausgerüstete Raketen kommen erst dran, wenn alles andere voll ausgebaut ist (Tester-Lauf 8).
 const naechsterKauf = (liste) => liste.length && liste.reduce((a, b) => {
   const spaet = (x) => (x.jetzt === Infinity ? 2 : x.spaet ? 1 : 0);
   return (spaet(b) - spaet(a) || b.jetzt * b.gewicht - a.jetzt * a.gewicht) < 0 ? b : a;
 });
-function maxKaufen() {
-  const n = [0, 0];
-  const liste = kaufListe();
-  while (liste.length) {
-    const x = naechsterKauf(liste);
-    // die Liste stammt von vorher: inzwischen laufende Upgrades sind noch nicht voll, abgelegte Raketen warten
-    if ((x.spaet && Object.keys(bauLauf()).length) || !(x.jetzt <= guthaben()) || !x.buchen()) break;
-    n[x.art]++;
-    for (const y of liste) y.jetzt = y.preis(); // je ein Upgrade und eine Rakete, dann ist die Kategorie gesperrt
-  }
-  if (!n[0] && !n[1]) return kurzMeldung(bauBelegt("upgrade") || bauBelegt("rakete") ? "Erst warten, bis das laufende Upgrade fertig ist." : "Dafür reicht das Geld noch nicht.");
-  ton.spielen("kauf");
-  if (n[1]) faehigkeitGeaendert();
-  upgradesZeichnen();
-  sichern();
-  mechZeichnen.ausruesten(n[0] ? 7 : 8);
-  kurzMeldung("Gekauft: " + [n[0] && n[0] + (n[0] === 1 ? " Wert-Stufe" : " Wert-Stufen"), n[1] && n[1] + " Raketen-Level"].filter(Boolean).join(", "));
-}
 function kaufen(u) {
   if (!stufeBuchen(u)) return false;
   uWahl = u.id;
@@ -2584,12 +2563,12 @@ function haltenEinrichten(liste) {
   liste.addEventListener("click", (e) => gekauft && (e.stopPropagation(), e.preventDefault(), (gekauft = 0)), true);
 }
 
-// Auto: kauft im Takt das, was „Max kaufen“ als Nächstes nähme. Der Schalter gilt für alle Spielstände des Geräts.
+// Auto: kauft im Takt das Nächste aus naechsterKauf. Der Schalter gilt für alle Spielstände des Geräts.
 // Balancing 31.12.2026: frei ab Level 10 in Zeitalter 1, danach für immer. Auto nimmt das Geld, das man sonst für Mech und Tech
 // sparen würde, deshalb ist „an“ deutlich hervorgehoben und immer mit einem Tipp abschaltbar.
 const AUTO_AB_LEVEL = 10;
 const autoFrei = () => hoechstes() > 1 || seite().level >= AUTO_AB_LEVEL;
-// Zwei Arten, höchstens eine ist an: "reihe" kauft wie „Max kaufen“, "stark" das Upgrade, das am meisten bringt
+// Zwei Arten, höchstens eine ist an: "reihe" kauft das Billigste zuerst, "stark" das Upgrade, das am meisten bringt
 // (Harry 31.12.2026: „Stärkste was am meisten bringt aber dazu muss man online sein“: gekauft wird nur, solange das Spiel offen und zu sehen ist)
 const autoArt = () => (autoFrei() && stand.gemeinsam.einstellungen.autoKauf) || "";
 function autoZeichnen() {
@@ -2616,7 +2595,7 @@ function kraftGewinn(u) {
   return mitStufeMehr(u, kraft) - kraft();
 }
 // Das Upgrade mit der meisten Kampfkraft fürs Geld. Reicht das Geld nicht, wird darauf gespart. Bringt keins mehr Kampfkraft
-// (z. B. nur noch Beute oder Raketen offen), geht es in der Reihenfolge von „Max kaufen“ weiter.
+// (z. B. nur noch Beute oder Raketen offen), geht es in der Reihenfolge von „Auto-Kauf“ weiter.
 // Balancing 31.12.2026: Was keine Kampfkraft zeigt (Beute, Panzer, Bossjäger, Raketen …), kommt zuerst dran, sobald es höchstens
 // ein Zehntel des Ziels kostet, das billigste davon. Sonst würde es nie gekauft und das Geld zu knapp.
 const NEBENBEI = 0.1;
@@ -4040,7 +4019,6 @@ function knoepfeVerbinden() {
   $("einfuehrung-zu").addEventListener("click", () => (einstiegId ? einfuehrungSetzen(4) : ((vaterStill = true), einfuehrungSchritt())));
   $("einfuehrung-weiter").addEventListener("click", () => einstiegErledigt(einstiegId));
   $("einstieg-knopf").addEventListener("click", einstiegNeu);
-  $("max-kaufen").addEventListener("click", maxKaufen);
   $("auto-kaufen").addEventListener("click", () => autoSchalten("reihe"));
   $("auto-stark").addEventListener("click", () => autoSchalten("stark"));
   haltenEinrichten($("upgrades"));
@@ -4380,7 +4358,7 @@ async function start() {
   });
   mechZeichnen = mechSeite($("mech-fenster"), {
     ...seitenApi,
-    fremd: { waffe: [$("upgrades"), $("max-kaufen"), $("auto-kaufen"), $("auto-stark")], raketen: [$("faehigkeiten-box")] },
+    fremd: { waffe: [$("upgrades"), $("auto-kaufen"), $("auto-stark")], raketen: [$("faehigkeiten-box")] },
     waffe: () => ({ stufe: stufe(daten.upgrades.find((u) => u.wirkung === "schaden")), bezahlbar: werteBezahlbar() }),
     raketen: () => {
       if (!frei("faehigkeiten")) return { offen: false, anzahl: 0 };

@@ -1,4 +1,4 @@
-// „Max kaufen“: billigstes zuerst nach Preis × Gewicht, nicht ausgerüstete Raketen erst, wenn alles andere voll ist
+// Reihenfolge von „Auto-Kauf“: billigstes zuerst nach Preis × Gewicht, nicht ausgerüstete Raketen erst, wenn alles andere voll ist
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
@@ -22,4 +22,4 @@ for (let i = 0; i < 6; i++) {
   if (k !== spreng) k.jetzt *= 1.395; // wie die Waffe: 150, 209, 292, 407
 }
 assert.deepEqual([waffe.n, ausdauer.n, spreng.n], [3, 3, 0]);
-console.log("max-kaufen ok");
+console.log("kauf-reihenfolge ok");

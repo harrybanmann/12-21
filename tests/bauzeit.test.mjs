@@ -58,21 +58,5 @@ assert.equal(seite.upgrades.keule, 1);
 assert.equal(w.kaufbar(u), true);
 assert.deepEqual([w.stand.gemeinsam.schild, w.stand.gemeinsam.bunker[0], w.bauBelegt("schild"), w.bauBelegt("bunker")], [1, 1, false, false]);
 assert.deepEqual(w.meldungen, ["Ausbau fertig: Schutzschild", "Ausbau fertig: Bunker"]);
-// „Max kaufen“: Upgrades starten je einmal, abgelegte Raketen bleiben, solange etwas läuft
-let rakete = 0;
-const kauf = new Function("g", `
-  const lauf = {}, bauLauf = () => lauf, guthaben = () => 1e9;
-  const kaufListe = () => [
-    { art: 0, jetzt: 10, gewicht: 1, preis: () => (lauf.keule ? Infinity : 10), buchen: () => (lauf.keule = 5) },
-    { art: 1, jetzt: 20, gewicht: 2, spaet: true, preis: () => 20, buchen: () => ++g.rakete < 3 },
-  ];
-  const ton = { spielen() {} }, faehigkeitGeaendert = () => {}, upgradesZeichnen = () => {}, sichern = () => {}, kurzMeldung = () => {}, mechZeichnen = { ausruesten() {} };
-  ${main.match(/const naechsterKauf = [\s\S]*?\n}\);/)[0]}
-  ${teil("maxKaufen")}
-  maxKaufen();
-  return lauf;
-`);
-const zaehler = { rakete };
-assert.deepEqual(kauf(zaehler), { keule: 5 });
-assert.equal(zaehler.rakete, 0);
+assert.ok(!main.includes("maxKaufen") && !lies("index.html").includes("max-kaufen"), "„Max kaufen“ ist weg (Harry 01.01.2027)");
 console.log("bauzeit ok");

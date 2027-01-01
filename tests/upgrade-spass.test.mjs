@@ -33,7 +33,7 @@ assert.match(main, /storyPruefen\(\);\n  const jetzt = Date\.now\(\);\n  autoKau
 
 // Der Schalter steht im Fenster und wandert mit in die Kommandozentrale; Halten hängt an der Upgrade-Liste
 assert.match(lies("index.html"), /id="auto-kaufen"[^>]*aria-pressed="false"/);
-assert.match(main, /fremd: \{ waffe: \[\$\("upgrades"\), \$\("max-kaufen"\), \$\("auto-kaufen"\), \$\("auto-stark"\)\]/);
+assert.match(main, /fremd: \{ waffe: \[\$\("upgrades"\), \$\("auto-kaufen"\), \$\("auto-stark"\)\]/);
 assert.match(main, /haltenEinrichten\(\$\("upgrades"\)\)/);
 assert.match(lies("js/tipp.js"), /export function funken\(/);
 // „Stärkstes“ (Harry 31.12.: „Stärkste was am meisten bringt aber dazu muss man online sein“): meiste Kampfkraft fürs Geld,

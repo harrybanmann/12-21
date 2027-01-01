@@ -3127,8 +3127,7 @@ function statistikZeigen() {
   });
 }
 
-// Spieler sehen die laufende Nummer (V215). v1.000 kommt erst beim Umzug zu HB Labs (Harry 01.01.2027): Dann bekommt der neueste Eintrag "name": "v1.000", und nur Einträge mit Namen bleiben sichtbar
-const nummer = (n) => n.name || "V" + n.version;
+// "name" ist die Nummer für Spieler (v1.000), "version" die interne aus ?v=. Einträge ohne Namen sind aus der Testzeit
 const NEUSTE = () => daten.neuigkeiten[0].version;
 const neuigkeitenPunkt = () => {
   const neu = !(stand.gemeinsam.einstellungen.gesehen >= NEUSTE());
@@ -3140,10 +3139,10 @@ function neuigkeitenZeigen() {
   sichern();
   infoZeigen(() => {
     const box = el("div", "neuigkeiten");
-    for (const n of sprache === "en" ? daten.neuigkeiten.slice(0, 1) : daten.neuigkeiten.filter((x) => x.name || !daten.neuigkeiten[0].name)) { // Englisch: nur die aktuelle ist übersetzt
+    for (const n of sprache === "en" ? daten.neuigkeiten.slice(0, 1) : daten.neuigkeiten.filter((x) => x.name)) { // Englisch: nur die aktuelle ist übersetzt
       const l = el("ul");
       l.append(...n.punkte.map((p) => el("li", "", p)));
-      box.append(el("h3", "", nummer(n)), l);
+      box.append(el("h3", "", n.name), l);
     }
     return { titel: "Neuigkeiten", zeilen: [box] };
   });
@@ -3156,7 +3155,7 @@ function syndikatZeigen() {
 }
 // Nur Spielwerte, nichts Persönliches
 const statusText = () =>
-  "[12:21] " + $("version").textContent + " (" + NEUSTE() + ") | Zeitalter " + zeitalter().nummer + " | Level " + seite().kampf.stufe + " | Spieler-Level " + seite().level + " | Mech Evo " + bauteile.evo() + " | Zeitreisen " + zeitreisen() + " | Sprache " + sprache;
+  "[12:21] Version " + $("version").textContent + " (" + NEUSTE() + ") | Zeitalter " + zeitalter().nummer + " | Level " + seite().kampf.stufe + " | Spieler-Level " + seite().level + " | Mech Evo " + bauteile.evo() + " | Zeitreisen " + zeitreisen() + " | Sprache " + sprache;
 const FEEDBACK_MAIL = "1221game.hblabs@gmail.com";
 function feedbackZeigen() {
   const text = statusText();
@@ -4096,7 +4095,7 @@ function knoepfeVerbinden() {
   const filmWeiter = () => !$("zurueck").hidden && $("zurueck-film").paused && willkommenFilm(); // Stromsparmodus oder App-Wechsel halten ihn an
   document.addEventListener("pointerup", filmWeiter);
   document.addEventListener("visibilitychange", filmWeiter);
-  $("version").textContent = daten.neuigkeiten[0].name || "V" + new URL(import.meta.url).searchParams.get("v");
+  $("version").textContent = daten.neuigkeiten[0].name;
   $("sicherung-knopf").addEventListener("click", () => sicherungInfo());
   $("energie-chip").addEventListener("click", () => {
     energieInfo();

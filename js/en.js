@@ -1706,11 +1706,6 @@ export default {
   "Geschafft. Schließe jetzt das Fenster.": "Done. Now close the window.",
 
   // neuigkeiten.json
-  "Immer nur ein Upgrade gleichzeitig, die Wartezeit läuft sichtbar ab. Eine Rakete braucht mindestens 5 Minuten": "Only one upgrade at a time, with a visible countdown. A missile takes at least 5 minutes",
-  "Neue Menüs für Raketen, Munition, Drohnen und Schild": "New menus for missiles, ammo, drones and shield",
-  "Dein Leben geht ins nächste Level mit, und die Gegner sind größer": "Your health carries over to the next level, and enemies are bigger",
-  "Farbe und Schrift der Ausbau-Schilder wählst du in den Einstellungen": "Choose the color and text of the upgrade signs in the settings",
-  "Die Werkstatt im Bunker und die fertige Zeitmaschine bewegen sich": "The bunker workshop and the finished time machine now move",
   "NEW: Der erste Boss und der Wächter der vierten Höhle sind neu gemalt und bewegen sich": "NEW: The first boss and the guardian of the fourth cave are repainted and move",
   "NEW: Alle Bunker-Räume sehen mit jeder Stufe anders aus": "NEW: Every bunker room now looks different at each level",
   "NEW: „Willkommen zurück“ zeigt jetzt einen Film": "NEW: “Welcome back” now shows a video",

@@ -3,7 +3,7 @@
 import { LEBEN_FLUESSIG } from "./farben.js?v=232";
 import { METALLE } from "./look.js?v=232";
 import { KNOTEN } from "./forschung.js?v=232";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=232";
+import { BAUTEILE, MUNITION, MUNI_UPDATES } from "./bauteile.js?v=232";
 import { SAMMEL_UPDATES } from "./drohne.js?v=232";
 import { ZIEL_UPDATES } from "./zieldrohne.js?v=232";
 import { SCHILD_STUFEN } from "./schild.js?v=232";
@@ -517,7 +517,8 @@ export function mechSeite(fenster, api) {
       '<div id="auswahl" hidden><div id="wahlkopf"><b class="h" id="wahltitel"></b><button id="wahlzu" type="button" aria-label="Auswahl schließen">✕</button></div><p id="vatersatz" hidden></p>' +
       '<div class="seite" id="bauteile">' + karteHtml +
       '<div id="evo"><b class="go" id="evotext"></b><div class="bal"><i id="evobalken"></i></div><span id="evozahl"></span></div></div>' +
-      '<div class="seite" id="munition">' + ausbauHtml("mun", MUNITION.map((m, i) => ({ name: m.name, bild: `url(bilder/ui/muni-12.webp) ${(100 * i) / 11}% center/1200% auto no-repeat` }))) +
+      '<div class="seite" id="munition">' + '<div id="mwahl">' + MUNITION.map((m, i) => `<button type="button" aria-label="${m.name}"><i style="background:url(bilder/ui/muni-12.webp) ${(100 * i) / 11}% center/1200% auto no-repeat"></i><b></b></button>`).join("") + "</div>" +
+      ausbauHtml("mun", MUNI_UPDATES.map(([name, bild]) => ({ name, bild: `url(bilder/gemini/upgrade-symbole/${bild}.webp) center/contain no-repeat` }))) +
       '<button id="mbild" type="button" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #2b6c8f;background:#0d2236;color:inherit;font:inherit"></button></div>' +
       '<div class="seite" id="drohne">' + ausbauHtml("d", SAMMEL_UPDATES.map(([name, bild]) => ({ name, bild: `url(bilder/gemini/upgrade-symbole/${bild}.webp) center/contain no-repeat` })), "dr") + "</div>" +
       '<div class="seite" id="aussehen"><video id="mechdreh" muted playsinline preload="none" aria-hidden="true"></video><p class="lk-info">Wähle, wie dein Mech aussieht. Menüs und Knöpfe bekommen seine Farbe. Deine Werte bleiben gleich.</p><h4 class="h">Mech</h4><div id="skins" class="lk-reihe">' + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld" type="button" hidden><img alt=""><b>Evo ${i + 1}</b></button>`).join("") + SCHLOSS + "</div>" +
@@ -532,8 +533,8 @@ export function mechSeite(fenster, api) {
   const alle = (w) => [...q(".uhtml").querySelectorAll(w)];
   // Upgrades und Raketen zeichnet js/main.js im normalen Dokument, hier stehen sie nur an ihrem Platz
   for (const [name, elemente] of Object.entries(api.fremd)) for (const e of elemente) (e.slot = name), q(".uhtml").getRootNode().host.append(e);
-  const teile = alle(".pl"), reiter = Array.from({ length: 9 }, (_, i) => q(`[data-nr="${i}"]`)), seiten = alle(".seite"), munis = alle("#mun-ab .ab-k"), drohnen = alle(".dr"), skins = alle("#skins .lk-feld:not(.lk-zu)"), looks = alle("[data-art]").map((d) => ({ art: d.dataset.art, name: d.previousElementSibling.textContent, felder: [...d.querySelectorAll(".lk-feld:not(.lk-zu)")] })), schloesser = alle(".lk-zu");
-  let tab = -1, wahl = 0, gezeigt = -1, malt = false, mWahl = bt.muniOffen() - 1, zWahl = 0, dWahl = 0;
+  const teile = alle(".pl"), reiter = Array.from({ length: 9 }, (_, i) => q(`[data-nr="${i}"]`)), seiten = alle(".seite"), munis = alle("#mun-ab .ab-k"), mtypen = alle("#mwahl button"), drohnen = alle(".dr"), skins = alle("#skins .lk-feld:not(.lk-zu)"), looks = alle("[data-art]").map((d) => ({ art: d.dataset.art, name: d.previousElementSibling.textContent, felder: [...d.querySelectorAll(".lk-feld:not(.lk-zu)")] })), schloesser = alle(".lk-zu");
+  let tab = -1, wahl = 0, gezeigt = -1, malt = false, mWahl = bt.muniOffen() - 1, mUp = 0, zWahl = 0, dWahl = 0;
   const gesucht = (evo) => "Nächster Bauplan: " + api.bauplaene.fundort(bt.nummer(wahl, evo));
   // Warum die gewählte Munition noch fehlt
   const muniZu = () => (mWahl >= bt.evo() ? "Kommt mit Evo " + (mWahl + 1) : "Bauplan: Zeitalter " + mWahl + ", Level 90");
@@ -639,15 +640,21 @@ export function mechSeite(fenster, api) {
     q("#evobalken").style.width = (bt.summe() - 12) / 1.32 + "%";
     txt(q("#evozahl"), e < 12 ? teile.filter((_, i) => bt.level(i) >= 12).length + "/12 Teile für Evo " + (e + 1) : "Höchste Evo");
     const offen = bt.muniOffen();
-    const mGeld = api.guthaben(), ml = bt.muniLevel(mWahl), zu = mWahl >= offen;
-    const mGeht = !zu && ml < 12, mText = bt.munition(mWahl).text, mNeu = bt.munition(mWahl, ml + mGeht).text;
+    const mGeld = api.guthaben(), zu = mWahl >= offen, mu = bt.muniStand(mWahl), ml = mu.lv[mUp], mGeht = !zu && ml < 12;
+    const schadenUp = mUp >= 8, mText = bt.munition(mWahl).text, dreiStellen = (v) => "+" + v.toFixed(3).replace(".", ",") + " %";
+    mtypen.forEach((k, i) => {
+      k.classList.toggle("zu", i >= offen);
+      k.setAttribute("aria-pressed", i === mWahl);
+      txt(k.lastChild, i < offen ? "Evo " + bt.muniStand(i).evo : "🔒");
+    });
     mKarte.zeigen({
-      art: "muni", i: mWahl, lauf: api.ausbauLauf("muni"), geld: mGeld, wahl: mWahl,
-      kacheln: munis.map((_, i) => ({ text: i < offen ? "Lv " + bt.muniLevel(i) : "", zu: i >= offen, fertig: bt.muniLevel(i) >= 12, up: i < offen && bt.muniLevel(i) < 12 && mGeld >= bt.muniPreis(i, 1) })),
-      name: bt.munition(mWahl).name, was: "Schaden", stufe: zu ? 0 : ml, preis: mGeht ? bt.muniPreis(mWahl, 1) : 0, zeit: api.bauzeit(ml - 1),
-      wert: dez(0.5 * (ml - 1)), nachher: mGeht ? dez(0.5 * ml) : "",
-      info: zu ? muniZu() : [mText, mNeu !== mText && mNeu], zusatz: !zu && mWahl < offen - 1 && "Wirkt zu 30 %",
-      grund: zu ? "🔒 Gesperrt" : ml >= 12 ? "Fertig" : "",
+      art: "muni", i: [mWahl, mUp], lauf: api.ausbauLauf("muni"), geld: mGeld, wahl: mUp,
+      kacheln: mu.lv.map((l, k) => ({ text: zu ? "" : "Lv " + l, zu, fertig: l >= 12, up: !zu && l < 12 && mGeld >= bt.muniPreis(mWahl, k) })),
+      name: MUNI_UPDATES[mUp][0], zeile: bt.munition(mWahl).name + " · Evo " + mu.evo + " · Level " + (zu ? 0 : ml) + "/12", balken: zu ? 0 : ml, preis: mGeht ? bt.muniPreis(mWahl, mUp) : 0, zeit: 5,
+      wert: schadenUp ? dreiStellen(bt.muniProzent(mWahl)) : "", nachher: schadenUp && mGeht ? dreiStellen(bt.muniProzent(mWahl, mUp)) : "",
+      info: zu ? muniZu() : schadenUp ? "Mehr Schaden. " + mText : [mText, mGeht && bt.muniText(mWahl, mUp) !== mText && bt.muniText(mWahl, mUp)],
+      zusatz: !zu && mWahl < offen - 1 ? "Wirkt zu 30 %" : !zu && mu.evo < 12 && "Alle 12 auf Level 12, dann kommt Evo " + (mu.evo + 1) + ".",
+      grund: zu ? "🔒 Gesperrt" : mu.fertig || ml >= 12 ? "Fertig" : "",
     }, api.zahl);
     const bild = api.muniBild() || bt.evo();
     txt(q("#mbild"), zu ? "Aussehen: erst freischalten" : bild === mWahl + 1 ? "✓ Schüsse sehen so aus" : "Dieses Aussehen benutzen");
@@ -706,7 +713,8 @@ export function mechSeite(fenster, api) {
     }, zahl);
     // Punkt am Platz: hier geht gerade ein Ausbau (dieselben Regeln wie die rote Zahl unten)
     const up = (liste) => liste.some((b) => b.classList.contains("up")), rak = api.raketen();
-    const neu = [up(teile), up(munis), up(drohnen), false, false, !api.ausbauLauf("ziel") && api.zielDrohne.baubar(api.guthaben()), !api.ausbauLauf("schild") && sd.baubar(), api.waffe().bezahlbar, rak.frei || (!api.ausbauLauf("rakete") && !!rak.ziel && api.guthaben() >= rak.ziel.preis)];
+    const muniKauf = !api.ausbauLauf("muni") && Array.from({ length: bt.muniOffen() }, (_, i) => bt.muniStand(i).lv.some((l, k) => l < 12 && api.guthaben() >= bt.muniPreis(i, k))).some(Boolean);
+    const neu = [up(teile), muniKauf, up(drohnen), false, false, !api.ausbauLauf("ziel") && api.zielDrohne.baubar(api.guthaben()), !api.ausbauLauf("schild") && sd.baubar(), api.waffe().bezahlbar, rak.frei || (!api.ausbauLauf("rakete") && !!rak.ziel && api.guthaben() >= rak.ziel.preis)];
     reiter.forEach((t, i) => t.classList.toggle("neu", neu[i]));
     szene();
     q("#rzu").hidden = rak.offen;
@@ -752,7 +760,7 @@ export function mechSeite(fenster, api) {
     api.oeffnet(nr);
     const erstes = (liste) => liste.findIndex((b) => b.classList.contains("up"));
     if (nr === 0 && erstes(teile) >= 0) wahl = erstes(teile);
-    if (nr === 1 && erstes(munis) >= 0) mWahl = erstes(munis);
+    if (nr === 1 && erstes(munis) >= 0) mUp = erstes(munis);
     if (nr < 0) dreh(0);
     zeichnen();
     szene();
@@ -903,14 +911,15 @@ export function mechSeite(fenster, api) {
     api.muniBildSetzen(mWahl + 1 === bt.evo() ? 0 : mWahl + 1);
     zeichnen();
   });
+  mtypen.forEach((k, i) => k.addEventListener("click", () => ((mWahl = i), zeichnen())));
   const mKarte = ausbauKarte(q("#mun-ab"), {
     neu: () => zeichnen(),
-    waehlen: (i) => (mWahl = i),
+    waehlen: (k) => (mUp = k),
     kaufen() {
       if (mWahl >= bt.muniOffen()) return api.meldung(muniZu());
-      if (bt.muniLevel(mWahl) >= 12) return api.meldung("Schon auf Level 12");
+      if (bt.muniStand(mWahl).lv[mUp] >= 12) return api.meldung("Schon auf Level 12");
       if (besetzt("muni")) return;
-      gestartet(bt.muniBauen(mWahl, 1), munis[mWahl], 1);
+      gestartet(bt.muniBauen(mWahl, mUp), munis[mUp], 1);
     },
   });
   q("#bauen").addEventListener("click", () => {

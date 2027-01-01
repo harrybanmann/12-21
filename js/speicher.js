@@ -293,6 +293,9 @@ export function pruefen(stand) {
   }
   stand.gemeinsam.tech = tech;
   stand.gemeinsam.forschung = forschungPruefen(stand.gemeinsam.forschung);
+  // Ein noch laufender Munitions-Ausbau aus der Zeit vor den Upgrades wird gratis fertig gebucht
+  const muniLauf = stand.gemeinsam.ausbauLauf?.art === "muni" ? stand.gemeinsam.ausbauLauf : stand.gemeinsam.ausbauLauf?.muni, mm = stand.gemeinsam.mech;
+  if (muniLauf && !Array.isArray(muniLauf.i) && !mm?.muniUp && mm?.muni?.[muniLauf.i] >= 1) mm.muni[muniLauf.i] = Number(mm.muni[muniLauf.i]) + 1;
   stand.gemeinsam.mech = mechPruefen(stand.gemeinsam.mech);
   // Ein noch laufender Drohnen-Ausbau aus der Zeit vor den Evos wird gratis fertig gebucht, dann wird umgerechnet
   const lauf = stand.gemeinsam.ausbauLauf, dr = stand.gemeinsam.drohne, zl = stand.gemeinsam.zieldrohne;

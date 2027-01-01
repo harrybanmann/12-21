@@ -88,3 +88,8 @@
   .teileplan #plattform { left: 108px; bottom: 17px; width: 285px; height: 121px; }
   .teileplan #plattform::after { left: calc(50% - var(--kw, .6) * 120px); width: calc(var(--kw, .6) * 240px); top: 47px; }
 }
+#mwahl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 6px; }
+#mwahl button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: 4px 0; border: 2px solid #3a4660; border-radius: 8px; background: #101725; color: #e4dccb; font: 600 11px/12px Inter, sans-serif; }
+#mwahl button i { width: 100%; height: 22px; }
+#mwahl button.zu { opacity: .45; }
+#mwahl button[aria-pressed="true"] { border-color: #ffb03a; box-shadow: 0 0 10px #ffb03a88; }

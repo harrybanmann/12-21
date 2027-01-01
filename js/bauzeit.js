@@ -1,4 +1,4 @@
-import { mechPruefen } from "./bauteile.js?v=232";
+import { mechPruefen, muniBuchen } from "./bauteile.js?v=232";
 import { raketeBuchen } from "./faehigkeiten.js?v=232";
 
 // Wartezeit je Geld-Upgrade-Stufe (Harry 31.12.2026). Gespeichert sind die Restsekunden je Upgrade (seite.upgradeLauf),
@@ -20,7 +20,7 @@ export const bauPruefen = (roh, ids, hoechstens = 7200) =>
 
 // Jeder Ausbau außer „Waffe und Werte“ (Harry 01.01.2027: „ohne Ausnahme“). Je Kategorie läuft einer, verschiedene Kategorien laufen gleichzeitig
 // (Harry: „Eine Kategorie hat Wartezeit, nicht alle zusammen eine“). Gespeichert in stand.gemeinsam.ausbauLauf = { Kategorie: Ausbau },
-// damit eine Zeitreise den bezahlten Ausbau nicht löscht. Ausbau = { art, i, n, rest, ganz }, immer eine Stufe. i = Platz, beim Tech-Baum und Perma-Baum [Baum, Knoten], bei Raketen [Rakete, Upgrade],
+// damit eine Zeitreise den bezahlten Ausbau nicht löscht. Ausbau = { art, i, n, rest, ganz }, immer eine Stufe. i = Platz, beim Tech-Baum und Perma-Baum [Baum, Knoten], bei Raketen [Rakete, Upgrade], bei Munition [Munition, Upgrade],
 // bei Farm und Teilen der Name. n > 1 gibt es nur noch aus Ständen von V215.
 const AUSBAU_ARTEN = ["tech", "drohne", "ziel", "schild", "teil", "muni", "rakete", "werkstatt", "bunker", "wehr", "firma", "farm", "teile", "rig", "perma"], MIT_NAME = ["farm", "teile"];
 // Kategorie = ein Ausbau-Fenster: Raketen mit ihrer Werkstatt, Bunker mit Verteidigung, Mining mit seinen Teilen
@@ -40,14 +40,14 @@ export function ausbauPruefen(roh) {
 function einPruefen(roh, hoechstens = 14655) {
   const zahlen = [].concat(roh?.i ?? 0), n = Number(roh?.n), rest = Number(roh?.rest);
   if (!AUSBAU_ARTEN.includes(roh?.art) || !(n >= 1 && n <= 12) || !(rest > 0)) return null;
-  if (MIT_NAME.includes(roh.art) ? typeof roh.i !== "string" || !/^[a-z][\w-]{0,39}$/i.test(roh.i) : zahlen.length !== (["tech", "perma", "rakete"].includes(roh.art) ? 2 : 1) || !zahlen.every((x) => Number.isInteger(x) && x >= 0 && x < 100)) return null;
+  if (MIT_NAME.includes(roh.art) ? typeof roh.i !== "string" || !/^[a-z][\w-]{0,39}$/i.test(roh.i) : zahlen.length !== (["tech", "perma", "rakete", "muni"].includes(roh.art) ? 2 : 1) || !zahlen.every((x) => Number.isInteger(x) && x >= 0 && x < 100)) return null;
   return { art: roh.art, i: roh.i, n: Math.floor(n), rest: Math.min(hoechstens, rest), ganz: Math.min(hoechstens, Math.max(rest, Number(roh.ganz) || 0)) };
 }
 // Zeit um: die bezahlten Stufen gutschreiben. s = die Seite des Spielstands (Raketen, Firma, Farm)
 export function ausbauBuchen(g, { art, i, n }, s) {
   const bis12 = (l) => l && i in l && (l[i] = Math.min(12, l[i] + n));
   if (art === "teil") bis12(g.mech.lv), (g.mech = mechPruefen(g.mech)); // alle zwölf auf 12: nächste Evo
-  if (art === "muni") bis12(g.mech.muni);
+  if (art === "muni" && Array.isArray(i)) muniBuchen(g.mech, i, n);
   if (art === "bunker") bis12(g.bunker);
   if (art === "wehr") bis12(g.wehr);
   const r = s?.faehigkeiten?.raketen;

@@ -83,7 +83,7 @@ assert.equal(laufText({ art: "upgrade", rest: 5 }, "ziel", 2).text, "Erst fertig
   const perma = permaSystem({ ...api, daten: () => ({ max: 12, reiter: 12, knoten: [] }), permaStand: () => g.perma }), rig = (was, i) => () => !laeufe.rig && Rig.kaufen(g.rigs, 1e9, was, i, (von) => api.starten("rig", i, von)) !== null;
   const faelle = [
     ["rig", rig("rig", 2), () => g.rigs.stufen[2], 3], ["rig", rig("familie", 13), () => g.rigs.familie, 0], ["perma", () => perma.kaufen(0, 4) === null, () => g.perma.baum[0][4], 0],
-    ["teil", () => mech.bauen(0, 12).gebaut, () => g.mech.lv[0], 1], ["muni", () => mech.muniBauen(0, 12), () => g.mech.muni[0], 1],
+    ["teil", () => mech.bauen(0, 12).gebaut, () => g.mech.lv[0], 1], ["muni", () => mech.muniBauen(0, 0), () => g.mech.muniUp[0].lv[0], 0],
     ["bunker", () => bunker.kaufen(0), () => g.bunker[0], 0], ["wehr", () => bunker.wehrKaufen(1), () => g.wehr[1], 0],
     ["firma", () => firma.firmaAusbauen(), () => s.haushalt.firma, 0], ["teile", () => teile.ausbauen("zm-kern"), () => g.teile.stufe["zm-kern"], 11],
     ["rakete", () => rak.levelKaufen(0, 12), () => (s.faehigkeiten.raketen.up?.[0]?.lv.reduce((a, b) => a + b, 0) ?? 0), 0], ["werkstatt", () => rak.werkstattKaufen(), () => s.faehigkeiten.raketen.werkstatt, 0],

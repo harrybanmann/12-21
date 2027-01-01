@@ -23,6 +23,8 @@ export default {
   "Hält aus": "Absorbs",
   "Leben im Schild: {0}{1}": "Shield health: {0}{1}",
   "Die nächste Stufe gibt es ab Zeitalter {0}{1}": "The next tier unlocks in Era {0}{1}",
+  "🔒 Gesperrt": "🔒 Locked",
+  "· Bauzeit {0}": "· build time {0}",
   "{0} · Bauzeit {1}": "{0} · build time {1}",
   "Ausbau fertig: {0}": "Upgrade done: {0}",
   "Erst fertig warten": "Wait for the timer",

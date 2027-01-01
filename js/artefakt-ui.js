@@ -509,8 +509,8 @@ export function mechSeite(fenster, api) {
       '<div id="auswahl" hidden><div id="wahlkopf"><b class="h" id="wahltitel"></b><button id="wahlzu" type="button" aria-label="Auswahl schließen">✕</button></div><p id="vatersatz" hidden></p>' +
       '<div class="seite" id="bauteile">' + karteHtml +
       '<div id="evo"><b class="go" id="evotext"></b><div class="bal"><i id="evobalken"></i></div><span id="evozahl"></span></div></div>' +
-      '<div class="seite" id="munition"><div id="munis">' + MUNITION.map((m, i) => `<button class="mu12" type="button"><span class="kug" style="background-position:${-60 * i}px 0"></span><b>${m.name}</b><span></span><small></small></button>`).join("") + "</div>" +
-      '<div id="mkarte"><div><span class="h" id="mname"></span><br><span class="mu" id="minfo"></span></div><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="kn" id="mbauen" type="button">Ausbauen<small id="mkosten"></small></button></div><button id="mbild" type="button" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #2b6c8f;background:#0d2236;color:inherit;font:inherit"></button></div>' +
+      '<div class="seite" id="munition">' + ausbauHtml("mun", MUNITION.map((m, i) => ({ name: m.name, bild: `url(bilder/ui/muni-12.webp) ${(100 * i) / 11}% center/1200% auto no-repeat` }))) +
+      '<button id="mbild" type="button" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #2b6c8f;background:#0d2236;color:inherit;font:inherit"></button></div>' +
       '<div class="seite" id="drohne">' + ausbauHtml("d", Array.from({ length: DROHNEN }, (_, i) => ({ name: api.qualitaet(i), bild: `url(bilder/sammler/${i + 1}.webp) 0 center/300% auto no-repeat` })), "dr") + "</div>" +
       '<div class="seite" id="aussehen"><video id="mechdreh" muted playsinline preload="none" aria-hidden="true"></video><p class="lk-info">Wähle, wie dein Mech aussieht. Menüs und Knöpfe bekommen seine Farbe. Deine Werte bleiben gleich.</p><h4 class="h">Mech</h4><div id="skins" class="lk-reihe">' + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld" type="button" hidden><img alt=""><b>Evo ${i + 1}</b></button>`).join("") + SCHLOSS + "</div>" +
       LOOK.map(([art, name]) => `<h4 class="h">${name}</h4><div class="lk-reihe" role="group" data-art="${art}"><button class="lk-feld lk-mech" type="button">${art === "metall" ? "Kein Metall" : "Wie mein Mech"}</button>` + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld lk-farbe${art === "metall" ? " lk-metall" : ""}" type="button" hidden><i>${art === "schrift" ? "12:21" : art === "metall" ? METALLE[i] : ""}</i></button>`).join("") + SCHLOSS + "</div>").join("") + "</div>" +
@@ -524,8 +524,8 @@ export function mechSeite(fenster, api) {
   const alle = (w) => [...q(".uhtml").querySelectorAll(w)];
   // Upgrades und Raketen zeichnet js/main.js im normalen Dokument, hier stehen sie nur an ihrem Platz
   for (const [name, elemente] of Object.entries(api.fremd)) for (const e of elemente) (e.slot = name), q(".uhtml").getRootNode().host.append(e);
-  const teile = alle(".pl"), reiter = Array.from({ length: 9 }, (_, i) => q(`[data-nr="${i}"]`)), seiten = alle(".seite"), mengen = alle("#bk .mal"), mMengen = alle("#mkarte .mal"), munis = alle("#munis .mu12"), drohnen = alle(".dr"), skins = alle("#skins .lk-feld:not(.lk-zu)"), looks = alle("[data-art]").map((d) => ({ art: d.dataset.art, name: d.previousElementSibling.textContent, felder: [...d.querySelectorAll(".lk-feld:not(.lk-zu)")] })), schloesser = alle(".lk-zu");
-  let tab = -1, wahl = 0, gezeigt = -1, menge = 0, malt = false, mWahl = bt.muniOffen() - 1, mMenge = 1, zWahl = 0;
+  const teile = alle(".pl"), reiter = Array.from({ length: 9 }, (_, i) => q(`[data-nr="${i}"]`)), seiten = alle(".seite"), mengen = alle("#bk .mal"), munis = alle("#mun-ab .ab-k"), drohnen = alle(".dr"), skins = alle("#skins .lk-feld:not(.lk-zu)"), looks = alle("[data-art]").map((d) => ({ art: d.dataset.art, name: d.previousElementSibling.textContent, felder: [...d.querySelectorAll(".lk-feld:not(.lk-zu)")] })), schloesser = alle(".lk-zu");
+  let tab = -1, wahl = 0, gezeigt = -1, menge = 0, malt = false, mWahl = bt.muniOffen() - 1, zWahl = 0;
   // ×1 und ×12 bauen das gewählte Teil, MAX alle Teile (billige zuerst)
   const auftrag = () => (menge === 2 ? [null, 12] : [wahl, [1, 12][menge]]);
   const gesucht = (evo) => "Nächster Bauplan: " + api.bauplaene.fundort(bt.nummer(wahl, evo));
@@ -633,25 +633,18 @@ export function mechSeite(fenster, api) {
     q("#evobalken").style.width = (bt.summe() - 12) / 1.32 + "%";
     txt(q("#evozahl"), e < 12 ? teile.filter((_, i) => bt.level(i) >= 12).length + "/12 Teile für Evo " + (e + 1) : "Höchste Evo");
     const offen = bt.muniOffen();
-    munis.forEach((m, i) => {
-      m.style.setProperty("--q", api.farbe(i));
-      m.classList.toggle("aus", i >= offen);
-      const mp = i < offen && bt.muniPreis(i, 1);
-      m.classList.toggle("up", !!mp && api.guthaben() >= mp);
-      m.classList.toggle("an", i === offen - 1);
-      m.classList.toggle("wahl", i === mWahl);
-      m.setAttribute("aria-pressed", i === mWahl);
-      txt(m.children[2], bt.munition(i).text);
-      txt(m.children[3], i < offen ? "Lv " + bt.muniLevel(i) + (i < offen - 1 ? " · 30 %" : "") : i < e ? "Bauplan" : "Evo " + (i + 1));
-    });
-    const ml = bt.muniLevel(mWahl), zu = mWahl >= offen, preis = bt.muniPreis(mWahl, mMenge);
-    txt(q("#mname"), bt.munition(mWahl).name + (zu ? "" : " " + ml + "/12"));
-    txt(q("#minfo"), zu ? muniZu() : ml >= 12 ? bt.munition(mWahl).text + ", fertig" : "Lv " + Math.min(12, ml + mMenge) + ": " + bt.munition(mWahl, Math.min(12, ml + mMenge)).text + ", " + dez(0.5 * Math.min(12 - ml, mMenge)) + " Schaden für immer");
-    txt(q("#mkosten"), zu ? "Gesperrt" : ml >= 12 ? "Fertig" : preisOder(api, bt.muniPreis(mWahl, 1), preis));
+    const mGeld = api.guthaben(), ml = bt.muniLevel(mWahl), zu = mWahl >= offen;
+    const mKauf = soviel(mKarte.menge(), zu ? 0 : 12 - ml, mGeld, (k) => bt.muniPreis(mWahl, k + 1) - bt.muniPreis(mWahl, k)), mText = bt.munition(mWahl).text, mNeu = bt.munition(mWahl, ml + mKauf.n).text;
+    mKarte.zeigen({
+      art: "munition", geld: mGeld, wahl: mWahl,
+      kacheln: munis.map((_, i) => ({ text: i < offen ? "Lv " + bt.muniLevel(i) : "", zu: i >= offen, fertig: bt.muniLevel(i) >= 12, up: i < offen && bt.muniLevel(i) < 12 && mGeld >= bt.muniPreis(i, 1) })),
+      name: bt.munition(mWahl).name, was: "Schaden", stufe: zu ? 0 : ml, n: mKauf.n, preis: mKauf.preis,
+      wert: dez(0.5 * (ml - 1)), nachher: mKauf.n ? dez(0.5 * (ml - 1 + mKauf.n)) : "",
+      info: zu ? muniZu() : mText + (mNeu !== mText ? " › " + mNeu : "") + (mWahl < offen - 1 ? ". Wirkt zu 30 %" : ""),
+      grund: zu ? "🔒 Gesperrt" : ml >= 12 ? "Fertig" : "",
+    }, api.zahl);
     const bild = api.muniBild() || bt.evo();
     txt(q("#mbild"), zu ? "Aussehen: erst freischalten" : bild === mWahl + 1 ? "✓ Schüsse sehen so aus" : "Dieses Aussehen benutzen");
-    q("#mbauen").classList.toggle("arm", !preis || api.guthaben() < bt.muniPreis(mWahl, 1));
-    mMengen.forEach((b, i) => b.setAttribute("aria-pressed", mMenge === [1, 12][i]));
     const geld = api.guthaben(), lauf = api.ausbauLauf();
     const nr = dr.nr(), dLv = dr.level(), dGrenze = Math.min(dr.kaufbar(12), dLv < 12 ? 12 - dLv : 1), dKauf = soviel(dKarte.menge(), dGrenze, geld, dr.preisBei);
     const je = (f) => (dGrenze && dez(f(dKauf.n)) !== dez(f()) ? dez(f()) + " › " + dez(f(dKauf.n)) : dez(f())), hundert = (f) => (n) => 100 * f(n); // alter Bonus kann höher sein, dann ändert die Stufe nichts
@@ -897,8 +890,6 @@ export function mechSeite(fenster, api) {
     }),
   );
   mengen.forEach((b, i) => b.addEventListener("click", () => ((menge = i), zeichnen())));
-  munis.forEach((b, i) => b.addEventListener("click", () => ((mWahl = i), zeichnen())));
-  mMengen.forEach((b, i) => b.addEventListener("click", () => ((mMenge = [1, 12][i]), zeichnen())));
   skins.forEach((b, i) => b.addEventListener("click", () => wechseln(q, () => (api.skinSetzen(i + 1), zeichnen()))));
   for (const { art, felder } of looks) felder.forEach((b, i) => b.addEventListener("click", () => (api.lookSetzen(art, i), zeichnen())));
   schloesser.forEach((b) => b.addEventListener("click", () => api.meldung("Noch gesperrt.")));
@@ -908,17 +899,21 @@ export function mechSeite(fenster, api) {
     api.muniBildSetzen(mWahl + 1 === bt.evo() ? 0 : mWahl + 1);
     zeichnen();
   });
-  q("#mbauen").addEventListener("click", () => {
-    if (mWahl >= bt.muniOffen()) return api.meldung(muniZu());
-    if (bt.muniLevel(mWahl) >= 12) return api.meldung("Schon auf Level 12");
-    const n = bt.muniBauen(mWahl, mMenge);
-    if (!n) return api.meldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
-    api.zaehlen("mech", n);
-    blitzen(munis[mWahl]);
-    ausruesten(q, 1);
-    api.meldung(bt.munition(mWahl).name + " +" + n + " Level");
-    zeichnen();
-    api.geaendert();
+  const mKarte = ausbauKarte(q("#mun-ab"), {
+    neu: () => zeichnen(),
+    waehlen: (i) => (mWahl = i),
+    kaufen(menge) {
+      if (mWahl >= bt.muniOffen()) return api.meldung(muniZu());
+      if (bt.muniLevel(mWahl) >= 12) return api.meldung("Schon auf Level 12");
+      const n = bt.muniBauen(mWahl, menge || 12);
+      if (!n) return api.meldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
+      api.zaehlen("mech", n);
+      blitzen(munis[mWahl]);
+      ausruesten(q, 1);
+      api.meldung(bt.munition(mWahl).name + " +" + n + " Level");
+      zeichnen();
+      api.geaendert();
+    },
   });
   q("#bauen").addEventListener("click", () => {
     const [teil, n] = auftrag();

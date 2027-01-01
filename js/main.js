@@ -6,6 +6,7 @@ import { alsPilot, pilotFragen, pilotSetzen } from "./pilot.js?v=215";
 import { fensterWache } from "./fenster.js?v=215";
 import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=215";
 import { testEnde } from "./test-ende.js?v=215";
+import { karte as ausbauKarte, karteHtml as ausbauHtml } from "./ausbau-karte.js?v=215";
 import { ausbauBuchen, ausbauDauer, bauzeit, bauSchritt, restKurz } from "./bauzeit.js?v=215";
 import { kampfSystem } from "./kampf.js?v=215";
 import { tierSystem } from "./tiere.js?v=215";
@@ -165,7 +166,11 @@ const laeuft = (u) => u.id in bauLauf();
 const bauBelegt = () => !!stand.gemeinsam.ausbauLauf || Object.keys(bauLauf()).length > 0;
 const bauRest = () => stand.gemeinsam.ausbauLauf?.rest ?? Object.values(bauLauf())[0]; // Restzeit von dem, was gerade läuft
 // Für die Ausbau-Fenster: was läuft, auch wenn es ein Upgrade von „Waffe und Werte“ ist
-const ausbauLauf = () => stand.gemeinsam.ausbauLauf || (bauBelegt() ? { art: "upgrade", rest: bauRest() } : null);
+const ausbauLauf = () => {
+  if (stand.gemeinsam.ausbauLauf) return stand.gemeinsam.ausbauLauf;
+  const [id, rest] = Object.entries(bauLauf())[0] || [];
+  return id ? { art: "upgrade", i: id, rest, ganz: bauzeit(daten.einstellungen.bauzeit, stufe({ id })) } : null;
+};
 // Tech-Baum, Drohnen und Schild warten wie die Upgrades (Harry 01.01.2027)
 const warten = (art) => ({
   belegt: bauBelegt,
@@ -634,10 +639,7 @@ function anzeigeAktualisieren() {
   $("aufstieg-fuellung").style.width = (f.max ? (100 * f.hat) / f.max : 0) + "%";
   $("aufstieg-balken").title = "Aufstieg: Upgrades " + f.voll + "/" + f.anzahl + " auf Höchststufe";
   $("chip-xp").style.width = Math.min(100, (100 * s.xp) / xpBedarf(s.level)) + "%";
-  for (const u of upgradesHier()) {
-    const knopf = document.querySelector(`[data-upgrade="${u.id}"]`);
-    if (knopf) knopf.classList.toggle("matt", !kaufbar(u));
-  }
+  if (!$("mech-fenster").hidden) upgradeKarteZeichnen();
   kampfZeichnen();
   abzeichenZeichnen();
   sammlerBildSetzen();
@@ -952,35 +954,39 @@ function upgradeKategorienZeichnen() {
   if (!fbox.hidden) faehigkeitenZeichnen();
 }
 
-// Harry 01.01.: die Wartezeit läuft sichtbar ab, farbiger Balken auf Kachel und im Kauf-Fenster
-function uhrZeigen(e, u, text) {
-  const rest = bauLauf()[u.id], ganz = bauzeit(daten.einstellungen.bauzeit, stufe(u));
-  e.classList.add("bau-uhr");
-  e.style.setProperty("--f", (rest === undefined ? 0 : Math.max(0, Math.min(100, 100 - (100 * rest) / ganz))) + "%");
-  if (e.textContent !== text) e.textContent = text;
-  return e;
+// „Waffe und Werte“ im Bauteile-Muster (js/ausbau-karte.js)
+let uWahl = "", uKarte = null, uListe = "";
+function upgradeKarteZeichnen() {
+  const liste = upgradesHier(), box = $("upgrades"), namen = liste.map(upgradeName).join();
+  if (!liste.length) return;
+  if (uListe !== namen) {
+    uListe = namen;
+    box.innerHTML = ausbauHtml("u", liste.map((u) => ({ name: upgradeName(u), bild: "center/contain no-repeat" })));
+    box.querySelectorAll(".ab-k").forEach((k, i) => ((k.dataset.upgrade = liste[i].id), (k.firstChild.style.backgroundImage = grafik.upgradeBild(liste[i].wirkung))));
+    uKarte = ausbauKarte(box.firstChild, {
+      neu: upgradeKarteZeichnen,
+      waehlen: (i) => (uWahl = upgradesHier()[i].id),
+      kaufen() {
+        const u = upgradesHier().find((x) => x.id === uWahl);
+        if (bauBelegt()) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest()));
+        if (stufe(u) >= capOf(u)) return kurzMeldung("Schon auf höchster Stufe");
+        if (!kaufen(u)) kurzMeldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
+      },
+    });
+  }
+  const u = liste.find((x) => x.id === uWahl) || liste[0], st = stufe(u), voll = st >= capOf(u), [vorher, nachher] = upgradeGewinn(u);
+  uWahl = u.id;
+  uKarte.zeigen({
+    art: "upgrade", i: u.id, lauf: ausbauLauf(), geld: guthaben(), wahl: liste.indexOf(u),
+    kacheln: liste.map((x) => ({ text: "Lv " + stufe(x), fertig: stufe(x) >= capOf(x), up: stufe(x) < capOf(x) && guthaben() >= kosten(x) })),
+    name: upgradeName(u), zeile: "Stufe " + st + "/" + capOf(u), balken: voll ? 12 : st % 12, n: voll ? 0 : 1,
+    preis: voll ? 0 : kosten(u), zeit: bauzeit(daten.einstellungen.bauzeit, st),
+    wert: vorher || "", nachher: voll ? "" : nachher, info: upgradeText(u) + " je Stufe.", grund: voll ? "Fertig" : "",
+  }, zahl);
 }
-const wartezeitZeile = (u, e = el("p", "hinweis")) => ((e.dataset.bau = u.id), uhrZeigen(e, u, "Wartezeit " + restKurz(laeuft(u) ? bauLauf()[u.id] : bauzeit(daten.einstellungen.bauzeit, stufe(u)))));
 
 function upgradesZeichnen() {
-  const liste = $("upgrades");
-  liste.replaceChildren();
-  for (const u of upgradesHier()) {
-    const voll = stufe(u) >= capOf(u);
-    const k = bildKachel({
-      titel: upgradeName(u),
-      farbe: "var(--a-tafel)",
-      bild: grafik.upgradeBild(u.wirkung),
-      lv: "Lv. " + stufe(u),
-      punkt: kaufbar(u),
-      marke: voll ? "Max" : laeuft(u) ? restKurz(bauLauf()[u.id]) : zahl(kosten(u)),
-      klick: () => upgradeInfo(u),
-    });
-    k.dataset.upgrade = u.id;
-    if (!voll && laeuft(u)) uhrZeigen(k.querySelector(".kachel-name"), u, restKurz(bauLauf()[u.id]));
-    k.firstChild.after(el("span", "kachel-titel", upgradeName(u)));
-    liste.append(k);
-  }
+  upgradeKarteZeichnen();
   const alsNaechstes = naechsterKauf(kaufListe())?.jetzt ?? Infinity;
   $("max-kaufen").disabled = alsNaechstes === Infinity;
   autoZeichnen();
@@ -990,7 +996,7 @@ function upgradesZeichnen() {
 }
 
 // Was die nächste Stufe bringt: probeweise eine Stufe höher rechnen. Die übrigen Upgrades nennen ihren Wert schon im Text.
-const GEWINN = { schaden: ["Schaden", schaden], leben: ["Leben", () => maxLeben()], tempo: ["Schüsse", () => 1 + angriffsTempo()] };
+const GEWINN = { schaden, leben: () => maxLeben(), tempo: () => 1 + angriffsTempo() };
 function mitStufeMehr(u, wert) {
   const liste = seite().upgrades, alt = liste[u.id];
   try {
@@ -1001,32 +1007,8 @@ function mitStufeMehr(u, wert) {
   }
 }
 function upgradeGewinn(u) {
-  const [name, wert] = GEWINN[u.wirkung] || [];
-  if (!wert) return "";
-  const vorher = wert(), nachher = mitStufeMehr(u, wert);
-  const z = u.wirkung === "tempo" ? (x) => "×" + zahl2(x) : zahl;
-  return nachher > vorher ? name + " " + z(vorher) + " → " + z(nachher) + " (+" + ((nachher / vorher - 1) * 100).toFixed(1).replace(".", ",") + " %)" : "";
-}
-
-function upgradeInfo(u) {
-  infoZeigen(() => {
-    const voll = stufe(u) >= capOf(u);
-    return {
-      titel: upgradeName(u),
-      bild: grafik.upgradeBild(u.wirkung),
-      farbe: "var(--a-tafel)",
-      zeilen: [upgradeText(u) + " je Stufe.", ...(voll ? [] : [upgradeGewinn(u), wartezeitZeile(u)].filter(Boolean)), marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
-      knoepfe: [
-        {
-          text: voll ? "Maximum" : laeuft(u) ? "Läuft · " + restKurz(bauLauf()[u.id]) : bauBelegt() ? "Erst fertig warten · " + restKurz(bauRest()) : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
-          aus: voll || bauBelegt() || (guthaben() < kosten(u) && fehlen(kosten(u), guthaben())),
-          aktion: () => {
-            kaufen(u);
-          },
-        },
-      ],
-    };
-  });
+  const wert = GEWINN[u.wirkung], z = u.wirkung === "tempo" ? (x) => "×" + zahl2(x) : zahl;
+  return wert ? [z(wert()), z(mitStufeMehr(u, wert))] : [];
 }
 
 // Unten 5 Knöpfe. Jeder öffnet eine ganze Seite; darüber liegen die Reiter der Gruppe (wie bei Forge Master).
@@ -2514,19 +2496,7 @@ function bauTakt(sekunden) {
     sichern();
     return;
   }
-  // nur Zahl und Balken tauschen: neu zeichnen würde Halten und Scrollen stören
-  const zeile = !$("info").hidden && $("info-inhalt").querySelector("[data-bau]");
-  const u = zeile && daten.upgrades.find((x) => x.id === zeile.dataset.bau);
-  if (u && laeuft(u)) wartezeitZeile(u, zeile);
-  if (u && bauBelegt()) {
-    const knopf = $("info-knoepfe").firstElementChild, text = (laeuft(u) ? "Läuft · " : "Erst fertig warten · ") + restKurz(laeuft(u) ? bauLauf()[u.id] : bauRest());
-    if (knopf && knopf.textContent !== text) knopf.textContent = text;
-  }
-  if (offen)
-    for (const [id, rest] of Object.entries(bauLauf())) {
-      const m = document.querySelector(`#upgrades [data-upgrade="${id}"] .kachel-name`), u = daten.upgrades.find((x) => x.id === id);
-      if (m && u) uhrZeigen(m, u, restKurz(rest));
-    }
+  if (offen && bauBelegt()) upgradeKarteZeichnen(); // Restzeit und Balken laufen mit
 }
 // Alles auf der Upgrades-Seite, was noch steigen kann: [Preis, buchen]
 // Reihenfolge nach Preis × Gewicht (Balancing 28.12.): Waffe und Ausdauer gehen vor, sonst schluckt die Rakete am Anfang alles Geld. Bezahlt wird der echte Preis.
@@ -2574,6 +2544,7 @@ function maxKaufen() {
 }
 function kaufen(u) {
   if (!stufeBuchen(u)) return false;
+  uWahl = u.id;
   ton.spielen("kauf");
   upgradesZeichnen();
   blitzen(document.querySelector(`#upgrades [data-upgrade="${u.id}"]`));
@@ -2616,7 +2587,7 @@ function haltenEinrichten(liste) {
   });
   for (const ende of ["pointerup", "pointercancel", "blur"]) addEventListener(ende, stopp);
   liste.addEventListener("contextmenu", (e) => e.preventDefault()); // langes Drücken öffnet am Handy sonst das Menü
-  // Nach dem Halten kommt noch ein Klick: der soll nicht das Info-Fenster öffnen
+  // Nach dem Halten kommt noch ein Klick: der soll nichts mehr auslösen
   liste.addEventListener("click", (e) => gekauft && (e.stopPropagation(), e.preventDefault(), (gekauft = 0)), true);
 }
 
@@ -2976,7 +2947,7 @@ const einstiegUpgrade = (id, uid, text) => {
     id, text,
     stand: () => stufe({ id: uid }),
     bereit: () => !!u() && kaufbar(u()),
-    ziel: () => knopfIn(upgradeName(u())) ?? anPlatz(7, () => document.querySelector('#upgrades [data-upgrade="' + uid + '"]')),
+    ziel: () => anPlatz(7, () => document.querySelector(uWahl === uid ? "#ubauen" : '#upgrades [data-upgrade="' + uid + '"]')),
   };
 };
 const freieRakete = () => {
@@ -4410,7 +4381,7 @@ async function start() {
   });
   mechZeichnen = mechSeite($("mech-fenster"), {
     ...seitenApi,
-    fremd: { waffe: [$("max-kaufen"), $("auto-kaufen"), $("auto-stark"), $("upgrades")], raketen: [$("faehigkeiten-box")] },
+    fremd: { waffe: [$("upgrades"), $("max-kaufen"), $("auto-kaufen"), $("auto-stark")], raketen: [$("faehigkeiten-box")] },
     waffe: () => ({ stufe: stufe(daten.upgrades.find((u) => u.wirkung === "schaden")), bezahlbar: werteBezahlbar() }),
     raketen: () => {
       if (!frei("faehigkeiten")) return { offen: false, anzahl: 0 };

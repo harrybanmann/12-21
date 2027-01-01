@@ -41,7 +41,8 @@ export function karte(box, { waehlen, kaufen, neu }) {
   const setzen = (e, t) => e.textContent !== t && (e.textContent = t);
   return {
     menge: () => menge,
-    // d: { kacheln: [{ text, up, zu, fertig, weg }], wahl, name, was, stufe, n, wert, nachher, info, grund, preis, geld, zeit, lauf }
+    // d: { kacheln: [{ text, up, zu, fertig, weg }], wahl, name, was, stufe, n, wert, nachher, info, grund, preis, geld, zeit, lauf,
+    //      zeile und balken statt „was, Stufe n“, wenn es mehr als zwölf Stufen gibt; ohne zeit gibt es keine Wartezeit }
     zeigen(d, zahl) {
       d.kacheln.forEach((k, i) => {
         const e = regal.children[i];
@@ -55,13 +56,14 @@ export function karte(box, { waehlen, kaufen, neu }) {
       setzen(kopf.firstChild, d.name);
       setzen(kopf.lastChild.firstChild, d.wert);
       setzen(kopf.lastChild.lastChild, geht && d.nachher ? "› " + d.nachher : "");
-      setzen(zeile.firstChild, d.was + ", Stufe " + d.stufe);
-      [...zeile.lastChild.children].forEach((s, i) => (s.className = i < d.stufe ? "an" : geht && i < d.stufe + d.n ? "neu" : ""));
+      setzen(zeile.firstChild, d.zeile || d.was + ", Stufe " + d.stufe);
+      const an = d.balken ?? d.stufe;
+      [...zeile.lastChild.children].forEach((s, i) => (s.className = i < an ? "an" : geht && i < an + d.n ? "neu" : ""));
       setzen(info, d.info || "");
       mal.forEach((m, i) => m.setAttribute("aria-pressed", MENGEN[i] === menge));
       const l = laufText(d.lauf, d.art, d.i);
       setzen(bau.firstChild, l?.hier || geht ? "Ausbauen" : d.grund);
-      setzen(bau.lastChild, l && (l.hier || geht) ? l.text : !geht ? "" : teuer ? fehlen(d.preis, d.geld) : zahl(d.preis) + " · Bauzeit " + restKurz(d.zeit));
+      setzen(bau.lastChild, l && (l.hier || geht) ? l.text : !geht ? "" : teuer ? fehlen(d.preis, d.geld) : zahl(d.preis) + (d.zeit ? " · Bauzeit " + restKurz(d.zeit) : ""));
       bau.classList.toggle("arm", !geht || teuer || !!l);
       knopfUhr(bau, l);
     },

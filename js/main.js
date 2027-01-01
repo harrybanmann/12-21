@@ -1226,11 +1226,13 @@ const hilfeDa = () => {
 };
 // Waffe und Werte (Reiter 7 der Kommandozentrale) zählen beim MECH-Zeichen mit, sonst sagt minutenlang nichts, dass wieder etwas geht
 const werteBezahlbar = () => upgradesHier().some(kaufbar);
+const teileFrei = () => (bauBelegt("teil") ? 0 : bauteile.baubar()), techFrei = () => (frei("tech") && !bauBelegt("tech") ? forschung.moeglich() : 0);
 function abzeichenZeichnen() {
-  const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && teile.baubar(t.id)).length;
+  const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && !bauBelegt("teile", t.id) && teile.baubar(t.id)).length;
+  // Läuft in einer Kategorie ein Ausbau, zählt sie nicht: es geht ja gerade nichts (Harry 01.01.2027)
   const n = {
-    held: bauteile.baubar() + (sammelDrohne.kaufbar(1) && guthaben() >= sammelDrohne.preis(1) ? 1 : 0) + (schild.baubar() ? 1 : 0) + (werteBezahlbar() ? 1 : 0),
-    fortschritt: frei("tech") ? forschung.moeglich() : 0,
+    held: teileFrei() + (!bauBelegt("drohne") && sammelDrohne.kaufbar(1) && guthaben() >= sammelDrohne.preis(1) ? 1 : 0) + (!bauBelegt("schild") && schild.baubar() ? 1 : 0) + (werteBezahlbar() ? 1 : 0),
+    fortschritt: techFrei(),
     geld: (frei("bitcoin") ? bereit("mining") : 0),
     zeitreise: bereit("zeit"),
   };
@@ -2230,7 +2232,7 @@ function kampfEreignis(name, gegner) {
     vaterStill = false;
     const hilfeZa = zeitalter().nummer;
     hilfeNiederlage(hilfeZa);
-    const liste = ziele(bauteile.baubar(), frei("tech") ? forschung.moeglich() : 0);
+    const liste = ziele(teileFrei(), techFrei());
     const gemerkt = { ...gegner, best: seite().kampf.bossBest }, sek = daten.einstellungen.kampf.boss.sekunden, teil = bossUrsache(gegner, sek).was === "leben" ? 2 : 0;
     const rat = { text: BAUTEILE[teil][0] + " ausbauen (mehr " + (teil ? "Leben" : "Schaden") + ")", gruppe: "held", fenster: "mech-fenster", teil };
     // Erst den Mech fallen sehen, dann das Fenster. Nur wenn der Boss dann noch wartet (nicht nach Dungeon, Turm, Level-Wahl, Zeitalter-Wechsel oder neuem Spielstand)

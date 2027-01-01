@@ -144,8 +144,9 @@ export function techSeite(fenster, api) {
         txt(b.lastElementChild, fo.gesperrt(i) || fo.hatPlan(z, i) ? s + "/12" : "🔒 Plan");
         b.classList.toggle("leer", !s);
         b.classList.toggle("schloss", !s && (!!fo.gesperrt(i) || !fo.hatPlan(z, i) || !fo.erreichbar(z, i)));
-        b.classList.toggle("bereit", fo.kaufbar(z, i, 1) > 0);
-        b.classList.toggle("up", fo.kaufbar(z, i, 1) > 0);
+        const geht = !api.ausbauLauf("tech") && fo.kaufbar(z, i, 1) > 0;
+        b.classList.toggle("bereit", geht);
+        b.classList.toggle("up", geht);
         b.classList.toggle("naechster", z === za && i === weiter);
         b.classList.toggle("wahl", z === za && i === wahl);
         b.setAttribute("aria-pressed", z === za && i === wahl);
@@ -480,7 +481,7 @@ export function zeitreiseSeite(fenster, api) {
       txt(b.lastElementChild, t.name);
       txt(b.children[2], t.prozent);
       b.classList.toggle("leer", t.g < 0);
-      b.classList.toggle("up", !!t.bereit);
+      b.classList.toggle("up", !!t.bereit && !api.ausbauLauf("teile", ids[i].id));
       b.style.setProperty("--q", t.g < 0 ? "#3a465c" : api.farbe(t.g));
       b.classList.toggle("wahl", wahl === i);
       b.setAttribute("aria-pressed", wahl === i);
@@ -522,7 +523,7 @@ export function mechSeite(fenster, api) {
       LOOK.map(([art, name]) => `<h4 class="h">${name}</h4><div class="lk-reihe" role="group" data-art="${art}"><button class="lk-feld lk-mech" type="button">${art === "metall" ? "Kein Metall" : "Wie mein Mech"}</button>` + Array.from({ length: 12 }, (_, i) => `<button class="lk-feld lk-farbe${art === "metall" ? " lk-metall" : ""}" type="button" hidden><i>${art === "schrift" ? "12:21" : art === "metall" ? METALLE[i] : ""}</i></button>`).join("") + SCHLOSS + "</div>").join("") + "</div>" +
       '<div class="seite" id="werte"><dl></dl></div>' +
       '<div class="seite" id="ziel" style="overflow-y:auto">' + ausbauHtml("z", ZIEL_UPDATES.map((u, i) => ({ name: u[0], bild: "url(bilder/drohne/ziel-" + (u[2] || String(i + 1).padStart(2, "0")) + ".webp) center/contain no-repeat" }))) +
-      '<canvas id="zraum" aria-label="Testraum: die Ziel-Drohne zielt auf Zielscheiben" role="img" style="display:block;width:100%;height:190px;flex:none;border-radius:10px;grid-column:1/-1"></canvas><div class="h" style="padding:6px 8px">Ziel-Drohne: markiert Gegner, der Mech greift sie an. Geld und Baupläne bringt die Sammel-Drohne</div></div>' +
+      '<div class="h" style="padding:6px 8px">Ziel-Drohne: markiert Gegner, der Mech greift sie an. Geld und Baupläne bringt die Sammel-Drohne</div></div>' +
       '<div class="seite" id="schild">' + ausbauHtml("s", Array.from({ length: SCHILD_STUFEN }, (_, i) => ({ name: "Stufe " + (i + 1), bild: "url(bilder/gemini/upgrade-symbole/schutzschild.webp) center/contain no-repeat" }))) + '<p>Fängt Treffer ab, bevor der Mech Leben verliert. Lädt sich nach 2 Sekunden ohne Treffer wieder auf.</p><div id="schips"></div></div>' +
       '<div class="seite" id="waffe"><slot name="waffe"></slot></div>' +
       '<div class="seite" id="raketen"><p id="rzu">Raketen sind noch gesperrt.</p><slot name="raketen"></slot></div></div></section>',
@@ -614,7 +615,7 @@ export function mechSeite(fenster, api) {
       b.classList.toggle("ohne", !bt.hatPlan(i));
       b.classList.toggle("fertig", bt.level(i) >= 12);
       const bau = bt.plan(i, 1);
-      b.classList.toggle("up", bau.length > 0 && api.guthaben() >= bt.kosten(bau[0][1]));
+      b.classList.toggle("up", !api.ausbauLauf("teil") && bau.length > 0 && api.guthaben() >= bt.kosten(bau[0][1]));
       b.classList.toggle("wahl", i === wahl);
       b.setAttribute("aria-pressed", i === wahl);
     });
@@ -700,7 +701,7 @@ export function mechSeite(fenster, api) {
     }, zahl);
     // Punkt am Platz: hier geht gerade ein Ausbau (dieselben Regeln wie die rote Zahl unten)
     const up = (liste) => liste.some((b) => b.classList.contains("up")), rak = api.raketen();
-    const neu = [up(teile), up(munis), up(drohnen), false, false, ZIEL_UPDATES.some((_, n) => !api.zielDrohne.gesperrt(n) && api.zielDrohne.stufe(n) < api.zielDrohne.max() && api.guthaben() >= api.zielDrohne.preis(n)), sd.baubar(), api.waffe().bezahlbar, rak.frei || (!!rak.ziel && api.guthaben() >= rak.ziel.preis)];
+    const neu = [up(teile), up(munis), up(drohnen), false, false, !api.ausbauLauf("ziel") && ZIEL_UPDATES.some((_, n) => !api.zielDrohne.gesperrt(n) && api.zielDrohne.stufe(n) < api.zielDrohne.max() && api.guthaben() >= api.zielDrohne.preis(n)), !api.ausbauLauf("schild") && sd.baubar(), api.waffe().bezahlbar, rak.frei || (!api.ausbauLauf("rakete") && !!rak.ziel && api.guthaben() >= rak.ziel.preis)];
     reiter.forEach((t, i) => t.classList.toggle("neu", neu[i]));
     szene();
     q("#rzu").hidden = rak.offen;
@@ -758,7 +759,7 @@ export function mechSeite(fenster, api) {
     armAuftrag(q, nr >= 0 && reiter[nr].classList.contains("zu") ? -1 : nr); // ein Arm nach dem anderen arbeitet an dieser Stelle
   }
   reiter.forEach((b, i) => b.addEventListener("click", () => oeffnen(i)));
-  // Neue Menüs (Abnahme 30.12., „Menü passt“): Umschalter zwischen vier Menüs, dazu ein Bild oben statt der Werkstatt. Die Ziel-Drohne bekommt ihr Bild erst mit der neuen Probe.
+  // Neue Menüs (Abnahme 30.12., „Menü passt“): Umschalter zwischen vier Menüs, dazu ein Bild oben statt der Werkstatt. Bei der Ziel-Drohne ist es der abgenommene Testraum (Harry 01.01.2027).
   const MENUE = [[5, "Ziel-Drohne"], [2, "Sammel-Drohne"], [8, "Raketen"], [6, "Schild"]], mtabs = document.createElement("nav");
   mtabs.id = "mtabs";
   mtabs.append(...MENUE.map(([nr, name]) => Object.assign(document.createElement("button"), { type: "button", textContent: name, onclick: () => oeffnen(nr) })));
@@ -767,6 +768,7 @@ export function mechSeite(fenster, api) {
   const kistenFilm = Object.assign(document.createElement("video"), { id: "kisten-video", className: "bank", muted: true, playsInline: true, loop: true, preload: "none", poster: "bilder/menue/werkbank.webp" });
   // Kiste weg oder wieder da: das letzte Bild blendet über dem neuen Film aus
   const kistenNaht = Object.assign(document.createElement("canvas"), { id: "kisten-naht", width: 640, height: 360 });
+  const zraum = Object.assign(document.createElement("canvas"), { id: "zraum", role: "img", ariaLabel: "Testraum: die Ziel-Drohne zielt auf Zielscheiben" });
   let imBild = false;
   const filmAn = () => {
     const voll = api.raketen().voll;
@@ -800,15 +802,16 @@ export function mechSeite(fenster, api) {
     requestAnimationFrame(bild);
   }
   function szene() {
-    const s = q("#mszene"), da = tab === 2 || tab === 8 || (tab === 6 && !!api.schild.stufe()); // ohne Ausbau bleibt die bewegte Werkstatt zu sehen
+    const s = q("#mszene"), da = tab === 2 || tab === 5 || tab === 8 || (tab === 6 && !!api.schild.stufe()); // ohne Ausbau bleibt die bewegte Werkstatt zu sehen
     s.hidden = !da;
     mtabs.hidden = !MENUE.some(([nr]) => nr === tab);
     [...mtabs.children].forEach((b, i) => (b.setAttribute("aria-pressed", MENUE[i][0] === tab), (b.disabled = reiter[MENUE[i][0]].classList.contains("zu"))));
     if (!da) return void (s.dataset.t = "");
     if (s.dataset.t !== String(tab)) {
       s.dataset.t = tab;
-      s.innerHTML = tab === 2 ? '<i class="boden"></i><i class="sstrahl"></i><i class="smuenze"></i><i class="smuenze"></i><i class="smuenze"></i><i class="sdrohne"></i><b class="wert"></b>' : tab === 8 ? "" : '<canvas width="810" height="705"></canvas><b class="wert"></b>';
+      s.innerHTML = tab === 2 ? '<i class="boden"></i><i class="sstrahl"></i><i class="smuenze"></i><i class="smuenze"></i><i class="smuenze"></i><i class="sdrohne"></i><b class="wert"></b>' : tab === 8 ? "" : tab === 5 ? '<b class="wert"></b>' : '<canvas width="810" height="705"></canvas><b class="wert"></b>';
       if (tab === 8) s.append(kistenFilm, kistenNaht), filmAn();
+      if (tab === 5) s.prepend(zraum);
       if (tab === 6) schildLaufen(s.querySelector("canvas"));
     }
     const wert = s.querySelector(".wert");
@@ -817,6 +820,7 @@ export function mechSeite(fenster, api) {
       s.querySelector(".sdrohne").style.backgroundImage = `url(bilder/sammler/${nr + 1}.webp)`;
       txt(wert, api.qualitaet(nr) + " " + dr.level() + "/12");
     }
+    if (tab === 5) txt(wert, "Stufe " + Math.max(...ZIEL_UPDATES.map((_, i) => api.zielDrohne.stufe(i))) + "/12");
     if (tab === 6) {
       txt(wert, "Stufe " + api.schild.stufe() + "/" + SCHILD_STUFEN);
     }
@@ -836,7 +840,7 @@ export function mechSeite(fenster, api) {
     if (jetzt && !da) auffahren(q);
     da = jetzt;
   })).observe(q("#buehne"));
-  zielRaum(q("#zraum"), () => Math.max(1, ...Array.from({ length: 12 }, (_, i) => api.zielDrohne.stufe(i))));
+  zielRaum(zraum, () => Math.max(1, ...Array.from({ length: 12 }, (_, i) => api.zielDrohne.stufe(i))));
   // Läuft schon etwas, sagt der Knopf es; sonst Wartezeit starten (js/main.js „warten“)
   const besetzt = (art) => wartet(api, art);
   const gestartet = (n, feld, platz) => {

@@ -504,6 +504,7 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 #mszene .sstrahl{left:50%;top:48%;width:90px;height:36%;translate:-50% 0;background:linear-gradient(#6fe3ff88,#6fe3ff00);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);animation:mpuls 1.3s ease-in-out infinite}
 #mszene .bank{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #mszene canvas{left:50%;bottom:2%;height:96%;aspect-ratio:810/692;translate:-50% 0;max-width:100%}
+#mszene #zraum{inset:0;width:100%;height:100%;max-width:none;translate:none;aspect-ratio:auto}
 #mszene #kisten-naht{inset:0;width:100%;height:100%;object-fit:cover;opacity:0;left:0;bottom:auto;translate:none;aspect-ratio:auto}
 #mszene .wert{position:absolute;left:8px;top:8px;padding:4px 8px;border-radius:6px;background:#10141acc;border:1px solid #6b7684;font-size:13px;color:#e8eef5}
 #mszene .smuenze{left:50%;bottom:12%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(#fff3b0,#e0a416);opacity:0;animation:mhoch 1.3s ease-in infinite}

@@ -124,7 +124,7 @@ export function bunkerSeite(wurzel, bunker, api) {
     b.querySelector("i").textContent = MODULE[i][2](Math.max(1, s));
     b.querySelector("em").textContent = s >= MAX ? "Fertig" : bunker.darf(i) ? api.zahl(bunker.preis(s)) : "Ab Zeitalter " + abRaum(i);
     b.classList.toggle("leer", !s);
-    b.classList.toggle("bereit", bunker.darf(i) && api.guthaben() >= bunker.preis(s));
+    b.classList.toggle("bereit", !api.ausbauLauf("bunker") && bunker.darf(i) && api.guthaben() >= bunker.preis(s));
   };
   const zeichnen = () => {
     karte.querySelector(".bunker-funk").textContent = "🖥 " + funkspruch(api.stand()[0]);

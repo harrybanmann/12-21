@@ -34,7 +34,7 @@ export function karte(box, { waehlen, kaufen, neu }) {
       d.kacheln.forEach((k, i) => {
         const e = regal.children[i];
         setzen(e.lastChild, k.text);
-        for (const c of ["up", "zu", "fertig"]) e.classList.toggle(c, !!k[c]);
+        for (const c of ["up", "zu", "fertig"]) e.classList.toggle(c, !!k[c] && !(c === "up" && d.lauf)); // kein Pfeil, solange in der Kategorie gebaut wird (Harry 01.01.2027)
         e.hidden = !!k.weg;
         e.classList.toggle("wahl", i === d.wahl);
         e.setAttribute("aria-pressed", i === d.wahl);

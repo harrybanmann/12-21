@@ -21,5 +21,17 @@ export const SCHILDER = [
   ["Gelb", "#f7c31c", "#17130c", ""], ["Cyan", "#22d3ee", "#0b1220", "#06141a"], ["Orange", "#ff8a1f", "#17100a", "#1a0d00"], ["Giftgrün", "#a3e635", "#10140a", "#0f1a00"],
   ["Rot", "#c81e1e", "#12080a", "#ffffff"], ["Blau", "#1d4ed8", "#f4f7ff", "#ffffff"], ["Violett", "#6d28d9", "#f5f3ff", "#ffffff"], ["Pink", "#ff5fb0", "#1a0a14", "#240012"],
   ["Grün", "#166534", "#f0fdf4", "#ffffff"], ["Weiß", "#eef2f6", "#b91c1c", "#111111"], ["Schwarz", "#17181d", "#facc15", "#ffd829"], ["Petrol", "#0f4c5c", "#8ef6ff", "#eaffff"], ["Stahl", "#b8c2cc", "#101a30", "#0b1220"],
-].map(([name, flaeche, streifen, schrift]) => ({ name, fleck: `linear-gradient(135deg, ${flaeche} 55%, ${streifen} 55%)`, schrift }));
+].map(([name, flaeche, streifen, schrift]) => ({ name, flaeche, fleck: `linear-gradient(135deg, ${flaeche} 55%, ${streifen} 55%)`, schrift }));
+// Schrift auf dem Schild (Harry 01.01.2027), 0 = passend zum Schild. Wählbar ist nur, was man auf dem Schild lesen kann (Kontrast 4,5)
+export const SCHILD_SCHRIFT = [
+  ["Passend", ""], ["Weiß", "#ffffff"], ["Gold", "#ffe27a"], ["Orange", "#ffc48a"], ["Hellgrün", "#c6ffb0"], ["Hellblau", "#b8f6ff"], ["Rosa", "#ffd0e8"],
+  ["Schwarz", "#111111"], ["Weinrot", "#5c0000"], ["Tiefblau", "#0b1a5c"], ["Tanne", "#04371a"], ["Pflaume", "#35065e"], ["Braun", "#3d1f00"],
+].map(([name, farbe]) => ({ name, farbe }));
+const helligkeit = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((w) => (w <= 0.04045 ? w / 12.92 : ((w + 0.055) / 1.055) ** 2.4)).reduce((s, w, i) => s + w * [0.2126, 0.7152, 0.0722][i], 0);
+export const kontrast = (a, b) => {
+  const [hell, dunkel] = [helligkeit(a), helligkeit(b)].sort((x, y) => y - x);
+  return (hell + 0.05) / (dunkel + 0.05);
+};
+export const schriftGeht = (n, schild) => !n || kontrast(SCHILD_SCHRIFT[n].farbe, SCHILDER[schild].flaeche) >= 4.5;
+export const schriftWahl = (wahl, schild) => (Number.isInteger(wahl) && SCHILD_SCHRIFT[wahl] && schriftGeht(wahl, schild) ? wahl : 0);
 export const schildWahl = (wahl) => (Number.isInteger(wahl) && SCHILDER[wahl] ? wahl : 0);

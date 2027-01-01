@@ -2417,4 +2417,12 @@ export default {
   "Cyan": "Cyan",
   "Schwarz": "Black",
   "Petrol": "Petrol",
+  "Ausbau-Schild: Schrift": "Upgrade sign: text",
+  "Gesperrte Farben kann man auf diesem Schild nicht gut lesen.": "Locked colors are hard to read on this sign.",
+  "Passend": "Matching",
+  "Weinrot": "Wine red",
+  "Tiefblau": "Deep blue",
+  "Tanne": "Fir green",
+  "Pflaume": "Plum",
+  "Braun": "Brown",
 };

@@ -374,7 +374,9 @@ textarea {
 .farbwahl .farbknopf { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; margin: 0; padding: 0 8px; border: 2px solid #8886; border-radius: 10px; background: #141a26; color: #fff; font-size: 13px; }
 .farbwahl .farbknopf::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
 .farbwahl .farbknopf[aria-pressed="true"] { border-color: #fff; }
-#schild-farbe .farbknopf::before { width: 22px; height: 22px; box-sizing: border-box; border: 1px solid #aab; background-origin: border-box; }
+.farbwahl .farbknopf:disabled { opacity: .35; }
+@media (max-width: 360px) { .farbwahl { grid-template-columns: 1fr 1fr; } }
+:is(#schild-farbe, #schild-schrift) .farbknopf::before { width: 22px; height: 22px; box-sizing: border-box; border: 1px solid #aab; background-origin: border-box; }
 #schild-probe { height: 50px; margin: 8px 0; display: grid; place-items: center; border: 0 solid #0000; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 26px stretch; color: var(--schild-ton, #1b1400); font: 700 16px/19px Rajdhani, Inter, sans-serif; text-transform: uppercase; }
 .schalter input { width: 22px; height: 22px; accent-color: #3fe8ff; }
 .schalter input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 26px; margin: 0; border: 1px solid #5d7487; border-radius: 13px; background: #1a2733; transition: background .2s, border-color .2s; }

@@ -1723,6 +1723,8 @@ export default {
   "Geschafft. Schließe jetzt das Fenster.": "Done. Now close the window.",
 
   // neuigkeiten.json
+  "Bei der Ziel-Drohne siehst du oben jetzt die Drohne im Testraum": "The targeting drone menu now shows the drone in its test room",
+  "Pfeile und Leuchten kommen erst, wenn der Timer abgelaufen ist und ein Ausbau geht": "Arrows and glow only appear once the timer is done and an upgrade is possible",
   "27 Story-Bilder sind neu gemalt": "27 story pictures are newly painted",
   "Die Einstellungen haben jetzt Reiter": "The settings now have tabs",
   "Der Energie-Raum im Bunker hat auf Stufe 2 und 3 eigene Filme": "The bunker's energy room has its own films at level 2 and 3",

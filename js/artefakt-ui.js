@@ -1,28 +1,28 @@
 // Seiten aus dem Artefakt „Hintergründe und Mech“ (Harry 22.12.2026). Jede Seite liegt in einem Schatten-Bereich,
 // damit sich ihre Namen und Farben nicht mit css/style.css mischen. Entwurfsbreite 405, wird auf die Fensterbreite skaliert.
-import { LEBEN_FLUESSIG } from "./farben.js?v=217";
-import { METALLE } from "./look.js?v=217";
-import { KNOTEN } from "./forschung.js?v=217";
-import { BAUTEILE, MUNITION } from "./bauteile.js?v=217";
-import { DROHNEN } from "./drohne.js?v=217";
-import { ZIEL_UPDATES } from "./zieldrohne.js?v=217";
-import { SCHILD_STUFEN } from "./schild.js?v=217";
-import { TECH_PLAENE } from "./bauplaene.js?v=217";
-import { blitzen, zaehlen } from "./tipp.js?v=217";
-import { stufenBild, bildHolen } from "./stufenbild.js?v=217";
-import { zielRaum } from "./zielraum.js?v=217";
-import { pilotBild } from "./pilot.js?v=217";
-import { gleiten } from "./bedienung.js?v=217";
-import { fehlen } from "./antwort.js?v=217";
-import { karte as ausbauKarte, karteHtml as ausbauHtml, knopfUhr, laufText } from "./ausbau-karte.js?v=217";
-import { restKurz } from "./bauzeit.js?v=217";
-import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=217";
-import { schleifenFilm } from "./anim.js?v=217";
-import { gebaut as teilGebaut, karteHtml, leuchten, naechster } from "./bauteil-ansicht.js?v=217";
-import { teilKlein, teilZeigen } from "./teil-bild.js?v=217";
-import { armAuftrag, armTakt } from "./zentrale-arme.js?v=217";
-import { holoHtml, holoTakt } from "./zentrale-holo.js?v=217";
-import "./intro.js?v=217";
+import { LEBEN_FLUESSIG } from "./farben.js?v=218";
+import { METALLE } from "./look.js?v=218";
+import { KNOTEN } from "./forschung.js?v=218";
+import { BAUTEILE, MUNITION } from "./bauteile.js?v=218";
+import { DROHNEN } from "./drohne.js?v=218";
+import { ZIEL_UPDATES } from "./zieldrohne.js?v=218";
+import { SCHILD_STUFEN } from "./schild.js?v=218";
+import { TECH_PLAENE } from "./bauplaene.js?v=218";
+import { blitzen, zaehlen } from "./tipp.js?v=218";
+import { stufenBild, bildHolen } from "./stufenbild.js?v=218";
+import { zielRaum } from "./zielraum.js?v=218";
+import { pilotBild } from "./pilot.js?v=218";
+import { gleiten } from "./bedienung.js?v=218";
+import { fehlen } from "./antwort.js?v=218";
+import { karte as ausbauKarte, karteHtml as ausbauHtml, knopfUhr, laufText } from "./ausbau-karte.js?v=218";
+import { restKurz } from "./bauzeit.js?v=218";
+import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=218";
+import { schleifenFilm } from "./anim.js?v=218";
+import { gebaut as teilGebaut, karteHtml, leuchten, naechster } from "./bauteil-ansicht.js?v=218";
+import { teilKlein, teilZeigen } from "./teil-bild.js?v=218";
+import { armAuftrag, armTakt } from "./zentrale-arme.js?v=218";
+import { holoHtml, holoTakt } from "./zentrale-holo.js?v=218";
+import "./intro.js?v=218";
 
 // Preis im Knopf; reicht das Geld nicht einmal für eine Stufe, steht dort, wie viel fehlt
 const preisOder = (api, eine, alle = eine) => (api.guthaben() < eine ? fehlen(eine, api.guthaben()) : api.zahl(alle));
@@ -45,7 +45,7 @@ function seiteBauen(fenster, html) {
   wirt.dataset.effekte = window.EFFEKTE || "";
   wirt.classList.add("effekt-wirt");
   const schatten = wirt.attachShadow({ mode: "open" });
-  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=217"><link rel="stylesheet" href="css/ausbau-karte.css?v=217"><link rel="stylesheet" href="css/karten.css?v=217"><link rel="stylesheet" href="css/holo-b.css?v=217"><link rel="stylesheet" href="css/look.css?v=217"><div class="uhtml einzeln" hidden>' + html + "</div>";
+  schatten.innerHTML = '<link rel="stylesheet" href="css/artefakt-ui.css?v=218"><link rel="stylesheet" href="css/ausbau-karte.css?v=218"><link rel="stylesheet" href="css/karten.css?v=218"><link rel="stylesheet" href="css/holo-b.css?v=218"><link rel="stylesheet" href="css/look.css?v=218"><div class="uhtml einzeln" hidden>' + html + "</div>";
   const tafel = schatten.querySelector(".uhtml");
   zeigenWennGeladen(schatten, tafel);
   // erst im nächsten Bild ändern, sonst meldet der Browser „ResizeObserver loop …“
@@ -510,7 +510,7 @@ export function mechSeite(fenster, api) {
   const p = (v) => String(Math.round(v * 1000) / 10).replace(".", ",") + " %";
   const q = seiteBauen(
     fenster,
-    '<link rel="stylesheet" href="css/zentrale.css?v=217"><link rel="stylesheet" href="css/zentrale-effekte.css?v=217"><link rel="stylesheet" href="css/zentrale-holo.css?v=217"><link rel="stylesheet" href="css/bauteil-ansicht.css?v=217"><link rel="stylesheet" href="css/teil-bild.css?v=217"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
+    '<link rel="stylesheet" href="css/zentrale.css?v=218"><link rel="stylesheet" href="css/zentrale-effekte.css?v=218"><link rel="stylesheet" href="css/zentrale-holo.css?v=218"><link rel="stylesheet" href="css/bauteil-ansicht.css?v=218"><link rel="stylesheet" href="css/teil-bild.css?v=218"><section id="ausruestung-bereich"><div id="werte-zeile"><span><span class="go">DPS</span> <b id="dps"></b></span><span><span class="go">Kampfkraft</span> <b id="kk2"></b></span><button id="wertknopf" type="button" data-nr="4"><b>Alle Werte ›</b><small></small></button></div>' +
       '<div id="buehne"><canvas id="mechbild" width="810" height="692" role="img" aria-label="Dein Mech"></canvas><img id="pultbild" alt=""><img id="vater" alt=""><img id="vatertipp" alt=""><img id="vatertipp2" alt="">' + buehneHtml + holoHtml + '<div id="mszene" hidden></div></div>' + platzHtml() +
       '<div id="auswahl" hidden><div id="wahlkopf"><b class="h" id="wahltitel"></b><button id="wahlzu" type="button" aria-label="Auswahl schließen">✕</button></div><p id="vatersatz" hidden></p>' +
       '<div class="seite" id="bauteile">' + karteHtml +
@@ -931,7 +931,7 @@ export function kampfAnzeige(szene, api) {
   szene.append(wirt);
   const schatten = wirt.attachShadow({ mode: "open" });
   schatten.innerHTML =
-    '<link rel="stylesheet" href="css/artefakt-ui.css?v=217"><link rel="stylesheet" href="css/karten.css?v=217"><link rel="stylesheet" href="css/holo-b.css?v=217"><link rel="stylesheet" href="css/mech-anzeige.css?v=217"><link rel="stylesheet" href="css/look.css?v=217"><div class="uhtml kampf" hidden><div id="spiel">' +
+    '<link rel="stylesheet" href="css/artefakt-ui.css?v=218"><link rel="stylesheet" href="css/karten.css?v=218"><link rel="stylesheet" href="css/holo-b.css?v=218"><link rel="stylesheet" href="css/mech-anzeige.css?v=218"><link rel="stylesheet" href="css/look.css?v=218"><div class="uhtml kampf" hidden><div id="spiel">' +
     '<button id="ziele-knopf" type="button" aria-label="Ziele"><span><span id="zielwort">Gegner</span> <b class="go" id="zielzahl"></b></span><span id="zielrechts"></span><div class="bal"><i id="zielbalken"></i></div></button>' +
     '<div id="stufe"><span class="h" id="stufe-text"></span><div class="bal"><i id="wellenbalken"></i></div></div>' +
     '<button id="tempo" class="h" type="button"></button>' +

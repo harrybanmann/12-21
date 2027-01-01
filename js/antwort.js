@@ -1,8 +1,8 @@
 // Knöpfe antworten (Harry 28.12.2026): Grau sagt warum, Wackeln heißt „geht nicht“, Ladekreis und Haken beim Speichern, „Kopiert“ im Knopf.
 // „Effekte aus“ und „weniger Bewegung“: kein Wackeln, kein Kreisen, die Texte bleiben. Alles wird auch vorgelesen.
-import { zahl } from "./format.js?v=217";
-import { ruhig } from "./tipp.js?v=217";
-import { restKurz } from "./bauzeit.js?v=217";
+import { zahl } from "./format.js?v=218";
+import { ruhig } from "./tipp.js?v=218";
+import { restKurz } from "./bauzeit.js?v=218";
 
 // Harry 01.01.: im grauen Knopf steht auch, wann das Geld reicht (js/main.js meldet das Einkommen je Sekunde)
 let proSek = () => 0;

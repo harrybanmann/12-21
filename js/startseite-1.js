@@ -1,4 +1,4 @@
-import { start, LOGO, blitz, funken } from "./startseite-w.js?v=217";
+import { start, LOGO, blitz, funken } from "./startseite-w.js?v=218";
 
 const B = "bilder/startseiten/1/";
 const WINKEL = -40.8, dreh = `rotate(${WINKEL}deg)`, zurueck = `rotate(${-WINKEL}deg)`;

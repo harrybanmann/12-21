@@ -1056,7 +1056,7 @@ const GRUPPEN = [
   },
   {
     id: "geld",
-    name: "Geld",
+    name: "Basis",
     reiter: [
       ["bunker-fenster", "Bunker", () => bunkerZeichnen()],
       ["handel-fenster", "BTC-Handel", () => handelZeichnen(), "bitcoin"],
@@ -1239,14 +1239,29 @@ const hilfeDa = () => {
 // Waffe und Werte (Reiter 7 der Kommandozentrale) zählen beim MECH-Zeichen mit, sonst sagt minutenlang nichts, dass wieder etwas geht
 const werteBezahlbar = () => upgradesHier().some(kaufbar);
 const teileFrei = () => (bauBelegt("teil") ? 0 : bauteile.baubar()), techFrei = () => (frei("tech") && !bauBelegt("tech") ? forschung.moeglich() : 0);
-const AUSBAU_REITER = { held: "mech-fenster", fortschritt: "tech-fenster", geld: "mining-fenster", zeitreise: "zeitmaschine-fenster" };
+const muniBezahlbar = () => !bauBelegt("muni") && Array.from({ length: bauteile.muniOffen() }, (_, i) => bauteile.muniStand(i).lv.some((l, k) => l < 12 && guthaben() >= bauteile.muniPreis(i, k))).some(Boolean);
+const raketeBezahlbar = () => { const i = frei("faehigkeiten") && !bauBelegt("rakete") ? raketeBillig() : undefined; return frei("faehigkeiten") && (!!freieRakete() || (i !== undefined && guthaben() >= faehigkeiten.levelKosten(i))); };
+// Basis: Bunker, Mining und Rig-Shop haben je eigenes Geld, jede Seite mit etwas Bezahlbarem zählt
+const basisBereit = (mining) => {
+  const r = stand.gemeinsam.rigs, zahlbar = (i) => bunker.darf(i) && guthaben() >= bunker.preis(stand.gemeinsam.bunker[i]);
+  const wehr = (i) => bunker.wehrDarf(i) && guthaben() >= bunker.preis(stand.gemeinsam.wehr[i]);
+  const rig = (i) => { const p = Rig.preis(r, i < 12 ? "rig" : RIG_EXTRA[i - 12], i); return p !== null && p <= seite().btc.menge; };
+  return [
+    ["bunker-fenster", (!bauBelegt("bunker") && stand.gemeinsam.bunker.some((_, i) => zahlbar(i))) || (!bauBelegt("wehr") && [0, 1].some(wehr)) ? 1 : 0],
+    ["mining-fenster", mining],
+    ["rigs-fenster", frei("bitcoin") && rigsOffen() && !bauBelegt("rig") && [...Array(15).keys()].some(rig) ? 1 : 0],
+  ];
+};
+const AUSBAU_REITER = { held: "mech-fenster", fortschritt: "tech-fenster", zeitreise: "zeitmaschine-fenster" };
 function abzeichenZeichnen() {
   const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && !bauBelegt("teile", t.id) && teile.baubar(t.id)).length;
+  const basis = basisBereit(frei("bitcoin") ? bereit("mining") : 0);
+  AUSBAU_REITER.geld = (basis.find(([, x]) => x) || basis[0])[0];
   // Läuft in einer Kategorie ein Ausbau, zählt sie nicht: es geht ja gerade nichts (Harry 01.01.2027)
   const n = {
-    held: teileFrei() + (!bauBelegt("drohne") && sammelDrohne.baubar(guthaben()) ? 1 : 0) + (!bauBelegt("schild") && schild.baubar() ? 1 : 0) + (werteBezahlbar() ? 1 : 0),
+    held: teileFrei() + (!bauBelegt("drohne") && sammelDrohne.baubar(guthaben()) ? 1 : 0) + (!bauBelegt("schild") && schild.baubar() ? 1 : 0) + (werteBezahlbar() ? 1 : 0) + (!bauBelegt("ziel") && zielDrohne.baubar(guthaben()) ? 1 : 0) + (muniBezahlbar() ? 1 : 0) + (raketeBezahlbar() ? 1 : 0),
     fortschritt: techFrei(),
-    geld: (frei("bitcoin") ? bereit("mining") : 0),
+    geld: basis.reduce((a, [, x]) => a + x, 0),
     zeitreise: bereit("zeit"),
   };
   zielZeigen($("arena"), kampf.imDungeon() || kammerOffen || einstiegId || $("pilot-frage") || kampf.zustand().boss || !$("beute-streifen").hidden ? [] : ziele(n.held, n.fortschritt, taeglich.truheBereit(), bossFehltJetzt()), (gruppe, fenster, reiter) => (gruppe === "truhe" ? aufgabenZeigen() : zumAusbau(gruppe, fenster, undefined, reiter))); // im Dungeon liegt dort „Verlassen“
@@ -1255,7 +1270,7 @@ function abzeichenZeichnen() {
     if (b.dataset.n !== t) b.dataset.n = t;
   }
   // Auch der Reiter darüber leuchtet, in dem man es findet
-  for (const k of $("reiter").children) k.classList.toggle("geht", n[offeneGruppe] > 0 && k.dataset.reiter === AUSBAU_REITER[offeneGruppe]);
+  for (const k of $("reiter").children) k.classList.toggle("geht", offeneGruppe === "geld" ? basis.some(([r, x]) => x && r === k.dataset.reiter) : n[offeneGruppe] > 0 && k.dataset.reiter === AUSBAU_REITER[offeneGruppe]);
   menuePunkte();
 }
 

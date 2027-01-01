@@ -95,6 +95,7 @@ export default {
   "Dein Held": "Your hero",
   "Zeitalter": "Era",
   "Geld": "Money",
+  "Basis": "Base",
   "Menü und Einstellungen": "Menu and settings",
   "Energie": "Energy",
   "Ton aus": "Sound off",

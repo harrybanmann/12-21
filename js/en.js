@@ -2329,7 +2329,6 @@ export default {
 
   // Bausteine, die der Sammler nicht von Klassennamen unterscheiden kann, und gemalte Schrift der Bühne
   "weiblich": "female",
-  "divers": "non-binary",
   "unbekannt": "unknown",
   "{0} und {1}": "{0} and {1}",
   "{0} auf {1}": "{0} to {1}",

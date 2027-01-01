@@ -7,9 +7,9 @@ const lies = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8"), m
 
 // Profil übersteht Sichern und Laden, kaputte Werte fallen auf den Standard
 const stand = speicher.neuerStand("steinzeit");
-Object.assign(stand.gemeinsam.figur, { name: "Test", avatar: 3, titel: "bosse", geschlecht: "d" });
+Object.assign(stand.gemeinsam.figur, { name: "Test", avatar: 3, titel: "bosse", geschlecht: "w" });
 let neu = speicher.ausText(speicher.alsText(stand)).stand.gemeinsam;
-assert.deepEqual([neu.figur.name, neu.figur.avatar, neu.figur.titel, neu.figur.geschlecht], ["Test", 3, "bosse", "d"]);
+assert.deepEqual([neu.figur.name, neu.figur.avatar, neu.figur.titel, neu.figur.geschlecht], ["Test", 3, "bosse", "w"]);
 Object.assign(stand.gemeinsam.figur, { avatar: 99, titel: 5 });
 neu = speicher.ausText(speicher.alsText(stand)).stand.gemeinsam;
 assert.deepEqual([neu.figur.avatar, neu.figur.titel], [0, ""]);

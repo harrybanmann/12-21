@@ -324,7 +324,7 @@ export function pruefen(stand) {
   stand.gemeinsam.figur = {
     name: typeof fig.name === "string" ? fig.name.slice(0, 16) : "",
     mechName: typeof fig.mechName === "string" ? fig.mechName.replace(/[<>]/g, "").slice(0, 16) : "", // geht mit in die Online-Sicherung, nie in die Rangliste
-    geschlecht: ["w", "m", "d"].includes(fig.geschlecht) ? fig.geschlecht : "", // bleibt auf dem Gerät
+    geschlecht: ["w", "m"].includes(fig.geschlecht) ? fig.geschlecht : "", // bleibt auf dem Gerät
     avatar: Number.isInteger(fig.avatar) && ((fig.avatar >= 1 && fig.avatar <= 12) || (fig.avatar >= 101 && fig.avatar <= 244)) ? fig.avatar : 0, // 0 = eigener Mech, ab 101 die 144 Bilder
     titel: typeof fig.titel === "string" ? fig.titel.slice(0, 20) : "", // Kennung einer Erfolgs-Reihe, bleibt auf dem Gerät
     skin: Number.isInteger(fig.skin) && fig.skin >= 1 && fig.skin <= 12 ? fig.skin : 0, // nur Aussehen, 0 = eigene Evo

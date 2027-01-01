@@ -67,7 +67,7 @@ const spiel = (level = 1, za = "steinzeit") => {
   const s = neuerStand("steinzeit");
   Object.assign(s.seiten.gut, { level, zeitalter: za });
   s.seiten.gut.kampf.stufe = 5;
-  s.gemeinsam.figur = { ...s.gemeinsam.figur, name: "Geheimname", geschlecht: "d", titel: "gegner" };
+  s.gemeinsam.figur = { ...s.gemeinsam.figur, name: "Geheimname", geschlecht: "w", titel: "gegner" };
   return s;
 };
 function geraet(srv, level, extra = {}) {
@@ -100,7 +100,7 @@ function geraet(srv, level, extra = {}) {
   assert.ok(!ruf.roh.includes(code) && !ruf.roh.includes(codeZeigen(code)));
   assert.match(ruf.body.p_schluessel, /^[0-9a-f]{64}$/);
   assert.match(ruf.body.p_geraet, /^[0-9a-f]{16}$/);
-  assert.doesNotMatch(ruf.roh, /Geheimname|\\"titel\\":\\"gegner|geschlecht\\":\\"d/);
+  assert.doesNotMatch(ruf.roh, /Geheimname|\\"titel\\":\\"gegner|geschlecht\\":\\"w/);
   assert.equal(g.stand.gemeinsam.figur.name, "Geheimname"); // der laufende Stand bleibt unberührt
   assert.equal(ruf.kopf.apikey, "sb_publishable_test");
   assert.equal(await g.d.einschalten(), "aus"); // kein zweiter Code

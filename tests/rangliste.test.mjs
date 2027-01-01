@@ -69,6 +69,11 @@ assert.equal(rufe.length, vorher);
 ich = { power: Infinity, probe: false };
 assert.equal(await d.senden(), false);
 
+// Die Kennung aus dem Spielstand geht mit, ohne sie wird das Feld weggelassen (oben).
+ich = { power: 55, probe: false, spiel: "ab".repeat(16) };
+await d.senden();
+assert.equal(rufe.at(-1).body.spiel, "ab".repeat(16));
+
 // Abgelaufene Anmeldung: Netzfehler legt keinen zweiten Spieler an, unbekanntes Token schon.
 ich = { power: 60, probe: false };
 const alt = () => platz.setItem("the-game-rangliste", JSON.stringify({ ...d.daten(), bis: 0 }));

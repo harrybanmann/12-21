@@ -4165,7 +4165,9 @@ function onlineStarten() {
 // Rangliste: ohne Zugangsdaten bleibt der Knopf versteckt und es passiert nichts.
 function ranglisteStarten() {
   if (!ablage) return; // ohne Speicher entstünde bei jedem Besuch ein neuer Eintrag
-  const spieler = () => ({ power: staerke(), avatar: stand.gemeinsam.figur.avatar || bauteile.evo(), titel: stand.gemeinsam.figur.titel, probe: istProbe() });
+  // spiel: Kennung, die mit dem Spielstand umzieht, damit er nach einem Gerätewechsel nicht doppelt in der Rangliste steht
+  const spiel = () => (/^[0-9a-f]{32}$/.test(stand.gemeinsam.spiel) ? stand.gemeinsam.spiel : (stand.gemeinsam.spiel = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("")));
+  const spieler = () => ({ power: staerke(), avatar: stand.gemeinsam.figur.avatar || bauteile.evo(), titel: stand.gemeinsam.figur.titel, spiel: spiel(), probe: istProbe() });
   const dienst = ranglisteDienst({ spieler });
   if (!dienst.aktiv) return;
   // Wer schon vor dem Profil in der Rangliste war, behält Name und Avatar.

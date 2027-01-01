@@ -27,7 +27,7 @@ export const avatarZahl = (a) => Math.min(12, Math.max(1, Math.floor(Number(a)) 
 export const VERLOREN = "Ein älterer Eintrag von dir steht vielleicht noch in der Rangliste und lässt sich von hier nicht mehr löschen. Schreib uns dafür deinen Spielnamen über „Feedback“ im Menü.";
 const verloren = () => Object.assign(new Error(VERLOREN), { art: "verloren" });
 
-// spieler(): { power, probe, avatar, titel }
+// spieler(): { power, probe, avatar, titel, spiel }
 export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStorage, holen = (...a) => fetch(...a), spieler }) {
   const aktiv = !!(zugang.url && zugang.key) && zugang.frei !== false;
   const lesen = () => {
@@ -88,7 +88,7 @@ export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStora
     await anfrage("/rest/v1/rangliste?on_conflict=id", {
       token: a.access,
       kopf: { Prefer: "resolution=merge-duplicates,return=minimal" },
-      body: { id: a.id, name: d.name, power: Math.min(POWER_MAX, s.power), avatar: avatarZahl(s.avatar || d.avatar), ...(d.titelJa !== undefined && { titel: (d.titelJa && s.titel) || null }) },
+      body: { id: a.id, name: d.name, power: Math.min(POWER_MAX, s.power), avatar: avatarZahl(s.avatar || d.avatar), ...(d.titelJa !== undefined && { titel: (d.titelJa && s.titel) || null }), ...(s.spiel && { spiel: s.spiel }) },
     });
     return true;
   }
@@ -162,7 +162,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo, name, avat
     const meldung = hinweis(dienst.daten().alt ? VERLOREN : "");
     box.replaceChildren(
       zeile,
-      hinweis("Datenschutz: Erst wenn du mitmachst, werden Spielername, Titel, Power, Avatar-Nummer und eine zufällige Kennung an unseren Speicher bei Supabase (EU) gesendet. Dabei wird technisch auch deine IP-Adresse verarbeitet; gegen Missbrauch zählen wir neue Einträge kurz unter einem Hash davon. Name, Titel, Power und Avatar sehen alle Mitspieler. Nimm nicht deinen echten Namen. Du kannst deinen Eintrag hier jederzeit löschen. Fragen zum Datenschutz: HB Labs, 1221game.hblabs@gmail.com"),
+      hinweis("Datenschutz: Erst wenn du mitmachst, werden Spielername, Titel, Power, Avatar-Nummer und zwei zufällige Kennungen an unseren Speicher bei Supabase (EU) gesendet. Eine Kennung steckt in deinem Spielstand, damit du nach einem Gerätewechsel nicht doppelt in der Liste stehst. Dabei wird technisch auch deine IP-Adresse verarbeitet; gegen Missbrauch zählen wir neue Einträge kurz unter einem Hash davon. Name, Titel, Power und Avatar sehen alle Mitspieler. Nimm nicht deinen echten Namen. Du kannst deinen Eintrag hier jederzeit löschen. Fragen zum Datenschutz: HB Labs, 1221game.hblabs@gmail.com"),
       schalter,
       knopf("Mitmachen", "", async () => {
         if (!ja.checked) return (meldung.textContent = "Ohne dein Ja wird nichts gesendet.");

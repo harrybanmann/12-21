@@ -16,6 +16,7 @@ import { gleiten } from "./bedienung.js?v=232";
 import { fehlen } from "./antwort.js?v=232";
 import { karte as ausbauKarte, karteHtml as ausbauHtml, knopfUhr, laufText, wirkungZeigen } from "./ausbau-karte.js?v=232";
 import { restKurz } from "./bauzeit.js?v=232";
+import { duesen } from "./duesen.js?v=232";
 import { aufstellen, auffahren, ausruesten, buehneHtml, linienZeichnen, neuOffen, platzHtml, titelVon, ueberspringen, vaterSatz, wechseln } from "./zentrale.js?v=232";
 import { schleifenFilm } from "./anim.js?v=232";
 import { gebaut as teilGebaut, karteHtml, leuchten, naechster } from "./bauteil-ansicht.js?v=232";
@@ -737,10 +738,10 @@ export function mechSeite(fenster, api) {
       const b = t.querySelector(".pb");
       if (b && b.dataset.b !== bild[i]) b.style.background = b.dataset.b = bild[i];
     });
-    for (const [id, da, url] of [["#zd-beute", dr.level() || nr, `bilder/sammler/${nr + 1}.webp`], ["#zd-kampf", zd, "buehne/s/zieldrohne/" + String(zd).padStart(2, "0") + ".webp"]]) {
+    for (const [id, da, url, art, evo] of [["#zd-beute", dr.level() || nr, `bilder/sammler/${nr + 1}.webp`, "beute", nr + 1], ["#zd-kampf", zd, "buehne/s/zieldrohne/" + String(zd).padStart(2, "0") + ".webp", "kampf", zd]]) {
       const d = q(id);
       d.hidden = !da;
-      if (da && d.dataset.b !== url) d.style.backgroundImage = `url(${(d.dataset.b = url)})`;
+      if (da && d.dataset.b !== url) (d.style.backgroundImage = `url(${(d.dataset.b = url)})`), (d.innerHTML = duesen(art, evo));
     }
     holoWerte = [{ nr: 7, name: "DPS", wert: zahl(w.dps) }, sd.stufe() && { nr: 6, name: "Schild", wert: zahl(api.schildLeben(sd.anteil())) }, (dr.level() || nr) && { nr: 2, name: "Drohne", wert: dr.level() + "/12" }, zd && { nr: 5, name: "Ziel-Drohne", wert: zd + "/12" }].filter(Boolean);
     const zu = [!rak.offen && 8, !sd.hatPlan() && !sd.stufe() && 6].filter(Boolean);
@@ -830,7 +831,9 @@ export function mechSeite(fenster, api) {
     const wert = s.querySelector(".wert");
     if (tab === 2) {
       const nr = dr.nr();
-      s.querySelector(".sdrohne").style.backgroundImage = `url(bilder/sammler/${nr + 1}.webp)`;
+      const sd = s.querySelector(".sdrohne");
+      sd.style.backgroundImage = `url(bilder/sammler/${nr + 1}.webp)`;
+      if (sd.dataset.nr !== String(nr)) (sd.dataset.nr = nr), (sd.innerHTML = duesen("beute", nr + 1));
       txt(wert, "Evo " + dr.evo() + " · " + api.qualitaet(nr));
     }
     if (tab === 5) txt(wert, "Evo " + api.zielDrohne.evo());

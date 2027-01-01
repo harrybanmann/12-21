@@ -147,3 +147,8 @@ i.zschiene.r{left:auto;right:0;scale:-1 1}
 #buehne :is(#pultbild,#vater,#vatertipp,#vatertipp2,#pult,#vschatten){transform:scale(.72);transform-origin:bottom left;translate:0 -54px;z-index:3}
 .uhtml #ausruestung-bereich #mechbild{left:calc(50% - var(--kx,.5)*224px)}
 #plattform{left:calc(50% - 142px)}
+/* Schub an den Drohnen-Düsen (js/duesen.js) */
+.duese{position:absolute;width:9%;height:30%;margin-left:-4.5%;transform-origin:50% 0;border-radius:50% 50% 50% 50% / 20% 20% 80% 80%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(70% 55% at 50% 12%,white 0 22%,rgb(159 232 255) 45%,rgb(47 141 255 / .53) 70%,transparent 100%),linear-gradient(rgb(127 212 255 / .8),rgb(42 107 255 / 0) 85%)}
+:host(:not([data-effekte=aus])) .duese{animation:duese .14s calc(var(--i)*-.05s) ease-in-out infinite alternate}
+@keyframes duese{from{scale:1 .75;opacity:.75}to{scale:.88 1.15;opacity:1}}
+@media (prefers-reduced-motion:reduce){:host .duese{animation:none!important}}

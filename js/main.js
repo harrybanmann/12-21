@@ -4146,12 +4146,14 @@ const istProbe = () => !!stand.gemeinsam.probe || speichernGesperrt;
 
 // Online-Sicherung: ohne Freigabe (js/onlinestand.js) bleibt sie unsichtbar und sendet nichts.
 let onlineErsetzt = () => {};
+let onlineSicherung = null; // die Rangliste schaltet sie mit ein
 function onlineStarten() {
   if (!ablage) return; // ohne Speicher ginge der Code verloren
   const zu = () => istProbe() || woanders;
   const dienst = onlineDienst({ stand: () => stand, zu, uebernehmen: (neu) => importUebernehmen({ stand: neu }) === true });
   if (!dienst.aktiv) return;
   onlineErsetzt = dienst.ersetzt;
+  onlineSicherung = dienst;
   fern.push({ name: "Online-Stand", da: () => !!dienst.daten().code, loeschen: dienst.loeschen });
   const box = el("div");
   $("import-klappe").after(box);
@@ -4173,7 +4175,8 @@ function ranglisteStarten() {
   // Wer schon vor dem Profil in der Rangliste war, behält Name und Avatar.
   const fig = () => stand.gemeinsam.figur, alt = dienst.daten(); // stand wechselt beim Laden eines Spielstands
   if (alt.ja && !fig().name) (fig().name = alt.name), (fig().avatar = Math.min(alt.avatar || 0, bauteile.evo()));
-  const teile = { dienst, el, zahl, spieler, evo: () => bauteile.evo(), name: () => fig().name, avatar: () => fig().avatar, titel: titelName };
+  const teile = { dienst, el, zahl, spieler, evo: () => bauteile.evo(), name: () => fig().name, avatar: () => fig().avatar, titel: titelName, online: () => onlineSicherung };
+  spiel(); // vor der ersten Sicherung, damit jeder Online-Stand die Kennung trägt
   const zeigen = ranglisteSeite({ ...teile, box: $("rangliste-inhalt"), profil: () => (fensterSchliessen("rangliste-fenster"), heldInfo()) });
   ranglisteImProfil = ranglisteSeite({ ...teile, box: $("profil-rangliste") });
   ranglisteDabei = () => dienst.daten().ja;

@@ -9,3 +9,11 @@ await ranglisteSeite({ box, dienst, el, zahl: String, spieler: () => ({}), evo: 
 const zeilen = box.kinder.find((k) => k.klasse === "rang-liste").kinder.map((z) => z.kinder.find((k) => k.klasse === "rang-name"));
 assert.deepEqual(zeilen.map((n) => [n.text, n.kinder.map((k) => k.text)]), [["Nova", []], ["Rex", ["Bitcoin-Legende"]], ["Alt", []], ["Ich", ["Boss-Schreck"]]]);
 console.log("titel-anzeige: ok");
+
+// Rangliste nur mit Online-Sicherung: Sagt der Server „nicht gesichert“, steht der Knopf da und schaltet sie ein.
+{
+  let ein = 0;
+  const kasten = el("div"), d = { ...dienst, liste: async () => ({ ...(await dienst.liste()), gesichert: false }) };
+  await ranglisteSeite({ box: kasten, dienst: d, el, zahl: String, spieler: () => ({}), evo: () => 1, name: () => "Ich", avatar: () => 1, online: () => ({ daten: () => ({}), einschalten: async () => (ein++, "ok") }) })();
+  assert.match(JSON.stringify(kasten, (k, v) => (k === "parent" ? undefined : v)), /Online-Sicherung einschalten/);
+}

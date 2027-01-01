@@ -261,7 +261,7 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }
     m.setAttribute("role", "status");
     box.replaceChildren(
       titel(),
-      hinweis("Freiwillig. Damit holst du dein Spiel auf ein anderes Gerät oder nach einem Verlust zurück."),
+      hinweis("Damit holst du dein Spiel auf ein anderes Gerät oder nach einem Verlust zurück. Für die Rangliste ist sie Pflicht, sonst ist sie freiwillig."),
       hinweis("Datenschutz: Erst wenn du es einschaltest oder einen Code lädst, werden dein Spielstand, eine zufällige Geräte-Kennung und ein Hash deines Codes an unseren Speicher bei Supabase (EU) gesendet. Dabei wird technisch auch deine IP-Adresse verarbeitet; gegen Missbrauch zählen wir Anfragen kurz unter einem Hash davon. Dein Profil-Name bleibt auf dem Gerät. Im Spielstand steckt auch die Zufalls-Kennung der Rangliste, damit du nach einem Gerätewechsel nicht doppelt stehst. Wir behalten die letzten 5 Stände. Wird 12 Monate lang nichts gesichert, löschen wir sie (ganz neue, nur einmal gesicherte Stände mit Level unter 5 schon nach 30 Tagen). Du kannst alles hier jederzeit löschen. Fragen zum Datenschutz: HB Labs, 1221game.hblabs@gmail.com"),
       schalter,
       knopf("Einschalten", "", () => {
@@ -294,6 +294,7 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }
   const ende = () => {
     const reihe = el("div", "knopf-paar");
     reihe.append(
+      hinweis("Ohne Online-Sicherung sehen andere deinen Ranglisten-Eintrag nicht."),
       halteKnopf("Code ist notiert: auf diesem Gerät ausschalten", () => (dienst.ausschalten(), zeigen("Ausgeschaltet. Dein Online-Stand bleibt mit dem Code abrufbar."))),
       halteKnopf("Online-Stand löschen", () => machen(() => dienst.loeschen(), "Dein Online-Stand ist gelöscht. Auf dem Gerät ist alles noch da.")),
     );

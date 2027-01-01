@@ -51,7 +51,7 @@ import { permaSystem } from "./perma.js?v=215";
 import { G } from "./gemini.js?v=215";
 import { drohneMalen } from "./drohne-bild.js?v=215";
 import { sammelFlug } from "./sammel-flug.js?v=215";
-import { buehneStarten, buehneZeigen, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=215";
+import { buehneStarten, buehneZeigen, buehnenFenster, heilStufe, kulisseLaden, nachGegnern } from "./buehne.js?v=215";
 import { lookAnwenden, lookNr, METALLE, metallFarbe } from "./look.js?v=215";
 import { versionBeiRueckkehr, versionPruefen } from "./version.js?v=215";
 import "./ohne-netz.js?v=215";
@@ -390,10 +390,10 @@ let siegFenster = 0; // wartet das Sieg-Fenster noch auf die Boss-Explosion?
 let heimfahrt = null; // Harry 29.12.2026: nach dem Boss fährt der Mech in den Bunker, der Bunker reist durch die Zeit. Der Kampf ruht so lange
 // Liefert false, wenn die Bühne die Fahrt nicht zeigen kann; dann kommt das Fenster wie bisher
 function heimfahrtStarten(za, fertig) {
-  const b = buehneFenster?.BUEHNE;
+  const b = buehnenFenster()?.BUEHNE;
   let uhr = 0;
   const tippen = () => Date.now() - start > 1500 && schluss(); // der Finger vom Kampf davor überspringt nicht
-  const wo = [window, buehneFenster];
+  const wo = [window, buehnenFenster()];
   const schluss = () => {
     if (!heimfahrt) return;
     heimfahrt = null;
@@ -746,9 +746,9 @@ function effekt(box, pfad, o = {}) {
 }
 
 // Der Mech des Zeitalters als kleines Bild für die Kopfzeile, gemalt von der Bühne.
-let mechBild = "", mechBildFuer = 0, buehneFenster = null;
+let mechBild = "", mechBildFuer = 0;
 function mechBildHolen() {
-  const b = buehneFenster;
+  const b = buehnenFenster();
   if (!b || !b.BUEHNE) return;
   const nr = bauteile.evo();
   if (mechBildFuer === nr || !b.BUEHNE.fertig(nr)) return;
@@ -797,7 +797,7 @@ function kampfZeichnen() {
   schreib("spieler-leben", zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben)));
 
   const beute = Math.max(0, ...z.gegner.filter((g) => !g.boss && !g.zwischen && !g.farb) /* Farb-Welle zahlt ohne Gold-Bonus (Balancing) */.map((g) => g.beute || 0));
-  if (beute && !heimfahrt) goldZeigen($("arena"), (c) => !!buehneFenster?.GOLDBILD?.(c, zeitalter().nummer), () => goldLohn(beute));
+  if (beute && !heimfahrt) goldZeigen($("arena"), (c) => !!buehnenFenster()?.GOLDBILD?.(c, zeitalter().nummer), () => goldLohn(beute));
   // Der Vorschau-Chip „Evo n ▶“ gehört nur in den Kampf.
 
   lookAnwenden(look());
@@ -2392,7 +2392,6 @@ function sammlerBildSetzen() {
 }
 $("arena").append(sammler);
 drohneMalen(sammler);
-const buehnenFenster = () => document.getElementById("buehne")?.contentWindow;
 const flug = sammelFlug({ arena: $("arena"), sammler, tempo: () => (stand ? spielTempo() : 1), fenster: () => { const w = buehnenFenster(); if (w && !w.GELDFANG) w.GELDFANG = (stueck) => flug.gefangen(stueck); return w; } });
 
 // Wechselt das Zeitalter sofort und gibt das Sieg-Fenster zurück: Wer aufruft, bestimmt, wann es aufgeht.
@@ -2875,7 +2874,7 @@ function kampfToene(z) {
       const waffe = bauteile.evo();
       ton.spielen(waffe > 1 && neuAn("sound") ? "waffe" + waffe : "schuss");
     }
-    else if ((e.art === "zauber" || (e.art === "heldZauber" && e.was === "zauber")) && !(buehneFenster && daten.faehigkeiten.aktiv.some((a) => a.id === (e.id || e.was)))) ton.spielen("rakete"); // Raketen tönen beim sichtbaren Start in der Bühne
+    else if ((e.art === "zauber" || (e.art === "heldZauber" && e.was === "zauber")) && !(buehnenFenster() && daten.faehigkeiten.aktiv.some((a) => a.id === (e.id || e.was)))) ton.spielen("rakete"); // Raketen tönen beim sichtbaren Start in der Bühne
     else if (e.art === "nachladen") ton.spielen("nachladen");
     else if (e.art === "heldTod") ton.spielen("tod");
   }
@@ -4143,17 +4142,16 @@ function ladeFehler(fehler) {
 
 async function start() {
   versionPruefen();
-  const buehneDa = new Promise((ok) => buehneStarten($("szene"), ok)); // lädt neben den Daten
+  // lädt neben den Daten
+  buehneStarten($("szene"), (b) => {
+    b.KLANG = (name) => ton.spielen(name); // Schüsse, Treffer, Zerstörung und Raketen-Einschlag, wenn sie zu sehen sind
+    mechBildFuer = 0; // kleines Bild in der Leiste neu malen
+  });
   try {
     daten = geldDaten(await datenLaden());
   } catch (fehler) {
     return ladeFehler(fehler);
   }
-  buehneDa.then((b) => {
-    buehneFenster = b;
-    b.KLANG = (name) => ton.spielen(name); // Schüsse, Treffer, Zerstörung und Raketen-Einschlag, wenn sie zu sehen sind
-    mechBildFuer = 0; // kleines Bild in der Leiste neu malen
-  });
   fenster.nehmen(); // vor dem Laden: ab hier schreibt kein älteres Fenster mehr
   testEnde(ablage, daten.zeitalter);
   stand = speicher.laden() || mitStartgeld(speicher.neuerStand(daten.einstellungen.startZeitalter));
@@ -4372,8 +4370,8 @@ async function start() {
     schild,
     schildLeben: (anteil) => maxLeben() * anteil,
     ansicht: aussehenEvo,
-    malen: (c) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(aussehenEvo()) && buehneFenster.MECHBILD(c),
-    schildMalen: (c, dt) => buehneFenster && buehneFenster.BUEHNE && buehneFenster.BUEHNE.fertig(aussehenEvo()) && buehneFenster.SCHILDBILD(c, schildTon(), dt),
+    malen: (c) => buehnenFenster()?.BUEHNE?.fertig(aussehenEvo()) && buehnenFenster().MECHBILD(c),
+    schildMalen: (c, dt) => buehnenFenster()?.BUEHNE?.fertig(aussehenEvo()) && buehnenFenster().SCHILDBILD(c, schildTon(), dt),
     skin: mechSkin,
     lookFarbe: (art, n) => (art === "metall" ? metallFarbe(n) : art === "rahmen" ? daten.look[n - 1] : NEON_FARBEN[n - 1].farbe),
     // „metall“ ist eine zweite Reihe für den Rahmen (13 bis 24). Steht dort eins, ist in der Farbreihe nichts gewählt

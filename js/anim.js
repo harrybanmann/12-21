@@ -1,7 +1,7 @@
 // Spiel-Effekte (Animations-Chat, Harry 25.12.). Haengt sich nur an Klicks und DOM-Aenderungen an, aendert keinen Spiel-Code.
 // Effekte aus: nichts; sparsam: halb so viele Teilchen. Gezeichnet wird nur, solange etwas laeuft (iPhone-Akku).
 // Weitere Effekte; nur hier geladen, damit index.html eine Zeile behaelt. ?v ueberall gleich wie in index.html.
-import { nachGegnern } from "./buehne.js?v=215";
+import { buehnenFenster, nachGegnern } from "./buehne.js?v=215";
 import "./anim-dungeon.js?v=215";
 import "./anim-belohnung.js?v=215";
 import { blitzen, geradeGekauft } from "./tipp.js?v=215";
@@ -104,7 +104,7 @@ function buehne() {
 // 1) Zeitreise: der schraege Zeitriss am Himmel reisst auf und zieht den Mech hinein.
 // Riss und Mech werden sofort beim Antippen geholt, danach setzt das Spiel alles zurueck.
 export function zeitreise() {
-  const { f, r } = buehne(), win = f?.contentWindow, doc = f?.contentDocument;
+  const { f, r } = buehne(), win = buehnenFenster(), doc = f?.contentDocument;
   const bild = doc?.querySelector("#tz .ri"), riss = new Image();
   riss.src = bild?.getAttribute("src") ? bild.src : "buehne/tz/riss1.webp";
   let mech = document.createElement("canvas");

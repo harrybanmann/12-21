@@ -217,7 +217,12 @@ function anzeigen() {
 
   // Gemalte Schrift, auch in der Bühne (eigenes Fenster)
   const leinwand = (win) => {
-    const p = win.CanvasRenderingContext2D.prototype;
+    let p;
+    try {
+      p = win.CanvasRenderingContext2D.prototype;
+    } catch {
+      return; // Rahmen konnte nicht laden, darin liegt eine fremde Fehlerseite
+    }
     for (const n of ["fillText", "strokeText", "measureText"]) {
       const alt = p[n];
       p[n] = function (s, ...rest) { return alt.call(this, t(String(s)), ...rest); };

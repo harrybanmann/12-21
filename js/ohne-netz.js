@@ -1,7 +1,7 @@
 // Installierte App ohne Netz: sw.js merkt sich, was schon geladen wurde. Erst nach dem Start, damit nichts den ersten Kampf bremst.
-import { nachGegnern } from "./buehne.js?v=215";
+import { buehnenFenster, nachGegnern } from "./buehne.js?v=215";
 
-export async function ohneNetz({ nav = navigator, fenster = [window, document.getElementById("buehne")?.contentWindow], sicher = location.protocol === "https:", installiert = nav.standalone || matchMedia("(display-mode: standalone)").matches } = {}) {
+export async function ohneNetz({ nav = navigator, fenster = [window, buehnenFenster()], sicher = location.protocol === "https:", installiert = nav.standalone || matchMedia("(display-mode: standalone)").matches } = {}) {
   try {
     if (!nav.serviceWorker || !sicher) return; // lokale Testserver bleiben ohne
     const an = await nav.serviceWorker.register("sw.js?v=215"), dienst = an.installing || an.waiting || an.active;

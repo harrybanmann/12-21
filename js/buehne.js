@@ -11,24 +11,44 @@ let ruhigFertig;
 // Danach erst Effekte und Symbole (2,7 MB): Sonst nehmen sie den Gegnern des ersten Kampfs die Leitung weg
 export const nachGegnern = new Promise((ok) => (ruhigFertig = ok));
 const vorher = new WeakMap(); // Gegner -> Leben beim letzten Zeichnen
-const B = () => rahmen && rahmen.contentWindow && rahmen.contentWindow.BUEHNE;
+// Konnte die Bühne nicht laden (Netz weg), liegt eine fremde Fehlerseite im Rahmen und jeder Zugriff wirft: dann gilt sie als nicht da und das Spiel läuft weiter
+export const buehnenFenster = () => {
+  try {
+    const w = rahmen?.contentWindow;
+    void w?.BUEHNE;
+    return w || undefined;
+  } catch {}
+};
+const B = () => buehnenFenster()?.BUEHNE;
+// Nicht geladen heißt: fremde Seite, oder fertig geladen und trotzdem ohne Bühne. Lädt sie nur langsam, wird gewartet
+const gescheitert = () => {
+  const w = buehnenFenster();
+  return !w || (!w.BUEHNE && w.document?.readyState === "complete" && w.location.href !== "about:blank");
+};
 
 export function buehneStarten(szene, fertig) {
-  rahmen = document.createElement("iframe");
-  rahmen.id = "buehne";
-  rahmen.title = "Kampf";
-  rahmen.tabIndex = -1;
-  rahmen.setAttribute("aria-hidden", "true");
-  rahmen.src = "buehne/index.html?v=215";
-  rahmen.addEventListener("load", () => {
-    rahmen.contentWindow.ZAHL = zahl;
-    fertig(rahmen.contentWindow);
-  });
+  const laden = () => {
+    rahmen?.remove(); // immer ein frischer Rahmen: in einem gescheiterten lädt nicht jeder Browser neu
+    rahmen = document.createElement("iframe");
+    rahmen.id = "buehne";
+    rahmen.title = "Kampf";
+    rahmen.tabIndex = -1;
+    rahmen.setAttribute("aria-hidden", "true");
+    rahmen.src = "buehne/index.html?v=215";
+    rahmen.addEventListener("load", () => {
+      const w = buehnenFenster();
+      if (!w?.BUEHNE) return;
+      w.ZAHL = zahl;
+      fertig(w); // auch nach jedem neuen Laden
+    });
+    szene.prepend(rahmen);
+  };
+  laden();
+  setInterval(() => !document.hidden && gescheitert() && laden(), 5000).unref?.();
   // Ohne Startbild (Neuladen, Sprachwechsel) stand der Mech kurz ohne Welt in der Ecke: erst zeigen, wenn beides da ist.
   // Hängt ein Bild, kommt die Bühne nach 8 Sekunden trotzdem
   szene.classList.add("laedt");
   Promise.race([nachStart, new Promise((ok) => setTimeout(ok, 8000))]).then(() => szene.classList.remove("laedt"));
-  szene.prepend(rahmen);
 }
 
 // Heilung der Welt nach Zeitreisen (FRAGE-121: Run 1–2 / 3–6 / 7–14 / 15+), Bild 5 „Befreit“ nach dem Endboss ab Run 15 (FRAGE-122).
@@ -58,7 +78,7 @@ export const kreuzerHinten = (z, o) => !z.boss && !o.dungeon && !z.kosmos && kre
 export function buehneZeigen(z, o) {
   const b = B();
   if (!b) return;
-  const w = rahmen.contentWindow;
+  const w = buehnenFenster();
   // Vor dem Aufstieg schon die Welt des nächsten Zeitalters
   if (z.stufe >= 90 && !z.kosmos && voraus !== o.za) {
     voraus = o.za;

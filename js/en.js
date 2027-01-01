@@ -1753,6 +1753,11 @@ export default {
   "Evo {0}{1} ·": "Evo {0}{1} ·",
   "{0}Level {1}/12": "{0}Level {1}/12",
   // neuigkeiten.json
+  "Raketen sind in höchstens einer Minute fertig und das Lager füllt sich auch, während das Spiel zu ist": "Missiles are ready in at most one minute, and storage fills up while the game is closed",
+  "Neu im Tech-Baum 1 und 2: „Raketen-Lager“ statt „Zähigkeit“, jede Stufe eine Rakete mehr je Sorte": "New in tech trees 1 and 2: “Missile Storage” replaces “Toughness”, one more missile of each type per tier",
+  "Raketen kommen öfter, dafür macht jede einzelne entsprechend weniger Schaden": "Missiles come more often, so each one deals correspondingly less damage",
+  "„Evo 2“ steht jetzt auf der Rakete, und beim Erreichen kommt ein Info-Bild": "Missiles now show “Evo 2”, with an info card when you reach it",
+  "Englische Meldungen, die teils deutsch blieben, sind jetzt englisch": "Some messages that stayed German in the English game are now English",
   "Jede Farbe für das Ausbau-Schild gibt es jetzt auch umgedreht, zum Beispiel Gelb auf Schwarz": "Every upgrade sign color now comes swapped too, for example yellow on black",
   "Du findest die Wahl in den Einstellungen unter „Anzeige“": "You can find the choice in the settings under “Display”",
   "Auch das Muster „Ausbauen“ in den Einstellungen tauscht beim Antippen die Farben": "The “Upgrade” sample in the settings now swaps its colors when you tap it, too",

@@ -1,4 +1,5 @@
 [
+  {"version": 226, "punkte": ["Raketen sind in höchstens einer Minute fertig und das Lager füllt sich auch, während das Spiel zu ist", "Neu im Tech-Baum 1 und 2: „Raketen-Lager“ statt „Zähigkeit“, jede Stufe eine Rakete mehr je Sorte", "Raketen kommen öfter, dafür macht jede einzelne entsprechend weniger Schaden", "„Evo 2“ steht jetzt auf der Rakete, und beim Erreichen kommt ein Info-Bild", "Englische Meldungen, die teils deutsch blieben, sind jetzt englisch"]},
   {"version": 225, "punkte": ["Jede Farbe für das Ausbau-Schild gibt es jetzt auch umgedreht, zum Beispiel Gelb auf Schwarz", "Du findest die Wahl in den Einstellungen unter „Anzeige“"]},
   {"version": 224, "punkte": ["Auch das Muster „Ausbauen“ in den Einstellungen tauscht beim Antippen die Farben"]},
   {"version": 223, "punkte": ["Der Ausbauen-Knopf tauscht beim Antippen die Farben, passend zu deinem Schild"]},

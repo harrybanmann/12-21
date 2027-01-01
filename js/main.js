@@ -1867,8 +1867,13 @@ function raketenAusbau() {
       faehigkeitenZeichnen();
     };
     info.onclick = () => faehigkeitInfo(ausbau.nr);
-    karte.append(el("b", ""), el("p", "rk-stufe"), el("p", "rk-wert"), reihe, bau, info);
-    box.append(karte, el("div", "rk-raster")); // Knopf oben, sonst muss man an allen Kacheln vorbei
+    const kopf = el("div", "rk-kopf"), zeile = el("div", "rk-zeile"), stufen = el("div", "rk-stufen");
+    kopf.append(el("b", ""), el("span", "rk-wert"));
+    stufen.append(...Array.from({ length: 12 }, () => el("i", "")));
+    zeile.append(el("span", "rk-stufe"), stufen);
+    reihe.append(bau);
+    karte.append(kopf, zeile, reihe, info);
+    box.append(el("div", "rk-raster"), karte); // Aufbau wie das Bauteile-Fenster (Harry 01.01.)
     $("faehigkeiten-box").prepend(box);
     setInterval(() => box.offsetParent && raketenAusbau(), 500);
   }
@@ -1876,32 +1881,34 @@ function raketenAusbau() {
   box.hidden = !da.length;
   if (!da.length) return;
   if (!da.some((w) => w.nr === ausbau.nr)) ausbau.nr = raketeBillig() ?? da[0].nr;
-  const kurz = (t) => t.replace(/^Schaden /, ""), raster = box.lastChild;
+  const kurz = (t) => t.replace(/^Schaden /, ""), raster = box.firstChild;
   const geht = (w) => w.level < 12 && geld >= faehigkeiten.levelKosten(w.nr);
   if (raster.children.length !== da.length)
     raster.replaceChildren(...da.map((w) => {
       const k = el("button", "rk-kachel");
       k.type = "button";
-      k.append(el("i", ""), el("b", "", w.name), el("small", ""), el("em", "", "▲"));
+      k.append(el("i", ""), el("small", ""), el("em", "", "↑"));
       k.onclick = () => ((ausbau.nr = +k.dataset.nr), raketenAusbau());
       return k;
     }));
   da.forEach((w, i) => {
-    const k = raster.children[i], text = w.level < 12 ? kurz(w.wirkung) + " › " + kurz(w.naechste) : kurz(w.wirkung);
+    const k = raster.children[i];
     k.dataset.nr = w.nr;
     k.firstChild.style.backgroundImage = grafik.faehigkeitBild(w);
-    k.children[1].textContent !== w.name && (k.children[1].textContent = w.name);
-    k.children[2].textContent !== text && (k.children[2].textContent = text);
+    k.setAttribute("aria-label", w.name);
+    k.children[1].textContent !== "Lv " + w.level && (k.children[1].textContent = "Lv " + w.level);
     k.lastChild.hidden = !geht(w);
+    k.classList.toggle("up", geht(w));
     k.setAttribute("aria-pressed", w.nr === ausbau.nr);
   });
-  const w = da.find((x) => x.nr === ausbau.nr), [name, stufeP, wert, reihe, bau] = box.firstChild.children, voll = w.level >= 12;
+  const w = da.find((x) => x.nr === ausbau.nr), [kopf, zeile, reihe] = box.lastChild.children, [name, wert] = kopf.children, [stufeP, stufen] = zeile.children, bau = reihe.lastChild, voll = w.level >= 12;
   const preis = voll ? 0 : faehigkeiten.levelKosten(w.nr), n = voll ? 0 : ausbau.mal ? Math.min(ausbau.mal, 12 - w.level) : Math.max(1, Math.min(12 - w.level, Math.floor(geld / preis)));
   const setzen = (e, t) => e.textContent !== t && (e.textContent = t);
   setzen(name, w.name);
   setzen(stufeP, voll ? "Level 12/12" : "Level " + w.level + " › " + (w.level + n));
-  setzen(wert, voll ? w.wirkung : w.wirkung + " › " + kurz(w.naechste) + (n > 1 ? " je Level" : ""));
-  for (const k of reihe.children) k.setAttribute("aria-pressed", +k.dataset.mal === ausbau.mal);
+  [...stufen.children].forEach((x, i) => (x.className = i < w.level ? "an" : i < w.level + n ? "neu" : ""));
+  setzen(wert, voll ? kurz(w.wirkung) : kurz(w.wirkung) + " › " + kurz(w.naechste) + (n > 1 ? " je Level" : ""));
+  for (const k of [...reihe.children].slice(0, 3)) k.setAttribute("aria-pressed", +k.dataset.mal === ausbau.mal);
   bau.dataset.n = n;
   bau.classList.toggle("arm", voll || geld < n * preis);
   setzen(bau.firstChild, voll ? (w.wartet ? "Bauplan fehlt" : "Fertig") : "Ausbauen");

@@ -55,7 +55,7 @@
 .uhtml #bk #bauen:not(#_):not(#_) { flex: 1; min-width: 0; width: auto; height: 50px; min-height: 0; padding: 0 28px !important; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 26px stretch !important; font: 700 16px/19px Rajdhani, Inter, sans-serif !important; }
 .uhtml #bk #bauen:is(.arm, .zu):not(#_):not(#_) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #e4dccb !important; }
 #bk #bauen span, #bk #bauen small { display: block; white-space: nowrap; letter-spacing: 0; }
-#bk #bauen small { font-size: 14px; line-height: 16px; text-transform: none; }
+#bk #bauen small { font-size: 13px; line-height: 16px; text-transform: none; }
 /* Gesperrt oder fertig: Es steht nur der Grund auf dem Knopf, nie zwei Texte übereinander */
 #bk #bauen.zu span { display: none; }
 

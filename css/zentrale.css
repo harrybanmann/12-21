@@ -143,3 +143,7 @@ i.zschiene{position:absolute;z-index:2;left:0;bottom:6px;width:11px;height:348px
 i.zschiene::before,i.zschiene::after{content:"";position:absolute;left:0;top:-7px;width:17px;height:10px;border:1px solid var(--z-stahl-dunkel);border-radius:0 4px 4px 0;background:radial-gradient(circle 3px at 11px 50%,var(--z-niet) 45%,var(--z-boden-0) 60%),linear-gradient(var(--z-stahl-hell),var(--z-stahl))}
 i.zschiene::after{top:auto;bottom:-7px}
 i.zschiene.r{left:auto;right:0;scale:-1 1}
+/* Harry 01.01.2027: Pult und Figur im Hintergrund, der Mech in der Mitte */
+#buehne :is(#pultbild,#vater,#vatertipp,#vatertipp2,#pult,#vschatten){transform:scale(.72);transform-origin:bottom left;translate:0 -54px;z-index:3}
+.uhtml #ausruestung-bereich #mechbild{left:calc(50% - var(--kx,.5)*224px)}
+#plattform{left:calc(50% - 142px)}

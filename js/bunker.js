@@ -92,13 +92,13 @@ export function bunkerSeite(wurzel, bunker, api) {
   const karte = wurzel.querySelector(".karte");
   karte.innerHTML = '<h2>Bunker</h2><style>.wehr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.ow-raub{width:100%;min-height:44px;margin-top:6px;border:1px solid #ff8a6a;border-radius:8px;background:#2a100acc;color:#ffd9cc;font:700 14px Rajdhani,Inter,sans-serif}.ow-raub[hidden]{display:none}.ow{width:100%;border-radius:9px;display:block}.raum{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:center/cover}</style>' +
     '<p class="hinweis">Verteidigung</p><canvas class="ow" width="640" height="360" role="img" aria-label="Angriff auf den Bunker"></canvas><button type="button" class="ow-raub" hidden></button>' + ausbauHtml("bw", WEHR.map((w) => ({ name: w[0], bild: "center/contain no-repeat" }))) +
-    '<p class="hinweis bunker-funk" style="font-family:monospace;border:3px ridge #3b4a66;border-radius:8px"></p><div class="ansicht" hidden></div><div class="bunker-raster">' + REIHE.map((i) => '<button type="button" class="bunker-modul" data-i="' + i + '"><img loading="lazy" src="bilder/bunker/' + MODULE[i][0] + '.webp" alt=""><b>' + MODULE[i][1] + "</b><span></span><i></i><em></em></button>").join("") + '</div><div class="bunker-leiste" hidden>' + ausbauHtml("bs", []) + '<button type="button" class="bunker-modul ansehen" style="width:100%"><b>Raum ansehen</b></button></div>';
+    '<p class="hinweis bunker-funk" style="font-family:monospace;border:3px ridge #3b4a66;border-radius:8px"></p><div class="ansicht" hidden></div><div class="bunker-schacht"><div class="bunker-raster">' + REIHE.map((i) => '<button type="button" class="bunker-modul" data-i="' + i + '"><img loading="lazy" src="bilder/bunker/' + MODULE[i][0] + '.webp" alt=""><b>' + MODULE[i][1] + "</b><span></span><i></i><em></em></button>").join("") + '</div></div><div class="bunker-leiste">' + ausbauHtml("bs", REIHE.map((i) => ({ name: MODULE[i][1], bild: "url(bilder/bunker/" + MODULE[i][0] + ".webp) center/cover no-repeat" })), "quadrat") + '<button type="button" class="bunker-modul ansehen" style="width:100%"><b>Raum ansehen</b></button></div>';
   const knoepfe = [...karte.querySelectorAll(".bunker-modul[data-i]")], leiste = karte.querySelector(".bunker-leiste");
-  const ansicht = karte.querySelector(".ansicht"), raster = karte.querySelector(".bunker-raster");
+  const ansicht = karte.querySelector(".ansicht"), raster = karte.querySelector(".bunker-schacht");
   const starten = oberwelt(karte.querySelector(".ow"), () => ({ za: api.za(), evo: api.evo(), geschuetz: api.wehr()[0], mauer: api.wehr()[1], mauerStufe: api.wehr()[1], drohne: api.drohne?.() })); // Mauer: Stufen 1-12 abgenommen (26.12.)
-  querschnittLeben(raster, () => REIHE.flatMap((i, platz) => (api.stand()[i] > 0 ? [platz] : [])));
+  querschnittLeben(raster.firstChild, () => REIHE.flatMap((i, platz) => (api.stand()[i] > 0 ? [platz] : [])));
   const raubKnopf = karte.querySelector(".ow-raub");
-  let offen = -1, wahl = -1, gezeigt = 0, wWahl = 0, raumKarte = null, laedt = "";
+  let offen = -1, wahl = 0, gezeigt = 0, wWahl = 0, raumKarte = null, laedt = "";
   // Kaufen in beiden Karten gleich; ab = Zeitalter der nächsten Stufe
   const bauen = (stufe, ab, darf, tun) => {
     const lauf = api.ausbauLauf("bunker");
@@ -126,7 +126,13 @@ export function bunkerSeite(wurzel, bunker, api) {
     b.classList.toggle("leer", !s);
     b.classList.toggle("bereit", !api.ausbauLauf("bunker") && bunker.darf(i) && api.guthaben() >= bunker.preis(s));
   };
-  const wahlKarte = ausbauKarte(karte.querySelector("#bs-ab"), { neu: () => zeichnen(), kaufen: () => bauen(api.stand()[wahl], abRaum(wahl), bunker.darf(wahl), () => bunker.kaufen(wahl)) });
+  // Gewählten Raum in die Mitte des Ausschnitts rollen, die Seite selbst bleibt stehen
+  const zeigen = (i) => {
+    wahl = i;
+    const b = knoepfe.find((k) => +k.dataset.i === i);
+    raster.scrollTop = b.offsetTop - (raster.clientHeight - b.offsetHeight) / 2;
+  };
+  const wahlKarte = ausbauKarte(karte.querySelector("#bs-ab"), { neu: () => zeichnen(), waehlen: (k) => zeigen(REIHE[k]), kaufen: () => bauen(api.stand()[wahl], abRaum(wahl), bunker.darf(wahl), () => bunker.kaufen(wahl)) });
   const zeichnen = () => {
     karte.querySelector(".bunker-funk").textContent = "🖥 " + funkspruch(api.stand()[0]);
     knoepfe.forEach((b) => text(b, +b.dataset.i));
@@ -141,9 +147,10 @@ export function bunkerSeite(wurzel, bunker, api) {
     raster.style.display = offen >= 0 ? "none" : "";
     ansicht.hidden = offen < 0;
     // Antippen wählt nur: Querschnitt bleibt, Ausbau-Leiste darunter (Harry 01.01.2027)
-    leiste.hidden = offen >= 0 || wahl < 0;
+    leiste.hidden = offen >= 0;
     knoepfe.forEach((b) => b.classList.toggle("wahl", +b.dataset.i === wahl));
-    if (!leiste.hidden) wahlKarte.zeigen({ ...stand("bunker", wahl, api.stand()[wahl], abRaum(wahl), bunker.darf(wahl), MODULE[wahl][2]), name: MODULE[wahl][1] }, api.zahl);
+    if (!leiste.hidden) wahlKarte.zeigen({ ...stand("bunker", wahl, api.stand()[wahl], abRaum(wahl), bunker.darf(wahl), MODULE[wahl][2]), name: MODULE[wahl][1], wahl: REIHE.indexOf(wahl),
+      kacheln: REIHE.map((i) => ({ text: "Lv " + api.stand()[i], fertig: api.stand()[i] >= MAX, zu: !bunker.darf(i) && api.stand()[i] < MAX, up: !api.ausbauLauf("bunker") && bunker.darf(i) && api.guthaben() >= bunker.preis(api.stand()[i]) })) }, api.zahl);
     if (offen >= 0) {
       const i = offen, neu = raumBild(i);
       raumKarte.zeigen({ ...stand("bunker", i, api.stand()[i], abRaum(i), bunker.darf(i), MODULE[i][2]), name: MODULE[i][1] }, api.zahl);
@@ -179,7 +186,7 @@ export function bunkerSeite(wurzel, bunker, api) {
     knopf.style.scrollMarginBottom = "130px";
     knopf.scrollIntoView?.({ block: "nearest" });
   };
-  knoepfe.forEach((b) => b.addEventListener("click", () => ((wahl = +b.dataset.i), zeichnen(), b.scrollIntoView?.({ block: "center" })))); // Raum bleibt über der Leiste sichtbar
+  knoepfe.forEach((b) => b.addEventListener("click", () => (zeigen(+b.dataset.i), zeichnen())));
   leiste.querySelector(".ansehen").addEventListener("click", () => raum(wahl));
   return zeichnen;
 }

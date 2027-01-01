@@ -39,9 +39,9 @@ for (const name of Object.keys(variablen({ rahmen: 1, schrift: 0 })))
 {
   const quer = lies("css/look.css").split("@media (max-height: 560px) {")[1].split("\n}")[0];
   assert.match(quer, /#toben \{[^}]*overflow-y: auto/);
-  assert.doesNotMatch(quer, /#tkarte[^}]*sticky/, "Leiste klebt nicht mehr über dem Baum");
+  assert.doesNotMatch(quer, /#t-ab[^}]*sticky/, "Leiste klebt nicht mehr über dem Baum");
   assert.match(lies("css/artefakt-ui.css"), /#toben\{display:contents\}/, "hochkant bleibt alles wie es war");
-  assert.match(lies("js/artefakt-ui.js"), /<div id="toben"><div id="tkopf">[\s\S]*<\/div><\/div><\/div>" \+\n\s*'<div id="tkarte">/);
+  assert.match(lies("js/artefakt-ui.js"), /<div id="toben"><div id="tkopf">[\s\S]*<\/div><\/div><\/div>" \+\n\s*ausbauHtml\("t", \[\]\)/);
 }
 // Dunkle Metalle: Schließen-Knopf aufgehellt, alle anderen unverändert
 {

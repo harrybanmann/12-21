@@ -1,15 +1,19 @@
 /* Ausbau-Fenster nach dem Bauteile-Muster (js/ausbau-karte.js). :not(#_) schlägt die alten Knopf-Regeln aus css/look.css */
-.ab { grid-column: 1 / -1; padding: 4px 8px 8px; }
+.ab { grid-column: 1 / -1; flex: none; padding: 4px 8px 8px; }
+.ab-regal:empty { display: none; }
+/* Karten unter einem Bild oder Baum: dunkler Grund, damit der Text lesbar bleibt */
+:is(#t-ab, #h-ab, #m-ab, #zm-ab, #br-ab, #bw-ab, #w-ab, #g-ab, #p-ab) { margin: 6px; border-radius: 6px; background: #0e0c0ad9; }
 .ab-regal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-:is(.uhtml, #upgrades) .ab-k:not(#_):not(#_) { position: relative; height: 58px; min-width: 0; min-height: 0; padding: 3px; overflow: hidden; border: 1.5px solid #4a463e !important; border-image: none !important; border-radius: 7px !important; background: #12161c !important; box-shadow: none !important; }
-:is(.uhtml, #upgrades) .ab-k[hidden]:not(#_):not(#_) { display: none; }
-:is(.uhtml, #upgrades) .ab-k.up:not(#_):not(#_) { border-color: #6fbf43 !important; }
-:is(.uhtml, #upgrades) .ab-k.wahl:not(#_):not(#_) { border-color: #ffb03a !important; box-shadow: 0 0 10px #ffb03a8c !important; }
-:is(.uhtml, #upgrades) .ab-k.up:not(#_):not(#_)::before { content: "↑"; position: absolute; z-index: 2; inset: 3px auto auto 3px; width: 15px; height: 15px; border-radius: 50%; background: #8df04f; color: #102a05; font: 900 12px/15px Inter, sans-serif; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-k:not(#_):not(#_) { position: relative; height: 58px; min-width: 0; min-height: 0; padding: 3px; overflow: hidden; border: 1.5px solid #4a463e !important; border-image: none !important; border-radius: 7px !important; background: #12161c !important; box-shadow: none !important; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-k[hidden]:not(#_):not(#_) { display: none; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-k.up:not(#_):not(#_) { border-color: #6fbf43 !important; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-k.wahl:not(#_):not(#_) { border-color: #ffb03a !important; box-shadow: 0 0 10px #ffb03a8c !important; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-k.up:not(#_):not(#_)::before { content: "↑"; position: absolute; z-index: 2; inset: 3px auto auto 3px; width: 15px; height: 15px; border-radius: 50%; background: #8df04f; color: #102a05; font: 900 12px/15px Inter, sans-serif; }
 .ab-k > i { display: block; width: 100%; height: 100%; }
+.ab-k.quadrat > i { width: 50px; margin: auto; } /* Bilder vom quadratischen Blatt geld-klein.webp */
 .ab-k.zu > i { filter: grayscale(1) brightness(.4); }
-:is(.uhtml, #upgrades) .ab-k:not(#_) > b { position: absolute; z-index: 2; right: 3px; bottom: 1px; font: 700 13px/15px Rajdhani, Inter, sans-serif; color: #f3e9d2; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
-:is(.uhtml, #upgrades) .ab-k.fertig:not(#_) > b { color: #ffc93d; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-k:not(#_) > b { position: absolute; z-index: 2; right: 3px; bottom: 1px; font: 700 13px/15px Rajdhani, Inter, sans-serif; color: #f3e9d2; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-k.fertig:not(#_) > b { color: #ffc93d; }
 .ab-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 10px; margin-top: 6px; font: 700 16px/21px Rajdhani, Inter, sans-serif; color: #f3e9d2; }
 .ab-kopf > b { font-size: 19px; text-transform: uppercase; }
 .ab-kopf em { font-style: normal; color: #8df04f; }
@@ -18,20 +22,17 @@
 .ab-zeile i { flex: 1; height: 8px; border-radius: 2px; background: #0b0a09; box-shadow: inset 0 0 0 1px #4a463e; }
 .ab-zeile i.an { background: #ffc93d; }
 .ab-zeile i.neu { background: #4c7f2b; }
-:is(.uhtml, #upgrades) .ab-info:not(#_) { margin: 4px 0 0; min-height: 16px; font: 500 12px/16px Inter, sans-serif; color: #b3a995; }
-.ab-unten { display: flex; gap: 6px; margin-top: 6px; }
-:is(.uhtml, #upgrades) .ab-mal:not(#_):not(#_) { flex: 0 0 46px; height: 50px; min-height: 0; padding: 0; border: 1px solid #0b0a09; border-radius: 4px; background: #0b0a09b0; color: #b3a995; font: 700 13px/16px Rajdhani, Inter, sans-serif; }
-:is(.uhtml, #upgrades) .ab-mal[aria-pressed=true]:not(#_):not(#_) { color: #f3e9d2; box-shadow: inset 0 -3px 0 #ffb03a; }
-:is(.uhtml, #upgrades) .ab-bau:not(#_):not(#_) { position: relative; flex: 1; min-width: 0; height: 50px; min-height: 0; padding: 0 24px !important; border: 0 solid #0000; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 26px stretch !important; background: none; color: var(--schild-ton, #1b1400); font: 700 16px/19px Rajdhani, Inter, sans-serif !important; }
-:is(.uhtml, #upgrades) .ab-bau.arm:not(#_):not(#_) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #e4dccb !important; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-info:not(#_) { margin: 4px 0 0; min-height: 16px; font: 500 12px/16px Inter, sans-serif; color: #b3a995; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-bau:not(#_):not(#_) { position: relative; display: block; width: 100%; margin-top: 6px; height: 50px; min-height: 0; padding: 0 24px !important; border: 0 solid #0000; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 26px stretch !important; background: none; color: var(--schild-ton, #1b1400); font: 700 16px/19px Rajdhani, Inter, sans-serif !important; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .ab-bau.arm:not(#_):not(#_) { border-image-source: url(../bilder/look/warnknopf-aus.webp) !important; color: #e4dccb !important; }
 .ab-bau > * { display: block; white-space: nowrap; }
 .ab-bau span { text-transform: uppercase; }
 .ab-bau small { font-size: 13px; line-height: 16px; text-transform: none; }
 .ab-bau small:empty { display: none; }
 /* Wartezeit läuft: der Knopf bleibt gelb-schwarz (Harry 01.01.2027: „ich mag diese farbe nicht“ zum Orange), unten füllt sich ein schwarzer Balken */
-:is(.uhtml, #upgrades) :is(.ab-bau, #forschen).laeuft:not(#_):not(#_) { position: relative; border: 0 solid #0000 !important; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 26px stretch !important; background: none !important; color: var(--schild-ton, #1b1400) !important; text-shadow: none !important; filter: none !important; opacity: 1 !important; }
-:is(.uhtml, #upgrades) :is(.ab-bau, #forschen).laeuft:not(#_):not(#_) * { color: inherit !important; }
-:is(.uhtml, #upgrades) :is(.ab-bau, #forschen).laeuft:not(#_):not(#_)::after { content: ""; display: block !important; position: absolute; inset: auto 30px 5px; transform: none; width: auto; height: 5px; border: 0; border-radius: 3px; background: linear-gradient(90deg, currentColor var(--f), color-mix(in srgb, currentColor 22%, #0000) var(--f)); box-shadow: none; opacity: 1; animation: none; }
-:is(.uhtml, #upgrades) .kt.laeuft:not(#_) > b { background: #ffc62b !important; font-family: "Rajdhani schmal", Inter, sans-serif !important; color: #1b1400 !important; text-shadow: none !important; }
-/* „Waffe und Werte“: jede Stufe hat ihre eigene Wartezeit, also keine Mengen */
-#upgrades .ab-mal:not(#_):not(#_) { display: none; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) :is(.ab-bau, #bauen).laeuft:not(#_):not(#_) { position: relative; border: 0 solid #0000 !important; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 26px stretch !important; background: none !important; color: var(--schild-ton, #1b1400) !important; text-shadow: none !important; filter: none !important; opacity: 1 !important; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) :is(.ab-bau, #bauen).laeuft:not(#_):not(#_) * { color: inherit !important; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) :is(.ab-bau, #bauen).laeuft:not(#_):not(#_)::after { content: ""; display: block !important; position: absolute; inset: auto 30px 5px; transform: none; width: auto; height: 5px; border: 0; border-radius: 3px; background: linear-gradient(90deg, currentColor var(--f), color-mix(in srgb, currentColor 22%, #0000) var(--f)); box-shadow: none; opacity: 1; animation: none; }
+:is(.uhtml, #upgrades, #rausbau, #werkstatt, #bunker-fenster, #rigs-fenster, #perma-fenster) .kt.laeuft:not(#_) > b { background: #ffc62b !important; font-family: "Rajdhani schmal", Inter, sans-serif !important; color: #1b1400 !important; text-shadow: none !important; }
+/* Mining: die Kacheln füllen das Bild, der Knopf bleibt trotzdem immer sichtbar */
+#m-ab { position: sticky; bottom: 0; z-index: 3; background: #0e0c0a; }

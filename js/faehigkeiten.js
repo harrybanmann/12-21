@@ -220,8 +220,10 @@ export function faehigkeitenSystem(api) {
     kampfArt: () => d().aktiv.map((_, i) => ({ mit: fusion(i)?.paar.find((k) => k !== i) ?? -1, plus: passive().includes(i + 12) })),
     // Gibt die Zahl der gekauften Level zurück
     levelKaufen(i, n = 1) {
+      if (api.belegt?.()) return 0;
       let k = 0;
       while (k < n && r().stufe[i] >= 0 && !voll(i) && api.bezahlen(levelKosten(i))) {
+        if (api.starten) return api.starten("rakete", i, r().stufe[i]), 1;
         r().stufe[i] += 1;
         k++;
       }
@@ -310,8 +312,8 @@ export function faehigkeitenSystem(api) {
     werkstatt: () => ({ stufe: werk(), max: Math.min(12, api.hoechstes?.() ?? 12), plaetze: plaetzeLager(), kosten: werk() < 12 ? api.werkstattKosten(werk() + 1) : 0 }),
     werkstattKaufen() {
       const s = werk();
-      if (s >= Math.min(12, api.hoechstes?.() ?? 12) || !api.bezahlen(api.werkstattKosten(s + 1))) return false;
-      r().werkstatt = s + 1;
+      if (s >= Math.min(12, api.hoechstes?.() ?? 12) || api.belegt?.() || !api.bezahlen(api.werkstattKosten(s + 1))) return false;
+      api.starten ? api.starten("werkstatt", 0, s) : (r().werkstatt = s + 1);
       return true;
     },
     flaeche: () => 0, // seit V139 trifft nur noch Raketen-Schaden mehrere Gegner

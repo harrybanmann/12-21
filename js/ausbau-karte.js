@@ -1,19 +1,7 @@
 // Ausbau-Fenster nach dem Bauteile-Muster (Harry 01.01.2027: „so sollen alle Menüs aussehen“): Kacheln mit grünem Pfeil, Name,
-// vorher › nachher, zwölf Stufen, ×1/×12/MAX und ein Metall-Knopf. Aussehen: css/ausbau-karte.css.
+// vorher › nachher, zwölf Stufen und ein Metall-Knopf. Immer nur eine Stufe. Aussehen: css/ausbau-karte.css.
 import { fehlen } from "./antwort.js?v=215";
 import { restKurz } from "./bauzeit.js?v=215";
-
-const MENGEN = [1, 12, 0]; // 0 = MAX
-// So viele Stufen reichen Wunsch, Grenze und Geld. Mindestens eine, damit der Preis der nächsten dasteht.
-export function soviel(menge, grenze, geld, preisVon) {
-  let n = 0, preis = 0;
-  for (const bis = Math.min(menge || 12, grenze); n < bis; n++) {
-    const p = preisVon(n);
-    if (n && preis + p > geld) break;
-    preis += p;
-  }
-  return { n, preis };
-}
 
 // Läuft gerade etwas: Text für den Knopf und der Fortschritt. null = frei
 export function laufText(lauf, art, i = 0) {
@@ -29,20 +17,19 @@ export function knopfUhr(knopf, l) {
 export const karteHtml = (id, kacheln, klasse = "") =>
   `<div class="ab" id="${id}-ab"><div class="ab-regal">${kacheln.map((k) => `<button class="ab-k ${klasse}" type="button" aria-label="${k.name}"><i style="background:${k.bild}"></i><b></b></button>`).join("")}</div>` +
   '<div class="ab-kopf"><b></b><span><span></span> <em></em></span></div><div class="ab-zeile"><span></span><div aria-hidden="true">' + "<i></i>".repeat(12) + '</div></div><p class="ab-info"></p>' +
-  `<div class="ab-unten">${["×1", "×12", "MAX"].map((t) => `<button class="mal ab-mal" type="button">${t}</button>`).join("")}<button class="ab-bau" id="${id}bauen" type="button"><span></span><small></small></button></div></div>`;
+  `<button class="ab-bau" id="${id}bauen" type="button"><span></span><small></small></button></div>`;
 
-// waehlen(i) beim Antippen einer Kachel, kaufen(menge) beim Knopf
+// waehlen(i) beim Antippen einer Kachel, kaufen() beim Knopf. kacheln darf leer sein
 export function karte(box, { waehlen, kaufen, neu }) {
-  const [regal, kopf, zeile, info, unten] = box.children, mal = [...unten.children].slice(0, 3), bau = unten.lastChild;
-  let menge = 1;
+  const [regal, kopf, zeile, info, bau] = box.children;
   [...regal.children].forEach((k, i) => k.addEventListener("click", () => (waehlen?.(i), neu())));
-  mal.forEach((m, i) => m.addEventListener("click", () => ((menge = MENGEN[i]), neu())));
-  bau.addEventListener("click", () => kaufen(menge));
+  bau.addEventListener("click", () => (kaufen(), neu()));
   const setzen = (e, t) => e.textContent !== t && (e.textContent = t);
   return {
-    menge: () => menge,
-    // d: { kacheln: [{ text, up, zu, fertig, weg }], wahl, name, was, stufe, n, wert, nachher, info, grund, preis, geld, zeit, lauf,
-    //      zeile und balken statt „was, Stufe n“, wenn es mehr als zwölf Stufen gibt; ohne zeit gibt es keine Wartezeit }
+    // info = Text oder [jetzt, danach], zusatz = weitere Sätze
+    // d: { kacheln: [{ text, up, zu, fertig, weg }], wahl, name, was, stufe, wert, nachher, info, grund, preis, geld, zeit, lauf,
+    //      knopf statt „Ausbauen“, zeile und balken statt „was, Stufe n“, wenn es mehr als zwölf Stufen gibt; ohne zeit gibt es keine Wartezeit,
+    //      fehlt = eigener Satz bei zu wenig Geld (Bitcoin, Perma-Punkte) }
     zeigen(d, zahl) {
       d.kacheln.forEach((k, i) => {
         const e = regal.children[i];
@@ -58,12 +45,13 @@ export function karte(box, { waehlen, kaufen, neu }) {
       setzen(kopf.lastChild.lastChild, geht && d.nachher ? "› " + d.nachher : "");
       setzen(zeile.firstChild, d.zeile || d.was + ", Stufe " + d.stufe);
       const an = d.balken ?? d.stufe;
-      [...zeile.lastChild.children].forEach((s, i) => (s.className = i < an ? "an" : geht && i < an + d.n ? "neu" : ""));
-      setzen(info, d.info || "");
-      mal.forEach((m, i) => m.setAttribute("aria-pressed", MENGEN[i] === menge));
+      [...zeile.lastChild.children].forEach((s, i) => (s.className = i < an ? "an" : geht && i === an ? "neu" : ""));
+      // Jedes Stück ein eigenes Element, sonst kennt js/sprache.js den zusammengesetzten Satz nicht (Tester 01.01.2027: halb deutsch)
+      const [jetzt, danach] = [].concat(d.info || ""), stuecke = [jetzt, danach && (jetzt ? " › " : "› "), danach, ...[].concat(d.zusatz || "").filter(Boolean).flatMap((z, i) => [(jetzt || danach || i) && " · ", z])].filter(Boolean), alles = stuecke.join("|");
+      if (info.dataset.t !== alles) (info.dataset.t = alles), info.replaceChildren(...stuecke.map((t) => (/^\W+$/.test(t) ? t : Object.assign(document.createElement("span"), { textContent: t }))));
       const l = laufText(d.lauf, d.art, d.i);
-      setzen(bau.firstChild, l?.hier || geht ? "Ausbauen" : d.grund);
-      setzen(bau.lastChild, l && (l.hier || geht) ? l.text : !geht ? "" : teuer ? fehlen(d.preis, d.geld) : zahl(d.preis) + (d.zeit ? " · Bauzeit " + restKurz(d.zeit) : ""));
+      setzen(bau.firstChild, l?.hier || geht ? d.knopf || "Ausbauen" : d.grund);
+      setzen(bau.lastChild, l && (l.hier || geht) ? l.text : !geht ? "" : teuer ? d.fehlt || fehlen(d.preis, d.geld) : zahl(d.preis) + (d.zeit ? " · Bauzeit " + restKurz(d.zeit) : ""));
       bau.classList.toggle("arm", !geht || teuer || !!l);
       knopfUhr(bau, l);
     },

@@ -47,11 +47,12 @@ export function preis(s, was, i = 0) {
   return was === "familie" ? 0.01 * 3 ** n : 0.02 * 2.5 ** n;
 }
 
-// Kauft eine Stufe und gibt die bezahlten ₿ zurück, null = geht nicht.
-export function kaufen(s, guthaben, was, i = 0) {
+// Kauft eine Stufe und gibt die bezahlten ₿ zurück, null = geht nicht. Mit starten(von) steigt sie erst nach der Wartezeit (js/bauzeit.js).
+export function kaufen(s, guthaben, was, i = 0, starten) {
   const p = preis(s, was, i);
   if (p === null || p > guthaben) return null;
-  if (was === "rig") s.stufen[i]++;
+  if (starten) starten(was === "rig" ? s.stufen[i] : s[was]);
+  else if (was === "rig") s.stufen[i]++;
   else s[was]++;
   return p;
 }

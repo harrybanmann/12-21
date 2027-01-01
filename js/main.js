@@ -7,7 +7,7 @@ import { fensterWache } from "./fenster.js?v=215";
 import { uhrFragen, uhrPruefen, uhrSchritt, uhrSicher, uhrZeit } from "./uhr.js?v=215";
 import { testEnde } from "./test-ende.js?v=215";
 import { karte as ausbauKarte, karteHtml as ausbauHtml } from "./ausbau-karte.js?v=215";
-import { ausbauBuchen, ausbauDauer, bauzeit, bauSchritt, restKurz } from "./bauzeit.js?v=215";
+import { RIG_EXTRA, ausbauBuchen, ausbauDauer, bauzeit, bauSchritt, restKurz } from "./bauzeit.js?v=215";
 import { kampfSystem } from "./kampf.js?v=215";
 import { tierSystem } from "./tiere.js?v=215";
 import { dungeonSystem } from "./dungeons.js?v=215";
@@ -171,7 +171,7 @@ const ausbauLauf = () => {
   const [id, rest] = Object.entries(bauLauf())[0] || [];
   return id ? { art: "upgrade", i: id, rest, ganz: bauzeit(daten.einstellungen.bauzeit, stufe({ id })) } : null;
 };
-// Tech-Baum, Drohnen und Schild warten wie die Upgrades (Harry 01.01.2027)
+// Jeder Ausbau wartet wie die Upgrades (Harry 01.01.2027: „ohne Ausnahme“)
 const warten = (art) => ({
   belegt: bauBelegt,
   starten: (i, n, von) => {
@@ -179,6 +179,7 @@ const warten = (art) => ({
     stand.gemeinsam.ausbauLauf = { art, i, n, rest: ganz, ganz };
   },
 });
+const wartenAlle = { belegt: bauBelegt, starten: (art, i, von) => warten(art).starten(i, 1, von) }; // für Systeme mit mehreren Arten
 const kaufbar = (u) => !bauBelegt() && stufe(u) < capOf(u) && guthaben() >= kosten(u);
 // Harry 17.11.2026: Jedes Zeitalter erweitert die Upgrades um 100 Stufen (1. bis 100, 2. bis 200 …), die alten Stufen bleiben.
 // Jede Stufe zählt mit dem Wert ihres Zeitalters.
@@ -648,7 +649,8 @@ function anzeigeAktualisieren() {
   if (!$("bunker-fenster").hidden) bunkerZeichnen();
   zieleKnopfZeichnen();
   if (!$("tiere-fenster").hidden) brutZeichnen();
-  if (!$("rigs-fenster").hidden) rigsGrau();
+  if (!$("rigs-fenster").hidden) rigsZeichnen();
+  if (!$("perma-fenster").hidden) permaSeiteZeichnen();
 }
 
 // ---------- Info-Fenster: ploppt beim Antippen auf (Harry 16.11.2026: weniger Text, Infos erst auf Wunsch) ----------
@@ -1144,7 +1146,7 @@ function zumAusbau(gruppeId, fensterId, nummer, reiter) {
   if (!teil) return;
   if (!drohne) teil.click();
   teil.scrollIntoView({ block: "nearest" });
-  seite.querySelector(drohne ? "#dbauen" : mech ? "#bauen" : "#forschen")?.scrollIntoView({ block: "nearest" });
+  seite.querySelector(drohne ? "#dbauen" : mech ? "#bauen" : "#tbauen")?.scrollIntoView({ block: "nearest" });
 }
 function seiteOeffnen(gruppeId, fensterId) {
   const g = GRUPPEN.find((x) => x.id === gruppeId);
@@ -1835,77 +1837,50 @@ function faehigkeitenZeichnen() {
   faehigkeitLeisteZeichnen();
 }
 
-// Raketen ausbauen nach Harrys Muster (01.01.): Kachel antippen, Wirkung vorher › nachher, ×1/×12/MAX, ein Metall-Knopf in Gelb oder Grau
-const ausbau = { nr: -1, mal: 1 };
+// Raketen ausbauen im Bauteile-Muster (js/ausbau-karte.js)
+let rWahl = -1, rKarte = null, rListe = "";
 function raketenAusbau() {
   let box = $("rausbau");
   if (!box) {
     box = el("div", "");
     box.id = "rausbau";
-    const karte = el("div", "rk-karte"), reihe = el("div", "rk-mal"), bau = el("button", "rk-bau"), info = el("button", "knopf klein", "Infos & Anlegen");
-    reihe.append(...[[1, "×1"], [12, "×12"], [0, "MAX"]].map(([n, t]) => {
-      const k = el("button", "knopf klein", t);
-      k.type = "button";
-      k.dataset.mal = n;
-      k.onclick = () => ((ausbau.mal = n), raketenAusbau());
-      return k;
-    }));
-    bau.type = info.type = "button";
-    bau.append(el("span", ""), el("small", ""));
-    bau.onclick = () => {
-      if (!faehigkeiten.levelKaufen(ausbau.nr, +bau.dataset.n)) return wackeln(bau);
-      ton.spielen("kauf");
-      faehigkeitGeaendert();
-      sichern();
-      faehigkeitenZeichnen();
-    };
-    info.onclick = () => faehigkeitInfo(ausbau.nr);
-    const kopf = el("div", "rk-kopf"), zeile = el("div", "rk-zeile"), stufen = el("div", "rk-stufen");
-    kopf.append(el("b", ""), el("span", "rk-wert"));
-    stufen.append(...Array.from({ length: 12 }, () => el("i", "")));
-    zeile.append(el("span", "rk-stufe"), stufen);
-    reihe.append(bau);
-    karte.append(kopf, zeile, reihe, info);
-    box.append(el("div", "rk-raster"), karte); // Aufbau wie das Bauteile-Fenster (Harry 01.01.)
+    const info = el("button", "knopf klein", "Infos & Anlegen");
+    info.type = "button";
+    info.onclick = () => faehigkeitInfo(rWahl);
+    box.append(el("div", ""), info);
     $("faehigkeiten-box").prepend(box);
     setInterval(() => box.offsetParent && raketenAusbau(), 500);
   }
   const da = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i)).filter((w) => w.gefunden), geld = guthaben();
   box.hidden = !da.length;
   if (!da.length) return;
-  if (!da.some((w) => w.nr === ausbau.nr)) ausbau.nr = raketeBillig() ?? da[0].nr;
-  const kurz = (t) => t.replace(/^Schaden /, ""), raster = box.firstChild;
-  const geht = (w) => w.level < 12 && geld >= faehigkeiten.levelKosten(w.nr);
-  if (raster.children.length !== da.length)
-    raster.replaceChildren(...da.map((w) => {
-      const k = el("button", "rk-kachel");
-      k.type = "button";
-      k.append(el("i", ""), el("small", ""), el("em", "", "↑"));
-      k.onclick = () => ((ausbau.nr = +k.dataset.nr), raketenAusbau());
-      return k;
-    }));
-  da.forEach((w, i) => {
-    const k = raster.children[i];
-    k.dataset.nr = w.nr;
-    k.firstChild.style.backgroundImage = grafik.faehigkeitBild(w);
-    k.setAttribute("aria-label", w.name);
-    k.children[1].textContent !== "Lv " + w.level && (k.children[1].textContent = "Lv " + w.level);
-    k.lastChild.hidden = !geht(w);
-    k.classList.toggle("up", geht(w));
-    k.setAttribute("aria-pressed", w.nr === ausbau.nr);
-  });
-  const w = da.find((x) => x.nr === ausbau.nr), [kopf, zeile, reihe] = box.lastChild.children, [name, wert] = kopf.children, [stufeP, stufen] = zeile.children, bau = reihe.lastChild, voll = w.level >= 12;
-  const preis = voll ? 0 : faehigkeiten.levelKosten(w.nr), n = voll ? 0 : ausbau.mal ? Math.min(ausbau.mal, 12 - w.level) : Math.max(1, Math.min(12 - w.level, Math.floor(geld / preis)));
-  const setzen = (e, t) => e.textContent !== t && (e.textContent = t);
-  setzen(name, w.name);
-  setzen(stufeP, voll ? "Level 12/12" : "Level " + w.level + " › " + (w.level + n));
-  [...stufen.children].forEach((x, i) => (x.className = i < w.level ? "an" : i < w.level + n ? "neu" : ""));
-  setzen(wert, voll ? kurz(w.wirkung) : kurz(w.wirkung) + " › " + kurz(w.naechste) + (n > 1 ? " je Level" : ""));
-  for (const k of [...reihe.children].slice(0, 3)) k.setAttribute("aria-pressed", +k.dataset.mal === ausbau.mal);
-  bau.dataset.n = n;
-  bau.classList.toggle("arm", voll || geld < n * preis);
-  setzen(bau.firstChild, voll ? (w.wartet ? "Bauplan fehlt" : "Fertig") : "Ausbauen");
-  setzen(bau.lastChild, voll ? "" : geld >= n * preis ? zahl(n * preis) + " " + waehrung().name : fehlen(n * preis, geld));
+  if (!da.some((w) => w.nr === rWahl)) rWahl = raketeBillig() ?? da[0].nr;
+  const namen = da.map((w) => w.nr + w.name).join();
+  if (rListe !== namen) {
+    rListe = namen;
+    box.firstChild.innerHTML = ausbauHtml("r", da.map((w) => ({ name: w.name, bild: "center/contain no-repeat" })));
+    box.querySelectorAll(".ab-k > i").forEach((e, i) => (e.style.backgroundImage = grafik.faehigkeitBild(da[i])));
+    rKarte = ausbauKarte(box.firstChild.firstChild, {
+      neu: raketenAusbau,
+      waehlen: (i) => (rWahl = da[i].nr),
+      kaufen() {
+        const w = faehigkeiten.werte(rWahl);
+        if (w.level >= 12) return kurzMeldung(w.wartet ? "🔒 Bauplan fehlt" : "Schon auf höchster Stufe");
+        if (bauBelegt()) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest()));
+        if (!faehigkeiten.levelKaufen(rWahl)) return kurzMeldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
+        ton.spielen("kauf");
+        faehigkeitGeaendert();
+        mechZeichnen.ausruesten(8);
+      },
+    });
+  }
+  const w = da.find((x) => x.nr === rWahl), kurz = (t) => t.replace(/^Schaden /, ""), voll = w.level >= 12;
+  rKarte.zeigen({
+    art: "rakete", i: w.nr, lauf: ausbauLauf(), geld, wahl: da.indexOf(w),
+    kacheln: da.map((x) => ({ text: "Lv " + x.level, fertig: x.level >= 12, up: x.level < 12 && geld >= faehigkeiten.levelKosten(x.nr) })),
+    name: w.name, zeile: "Level " + w.level + "/12", balken: w.level, preis: voll ? 0 : faehigkeiten.levelKosten(w.nr), zeit: bauzeit(daten.einstellungen.bauzeit, w.level - 1),
+    wert: kurz(w.wirkung), nachher: voll ? "" : kurz(w.naechste), info: w.text, grund: voll ? (w.wartet ? "🔒 Bauplan fehlt" : "Fertig") : "",
+  }, zahl);
 }
 
 // Kisten-Uhr (Harry 30.12.2026: „wann die nächste Kiste fertig ist“): eine Zeile über der Werkstatt, leuchtet kurz bei „fertig“
@@ -1985,8 +1960,7 @@ function faehigkeitInfo(i) {
         ? [
             w.angelegt ? { text: "Andere wählen", zu: true, aktion: () => raketenWahl(w.passiv ? "passive" : "raketen") } : null,
             w.angelegt ? { text: "Ablegen", rot: true, aktion: tun(() => faehigkeiten.ablegen(i)) } : { text: "Anlegen", zu: true, aktion: tun(() => (faehigkeiten.ausruesten(i), mechZeichnen.ausruesten(8))) },
-            w.level < 12 ? { text: "Level +1 · " + zahl(kosten), aus: geld < kosten && fehlen(kosten, geld), aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
-            w.level < 11 ? { text: "Bis Level 12 · " + zahl(kosten * (12 - w.level)), aus: geld < kosten && fehlen(kosten, geld), aktion: tun(() => faehigkeiten.levelKaufen(i, 12)) } : null,
+            w.level < 12 ? { text: "Level +1 · " + zahl(kosten), aus: bauBelegt() ? "Erst fertig warten" : geld < kosten && fehlen(kosten, geld), aktion: tun(() => faehigkeiten.levelKaufen(i)) } : null,
           ].filter(Boolean)
         : [],
     };
@@ -1994,26 +1968,33 @@ function faehigkeitInfo(i) {
 }
 
 // Raketen-Werkstatt (Nachtliste 13): ein Ausbau für Lagerplätze und Bautempo
+let wKarte = null;
 function werkstattZeichnen() {
-  const vor = $("raketen-plaetze");
-  let b = vor.parentNode.querySelector("#werkstatt");
-  if (!b) {
-    b = el("button", "knopf");
+  if (!$("werkstatt")) {
+    const b = el("div", "");
     b.id = "werkstatt";
-    b.type = "button";
-    b.addEventListener("click", () => {
-      if (!faehigkeiten.werkstattKaufen()) return;
-      ton.spielen("fund");
-      sichern();
-      faehigkeitenZeichnen();
-      anzeigeAktualisieren();
+    b.innerHTML = ausbauHtml("w", []);
+    $("raketen-plaetze").before(b);
+    wKarte = ausbauKarte(b.firstChild, {
+      neu: werkstattZeichnen,
+      kaufen() {
+        const w = faehigkeiten.werkstatt();
+        if (w.stufe >= w.max) return kurzMeldung(w.stufe >= 12 ? "Schon auf höchster Stufe" : "Die nächste Stufe gibt es ab Zeitalter " + (w.stufe + 1));
+        if (bauBelegt()) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest()));
+        if (!faehigkeiten.werkstattKaufen()) return kurzMeldung("Zu wenig Geld. Besiegte Gegner bringen Beute");
+        ton.spielen("fund");
+        faehigkeitGeaendert();
+      },
     });
-    vor.before(b);
+    setInterval(() => b.offsetParent && werkstattZeichnen(), 500);
   }
   const w = faehigkeiten.werkstatt(), zu = w.stufe >= w.max;
-  b.textContent = "Raketen-Werkstatt, Stufe " + w.stufe + " von 12: " + (w.stufe ? "Deine Raketen sind " + 9 * w.stufe + " Sekunden schneller fertig" : "Jeder Ausbau macht deine Raketen 9 Sekunden schneller fertig") + ", " + (w.plaetze === 1 ? "1 liegt" : w.plaetze + " liegen") + " je Sorte auf Vorrat." + (w.stufe >= 12 ? "" : zu ? " Weiter ab Zeitalter " + (w.stufe + 1) + "." : " Ausbauen für " + zahl(w.kosten));
-  b.disabled = zu;
-  grau(b, !zu && guthaben() < w.kosten ? fehlen(w.kosten, guthaben()) : "");
+  wKarte.zeigen({
+    art: "werkstatt", i: 0, lauf: ausbauLauf(), geld: guthaben(), kacheln: [],
+    name: "Raketen-Werkstatt", zeile: "Stufe " + w.stufe + "/12", balken: w.stufe, preis: zu ? 0 : w.kosten, zeit: bauzeit(daten.einstellungen.bauzeit, w.stufe),
+    wert: 9 * w.stufe + " s", nachher: zu ? "" : 9 * (w.stufe + 1) + " s", info: "So viel schneller sind deine Raketen fertig", zusatz: "Vorrat je Sorte: " + w.plaetze,
+    grund: w.stufe >= 12 ? "Fertig" : zu ? "ab Zeitalter " + (w.stufe + 1) : "",
+  }, zahl);
 }
 
 // Die ausgerüsteten Fähigkeiten als kleine runde Bilder unter dem Kampf.
@@ -2471,14 +2452,20 @@ function stufeBuchen(u) {
   tagZaehlen("upgrades", 1);
   return true;
 }
+const AUSBAU_NAME = { tech: "Tech-Baum", drohne: "Sammel-Drohne", ziel: "Ziel-Drohne", schild: "Schutzschild", teil: "Bauteil", muni: "Munition", rakete: "Rakete", werkstatt: "Raketen-Werkstatt", bunker: "Bunker", wehr: "Verteidigung", firma: "Firma", farm: "Mining", teile: "Zubehör", rig: "Rig-Shop", perma: "Perma-Baum" };
 // Zeit um: erst jetzt steigt die Stufe.
 function bauTakt(sekunden) {
   const a = stand.gemeinsam.ausbauLauf;
   if (a && (a.rest -= sekunden) <= 0) {
     stand.gemeinsam.ausbauLauf = null;
-    ausbauBuchen(stand.gemeinsam, a);
-    kurzMeldung("Ausbau fertig: " + { tech: "Tech-Baum", drohne: "Sammel-Drohne", ziel: "Ziel-Drohne", schild: "Schutzschild" }[a.art]);
+    const evo = bauteile.evo(), muni = bauteile.muniOffen(), wert = a.art === "teil" ? bauteile.wert(a.i) : 0;
+    ausbauBuchen(stand.gemeinsam, a, seite());
+    const neu = bauteile.evo() > evo;
+    kurzMeldung(neu ? "EVO " + bauteile.evo() + "!" + (bauteile.muniOffen() > muni ? " Neue Munition: " + bauteile.munition().name : "") : "Ausbau fertig: " + AUSBAU_NAME[a.art]);
+    if (a.art === "teil") mechZeichnen.teilFertig(a.i, neu ? 0 : bauteile.wert(a.i) - wert);
+    if (a.art === "rakete" || a.art === "werkstatt") faehigkeitenZeichnen();
     anzeigeAktualisieren();
+    if (!$("info").hidden) infoZeichnen();
     sichern();
   }
   const fertig = bauSchritt(bauLauf(), sekunden);
@@ -2506,7 +2493,7 @@ const kaufListe = () => [
   ...(frei("faehigkeiten") ? Array.from({ length: SKILL_ANZAHL }, (_, i) => i) : [])
     // abgelegte Raketen erst, wenn alles andere voll ist: laufende Upgrades sind noch nicht voll
     .filter((i) => skillSteigbar(i) && (faehigkeiten.werte(i).angelegt || !Object.keys(bauLauf()).length))
-    .map((i) => ({ art: 1, gewicht: RAKETE_GEWICHT, spaet: !faehigkeiten.werte(i).angelegt, preis: () => (skillSteigbar(i) ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
+    .map((i) => ({ art: 1, gewicht: RAKETE_GEWICHT, spaet: !faehigkeiten.werte(i).angelegt, preis: () => (skillSteigbar(i) && !bauBelegt() ? faehigkeiten.levelKosten(i) : Infinity), buchen: () => faehigkeiten.levelKaufen(i) > 0 })),
 ].map((x) => ({ ...x, jetzt: x.preis() }));
 const skillSteigbar = (i) => {
   const w = faehigkeiten.werte(i);
@@ -2962,7 +2949,7 @@ const EINSTIEG = [
   {
     // Wer schon in der Kommandozentrale steht, soll sie nicht mehr „öffnen“ (Tester 29.12.2026)
     id: "bauteil", text: () => (offenerReiter === "mech-fenster" ? "Baue ein Teil aus. So wird dein Mech stärker." : "Öffne die Kommandozentrale und baue ein Teil aus. So wird dein Mech stärker."),
-    stand: () => mechLevel(stand.gemeinsam.mech), bereit: () => bauteile.baubar() > 0,
+    stand: () => mechLevel(stand.gemeinsam.mech), bereit: () => !bauBelegt() && bauteile.baubar() > 0,
     ziel: () => ($("info").hidden ? anPlatz(0, (s) => (s(".pl.up.wahl") ? s("#bauen") : s(".pl.up"))) : false),
   },
   {
@@ -3677,60 +3664,62 @@ function rigsVerdienen(jetzt) {
   const b = seite().btc;
   b.menge += Math.max(0, Math.min(menge, daten.bitcoin.maxBtc - b.menge));
 }
-// Rig-Shop offen: nur die grauen Knöpfe nachziehen, nicht neu bauen (Prüfung 30.12., Fund 18)
-function rigsGrau() {
-  for (const b of $("rigs-inhalt").querySelectorAll("[data-preis]")) {
-    const fehlt = b.dataset.preis - seite().btc.menge;
-    grau(b, fehlt > 0 ? "Dir fehlen ₿ " + btc(fehlt) : "");
-  }
-}
+// Die Karte bleibt stehen und zieht nur ihre Zahlen nach (Prüfung 30.12., Fund 18)
+const GELD_BILD = (x, y) => `url(bilder/ui/geld-klein.webp) ${(x * 100) / 7}% ${(y * 100) / 7}%/800% 800% no-repeat`;
+const RIG_BILD = [[0, 2], [0, 7], [1, 7], [1, 2], [2, 7], [2, 2], [3, 7], [3, 2], [4, 7], [4, 2], [5, 7], [5, 2], [7, 6]].map((x) => GELD_BILD(...x));
+RIG_BILD.push("url(bilder/familie/mutter.webp) center/contain no-repeat", GELD_BILD(6, 3));
+let gWahl = 0, gKarte = null;
 function rigsZeichnen() {
-  $("rigs-btc").textContent = "₿ " + btc(seite().btc.menge);
+  const da = seite().btc.menge, r = stand.gemeinsam.rigs, box = $("rigs-inhalt");
+  $("rigs-btc").textContent = "₿ " + btc(da);
   $("rigs-fenster").querySelector(".hinweis").hidden = rigsOffen(); // der Sperr-Satz nur, solange gesperrt ist
-  const box = $("rigs-inhalt");
-  box.replaceChildren();
-  if (!rigsOffen()) return box.append(el("div", "tech-ast-name", "Noch gesperrt."));
-  const r = stand.gemeinsam.rigs;
-  const knopf = (text, preis, was, i) => {
-    const b = el("button", "reiter-knopf", text + "\n" + (preis === null ? "fertig" : preis === 0 ? "Gratis" : "₿ " + btc(preis)));
-    b.style.whiteSpace = "pre-line";
-    b.disabled = preis === null;
-    if (preis !== null) b.dataset.preis = preis;
-    if (preis > seite().btc.menge) grau(b, "Dir fehlen ₿ " + btc(preis - seite().btc.menge));
-    b.addEventListener("click", () => {
-      const bezahlt = Rig.kaufen(r, seite().btc.menge, was, i);
-      if (bezahlt === null) return;
-      seite().btc.menge -= bezahlt;
+  if (!rigsOffen()) return (gKarte = null), box.replaceChildren(el("div", "tech-ast-name", "Noch gesperrt."));
+  const was = (i) => (i < 12 ? "rig" : RIG_EXTRA[i - 12]), lv = (i) => (i < 12 ? r.stufen[i] : r[was(i)]), name = (i) => (i < 12 ? "Rig " + (i + 1) : ["Strom", "Familie", "Signal"][i - 12]);
+  if (!gKarte) {
+    const ab = el("div", "");
+    ab.innerHTML = ausbauHtml("g", RIG_BILD.map((bild, i) => ({ name: name(i), bild })), "quadrat");
+    const splitter = el("button", "reiter-knopf", "");
+    splitter.id = "rig-splitter";
+    splitter.addEventListener("click", () => {
+      const r = stand.gemeinsam.rigs, heute = tagHeute(), preis = Rig.splitterPreis(r);
+      if (r.splitterTag >= heute || preis > seite().btc.menge) return;
+      seite().btc.menge -= preis;
+      r.splitter++;
+      r.splitterTag = heute;
+      stand.gemeinsam.perma.punkte++;
       sichern();
       rigsZeichnen();
     });
-    return b;
-  };
-  const gitter = el("div", "kachel-raster drei");
-  r.stufen.forEach((n, i) => gitter.append(knopf("R" + (i + 1) + " · " + n + "/" + Rig.MAX_STUFE, Rig.preis(r, "rig", i), "rig", i)));
-  box.append(
-    el("div", "tech-ast-name", "₿ " + btc(Rig.btcJeTag(r, tech.wert("rechenleistung"))) + " je Tag · Strom " + Math.round(Rig.stromAnteil(r) * 100) + " %"),
-    gitter,
-    el("div", "hinweis", "R1 bis R12 sind deine Rechner: Jeder bringt Bitcoin je Tag, jede Stufe 5 % mehr. Strom: Reicht er nicht für alle Rechner, bringen sie weniger. Familie: je Stufe 3 % mehr Bitcoin, solange das Spiel zu ist, und 5 % mehr Zeitreise-Ertrag. Signal: je Stufe 1 % mehr Krit-Chance und 2 % mehr Feuerrate für den Mech."),
-    knopf("Strom " + r.strom + "/" + Rig.MAX_STROM, Rig.preis(r, "strom"), "strom"),
-    knopf("Familie " + r.familie + "/12", Rig.preis(r, "familie"), "familie"),
-    knopf("Signal " + r.signal + "/12", Rig.preis(r, "signal"), "signal"),
-  );
-  const heute = tagHeute(), preis = Rig.splitterPreis(r);
-  const s = el("button", "reiter-knopf", r.splitterTag >= heute ? "Perma-Splitter: morgen wieder" : "1 Perma-Punkt · ₿ " + btc(preis));
-  s.disabled = r.splitterTag >= heute;
-  if (!s.disabled) s.dataset.preis = preis;
-  if (!s.disabled && preis > seite().btc.menge) grau(s, "Dir fehlen ₿ " + btc(preis - seite().btc.menge));
-  s.addEventListener("click", () => {
-    if (r.splitterTag >= heute || preis > seite().btc.menge) return;
-    seite().btc.menge -= preis;
-    r.splitter++;
-    r.splitterTag = heute;
-    stand.gemeinsam.perma.punkte++;
-    sichern();
-    rigsZeichnen();
-  });
-  box.append(s);
+    box.replaceChildren(el("div", "tech-ast-name", ""), ab, splitter);
+    gKarte = ausbauKarte(ab.firstChild, {
+      neu: rigsZeichnen,
+      waehlen: (i) => (gWahl = i),
+      kaufen() {
+        const r = stand.gemeinsam.rigs, art = gWahl < 12 ? "rig" : RIG_EXTRA[gWahl - 12];
+        if (Rig.preis(r, art, gWahl) === null) return kurzMeldung("Schon auf höchster Stufe");
+        if (bauBelegt()) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest()));
+        const bezahlt = Rig.kaufen(r, seite().btc.menge, art, gWahl, (von) => wartenAlle.starten("rig", gWahl, von));
+        if (bezahlt === null) return kurzMeldung("Zu wenig Bitcoin.");
+        seite().btc.menge -= bezahlt;
+        ton.spielen("kauf");
+        sichern();
+      },
+    });
+  }
+  box.firstChild.textContent = "₿ " + btc(Rig.btcJeTag(r, tech.wert("rechenleistung"))) + " je Tag · Strom " + Math.round(Rig.stromAnteil(r) * 100) + " %";
+  const i = gWahl, n = lv(i), preis = Rig.preis(r, was(i), i), voll = preis === null;
+  const wert = (n) => (i < 12 ? "₿ " + btc(Rig.ertragJeTag(n)) : i === 12 ? Math.round(Rig.stromAnteil({ ...r, strom: n }) * 100) + " %" : "+" + (i === 13 ? 3 : 1) * n + " %");
+  gKarte.zeigen({
+    art: "rig", i, lauf: ausbauLauf(), geld: da, wahl: i,
+    kacheln: RIG_BILD.map((_, k) => { const p = Rig.preis(r, was(k), k); return { text: "Lv " + lv(k), fertig: p === null, up: p !== null && p <= da, zu: !lv(k) }; }),
+    name: name(i), zeile: "Stufe " + n + "/" + (i < 12 ? Rig.MAX_STUFE : 12), balken: i < 12 ? (voll ? 12 : n % 12) : n, preis: voll ? 0 : preis, zeit: bauzeit(daten.einstellungen.bauzeit, n),
+    wert: wert(n), nachher: voll ? "" : wert(n + 1), grund: voll ? "Fertig" : "", fehlt: "Dir fehlen ₿ " + btc(preis - da),
+    info: i < 12 ? "Bitcoin je Tag" : ["So viel von ihrem Strom bekommen deine Rigs", "Je Stufe 3 % mehr Bitcoin, solange das Spiel zu ist, und 5 % mehr Zeitreise-Ertrag", "Je Stufe 1 % mehr Krit-Chance und 2 % mehr Feuerrate für den Mech"][i - 12],
+  }, (p) => (p ? "₿ " + btc(p) : "Gratis"));
+  const sp = Rig.splitterPreis(r), morgen = r.splitterTag >= tagHeute(), s = $("rig-splitter"), text = morgen ? "Perma-Splitter: morgen wieder" : "1 Perma-Punkt · ₿ " + btc(sp);
+  if (s.dataset.t !== text) (s.dataset.t = text), (s.textContent = text);
+  s.disabled = morgen;
+  grau(s, !morgen && sp > da ? "Dir fehlen ₿ " + btc(sp - da) : "");
 }
 
 // BTC-Handel (Paket 9). Offene Positionen aus dem alten Aktien-Trading werden einmal zum Kurs ausgezahlt.
@@ -3807,63 +3796,43 @@ function handelZeichnen() {
 }
 
 // Eigene Seite „Perma“ unter Forschung, mit den Perma-Punkten ganz oben.
+let pWahl = 0, pKarte = null;
 function permaSeiteZeichnen() {
   $("perma-punkte").textContent = "👑 " + perma.punkte();
-  const box = $("perma-inhalt");
-  box.replaceChildren();
-  permaZeichnen(box);
-}
-function permaZeichnen(box) {
-  box.append(el("div", "tech-ast-name", perma.neustarts() + (perma.neustarts() === 1 ? " Zeitreise bisher" : " Zeitreisen bisher")));
-  const reiter = el("div", "kachel-raster sechs");
-  for (let r = 0; r < perma.reiter(); r++) {
-    const b = el("button", "reiter-knopf" + (r === permaReiter ? " an" : ""), String(r + 1));
-    b.addEventListener("click", () => ((permaReiter = r), permaSeiteZeichnen()));
-    reiter.append(b);
+  const box = $("perma-inhalt"), knoten = perma.knoten();
+  if (!pKarte) {
+    const reiter = el("div", "kachel-raster sechs"), ab = el("div", "");
+    for (let r = 0; r < perma.reiter(); r++) {
+      const b = el("button", "reiter-knopf", String(r + 1));
+      b.addEventListener("click", () => ((permaReiter = r), permaSeiteZeichnen()));
+      reiter.append(b);
+    }
+    ab.innerHTML = ausbauHtml("p", knoten.map((k) => ({ name: k.name, bild: "center/contain no-repeat" })));
+    ab.querySelectorAll(".ab-k > i").forEach((e, i) => (e.style.backgroundImage = G(PERMA_BILD[knoten[i].wirkung])));
+    box.replaceChildren(el("div", "tech-ast-name", ""), reiter, ab);
+    pKarte = ausbauKarte(ab.firstChild, {
+      neu: permaSeiteZeichnen,
+      waehlen: (i) => (pWahl = i),
+      kaufen() {
+        if (bauBelegt()) return kurzMeldung("Erst fertig warten: noch " + restKurz(bauRest()));
+        const fehler = perma.kaufen(permaReiter, pWahl);
+        if (fehler) return kurzMeldung(fehler);
+        ton.spielen("kauf");
+        sichern();
+      },
+    });
   }
-  const gitter = el("div", "kachel-raster vier namen");
-  perma.knoten().forEach((k, i) => {
-    const st = perma.stufe(permaReiter, i);
-    const offen = perma.offen(permaReiter);
-    const knopf = bildKachel({ farbe: st >= perma.max() ? "#4fc46a" : "#b8862e", bild: G(offen ? PERMA_BILD[k.wirkung] : "kleine-symbole/schloss"), marke: k.name, lv: st + "/" + perma.max(), titel: k.name, klick: () => permaInfo(permaReiter, i) });
-    if (offen && st < perma.max() && perma.punkte() >= perma.preis(permaReiter)) knopf.dataset.upgrade = "perma"; // Gold-Leuchten wie bei ausbaubaren Kacheln (CSS)
-    gitter.append(knopf);
-  });
-  box.append(reiter, gitter);
-}
-function permaInfo(r, i) {
-  infoZeigen(() => {
-    const k = perma.knoten()[i];
-    const st = perma.stufe(r, i);
-    const voll = st >= perma.max();
-    const offen = perma.offen(r);
-    const jeStufe = k.voll / (perma.reiter() * perma.max());
-    const zahl = (k.wirkung === "energieZeit" ? "+" + jeStufe + " " : (k.wirkung === "rabatt" ? "" : "+") + (jeStufe * 100).toFixed(2).replace(".", ",") + " % ") + k.text;
-    return {
-      titel: k.name + " · Reiter " + (r + 1),
-      bild: G(PERMA_BILD[k.wirkung]),
-      farbe: voll ? "#4fc46a" : "#b8862e",
-      rund: true,
-      zeilen: [
-        zahl + " je Stufe.",
-        marken([["Stufe " + st + "/" + perma.max()], voll ? ["fertig"] : ["👑 " + perma.preis(r)], ["Du hast 👑 " + perma.punkte()]]),
-        offen ? "Bleibt für immer, auch nach jeder Zeitreise." : "Gesperrt: erst alle Knoten im Reiter davor auf 12 bringen.",
-      ],
-      knoepfe: [
-        {
-          text: voll ? "Maximum" : "Kaufen · 👑 " + perma.preis(r),
-          aus: voll || !offen || (perma.punkte() < perma.preis(r) && fehlen(perma.preis(r), perma.punkte(), false) + " Perma-Punkte"),
-          aktion: () => {
-            const fehler = perma.kaufen(r, i);
-            if (fehler) return kurzMeldung(fehler);
-            permaSeiteZeichnen();
-            anzeigeAktualisieren();
-            sichern();
-          },
-        },
-      ],
-    };
-  });
+  box.firstChild.textContent = perma.neustarts() + (perma.neustarts() === 1 ? " Zeitreise bisher" : " Zeitreisen bisher");
+  [...box.children[1].children].forEach((b, r) => b.classList.toggle("an", r === permaReiter));
+  const r = permaReiter, offen = perma.offen(r), k = knoten[pWahl], st = perma.stufe(r, pWahl), voll = st >= perma.max(), preis = perma.preis(r), da = perma.punkte();
+  const je = k.voll / (perma.reiter() * perma.max()), wert = (n) => (k.wirkung === "energieZeit" ? "+" + je * n : (k.wirkung === "rabatt" ? "" : "+") + (je * n * 100).toFixed(2).replace(".", ",") + " %");
+  pKarte.zeigen({
+    art: "perma", i: [r, pWahl], lauf: ausbauLauf(), geld: da, wahl: pWahl,
+    kacheln: knoten.map((_, i) => { const n = perma.stufe(r, i); return { text: "Lv " + n, fertig: n >= perma.max(), zu: !offen, up: offen && n < perma.max() && da >= preis }; }),
+    name: k.name, zeile: "Stufe " + st + "/" + perma.max(), balken: st, preis: voll ? 0 : preis, zeit: bauzeit(daten.einstellungen.bauzeit, st),
+    wert: wert(st), nachher: voll ? "" : wert(st + 1), info: k.text, zusatz: offen ? "Bleibt für immer, auch nach jeder Zeitreise." : "Gesperrt: erst alle Knoten im Reiter davor auf 12 bringen.",
+    grund: voll ? "Fertig" : offen ? "" : "🔒 Gesperrt", fehlt: fehlen(preis, da, false) + " Perma-Punkte",
+  }, (p) => "👑 " + p);
 }
 
 // Sammelbuch: merkt sich die beste Seltenheit jedes Tiers, Reittiers und Set-Teils, das man je hatte.
@@ -4211,7 +4180,7 @@ async function start() {
   if (unlesbar && !unlesbar.gesichert) speichernGesperrt = true; // sonst ginge der alte Text verloren
   upgradeBaenderUebernehmen();
   letzterTick = stand.zuletztGespeichert; // so rechnet der erste Tick die Offline-Zeit aus
-  bauteile = bauteilSystem({ stand: () => stand.gemeinsam.mech, guthaben, bezahlen, rabatt: () => tech.wert("rabatt"), plaene: () => stand.gemeinsam.bauplaene.mech, muniPlaene: () => bauplaene.munition() });
+  bauteile = bauteilSystem({ stand: () => stand.gemeinsam.mech, guthaben, bezahlen, rabatt: () => tech.wert("rabatt"), plaene: () => stand.gemeinsam.bauplaene.mech, muniPlaene: () => bauplaene.munition(), ...wartenAlle });
   erfolge = erfolgeSystem({
     stand: () => stand.gemeinsam.erfolge,
     daten: () => daten.einstellungen.erfolge,
@@ -4285,7 +4254,7 @@ async function start() {
       (name === "farm" && frei("trading")),
   });
   // Perma-Baum: wirkt auf dieselben Werte wie der Tech-Baum (Schaden, Leben, Beute, Chancen …).
-  perma = permaSystem({ daten: () => daten.perma, permaStand: () => stand.gemeinsam.perma });
+  perma = permaSystem({ daten: () => daten.perma, permaStand: () => stand.gemeinsam.perma, ...wartenAlle });
   bauplaene = bauplanSystem({
     daten: () => daten.einstellungen.bauplaene,
     stand: () => stand.gemeinsam.bauplaene,
@@ -4302,8 +4271,8 @@ async function start() {
   forschung = forschungSystem({ hoechstes: () => hoechstes(), stand: () => stand.gemeinsam.forschung, hatPlan: bauplaene.hatTech, kosten: (z) => daten.einstellungen.tech.start[z], guthaben, bezahlen, ...warten("tech") });
   const techWert = tech.wert;
   // Zeitmaschine und Mining-Zubehör wirken auf dieselben Werte wie Tech- und Perma-Baum.
-  bunker = bunkerSystem({ stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, hoechstes: () => hoechstes(), kosten: (s) => daten.einstellungen.tech.kosten[s], bezahlen });
-  teile = teileSystem({ daten: () => daten, stand: () => stand, guthaben, bezahlen });
+  bunker = bunkerSystem({ stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, hoechstes: () => hoechstes(), kosten: (s) => daten.einstellungen.tech.kosten[s], bezahlen, ...wartenAlle });
+  teile = teileSystem({ daten: () => daten, stand: () => stand, guthaben, bezahlen, ...wartenAlle });
   // Bunker-Module 8, 9 und 12 wirken auf vorhandene Werte.
   const bunkerWert = { tradingGewinn: () => 0.02 * bunkerStufe(8), rechenleistung: () => 0.02 * bunkerStufe(9), teilGlueck: () => 0.083 * bunkerStufe(12) };
   tech.wert = (id) => techWert(id) + forschung.wert(id) + perma.wert(id) + teile.bonus(id) + (bunkerWert[id]?.() || 0) + (rigBonus[id]?.() || 0);
@@ -4322,6 +4291,7 @@ async function start() {
     gutschreiben,
     bezahlen,
     aussehen: () => stand.gemeinsam.figur.aussehen,
+    ...wartenAlle,
     offen: frei,
   });
   farm = farmSystem({
@@ -4335,6 +4305,7 @@ async function start() {
     jetzt: () => Date.now(),
     guthaben,
     bezahlen,
+    ...wartenAlle,
     gutschreiben,
     btcOffen: () => frei("bitcoin"),
     eventStunden: (von, bis) => eventSekunden(von, bis) / 3600,
@@ -4364,7 +4335,7 @@ async function start() {
     reise: () => ({ level: perma.reiseLevel(), ertrag: perma.ertrag() }),
     meldung: (t) => kurzMeldung(t),
     ausbauLauf,
-    bauzeit: (von, n) => ausbauDauer(daten.einstellungen.bauzeit, von, n),
+    bauzeit: (von) => bauzeit(daten.einstellungen.bauzeit, von),
     zaehlen: tagZaehlen,
     geaendert: () => {
       anzeigeAktualisieren();
@@ -4411,14 +4382,6 @@ async function start() {
       return { offen: true, voll: !faehigkeiten.naechste(), frei: !!freieRakete(), anzahl: an.length, bild: an.length ? grafik.faehigkeitBild(faehigkeiten.werte(an[0])) : "", ziel: w && { name: w.name, level: w.level, vorher: w.wirkung, nachher: w.naechste, preis: faehigkeiten.levelKosten(i) } };
     },
     waehrung: () => waehrung().name,
-    raketeAusbauen: () => {
-      const i = raketeBillig();
-      if (i === undefined || !faehigkeiten.levelKaufen(i)) return false;
-      ton.spielen("kauf");
-      faehigkeitGeaendert();
-      mechZeichnen.ausruesten(8);
-      return true;
-    },
     oeffnet: () => raketenWahl(null),
     schildFarbe: schildTon,
     zielDrohne,
@@ -4461,7 +4424,7 @@ async function start() {
   haushaltZeichnen = haushaltSeite($("haushalt-fenster"), seitenApi);
   tradingZeichnen = tradingSeite($("trading-fenster"), seitenApi);
   miningZeichnen = miningSeite($("mining-fenster"), seitenApi);
-  bunkerZeichnen = bunkerSeite($("bunker-fenster"), bunker, { ueberfall: () => letzterUeberfall, drohne: () => sammelDrohne.nr(), stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, za: () => zeitalter().nummer, evo: () => bauteile.evo(), zahl, guthaben, waehrung: () => waehrung().name, gekauft: () => sichern() });
+  bunkerZeichnen = bunkerSeite($("bunker-fenster"), bunker, { ueberfall: () => letzterUeberfall, drohne: () => sammelDrohne.nr(), stand: () => stand.gemeinsam.bunker, wehr: () => stand.gemeinsam.wehr, za: () => zeitalter().nummer, evo: () => bauteile.evo(), zahl, guthaben, gekauft: () => sichern(), ausbauLauf, bauzeit: seitenApi.bauzeit, meldung: kurzMeldung });
   zeitreiseZeichnen = zeitreiseSeite($("zeitmaschine-fenster"), seitenApi);
   tiere = tierSystem({
     daten: () => daten.tiere,
@@ -4500,6 +4463,7 @@ async function start() {
     level: () => seite().level,
     angriffPlaetze: () => daten.faehigkeiten.plaetzeAngriff.filter((z) => forschung.voll(z - 1, 0)).length,
     bezahlen,
+    ...wartenAlle,
     grundSchaden: () => schaden() * (1 + summe("rakete")),
     // Mech: Kühl-System kürzt die Abklingzeit, Getriebe gibt Schadens-Fähigkeiten (Raketen) mehr Takt, Energie-Magazin verlängert die Wirkung.
     takt: (art) => (1 + (art === "schaden" ? bauteile.anteil(7) : 0)) / (1 + bauteile.anteil(9)),

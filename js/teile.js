@@ -30,10 +30,10 @@ export function teileSystem(api) {
   const fertig = (id) => stufe(id) >= 143;
   const fehltPlan = (id) => stufe(id) < 0 || (level(id) === 12 && !fertig(id) && !st().plan[id]);
   // Level 12 gibt den vollen Wert der Qualität, davor steigt es gleichmäßig.
-  const prozent = (id) => {
+  const prozent = (id, mehr = 0) => {
     if (stufe(id) < 0) return 0;
-    const p = d().teileProzent, q = besteQ(id), vor = q ? p[q - 1] : 0;
-    return (vor + ((p[q] - vor) * level(id)) / 12) * (1 + 0.1 * sterne(id));
+    const p = d().teileProzent, s = Math.min(143, stufe(id) + mehr), q = Math.floor(s / 12), vor = q ? p[q - 1] : 0;
+    return (vor + ((p[q] - vor) * ((s % 12) + 1)) / 12) * (1 + 0.1 * sterne(id));
   };
   const kosten = (id) => d().teileKosten[Math.floor((stufe(id) + 1) / 12)];
   const baubar = (id) => !fehltPlan(id) && !fertig(id) && api.guthaben() >= kosten(id);
@@ -61,7 +61,8 @@ export function teileSystem(api) {
       else st().plan[id] = true;
     },
     ausbauen(id) {
-      if (fehltPlan(id) || fertig(id) || !api.bezahlen(kosten(id))) return false;
+      if (fehltPlan(id) || fertig(id) || api.belegt?.() || !api.bezahlen(kosten(id))) return false;
+      if (api.starten) return api.starten("teile", id, stufe(id)), true;
       if (level(id) === 12) delete st().plan[id];
       st().stufe[id] = stufe(id) + 1;
       return true;

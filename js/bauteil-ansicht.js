@@ -32,7 +32,7 @@ export function naechster(x, y, r, weit = 60) {
 export const karteHtml =
   '<div id="regal">' + BAUTEILE.map((b, i) => `<button class="pl" type="button">${teilBild(i)}<span>${b[0]}</span><em></em><small></small><b></b></button>`).join("") + "</div>" +
   '<div id="bk"><div class="bk-kopf"><b class="h" id="kname"></b><div class="bk-wert"><b id="kwert"></b><em id="kneu"></em></div></div><div class="bk-zeile"><span id="kart"></span><div class="bk-stufen" aria-hidden="true">' + "<i></i>".repeat(12) + '</div></div><span id="kinfo"></span>' +
-  '<div class="bk-unten"><button class="mal" type="button">×1</button><button class="mal" type="button">×12</button><button class="mal" type="button">MAX</button><button class="kn" id="bauen" type="button"><span>Ausbauen</span><small id="kosten"></small></button></div></div>';
+  '<div class="bk-unten"><button class="kn" id="bauen" type="button"><span>Ausbauen</span><small id="kosten"></small></button></div></div>';
 
 // Das Metall selbst leuchtet: eine helle Kopie des gemalten Mechs, nur rund um die Stelle sichtbar, die bei jedem Bild mitgeht
 export function leuchten(q, teil) {

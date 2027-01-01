@@ -25,9 +25,7 @@ html body .knopf, .uhtml .kn { border-image: var(--teil-knopf, none) 40 fill / 1
 .uhtml #tabs .tab { font-size: 12px; }
 .uhtml :is(.mal, #tempo) { border-width: 4px !important; border-image-width: 6px !important; padding: 0 !important; }
 /* Bei 360 Breite sind die Knöpfe 33 breit: „MAX“ stieß an den gemalten Rahmen (Bau-Chat 1, 28.12.) */
-.uhtml :is(#karte, #tkarte, #mkarte, #dkarte) .mal { font-size: 12px !important; letter-spacing: -.3px !important; }
 .uhtml .kn { padding: 0 3px !important; border-width: 5px !important; border-image-width: 9px 13px !important; }
-.uhtml #tkarte .mu { font-size: 12px; line-height: 12px; }
 .uhtml :is(#wellenbalken, #evobalken, #zielbalken), html body #kopf #chip-xp { background: var(--wahl, var(--lampe)) !important; }
 .uhtml .kn::after { display: none !important; }
 
@@ -183,9 +181,6 @@ html body .lk-haupt:not(#_):disabled, .uhtml .kn.lk-haupt:not(#_):is(.arm, .zu, 
 @media (prefers-reduced-motion: reduce) { .uhtml .kt.wahl:not(#_), .uhtml .kt.wahl:not(#_)::after { animation: none; } .uhtml .tlinien .funke { display: none; } }
 :host([data-effekte=aus]) .kt.wahl:not(#_), :host([data-effekte=aus]) .kt.wahl:not(#_)::after { animation: none !important; }
 :host([data-effekte=aus]) .tlinien .funke { display: none; }
-.uhtml #tkarte:not(#_) { margin-inline: 6px; height: auto; flex-wrap: wrap; row-gap: 6px; padding: 0; margin-bottom: 6px; background: none !important; border: 0 !important; box-shadow: none; }
-.uhtml #tkarte > div { flex: 1 0 200px; min-height: 40px; box-sizing: border-box; padding: 4px 8px; border-radius: 6px; background: #0e0c0ad9; }
-.uhtml #tkarte .mal { height: 40px; width: 38px; }
 
 /* Dungeons */
 html body #dungeon-fenster.fenster.seite:not(#_) > .karte { display: flex; flex-direction: column; gap: 8px; padding: 6px 6px 8px !important; overflow: hidden; }
@@ -229,7 +224,6 @@ html body .lk-info-zeile .knopf[hidden] { display: none; }
 .uhtml #zteile .kl > b { grid-area: 2 / 2; align-self: start; white-space: nowrap; font-size: 12px; padding: 0 4px; letter-spacing: -.02em; }
 .uhtml #zteile .kl > :is(em, small) { display: none; }
 .uhtml #zteile .g { grid-area: 1 / 1 / 3 / 2; width: 44px; height: 44px; zoom: .72; align-self: center; }
-.uhtml #zkarte { margin: 6px 0; height: 56px; }
 .uhtml #zsprung > div > span { color: var(--neon-text) !important; }
 .uhtml #zsprung:not(#_) { display: contents; }
 .uhtml #zstart:not(#_) { position: sticky; bottom: 0; z-index: 2; }
@@ -272,10 +266,6 @@ html body #menue.fenster.seite:not(#_) > .karte { padding: 6px 6px 10px !importa
   html body #dungeon-fenster .lk-info-zeile { min-height: 0; overflow-y: auto; align-items: flex-start; }
   .uhtml #toben { display: block; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .uhtml #tfeld { flex: none; height: 480px; overflow: hidden; }
-  .uhtml #tkarte:not(#_) { flex-wrap: nowrap; margin-top: 4px; }
-  .uhtml #tkarte > div { flex: 1 1 0; }
-  .uhtml #tkarte .kn.lk-haupt:not(#_) { width: 150px; height: 42px; font-size: 15px; border-image-width: 0 26px !important; }
-  .uhtml #tkarte .kn.lk-haupt.arm:not(#_) { flex-direction: column; gap: 0; font-size: 12px; line-height: 13px; }
 }
 
 /* ---------- Fenster nach ui-bildschirme-2 (Harry 28.12.2026: passt) ----------
@@ -435,8 +425,6 @@ html body .fenster.seite:not(#_) > .karte:not(#_) { border: 0 solid #0000 !impor
 .uhtml #karte:not(#_) { height: 62px; margin: 2px 6px 0; padding: 0 2px 0 6px; gap: 3px; background: none !important; border: 7px solid #0000 !important; border-image: var(--teil-schild) 74 fill / 14px stretch !important; border-radius: 0 !important; box-shadow: none !important; }
 .uhtml #karte #kname:not(#_) { color: var(--creme) !important; text-shadow: 0 1px 2px #000 !important; }
 .uhtml #karte #kinfo:not(#_) { color: var(--creme) !important; text-shadow: 0 1px 2px #000; }
-.uhtml :is(#karte, #tkarte, #mkarte, #dkarte) .mal:not(#_) { flex: 0 0 33px; width: 33px; height: 40px; min-height: 0; background: #0b0a09b0 !important; border: 1px solid #0b0a09 !important; border-image: none !important; border-radius: 4px !important; color: var(--leise) !important; font-size: 12px; }
-.uhtml :is(#karte, #tkarte, #mkarte, #dkarte) .mal[aria-pressed=true]:not(#_) { color: var(--creme) !important; box-shadow: inset 0 -3px 0 var(--wahl, var(--lampe)) !important; }
 .uhtml #karte #bauen:not(#_) { flex: 0 0 104px; width: 104px; min-width: 0; height: 46px; min-height: 0; padding: 0 !important; background: none !important; border: 0 solid #0000 !important; border-image: url(../bilder/look/warn-kurz.webp) 0 96 fill / 0 23px stretch !important; border-radius: 0 !important; filter: none !important; color: #15120a !important; text-shadow: none !important; box-shadow: none !important; }
 .uhtml #karte #bauen:not(#_) small { color: inherit !important; }
 .uhtml #karte #bauen:is(.arm, :disabled):not(#_) { border-image-source: url(../bilder/look/warn-kurz-aus.webp) !important; color: #e4dccb !important; }
@@ -539,8 +527,7 @@ html body :is(#handel-inhalt,#rigs-inhalt) .reiter-knopf:not(#_) { white-space: 
 .lk-feld.lk-metall { border-image: none !important; border: 1px solid #ffffff22 !important; }
 .lk-feld.lk-metall.wahl { border: 2px solid var(--wahl) !important; }
 /* 1: Raketen-Menü wie die Drohnen-Karten: ruhige Flächen */
-html body .neu-saetze:not(#_) .knopf:not(#_), html body #werkstatt:not(#_):not(#__) { border-image: none !important; border: 1px solid color-mix(in srgb, var(--wahl) 45%, #0000) !important; border-radius: 10px !important; background: #14171c !important; box-shadow: none !important; }
-html body #werkstatt:not(#_):not(#__) { font-size: 13px; line-height: 17px; padding: 8px 10px; }
+html body .neu-saetze:not(#_) .knopf:not(#_) { border-image: none !important; border: 1px solid color-mix(in srgb, var(--wahl) 45%, #0000) !important; border-radius: 10px !important; background: #14171c !important; box-shadow: none !important; }
 /* Englisch auf schmalen Handys: „TIME TRAVEL“ passt sonst nicht in die untere Leiste */
 @media (max-width: 340px) { html[lang=en] body #leiste .rund:last-child:not(#_) .rund-name:not(#_) { font-size: 12px; letter-spacing: -.03em; } }
 /* 320 px Englisch: Zeitalter-Name bleibt im Kopf-Rahmen, Texte der Zeitmaschine vor dem Kachel-Rand (Tester 31.12.) */

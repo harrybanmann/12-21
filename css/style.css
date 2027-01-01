@@ -2134,6 +2134,9 @@ button[data-stand=fehler]>i{display:none}
 html[data-pilot="mutter"] #intro.titelbild { background-image: url(../bilder/ui/titel-pilotin.webp); }
 
 /* Kisten-Uhr im Raketen-Menü (Harry 30.12.2026) */
+/* Ausbau-Karte zuerst wie in jedem anderen Fenster (Harry 01.01.2027: „sieht noch alt aus“), Werkstatt zu den Bauplätzen */
+#rausbau { order: -3; margin-bottom: 8px; }
+#werkstatt { order: -2; margin-bottom: 8px; }
 #kisten-uhr { order: -2; margin: 0 0 6px; padding: 8px 10px; text-align: center; font-weight: 700; color: #d9e6f2; border: 1px solid #5a6572; border-radius: 8px; background: linear-gradient(#2a3038, #14181e); }
 #bauplaetze i { font-size: 12px; padding: 0 1px; text-align: center; }
 .neu-saetze button.knopf.klein.still { font-size: 12px; padding-inline: 2px; }
@@ -2150,27 +2153,3 @@ html body .kachel.matt:has(.bau-uhr) { filter: none !important; } /* sonst macht
 html body span.bau-uhr.bau-uhr { display: block; padding: 3px 6px; }
 
 /* Raketen ausbauen (Harry 01.01.2027): Kacheln mit grünem Pfeil, darunter der Metall-Knopf in Gelb (geht) oder Grau (Geld fehlt) */
-#rausbau .rk-raster { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
-#rausbau .rk-kachel { position: relative; aspect-ratio: 1; min-width: 0; padding: 3px; border: 1px solid #4a463e; border-radius: 6px; background: #0b0a09b0; color: #fff; }
-#rausbau .rk-kachel.up { border-color: #8df04f; }
-html body #rausbau .rk-kachel[aria-pressed="true"] { border-color: #ffb03a; box-shadow: 0 0 6px #ffb03a; }
-#rausbau .rk-kachel i { display: block; width: 100%; height: 100%; background: center / contain no-repeat; }
-#rausbau .rk-kachel small { position: absolute; right: 3px; bottom: 1px; font: 700 12px/13px Rajdhani, Inter, sans-serif; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
-#rausbau .rk-kachel em { position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #8df04f; color: #10200a; font: 900 12px/15px Inter, sans-serif; font-style: normal; }
-#rausbau .rk-karte { display: grid; gap: 5px; margin: 6px 0 8px; text-align: left; }
-#rausbau .rk-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 10px; }
-#rausbau .rk-kopf b { font: 700 19px/22px Rajdhani, Inter, sans-serif; text-transform: uppercase; color: #f3e9d2; }
-#rausbau .rk-wert { font: 700 18px/22px Rajdhani, Inter, sans-serif; color: #8df04f; }
-#rausbau .rk-zeile { display: flex; align-items: center; gap: 10px; font: 600 13px/16px Inter, sans-serif; color: #b3a995; }
-#rausbau .rk-stufen { flex: 1; display: flex; gap: 2px; }
-#rausbau .rk-stufen i { flex: 1; height: 8px; border-radius: 2px; background: #0b0a09; box-shadow: inset 0 0 0 1px #4a463e; }
-#rausbau .rk-stufen i.an { background: #ffc93d; }
-#rausbau .rk-stufen i.neu { background: #4c7f2b; }
-#rausbau .rk-mal { display: flex; gap: 6px; margin-top: 4px; }
-html body #rausbau .rk-mal .knopf { flex: 0 0 46px; width: 46px; height: 56px; min-height: 0; padding: 0; }
-#rausbau .rk-mal [aria-pressed="true"] { box-shadow: inset 0 -3px 0 #ffb03a; }
-html body #rausbau .rk-bau { flex: 1; min-width: 0; height: 56px; border: 0 solid #0000; border-image: var(--schild, url(../bilder/look/warnknopf.webp)) 0 134 fill / 0 26px stretch; background: none; color: var(--schild-ton, #1b1400); font-weight: 800; font-size: 16px; text-transform: uppercase; }
-html body #rausbau .rk-bau.arm { border-image-source: url(../bilder/look/warnknopf-aus.webp); color: #111; }
-#rausbau .rk-bau span, #rausbau .rk-bau small { display: block; white-space: nowrap; text-transform: none; }
-#rausbau .rk-bau small { font-size: 14px; }
-#rausbau .rk-bau span { text-transform: uppercase; }

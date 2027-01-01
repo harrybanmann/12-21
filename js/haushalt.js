@@ -27,7 +27,7 @@ export function haushaltSystem(api) {
   const zinsenProTag = () => Math.min(api.guthaben(), api.tagesEinkommen ? api.tagesEinkommen() : Infinity) * zinsProTag();
 
   const ertrag = () => (api.ertrag ? api.ertrag() : 1); // Zeitreise-Level
-  const firmaEinkommenProMinute = () => !offen("firma") ? 0 : h().firma * d().firma.einkommenJeStufeProMinute * (1 + api.tech("gehalt")) * ertrag();
+  const firmaEinkommenProMinute = (stufe = h().firma) => !offen("firma") ? 0 : stufe * d().firma.einkommenJeStufeProMinute * (1 + api.tech("gehalt")) * ertrag();
   const gehaltProMinute = () => job().gehaltProMinute * (1 + api.tech("gehalt")) * ertrag();
   const rechnungProStunde = () => job().rechnungProStunde * (1 - Math.min(0.6, api.tech("rechnungen")));
   const firmaKosten = () =>
@@ -74,8 +74,8 @@ export function haushaltSystem(api) {
       }
     },
     firmaAusbauen() {
-      if (!offen("firma") || h().firma >= d().firma.maxStufe || !api.bezahlen(firmaKosten())) return false;
-      h().firma += 1;
+      if (!offen("firma") || h().firma >= d().firma.maxStufe || api.belegt?.() || !api.bezahlen(firmaKosten())) return false;
+      api.starten ? api.starten("firma", 0, h().firma) : (h().firma += 1);
       return true;
     },
     aussehenKaufen(a) {

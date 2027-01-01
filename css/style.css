@@ -2144,3 +2144,21 @@ html body .bau-uhr.bau-uhr { background: linear-gradient(90deg, #ff8a00 var(--f)
 html body p.bau-uhr.bau-uhr { padding: 5px 8px; font-size: 14px; }
 html body .kachel.matt:has(.bau-uhr) { filter: none !important; } /* sonst macht „nicht kaufbar“ den Balken grau */
 html body span.bau-uhr.bau-uhr { display: block; padding: 3px 6px; }
+
+/* Raketen ausbauen (Harry 01.01.2027): Kacheln mit grünem Pfeil, darunter der Metall-Knopf in Gelb (geht) oder Grau (Geld fehlt) */
+#rausbau .rk-raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#rausbau .rk-kachel { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border: 2px solid #3a4456; border-radius: 9px; background: #121722; color: #fff; }
+#rausbau .rk-kachel[aria-pressed="true"] { border-color: #ffc400; }
+#rausbau .rk-kachel i { width: 44px; height: 44px; background: center / contain no-repeat; }
+#rausbau .rk-kachel b { font-size: 12px; line-height: 14px; }
+#rausbau .rk-kachel small { font-size: 12px; color: #7dffb0; }
+#rausbau .rk-kachel em { position: absolute; top: 3px; right: 5px; font-style: normal; font-size: 18px; color: #2ef04a; text-shadow: 0 1px 2px #000; }
+#rausbau .rk-karte { display: grid; gap: 6px; margin: 8px 0; text-align: center; }
+#rausbau .rk-karte p { margin: 0; }
+#rausbau .rk-wert { color: #7dffb0; font-weight: 700; }
+#rausbau .rk-mal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#rausbau .rk-mal [aria-pressed="true"] { outline: 2px solid #ffc400; }
+html body #rausbau .rk-bau { height: 56px; border: 0 solid #0000; border-image: url(../bilder/look/warnknopf.webp) 0 134 fill / 0 26px stretch; background: none; color: #1b1400; font-weight: 800; font-size: 16px; text-transform: uppercase; }
+html body #rausbau .rk-bau.arm { border-image-source: url(../bilder/look/warnknopf-aus.webp); color: #111; }
+#rausbau .rk-bau span, #rausbau .rk-bau small { display: block; white-space: nowrap; text-transform: none; }
+#rausbau .rk-bau small { font-size: 14px; }

@@ -2,8 +2,15 @@
 // „Effekte aus“ und „weniger Bewegung“: kein Wackeln, kein Kreisen, die Texte bleiben. Alles wird auch vorgelesen.
 import { zahl } from "./format.js?v=215";
 import { ruhig } from "./tipp.js?v=215";
+import { restKurz } from "./bauzeit.js?v=215";
 
-export const fehlen = (preis, da) => "Dir fehlen " + zahl(Math.ceil(preis - da));
+// Harry 01.01.: im grauen Knopf steht auch, wann das Geld reicht (js/main.js meldet das Einkommen je Sekunde)
+let proSek = () => 0;
+export const einkommenMelden = (f) => (proSek = f);
+export function fehlen(preis, da, geld = true) {
+  const s = geld && proSek() > 0 ? (preis - da) / proSek() : Infinity;
+  return "Dir fehlen " + zahl(Math.ceil(preis - da)) + (s < 360000 ? " · in " + restKurz(s) : "");
+}
 
 // Für Vorlese-Hilfen: der Bereich steht immer da, sonst wird der erste Text verschluckt
 let ohr;

@@ -58,7 +58,7 @@
 #wahlzu{width:50px;height:46px;font-size:20px;color:var(--z-zu)}
 #vatersatz{margin:8px 10px 0;padding:8px 10px;border-left:3px solid var(--z-vater);border-radius:4px;background:var(--z-satz)}
 #raketen,#waffe{padding:8px 10px}
-#rbauen{width:100%;margin-bottom:8px}#rbauen span{display:block;letter-spacing:0;text-transform:none}
+#rbauen{display:none!important;width:100%;margin-bottom:8px}#rbauen span{display:block;letter-spacing:0;text-transform:none}
 #rzu{padding:10px;color:var(--mu)}
 .uhtml #ausruestung-bereich #mechdreh{position:static;display:none;width:100%;height:auto}
 .uhtml #ausruestung-bereich #mechdreh.an{display:block;opacity:1}

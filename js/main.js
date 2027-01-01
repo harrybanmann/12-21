@@ -33,7 +33,7 @@ import { bauplanSystem } from "./bauplaene.js?v=215";
 import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite } from "./artefakt-ui.js?v=215";
 import { blitzen, funken, zaehlen } from "./tipp.js?v=215";
 import { gleiten, halten } from "./bedienung.js?v=215";
-import { fehlen, grau, kopieren, sagen, speichernZeigen, wackeln } from "./antwort.js?v=215";
+import { einkommenMelden, fehlen, grau, kopieren, sagen, speichernZeigen, wackeln } from "./antwort.js?v=215";
 import { bauplanMoment } from "./bauplan-moment.js?v=215";
 import { teileSystem } from "./teile.js?v=215";
 import * as grafik from "./grafik.js?v=215";
@@ -332,6 +332,7 @@ function gutschreiben(menge) {
 const beuteBonus = () => 1 + tech.wert("beute") + summe("beute") + sammelDrohne.geld() + erfolge.bonus("geld") + 0.005 * bunkerStufe(11);
 // Geld je Sekunde für Offline-Zeit, Belohnungen und doppelte Baupläne: bestes gemessenes Kampf-Tempo mit demselben Beute-Bonus wie aktiv (V148).
 const einkommen = () => proSekunde() + Math.max(seite().kampf.rate, seite().bestTempo) * beuteBonus();
+einkommenMelden(einkommen);
 // Über etwa 1 Minute geglättet, damit eine einzelne schnelle Welle nicht zählt.
 function tempoMerken(sekunden) {
   const s = seite();
@@ -1006,7 +1007,7 @@ function upgradeInfo(u) {
       zeilen: [upgradeText(u) + " je Stufe.", ...(voll ? [] : [upgradeGewinn(u), wartezeitZeile(u)].filter(Boolean)), marken([["Stufe " + stufe(u) + "/" + capOf(u)]])],
       knoepfe: [
         {
-          text: voll ? "Maximum" : laeuft(u) ? "Läuft" : bauBelegt() ? "Erst fertig warten" : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
+          text: voll ? "Maximum" : laeuft(u) ? "Läuft · " + restKurz(bauLauf()[u.id]) : bauBelegt() ? "Erst fertig warten · " + restKurz(Object.values(bauLauf())[0]) : "Kaufen · " + zahl(kosten(u)) + " " + waehrung().name,
           aus: voll || bauBelegt() || (guthaben() < kosten(u) && fehlen(kosten(u), guthaben())),
           aktion: () => {
             kaufen(u);
@@ -1837,7 +1838,74 @@ function faehigkeitenZeichnen() {
     werkstattZeichnen();
   }
   kistenUhr();
+  raketenAusbau();
   faehigkeitLeisteZeichnen();
+}
+
+// Raketen ausbauen nach Harrys Muster (01.01.): Kachel antippen, Wirkung vorher › nachher, ×1/×12/MAX, ein Metall-Knopf in Gelb oder Grau
+const ausbau = { nr: -1, mal: 1 };
+function raketenAusbau() {
+  let box = $("rausbau");
+  if (!box) {
+    box = el("div", "");
+    box.id = "rausbau";
+    const karte = el("div", "rk-karte"), reihe = el("div", "rk-mal"), bau = el("button", "rk-bau"), info = el("button", "knopf klein", "Infos & Anlegen");
+    reihe.append(...[[1, "×1"], [12, "×12"], [0, "MAX"]].map(([n, t]) => {
+      const k = el("button", "knopf klein", t);
+      k.type = "button";
+      k.dataset.mal = n;
+      k.onclick = () => ((ausbau.mal = n), raketenAusbau());
+      return k;
+    }));
+    bau.type = info.type = "button";
+    bau.append(el("span", ""), el("small", ""));
+    bau.onclick = () => {
+      if (!faehigkeiten.levelKaufen(ausbau.nr, +bau.dataset.n)) return wackeln(bau);
+      ton.spielen("kauf");
+      faehigkeitGeaendert();
+      sichern();
+      faehigkeitenZeichnen();
+    };
+    info.onclick = () => faehigkeitInfo(ausbau.nr);
+    karte.append(el("b", ""), el("p", "rk-stufe"), el("p", "rk-wert"), reihe, bau, info);
+    box.append(karte, el("div", "rk-raster")); // Knopf oben, sonst muss man an allen Kacheln vorbei
+    $("faehigkeiten-box").prepend(box);
+    setInterval(() => box.offsetParent && raketenAusbau(), 500);
+  }
+  const da = Array.from({ length: SKILL_ANZAHL }, (_, i) => faehigkeiten.werte(i)).filter((w) => w.gefunden), geld = guthaben();
+  box.hidden = !da.length;
+  if (!da.length) return;
+  if (!da.some((w) => w.nr === ausbau.nr)) ausbau.nr = raketeBillig() ?? da[0].nr;
+  const kurz = (t) => t.replace(/^Schaden /, ""), raster = box.lastChild;
+  const geht = (w) => w.level < 12 && geld >= faehigkeiten.levelKosten(w.nr);
+  if (raster.children.length !== da.length)
+    raster.replaceChildren(...da.map((w) => {
+      const k = el("button", "rk-kachel");
+      k.type = "button";
+      k.append(el("i", ""), el("b", "", w.name), el("small", ""), el("em", "", "▲"));
+      k.onclick = () => ((ausbau.nr = +k.dataset.nr), raketenAusbau());
+      return k;
+    }));
+  da.forEach((w, i) => {
+    const k = raster.children[i], text = w.level < 12 ? kurz(w.wirkung) + " › " + kurz(w.naechste) : kurz(w.wirkung);
+    k.dataset.nr = w.nr;
+    k.firstChild.style.backgroundImage = grafik.faehigkeitBild(w);
+    k.children[1].textContent !== w.name && (k.children[1].textContent = w.name);
+    k.children[2].textContent !== text && (k.children[2].textContent = text);
+    k.lastChild.hidden = !geht(w);
+    k.setAttribute("aria-pressed", w.nr === ausbau.nr);
+  });
+  const w = da.find((x) => x.nr === ausbau.nr), [name, stufeP, wert, reihe, bau] = box.firstChild.children, voll = w.level >= 12;
+  const preis = voll ? 0 : faehigkeiten.levelKosten(w.nr), n = voll ? 0 : ausbau.mal ? Math.min(ausbau.mal, 12 - w.level) : Math.max(1, Math.min(12 - w.level, Math.floor(geld / preis)));
+  const setzen = (e, t) => e.textContent !== t && (e.textContent = t);
+  setzen(name, w.name);
+  setzen(stufeP, voll ? "Level 12/12" : "Level " + w.level + " › " + (w.level + n));
+  setzen(wert, voll ? w.wirkung : w.wirkung + " › " + kurz(w.naechste) + (n > 1 ? " je Level" : ""));
+  for (const k of reihe.children) k.setAttribute("aria-pressed", +k.dataset.mal === ausbau.mal);
+  bau.dataset.n = n;
+  bau.classList.toggle("arm", voll || geld < n * preis);
+  setzen(bau.firstChild, voll ? (w.wartet ? "Bauplan fehlt" : "Fertig") : "Ausbauen");
+  setzen(bau.lastChild, voll ? "" : geld >= n * preis ? zahl(n * preis) + " " + waehrung().name : fehlen(n * preis, geld));
 }
 
 // Kisten-Uhr (Harry 30.12.2026: „wann die nächste Kiste fertig ist“): eine Zeile über der Werkstatt, leuchtet kurz bei „fertig“
@@ -2424,6 +2492,10 @@ function bauTakt(sekunden) {
   const zeile = !$("info").hidden && $("info-inhalt").querySelector("[data-bau]");
   const u = zeile && daten.upgrades.find((x) => x.id === zeile.dataset.bau);
   if (u && laeuft(u)) wartezeitZeile(u, zeile);
+  if (u && bauBelegt()) {
+    const knopf = $("info-knoepfe").firstElementChild, text = (laeuft(u) ? "Läuft · " : "Erst fertig warten · ") + restKurz(laeuft(u) ? bauLauf()[u.id] : Object.values(bauLauf())[0]);
+    if (knopf && knopf.textContent !== text) knopf.textContent = text;
+  }
   if (offen)
     for (const [id, rest] of Object.entries(bauLauf())) {
       const m = document.querySelector(`#upgrades [data-upgrade="${id}"] .kachel-name`), u = daten.upgrades.find((x) => x.id === id);
@@ -3783,7 +3855,7 @@ function permaInfo(r, i) {
       knoepfe: [
         {
           text: voll ? "Maximum" : "Kaufen · 👑 " + perma.preis(r),
-          aus: voll || !offen || (perma.punkte() < perma.preis(r) && fehlen(perma.preis(r), perma.punkte()) + " Perma-Punkte"),
+          aus: voll || !offen || (perma.punkte() < perma.preis(r) && fehlen(perma.preis(r), perma.punkte(), false) + " Perma-Punkte"),
           aktion: () => {
             const fehler = perma.kaufen(r, i);
             if (fehler) return kurzMeldung(fehler);

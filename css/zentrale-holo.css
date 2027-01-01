@@ -30,3 +30,4 @@
 @keyframes zhdreh{to{transform:rotate(1turn)}}
 @keyframes zhscan{0%{opacity:0;transform:none}10%{opacity:.5}80%{opacity:.4}100%{opacity:0;transform:translateY(-76px)}}
 @keyframes zhkegel{50%{opacity:.35}}
+#zholo#zholo{left:-6px;bottom:186px;transform:scale(.62)} /* Hologramm steht mit dem Pult hinten im Raum */

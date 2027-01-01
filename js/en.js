@@ -1809,6 +1809,7 @@ export default {
   "Evo {0}{1} ·": "Evo {0}{1} ·",
   "{0}Level {1}/12": "{0}Level {1}/12",
   // neuigkeiten.json
+  "Grauer Ausbauen-Knopf: Die Schrift ist jetzt schwarz und besser lesbar": "Grey upgrade button: the text is now black and easier to read",
   "Raketen: Jede hat jetzt 12 Upgrades mit je 12 Stufen und 12 Evos; die Verstärkungen stecken in den Upgrades, dein Fortschritt bleibt": "Rockets: each now has 12 upgrades with 12 levels each and 12 evos; amplifiers are part of the upgrades, your progress is kept",
   "Raketen und Ziel-Drohne: Der Anfang ist viel günstiger": "Rockets and target drone: much cheaper to start",
   "Drohnen: Jede hat jetzt 12 Upgrades mit je 12 Stufen, dann kommt die nächste Evo": "Drones: each now has 12 upgrades with 12 levels each, then comes the next evo",

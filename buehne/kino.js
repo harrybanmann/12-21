@@ -1,4 +1,4 @@
-// Kino-Look (Harry 28.12.2026, Probe): Leuchten, Lichtstrahlen und Farbstimmung für eine Welt.
+// Kino-Look (Harry 28.12.2026, Probe): Leuchten und Farbstimmung für eine Welt.
 // Licht der Welt wird einmal beim Laden gemalt und fährt dann als fertiges Bild mit. Je Bild kommen nur ein paar fertige Lichtflecke an Schüssen und Portal dazu.
 // Der Mech leuchtet nicht (Harry 26.12.: „Der mech soll nicht leuchten“), keine Schwebepunkte (Harry 26.12.).
 (() => {
@@ -93,24 +93,6 @@
     return fertig;
   }
 
-  // Sonnenstrahlen als ein kleines Bild; zwei davon wechseln sich langsam ab
-  function strahlen(saat) {
-    const c = leinwand(108, 192), g = c.getContext('2d'), zufall = () => (saat = (saat * 9301 + 49297) % 233280) / 233280;
-    g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 7; i++) {
-      const w = 0.5 + i * 0.13 + zufall() * 0.08, br = 0.018 + zufall() * 0.04, v = g.createRadialGradient(-12, 22, 10, -12, 22, 200);
-      v.addColorStop(0, 'rgba(255,224,160,.42)');
-      v.addColorStop(0.55, 'rgba(255,214,150,.2)');
-      v.addColorStop(1, 'rgba(255,210,150,0)');
-      g.fillStyle = v;
-      g.beginPath();
-      g.moveTo(-12, 22);
-      g.lineTo(-12 + Math.cos(w - br) * 260, 22 + Math.sin(w - br) * 260);
-      g.lineTo(-12 + Math.cos(w + br) * 260, 22 + Math.sin(w + br) * 260);
-      g.fill();
-    }
-    return weich(c, 2);
-  }
   // Dunst: ein Streifen, der sich nahtlos wiederholt
   function dunst(farbe) {
     const c = leinwand(256, 64), g = c.getContext('2d');
@@ -127,10 +109,8 @@
   stil.textContent = `#kino,#kino>*{position:absolute;inset:0;pointer-events:none}#kino{overflow:hidden}
 #kino .stimmung{background:linear-gradient(#ffb0592e,#ffc98a24 42%,#0000 62%,#0b3a4a38)}
 #kino.nacht .stimmung{background:linear-gradient(#0a1c6647,#1b2f8026 38%,#ff8a3c1f 62%,#0000 74%,#04102a47)}
-#kino .strahl{background:0 0/100% 100% no-repeat;animation:kino-a 11s steps(110) infinite alternate;will-change:opacity,transform}
-#kino .strahl+.strahl{animation-direction:alternate-reverse}#kino.nacht .strahl{display:none}
 #kino .dunst{inset:58% auto 14% 0;width:400%;background:0 0/25% 100% repeat-x;animation:kino-d 70s steps(840) infinite;will-change:transform}
-@keyframes kino-a{from{opacity:.35;transform:translateX(-1.5%)}to{opacity:1;transform:translateX(1.5%)}}@keyframes kino-d{to{transform:translateX(-25%)}}
+@keyframes kino-d{to{transform:translateX(-25%)}}
 body.ruht #kino>*{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#kino>*{animation:none!important}}`;
   document.head.append(stil);
@@ -167,9 +147,8 @@ body.ruht #kino>*{animation-play-state:paused}
   function bauen(name, nacht) {
     const w = WELTEN[name] || SONST, welt = wl(), bild = bilder[name];
     ebene = Object.assign(document.createElement('div'), { id: 'kino', className: nacht ? 'nacht' : '' });
-    ebene.innerHTML = '<div class="strahl"></div><div class="strahl"></div><div class="dunst"></div><div class="stimmung"></div>';
-    const [s1, s2, d] = ebene.children;
-    if (!nacht) (s1.style.backgroundImage = url(strahlen(3))), (s2.style.backgroundImage = url(strahlen(11)));
+    ebene.innerHTML = '<div class="dunst"></div><div class="stimmung"></div>';
+    const d = ebene.firstChild;
     d.style.backgroundImage = url(dunst(nacht ? '255,190,130' : '255,232,196'));
     d.style.opacity = nacht ? 0.42 : 0.6;
     document.getElementById('stim').before(ebene); // vor der Welt, hinter Mech, Gegnern und Zahlen

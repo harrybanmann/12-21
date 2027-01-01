@@ -1,5 +1,5 @@
-import { mechPruefen, muniBuchen } from "./bauteile.js?v=232";
-import { raketeBuchen } from "./faehigkeiten.js?v=232";
+import { mechPruefen, muniBuchen } from "./bauteile.js?v=233";
+import { raketeBuchen } from "./faehigkeiten.js?v=233";
 
 // Wartezeit je Geld-Upgrade-Stufe (Harry 31.12.2026). Gespeichert sind die Restsekunden je Upgrade (seite.upgradeLauf),
 // sie laufen mit derselben uhr-geschützten Zeit wie das Offline-Geld. Die Zeiten stehen in data/einstellungen.json „bauzeit“.

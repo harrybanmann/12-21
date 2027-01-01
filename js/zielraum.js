@@ -1,4 +1,4 @@
-import { kampfSchub } from "./duesen.js?v=232";
+import { kampfSchub } from "./duesen.js?v=233";
 // Testraum im Ziel-Drohnen-Menü (Harry 30.12.2026: Zielscheiben, um die Ziel-Drohne zu testen): schweben, Fadenkreuz, Strahl, nächste Scheibe.
 // Auge der Drohne im Bild (229x160, in allen 12 Stufen fast gleich), vom Bild-Mittelpunkt aus
 const ROHR = [176 - 114.5, 89 - 80];

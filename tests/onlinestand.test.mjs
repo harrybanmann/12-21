@@ -392,3 +392,14 @@ assert.match(main, /function importUebernehmen[\s\S]{0,400}onlineErsetzt\(\);\n 
 assert.match(main, /onlineErsetzt\(\);\n +stand = alt;/); // „Sicherung holen“
 assert.doesNotMatch(readFileSync(new URL("../js/onlinestand.js", import.meta.url), "utf8"), /innerHTML|sb_secret|service_role/);
 console.log("onlinestand ok");
+
+// Mech-Name: bleibt im Stand und geht mit in die Online-Sicherung, ohne spitze Klammern.
+{
+  const { neuerStand, pruefen } = await import("../js/speicher.js");
+  const { fuerOnline } = await import("../js/onlinestand.js");
+  const s = neuerStand("z01");
+  s.gemeinsam.figur = { name: "Nova", mechName: "<Rosti>" };
+  pruefen(s);
+  assert.equal(s.gemeinsam.figur.mechName, "Rosti");
+  assert.equal(JSON.parse(fuerOnline(s)).gemeinsam.figur.mechName, "Rosti");
+}

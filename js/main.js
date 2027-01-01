@@ -1279,6 +1279,8 @@ const titelName = (id = stand.gemeinsam.figur.titel) => (Object.hasOwn(TITEL, id
 function profilSchild() {
   const name = el("b", "rang-name", stand.gemeinsam.figur.name), titel = titelName();
   if (titel) name.append(el("small", "rang-titel", titel));
+  const mech = stand.gemeinsam.figur.mechName;
+  if (mech) name.append(el("small", "rang-titel", "Mech: " + mech));
   $("profil-schild").replaceChildren(name);
 }
 function heldInfo() {
@@ -1306,6 +1308,7 @@ function heldInfo() {
   $("profil-titel").value = da.some((r) => r.id === fig.titel) ? fig.titel : "";
   profilSchild();
   $("profil-name").value = fig.name;
+  $("profil-mechname").value = fig.mechName;
   $("profil-geschlecht").value = fig.geschlecht;
   $("profil-meldung").textContent = "";
   $("profil-werte").replaceChildren(
@@ -1321,6 +1324,7 @@ function profilSpeichern() {
   if (fehler) return wackeln($("profil-name")), ($("profil-meldung").textContent = fehler);
   if (!name && ranglisteDabei()) return ($("profil-meldung").textContent = "Du stehst in der Rangliste, dafür brauchst du einen Namen.");
   fig.name = name;
+  fig.mechName = $("profil-mechname").value.replace(/[<>]/g, "").trim().slice(0, 16);
   fig.geschlecht = $("profil-geschlecht").value;
   fig.titel = $("profil-titel").value;
   fig.avatar = profilWahl;
@@ -2143,8 +2147,8 @@ function aufgaben() {
   const lv = bauteile.summe();
   liste.push(
     bauteile.fertig()
-      ? { kopf: "Mech", text: "Evo 12, alle Bauteile auf Level 12.", fertig: true }
-      : { kopf: "Mech", text: "Evo " + bauteile.evo() + ", " + lv + " von 144 Bauteil-Leveln." + (bauteile.evo() < 12 ? " Sind alle 12 Bauteile auf Level 12, kommt Evo " + (bauteile.evo() + 1) + "." : "") + (bauplaene.mech() < 144 ? " Nächster Bauplan: " + bauplaene.fundort(bauplaene.mech()) + "." : "") }
+      ? { kopf: stand.gemeinsam.figur.mechName || "Mech", text: "Evo 12, alle Bauteile auf Level 12.", fertig: true }
+      : { kopf: stand.gemeinsam.figur.mechName || "Mech", text: "Evo " + bauteile.evo() + ", " + lv + " von 144 Bauteil-Leveln." + (bauteile.evo() < 12 ? " Sind alle 12 Bauteile auf Level 12, kommt Evo " + (bauteile.evo() + 1) + "." : "") + (bauplaene.mech() < 144 ? " Nächster Bauplan: " + bauplaene.fundort(bauplaene.mech()) + "." : "") }
   );
   // 4. Begleitung durch die 12 Zeitalter
   const naechstes = daten.zeitalter.find((z) => z.nummer === nr + 1);

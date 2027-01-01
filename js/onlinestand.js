@@ -1,13 +1,13 @@
 // Online-Spielstand (Harry 27.12.2026) über das Supabase der Rangliste, ohne Bibliothek. Freiwillig.
 // Der Stand auf dem Gerät führt immer: ohne Netz oder Server geht das Spiel normal weiter, hier wird nie etwas still ersetzt.
-// Der Code verlässt das Gerät nie, der Server bekommt nur einen Hash davon. Keine Verbindung zum Namen in der Rangliste.
+// Der Code verlässt das Gerät nie, der Server bekommt nur einen Hash davon. Der Stand enthält die Ranglisten-Kennung (gemeinsam.spiel).
 import { ZUGANG, frist } from "./rangliste.js?v=228";
 import { halten } from "./bedienung.js?v=228";
 import { kopieren, speichernZeigen, wackeln } from "./antwort.js?v=228";
 import { ausText, kappen, VERSION } from "./speicher.js?v=228";
 
 // Erst auf true, wenn supabase-onlinestand.sql im Supabase ausgeführt ist und Harry Ja gesagt hat.
-export const FREI = false;
+export const FREI = true;
 
 const MERKER = "the-game-online"; // eigener Schlüssel: der Code gehört nicht in den Spielstand und nicht in den Export
 export const MAX_BYTES = 60000; // wie in der SQL-Datei; echte Stände haben rund 4 bis 10 KB
@@ -262,7 +262,7 @@ export function onlineSeite({ box, dienst, el, stand, zu, nummer, melden, zahl }
     box.replaceChildren(
       titel(),
       hinweis("Freiwillig. Damit holst du dein Spiel auf ein anderes Gerät oder nach einem Verlust zurück."),
-      hinweis("Datenschutz: Erst wenn du es einschaltest oder einen Code lädst, werden dein Spielstand, eine zufällige Geräte-Kennung und ein Hash deines Codes an unseren Speicher bei Supabase (EU) gesendet. Dabei wird technisch auch deine IP-Adresse verarbeitet; gegen Missbrauch zählen wir Anfragen kurz unter einem Hash davon. Dein Profil-Name bleibt auf dem Gerät. Es gibt keine Verbindung zur Rangliste. Wir behalten die letzten 5 Stände. Du kannst alles hier jederzeit löschen. Fragen zum Datenschutz: HB Labs, 1221game.hblabs@gmail.com"),
+      hinweis("Datenschutz: Erst wenn du es einschaltest oder einen Code lädst, werden dein Spielstand, eine zufällige Geräte-Kennung und ein Hash deines Codes an unseren Speicher bei Supabase (EU) gesendet. Dabei wird technisch auch deine IP-Adresse verarbeitet; gegen Missbrauch zählen wir Anfragen kurz unter einem Hash davon. Dein Profil-Name bleibt auf dem Gerät. Im Spielstand steckt auch die Zufalls-Kennung der Rangliste, damit du nach einem Gerätewechsel nicht doppelt stehst. Wir behalten die letzten 5 Stände. Wird 12 Monate lang nichts gesichert, löschen wir sie (ganz neue, nur einmal gesicherte Stände mit Level unter 5 schon nach 30 Tagen). Du kannst alles hier jederzeit löschen. Fragen zum Datenschutz: HB Labs, 1221game.hblabs@gmail.com"),
       schalter,
       knopf("Einschalten", "", () => {
         if (!ja.checked) return (m.textContent = "Ohne dein Ja wird nichts gesendet.");

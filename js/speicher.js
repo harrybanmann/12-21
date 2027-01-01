@@ -1,22 +1,22 @@
-import { rigsPruefen } from "./rigs.js?v=222";
-import { ausbauPruefen, bauPruefen } from "./bauzeit.js?v=222";
-import { handelPruefen } from "./handel.js?v=222";
-import { neueForschung, forschungPruefen } from "./forschung.js?v=222";
-import { reiseExp, permaBaum } from "./perma.js?v=222";
-import { loginPruefen } from "./login.js?v=222";
-import { erfolgePruefen } from "./erfolge.js?v=222";
-import { raketenPruefen } from "./faehigkeiten.js?v=222";
-import { statistikPruefen } from "./statistik.js?v=222";
-import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=222";
-import { taeglichPruefen } from "./taeglich.js?v=222";
-import { drohnePruefen } from "./drohne.js?v=222";
-import { zielPruefen } from "./zieldrohne.js?v=222";
-import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=222";
-import { uhrPruefen } from "./uhr.js?v=222";
-import { einstiegPruefen, neuerEinstieg } from "./einstieg.js?v=222";
-import { schildPruefen } from "./schild.js?v=222";
-import { neuerMech, mechPruefen } from "./bauteile.js?v=222";
-import { pilotPruefen } from "./pilot.js?v=222";
+import { rigsPruefen } from "./rigs.js?v=223";
+import { ausbauPruefen, bauPruefen } from "./bauzeit.js?v=223";
+import { handelPruefen } from "./handel.js?v=223";
+import { neueForschung, forschungPruefen } from "./forschung.js?v=223";
+import { reiseExp, permaBaum } from "./perma.js?v=223";
+import { loginPruefen } from "./login.js?v=223";
+import { erfolgePruefen } from "./erfolge.js?v=223";
+import { raketenPruefen } from "./faehigkeiten.js?v=223";
+import { statistikPruefen } from "./statistik.js?v=223";
+import { bauplaenePruefen, neueBauplaene } from "./bauplaene.js?v=223";
+import { taeglichPruefen } from "./taeglich.js?v=223";
+import { drohnePruefen } from "./drohne.js?v=223";
+import { zielPruefen } from "./zieldrohne.js?v=223";
+import { bunkerPruefen, wehrPruefen } from "./bunker.js?v=223";
+import { uhrPruefen } from "./uhr.js?v=223";
+import { einstiegPruefen, neuerEinstieg } from "./einstieg.js?v=223";
+import { schildPruefen } from "./schild.js?v=223";
+import { neuerMech, mechPruefen } from "./bauteile.js?v=223";
+import { pilotPruefen } from "./pilot.js?v=223";
 // Spielstand: Auto-Speichern im Browser, Export/Import als JSON.
 // Aufbau: gemeinsames Fach + je ein Fach für "gut" und "boese".
 

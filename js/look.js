@@ -1,7 +1,7 @@
 // Aussehen der Oberfläche (Harry 29.12.2026, nach der Website): gemaltes Metall je Mech, cremefarbene Schrift, eine Lampe als einziger Glanz.
 // Die Teile liegen fertig in bilder/look/metall/<evo>/. Geladen werden nur die des gewählten Mechs. Als CSS-Variablen wirken sie auch in den Schatten-Bereichen (css/look.css).
-import { NEON_FARBEN } from "./farben.js?v=222";
-import { nachStart } from "./buehne.js?v=222";
+import { NEON_FARBEN } from "./farben.js?v=223";
+import { nachStart } from "./buehne.js?v=223";
 const TEILE = ["knopf", "kachel", "schild", "cockpit", "traeger", "rund", "griff", "schliessen", "rahmen", "balken"];
 // Gemalte Zusatzteile: bisher für Mech 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 und 12 da
 const GEMALT = { 1: ["reiter", "kopf"], 2: ["reiter", "kopf"], 3: ["reiter", "kopf"], 4: ["reiter", "kopf"], 5: ["reiter", "kopf"], 6: ["reiter", "kopf"], 7: ["reiter", "kopf"], 8: ["reiter", "kopf"], 9: ["reiter", "kopf"], 10: ["reiter", "kopf"], 11: ["reiter", "kopf"], 12: ["reiter", "kopf"], 13: ["reiter", "kopf"], 14: ["reiter", "kopf"], 15: ["reiter", "kopf"], 16: ["reiter", "kopf"], 17: ["reiter", "kopf"], 18: ["reiter", "kopf"], 19: ["reiter", "kopf"], 20: ["reiter", "kopf"], 21: ["reiter", "kopf"], 22: ["reiter", "kopf"], 23: ["reiter", "kopf"], 24: ["reiter", "kopf"] };

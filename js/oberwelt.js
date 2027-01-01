@@ -482,9 +482,16 @@ export function oberwelt(canvas, werte) {
     c.globalAlpha = 1;
     c.restore();
   }
+  // Weggescrollt (ein Raum ist offen): anhalten, beim Zurückscrollen weiter. Der letzte Eintrag zählt.
+  let imBild = true;
+  if (globalThis.IntersectionObserver)
+    new IntersectionObserver((e) => {
+      imBild = e.at(-1).isIntersecting;
+      if (imBild && !laeuft) (laeuft = true), requestAnimationFrame(bildlauf);
+    }).observe(canvas);
   function bildlauf(t) {
     // Akku: nur solange sichtbar, etwa 25 Bilder je Sekunde; bei Effekte „aus“ ein Standbild.
-    if (!canvas.offsetParent || document.hidden) return void (laeuft = false);
+    if (!imBild || !canvas.offsetParent || document.hidden) return void (laeuft = false);
     if (window.EFFEKTE !== "aus") requestAnimationFrame(bildlauf);
     else laeuft = false;
     const w = werte();

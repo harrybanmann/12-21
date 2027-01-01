@@ -93,7 +93,7 @@ function funken(felder, za, wahl) {
         f.setAttribute("points", punkte.join(" "));
         f.setAttribute("class", art);
         f.setAttribute("pathLength", "100");
-        l.parentNode.append(f);
+        l.parentNode.nextElementSibling.append(f); // eigene Ebene: so malt der Funke nicht alle Leitungen mit
       }
     }
   });
@@ -106,7 +106,7 @@ export function techSeite(fenster, api) {
       '<div id="treiter" role="tablist">' + mal12((i) => `<button class="tr" role="tab" type="button" aria-label="Zeitalter ${i + 1}"><i style="background-position:${-22 * i}px 0"></i><span>${i + 1}</span></button>`) + "</div>" +
       '<div id="tfeld"><div id="tbaum">' + mal12(() => '<div class="tp"><div class="tin"><svg class="tlinien" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true">' +
       KNOTEN.map((k, i) => [...k.vor, ...k.vor.flatMap((v) => KNOTEN[v].vor)].flatMap((v) => ["rand", "rohr"].map((art) => `<path class="${art}" data-v="${v}" data-n="${i}" d="M${KNOTEN[v].x} ${KNOTEN[v].y}V${KNOTEN[v].y - 48}H${k.x}V${k.y}"/>`)).join("")).join("") +
-      "</svg>" + KNOTEN.map((k, i) => `<button class="kt" type="button" style="left:${k.x}px;top:${(k.y / 482) * 100}%"><i style="background-position:${-66 * i}px 0"></i><span>${k.name}</span><b></b></button>`).join("") + "</div></div>") + "</div></div></div>" +
+      '</svg><svg class="tlinien lauf" viewBox="0 0 405 482" preserveAspectRatio="none" aria-hidden="true"></svg>' + KNOTEN.map((k, i) => `<button class="kt" type="button" style="left:${k.x}px;top:${(k.y / 482) * 100}%"><i style="background-position:${-66 * i}px 0"></i><span>${k.name}</span><u class="glut"></u><b></b></button>`).join("") + "</div></div>") + "</div></div></div>" +
       ausbauHtml("t", []) + '</section>',
   );
   let za = null, wahl = 0, wischt = 0, lief = null;

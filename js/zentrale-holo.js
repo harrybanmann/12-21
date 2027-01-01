@@ -40,7 +40,7 @@ function umriss(q, farbe) {
 // Die Drohnen stehen im Spiel als eigene Bilder neben dem Mech, im Hologramm als kleine Zeichen
 const drohne = (x, y, nr) => `<path class="zh-teil" data-t="${nr}" d="M${x - 6} ${y}l4 -3h4l4 3l-4 3h-4zM${x - 9} ${y - 4}h6M${x + 3} ${y - 4}h6"/>`;
 
-let evo = 0, versuche = 0, naechster = 0, gewaehlt = -2, dran = 0, wechsel = 0, zuletzt = "";
+let evo = 0, versuche = 0, naechster = 0, gewaehlt = -2, dran = 0, wechsel = 0, zuletzt = "", gemessen = null;
 // Bei jedem gemalten Bild der Zentrale. platz = offener Platz oder -1. werte = [{ nr, name, wert }], nur was es wirklich gibt.
 export function holoTakt(q, { ansicht, platz, werte, jetzt }) {
   const holo = q("#zholo"), ruhig = window.EFFEKTE === "aus" || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,8 +51,15 @@ export function holoTakt(q, { ansicht, platz, werte, jetzt }) {
     naechster = jetzt + 600;
   }
   // Wenig Höhe (Auswahl offen auf kleinen Handys): kleiner statt oben abgeschnitten
-  const s = Math.max(0.55, Math.min(1, (q("#buehne").offsetHeight - 122) / 172)).toFixed(2);
-  if (holo.dataset.s !== s) holo.style.scale = holo.dataset.s = s;
+  // Gemessen nur bei neuer Größe, nicht bei jedem Bild (Akku)
+  const buehne = q("#buehne");
+  if (gemessen !== buehne) {
+    gemessen = buehne;
+    new ResizeObserver(() => {
+      const s = Math.max(0.55, Math.min(1, (buehne.offsetHeight - 122) / 172)).toFixed(2);
+      if (holo.dataset.s !== s) holo.style.scale = holo.dataset.s = s;
+    }).observe(buehne);
+  }
   if (gewaehlt !== platz) {
     gewaehlt = platz;
     holo.classList.toggle("an", platz >= 0);

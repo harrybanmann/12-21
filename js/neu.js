@@ -66,7 +66,7 @@ let goldAb = Date.now() + GOLD.erster;
 export const goldFaellig = (jetzt = Date.now()) => jetzt >= goldAb;
 export function goldZeigen(ort, malen, gefangen) {
   if (!neuAn("gold")) return void document.getElementById("neu-gold")?.remove();
-  if (document.getElementById("neu-gold") || document.hidden || !ort.offsetParent || !goldFaellig()) return;
+  if (document.getElementById("neu-gold") || document.hidden || !goldFaellig() || !ort.offsetParent) return; // offsetParent zuletzt: es erzwingt eine Layout-Berechnung
   const bild = document.createElement("canvas");
   if (!malen(bild)) return;
   goldAb = Date.now() + GOLD.pause[0] + Math.random() * (GOLD.pause[1] - GOLD.pause[0]);

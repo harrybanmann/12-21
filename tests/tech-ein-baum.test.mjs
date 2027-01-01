@@ -12,3 +12,9 @@ test("Tech-Baum: gewählter Knoten hat Lichtbogen und Funke statt Kasten", () =>
   assert.doesNotMatch(look, /--e: linear-gradient\(var\(--lampe\)/);
   assert.match(look, /data-effekte=aus\]\) \.tlinien \.funke \{ display: none/);
 });
+
+// Der Schein steht zwischen Name und Stufe: zeichnen() nimmt children[1] als Namen und das letzte Kind als Stufe
+{
+  const ui = (await import("node:fs")).readFileSync(new URL("../js/artefakt-ui.js", import.meta.url), "utf8");
+  if (!ui.includes('<span>${k.name}</span><u class="glut"></u><b></b></button>')) throw new Error("Tech-Knoten: Reihenfolge Name, Schein, Stufe");
+}

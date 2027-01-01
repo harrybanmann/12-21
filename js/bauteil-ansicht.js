@@ -2,10 +2,10 @@
 // Teil dort ein, wo es hingehört. Darunter liegen alle zwölf Teile in Bewegung. Antippen lässt nur kurz das Metall an der echten Stelle
 // aufleuchten, ein Tipp auf den Mech wählt das Teil dort. Preise und Werte kommen weiter aus js/bauteile.js.
 // Aussehen und Bewegung stehen in css/bauteil-ansicht.css und css/teil-bild.css.
-import { BAUTEILE } from "./bauteile.js?v=227";
-import { STELLEN, teilMerken } from "./zentrale-arme.js?v=227";
-import { teilBild } from "./teil-bild.js?v=227";
-import { ruhig } from "./tipp.js?v=227";
+import { BAUTEILE } from "./bauteile.js?v=228";
+import { STELLEN, teilMerken } from "./zentrale-arme.js?v=228";
+import { teilBild } from "./teil-bild.js?v=228";
+import { ruhig } from "./tipp.js?v=228";
 
 // Ort je Teil als Anteil von #mechbild, ein Satz passt auf alle zwölf Mechs (wie PLAETZE in js/zentrale.js)
 export const PUNKTE = [

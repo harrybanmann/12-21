@@ -1522,7 +1522,8 @@ html body #einstieg-licht#einstieg-licht { position: fixed; z-index: 13; pointer
 .neuigkeiten { width: 100%; max-height: 55dvh; overflow-y: auto; text-align: left; }
 .neuigkeiten ul { margin: 4px 0 12px; padding-left: 20px; }
 .neu-punkt { position: relative; }
-.neu-punkt::after { content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #e8475a; }
+.neu-punkt:not(.reiter-knopf)::after, .reiter-knopf.neu-punkt::before { content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #e8475a; }
+#menue-knopf.neu-punkt::after { top: 8px; right: 6px; }
 
 /* Schatz-Drohne (Q35) */
 .drohne { position: fixed; z-index: 5; top: 27%; left: 0; width: 112px; min-height: 118px; padding: 0; border: 0; background: none; touch-action: manipulation; animation: drohne-flug 18s linear both; }

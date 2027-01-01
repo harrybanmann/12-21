@@ -1236,6 +1236,7 @@ const hilfeDa = () => {
 // Waffe und Werte (Reiter 7 der Kommandozentrale) zählen beim MECH-Zeichen mit, sonst sagt minutenlang nichts, dass wieder etwas geht
 const werteBezahlbar = () => upgradesHier().some(kaufbar);
 const teileFrei = () => (bauBelegt("teil") ? 0 : bauteile.baubar()), techFrei = () => (frei("tech") && !bauBelegt("tech") ? forschung.moeglich() : 0);
+const AUSBAU_REITER = { held: "mech-fenster", fortschritt: "tech-fenster", geld: "mining-fenster", zeitreise: "zeitmaschine-fenster" };
 function abzeichenZeichnen() {
   const bereit = (gruppe) => teile.alle().filter((t) => t.gruppe === gruppe && !bauBelegt("teile", t.id) && teile.baubar(t.id)).length;
   // Läuft in einer Kategorie ein Ausbau, zählt sie nicht: es geht ja gerade nichts (Harry 01.01.2027)
@@ -1250,6 +1251,9 @@ function abzeichenZeichnen() {
     const t = n[b.dataset.id] > 99 ? "99+" : String(n[b.dataset.id] || "");
     if (b.dataset.n !== t) b.dataset.n = t;
   }
+  // Auch der Reiter darüber leuchtet, in dem man es findet
+  for (const k of $("reiter").children) k.classList.toggle("geht", n[offeneGruppe] > 0 && k.dataset.reiter === AUSBAU_REITER[offeneGruppe]);
+  menuePunkte();
 }
 
 function allesZeichnen() {
@@ -2998,7 +3002,7 @@ function neuBeginnen() {
   } else if (stand.gemeinsam.pilot === "") stand.gemeinsam.pilot = "vater"; // Stand ohne Einführung (Import, Test): nicht mehr fragen
   pilotSetzen(stand.gemeinsam.pilot);
   $("pilot-wahl").value = stand.gemeinsam.pilot || "vater";
-  neuigkeitenPunkt();
+  menuePunkte();
   tonZeichnen();
   ton.setzen();
 }
@@ -3120,13 +3124,15 @@ function statistikZeigen() {
 // Spieler sehen die laufende Nummer (V215). v1.000 kommt erst beim Umzug zu HB Labs (Harry 01.01.2027): Dann bekommt der neueste Eintrag "name": "v1.000", und nur Einträge mit Namen bleiben sichtbar
 const nummer = (n) => n.name || "V" + n.version;
 const NEUSTE = () => daten.neuigkeiten[0].version;
-const neuigkeitenPunkt = () => {
+// Der Punkt zeigt den ganzen Weg: Zahnrad, Reiter „12:21“, Kachel (Harry 01.01.2027)
+const menuePunkte = () => {
   const neu = !(stand.gemeinsam.einstellungen.gesehen >= NEUSTE());
-  for (const id of ["menue-knopf", "neuigkeiten-knopf"]) $(id).classList.toggle("neu-punkt", neu);
+  const lohn = !testModus && !raffer && stand.gemeinsam.einfuehrung !== 0 && !!loginTag(stand.gemeinsam.login, tagHeute());
+  for (const [k, an] of [[$("neuigkeiten-knopf"), neu], [$("login-knopf"), lohn], [$("menue-knopf"), neu || lohn], [$("menue-reiter").querySelector('[data-teil="spiel"]'), neu || lohn]]) k.classList.toggle("neu-punkt", an);
 };
 function neuigkeitenZeigen() {
   stand.gemeinsam.einstellungen.gesehen = NEUSTE();
-  neuigkeitenPunkt();
+  menuePunkte();
   sichern();
   infoZeigen(() => {
     const box = el("div", "neuigkeiten");

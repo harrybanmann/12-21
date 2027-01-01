@@ -1,5 +1,7 @@
 [
-  {"version": 214, "name": "v1.000", "punkte": ["12:21 ist da. Danke, dass du von Anfang an dabei bist"]},
+  {"version": 217, "punkte": ["27 Story-Bilder sind neu gemalt", "Die Einstellungen haben jetzt Reiter", "Der Energie-Raum im Bunker hat auf Stufe 2 und 3 eigene Filme", "Das Spiel braucht weniger Akku im Bunker, im Tech-Baum und beim Mech", "Lädt das Kampf-Bild nicht, läuft das Spiel trotzdem weiter"]},
+  {"version": 216, "punkte": ["Jedes Upgrade braucht jetzt seine Wartezeit, auch Tech-Baum, Bunker, Mining und Zeitmaschine", "Alle Upgrade-Fenster sehen gleich aus und zeigen, was die nächste Stufe bringt", "In den Bunker-Räumen 2 bis 12 arbeiten jetzt gemalte Roboter"]},
+  {"version": 215, "punkte": ["Immer nur ein Upgrade gleichzeitig, die Wartezeit läuft sichtbar ab. Eine Rakete braucht mindestens 5 Minuten", "Neue Menüs für Raketen, Munition, Drohnen und Schild", "Dein Leben geht ins nächste Level mit, und die Gegner sind größer", "Farbe und Schrift der Ausbau-Schilder wählst du in den Einstellungen", "Die Werkstatt im Bunker und die fertige Zeitmaschine bewegen sich"]},
   {"version": 213, "punkte": ["Weniger tippen: Upgrade gedrückt halten, „Auto-Kauf“ oder „Auto stärkstes Upgrade“ ab Level 10"]},
   {"version": 212, "punkte": ["Raketen-Menü verständlich: Verstärkungen mit grünem Plus, Combos erklärt, grüne und goldene Einschläge im Kampf"]},
   {"version": 210, "punkte": ["Raketen sieht und hört man besser: Stichflamme beim Start, eigener Ton je Art, Treffer am Mech, Staub beim Rückwärtsfahren", "Volles Raketen-Lager und Schild leben: Werkbank-Film und derselbe Schild wie im Kampf"]},

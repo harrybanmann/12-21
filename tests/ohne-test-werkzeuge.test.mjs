@@ -73,11 +73,13 @@ a = ablage({ [S]: test });
 testEnde(a, zeitalter);
 assert.equal(a.m.get(S), test);
 testEnde(null, zeitalter);
-// Spieler sehen v1.000, v1.001, v2.0 …, nicht die interne Nummer
+// Spieler sehen die laufende Nummer (V215), v1.000 erst beim Umzug zu HB Labs (Harry 01.01.2027)
 {
   const lies = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
-  assert.match(JSON.parse(lies("data/neuigkeiten.json"))[0].name, /^v\d+\.\d+$/);
-  assert.match(lies("js/main.js"), /\$\("version"\)\.textContent = daten\.neuigkeiten\[0\]\.name;/);
+  const [neu] = JSON.parse(lies("data/neuigkeiten.json"));
+  assert.equal(neu.name, undefined);
+  assert.equal(String(neu.version), lies("index.html").match(/js\/main\.js\?v=(\d+)/)[1], "Neuigkeiten passen zur laufenden Nummer");
+  assert.match(lies("js/main.js"), /\$\("version"\)\.textContent = daten\.neuigkeiten\[0\]\.name \|\| "V" \+ new URL/);
 }
 console.log("ok");
 
